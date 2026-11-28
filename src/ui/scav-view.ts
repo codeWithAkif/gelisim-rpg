@@ -15,7 +15,8 @@ import {
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
 import { ENEMIES } from "../content/world";
-import { FOE_KINDS, kindArt, kindSheet, kindAttack, stillHeight, sheetHeight } from "../engine/foekinds";
+import { FOE_KINDS, kindArt, kindSheet, kindAttack, stillHeight, sheetHeight, RECOVER_TIME } from "../engine/foekinds";
+import { BOSS, ATILIS_REACH } from "../engine/boss";
 import { foePose, attackFrame, REST, type Pose } from "./foe-pose";
 import { artUrl, itemPic } from "./art";
 import { esc } from "./sketch";
@@ -252,24 +253,31 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
     for (const f of n.foes) {
-      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const kd = f.kind ? FOE_KINDS[f.kind] : undefined; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * (f.boss ? 1.6 : 1) * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
-      const kArt = f.kind && artUrl(kindArt(f.def, f.kind)) ? kindArt(f.def, f.kind) : ""; const kSheet = f.kind && artUrl(kindSheet(f.def, f.kind)) ? kindSheet(f.def, f.kind) : "";
+      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const vk = f.kind ?? (f.boss && wolf ? "agir" as const : undefined); const kd = vk ? FOE_KINDS[vk] : undefined; const bm = f.boss ? (f.kind ? 1.6 : 1.2) : 1; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * bm * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
+      const kArt = vk && artUrl(kindArt(f.def, vk)) ? kindArt(f.def, vk) : ""; const kSheet = vk && artUrl(kindSheet(f.def, vk)) ? kindSheet(f.def, vk) : "";
+      const stk = f.pat?.phase === "sersem" ? RECOVER_TIME * 0.5 : f.strikeT ?? 0;   // sersemleyen patron toparlanma karesinde
       const key = kArt || (artUrl("dusman_" + f.def) ? "dusman_" + f.def : "dusman_kurt");
       // çeşidin kendi çizimi varsa boyu genişliğe göre ayarla (yan yatmış ve ayakta çizimler aynı iri görünsün)
-      const still = kArt ? img(kArt) : null; if (kArt && kd && still) h = stillHeight(kd.scale, still.naturalWidth / still.naturalHeight);
-      const kAtk = f.kind && artUrl(kindAttack(f.def, f.kind)) ? kindAttack(f.def, f.kind) : "";
-      const sheetH = (k2: string) => { const q2 = quad(k2, 0); return kd && q2 ? sheetHeight(kd.scale, q2.sw / q2.sh) : h; };
-      const af = kAtk ? attackFrame({ wind: f.wind ?? 0, lunging: (f.lungeT ?? 0) > 0, strikeT: f.strikeT ?? 0 }) : null;   // saldırı sayfası: hazırlık, atılma, ısırma, toparlanma
+      const still = kArt ? img(kArt) : null; if (kArt && kd && still) h = stillHeight(kd.scale * bm, still.naturalWidth / still.naturalHeight);
+      const kAtk = vk && artUrl(kindAttack(f.def, vk)) ? kindAttack(f.def, vk) : "";
+      const sheetH = (k2: string) => { const q2 = quad(k2, 0); return kd && q2 ? sheetHeight(kd.scale * bm, q2.sw / q2.sh) : h; };
+      const af = kAtk ? attackFrame({ wind: f.wind ?? 0, lunging: (f.lungeT ?? 0) > 0, strikeT: stk }) : null;   // saldırı sayfası: hazırlık, atılma, ısırma, toparlanma
       const walkSheet = !!kSheet && moving && f.idle !== true && af === null;
-      let pose = kArt || !(wolf && moving) ? foePose({ kind: f.kind, now, seed: f.id * 1.7, moving: moving && f.idle !== true && !kSheet, wind: f.wind ?? 0, windT: (f.lungeW ?? 0) > 0 ? 0.32 : kd?.wind ?? 0.45, strikeT: f.strikeT ?? 0, lunging: (f.lungeT ?? 0) > 0, hitT: f.hitT, toward: right ? 1 : -1 }) : undefined;
+      let pose = kArt || !(wolf && moving) ? foePose({ kind: vk, now, seed: f.id * 1.7, moving: moving && f.idle !== true && !kSheet, wind: f.wind ?? 0, windT: f.pat ? f.pat.total : (f.lungeW ?? 0) > 0 ? 0.32 : kd?.wind ?? 0.45, strikeT: stk, lunging: (f.lungeT ?? 0) > 0, hitT: f.hitT, toward: right ? 1 : -1 }) : undefined;
       let sheetKey: string | null = kSheet && !walkSheet ? null : kSheet || (kArt ? null : wolf ? "anim_kurt_yuru" : null); let frame: number | undefined; let hh = h;
       if (af !== null && kAtk) { sheetKey = kAtk; frame = af; hh = sheetH(kAtk); if (pose) pose = { ...REST, dx: pose.dx }; }   // kare zaten çömelmeyi ve sıçramayı çiziyor; yalnız öne atılma kalır
       else if (walkSheet && kSheet) hh = sheetH(kSheet);
       const base = kd && !kArt ? kd.tint : "none";
       const tint = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base;
+      // patron uyarısı: yer vuruşu dairesi ya da atılış şeridi (doldukça koyulaşır); kaçmak için zaman bu
+      if (f.pat?.phase === "hazir") { const pr = 1 - f.pat.t / f.pat.total; const al = 0.2 + 0.4 * pr + 0.08 * Math.sin(now / 55); g.save(); g.fillStyle = `rgba(224,88,58,${al})`; g.strokeStyle = "rgba(120,20,10,.9)"; g.lineWidth = 2;
+        if (f.pat.move === "atilis") { const xa = X(f.x), xb = X(f.x + f.pat.dir * ATILIS_REACH); const lx = Math.min(xa, xb), lw = Math.abs(xb - xa), ly = gy(f.floor) - 5 * sc(); g.fillRect(lx, ly, lw, 5 * sc() + 5); g.strokeRect(lx, ly, lw, 5 * sc() + 5); }
+        else { g.beginPath(); g.ellipse(X(f.x), gy(f.floor) + 1, BOSS.vurus.r * sc(), 3.6 * sc(), 0, 0, 7); g.fill(); g.stroke(); }
+        g.restore(); }
       if (!drawFoeOrDog(key, sheetKey, moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), hh, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint, pose, frame, kd?.fps ?? 9)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
       if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - h * sc() - 14); }
-      if (kd) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); }
+      if (f.boss || f.pat) { const txt = f.pat?.phase === "hazir" ? BOSS[f.pat.move].name : f.pat?.phase === "sersem" ? "Sersem!" : f.boss ? "Bekçibaşı" : ""; if (txt) { g.fillStyle = f.pat?.phase === "sersem" ? "#F4D35E" : f.pat ? "#FF6A45" : "#E0583A"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `800 ${Math.max(15, sc() * 2.1)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(txt, X(f.x), gy(f.floor) - h * sc() - 26); g.fillText(txt, X(f.x), gy(f.floor) - h * sc() - 26); } }
+      if (kd && !f.boss) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); }
       if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
     }
     // köpek
@@ -384,6 +392,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         sfx("thunder"); buzz("heavy"); shake = 8;
       } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); sfx("crit"); buzz("heavy"); shake = 8; }
       if (f.k === "bite") sfx("hit");
+      if (f.k === "bosswarn") { sfx("bad"); buzz("light"); }
+      if (f.k === "slam") { sfx("thunk"); shake = Math.max(shake, 9); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: "rgba(224,88,58," }); }
       if (f.k === "cast") buzz("light");
       if (f.k === "dodge") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Sıyrıldın", color: "#9BD36B" }); sfx("whoosh"); }
       if (f.k === "key") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Anahtar buldun!", color: "#F4D35E" }); sfx("perfect"); buzz("medium"); }
