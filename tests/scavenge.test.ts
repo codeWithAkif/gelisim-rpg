@@ -285,7 +285,7 @@ test("harabe kuralları: çamur yavaşlatır, bekçibaşı var, tuzaklı kutu ca
   const mud = createScav(cfg, s, scavSite("koru_agil")!, 3, { kind: "yumruk" }); const plain = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "yumruk" });
   expect(mud.floor).toBe(0); expect(plain.floor).toBe(0); expect(speedOfCheck(mud)).toBeLessThan(speedOfCheck(plain));
   const kule = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); const boss = kule.foes.find(f => f.boss)!;
-  expect(boss).toBeTruthy(); expect(boss.floor).toBe(kule.site.floors - 1); expect(boss.hp).toBeGreaterThan(Math.max(...kule.foes.filter(f => !f.boss).map(f => f.max)) * 2);
+  expect(boss).toBeTruthy(); expect(boss.floor).toBe(kule.site.floors - 1); expect(boss.hp).toBeGreaterThanOrEqual(Math.max(...kule.foes.filter(f => !f.boss).map(f => f.max)) * 1.5);
   expect(kule.guardCount).toBe(kule.site.guards + 1);
   const kosk = createScav(cfg, s, scavSite("koru_kosk")!, 3, { kind: "yumruk" }); n0(kosk);
   const tr = kosk.spots.find(q => q.trapped)!; expect(tr).toBeTruthy();

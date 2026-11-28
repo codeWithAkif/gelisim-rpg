@@ -1,0 +1,33 @@
+// Harabede kurt çeşitleri: her biri farklı hızda, dayanıklılıkta ve saldırı şeklinde.
+// Saf veri ve küçük yardımcılar (DOM yok); harabe motoru (scavenge.ts) kullanır, çizim sprite adını buradan türetir.
+export type FoeKind = "hizli" | "agir" | "kalin";
+export interface FoeKindDef {
+  name: string; note: string;
+  hp: number; speed: number; dmg: number;   // temel kurda göre çarpanlar
+  wind: number; cd: number;                  // saldırı hazırlığı (sn; "!" gösterilir) ve iki saldırı arası bekleme
+  scale: number;                             // çizim boyu
+  resist: number;                            // yakın vuruş ve okun hasar çarpanı (büyü ve yanma etkilenmez)
+  lunge?: boolean;                           // uzaktan atılarak kapanır (hazırlık + hızlı sıçrayış)
+  tint: string;                              // çizim dosyası yoksa kullanılan renk süzgeci
+  tag: string;                               // düşmanın üstündeki küçük yazı rengi
+}
+export const FOE_KINDS: Record<FoeKind, FoeKindDef> = {
+  hizli: { name: "Yırtıcı", note: "Hızlı ve çevik; uzaktan sıçrar. Az canı var.", hp: 0.6, speed: 1.55, dmg: 0.75, wind: 0.22, cd: 1.1, scale: 0.85, resist: 1, lunge: true, tint: "sepia(.5) saturate(1.4) brightness(1.15)", tag: "#E8B93A" },
+  agir: { name: "Ağır kurt", note: "Yavaş ama çok sert vurur; vuruşu geç gelir, atılıp kaçmak kolaydır.", hp: 2.3, speed: 0.6, dmg: 1.9, wind: 0.85, cd: 2.4, scale: 1.3, resist: 1, tint: "brightness(.6) saturate(.7)", tag: "#E0583A" },
+  kalin: { name: "Kalın postlu", note: "Yakın vuruş ve ok az işler; büyü ve yanma tam vurur.", hp: 1.6, speed: 0.9, dmg: 1, wind: 0.45, cd: 1.5, scale: 1.1, resist: 0.55, tint: "brightness(.85) saturate(.4) contrast(1.1)", tag: "#8FB6D9" },
+};
+const WOLVES = new Set(["kurt", "kar_kurdu"]);
+/** Çeşit ihtimali derinleşme seviyesiyle artar. roll: 0–1 arası zar. Yalnız kurtlarda. */
+export function rollKind(def: string, roll: number, level: number): FoeKind | undefined {
+  if (!WOLVES.has(def)) return undefined;
+  const p = 0.3 + Math.min(0.2, level * 0.04); if (roll >= p) return undefined;
+  const r = roll / p; return r < 0.4 ? "hizli" : r < 0.7 ? "agir" : "kalin";
+}
+/** Düşman gövdesine çeşidin çarpanlarını uygular. */
+export function withKind<T extends { kind?: FoeKind; hp: number; max: number; speed: number; dmg: number }>(f: T, kind: FoeKind | undefined): T {
+  if (!kind) return f; const k = FOE_KINDS[kind];
+  f.kind = kind; f.hp *= k.hp; f.max *= k.hp; f.speed *= k.speed; f.dmg *= k.dmg; return f;
+}
+/** Çizim dosyası adı: dusman_kurt_hizli (yoksa temel kurt çizimi ve renk süzgeci kullanılır). */
+export const kindArt = (def: string, kind: FoeKind) => `dusman_${def}_${kind}`;
+export const kindSheet = (def: string, kind: FoeKind) => `anim_${def}_${kind}_yuru`;

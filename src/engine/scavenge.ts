@@ -19,6 +19,7 @@ import { trapsOwned, trapEffect } from "./engineering";
 import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
+import { FOE_KINDS, rollKind, withKind, type FoeKind } from "./foekinds";
 
 /** Harabede büyü karşılıkları: büyü türü, hasar çarpanı, patlama yarıçapı. */
 export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
@@ -241,7 +242,7 @@ export function defaultLoadout(cfg: Config, s: GameState): Loadout {
 /* ---------- durum ---------- */
 export interface Stage { kind: "empty" | "item" | "money" | "weapon" | "key" | "unique"; spell?: string; key?: number; item?: string; n?: number; money?: number; weapon?: string; time: number }
 export interface Spot { trapped?: boolean; seen?: boolean; vault?: boolean; id: number; x: number; floor: number; name: string; stages: Stage[]; stage: number; prog: number; done: boolean }
-export interface SFoe { boss?: boolean; wind?: number; wet?: number; idle?: boolean; id: number; def: string; x: number; floor: number; hp: number; max: number; speed: number; dmg: number; cd: number; human: boolean; climbT: number; toFloor: number; hitT: number; root: number; slow: number; burn: number }
+export interface SFoe { kind?: FoeKind; lungeW?: number; lungeT?: number; boss?: boolean; wind?: number; wet?: number; idle?: boolean; id: number; def: string; x: number; floor: number; hp: number; max: number; speed: number; dmg: number; cd: number; human: boolean; climbT: number; toFloor: number; hitT: number; root: number; slow: number; burn: number }
 export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
@@ -351,21 +352,22 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   if (load.kind === "spell" && load.id) { const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === load.id && x.ok); const info = scavSpellInfo(cfg, load.id);
     if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; spell = { id: load.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * (1 + m / 100) * (load.q === undefined ? 1 : 0.8 + 0.4 * load.q), r: info.r, bolt: boltStyle(cfg, load.id) }; } }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
-  const guards: SFoe[] = []; let gid2 = 1;
+  const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
   for (let k = 0; k < site.guards; k++) {
     const f = site.floors === 1 ? 0 : (k < site.floors ? k : rng.int(0, site.floors - 1));
     const vault = site.vault && k >= site.floors && rng.chance(35);
     const [lo, hi] = vault ? vaultSpan(f) : freeSpan(f);
     let x = lo + rng.next() * (hi - lo); if (f === 0 && !vault && x < 130) x = Math.min(hi, 130 + rng.next() * Math.max(10, hi - 130));
     const def = site.foes[rng.int(0, site.foes.length - 1)]; const d = ENEMIES[def]; const sc = 1 + f * 0.12 + (vault ? 0.2 : 0) + (site.tier - 1) * 0.08 + L * 0.12;
-    guards.push({ idle: true, id: gid2++, def, x, floor: f, hp: d.hp * sc * 1.35, max: d.hp * sc * 1.35, speed: 9 + (d.move ?? 4) * 1.5 + rng.next() * 2.5, dmg: (d.damage[0] + d.damage[1]) / 2 * sc * 0.7, cd: 1.2, human: d.species === "insan", climbT: 0, toFloor: f, hitT: 0, root: 0, slow: 0, burn: 0 });
+    guards.push(withKind({ idle: true, id: gid2++, def, x, floor: f, hp: d.hp * sc * 1.35, max: d.hp * sc * 1.35, speed: 9 + (d.move ?? 4) * 1.5 + rng.next() * 2.5, dmg: (d.damage[0] + d.damage[1]) / 2 * sc * 0.7, cd: 1.2, human: d.species === "insan", climbT: 0, toFloor: f, hitT: 0, root: 0, slow: 0, burn: 0 } as SFoe, rollKind(def, kr.next(), level)));
   }
   // kuralı olan harabeler: bekçibaşı (üst kat, çok can) ve tuzaklı kutular (ayrı tohum: yerleşim değişmez)
   const rid = SITE_RULES[site.id]?.id;
   if (rid === "boss") {
     const bf = site.floors - 1; const [, hi] = freeSpan(bf); const def = [...site.foes].sort((a, b) => ENEMIES[b].hp - ENEMIES[a].hp)[0]; const d = ENEMIES[def];
     const sc = 1 + bf * 0.12 + (site.tier - 1) * 0.08;
-    guards.push({ boss: true, idle: true, id: gid2++, def, x: hi - 26, floor: bf, hp: d.hp * sc * 1.35 * 3.2, max: d.hp * sc * 1.35 * 3.2, speed: 11 + (d.move ?? 4) * 1.2, dmg: (d.damage[0] + d.damage[1]) / 2 * sc * 0.7 * 1.5, cd: 1.2, human: d.species === "insan", climbT: 0, toFloor: bf, hitT: 0, root: 0, slow: 0, burn: 0 });
+    const bhp = Math.max(d.hp * sc * 1.35 * 3.2, Math.max(0, ...guards.map(g => g.max)) * 1.5);   // bekçibaşı en güçlü bekçiden en az 1,5 kat canlı
+    guards.push({ boss: true, idle: true, id: gid2++, def, x: hi - 26, floor: bf, hp: bhp, max: bhp, speed: 11 + (d.move ?? 4) * 1.2, dmg: (d.damage[0] + d.damage[1]) / 2 * sc * 0.7 * 1.5, cd: 1.2, human: d.species === "insan", climbT: 0, toFloor: bf, hitT: 0, root: 0, slow: 0, burn: 0 });
   }
   // para ödülleri seviyeyle büyür
   for (const sp of spots) for (const st of sp.stages) if (st.kind === "money" && st.money) st.money = Math.round(st.money * (1 + 0.2 * L));
@@ -519,9 +521,9 @@ export function shootArrow(n: Scav, aim?: { dx: number; dy: number }): boolean {
   const tgt = n.foes.filter(f => f.climbT <= 0 && (f.x - n.px) * dir > 0 && Math.abs(f.x - n.px) <= reach && (slope ? f.floor === n.floor && inBand(HAND_Y + slope * Math.abs(f.x - n.px)) : f.floor === floor)).sort((a, b) => Math.abs(a.x - n.px) - Math.abs(b.x - n.px))[0];
   const endX = tgt ? tgt.x : n.px + dir * reach;
   n.fx.push({ k: "shot", from: n.px, to: endX, floor, ...(slope ? { toFloor: n.floor + HAND_Y + slope * Math.abs(endX - n.px) } : {}) });
-  if (tgt) { const crit = n.rng.chance(8); const dm = n.dmg * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2); hurtFoe(n, tgt, dm, crit);
+  if (tgt) { const crit = n.rng.chance(8); const dm = n.dmg * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2); hurtFoe(n, tgt, dm, crit, false, true);
     // Kömürleşmiş yay: ok ikinci bir düşmana sekip vurur
-    if (n.perks.includes("yay_sek")) { const nx = n.foes.filter(f => f !== tgt && f.floor === tgt.floor && f.climbT <= 0 && Math.abs(f.x - tgt.x) <= BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - tgt.x) - Math.abs(b.x - tgt.x))[0]; if (nx) { n.fx.push({ k: "combo", tag: "Sekti!", x: nx.x, floor: nx.floor }); hurtFoe(n, nx, dm * BOUNCE_MUL, false); } } }
+    if (n.perks.includes("yay_sek")) { const nx = n.foes.filter(f => f !== tgt && f.floor === tgt.floor && f.climbT <= 0 && Math.abs(f.x - tgt.x) <= BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - tgt.x) - Math.abs(b.x - tgt.x))[0]; if (nx) { n.fx.push({ k: "combo", tag: "Sekti!", x: nx.x, floor: nx.floor }); hurtFoe(n, nx, dm * BOUNCE_MUL, false, false, true); } } }
   return true;
 }
 /** Büyü bir düşmana değer: önce birleşik tepki (iletken, buhar, çatlama), sonra etki ve hasar. Kural engine/spellfx.ts'te. */
@@ -590,11 +592,12 @@ function spawnRaid(n: Scav) {
   for (let i = 0; i < count; i++) {
     const def = n.site.foes[n.rng.int(0, n.site.foes.length - 1)]; const d = ENEMIES[def];
     const floor = n.rng.chance(60) ? n.floor : n.rng.int(0, n.site.floors - 1); const [lo, hi] = freeRange(n, floor); const x = n.rng.chance(50) ? hi - 6 - n.rng.next() * 30 : lo + 10 + n.rng.next() * 30;
-    n.foes.push({ id: n.nextId++, def, x, floor, hp: d.hp * scale * 1.35, max: d.hp * scale * 1.35, speed: 9 + (d.move ?? 4) * 1.5 + n.rng.next() * 2.5, dmg: (d.damage[0] + d.damage[1]) / 2 * scale * 0.7, cd: 1 + n.rng.next(), human: d.species === "insan", climbT: 0, toFloor: floor, hitT: 0, root: 0, slow: 0, burn: 0 });
+    n.foes.push(withKind({ id: n.nextId++, def, x, floor, hp: d.hp * scale * 1.35, max: d.hp * scale * 1.35, speed: 9 + (d.move ?? 4) * 1.5 + n.rng.next() * 2.5, dmg: (d.damage[0] + d.damage[1]) / 2 * scale * 0.7, cd: 1 + n.rng.next(), human: d.species === "insan", climbT: 0, toFloor: floor, hitT: 0, root: 0, slow: 0, burn: 0 } as SFoe, rollKind(def, n.rng.next(), n.level)));
   }
   const last = raidsLeft(n) <= 0; n.raidHold = 10; n.raidT = last ? Infinity : Math.max(14, 20 - n.wave * 2); n.fx.push({ k: "raid", n: count, last });
 }
-function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false) {
+function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false, phys = false) {
+  if (phys && f.kind) dmg *= FOE_KINDS[f.kind].resist;   // kalın postlu: yakın vuruş ve ok az işler
   if (f.idle) { f.idle = false; alarm(n, f); }
   if (!quiet) n.hitStop = Math.max(n.hitStop, crit ? 0.09 : 0.04);
   f.hp -= dmg; f.hitT = 0.2; if (!quiet) n.fx.push({ k: "hit", x: f.x, floor: f.floor, dmg: Math.round(dmg), crit });
@@ -730,9 +733,14 @@ export function stepScav(n: Scav, dt: number) {
       else { f.x = lx; f.toFloor = pf > f.floor ? f.floor + 1 : f.floor - 1; f.climbT = 1.6; }
       continue;
     }
-    const d = n.px - f.x;
+    const d = n.px - f.x; const kd = f.kind ? FOE_KINDS[f.kind] : undefined;
+    if (kd?.lunge && exposed) {   // yırtıcı: uzaktan hazırlanıp sıçrar (hazırlıkta "!" çıkar; atılarak sıyrılabilirsin)
+      if ((f.lungeW ?? 0) > 0) { f.lungeW! -= dt; f.wind = Math.max(0, f.lungeW!); if (f.lungeW! <= 0) { f.lungeW = 0; f.lungeT = 0.25; } continue; }
+      if ((f.lungeT ?? 0) > 0) { f.lungeT! -= dt; moveFoe(n, f, n.px, Math.max(0, Math.min(Math.abs(d) - 4, sp * 3.6 * dt)), dt, freeRange(n, f.floor)); if (f.lungeT! <= 0) { f.lungeT = 0; f.cd = Math.max(f.cd, 0.4); } continue; }
+      if (f.cd <= 0 && Math.abs(d) > 9 && Math.abs(d) <= 28) { f.lungeW = 0.32; f.wind = 0.32; continue; }
+    }
     if (Math.abs(d) > 5.5) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - 5, sp * dt), dt, freeRange(n, f.floor)); }
-    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = 1.5; if (!exposed) continue;
+    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }
@@ -750,7 +758,7 @@ export function stepScav(n: Scav, dt: number) {
       if (!tgt || dg.t <= 0) { dg.state = "don"; dg.t = 6; }
       else { const d = tgt.x - dg.x; dg.face = d > 0 ? 1 : -1;
         if (Math.abs(d) > 4) { dg.x += Math.sign(d) * Math.min(Math.abs(d) - 3, 30 * dt); dg.moving = true; }
-        else if (dg.cd <= 0) { dg.cd = 0.9; hurtFoe(n, tgt, (3 + n.dogBond / 20) * n.dogMul * (1 + n.wave * 0.05), false); tgt.slow = Math.max(tgt.slow, 0.8); n.fx.push({ k: "bite", x: tgt.x, floor: tgt.floor }); } }
+        else if (dg.cd <= 0) { dg.cd = 0.9; hurtFoe(n, tgt, (3 + n.dogBond / 20) * n.dogMul * (1 + n.wave * 0.05), false, false, true); tgt.slow = Math.max(tgt.slow, 0.8); n.fx.push({ k: "bite", x: tgt.x, floor: tgt.floor }); } }
     } else {
       const d = n.px - dg.x; if (Math.abs(d) > 3 && dg.floor === n.floor) { dg.x += Math.sign(d) * Math.min(Math.abs(d), 28 * dt); dg.face = d > 0 ? 1 : -1; dg.moving = true; } else { dg.state = "yanda"; dg.t = 14; }
       if (dg.t <= 0) { dg.state = "yanda"; dg.t = 14; dg.floor = n.floor; dg.x = n.px; }
@@ -764,7 +772,7 @@ export function stepScav(n: Scav, dt: number) {
     if (t) {
       const dist = Math.abs(t.x - n.px); const crit = n.rng.chance(8);
       // yay otomatik atmaz: oklar sayılı, ne zaman atacağına sen karar verirsin (ok düğmesi, shootArrow); yakındaki düşmana yalnız yakın vuruş otomatik
-      if (dist <= 8) { n.atkCd = n.dual ? 0.95 : 0.85; n.atkFx = 0.25; n.face = t.x > n.px ? 1 : -1; hurtFoe(n, t, n.melee * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2), crit); if (n.perks.includes("islatir") && n.foes.includes(t)) t.wet = WET_SECS; }
+      if (dist <= 8) { n.atkCd = n.dual ? 0.95 : 0.85; n.atkFx = 0.25; n.face = t.x > n.px ? 1 : -1; hurtFoe(n, t, n.melee * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2), crit, false, true); if (n.perks.includes("islatir") && n.foes.includes(t)) t.wet = WET_SECS; }
     }
   }
 }
