@@ -118,6 +118,13 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 
 15, 20… seviyelerde bol bakır (40 × zorluk × k). Kod: `SITE_REWARDS`, `rewardFor`, `siteLevel` (`engine/scavenge.ts`); eşyalar `content/gear.ts`.
 
+## Harabe: tempo ve atılma
+
+Harabe hızlı aksiyon gibi hissettirmeli:
+- **Tempo ×1,3:** yürüme, arama, baskın sayacı ve bekleme süreleri %30 hızlı akar (`TEMPO`). Aramalar arası ara 1,1 → 0,5 sn.
+- **Atılma ("Atıl" düğmesi):** bulunduğun yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
+- **Vuruşa ağırlık:** her vuruşta zaman kısa süre neredeyse durur (kritikte daha uzun) ve ekran hafif sarsılır; düşman ölünce de sarsılır.
+
 ## Harabe: açılı atış ve gerçekçilik
 
 - **Yay otomatik atmaz:** oklar sayılı olduğu için yalnız ok düğmesine basınca (dokunuş: otomatik nişan, sürükleme: açılı) atılır. Yakındaki düşmana yalnız yakın vuruş kendiliğinden yapılır.

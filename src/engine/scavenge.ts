@@ -245,7 +245,7 @@ export interface SFoe { boss?: boolean; wind?: number; wet?: number; idle?: bool
 export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
-  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number } | { k: "combo"; tag: string; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number };
+  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
 export const DOOR_BASE = 200, DOOR_MAX_LEVEL = 10;
@@ -262,7 +262,7 @@ export interface Scav {
   w: number; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
   spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number }[];
-  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
+  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
   foundWeapons: string[]; weaponId: string; castT: number; foundT: number; armor: number; tr: ScavTraits; searched: number; shots: number; kills: number; found: number; fx: SFx[];
   ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null };
 }
@@ -384,7 +384,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const alive = guards.filter(g => !sv.killed.includes(g.id));
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
-    site, seed, rng: run, w: W, alerted: false, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
+    site, seed, rng: run, w: W, alerted: false, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell,
@@ -483,6 +483,13 @@ export function wallBetween(n: Scav, floor: number, xa: number, xb: number): num
 /** Okun/topun yüksekliği: elden başlar (0,12 kat), oda tavanına (ROOM_CEIL) ya da zemine çarparsa durur; kat atlayamaz. */
 export const HAND_Y = 0.12;
 const inBand = (rel: number) => rel >= -0.1 && rel <= 0.5;   // düşman gövdesi: zeminden 0,5 kata kadar
+/** Atılma: bulunduğun yönde kısa, çok hızlı bir sıçrayış; sırasında vurulmazsın (düşmanın "!" işaretini boşa çıkarmanın yolu). */
+export const DASH_TIME = 0.2, DASH_COOLDOWN = 1.1, DASH_MUL = 6;
+export function dash(n: Scav): boolean {
+  if (n.phase !== "play" || n.climbing || n.dashCd > 0 || n.dashT > 0) return false;
+  n.dashDir = Math.abs(n.input.dx) > 0.2 ? (n.input.dx > 0 ? 1 : -1) : n.face; n.dashT = DASH_TIME; n.dashCd = DASH_COOLDOWN; n.searchId = 0; n.fort = null; n.face = n.dashDir;
+  n.fx.push({ k: "dash", x: n.px, floor: n.floor }); return true;
+}
 /** Elle ok atışı: nişan aldığın yönde/katta ilk düşmana vurur. */
 export function shootArrow(n: Scav, aim?: { dx: number; dy: number }): boolean {
   if (!n.bow || n.ammo <= 0 || n.atkCd > 0 || n.phase !== "play") return false;
@@ -570,20 +577,26 @@ function spawnRaid(n: Scav) {
 }
 function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false) {
   if (f.idle) { f.idle = false; alarm(n, f); }
+  if (!quiet) n.hitStop = Math.max(n.hitStop, crit ? 0.09 : 0.04);
   f.hp -= dmg; f.hitT = 0.2; if (!quiet) n.fx.push({ k: "hit", x: f.x, floor: f.floor, dmg: Math.round(dmg), crit });
   if (f.hp <= 0 && n.foes.includes(f)) { n.foes = n.foes.filter(q => q !== f); n.kills++; if (f.id <= n.guardCount && !n.killed.includes(f.id)) n.killed.push(f.id); n.fx.push({ k: "die", x: f.x, floor: f.floor });
     if (f.boss) { const bonus = 12 * n.site.tier; n.money += bonus; n.fx.push({ k: "loot", text: `+${bonus} bakır (bekçibaşı)`, x: f.x, floor: f.floor }); } }
 }
 
 /** Zamanı ilerlet. */
+/** Harabenin hızı: tüm süreler (yürüme, arama, baskın, bekleme) bu kadar hızlı akar; vuruşta zaman kısa süre neredeyse durur. */
+export const TEMPO = 1.3;
 export function stepScav(n: Scav, dt: number) {
-  if (n.phase !== "play") return; dt = Math.min(dt, 0.05); n.time += dt; n.atkFx = Math.max(0, n.atkFx - dt); n.castT = Math.max(0, n.castT - dt); n.foundT = Math.max(0, n.foundT - dt);
+  if (n.phase !== "play") return; dt = Math.min(dt, 0.05);
+  if (n.hitStop > 0) { n.hitStop = Math.max(0, n.hitStop - dt); dt *= 0.15; }   // vuruşa ağırlık: kısa duraksama
+  dt *= TEMPO; n.dashT = Math.max(0, n.dashT - dt); n.dashCd = Math.max(0, n.dashCd - dt);
+  n.time += dt; n.atkFx = Math.max(0, n.atkFx - dt); n.castT = Math.max(0, n.castT - dt); n.foundT = Math.max(0, n.foundT - dt);
   // baskın sayacı yalnız bekçiler fark edince işler; baskından sonra 10 sn durur
   if (n.alerted) { if (n.raidHold > 0) n.raidHold = Math.max(0, n.raidHold - dt); else { n.raidT -= dt; if (n.raidT <= 0) spawnRaid(n); } }
   for (const q of [...n.spellQ]) { q.t -= dt; if (q.t <= 0) { n.spellQ = n.spellQ.filter(x => x !== q); launchSpell(n, q); } }
   if (n.spell) n.spell.cd = Math.max(0, n.spell.cd - dt);
   // yönlendirme
-  const { dx, dy } = n.input; const moveIn = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2; n.moving = false;
+  let { dx, dy } = n.input; if (n.dashT > 0) { dx = n.dashDir; dy = 0; } const moveIn = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2; n.moving = false;
   if (moveIn && n.searchId) n.searchId = 0;
   if (moveIn && n.fort) n.fort = null;
   const px0 = n.px;
@@ -595,7 +608,7 @@ export function stepScav(n: Scav, dt: number) {
       if (Math.abs(n.py - Math.round(n.py)) <= 0.02) n.py = Math.round(n.py);
     } else {
       if (Math.abs(dx) > 0.2) {
-        const [lo, hi] = freeRange(n, n.floor); let nx = n.px + dx * speedOf(n) * dt; n.face = dx > 0 ? 1 : -1; n.moving = true;
+        const [lo, hi] = freeRange(n, n.floor); let nx = n.px + dx * speedOf(n) * (n.dashT > 0 ? DASH_MUL : 1) * dt; n.face = dx > 0 ? 1 : -1; n.moving = true;
         const lk = n.locks.find(l => l.floor === n.floor && !l.open && ((l.side === "R" && nx >= l.x - 3) || (l.side === "L" && nx <= l.x + 3)));
         if (lk) { const ki = n.keys.indexOf(lk.key); if (ki >= 0) { n.keys.splice(ki, 1); lk.open = true; n.fx.push({ k: "unlock", x: lk.x, floor: lk.floor }); } else { n.fx.push({ k: "locked", x: lk.x, floor: lk.floor }); nx = lk.side === "R" ? lk.x - 3 : lk.x + 3; } }
         n.px = Math.max(lo, Math.min(hi, nx));
@@ -633,7 +646,7 @@ export function stepScav(n: Scav, dt: number) {
       if (sp.trapped && !sp.seen && sp.prog >= 0.6) { sp.seen = true; n.fx.push({ k: "combo", tag: "Tuzak var!", x: sp.x, floor: sp.floor }); }
       if (sp.prog >= 1) {
         if (sp.trapped) { sp.trapped = false; const dm = (3 + n.site.tier * 2) * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); n.fx.push({ k: "combo", tag: "Tuzak!", x: sp.x, floor: sp.floor }); }
-        const st = sp.stages[sp.stage]; sp.stage++; sp.prog = 0; n.searchId = 0; n.searchWait = 1.1; applyStage(n, sp, st); n.fx.push({ k: "spot", x: sp.x, floor: sp.floor });
+        const st = sp.stages[sp.stage]; sp.stage++; sp.prog = 0; n.searchId = 0; n.searchWait = 0.5; applyStage(n, sp, st); n.fx.push({ k: "spot", x: sp.x, floor: sp.floor });
         if (sp.stage >= SPOT_STAGES) { sp.done = true; n.searchId = 0; n.searched++; }
       }
     }
@@ -693,7 +706,7 @@ export function stepScav(n: Scav, dt: number) {
     const d = n.px - f.x;
     if (Math.abs(d) > 5.5) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - 5, sp * dt), dt, freeRange(n, f.floor)); }
     else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = 1.5; if (!exposed) continue;
-      if (n.moving && n.rng.chance(60)) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
+      if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }
   if (n.hp <= 0) { n.hp = 0; n.phase = "over"; n.result = "dead"; return; }
