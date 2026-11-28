@@ -723,8 +723,8 @@ export function stepScav(n: Scav, dt: number) {
     const t = same[0];
     if (t) {
       const dist = Math.abs(t.x - n.px); const crit = n.rng.chance(8);
-      if (n.bow && n.ammo > 0 && dist <= 80) { n.ammo--; n.shots++; n.atkCd = 1 / n.rate; n.atkFx = 0.25; n.face = t.x > n.px ? 1 : -1; n.fx.push({ k: "shot", from: n.px, to: t.x, floor: n.floor }); hurtFoe(n, t, n.dmg * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2), crit); }
-      else if (dist <= 8) { n.atkCd = n.dual ? 0.95 : 0.85; n.atkFx = 0.25; n.face = t.x > n.px ? 1 : -1; hurtFoe(n, t, n.melee * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2), crit); if (n.perks.includes("islatir") && n.foes.includes(t)) t.wet = WET_SECS; }
+      // yay otomatik atmaz: oklar sayılı, ne zaman atacağına sen karar verirsin (ok düğmesi, shootArrow); yakındaki düşmana yalnız yakın vuruş otomatik
+      if (dist <= 8) { n.atkCd = n.dual ? 0.95 : 0.85; n.atkFx = 0.25; n.face = t.x > n.px ? 1 : -1; hurtFoe(n, t, n.melee * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2), crit); if (n.perks.includes("islatir") && n.foes.includes(t)) t.wet = WET_SECS; }
     }
   }
 }
