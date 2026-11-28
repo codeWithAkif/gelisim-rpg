@@ -115,8 +115,10 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const rimg = img("harabe_oda_" + site.place);
     if (rimg) {
       // oda panelleri yan yana dizilir (her oda 100 birim); çift odalar aynalanır, böylece kenarlar birbirine uyar
-      for (let k = 0; k < n.w / ROOM_W; k++) { const x0 = X(k * ROOM_W), x1 = X((k + 1) * ROOM_W); if (x1 < -2 || x0 > W + 2) continue;
-        g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, fh()); g.clip(); if (k % 2) { g.translate(x0 + x1, 0); g.scale(-1, 1); } { const cw = rimg.naturalWidth * Math.min(1, ROOM_W / 100); g.drawImage(rimg, (rimg.naturalWidth - cw) / 2, 0, cw, rimg.naturalHeight, x0, y0, x1 - x0, fh()); } g.restore(); }
+      for (let k = 0; k < n.edges.length - 1; k++) { const ex0 = n.edges[k], ex1 = n.edges[k + 1]; const x0 = X(ex0), x1 = X(ex1); if (x1 < -2 || x0 > W + 2) continue;
+        // geniş salon: panel birkaç parçaya bölünür ve aynalanır (resim gerilmez)
+        const segs = Math.max(1, Math.round((ex1 - ex0) / ROOM_W)); const sw = (x1 - x0) / segs;
+        for (let sI = 0; sI < segs; sI++) { const a = x0 + sI * sw, b = a + sw; g.save(); g.beginPath(); g.rect(a, y0, sw, fh()); g.clip(); if ((k + sI) % 2) { g.translate(a + b, 0); g.scale(-1, 1); } { const cw = rimg.naturalWidth * Math.min(1, ((ex1 - ex0) / segs) / 100); g.drawImage(rimg, (rimg.naturalWidth - cw) / 2, 0, cw, rimg.naturalHeight, a, y0, sw, fh()); } g.restore(); } }
       g.strokeStyle = "rgba(20,16,10,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();
       const lk0 = n.locks.find(l => l.floor === f);
       if (lk0) { const dim2 = img(lk0.open ? "harabe_kapi_acik" : "harabe_kilit_kapi"); if (dim2) { const hh = fh() * 0.82, ww = hh * dim2.naturalWidth / dim2.naturalHeight; g.drawImage(dim2, X(lk0.x) - ww / 2, y1 - 8 - hh, ww, hh); } }
@@ -131,7 +133,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // tuğla/tahta çizgileri
     g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(0, y0 + (fh() / 5) * k); g.lineTo(W, y0 + (fh() / 5) * k); g.stroke(); }
     // oda ayırıcı duvarlar (x=100, 200)
-    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of Array.from({ length: Math.max(0, Math.floor(n.w / ROOM_W) - 1) }, (_, i) => (i + 1) * ROOM_W)) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
+    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of n.edges.slice(1, -1)) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
     // zemin ve tavan
     g.fillStyle = "#2A2218"; g.fillRect(0, y1 - 10, W, 10); g.fillRect(0, y0, W, 5);
     g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();

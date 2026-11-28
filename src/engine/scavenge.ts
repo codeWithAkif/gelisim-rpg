@@ -44,7 +44,16 @@ export function scavSpellInfo(cfg: Config, id: string): { kind: SpellKind; mul: 
 export const ROOM_W = 70;               // bir oda 70 birim genişlikte (dar odalar: kutular ve işler sık)
 export const EXIT_X = 8;               // çıkış, zemin katın solunda
 /** Yapının genişliği: oda sayısı × oda genişliği. */
-export const siteW = (site: { rooms: number }) => site.rooms * ROOM_W;
+export const siteW = (site: { rooms: number }) => site.rooms * ROOM_W;   // en dar (tüm odalar dar) toplam genişlik
+/** Oda sınırları (x): ilk ve son oda hep ROOM_W (merdivenler orada); aradakiler dar (70), orta (100) ya da geniş salon (140). Yerleşim tohumundan, her girişte aynı. */
+export const ROOM_WIDTHS = [70, 100, 140];
+export function roomEdges(rooms: number, seed: number): number[] {
+  const r = new Rng(seed ^ 0x1b873593); const e = [0];
+  for (let k = 0; k < rooms; k++) { const mid = k > 0 && k < rooms - 1; const roll = r.next(); e.push(e[k] + (mid ? (roll < 0.4 ? ROOM_WIDTHS[0] : roll < 0.75 ? ROOM_WIDTHS[1] : ROOM_WIDTHS[2]) : ROOM_W)); }
+  return e;
+}
+/** Bu x hangi odada (0'dan). */
+export const roomIndex = (edges: number[], x: number) => { for (let i = 0; i < edges.length - 1; i++) if (x < edges[i + 1]) return i; return Math.max(0, edges.length - 2); };
 /** Katlar arası merdiven: çift aralıklarda sağda, tek aralıklarda solda. */
 export const ladderAt = (w: number, gap: number) => (gap % 2 === 0 ? w - ROOM_W * 1.5 : ROOM_W * 1.5);
 
@@ -262,7 +271,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface Scav {
   site: ScavSite; seed: number; rng: Rng; time: number; phase: "play" | "over"; result?: "exit" | "dead"; load: Loadout;
-  w: number; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
+  w: number; edges: number[]; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
   spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number }[];
   bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; drops: Drop[]; picked: number[]; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
@@ -324,8 +333,8 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const perks = ["cobanin_cizmesi:camur", "bekcibasi_kilici:islatir", "komurlesmis_yay:yay_sek", "sarnic_feneri:fener", "kul_maskesi:maske"].filter(x => worn.has(x.split(":")[0])).map(x => x.split(":")[1]);
   // yerleşim (odalar, sandıklar, bekçiler) kayda bağlı sabit tohumdan; savaş ve baskınlar her girişte başka
   const rng = new Rng(layoutSeed(s, site.id, level)); const run = new Rng(seed); const spots: Spot[] = []; let id = 1; const locks: Lock[] = [];
-  const W = siteW(site); const ladders = Array.from({ length: Math.max(0, site.floors - 1) }, (_, g) => ladderAt(W, g));
-  if (site.vault) for (let f = 0; f < site.floors; f++) { const side = f % 2 === 0 ? "R" : "L"; locks.push({ floor: f, side, x: side === "R" ? W - ROOM_W : ROOM_W, key: f, open: false }); }
+  const edges = roomEdges(site.rooms, layoutSeed(s, site.id, level)); const W = edges[edges.length - 1]; const ladders = Array.from({ length: Math.max(0, site.floors - 1) }, (_, g) => ladderAt(W, g));
+  if (site.vault) for (let f = 0; f < site.floors; f++) { const side = f % 2 === 0 ? "R" : "L"; locks.push({ floor: f, side, x: side === "R" ? edges[site.rooms - 1] : edges[1], key: f, open: false }); }
   const lockOf = (f: number) => locks.find(l => l.floor === f);
   const vaultSpan = (f: number): [number, number] => { const l = lockOf(f)!; return l.side === "R" ? [l.x + 18, W - 18] : [18, l.x - 18]; };
   const freeSpan = (f: number): [number, number] => { const l = lockOf(f); return !l ? [f === 0 ? 40 : 24, W - 24] : l.side === "R" ? [f === 0 ? 40 : 24, l.x - 20] : [l.x + 20, W - 24]; };
@@ -393,14 +402,14 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   for (const l of locks) if (sv.opened.includes(l.floor)) l.open = true;
   const doors: Door[] = [];
   for (let f = 0; f < site.floors; f++) for (let k = 1; k < site.rooms; k++) {
-    const x = k * ROOM_W; if (locks.some(l => l.floor === f && l.x === x)) continue;   // kilitli oda kapısı zaten kapı
+    const x = edges[k]; if (locks.some(l => l.floor === f && l.x === x)) continue;   // kilitli oda kapısı zaten kapı
     const level = Math.max(1, Math.min(DOOR_MAX_LEVEL, sv.doors?.[`${f}:${x}`] ?? 1)); doors.push({ floor: f, x, level, hp: level * DOOR_BASE, state: "open" });
   }
   const alive = guards.filter(g => !sv.killed.includes(g.id));
   const dropsLeft = drops.filter(d => !(sv.picked ?? []).includes(d.id));
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
-    site, seed, rng: run, w: W, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
+    site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell,
@@ -493,7 +502,7 @@ export function castSpell(n: Scav, aim?: { dx: number; dy: number }): boolean {
 const spellMul = (n: Scav) => n.tr.spellPow;
 function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number }) {
   const sp = n.spell; if (!sp) return; const wide = n.tr.spellShots >= 3 ? 1.3 : 1;
-  n.proj.push({ id: n.gid++, kind: sp.kind, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: Math.floor((n.px + q.dir * 5) / ROOM_W) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
+  n.proj.push({ id: n.gid++, kind: sp.kind, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
 }
 /** Gerçekçilik: iki x arasında bu katta kapalı kapı ya da kilitli kapı varsa en yakınının x'i. Ok, büyü ve vuruş kapalı kapıdan geçmez. */
 export function wallBetween(n: Scav, floor: number, xa: number, xb: number): number | undefined {
@@ -696,7 +705,7 @@ export function stepScav(n: Scav, dt: number) {
       if (pj.y !== undefined) { pj.y += pj.slope! * st; const lo = pj.floor - 0.05, hi = pj.floor + ROOM_CEIL;
         if (pj.y > hi || pj.y < lo) { pj.y = pj.y > hi ? 2 * hi - pj.y : 2 * lo - pj.y; if (!wallBounce("y")) { n.proj = n.proj.filter(q => q !== pj); explode(n, pj); continue; } } }
       const hit0 = n.foes.some(f => onFloor(f, pj) && f.climbT <= 0 && Math.abs(f.x - pj.x) <= 5);
-      if (!hit0 && Math.floor(pj.x / ROOM_W) !== (pj.room ?? Math.floor(x0 / ROOM_W))) { if (!wallBounce("x")) { n.proj = n.proj.filter(q => q !== pj); explode(n, pj); } continue; }
+      if (!hit0 && roomIndex(n.edges, pj.x) !== (pj.room ?? roomIndex(n.edges, x0))) { if (!wallBounce("x")) { n.proj = n.proj.filter(q => q !== pj); explode(n, pj); } continue; }
     } else {
       // ateş/buz dışındakiler kapalı kapıdan ve tavandan/zeminden geçemez: çarptığı yerde patlar
       const w = wallBetween(n, pj.floor, x0, pj.x);
