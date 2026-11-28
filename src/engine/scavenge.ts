@@ -19,7 +19,7 @@ import { trapsOwned, trapEffect } from "./engineering";
 import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
-import { FOE_KINDS, rollKind, withKind, type FoeKind } from "./foekinds";
+import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 
 /** Harabede büyü karşılıkları: büyü türü, hasar çarpanı, patlama yarıçapı. */
 export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
@@ -760,7 +760,7 @@ export function stepScav(n: Scav, dt: number) {
       if (f.cd <= 0 && Math.abs(d) > 9 && Math.abs(d) <= 28) { f.lungeW = 0.32; f.wind = 0.32; continue; }
     }
     if (Math.abs(d) > 5.5) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - 5, sp * dt), dt, freeRange(n, f.floor)); }
-    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = 0.2; if (!exposed) continue;
+    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = STRIKE_TIME + RECOVER_TIME; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }
