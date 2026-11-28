@@ -5,6 +5,7 @@ import { newGame, type GameState } from "../src/engine/state";
 import { grantRelic } from "../src/engine/relics";
 import { createScav, stepScav, setInput, beginSearch, nearSpot, placeTrap, castSpell, leave, atExit, finishScav, scavSite, scavTraits, canStartScav, loadoutOptions, bagUsed, trapsInHand, ladderAt, FOUND_WEAPONS, SPOT_STAGES, type Scav, type SFoe } from "../src/engine/scavenge";
 import { maxHp } from "../src/engine/combat";
+import { TEMPO, dash, DASH_COOLDOWN } from "../src/engine/scavenge";
 
 const fresh = () => { const s = newGame(cfg, 4); s.quests.kurt = { status: "bitti", count: 1 }; s.location = "koru"; s.energy = 90; return s; };
 const run = (n: Scav, sec: number) => { for (let t = 0; t < sec / 0.05 && n.phase === "play"; t++) stepScav(n, 0.05); };
@@ -42,8 +43,8 @@ test("fark edilmeden baskın gelmez; bekçi uyanınca uluma ve 40 sn sonra bask�
   run(n, 120); expect(n.wave).toBe(0); expect(n.alerted).toBe(false);
   g.floor = n.floor; g.x = n.px + 30; n.fx = []; run(n, 0.1);
   expect(n.alerted).toBe(true); expect(n.fx.some(f => f.k === "alarm" && !f.human)).toBe(true);
-  n.foes = []; run(n, 39); expect(n.wave).toBe(0); run(n, 2); expect(n.wave).toBe(1); expect(n.raidHold).toBeGreaterThan(8);
-  const r0 = n.raidT; run(n, 9); expect(n.raidT).toBe(r0);                     // bekleme sırasında sayaç sabit
+  n.foes = []; run(n, 39 / TEMPO); expect(n.wave).toBe(0); run(n, 2 / TEMPO); expect(n.wave).toBe(1); expect(n.raidHold).toBeGreaterThan(8);
+  const r0 = n.raidT; run(n, 6 / TEMPO); expect(n.raidT).toBe(r0);                     // bekleme sırasında sayaç sabit
 });
 
 test("baskın gelir; yaysız yumrukla bile vurulur", () => {
@@ -397,4 +398,21 @@ test("eşsiz eşyaların harabe etkileri: çizme çamuru, kılıç ıslatır, ya
   wear("weapon", "bekcibasi_kilici"); const sw = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "melee", id: "bekcibasi_kilici" }); sw.raidT = 999; const f = foe(sw.px + 4, { hp: 900, max: 900, speed: 0, dmg: 0, cd: 99 }); sw.foes = [f]; run(sw, 1.2);
   expect(sw.perks).toContain("islatir"); expect(f.wet ?? 0).toBeGreaterThan(0);
   wear("head", "kul_maskesi"); const ash = createScav(cfg, s, scavSite("ardic_kul")!, 3, { kind: "yumruk" }); expect(ash.perks).toContain("maske");
+});
+
+test("tempo ve atılma: atılma hızlı sıçrar, sırasında vurulmazsın, soğuması var; vuruş kısa süre zamanı yavaşlatır", () => {
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = []; n.px = 30;
+  const x0 = n.px; expect(dash(n)).toBe(true); expect(dash(n)).toBe(false);                         // soğuma
+  run(n, 0.3); expect(n.px - x0).toBeGreaterThan(20);                                              // normal yürüyüşten çok uzağa gitti
+  const walk = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); walk.raidT = 999; walk.foes = []; walk.px = 30; setInput(walk, 1, 0); run(walk, 0.3);
+  expect(n.px - x0).toBeGreaterThan((walk.px - 30) * 2);
+  // atılırken vurulmazsın
+  const m = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); m.raidT = 999; m.hp = m.maxHp = 100; m.px = 40; m.foes = [foe(m.px + 3, { speed: 0, dmg: 30, cd: 0, wind: 0.01 })];
+  dash(m); m.dashDir = -1; run(m, 0.1); expect(m.hp).toBe(100);
+  // soğuma geçince yeniden atılır
+  run(m, DASH_COOLDOWN / TEMPO + 0.2); expect(dash(m)).toBe(true);
+  // tempo: aynı gerçek sürede daha çok oyun zamanı
+  const a = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); a.raidT = 999; a.foes = []; run(a, 1); expect(a.time).toBeGreaterThan(1.2);
+  // vuruş duraksaması: vurunca zaman bir an yavaşlar
+  const h = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); h.raidT = 999; h.foes = [foe(h.px + 4, { hp: 900, max: 900, speed: 0, dmg: 0, cd: 99 })]; run(h, 0.2); expect(h.hitStop >= 0).toBe(true);
 });
