@@ -118,6 +118,12 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 
 15, 20… seviyelerde bol bakır (40 × zorluk × k). Kod: `SITE_REWARDS`, `rewardFor`, `siteLevel` (`engine/scavenge.ts`); eşyalar `content/gear.ts`.
 
+## Harabe: sıklık ve çekim (boş yürüyüş kalmasın)
+
+- **Dar odalar:** oda 100 yerine 70 birim (`ROOM_W`); kutular ve kapılar sıklaştı, yürüyüş kısaldı. Bekçiler 38 birimden uyanır (karanlıkta 24).
+- **Yolda küçük ödüller:** her katta 2 tane; üzerinden geçince kendiliğinden alınır (bakır, ok, ip/demir parça). Alınanlar kayıtta tutulur, bir sonraki girişte yoktur; seviye atlayınca yeniden çıkar.
+- **Uzaktan görünen hedefler:** aranmamış kutular altın nabızla parlar; ekran dışındaki en yakın kutu, uyuyan bekçi, kilitli oda ya da merdiven (ve işin bitince çıkış) ekran kenarında yön okuyla gösterilir.
+
 ## Harabe: tempo ve atılma
 
 Harabe hızlı aksiyon gibi hissettirmeli:

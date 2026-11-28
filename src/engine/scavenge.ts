@@ -40,12 +40,12 @@ export function scavSpellInfo(cfg: Config, id: string): { kind: SpellKind; mul: 
   return { kind, mul: Math.max(0.4, Math.min(5.5, dmg / 6)), r: 10 + area * 1.2, cd: 8 + (sp.manaCost ?? 10) / 2 };
 }
 
-export const ROOM_W = 100;              // bir oda 100 birim genişlikte
+export const ROOM_W = 70;               // bir oda 70 birim genişlikte (dar odalar: kutular ve işler sık)
 export const EXIT_X = 8;               // çıkış, zemin katın solunda
 /** Yapının genişliği: oda sayısı × oda genişliği. */
 export const siteW = (site: { rooms: number }) => site.rooms * ROOM_W;
 /** Katlar arası merdiven: çift aralıklarda sağda, tek aralıklarda solda. */
-export const ladderAt = (w: number, gap: number) => (gap % 2 === 0 ? w - 150 : 150);
+export const ladderAt = (w: number, gap: number) => (gap % 2 === 0 ? w - ROOM_W * 1.5 : ROOM_W * 1.5);
 
 interface LootEntry { item?: string; money?: [number, number]; weapon?: boolean; w: number; n?: [number, number] }
 /**
@@ -113,7 +113,7 @@ const ruleOf = (n: { site: { id: string } }) => SITE_RULES[n.site.id]?.id;
 export const sitesAt = (place: string) => SCAV_SITES.filter(x => x.place === place).sort((a, b) => a.tier - b.tier);
 
 /* ---------- kalıcı durum: boşaltılan sandık boş kalır ---------- */
-export interface HarabeSave { stages: Record<number, number>; opened: number[]; keys: number[]; killed: number[]; ground: { item: string; x: number; floor: number }[]; doors?: Record<string, number>; level?: number }
+export interface HarabeSave { stages: Record<number, number>; opened: number[]; keys: number[]; killed: number[]; ground: { item: string; x: number; floor: number }[]; doors?: Record<string, number>; level?: number; picked?: number[] }
 export function harabeSave(s: GameState, siteId: string): HarabeSave {
   const all = (s.harabe ??= {}); return (all[siteId] ??= { stages: {}, opened: [], keys: [], killed: [], ground: [] });
 }
@@ -252,6 +252,8 @@ export const DOOR_BASE = 200, DOOR_MAX_LEVEL = 10;
 export const doorMax = (d: Door) => d.level * DOOR_BASE;
 /** Güçlendirmek: kapının önünde durup beklenir; seviye yükseldikçe uzar. */
 export const fortifySeconds = (d: Door) => d.state === "broken" ? 2.5 : 2 + d.level * 0.35;
+/** Yolda toplanan küçük ödüller: üzerinden geçince kendiliğinden alınır (bakır, ok, ip/demir parça). */
+export interface Drop { id: number; x: number; floor: number; kind: "coin" | "ok" | "mat"; item?: string; n: number }
 export interface Lock { floor: number; x: number; side: "R" | "L"; key: number; open: boolean }
 export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
@@ -262,7 +264,7 @@ export interface Scav {
   w: number; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
   spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number }[];
-  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
+  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; drops: Drop[]; picked: number[]; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
   foundWeapons: string[]; weaponId: string; castT: number; foundT: number; armor: number; tr: ScavTraits; searched: number; shots: number; kills: number; found: number; fx: SFx[];
   ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null };
 }
@@ -329,7 +331,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const place = (f: number, span: [number, number], count: number, vault: boolean) => {
     const xs: number[] = [];
     for (let k = 0; k < count; k++) {
-      let x = 0; for (let t = 0; t < 40; t++) { x = span[0] + rng.next() * (span[1] - span[0]); if (xs.every(q => Math.abs(q - x) > 30) && ladders.every(l => Math.abs(l - x) > 22)) break; }
+      let x = 0; for (let t = 0; t < 40; t++) { x = span[0] + rng.next() * (span[1] - span[0]); if (xs.every(q => Math.abs(q - x) > (vault ? 14 : 24)) && ladders.every(l => Math.abs(l - x) > 16)) break; }
       xs.push(x);
       const roll = () => { const a = rollStage(site, rng); if (!vault) return a; const b = rollStage(site, rng); return b.time > a.time ? b : a; };
       spots.push({ id: id++, x, floor: f, vault, name: site.names[rng.int(0, site.names.length - 1)], stages: Array.from({ length: SPOT_STAGES }, () => roll()), stage: 0, prog: 0, done: false });
@@ -375,6 +377,14 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     spots.push({ id: CHEST_ID, x, floor: bf, vault: true, name: "Mühürlü sandık", stages: [{ kind: "money", money: 12 * site.tier * k, time: 2.5 }, { kind: "item", item: "yara_merhemi", n: 2, time: 2.5 }, last], stage: 0, prog: 0, done: false });
   }
   if (rid === "tuzak") { const tr = new Rng(layoutSeed(s, site.id, level) ^ 0x5bd1e995); for (const sp of spots) if (!sp.vault && tr.chance(30)) sp.trapped = true; }
+  // yolda küçük ödüller (ayrı tohum: yerleşim değişmez): katta 2 tane; üzerinden geçince alınır
+  const dr = new Rng(layoutSeed(s, site.id, level) ^ 0x2545f491); const drops: Drop[] = []; let did = 8000;
+  for (let f = 0; f < site.floors; f++) for (let k = 0; k < 2; k++) {
+    const [lo, hi] = freeSpan(f); let x = lo + dr.next() * (hi - lo);
+    for (let t = 0; t < 30 && (spots.some(q => q.floor === f && Math.abs(q.x - x) < 12) || ladders.some(l => Math.abs(l - x) < 10)); t++) x = lo + dr.next() * (hi - lo);
+    const roll = dr.next(); const kind: Drop["kind"] = roll < 0.55 ? "coin" : roll < 0.8 ? "ok" : "mat";
+    drops.push({ id: did++, x, floor: f, kind, ...(kind === "mat" ? { item: dr.chance(60) ? "ip" : "demir_parca" } : kind === "ok" ? { item: "ok" } : {}), n: kind === "coin" ? Math.round((2 + site.tier) * (1 + 0.2 * L)) : kind === "ok" ? 2 : 1 });
+  }
   // kayıtlı durum: boşaltılan sandık boş, açılan kapı açık, öldürülen bekçi yok, yerde bırakılanlar yerde
   const sv = harabeSave(s, site.id);
   for (const sp of spots) { const st = sv.stages[sp.id] ?? 0; sp.stage = Math.min(SPOT_STAGES, st); sp.done = st >= SPOT_STAGES; }
@@ -385,9 +395,10 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     const level = Math.max(1, Math.min(DOOR_MAX_LEVEL, sv.doors?.[`${f}:${x}`] ?? 1)); doors.push({ floor: f, x, level, hp: level * DOOR_BASE, state: "open" });
   }
   const alive = guards.filter(g => !sv.killed.includes(g.id));
+  const dropsLeft = drops.filter(d => !(sv.picked ?? []).includes(d.id));
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
-    site, seed, rng: run, w: W, alerted: false, mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
+    site, seed, rng: run, w: W, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell,
@@ -629,6 +640,14 @@ export function stepScav(n: Scav, dt: number) {
     }
   }
   n.climbing = Math.abs(n.py - Math.round(n.py)) > 0.02; n.floor = Math.round(n.py); if (n.climbing) n.moving = false;
+  // yolda küçük ödüller: üzerinden geçince alınır (çanta doluysa ok ve malzeme yerde kalır)
+  if (!n.climbing) for (const d of [...n.drops]) {
+    if (d.floor !== n.floor || Math.abs(d.x - n.px) > 5) continue;
+    if (d.kind === "coin") { n.money += d.n; n.fx.push({ k: "loot", text: `+${d.n} bakır`, x: d.x, floor: d.floor }); }
+    else if (d.kind === "ok" && n.bow) { n.ammo += d.n; n.fx.push({ k: "loot", text: `+${d.n} ok`, x: d.x, floor: d.floor }); }
+    else { const id = d.item!; if (!canStore(n, id)) continue; n.bag[id] = (n.bag[id] ?? 0) + d.n; n.fx.push({ k: "loot", text: `+${d.n} ${id}`, x: d.x, floor: d.floor }); }
+    n.drops = n.drops.filter(q => q !== d); n.picked.push(d.id); n.found += d.kind === "coin" ? 0 : d.n;
+  }
   // arama: kutunun yanında durunca kendiliğinden başlar; hareket edince bırakılır; her aşama arasında kısa bir ara vardır
   n.searchWait = Math.max(0, n.searchWait - dt);
   if (n.fort) {
@@ -701,7 +720,7 @@ export function stepScav(n: Scav, dt: number) {
   for (const f of [...n.foes]) {
     f.hitT = Math.max(0, f.hitT - dt); f.cd -= dt; if (f.wet) f.wet = Math.max(0, f.wet - dt); f.root = Math.max(0, f.root - dt); f.slow = Math.max(0, f.slow - dt);
     if (f.burn > 0) { f.burn -= dt; hurtFoe(n, f, n.dmg * 0.12 * dt, false, true); if (!n.foes.includes(f)) continue; }
-    if (f.idle) { if (f.floor === n.floor && Math.abs(f.x - n.px) <= (ruleOf(n) === "karanlik" ? 28 : 48) * (n.perks.includes("fener") ? 0.75 : 1) && !n.climbing) { f.idle = false; alarm(n, f); } else continue; }   // bekçi: yaklaşınca uyanır, ötekileri çağırır
+    if (f.idle) { if (f.floor === n.floor && Math.abs(f.x - n.px) <= (ruleOf(n) === "karanlik" ? 24 : 38) * (n.perks.includes("fener") ? 0.75 : 1) && !n.climbing) { f.idle = false; alarm(n, f); } else continue; }   // bekçi: yaklaşınca uyanır, ötekileri çağırır
     if (f.climbT > 0) { f.climbT -= dt; if (f.climbT <= 0) f.floor = f.toFloor; continue; }
     if (f.root > 0) continue;
     const sp = f.speed * (f.slow > 0 ? 0.45 : 1) * (ruleOf(n) === "camur" && f.floor === 0 ? 0.8 : 1);
@@ -760,14 +779,14 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
   const ground = n.ground.map(g => ({ item: g.item, x: g.x, floor: g.floor }));
   // ölünce çanta düştüğün yerde kalır; geri gelip alabilirsin
   if (dead) for (const [item, k] of Object.entries(n.bag)) for (let i = 0; i < k; i++) ground.push({ item, x: n.px + (i % 5) * 3 - 6, floor: n.floor });
-  sv.ground = ground.slice(-40);
+  sv.ground = ground.slice(-40); sv.picked = [...new Set([...(sv.picked ?? []), ...n.picked])];
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır
   const learned = n.learned.filter(id => discover(s, id));
-  const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
+  const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.picked = []; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
   const items = dead ? {} : { ...n.bag }; const lostItems = dead ? { ...n.bag } : {}; const money = dead ? Math.floor(n.money / 2) : n.money;
   s.money += money; const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
