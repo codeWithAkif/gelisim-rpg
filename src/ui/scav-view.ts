@@ -16,6 +16,7 @@ import {
 import { itemInfo } from "../engine/inventory";
 import { ENEMIES } from "../content/world";
 import { FOE_KINDS, kindArt, kindSheet } from "../engine/foekinds";
+import { foePose, type Pose } from "./foe-pose";
 import { artUrl, itemPic } from "./art";
 import { esc } from "./sketch";
 import { sfx, buzz, howl, harabeAudio, harabeSteps } from "./feel";
@@ -108,6 +109,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     <div class="sc-bar"><span id="scAmmo"></span><button class="btn small" id="scBag" data-c="bag"></button></div>
     <div class="nb-card" id="scPause" hidden></div>`;
   document.body.appendChild(el);
+  if (import.meta.env.DEV) (window as unknown as { __scav?: Scav }).__scav = n;   // yalnız geliştirmede: tarayıcı denemeleri için
   const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!;
   const pauseEl = el.querySelector<HTMLElement>("#scPause")!; const tip = el.querySelector<HTMLElement>("#scTip")!;
   { const rl = siteRule(site); const lvl = n.level > 1 ? `Seviye ${n.level}${n.level % 5 === 0 ? ": mühürlü sandık var!" : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
@@ -195,11 +197,13 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     g.restore();
   }
   const gy = (fl: number) => floorBottom(fl) - 10;     // fl float olabilir (merdivende)
-  const drawFoeOrDog = (key: string, sheet: string | null, moving: boolean, x: number, fl: number, h: number, right: boolean, now: number, alpha = 1, tint = "none") => {
+  const drawFoeOrDog = (key: string, sheet: string | null, moving: boolean, x: number, fl: number, h: number, right: boolean, now: number, alpha = 1, tint = "none", pose?: Pose) => {
     const qd = sheet && moving ? quad(sheet, walkFrame(now, x)) : null;
-    if (qd) { drawQuad(g, qd, X(x), gy(fl), h * sc(), right, tint, alpha); return true; }
-    const im = img(key); if (!im) return false; const gt = gait(now, x, moving); const hh = h * sc(), w = hh * im.naturalWidth / im.naturalHeight;
-    g.save(); g.globalAlpha = alpha; g.translate(X(x), gy(fl) + gt.dy * sc()); g.rotate(gt.rot); if (right) g.scale(-1, 1); g.filter = tint; g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); return true;
+    // pose: tek karelik çizimler için yürüme, çömelme ve atılma dönüşümü (ayak noktasından)
+    const withPose = (fn: () => void) => { if (!pose) { fn(); return; } const px = X(x + pose.dx), py = gy(fl) + pose.dy * h * sc(); g.save(); g.translate(px, py); g.rotate(pose.rot); g.scale(pose.sx, pose.sy); g.translate(-X(x), -gy(fl)); fn(); g.restore(); };
+    if (qd) { withPose(() => drawQuad(g, qd, X(x), gy(fl), h * sc(), right, tint, alpha)); return true; }
+    const im = img(key); if (!im) return false; const gt = pose ? { dy: 0, rot: 0 } : gait(now, x, moving); const hh = h * sc(), w = hh * im.naturalWidth / im.naturalHeight;
+    withPose(() => { g.save(); g.globalAlpha = alpha; g.translate(X(x), gy(fl) + gt.dy * sc()); g.rotate(gt.rot); if (right) g.scale(-1, 1); g.filter = tint; g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); }); return true;
   };
   function draw(now: number) {
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -248,12 +252,15 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
     for (const f of n.foes) {
-      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const kd = f.kind ? FOE_KINDS[f.kind] : undefined; const h = (wolf ? 9 : 20) * (d?.scale ?? 1) * (f.boss ? 1.6 : 1) * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
+      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const kd = f.kind ? FOE_KINDS[f.kind] : undefined; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * (f.boss ? 1.6 : 1) * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
       const kArt = f.kind && artUrl(kindArt(f.def, f.kind)) ? kindArt(f.def, f.kind) : ""; const kSheet = f.kind && artUrl(kindSheet(f.def, f.kind)) ? kindSheet(f.def, f.kind) : "";
       const key = kArt || (artUrl("dusman_" + f.def) ? "dusman_" + f.def : "dusman_kurt");
+      // çeşidin kendi çizimi varsa boyu genişliğe göre ayarla (yan yatmış ve ayakta çizimler aynı iri görünsün)
+      if (kArt && kd) { const im = img(kArt); if (im) h = (9 * (640 / 393) * kd.scale) / (im.naturalWidth / im.naturalHeight); }
+      const pose = kArt || !(wolf && moving) ? foePose({ kind: f.kind, now, seed: f.id * 1.7, moving: moving && f.idle !== true, wind: f.wind ?? 0, windT: (f.lungeW ?? 0) > 0 ? 0.32 : kd?.wind ?? 0.45, strikeT: f.strikeT ?? 0, lunging: (f.lungeT ?? 0) > 0, hitT: f.hitT, toward: right ? 1 : -1 }) : undefined;
       const base = kd && !kArt ? kd.tint : "none";
       const tint = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base;
-      if (!drawFoeOrDog(key, kSheet || (wolf ? "anim_kurt_yuru" : null), moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), h, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
+      if (!drawFoeOrDog(key, kSheet || (kArt ? null : wolf ? "anim_kurt_yuru" : null), moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), h, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint, pose)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
       if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - h * sc() - 14); }
       if (kd) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); }
       if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
