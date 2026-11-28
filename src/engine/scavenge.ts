@@ -255,7 +255,7 @@ export function defaultLoadout(cfg: Config, s: GameState): Loadout {
 /* ---------- durum ---------- */
 export interface Stage { kind: "empty" | "item" | "money" | "weapon" | "key" | "unique"; spell?: string; key?: number; item?: string; n?: number; money?: number; weapon?: string; time: number }
 export interface Spot { trapped?: boolean; seen?: boolean; vault?: boolean; id: number; x: number; floor: number; name: string; stages: Stage[]; stage: number; prog: number; done: boolean }
-export interface SFoe { kind?: FoeKind; lungeW?: number; lungeT?: number; boss?: boolean; wind?: number; wet?: number; idle?: boolean; id: number; def: string; x: number; floor: number; hp: number; max: number; speed: number; dmg: number; cd: number; human: boolean; climbT: number; toFloor: number; hitT: number; root: number; slow: number; burn: number }
+export interface SFoe { strikeT?: number; kind?: FoeKind; lungeW?: number; lungeT?: number; boss?: boolean; wind?: number; wet?: number; idle?: boolean; id: number; def: string; x: number; floor: number; hp: number; max: number; speed: number; dmg: number; cd: number; human: boolean; climbT: number; toFloor: number; hitT: number; root: number; slow: number; burn: number }
 export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
@@ -741,7 +741,7 @@ export function stepScav(n: Scav, dt: number) {
   // düşmanlar
   const pf = n.floor; const exposed = !n.climbing || Math.abs(n.py - pf) < 0.3;
   for (const f of [...n.foes]) {
-    f.hitT = Math.max(0, f.hitT - dt); f.cd -= dt; if (f.wet) f.wet = Math.max(0, f.wet - dt); f.root = Math.max(0, f.root - dt); f.slow = Math.max(0, f.slow - dt);
+    f.hitT = Math.max(0, f.hitT - dt); if (f.strikeT) f.strikeT = Math.max(0, f.strikeT - dt); f.cd -= dt; if (f.wet) f.wet = Math.max(0, f.wet - dt); f.root = Math.max(0, f.root - dt); f.slow = Math.max(0, f.slow - dt);
     if (f.burn > 0) { f.burn -= dt; hurtFoe(n, f, n.dmg * 0.12 * dt, false, true); if (!n.foes.includes(f)) continue; }
     if (f.idle) { if (f.floor === n.floor && Math.abs(f.x - n.px) <= (ruleOf(n) === "karanlik" ? 24 : 38) * (n.perks.includes("fener") ? 0.75 : 1) && !n.climbing) { f.idle = false; alarm(n, f); } else continue; }   // bekçi: yaklaşınca uyanır, ötekileri çağırır
     if (f.climbT > 0) { f.climbT -= dt; if (f.climbT <= 0) f.floor = f.toFloor; continue; }
@@ -760,7 +760,7 @@ export function stepScav(n: Scav, dt: number) {
       if (f.cd <= 0 && Math.abs(d) > 9 && Math.abs(d) <= 28) { f.lungeW = 0.32; f.wind = 0.32; continue; }
     }
     if (Math.abs(d) > 5.5) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - 5, sp * dt), dt, freeRange(n, f.floor)); }
-    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; if (!exposed) continue;
+    else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = 0.2; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }

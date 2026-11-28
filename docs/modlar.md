@@ -133,7 +133,8 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
   - **Yırtıcı (hızlı):** can ×0,6, hız ×1,55; uzaktan (9-28 birim) hazırlanıp (0,32 sn, "!") sıçrar. Atıl ile sıyrılırsın.
   - **Ağır kurt:** can ×2,3, hız ×0,6, vuruş ×1,9; saldırı hazırlığı 0,85 sn, iki saldırı arası 2,4 sn. Gelişini görüp kaçmak kolay, yakalanınca ağır.
   - **Kalın postlu:** can ×1,6; yakın vuruş ve ok hasarı ×0,55; büyü ve yanma tam vurur (büyüyü ödüllendirir).
-  - Çizim: `dusman_kurt_<hizli|agir|kalin>.webp` (ve istenirse `anim_kurt_<çeşit>_yuru`) varsa o, yoksa temel kurt çizimi ve renk süzgeci kullanılır. Düşmanın üstünde çeşit adı yazar.
+  - Çizim: `dusman_kurt_<hizli|agir|kalin>.webp` (ve istenirse 2×2 kareli `anim_kurt_<çeşit>_yuru.webp`) varsa o, yoksa temel kurt çizimi ve renk süzgeci kullanılır. Düşmanın üstünde çeşit adı yazar. Yeni çizimler gerçek şeffaflık için zeminden kesilip 640 px genişliğe indirilir (görsel üreticiler damalı deseni piksele gömer, bu yüzden dışarıdan başlayan taşırma ile temizlenir).
+  - **Tek kareli çizimin hareketi** (`ui/foe-pose.ts`, saf hesap; kare sayfası olmayan her düşman için): yürürken ayak vuruşuyla sekme ve yalpa (yırtıcı hızlı ve öne eğik, ağır kurt yavaş ve ezilerek basar); saldırı hazırlığında çömelir, geri çekilir; saldırı anında (`SFoe.strikeT`, 0,2 sn) öne atılır ve uzar; yırtıcının sıçrayışında uzayıp yatar; darbe alınca geri savrulur. Boy, çizimin en-boy oranına göre ayarlanır (yan yatmış ve ayakta çizimler aynı iri görünür).
   - Tutarlılık notu: çeşitler şimdilik yalnız harabede; altıgen savaş ve Av'a da taşınacak.
 
 ## Harabe: tempo ve atılma
