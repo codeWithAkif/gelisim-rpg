@@ -445,7 +445,7 @@ export function startApp(root: HTMLElement) {
         ${r.leveledUp ? `<p class="hand blue" style="margin:0">Harabe yeniden doldu: <b>Seviye ${r.leveledUp}</b>${r.leveledUp % 5 === 0 ? " · bu seviyede mühürlü sandık var" : ""}</p>` : ""}${r.learned.length ? `<p class="hand blue" style="margin:0">Büyü parşömenini okudun: ${esc(r.learned.map(id => cfg.spell.get(id)?.name ?? id).join(", "))}</p>` : ""}
         ${lost.length ? `<p class="tiny red" style="margin:0">Harabede kalan: ${esc(lost.join(", "))}</p>` : ""}
         ${Object.keys(r.dropped).length ? `<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}
-        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }]);
+        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }, ...(s.energy >= 12 && !s.journey ? [{ label: "Tekrar gir", fn: () => doScav(id) }] : [])]);
     });
   }
   /** Uyu ya da dinlen: nerede uyuyacağın dinlenmeyi ve gecenin tehlikesini belirler. */
