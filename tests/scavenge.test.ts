@@ -33,7 +33,7 @@ test("joystickle yürünür; her kutu 3 kez aranır ve değerli çıkacaksa daha
 
 test("merdivende yavaş yavaş çıkılır, birden değil", () => {
   const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999;
-  walkTo(n, ladderAt(350, 0)); setInput(n, 0, -1); run(n, 0.5); expect(n.py).toBeGreaterThan(0); expect(n.py).toBeLessThan(1); expect(n.climbing).toBe(true);
+  walkTo(n, ladderAt(n.w, 0)); setInput(n, 0, -1); run(n, 0.5); expect(n.py).toBeGreaterThan(0); expect(n.py).toBeLessThan(1); expect(n.climbing).toBe(true);
   run(n, 4); expect(n.py).toBe(1); expect(n.floor).toBe(1); expect(n.climbing).toBe(false);
 });
 
@@ -132,9 +132,9 @@ test("kilitli oda anahtarsız açılmaz, anahtarla açılır; anahtar başka kat
 test("merdiven açıklığında alt/üst kata nişan alınıp ok ve büyü atılır", async () => {
   const { shootArrow, aimTarget, castSpell } = await import("../src/engine/scavenge");
   const s = fresh(); s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 10;
-  const n = createScav(cfg, s, scavSite("koru_kule")!, 32, { kind: "bow" }); n.raidT = 999; n.foes = []; walkTo(n, ladderAt(350, 0));
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 32, { kind: "bow" }); n.raidT = 999; n.foes = []; walkTo(n, ladderAt(n.w, 0));
   expect(aimTarget(n, { dx: 1, dy: -1 }).floor).toBe(1); expect(aimTarget(n, { dx: 1, dy: 0 }).floor).toBe(0);
-  n.foes = [foe(ladderAt(350, 0) + 30, { floor: 1 })]; expect(shootArrow(n, { dx: 1, dy: -1 })).toBe(true); expect(n.foes[0].hp).toBeLessThan(500);
+  n.foes = [foe(ladderAt(n.w, 0) + 30, { floor: 1 })]; expect(shootArrow(n, { dx: 1, dy: -1 })).toBe(true); expect(n.foes[0].hp).toBeLessThan(500);
   setInput(n, 0, -1); run(n, 1); expect(n.climbing).toBe(true); n.atkCd = 0; expect(shootArrow(n, { dx: 1, dy: 0 })).toBe(true); void castSpell;
 });
 
@@ -285,7 +285,7 @@ test("harabe kuralları: çamur yavaşlatır, bekçibaşı var, tuzaklı kutu ca
   const mud = createScav(cfg, s, scavSite("koru_agil")!, 3, { kind: "yumruk" }); const plain = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "yumruk" });
   expect(mud.floor).toBe(0); expect(plain.floor).toBe(0); expect(speedOfCheck(mud)).toBeLessThan(speedOfCheck(plain));
   const kule = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); const boss = kule.foes.find(f => f.boss)!;
-  expect(boss).toBeTruthy(); expect(boss.floor).toBe(kule.site.floors - 1); expect(boss.hp).toBeGreaterThan(Math.max(...kule.foes.filter(f => !f.boss).map(f => f.max)) * 2);
+  expect(boss).toBeTruthy(); expect(boss.floor).toBe(kule.site.floors - 1); expect(boss.hp).toBeGreaterThanOrEqual(Math.max(...kule.foes.filter(f => !f.boss).map(f => f.max)) * 1.5);
   expect(kule.guardCount).toBe(kule.site.guards + 1);
   const kosk = createScav(cfg, s, scavSite("koru_kosk")!, 3, { kind: "yumruk" }); n0(kosk);
   const tr = kosk.spots.find(q => q.trapped)!; expect(tr).toBeTruthy();
@@ -437,7 +437,7 @@ test("yolda küçük ödüller: katta 2 tane, üzerinden geçince alınır; alı
   const { ROOM_W } = await import("../src/engine/scavenge");
   expect(ROOM_W).toBe(70);
   const s = fresh(); const site = scavSite("koru_agil")!; const n = createScav(cfg, s, site, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = [];
-  expect(n.drops.length).toBe(site.floors * 2); expect(n.w).toBe(site.rooms * ROOM_W);
+  expect(n.drops.length).toBe(site.floors * 2); expect(n.w).toBe(n.edges[n.edges.length - 1]); expect(n.w).toBeGreaterThanOrEqual(site.rooms * ROOM_W);
   const d = n.drops.find(q => q.floor === 0)!; const m0 = n.money, a0 = n.found; walkTo(n, d.x); run(n, 0.3);
   expect(n.drops.includes(d)).toBe(false); expect(n.picked).toContain(d.id); expect(n.money > m0 || n.found > a0 || n.ammo >= 0).toBe(true);
   n.px = 8; leave(n); finishScav(cfg, s, n);
@@ -445,4 +445,45 @@ test("yolda küçük ödüller: katta 2 tane, üzerinden geçince alınır; alı
   // seviye atlayınca yeniden dolar
   const lv = createScav(cfg, s, site, 5, { kind: "yumruk" }); lv.raidT = 999; lv.foes = []; for (const sp of lv.spots) { sp.stage = 3; sp.done = true; } lv.px = 8; leave(lv); finishScav(cfg, s, lv);
   expect(createScav(cfg, s, site, 6, { kind: "yumruk" }).drops.length).toBe(site.floors * 2);
+});
+
+test("odalar farklı genişlikte: uçlar 70, aradakiler 70/100/140; merdivenler kapılardan uzak; aynı tohumda aynı", async () => {
+  const { roomEdges, roomIndex, ROOM_WIDTHS, ROOM_W, ladderAt } = await import("../src/engine/scavenge");
+  const seen = new Set<number>();
+  for (let sd = 1; sd < 60; sd++) {
+    const e = roomEdges(7, sd); expect(e.length).toBe(8); expect(e[1]).toBe(ROOM_W); expect(e[7] - e[6]).toBe(ROOM_W);
+    for (let k = 1; k < 6; k++) { const w = e[k + 1] - e[k]; expect(ROOM_WIDTHS).toContain(w); seen.add(w); }
+    const W = e[7]; for (let g = 0; g < 4; g++) { const lx = ladderAt(W, g); for (const d of e.slice(1, -1)) expect(Math.abs(lx - d)).toBeGreaterThan(15); }
+  }
+  expect(seen.size).toBe(3);
+  expect(roomEdges(5, 9)).toEqual(roomEdges(5, 9));
+  const e = roomEdges(5, 3); expect(roomIndex(e, 1)).toBe(0); expect(roomIndex(e, e[2] + 1)).toBe(2 - 1 + 0 === 1 ? 2 : 2); expect(roomIndex(e, e[4] + 5)).toBe(4);
+  const s = fresh(); const site = scavSite("koru_kosk")!; const n = createScav(cfg, s, site, 3, { kind: "yumruk" });
+  expect(n.edges).toEqual(roomEdges(site.rooms, (await import("../src/engine/scavenge")).layoutSeed(s, site.id, 1)));
+  for (const d of n.doors) expect(n.edges).toContain(d.x);
+});
+
+test("çoklu teçhizat: silah + yay + tuzak + köpek birlikte; iki büyü ayrı bekleme süresiyle", () => {
+  const s = fresh(); s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 9; s.yapi = { kazik_cukuru: { n: 2, lv: 1 } };
+  const w = loadoutOptions(cfg, s).find(o => o.kind === "melee");
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 11, { kind: w ? "melee" : "yumruk", id: w?.id, bow: true, trap: "kazik_cukuru" }); n.raidT = 999; n.foes = [];
+  expect(n.bow).toBe(true); expect(n.ammo).toBeGreaterThan(0); expect(trapsInHand(n)).toBe(2); if (w) expect(n.melee).toBeGreaterThan(2);
+  // iki büyü: biri atılınca öteki hazır kalır; her biri kendi süresini sayar
+  n.spell = { id: "a", kind: "camur", name: "Çamur", cd: 0, max: 4, mul: 2, r: 4 } as any; n.spell2 = { id: "b", kind: "ates", name: "Ateş", cd: 0, max: 6, mul: 3, r: 6 } as any; n.tr.spellShots = 1; n.px = 20; n.atkCd = 0;
+  expect(castSpell(n, { dx: 1, dy: 0 }, 2)).toBe(true); expect(n.spell2!.cd).toBeGreaterThan(0); expect(n.spell!.cd).toBe(0);
+  expect(castSpell(n, { dx: 1, dy: 0 }, 2)).toBe(false);                         // ikincisi bekliyor
+  expect(castSpell(n, { dx: 1, dy: 0 }, 1)).toBe(true); expect(n.spellQ.map(q => q.sp?.id).sort()).toEqual(["a", "b"]);   // her atış kendi büyüsüyle fırlar
+  run(n, 0.2); expect(n.proj.map(p => p.kind).sort()).toEqual(["ates", "camur"]);
+});
+
+test("giriş seçiminde en çok iki büyü; varsayılan: silah ve (oku varsa) yay", async () => {
+  const { defaultLoadout, MAX_SPELLS } = await import("../src/engine/scavenge");
+  expect(MAX_SPELLS).toBe(2);
+  const s = fresh(); expect(defaultLoadout(cfg, s).bow).toBeUndefined();
+  s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 5; expect(defaultLoadout(cfg, s).bow).toBe(true);
+  s.knownElements = ["el_ates"]; s.mana = 100; grantRelic(cfg, s, "ardic_koku", {});
+  const ids = loadoutOptions(cfg, s).filter(o => o.kind === "spell").map(o => o.id!);
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 12, { kind: "yumruk", spells: [...ids, ...ids, "ates_topu", "buz_duvari"] });
+  expect([n.spell, n.spell2].filter(Boolean).length).toBeLessThanOrEqual(2);
+  if (ids.length >= 2) { expect(n.spell).toBeTruthy(); expect(n.spell2).toBeTruthy(); expect(n.spell!.id).not.toBe(n.spell2!.id); }
 });

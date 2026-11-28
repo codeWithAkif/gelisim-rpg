@@ -124,6 +124,18 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 - **Yolda küçük ödüller:** her katta 2 tane; üzerinden geçince kendiliğinden alınır (bakır, ok, ip/demir parça). Alınanlar kayıtta tutulur, bir sonraki girişte yoktur; seviye atlayınca yeniden çıkar.
 - **Uzaktan görünen hedefler:** aranmamış kutular altın nabızla parlar; ekran dışındaki en yakın kutu, uyuyan bekçi, kilitli oda ya da merdiven (ve işin bitince çıkış) ekran kenarında yön okuyla gösterilir.
 
+## Harabe: teçhizat, dönen menü, oda genişliği, kurt çeşitleri
+- **Giriş teçhizatı artık tek şey değil:** silah (ya da yumruk) + yay + tuzak + köpek + **en çok 2 büyü** birlikte alınır. Varsayılan: silah ve (oku varsa) yay. Seçim bölümleri: Silah / Yay / Büyü / Tuzak / Yoldaş. Zamanlama açıksa seçilen her büyünün dizisi girişte sırayla çizilir. Kod: `Loadout` (`kind/id/off` eski tek seçim; `bow`, `trap`, `dog`, `spells`, `qs` ek).
+- **Dönen menü ("Eylem" düğmesi):** sağ altta tek düğme; dokununca büyü 1, büyü 2, ok ve tuzak üstüne dizilir (hangisi varsa). Büyü ve ok yine basıp sürükleyerek açılı atılır; kullanınca menü kapanır. Atıl, Ara, kapı ve Çık düğmeleri ana düğmenin soluna alındı (sahneyi daha az kapatır). Bekleme süreleri düğmenin üstünde sayı olarak görünür.
+- **İki büyü ayrı bekleme süresiyle çalışır:** `castSpell(n, aim, 1|2)`; her atış kendi büyüsüyle fırlar (kural yine `spellfx.ts`).
+- **Odalar farklı genişlikte:** ilk ve son oda 70 birim (merdivenler orada, kapılardan en az 35 uzak); aradakiler 70 (dar), 100 (orta) ya da 140 (geniş salon). Dağılım yerleşim tohumundan gelir, her girişte aynıdır (`roomEdges`). Geniş salonun duvar resmi birkaç parçaya bölünüp aynalanır.
+- **Kurt çeşitleri** (`engine/foekinds.ts`; bekçilerde ve baskınlarda ~%30, derinleştikçe artar; bekçibaşı çeşitsizdir ve en güçlü bekçiden en az 1,5 kat canlıdır):
+  - **Yırtıcı (hızlı):** can ×0,6, hız ×1,55; uzaktan (9-28 birim) hazırlanıp (0,32 sn, "!") sıçrar. Atıl ile sıyrılırsın.
+  - **Ağır kurt:** can ×2,3, hız ×0,6, vuruş ×1,9; saldırı hazırlığı 0,85 sn, iki saldırı arası 2,4 sn. Gelişini görüp kaçmak kolay, yakalanınca ağır.
+  - **Kalın postlu:** can ×1,6; yakın vuruş ve ok hasarı ×0,55; büyü ve yanma tam vurur (büyüyü ödüllendirir).
+  - Çizim: `dusman_kurt_<hizli|agir|kalin>.webp` (ve istenirse `anim_kurt_<çeşit>_yuru`) varsa o, yoksa temel kurt çizimi ve renk süzgeci kullanılır. Düşmanın üstünde çeşit adı yazar.
+  - Tutarlılık notu: çeşitler şimdilik yalnız harabede; altıgen savaş ve Av'a da taşınacak.
+
 ## Harabe: tempo ve atılma
 
 Harabe hızlı aksiyon gibi hissettirmeli:

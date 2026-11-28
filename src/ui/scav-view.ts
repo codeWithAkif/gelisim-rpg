@@ -10,11 +10,12 @@ import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
-  type Scav, type Spot, type Loadout, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
+  type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
   traitLines, bagUsed, canStore, weaponLabel, bagItemCount, STACK, dropBag, healRun, healItemsAvailable, nearGround, groundNear, pickGround, SCAV_ENERGY, type ScavResult, loadoutOptions, defaultLoadout, atExit,
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
 import { ENEMIES } from "../content/world";
+import { FOE_KINDS, kindArt, kindSheet } from "../engine/foekinds";
 import { artUrl, itemPic } from "./art";
 import { esc } from "./sketch";
 import { sfx, buzz, howl, harabeAudio, harabeSteps } from "./feel";
@@ -30,6 +31,8 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
   const opts = loadoutOptions(cfg, s); let sel: Loadout = defaultLoadout(cfg, s);
   let pick: ScavSite | undefined = list.find(x => !x.unlock(s) && siteProgress(s, x).done < siteProgress(s, x).total) ?? list.find(x => !x.unlock(s));
   const isSel = (o: { kind: string; id?: string; off?: string }) => sel.kind === o.kind && sel.id === o.id && sel.off === o.off;
+  const wOpts = opts.filter(o => o.kind === "melee"), bowOpt = opts.find(o => o.kind === "bow"), dogOpt = opts.find(o => o.kind === "dog"), trOpts = opts.filter(o => o.kind === "trap"), spOpts = opts.filter(o => o.kind === "spell");
+  if (!wOpts.some(isSel) && sel.kind !== "yumruk") sel = { ...sel, kind: "yumruk", id: undefined, off: undefined };
   let note = "";   // büyü dizisi tutmadıysa
   const stars = (t: number) => Array.from({ length: 4 }, (_, i) => `<i class="${i < t ? "on" : ""}">◆</i>`).join("");
   const draw = () => {
@@ -44,33 +47,49 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       <div class="site-list">${sites}</div>
       ${pick ? `<p style="margin:0">${esc(pick.desc)}</p>
       <p class="tiny" style="margin:0">Bekçiler uyuyor. Biri seni fark ederse ötekileri çağırır ve <b>baskın sayacı</b> başlar. Boşalttığın sandık boş kalır; <b>ölürsen</b> çantan düştüğün yerde kalır.</p>
-      <h3 style="margin:4px 0 0">Yanına ne alırsın? <span class="tiny muted">(yalnız bir tane)</span></h3>
-      <div class="load-list">${opts.map((o, i) => `<button class="load-opt ${isSel(o) ? "on" : ""}" data-i="${i}"><b>${esc(o.label)}</b><span>${esc(o.note)}</span></button>`).join("")}
-        <button class="load-opt ${sel.kind === "yumruk" ? "on" : ""}" data-i="-1"><b>Yumruk</b><span>hiçbir şey almazsın</span></button></div>
+      <h3 style="margin:4px 0 0">Yanına ne alırsın? <span class="tiny muted">(silah, yay, tuzak, köpek ve en çok ${MAX_SPELLS} büyü)</span></h3>
+      <p class="tiny muted" style="margin:0">Silah</p>
+      <div class="load-list">${wOpts.map((o, i) => `<button class="load-opt ${isSel(o) ? "on" : ""}" data-w="${i}"><b>${esc(o.label)}</b><span>${esc(o.note)}</span></button>`).join("")}
+        <button class="load-opt ${sel.kind === "yumruk" ? "on" : ""}" data-w="-1"><b>Yumruk</b><span>silahsız</span></button></div>
+      ${bowOpt ? `<p class="tiny muted" style="margin:0">Yay</p><div class="load-list"><button class="load-opt ${sel.bow ? "on" : ""}" data-t="bow"><b>${esc(bowOpt.label)}</b><span>${esc(bowOpt.note)}</span></button></div>` : ""}
+      ${spOpts.length ? `<p class="tiny muted" style="margin:0">Büyü (en çok ${MAX_SPELLS})</p><div class="load-list">${spOpts.map((o, i) => `<button class="load-opt ${sel.spells?.includes(o.id!) ? "on" : ""}" data-sp="${i}"><b>${esc(o.label)}</b><span>${esc(o.note)}</span></button>`).join("")}</div>` : ""}
+      ${trOpts.length ? `<p class="tiny muted" style="margin:0">Tuzak</p><div class="load-list">${trOpts.map((o, i) => `<button class="load-opt ${sel.trap === o.id ? "on" : ""}" data-tr="${i}"><b>${esc(o.label)}</b><span>${esc(o.note)}</span></button>`).join("")}</div>` : ""}
+      ${dogOpt ? `<p class="tiny muted" style="margin:0">Yoldaş</p><div class="load-list"><button class="load-opt ${sel.dog ? "on" : ""}" data-t="dog"><b>${esc(dogOpt.label)}</b><span>${esc(dogOpt.note)}</span></button></div>` : ""}
       <details class="tiny"><summary>Vücudun burada ne yapar?</summary><p class="muted" style="margin:2px 0">Harabede ayrıca güçlenmezsin; ne kadar hızlı, dayanıklı ve becerikliysen o kadarsın.</p>
-        <div class="trait-list">${traitLines(cfg, s, sel.kind === "spell", sel.kind === "bow").map(l => `<span><b>${esc(l.name)}</b> ${esc(l.value)} <i class="muted">· ${esc(l.from)}</i></span>`).join("")}</div></details>
+        <div class="trait-list">${traitLines(cfg, s, !!sel.spells?.length, !!sel.bow).map(l => `<span><b>${esc(l.name)}</b> ${esc(l.value)} <i class="muted">· ${esc(l.from)}</i></span>`).join("")}</div></details>
       <div class="odds"><span>Enerji <b>−${SCAV_ENERGY}</b></span><span>Süre <b>~${20 + pick.rooms * pick.floors * 3} dk</b></span></div>` : ""}
       ${can.ok ? "" : `<p class="tiny red" style="margin:0">${esc(can.reason ?? "")}</p>`}
-      ${note ? `<p class="tiny red" style="margin:0">${esc(note)}</p>` : sel.kind === "spell" && settings().timing ? `<p class="tiny muted" style="margin:0">Büyüyü girişte avucunda hazırlarsın: dizisini aklından çiz. İyi çizim daha güçlü vurur.</p>` : ""}
+      ${note ? `<p class="tiny red" style="margin:0">${esc(note)}</p>` : sel.spells?.length && settings().timing ? `<p class="tiny muted" style="margin:0">Büyüyü girişte avucunda hazırlarsın: dizisini aklından çiz. İyi çizim daha güçlü vurur.</p>` : ""}
       <div class="row"><button class="btn" data-x="close">Kapat</button><span style="flex:1"></span><button class="btn primary" data-x="go" ${can.ok ? "" : "disabled"}>Gir</button></div></div>`;
   };
   draw(); document.body.appendChild(bg);
   bg.addEventListener("click", e => {
     const t = e.target as HTMLElement;
     const st = t.closest<HTMLButtonElement>("[data-site]"); if (st && !st.disabled) { pick = list.find(x => x.id === st.dataset.site); sfx("tap"); draw(); return; }
-    const o = t.closest<HTMLButtonElement>("[data-i]");
-    if (o) { const i = +o.dataset.i!; sel = i < 0 ? { kind: "yumruk" } : { kind: opts[i].kind, id: opts[i].id, off: opts[i].off }; sfx("tap"); draw(); return; }
+    const wo = t.closest<HTMLButtonElement>("[data-w]");
+    if (wo) { const i = +wo.dataset.w!; sel = { ...sel, kind: i < 0 ? "yumruk" : "melee", id: i < 0 ? undefined : wOpts[i].id, off: i < 0 ? undefined : wOpts[i].off }; sfx("tap"); draw(); return; }
+    const tg = t.closest<HTMLButtonElement>("[data-t]");
+    if (tg) { if (tg.dataset.t === "bow") sel = { ...sel, bow: !sel.bow }; else sel = { ...sel, dog: !sel.dog }; sfx("tap"); draw(); return; }
+    const tr = t.closest<HTMLButtonElement>("[data-tr]");
+    if (tr) { const id = trOpts[+tr.dataset.tr!].id; sel = { ...sel, trap: sel.trap === id ? undefined : id }; sfx("tap"); draw(); return; }
+    const so = t.closest<HTMLButtonElement>("[data-sp]");
+    if (so) { const id = spOpts[+so.dataset.sp!].id!; const cur = sel.spells ?? []; sel = { ...sel, spells: cur.includes(id) ? cur.filter(x => x !== id) : [...cur, id].slice(-MAX_SPELLS) }; sfx("tap"); draw(); return; }
     const b = t.closest<HTMLButtonElement>("button[data-x]"); if (!b || b.disabled) return;
     // büyü seçildiyse girişte avucunda hazırlarsın: dizisini aklından bir kez doğru çiz
-    if (b.dataset.x === "go" && pick && sel.kind === "spell" && sel.id && settings().timing) {
-      const want = sel.id; const name = cfg.spell.get(want)?.name ?? "";
-      void castDrawPrompt(bg, { allowed: [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES], ease: skillEase(s, "odak"), limitMs: 12000, tip: `${name}: dizisini aklından çiz.` }).then(res => {
-        const f = res?.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-        const r = res && f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : null;
-        if (!res) return;
-        if (!r?.ok || r.spellId !== want) { note = `${name} olmadı: ${r?.ok ? `çizdiğin ${cfg.spell.get(r.spellId!)?.name ?? "başka bir büyü"}` : r?.reason ?? "biçimi çizmedin"}. Dizi Defter → Büyüler'de.`; sfx("bad"); draw(); return; }
-        bg.remove(); openScav(cfg, s, pick!.id, persist, onEnd, { ...sel, q: res.q });
-      });
+    if (b.dataset.x === "go" && pick && sel.spells?.length && settings().timing) {
+      const ids = [...sel.spells]; const qs: number[] = []; const site = pick;
+      void (async () => {
+        for (const want of ids) {
+          const name = cfg.spell.get(want)?.name ?? "";
+          const res = await castDrawPrompt(bg, { allowed: [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES], ease: skillEase(s, "odak"), limitMs: 12000, tip: `${name}: dizisini aklından çiz.` });
+          if (!res) return;
+          const f = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
+          const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : null;
+          if (!r?.ok || r.spellId !== want) { note = `${name} olmadı: ${r?.ok ? `çizdiğin ${cfg.spell.get(r.spellId!)?.name ?? "başka bir büyü"}` : r?.reason ?? "biçimi çizmedin"}. Dizi Defter → Büyüler'de.`; sfx("bad"); draw(); return; }
+          qs.push(res.q);
+        }
+        bg.remove(); openScav(cfg, s, site.id, persist, onEnd, { ...sel, qs });
+      })();
       return;
     }
     bg.remove();
@@ -84,7 +103,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   el.innerHTML = `<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="sc-hud"><span id="scMoney"></span><span class="raid-pill" id="scRaid"></span><span id="scDanger"></span></div></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="scTip"></div>
       <div class="sc-heal" id="scHeal"></div><div class="sc-stick" id="scStick"><i id="scKnob"></i></div>
-      <div class="sc-acts"><button class="sc-act" data-a="search" id="scSearch" hidden>Ara</button><button class="sc-act" data-a="dash" id="scDash">Atıl</button><button class="sc-act" data-a="door" id="scDoor" hidden></button><button class="sc-act" data-a="pick" id="scPick" hidden></button><button class="sc-act" data-a="trap" id="scTrap" hidden></button><button class="sc-act aim" data-a="shoot" id="scShoot" hidden></button><button class="sc-act aim" data-a="spell" id="scSpell" hidden></button><button class="sc-act go" data-c="exit" id="scExit" hidden>Çık</button></div></div>
+      <div class="sc-acts"><button class="sc-act" data-a="search" id="scSearch" hidden>Ara</button><button class="sc-act" data-a="dash" id="scDash">Atıl</button><button class="sc-act" data-a="door" id="scDoor" hidden></button><button class="sc-act" data-a="pick" id="scPick" hidden></button><button class="sc-act go" data-c="exit" id="scExit" hidden>Çık</button></div>
+      <div class="sc-wheel" id="scWheel" hidden><button class="sc-wh aim" data-a="spell" data-w="1" id="scSpell" hidden></button><button class="sc-wh aim" data-a="spell" data-w="2" id="scSpell2" hidden></button><button class="sc-wh aim" data-a="shoot" id="scShoot" hidden></button><button class="sc-wh" data-a="trap" id="scTrap" hidden></button><button class="sc-main" id="scAct" data-a="wheel" aria-label="Eylemler">Eylem</button></div></div>
     <div class="sc-bar"><span id="scAmmo"></span><button class="btn small" id="scBag" data-c="bag"></button></div>
     <div class="nb-card" id="scPause" hidden></div>`;
   document.body.appendChild(el);
@@ -114,8 +134,10 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const rimg = img("harabe_oda_" + site.place);
     if (rimg) {
       // oda panelleri yan yana dizilir (her oda 100 birim); çift odalar aynalanır, böylece kenarlar birbirine uyar
-      for (let k = 0; k < n.w / ROOM_W; k++) { const x0 = X(k * ROOM_W), x1 = X((k + 1) * ROOM_W); if (x1 < -2 || x0 > W + 2) continue;
-        g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, fh()); g.clip(); if (k % 2) { g.translate(x0 + x1, 0); g.scale(-1, 1); } { const cw = rimg.naturalWidth * Math.min(1, ROOM_W / 100); g.drawImage(rimg, (rimg.naturalWidth - cw) / 2, 0, cw, rimg.naturalHeight, x0, y0, x1 - x0, fh()); } g.restore(); }
+      for (let k = 0; k < n.edges.length - 1; k++) { const ex0 = n.edges[k], ex1 = n.edges[k + 1]; const x0 = X(ex0), x1 = X(ex1); if (x1 < -2 || x0 > W + 2) continue;
+        // geniş salon: panel birkaç parçaya bölünür ve aynalanır (resim gerilmez)
+        const segs = Math.max(1, Math.round((ex1 - ex0) / ROOM_W)); const sw = (x1 - x0) / segs;
+        for (let sI = 0; sI < segs; sI++) { const a = x0 + sI * sw, b = a + sw; g.save(); g.beginPath(); g.rect(a, y0, sw, fh()); g.clip(); if ((k + sI) % 2) { g.translate(a + b, 0); g.scale(-1, 1); } { const cw = rimg.naturalWidth * Math.min(1, ((ex1 - ex0) / segs) / 100); g.drawImage(rimg, (rimg.naturalWidth - cw) / 2, 0, cw, rimg.naturalHeight, a, y0, sw, fh()); } g.restore(); } }
       g.strokeStyle = "rgba(20,16,10,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();
       const lk0 = n.locks.find(l => l.floor === f);
       if (lk0) { const dim2 = img(lk0.open ? "harabe_kapi_acik" : "harabe_kilit_kapi"); if (dim2) { const hh = fh() * 0.82, ww = hh * dim2.naturalWidth / dim2.naturalHeight; g.drawImage(dim2, X(lk0.x) - ww / 2, y1 - 8 - hh, ww, hh); } }
@@ -130,7 +152,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // tuğla/tahta çizgileri
     g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(0, y0 + (fh() / 5) * k); g.lineTo(W, y0 + (fh() / 5) * k); g.stroke(); }
     // oda ayırıcı duvarlar (x=100, 200)
-    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of Array.from({ length: Math.max(0, Math.floor(n.w / ROOM_W) - 1) }, (_, i) => (i + 1) * ROOM_W)) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
+    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of n.edges.slice(1, -1)) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
     // zemin ve tavan
     g.fillStyle = "#2A2218"; g.fillRect(0, y1 - 10, W, 10); g.fillRect(0, y0, W, 5);
     g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();
@@ -226,11 +248,14 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
     for (const f of n.foes) {
-      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const h = (wolf ? 9 : 20) * (d?.scale ?? 1) * (f.boss ? 1.6 : 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
-      const key = artUrl("dusman_" + f.def) ? "dusman_" + f.def : "dusman_kurt";
-      const tint = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : "none";
-      if (!drawFoeOrDog(key, wolf ? "anim_kurt_yuru" : null, moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), h, key === "dusman_kurt" ? right : !right, now, climbing ? 0.7 : 1, tint)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
+      const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const kd = f.kind ? FOE_KINDS[f.kind] : undefined; const h = (wolf ? 9 : 20) * (d?.scale ?? 1) * (f.boss ? 1.6 : 1) * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
+      const kArt = f.kind && artUrl(kindArt(f.def, f.kind)) ? kindArt(f.def, f.kind) : ""; const kSheet = f.kind && artUrl(kindSheet(f.def, f.kind)) ? kindSheet(f.def, f.kind) : "";
+      const key = kArt || (artUrl("dusman_" + f.def) ? "dusman_" + f.def : "dusman_kurt");
+      const base = kd && !kArt ? kd.tint : "none";
+      const tint = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base;
+      if (!drawFoeOrDog(key, kSheet || (wolf ? "anim_kurt_yuru" : null), moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), h, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
       if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - h * sc() - 14); }
+      if (kd) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); }
       if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
     }
     // köpek
@@ -302,11 +327,24 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         db.textContent = n.fort?.d === dn ? `Güçlendiriliyor… %${Math.round(n.fort.prog * 100)}` : dn.state === "broken" ? `Onar · ${cn}` : canFortify(dn) ? `Güçlendir → ${mx + DOOR_BASE} · ${cn}` : `Kapı en güçlü (${mx})`;
         db.disabled = !canFortify(dn) || (!n.fort && !canAffordFortify(n, dn)); db.classList.toggle("busy", n.fort?.d === dn); } }
     const gnear = nearGround(n); const pk = q("#scPick") as HTMLButtonElement; pk.hidden = !gnear; if (gnear) { pk.textContent = `Al: ${itemInfo(cfg, gnear.item).name}`; pk.classList.toggle("busy", !canStore(n, gnear.item)); }
-    const tb = q("#scTrap") as HTMLButtonElement; tb.hidden = !n.traps.length; if (n.traps.length) { const hand = trapsInHand(n); const cool = n.traps.filter(x => x.state === "cool").map(x => Math.ceil(x.t)); tb.textContent = hand ? `Tuzak ${hand}` : cool.length ? `Tuzak ${Math.min(...cool)} sn` : "Tuzak 0"; tb.disabled = !hand || n.climbing; }
+    updateWheel();
     const hl = healItemsAvailable(s, n); const hk = hl.map(x => x.id + x.n).join() + (n.hp < n.maxHp); const he = q("#scHeal");
     if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = hl.map(x => `<button class="sc-sup" data-heal="${x.id}" ${n.hp >= n.maxHp ? "disabled" : ""} aria-label="${esc(itemInfo(cfg, x.id).name)}">${itemPic(x.id, 30)}<i>${x.n}</i></button>`).join(""); }
-    const ob = q("#scShoot") as HTMLButtonElement; ob.hidden = !(n.bow && n.ammo > 0); ob.textContent = `Ok ${n.ammo}`; ob.disabled = n.atkCd > 0;
-    const pb = q("#scSpell") as HTMLButtonElement; pb.hidden = !n.spell; if (n.spell) { pb.textContent = n.spell.cd > 0 ? `${n.spell.name} ${Math.ceil(n.spell.cd)}` : n.spell.name; pb.disabled = n.spell.cd > 0; }
+  }
+  /** Dönen menü: hangi seçenekler var, yelpaze konumları ve süre/ok sayıları. */
+  const wheelItems = () => [q("#scSpell"), q("#scSpell2"), q("#scShoot"), q("#scTrap")] as HTMLButtonElement[];
+  function layoutWheel() {
+    const vis = wheelItems().filter(b => !b.hidden); const open = wheelEl.classList.contains("open");
+    for (const b of wheelItems()) { if (b.hidden || !open) { b.style.transform = ""; continue; } b.style.transform = `translate(0px, ${-(vis.indexOf(b) + 1) * 60}px)`; }   // ana düğmenin üstünde dikey dizilir
+  }
+  function updateWheel() {
+    const sp = (b: HTMLButtonElement, s2?: { name: string; cd: number }) => { b.hidden = !s2; if (s2) { b.innerHTML = s2.cd > 0 ? `<small>${esc(s2.name)}</small><b>${Math.ceil(s2.cd)}</b>` : `<span>${esc(s2.name)}</span>`; b.disabled = s2.cd > 0; } };
+    sp(q("#scSpell") as HTMLButtonElement, n.spell); sp(q("#scSpell2") as HTMLButtonElement, n.spell2);
+    const ob = q("#scShoot") as HTMLButtonElement; ob.hidden = !(n.bow && n.ammo > 0); ob.innerHTML = `<small>Ok</small><b>${n.ammo}</b>`; ob.disabled = n.atkCd > 0;
+    const tb = q("#scTrap") as HTMLButtonElement; tb.hidden = !n.traps.length;
+    if (n.traps.length) { const hand = trapsInHand(n); const cool = n.traps.filter(x => x.state === "cool").map(x => Math.ceil(x.t)); tb.innerHTML = hand ? `<small>Tuzak</small><b>${hand}</b>` : `<small>Tuzak</small><b>${cool.length ? Math.min(...cool) : 0}</b>`; tb.disabled = !hand || n.climbing; }
+    const any = wheelItems().some(b => !b.hidden); wheelEl.hidden = !any; if (!any) wheelEl.classList.remove("open");
+    const key = wheelItems().map(b => (b.hidden ? 0 : 1)).join("") + wheelEl.classList.contains("open"); if (wheelEl.dataset.k !== key) { wheelEl.dataset.k = key; layoutWheel(); }
   }
   function popFx() {
     for (const f of n.fx.splice(0)) {
@@ -359,21 +397,28 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const stickEnd = (e: PointerEvent) => { if (e.pointerId === stickId) stickReset(); };
   stick.addEventListener("pointerup", stickEnd); stick.addEventListener("pointercancel", stickEnd);
   // nişan: düğmeye basıp sürükle (ok atar gibi), bırakınca fırlar; kısa dokunuş otomatik nişandır
-  let aim: { kind: "spell" | "shoot"; sx: number; sy: number; dx: number; dy: number; id: number } | null = null; const AIM_R = 70;
-  const acts = el.querySelector<HTMLElement>(".sc-acts")!;
-  acts.addEventListener("pointerdown", e => {
+  let aim: { kind: "spell" | "shoot"; which: 1 | 2; sx: number; sy: number; dx: number; dy: number; id: number } | null = null; const AIM_R = 70;
+  const acts = el.querySelector<HTMLElement>(".sc-acts")!; const wheelEl = el.querySelector<HTMLElement>("#scWheel")!; const aimHosts = [acts, wheelEl];
+  const closeWheel = () => { wheelEl.classList.remove("open"); layoutWheel(); };
+  for (const host of aimHosts) host.addEventListener("pointerdown", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-a=spell], button[data-a=shoot]"); if (!b || b.disabled || n.phase !== "play" || paused) return;
-    aim = { kind: b.dataset.a as "spell" | "shoot", sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, id: e.pointerId }; (b as HTMLElement).setPointerCapture(e.pointerId); e.preventDefault();
+    aim = { kind: b.dataset.a as "spell" | "shoot", which: b.dataset.w === "2" ? 2 : 1, sx: e.clientX, sy: e.clientY, dx: 0, dy: 0, id: e.pointerId }; (b as HTMLElement).setPointerCapture(e.pointerId); e.preventDefault();
   });
-  acts.addEventListener("pointermove", e => { if (!aim || e.pointerId !== aim.id) return; aim.dx = Math.max(-1, Math.min(1, (e.clientX - aim.sx) / AIM_R)); aim.dy = Math.max(-1, Math.min(1, (e.clientY - aim.sy) / AIM_R)); });
+  for (const host of aimHosts) host.addEventListener("pointermove", e => { if (!aim || e.pointerId !== aim.id) return; aim.dx = Math.max(-1, Math.min(1, (e.clientX - aim.sx) / AIM_R)); aim.dy = Math.max(-1, Math.min(1, (e.clientY - aim.sy) / AIM_R)); });
   const aimEnd = (e: PointerEvent) => {
     if (!aim || e.pointerId !== aim.id) return; const a = aim; aim = null; if (n.phase !== "play" || paused) return;
     const manual = Math.hypot(a.dx, a.dy) > 0.25; const av = manual ? { dx: a.dx, dy: a.dy } : undefined;
     // sürüklemenin ters yönü: ok gibi geriye çekip bırakınca ters yöne fırlar
     const rv = av ? { dx: -av.dx, dy: -av.dy } : undefined;
-    if (a.kind === "spell") { if (castSpell(n, rv)) sfx("whoosh"); else sfx("bad"); } else { if (shootArrow(n, rv)) sfx("whoosh"); else sfx("bad"); }
+    if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); }
   };
-  acts.addEventListener("pointerup", aimEnd); acts.addEventListener("pointercancel", () => { aim = null; });
+  for (const host of aimHosts) { host.addEventListener("pointerup", aimEnd); host.addEventListener("pointercancel", () => { aim = null; }); }
+  // dönen menü: ana düğmeye dokun, dört seçenek yelpaze gibi açılır (büyü 1, büyü 2, ok, tuzak)
+  wheelEl.addEventListener("click", e => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled || n.phase !== "play" || paused) return;
+    if (b.dataset.a === "wheel") { wheelEl.classList.toggle("open"); sfx("tap"); layoutWheel(); return; }
+    if (b.dataset.a === "trap") { if (placeTrap(n)) { sfx("thunk"); closeWheel(); } else sfx("bad"); }
+  });
   acts.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled || n.phase !== "play" || paused) return;
     if (b.dataset.c === "exit") { if (leave(n)) sfx("win"); return; }
@@ -381,7 +426,6 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     if (b.dataset.a === "dash") return;   // atılma pointerdown ile çalışır (joystick basılıyken de)
     if (b.dataset.a === "door") { const r = beginFortify(n); sfx(r === "ok" ? "tap" : "bad"); if (r === "cost") { tip.hidden = false; tip.textContent = "Malzeme yok: kutulardan ip ve demir parça bul"; setTimeout(() => { tip.hidden = true; }, 1600); } }
     if (b.dataset.a === "search") { if (beginSearch(n)) { sfx("tap"); stickReset(); } else sfx("bad"); }
-    if (b.dataset.a === "trap") { if (placeTrap(n)) sfx("thunk"); else sfx("bad"); }
   });
   // atılma: pointerdown ile anında çalışır (joystick basılıyken ikinci parmakla da)
   el.querySelector<HTMLElement>("#scDash")!.addEventListener("pointerdown", e => { e.preventDefault(); e.stopPropagation(); if (dash(n)) { sfx("whoosh"); buzz("light"); } });
