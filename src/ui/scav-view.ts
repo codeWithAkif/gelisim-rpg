@@ -10,7 +10,7 @@ import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
-  type Scav, type Spot, type Loadout, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
+  type Scav, type Spot, type Loadout, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
   traitLines, bagUsed, canStore, weaponLabel, bagItemCount, STACK, dropBag, healRun, healItemsAvailable, nearGround, groundNear, pickGround, SCAV_ENERGY, type ScavResult, loadoutOptions, defaultLoadout, atExit,
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
@@ -114,8 +114,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const rimg = img("harabe_oda_" + site.place);
     if (rimg) {
       // oda panelleri yan yana dizilir (her oda 100 birim); çift odalar aynalanır, böylece kenarlar birbirine uyar
-      for (let k = 0; k < n.w / 100; k++) { const x0 = X(k * 100), x1 = X((k + 1) * 100); if (x1 < -2 || x0 > W + 2) continue;
-        g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, fh()); g.clip(); if (k % 2) { g.translate(x0 + x1, 0); g.scale(-1, 1); } g.drawImage(rimg, k % 2 ? x0 : x0, y0, x1 - x0, fh()); g.restore(); }
+      for (let k = 0; k < n.w / ROOM_W; k++) { const x0 = X(k * ROOM_W), x1 = X((k + 1) * ROOM_W); if (x1 < -2 || x0 > W + 2) continue;
+        g.save(); g.beginPath(); g.rect(x0, y0, x1 - x0, fh()); g.clip(); if (k % 2) { g.translate(x0 + x1, 0); g.scale(-1, 1); } { const cw = rimg.naturalWidth * Math.min(1, ROOM_W / 100); g.drawImage(rimg, (rimg.naturalWidth - cw) / 2, 0, cw, rimg.naturalHeight, x0, y0, x1 - x0, fh()); } g.restore(); }
       g.strokeStyle = "rgba(20,16,10,.7)"; g.lineWidth = 2; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();
       const lk0 = n.locks.find(l => l.floor === f);
       if (lk0) { const dim2 = img(lk0.open ? "harabe_kapi_acik" : "harabe_kilit_kapi"); if (dim2) { const hh = fh() * 0.82, ww = hh * dim2.naturalWidth / dim2.naturalHeight; g.drawImage(dim2, X(lk0.x) - ww / 2, y1 - 8 - hh, ww, hh); } }
@@ -130,7 +130,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // tuğla/tahta çizgileri
     g.strokeStyle = "rgba(0,0,0,.12)"; g.lineWidth = 1; for (let k = 1; k < 5; k++) { g.beginPath(); g.moveTo(0, y0 + (fh() / 5) * k); g.lineTo(W, y0 + (fh() / 5) * k); g.stroke(); }
     // oda ayırıcı duvarlar (x=100, 200)
-    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of [100, 200, 300, 400, 500, 600]) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
+    g.strokeStyle = "rgba(20,16,10,.55)"; g.lineWidth = 3; for (const wx of Array.from({ length: Math.max(0, Math.floor(n.w / ROOM_W) - 1) }, (_, i) => (i + 1) * ROOM_W)) { if (n.locks.some(l => l.floor === f && !l.open && l.x === wx)) continue; const px = X(wx); g.beginPath(); g.moveTo(px, y0); g.lineTo(px, y0 + fh() * 0.12); g.moveTo(px, y0 + fh() * 0.78); g.lineTo(px, y1); g.stroke(); }
     // zemin ve tavan
     g.fillStyle = "#2A2218"; g.fillRect(0, y1 - 10, W, 10); g.fillRect(0, y0, W, 5);
     g.strokeStyle = ink; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, y1 - 10); g.lineTo(W, y1 - 10); g.stroke();
@@ -207,6 +207,13 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     }
     for (const d of n.doors) if (n.fort?.d === d) { const x = X(d.x), yt = gy(d.floor) + 4 - fh() * 0.7; g.fillStyle = "rgba(0,0,0,.55)"; g.fillRect(x - 20, yt - 22, 40, 5); g.fillStyle = "#F1C14A"; g.fillRect(x - 20, yt - 22, 40 * n.fort.prog, 5);
       g.fillStyle = "#F1C14A"; g.font = `700 ${Math.max(14, sc() * 2)}px Caveat, cursive`; g.textAlign = "center"; g.fillText("güçlendiriyor…", x, yt - 28); }
+    // aranmamış kutular uzaktan parlar (altın nabız)
+    for (const sp of n.spots) { if (sp.done || sp.floor !== n.floor) continue; const [flo, fhi] = freeRange(n, sp.floor); if (sp.x < flo || sp.x > fhi) continue; const sx = X(sp.x); if (sx < -20 || sx > W + 20) continue;
+      const pulse = 0.5 + 0.5 * Math.sin(now / 380 + sp.id); const r = (9 + pulse * 5) * sc() / 2.2; const gr = g.createRadialGradient(sx, gy(sp.floor) - 8 * sc() / 2, 1, sx, gy(sp.floor) - 8 * sc() / 2, r); gr.addColorStop(0, `rgba(244,211,94,${0.35 + pulse * 0.25})`); gr.addColorStop(1, "rgba(244,211,94,0)"); g.fillStyle = gr; g.fillRect(sx - r, gy(sp.floor) - 8 * sc() / 2 - r, r * 2, r * 2); }
+    // yolda küçük ödüller
+    for (const d of n.drops) { const dx = X(d.x); if (dx < -20 || dx > W + 20) continue; const by = gy(d.floor) - 5 - Math.abs(Math.sin(now / 300 + d.id)) * 2.5; const sz = 6 * sc(); const key = d.kind === "coin" ? "" : "esya_" + (d.item ?? "ok"); const im = key ? img(key) : null;
+      g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(dx, gy(d.floor) + 3, sz * 0.4, 2.5, 0, 0, 7); g.fill();
+      if (im) g.drawImage(im, dx - sz / 2, by - sz, sz, sz); else { g.fillStyle = "#E8B93A"; g.strokeStyle = "#7A5A12"; g.lineWidth = 1.5; g.beginPath(); g.arc(dx, by - sz * 0.4, sz * 0.32, 0, 7); g.fill(); g.stroke(); } }
     const ns = nearSpot(n);
     for (const sp of n.spots) lens(sp, ns?.id === sp.id, now);
     // yerdeki eşyalar
@@ -258,6 +265,19 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (ty) { g.font = `700 ${Math.max(14, sc() * 1.8)}px Caveat, cursive`; g.textAlign = "center"; g.fillText(ty < 0 ? "üst kat" : "alt kat", ex, ey + (ty < 0 ? -10 : 18)); } g.restore(); }
     for (const p of [...pops]) { const a = Math.max(0, (now - p.t) / 1100); if (a > 1) { pops.splice(pops.indexOf(p), 1); continue; } g.globalAlpha = 1 - a; g.fillStyle = p.color; g.strokeStyle = "rgba(0,0,0,.7)"; g.lineWidth = 3; g.font = `700 ${Math.max(16, sc() * 2.3)}px Caveat, cursive`; g.textAlign = "center";
       const px = X(p.x), py = gy(p.floor) - 24 * sc() / 2.4 - a * 26; g.strokeText(p.text, px, py); g.fillText(p.text, px, py); g.globalAlpha = 1; }
+    // uzaktaki hedefler: ekran kenarında yön oku (kutu, uyuyan bekçi, merdiven, çıkış)
+    { const edge = (x: number, fl: number, text: string, col: string) => { const px = X(x); if (px >= 16 && px <= W - 16) return; const left = px < 16; const ex = left ? 16 : W - 16, ey = gy(fl) - 14 * sc() / 2;
+        g.save(); g.fillStyle = col; g.strokeStyle = "rgba(0,0,0,.75)"; g.lineWidth = 3; g.beginPath(); if (left) { g.moveTo(ex - 8, ey); g.lineTo(ex + 6, ey - 9); g.lineTo(ex + 6, ey + 9); } else { g.moveTo(ex + 8, ey); g.lineTo(ex - 6, ey - 9); g.lineTo(ex - 6, ey + 9); } g.closePath(); g.stroke(); g.fill();
+        g.font = `700 ${Math.max(13, sc() * 1.8)}px Caveat, cursive`; g.textAlign = left ? "left" : "right"; const tx = left ? ex + 8 : ex - 8; g.strokeText(text, tx, ey + 5); g.fillStyle = "#F2E7C9"; g.fillText(text, tx, ey + 5); g.restore(); };
+      if (n.phase === "play" && !n.climbing) {
+        const [flo, fhi] = freeRange(n, n.floor); const nearest = <T extends { x: number }>(a: T[]) => a.sort((p, q) => Math.abs(p.x - n.px) - Math.abs(q.x - n.px))[0];
+        const sp = nearest(n.spots.filter(q => !q.done && q.floor === n.floor && q.x >= flo && q.x <= fhi)); const gd = nearest(n.foes.filter(f => f.idle && f.floor === n.floor));
+        if (sp) edge(sp.x, n.floor, sp.vault ? "kilitli oda" : "kutu", "#F4D35E");
+        if (gd) edge(gd.x, n.floor, "bekçi", "#E0583A");
+        if (!sp) { const rest = n.spots.filter(q => !q.done && ((q.vault ? n.locks.find(l => l.floor === q.floor)?.open : true))); const tf = rest.length ? rest.map(q => q.floor).sort((a, b) => Math.abs(a - n.floor) - Math.abs(b - n.floor))[0] : 0;
+          if (tf !== n.floor) { const gap = tf > n.floor ? n.floor : n.floor - 1; edge(ladderAt(n.w, gap), n.floor, tf > n.floor ? "↑ merdiven" : "↓ merdiven", "#9BD36B"); }
+          else if (!rest.length) edge(EXIT_X, 0, "çıkış", "#9BD36B"); }
+      } }
     // karanlık harabe: yalnız yakının görünür
     if (siteRule(site)?.id === "karanlik") { const cx = X(n.px), cy = gy(n.py) - 10 * sc(); const gr = g.createRadialGradient(cx, cy, 24 * sc() / 2, cx, cy, Math.max(W, H) * 0.42); gr.addColorStop(0, "rgba(6,5,8,0)"); gr.addColorStop(0.35, "rgba(6,5,8,.55)"); gr.addColorStop(1, "rgba(6,5,8,.93)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
     g.restore();
