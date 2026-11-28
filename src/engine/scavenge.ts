@@ -224,7 +224,9 @@ export const FOUND_WEAPONS: FoundWeapon[] = [
 
 /* ---------- başlangıç seçimi: yalnız TEK şey götürürsün ---------- */
 export type LoadKind = "yumruk" | "melee" | "bow" | "dog" | "trap" | "spell";
-export interface Loadout { kind: LoadKind; id?: string; off?: string; q?: number }   // q: büyünün girişte çizilen dizisinin kalitesi (0–1)
+/** Giriş teçhizatı. kind/id/off eski tek seçimdir; bow, trap, dog ve spells ile yanına ek şeyler alırsın (silah + yay + tuzak + köpek + en çok 2 büyü). */
+export interface Loadout { kind: LoadKind; id?: string; off?: string; q?: number; bow?: boolean; trap?: string; dog?: boolean; spells?: string[]; qs?: number[] }   // q/qs: büyünün girişte çizilen dizisinin kalitesi (0–1)
+export const MAX_SPELLS = 2;
 export interface LoadOption { kind: LoadKind; id?: string; off?: string; label: string; note: string }
 export const hasBowItem = (s: GameState) => !!s.equipped.bow || Object.keys(s.inventory).some(id => (s.inventory[id] ?? 0) > 0 && slotsFor(id).includes("bow"));
 export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
@@ -244,8 +246,10 @@ export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
   return out;
 }
 export function defaultLoadout(cfg: Config, s: GameState): Loadout {
-  const o = loadoutOptions(cfg, s); const eq = o.find(x => x.kind === "melee" && x.id === s.equipped.weapon) ?? o.find(x => x.kind === "bow") ?? o[0];
-  return eq ? { kind: eq.kind, id: eq.id } : { kind: "yumruk" };
+  const o = loadoutOptions(cfg, s); const w = o.find(x => x.kind === "melee" && !x.off && x.id === s.equipped.weapon) ?? o.find(x => x.kind === "melee" && !x.off);
+  const base: Loadout = w ? { kind: "melee", id: w.id } : { kind: "yumruk" };
+  if (o.some(x => x.kind === "bow") && (s.inventory.ok ?? 0) > 0) base.bow = true;   // okun varsa yay da gelir
+  return base;
 }
 
 /* ---------- durum ---------- */
@@ -269,14 +273,15 @@ export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
+export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null }
 export interface Scav {
   site: ScavSite; seed: number; rng: Rng; time: number; phase: "play" | "over"; result?: "exit" | "dead"; load: Loadout;
   w: number; edges: number[]; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
-  spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number }[];
+  spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number; sp?: SpellSlot }[];
   bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; drops: Drop[]; picked: number[]; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
   foundWeapons: string[]; weaponId: string; castT: number; foundT: number; armor: number; tr: ScavTraits; searched: number; shots: number; kills: number; found: number; fx: SFx[];
-  ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null };
+  ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: SpellSlot; spell2?: SpellSlot;
 }
 /** Çantada aynı eşyalar üst üste durur: bir göze en çok STACK tane sığar. */
 export const STACK = 5;
@@ -353,13 +358,18 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     const kf = (f + 1) % site.floors; const cands = spots.filter(q => q.floor === kf && !q.vault); const sp = cands[rng.int(0, cands.length - 1)]; sp.stages[rng.int(0, SPOT_STAGES - 1)] = { kind: "key", key: f, time: 3.2 };
   }
   const tr = scavTraits(cfg, s); const mh = maxHp(cfg, s); const lv = (a: string) => s.attrs[a]?.level ?? 0; const fist = 2 + lv("ust_govde") / 10;
-  let melee = fist, weaponName = "Yumruk", bowName = "", bow = false, ammo = 0, dual = false; const traps: TrapSlot[] = []; let dog: Dog | undefined; let spell: Scav["spell"];
+  let melee = fist, weaponName = "Yumruk", bowName = "", bow = false, ammo = 0, dual = false; const traps: TrapSlot[] = []; let dog: Dog | undefined; let spell: SpellSlot | undefined; let spell2: SpellSlot | undefined;
   if (load.kind === "melee" && load.id) { const d = weaponSet(cfg, { ...s, equipped: { weapon: load.id, ...(load.off ? { offhand: load.off } : {}) } } as GameState); dual = !!load.off; melee = (d.dmg + lv("ust_govde") / 10) * tr.melee; weaponName = d.name; }
-  if (load.kind === "bow") { bow = true; ammo = Math.min(tr.ammoCap, s.inventory.ok ?? 0); bowName = "Yay"; }
-  if (load.kind === "dog" && s.pet) dog = { x: EXIT_X + 10, floor: 0, state: "yanda", t: 12, cd: 0, moving: false, face: 1, lag: 0 };
-  if (load.kind === "trap" && load.id) { const own = trapsOwned(s).find(x => x.id === load.id); for (let i = 0; i < Math.min(3, own?.n ?? 0); i++) traps.push({ id: load.id, state: "hand", x: 0, floor: 0, t: 0 }); }
-  if (load.kind === "spell" && load.id) { const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === load.id && x.ok); const info = scavSpellInfo(cfg, load.id);
-    if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; spell = { id: load.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * (1 + m / 100) * (load.q === undefined ? 1 : 0.8 + 0.4 * load.q), r: info.r, bolt: boltStyle(cfg, load.id) }; } }
+  if (load.kind === "bow" || load.bow) { bow = true; ammo = Math.min(tr.ammoCap, s.inventory.ok ?? 0); bowName = "Yay"; }
+  if ((load.kind === "dog" || load.dog) && s.pet) dog = { x: EXIT_X + 10, floor: 0, state: "yanda", t: 12, cd: 0, moving: false, face: 1, lag: 0 };
+  { const tid = load.kind === "trap" ? load.id : load.trap; if (tid) { const own = trapsOwned(s).find(x => x.id === tid); for (let i = 0; i < Math.min(3, own?.n ?? 0); i++) traps.push({ id: tid, state: "hand", x: 0, floor: 0, t: 0 }); } }
+  // büyüler: en çok iki tane; her biri kendi bekleme süresiyle (eski tek büyü kind: "spell" aynen çalışır)
+  { const want: { id: string; q?: number }[] = []; if (load.kind === "spell" && load.id) want.push({ id: load.id, q: load.q });
+    (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
+    const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
+    for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), r: info.r, bolt: boltStyle(cfg, w.id) }); } }
+    spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
   for (let k = 0; k < site.guards; k++) {
@@ -412,7 +422,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
-    ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell,
+    ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
   };
 }
 
@@ -491,17 +501,17 @@ export function aimShot(n: Scav, aim?: { dx: number; dy: number }): { floor: num
   return { floor: n.floor, dir: aim.dx > 0 ? 1 : -1, slope: Math.tan(ang) / FLOOR_X };
 }
 /** Büyü: nişan aldığın yöne (açılı, ya da merdiven açıklığında alt/üst kata) bir top fırlatır; çarpınca patlar. */
-export function castSpell(n: Scav, aim?: { dx: number; dy: number }): boolean {
-  const sp = n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
+export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
+  const sp = which === 2 ? n.spell2 : n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
   const { floor, dir, slope } = aimShot(n, aim); n.face = dir; n.searchId = 0; n.searchWait = 1.2;
   sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6;
   // odaklı biri büyüyü üst üste 2-3 kez salar
-  for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope });
+  for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
   n.fx.push({ k: "cast", kind: sp.kind, x: n.px, floor }); return true;
 }
 const spellMul = (n: Scav) => n.tr.spellPow;
-function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number }) {
-  const sp = n.spell; if (!sp) return; const wide = n.tr.spellShots >= 3 ? 1.3 : 1;
+function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; sp?: SpellSlot }) {
+  const sp = q.sp ?? n.spell; if (!sp) return; const wide = n.tr.spellShots >= 3 ? 1.3 : 1;
   n.proj.push({ id: n.gid++, kind: sp.kind, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
 }
 /** Gerçekçilik: iki x arasında bu katta kapalı kapı ya da kilitli kapı varsa en yakınının x'i. Ok, büyü ve vuruş kapalı kapıdan geçmez. */
@@ -626,6 +636,7 @@ export function stepScav(n: Scav, dt: number) {
   if (n.alerted) { if (n.raidHold > 0) n.raidHold = Math.max(0, n.raidHold - dt); else { n.raidT -= dt; if (n.raidT <= 0) spawnRaid(n); } }
   for (const q of [...n.spellQ]) { q.t -= dt; if (q.t <= 0) { n.spellQ = n.spellQ.filter(x => x !== q); launchSpell(n, q); } }
   if (n.spell) n.spell.cd = Math.max(0, n.spell.cd - dt);
+  if (n.spell2) n.spell2.cd = Math.max(0, n.spell2.cd - dt);
   // yönlendirme
   let { dx, dy } = n.input; if (n.dashT > 0) { dx = n.dashDir; dy = 0; } const moveIn = Math.abs(dx) > 0.2 || Math.abs(dy) > 0.2; n.moving = false;
   if (moveIn && n.searchId) n.searchId = 0;

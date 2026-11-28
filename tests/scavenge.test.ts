@@ -462,3 +462,28 @@ test("odalar farklı genişlikte: uçlar 70, aradakiler 70/100/140; merdivenler 
   expect(n.edges).toEqual(roomEdges(site.rooms, (await import("../src/engine/scavenge")).layoutSeed(s, site.id, 1)));
   for (const d of n.doors) expect(n.edges).toContain(d.x);
 });
+
+test("çoklu teçhizat: silah + yay + tuzak + köpek birlikte; iki büyü ayrı bekleme süresiyle", () => {
+  const s = fresh(); s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 9; s.yapi = { kazik_cukuru: { n: 2, lv: 1 } };
+  const w = loadoutOptions(cfg, s).find(o => o.kind === "melee");
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 11, { kind: w ? "melee" : "yumruk", id: w?.id, bow: true, trap: "kazik_cukuru" }); n.raidT = 999; n.foes = [];
+  expect(n.bow).toBe(true); expect(n.ammo).toBeGreaterThan(0); expect(trapsInHand(n)).toBe(2); if (w) expect(n.melee).toBeGreaterThan(2);
+  // iki büyü: biri atılınca öteki hazır kalır; her biri kendi süresini sayar
+  n.spell = { id: "a", kind: "camur", name: "Çamur", cd: 0, max: 4, mul: 2, r: 4 } as any; n.spell2 = { id: "b", kind: "ates", name: "Ateş", cd: 0, max: 6, mul: 3, r: 6 } as any; n.tr.spellShots = 1; n.px = 20; n.atkCd = 0;
+  expect(castSpell(n, { dx: 1, dy: 0 }, 2)).toBe(true); expect(n.spell2!.cd).toBeGreaterThan(0); expect(n.spell!.cd).toBe(0);
+  expect(castSpell(n, { dx: 1, dy: 0 }, 2)).toBe(false);                         // ikincisi bekliyor
+  expect(castSpell(n, { dx: 1, dy: 0 }, 1)).toBe(true); expect(n.spellQ.map(q => q.sp?.id).sort()).toEqual(["a", "b"]);   // her atış kendi büyüsüyle fırlar
+  run(n, 0.2); expect(n.proj.map(p => p.kind).sort()).toEqual(["ates", "camur"]);
+});
+
+test("giriş seçiminde en çok iki büyü; varsayılan: silah ve (oku varsa) yay", async () => {
+  const { defaultLoadout, MAX_SPELLS } = await import("../src/engine/scavenge");
+  expect(MAX_SPELLS).toBe(2);
+  const s = fresh(); expect(defaultLoadout(cfg, s).bow).toBeUndefined();
+  s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 5; expect(defaultLoadout(cfg, s).bow).toBe(true);
+  s.knownElements = ["el_ates"]; s.mana = 100; grantRelic(cfg, s, "ardic_koku", {});
+  const ids = loadoutOptions(cfg, s).filter(o => o.kind === "spell").map(o => o.id!);
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 12, { kind: "yumruk", spells: [...ids, ...ids, "ates_topu", "buz_duvari"] });
+  expect([n.spell, n.spell2].filter(Boolean).length).toBeLessThanOrEqual(2);
+  if (ids.length >= 2) { expect(n.spell).toBeTruthy(); expect(n.spell2).toBeTruthy(); expect(n.spell!.id).not.toBe(n.spell2!.id); }
+});
