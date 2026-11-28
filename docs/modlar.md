@@ -138,6 +138,15 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
   - **Tek kareli çizimin hareketi** (`ui/foe-pose.ts`, saf hesap; kare sayfası olmayan durumlar için; sayfa varsa yalnız öne atılma ve geri savrulma kalır): yürürken ayak vuruşuyla sekme ve yalpa (yırtıcı hızlı ve öne eğik, ağır kurt yavaş ve ezilerek basar); saldırı hazırlığında çömelir, geri çekilir; saldırı anında (`SFoe.strikeT`, 0,2 sn) öne atılır ve uzar; yırtıcının sıçrayışında uzayıp yatar; darbe alınca geri savrulur. Boy, çizimin en-boy oranına göre ayarlanır (yan yatmış ve ayakta çizimler aynı iri görünür).
   - Tutarlılık notu: çeşitler şimdilik yalnız harabede; altıgen savaş ve Av'a da taşınacak.
 
+## Harabe: bekçibaşı (patron) kalıpları
+Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Koru Kulesi'nin bekçibaşısı ağır kurt çizimiyle çizilir (hazırlıkta arka ayaklar üstüne kalkar) ve girişin en uzağındaki **geniş salonda** (140 birim) durur.
+- **Her kalıp önce uyarı verir** (zemine kırmızı alan, üstünde adı, titreşim): oyuncunun kaçacak zamanı var. Uyarı bitince icra olur, sonra **boss sersemler** (açık hedef: aldığı hasar ×1,5), sonra kısa bekleme.
+- **Yer vuruşu** (yakındayken; 0,9 sn uyarı, daire r=17): içindekini ezer (hasar ×2). Daireden çıkarak, atılarak ya da kapalı kapının arkasına geçerek kaçılır. Sersemleme kısa (0,7 sn).
+- **Atılış** (uzaktayken; 0,8 sn uyarı): kilitlendiği yönde ~40 birimlik şeritte koşar (hasar ×1,8); yön uyarıda kilitlenir, yani şeridin dışında, arkasında ya da ucunun ötesinde durmak güvenlidir. Duvar ya da kapalı kapıya çarpınca durur ve uzun sersemler (1,3 sn): en iyi vuruş fırsatı. Art arda iki atılış yapmaz.
+- **Evreler:** can %60 ve %30'un altına inince uyarı ve bekleme kısalır (×0,85, ×0,7); son evrede yer vuruşu menzili geniş (26).
+- Kaçış araçları: **atılma** (sırasında vurulmazsın), uzaklaşmak, kapalı kapı (kapı ve boss atılışı durdurur). Buz ve benzeri etkiler uyarıyı dondurur.
+- Çizim: atılış ve yer vuruşu hazırlığında saldırı sayfasının 1. karesi, icrada 2-3, sersemlerken 4. kare.
+
 ## Harabe: tempo ve atılma
 
 Harabe hızlı aksiyon gibi hissettirmeli:
