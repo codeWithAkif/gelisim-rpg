@@ -262,7 +262,7 @@ export interface Scav {
   w: number; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
   spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number }[];
-  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
+  bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
   foundWeapons: string[]; weaponId: string; castT: number; foundT: number; armor: number; tr: ScavTraits; searched: number; shots: number; kills: number; found: number; fx: SFx[];
   ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null };
 }
@@ -301,6 +301,8 @@ function stageTime(e: LootEntry | null, money?: number): number {
 }
 function rollStage(site: ScavSite, rng: Rng): Stage {
   if (rng.chance(12)) return { kind: "empty", time: stageTime(null) };
+  // kapı güçlendirmek için ip ve demir parça sık çıkar (çok odalı yapılarda)
+  if (site.rooms > 1 && rng.chance(16)) return { kind: "item", item: rng.chance(60) ? "ip" : "demir_parca", n: 1, time: 1.4 };
   const total = site.loot.reduce((a, e) => a + e.w, 0); let q = rng.next() * total; let pick = site.loot[0];
   for (const e of site.loot) { q -= e.w; if (q <= 0) { pick = e; break; } }
   if (pick.weapon) return { kind: "weapon", weapon: FOUND_WEAPONS[rng.int(0, FOUND_WEAPONS.length - 1)].id, time: stageTime(pick) };
@@ -314,6 +316,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   // derinleşme: her seviyede biraz daha çok bekçi, baskın ve güçlü düşman; yerleşim seviyeye göre yeniden dağılır
   const level = siteLevel(s, site0.id); const L = level - 1;
   const site: ScavSite = L ? { ...site0, guards: site0.guards + Math.min(4, Math.floor(L / 2)), raids: site0.raids + Math.min(3, Math.floor(L / 3)), raidSize: site0.raidSize + Math.floor(L / 2) } : site0;
+  const mats0: Record<string, number> = {}; for (const id of ["ip", "demir_parca"]) { const k = Math.min(6, s.inventory[id] ?? 0); if (k > 0) mats0[id] = k; }
   const worn = new Set(Object.values(s.equipped).filter((x): x is string => !!x));
   const perks = ["cobanin_cizmesi:camur", "bekcibasi_kilici:islatir", "komurlesmis_yay:yay_sek", "sarnic_feneri:fener", "kul_maskesi:maske"].filter(x => worn.has(x.split(":")[0])).map(x => x.split(":")[1]);
   // yerleşim (odalar, sandıklar, bekçiler) kayda bağlı sabit tohumdan; savaş ve baskınlar her girişte başka
@@ -384,7 +387,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const alive = guards.filter(g => !sv.killed.includes(g.id));
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
-    site, seed, rng: run, w: W, alerted: false, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
+    site, seed, rng: run, w: W, alerted: false, mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell,
@@ -405,8 +408,13 @@ export const doorNear = (n: Scav): Door | undefined => n.climbing ? undefined : 
 export const canFortify = (d: Door) => d.state === "broken" || d.level < DOOR_MAX_LEVEL;
 /** Güçlendirmenin bedeli çantandaki (bu girişte bulduğun) malzemeden gider: ilk dört seviye ip, sonrası demir parça; onarım bir ip. */
 export const fortifyCost = (d: Door): { item: string; n: number } => d.state === "broken" ? { item: "ip", n: 1 } : { item: d.level < 5 ? "ip" : "demir_parca", n: 1 };
-export const canAffordFortify = (n: Scav, d: Door) => (n.bag[fortifyCost(d).item] ?? 0) >= fortifyCost(d).n;
-function spend(n: Scav, item: string, k: number) { n.bag[item] = (n.bag[item] ?? 0) - k; if (n.bag[item] <= 0) delete n.bag[item]; }
+/** Kapı malzemesi: önce evden getirdiğin (en çok 6'şar), sonra çantada bulduğun. */
+export const matCount = (n: Scav, id: string) => (n.mats[id] ?? 0) + (n.bag[id] ?? 0);
+export const canAffordFortify = (n: Scav, d: Door) => matCount(n, fortifyCost(d).item) >= fortifyCost(d).n;
+function spend(n: Scav, item: string, k: number) {
+  const fromMats = Math.min(k, n.mats[item] ?? 0); if (fromMats) n.mats[item] -= fromMats; k -= fromMats;
+  if (k > 0) { n.bag[item] = (n.bag[item] ?? 0) - k; if (n.bag[item] <= 0) delete n.bag[item]; }
+}
 /** Kapının önünde dururken güçlendirmeye ya da onarmaya başla. */
 export function beginFortify(n: Scav): "ok" | "max" | "none" | "cost" {
   const d = doorNear(n); if (!d || n.phase !== "play") return "none"; if (!canFortify(d)) return "max"; if (!canAffordFortify(n, d)) return "cost";
@@ -756,6 +764,7 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
+  for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır
   const learned = n.learned.filter(id => discover(s, id));
   const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
