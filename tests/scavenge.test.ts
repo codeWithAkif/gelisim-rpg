@@ -416,3 +416,19 @@ test("tempo ve atılma: atılma hızlı sıçrar, sırasında vurulmazsın, soğ
   // vuruş duraksaması: vurunca zaman bir an yavaşlar
   const h = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); h.raidT = 999; h.foes = [foe(h.px + 4, { hp: 900, max: 900, speed: 0, dmg: 0, cd: 99 })]; run(h, 0.2); expect(h.hitStop >= 0).toBe(true);
 });
+
+test("kapı malzemesi: evden getirdiğin ip/demir (en çok 6'şar) önce harcanır ve çıkışta envanterinden düşer; kutulardan da sık çıkar; yürürken de atılırsın", () => {
+  const s = fresh(); s.inventory.ip = 9; s.inventory.demir_parca = 2;
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = []; for (const sp of n.spots) { sp.stage = 3; sp.done = true; }
+  expect(n.mats).toEqual({ ip: 6, demir_parca: 2 });
+  const d = n.doors.find(q => q.floor === 0)!; walkTo(n, d.x - 2);
+  expect(beginFortify(n)).toBe("ok"); run(n, 5); expect(d.level).toBe(2); expect(n.mats.ip).toBe(5); expect(n.bag.ip).toBeUndefined();
+  n.px = 8; leave(n); finishScav(cfg, s, n); expect(s.inventory.ip).toBe(8);                   // yalnız harcanan 1 ip düştü
+  // kutulardan malzeme çıkar: çok odalı harabelerde ip ya da demir parça payı belirgin
+  const site = scavSite("koru_kule")!; const m = createScav(cfg, s, site, 4, { kind: "yumruk" });
+  const all = m.spots.flatMap(q => q.stages); const mat = all.filter(x => x.kind === "item" && (x.item === "ip" || x.item === "demir_parca")).length;
+  expect(mat / all.length).toBeGreaterThan(0.1);
+  // yürürken atılma: joystick basılıyken de çalışır, yürüdüğün yöne atar
+  const w = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); w.raidT = 999; w.foes = []; w.px = 40; setInput(w, -1, 0); run(w, 0.1); const x1 = w.px;
+  expect(dash(w)).toBe(true); expect(w.dashDir).toBe(-1); run(w, 0.2); expect(w.px).toBeLessThan(x1 - 15);
+});

@@ -122,7 +122,7 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 
 Harabe hızlı aksiyon gibi hissettirmeli:
 - **Tempo ×1,3:** yürüme, arama, baskın sayacı ve bekleme süreleri %30 hızlı akar (`TEMPO`). Aramalar arası ara 1,1 → 0,5 sn.
-- **Atılma ("Atıl" düğmesi):** bulunduğun yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
+- **Atılma ("Atıl" düğmesi; joystick basılıyken de, anında çalışır):** bulunduğun yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
 - **Vuruşa ağırlık:** her vuruşta zaman kısa süre neredeyse durur (kritikte daha uzun) ve ekran hafif sarsılır; düşman ölünce de sarsılır.
 
 ## Harabe: açılı atış ve gerçekçilik
@@ -140,7 +140,7 @@ Harabe gerçekçi bir mekân: **kapalı kapıdan, tavandan ve katlar arasındaki
 
 - Odalar arasında (her katta) kapı vardır. Başta açıktır; **sen geçince arkandan kapanır**. Kilitli oda kapısı ayrıdır (anahtarla açılır).
 - Gelen düşmanlar kapalı kapıdan geçemez: önünde durup kapıyı döver (vuruş başına düşman hasarının 1,2 katı). Kapı kırılınca yolu açar.
-- Kapının önünde durup **Güçlendir**: her seferinde +200 dayanıklılık, en çok 2000 (10 seviye); seviye yükseldikçe süre uzar (2 sn + seviye × 0,35 sn). **Bedel:** çantandaki (o girişte bulduğun) malzemeden gider: ilk dört seviye 1 ip, sonraki beş seviye 1 demir parça (toplam 4 ip + 5 demir parça); onarım 1 ip. Malzeme yoksa düğme kapalı, kutulardan bulman gerekir; harcadığın, çıkışta eve götürdüğünden eksilir. Hareket edersen yarıda kalır. Kırık kapı aynı düğmeyle onarılır.
+- Kapının önünde durup **Güçlendir**: her seferinde +200 dayanıklılık, en çok 2000 (10 seviye); seviye yükseldikçe süre uzar (2 sn + seviye × 0,35 sn). **Bedel:** önce evden getirdiğin malzemeden (girişte envanterindeki ip ve demir parçadan en çok 6'şar kendiliğinden yanına alınır; harcadığın çıkışta envanterinden düşer), sonra çantada bulduğundan gider; kutuların her aşamasında ~%16 ip ya da demir parça çıkar: ilk dört seviye 1 ip, sonraki beş seviye 1 demir parça (toplam 4 ip + 5 demir parça); onarım 1 ip. Malzeme yoksa düğme kapalı, kutulardan bulman gerekir; harcadığın, çıkışta eve götürdüğünden eksilir. Hareket edersen yarıda kalır. Kırık kapı aynı düğmeyle onarılır.
 - Kapı seviyesi harabe kaydında kalır; hasar kalmaz, her girişte kapı tam dayanıklılıkla başlar.
 - **Çift elli:** iki tek elli silahın varsa (aynı bıçaktan iki tane de olur) harabe girişinde "çift elli" seçeneği çıkar: vuruş = ana silah + yedek silahın yarısı (savaştaki kuralla aynı), vuruşlar biraz yavaşlar.
 - Kod: `engine/scavenge.ts` (`Door`, `beginFortify`, `walls`/`moveFoe`), çizim `ui/scav-view.ts`.
