@@ -52,11 +52,13 @@ test("baskın gelir; yaysız yumrukla bile vurulur", () => {
   n.foes = [foe(n.px + 4, { hp: 30, max: 30 })]; run(n, 10); expect(n.foes.length === 0 || n.foes[0].hp < 30).toBe(true);
 });
 
-test("seçim tek şeydir: yay seçilirse oklarla, silah seçilirse onunla", () => {
+import { shootArrow as shootArrowT } from "../src/engine/scavenge";
+test("seçim tek şeydir: yay seçilirse oklarla (elle atılır), silah seçilirse onunla", () => {
   const s = fresh(); s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.ok = 10; s.equipped.weapon = "el_yapimi_bicak"; s.inventory.el_yapimi_bicak = 1;
   const opts = loadoutOptions(cfg, s); expect(opts.some(o => o.kind === "bow")).toBe(true); expect(opts.some(o => o.kind === "melee" && o.id === "el_yapimi_bicak")).toBe(true);
   const b = createScav(cfg, s, scavSite("koru_kule")!, 6, { kind: "bow" }); expect(b.bow).toBe(true); expect(b.ammo).toBe(10); b.raidT = 999;
-  b.foes = [foe(b.px + 40)]; run(b, 3); expect(b.shots).toBeGreaterThan(0);
+  b.foes = [foe(b.px + 40)]; run(b, 3); expect(b.shots).toBe(0); expect(b.ammo).toBe(10);        // yay otomatik atmaz: oklar sayılı
+  expect(shootArrowT(b, { dx: 1, dy: 0 })).toBe(true); expect(b.shots).toBe(1); expect(b.ammo).toBe(9);     // istediğinde atarsın
   const m = createScav(cfg, s, scavSite("koru_kule")!, 6, { kind: "melee", id: "el_yapimi_bicak" }); expect(m.bow).toBe(false); expect(m.melee).toBeGreaterThan(createScav(cfg, s, scavSite("koru_kule")!, 6, { kind: "yumruk" }).melee);
 });
 

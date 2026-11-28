@@ -120,6 +120,8 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 
 ## Harabe: açılı atış ve gerçekçilik
 
+- **Yay otomatik atmaz:** oklar sayılı olduğu için yalnız ok düğmesine basınca (dokunuş: otomatik nişan, sürükleme: açılı) atılır. Yakındaki düşmana yalnız yakın vuruş kendiliğinden yapılır.
+
 Harabe gerçekçi bir mekân: **kapalı kapıdan, tavandan ve katlar arasındaki döşemeden hiçbir şey geçmez.**
 
 - Büyü ve ok düğmesini hem yatay hem dikey çekince atış **açılı** gider (yukarı çekmek yükseltir, aşağı çekmek alçaltır). Atış elden başlar, kat atlayamaz: oda tavanına ya da zemine çarpınca ok düşer, top patlar. Yalnız yatay çekmek düz gider; **merdiven açıklığında** çapraz çekmek eskisi gibi bir üst/alt kata atar (açıklıktan geçer).
