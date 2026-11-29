@@ -38,7 +38,7 @@ test("ağır kurt: saldırı hazırlığı uzun (0,85 sn), vuruşu sert; hızlı
 test("hızlı kurt uzaktan atılır: hazırlık sinyali sonra kısa sıçrayış", () => {
   const n = mk(); n.px = 50; const f = withKind(wolf(50 + 22, { speed: 14, hp: 1e6, max: 1e6, dmg: 0 }), "hizli"); n.foes.push(f);
   run(n, 0.1); expect(f.lungeW ?? 0).toBeGreaterThan(0); expect(f.wind ?? 0).toBeGreaterThan(0);   // "!" görünür
-  const x0 = f.x; run(n, 0.3); expect(x0 - f.x).toBeGreaterThan(8);                                  // sıçradı
+  const x0 = f.x; run(n, 0.7); expect(x0 - f.x).toBeGreaterThan(8);   // sıçrama anında sahne yavaşladığı için biraz daha uzun sürer                                  // sıçradı
 });
 
 test("kalın postlu: yakın vuruş az işler, ateş (yanma) tam işler", () => {
