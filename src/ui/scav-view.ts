@@ -11,7 +11,7 @@ import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
-  scavSpellInfo, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
+  scavSpellInfo, MAX_HEALS, HEAL_IDS, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
   traitLines, bagUsed, canStore, weaponLabel, bagItemCount, STACK, dropBag, healRun, healItemsAvailable, nearGround, groundNear, pickGround, SCAV_ENERGY, type ScavResult, loadoutOptions, defaultLoadout, atExit,
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
@@ -34,6 +34,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
   const opts = loadoutOptions(cfg, s); let sel: Loadout = defaultLoadout(cfg, s);
   let pick: ScavSite | undefined = list.find(x => !x.unlock(s) && siteProgress(s, x).done < siteProgress(s, x).total) ?? list.find(x => !x.unlock(s));
   const isSel = (o: { kind: string; id?: string; off?: string }) => sel.kind === o.kind && sel.id === o.id && sel.off === o.off;
+  const healOpts = HEAL_IDS.map(id => ({ id, name: itemInfo(cfg, id).name, owned: s.inventory[id] ?? 0 })).filter(h => h.owned > 0);
   const wOpts = opts.filter(o => o.kind === "melee"), bowOpt = opts.find(o => o.kind === "bow"), dogOpt = opts.find(o => o.kind === "dog"), trOpts = opts.filter(o => o.kind === "trap"), spOpts = opts.filter(o => o.kind === "spell");
   if (!wOpts.some(isSel) && sel.kind !== "yumruk") sel = { ...sel, kind: "yumruk", id: undefined, off: undefined };
   let note = "";   // büyü dizisi tutmadıysa
@@ -43,7 +44,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
   const shortNote = (nt: string) => nt.split(" · ").filter(x => !x.includes("elinde")).slice(0, 2).join(" · ");
   const SPELL_COL: Record<string, string> = { ates: "#E0583A", buz: "#7FB8E0", simsek: "#E8C23A", camur: "#8A6A45", sarmasik: "#6FA85A", karga: "#4A4540", kilic: "#AEB7C2" };
   const spellIc = (id: string, name: string) => `<i class="lo-orb" style="--c:${SPELL_COL[scavSpellInfo(cfg, id)?.kind ?? "ates"] ?? "#999"}">${esc(name.charAt(0))}</i>`;
-  const loSummary = () => { const parts: string[] = [sel.kind === "melee" ? (wOpts.find(isSel)?.label ?? "Silah") : "Yumruk"]; if (sel.bow) parts.push("Yay"); for (const id of sel.spells ?? []) parts.push(spOpts.find(o => o.id === id)?.label ?? id); if (sel.trap) parts.push(trOpts.find(o => o.id === sel.trap)?.label.replace(/^Tuzak: /, "") ?? "Tuzak"); if (sel.dog) parts.push(dogOpt?.label ?? "Köpek"); return "Yanında: " + parts.join(" · "); };
+  const loSummary = () => { const parts: string[] = [sel.kind === "melee" ? (wOpts.find(isSel)?.label ?? "Silah") : "Yumruk"]; if (sel.bow) parts.push("Yay"); for (const id of sel.spells ?? []) parts.push(spOpts.find(o => o.id === id)?.label ?? id); if (sel.trap) parts.push(trOpts.find(o => o.id === sel.trap)?.label.replace(/^Tuzak: /, "") ?? "Tuzak"); if (sel.dog) parts.push(dogOpt?.label ?? "Köpek"); { const hc = Object.values(sel.heals ?? {}).reduce((a, b) => a + b, 0); if (hc) parts.push(`iyileştirme ×${hc}`); } return "Yanında: " + parts.join(" · "); };
   const stars = (t: number) => Array.from({ length: 4 }, (_, i) => `<i class="${i < t ? "on" : ""}">◆</i>`).join("");
   const draw = () => {
     const keepTop = bg.querySelector<HTMLElement>(".modal.hub")?.scrollTop ?? 0; const keepSites = bg.querySelector<HTMLElement>(".site-list")?.scrollTop ?? 0;   // seçim yeniden çizince kaydırma konumu korunur
@@ -63,6 +64,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       ${bowOpt ? sec("Yay", "açık ya da kapalı", tile(`data-t="bow"`, !!sel.bow, itemPic(s.equipped.bow ?? "av_yayi", 54), bowOpt.label, shortNote(bowOpt.note))) : ""}
       ${spOpts.length ? sec("Büyü", `en çok ${MAX_SPELLS}`, spOpts.map((o, i) => tile(`data-sp="${i}"`, !!sel.spells?.includes(o.id!), spellIc(o.id!, o.label), o.label, "çizerek hazırlanır")).join("")) : ""}
       ${trOpts.length ? sec("Tuzak", "birini seç", trOpts.map((o, i) => tile(`data-tr="${i}"`, sel.trap === o.id, structPic(o.id!, 54) || itemPic(o.id!, 54), o.label.replace(/^Tuzak: /, ""), o.note.split(";")[0])).join("")) : ""}
+      ${healOpts.length ? sec("İyileştirme", `en çok ${MAX_HEALS}`, healOpts.map(h => tile(`data-h="${h.id}"`, (sel.heals?.[h.id] ?? 0) > 0, itemPic(h.id, 54) + ((sel.heals?.[h.id] ?? 0) > 0 ? `<em class="lo-n">×${sel.heals![h.id]}</em>` : ""), h.name, `elinde ${h.owned}`)).join("")) : ""}
       ${dogOpt ? sec("Yoldaş", "açık ya da kapalı", tile(`data-t="dog"`, !!sel.dog, artUrl("dusman_" + (s.pet?.id ?? "kopek")) ? `<img class="art-item" src="${artUrl("dusman_" + (s.pet?.id ?? "kopek"))}" height="54" alt="">` : `<i class="lo-fist">🐕</i>`, dogOpt.label, "arada koşup dövüşür")) : ""}
       <details class="tiny"><summary>Vücudun burada ne yapar?</summary><p class="muted" style="margin:2px 0">Harabede ayrıca güçlenmezsin; ne kadar hızlı, dayanıklı ve becerikliysen o kadarsın.</p>
         <div class="trait-list">${traitLines(cfg, s, !!sel.spells?.length, !!sel.bow).map(l => `<span><b>${esc(l.name)}</b> ${esc(l.value)} <i class="muted">· ${esc(l.from)}</i></span>`).join("")}</div></details>
@@ -80,6 +82,9 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
     if (wo) { const i = +wo.dataset.w!; sel = { ...sel, kind: i < 0 ? "yumruk" : "melee", id: i < 0 ? undefined : wOpts[i].id, off: i < 0 ? undefined : wOpts[i].off }; sfx("tap"); draw(); return; }
     const tg = t.closest<HTMLButtonElement>("[data-t]");
     if (tg) { if (tg.dataset.t === "bow") sel = { ...sel, bow: !sel.bow }; else sel = { ...sel, dog: !sel.dog }; sfx("tap"); draw(); return; }
+    const hb = t.closest<HTMLButtonElement>("[data-h]");
+    if (hb) { const id = hb.dataset.h!; const cur = sel.heals?.[id] ?? 0; const total = Object.values(sel.heals ?? {}).reduce((a, b) => a + b, 0); const owned = s.inventory[id] ?? 0;
+      const nxt = cur < owned && total < MAX_HEALS ? cur + 1 : 0; sel = { ...sel, heals: { ...(sel.heals ?? {}), [id]: nxt } }; sfx("tap"); draw(); return; }
     const tr = t.closest<HTMLButtonElement>("[data-tr]");
     if (tr) { const id = trOpts[+tr.dataset.tr!].id; sel = { ...sel, trap: sel.trap === id ? undefined : id }; sfx("tap"); draw(); return; }
     const so = t.closest<HTMLButtonElement>("[data-sp]");
@@ -114,6 +119,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="scTip"></div>
       <div class="sc-heal" id="scHeal"></div><div class="sc-stick" id="scStick"><i id="scKnob"></i></div>
       <div class="sc-acts"><button class="sc-act" data-a="search" id="scSearch" hidden>Ara</button><button class="sc-act" data-a="door" id="scDoor" hidden></button><button class="sc-act" data-a="pick" id="scPick" hidden></button><button class="sc-act go" data-c="exit" id="scExit" hidden>Çık</button></div>
+      <div class="sc-dashpad" id="scPad" aria-label="Atılmak için sağa ya da sola kaydır"><b>«</b><i>kaydır</i><b>»</b></div>
       <div class="sc-wheel" id="scWheel" hidden><button class="sc-wh aim" data-a="spell" data-w="1" id="scSpell" hidden></button><button class="sc-wh aim" data-a="spell" data-w="2" id="scSpell2" hidden></button><button class="sc-wh aim" data-a="shoot" id="scShoot" hidden></button><button class="sc-wh" data-a="trap" id="scTrap" hidden></button></div></div>
     <div class="sc-bar"><span id="scAmmo"></span><button class="btn small" id="scBag" data-c="bag"></button></div>
     <div class="nb-card" id="scPause" hidden></div>`;
@@ -126,20 +132,17 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   let W = 300, H = 400, paused = false, raf = 0, ended = false, last = performance.now(); let shake = 0; let walkT = 0; let lastLockedMsg = 0;
   const bolts: BoltFx[] = []; const bimpacts: Impact[] = [];
   const rings: { x: number; floor: number; t: number; r: number; color: string }[] = []; const pops: { x: number; floor: number; t: number; text: string; color: string }[] = []; const shots: { a: number; b: number; floor: number; t: number; toFloor?: number }[] = [];
-  const F = site.floors; const VIEW = 80;   // dikey ekranda dünya genişliği (birim); küçüldükçe yakın çekim
+  const F = site.floors;
   const layout = () => { const r = stage.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  // Dikey ekran: bütün katlar üst üste sığar, ölçek genişliğe bağlı. Yatay ekran: en çok iki kat görünür, ölçek kat yüksekliğine bağlı (kat ≈ FLOOR_U birim),
-  // kamera dikeyde oyuncunun katını izler (aşağıdaki kat gizlenir, bir üst kat görünür).
-  const FLOOR_U = 40; let viewF = 0; let lastDrawT = 0;
-  const landscape = () => W > H * 1.15;
-  const visF = () => (landscape() ? Math.min(F, 2) : F);
-  const fh = () => Math.min(H / visF(), 200);
-  const sc = () => (landscape() ? fh() / FLOOR_U : Math.min(W / VIEW, (fh() * 0.62) / 20));   // dikeyde: kat çok alçaksa karakter katı doldurmasın
+  // Yakın çekim: ekranda oyuncunun katı ve bir üst katın dörtte biri görünür (VIS_FLOORS = 1,25); ölçek kat yüksekliğine bağlıdır (kat ≈ FLOOR_U birim).
+  // Kamera dikeyde oyuncunun katını izler ve katlar arasında yumuşak kayar. Hem dikey hem yatay ekranda aynı.
+  const VIS_FLOORS = 1.25, FLOOR_U = 40; let viewF = 0; let lastDrawT = 0;
+  const fh = () => H / VIS_FLOORS;
+  const sc = () => fh() / FLOOR_U;
   const camX = () => { const v = W / sc(); return v >= n.w ? n.w / 2 : Math.max(v / 2, Math.min(n.w - v / 2, n.px)); };
   const X = (x: number) => (x - camX()) * sc() + W / 2;
-  const top = () => (H - fh() * visF()) / 2;
-  const targetF = () => (landscape() && F > 2 ? Math.max(0, Math.min(F - 2, Math.floor(n.py + 1e-6))) : 0);
-  const floorBottom = (f: number) => top() + fh() * visF() + (viewF - f) * fh();           // f=0 en altta
+  const targetF = () => Math.max(0, Math.min(F - 1, Math.floor(n.py + 1e-6)));
+  const floorBottom = (f: number) => H + (viewF - f) * fh();           // f=0 en altta; görünen en alt kat ekranın dibinde
   const groundY = (f: number) => floorBottom(f) - 10;
   window.addEventListener("resize", layout); const ro = new ResizeObserver(() => layout()); ro.observe(stage);
 
@@ -342,6 +345,9 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         const sp = nearest(n.spots.filter(q => !q.done && q.floor === n.floor && q.x >= flo && q.x <= fhi)); const gd = nearest(n.foes.filter(f => f.idle && f.floor === n.floor));
         if (sp) edge(sp.x, n.floor, sp.vault ? "kilitli oda" : "kutu", "#F4D35E");
         if (gd) edge(gd.x, n.floor, "bekçi", "#E0583A");
+        // ekran dışındaki uyanık düşmanlar: her yanda en yakınına kırmızı ok ve sayı (yakın çekimde baskın aniden belirmesin)
+        { const awake = n.foes.filter(f => !f.idle && f.floor === n.floor && f.climbT <= 0);
+          for (const side of [-1, 1] as const) { const off = awake.filter(f => (side < 0 ? X(f.x) < 16 : X(f.x) > W - 16)).sort((u, v) => Math.abs(u.x - n.px) - Math.abs(v.x - n.px)); if (off.length) edge(off[0].x, n.floor + 0.22, `${ENEMIES[off[0].def]?.name ?? "düşman"}${off.length > 1 ? ` ×${off.length}` : ""}`, "#FF5A3A"); } }
         if (!sp) { const rest = n.spots.filter(q => !q.done && ((q.vault ? n.locks.find(l => l.floor === q.floor)?.open : true))); const tf = rest.length ? rest.map(q => q.floor).sort((a, b) => Math.abs(a - n.floor) - Math.abs(b - n.floor))[0] : 0;
           if (tf !== n.floor) { const gap = tf > n.floor ? n.floor : n.floor - 1; edge(ladderAt(n.w, gap), n.floor, tf > n.floor ? "↑ merdiven" : "↓ merdiven", "#9BD36B"); }
           else if (!rest.length) edge(EXIT_X, 0, "çıkış", "#9BD36B"); }
@@ -385,6 +391,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const ob = q("#scShoot") as HTMLButtonElement; ob.hidden = !(n.bow && n.ammo > 0); ob.innerHTML = `<small>Ok</small><b>${n.ammo}</b>`; ob.disabled = n.atkCd > 0;
     const tb = q("#scTrap") as HTMLButtonElement; tb.hidden = !n.traps.length;
     if (n.traps.length) { const hand = trapsInHand(n); const cool = n.traps.filter(x => x.state === "cool").map(x => Math.ceil(x.t)); tb.innerHTML = hand ? `<small>Tuzak</small><b>${hand}</b>` : `<small>Tuzak</small><b>${cool.length ? Math.min(...cool) : 0}</b>`; tb.disabled = !hand || n.climbing; }
+    { const pad = q("#scPad"); pad.classList.toggle("busy", n.dashCd > 0.05 || n.climbing); }
     const any = wheelItems().some(b => !b.hidden); wheelEl.hidden = !any; if (!any) wheelEl.classList.remove("open");
     const key = wheelItems().map(b => (b.hidden ? 0 : 1)).join("") + wheelEl.classList.contains("open"); if (wheelEl.dataset.k !== key) { wheelEl.dataset.k = key; layoutWheel(); }
   }
@@ -472,6 +479,13 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   });
   // atılma: karakterin üstüne basıp sağa ya da sola sürükle (düğme yok); parmak 34 px kayınca atılır. Joystick basılıyken ikinci parmakla da olur.
   const DASH_DRAG = 34;
+  // kaydırma alanı (eylem düğmelerinin yanında): içinde sağa ya da sola sürükle, atılır
+  { const pad = el.querySelector<HTMLElement>("#scPad")!; let pd: { id: number; sx: number } | null = null;
+    pad.addEventListener("pointerdown", e => { if (n.phase !== "play" || paused) return; pd = { id: e.pointerId, sx: e.clientX }; try { pad.setPointerCapture(e.pointerId); } catch { /* yok */ } e.preventDefault(); e.stopPropagation(); });
+    pad.addEventListener("pointermove", e => { if (!pd || e.pointerId !== pd.id) return; const dx = e.clientX - pd.sx; pad.dataset.side = dx > 6 ? "r" : dx < -6 ? "l" : "";
+      if (Math.abs(dx) >= DASH_DRAG) { const dir = dx > 0 ? 1 : -1; pd = null; if (dash(n, dir)) { sfx("whoosh"); buzz("light"); } else sfx("bad"); } });
+    const end = (e: PointerEvent) => { if (pd && e.pointerId === pd.id) pd = null; pad.dataset.side = ""; };
+    pad.addEventListener("pointerup", end); pad.addEventListener("pointercancel", end); }
   if (import.meta.env.DEV) (window as unknown as { __scavPos?: () => { x: number; y: number } }).__scavPos = () => { const r = cv.getBoundingClientRect(); return { x: X(n.px) + r.left, y: gy(n.py) + r.top - 9 * sc() }; };   // yalnız geliştirmede
   cv.addEventListener("pointerdown", e => {
     if (n.phase !== "play" || paused || n.climbing) return; const r = cv.getBoundingClientRect(); const cx = X(n.px) + r.left, cy = gy(n.py) + r.top; const hh = 20 * sc();
