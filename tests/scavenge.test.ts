@@ -493,16 +493,34 @@ test("giriş seçiminde en çok iki büyü; varsayılan: silah ve (oku varsa) ya
   if (ids.length >= 2) { expect(n.spell).toBeTruthy(); expect(n.spell2).toBeTruthy(); expect(n.spell!.id).not.toBe(n.spell2!.id); }
 });
 
-test("düşmanlar üst üste binmez: aynı yandaki kurtlar en az FOE_SEP aralıkla sıraya girer; kapıda yalnız öndeki vurur", async () => {
-  const { FOE_SEP } = await import("../src/engine/scavenge");
-  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6;
-  n.px = 40; n.foes = [foe(60, { id: 1, speed: 12 }), foe(60.5, { id: 2, speed: 12 }), foe(61, { id: 3, speed: 12 }), foe(61.5, { id: 4, speed: 12 })];
-  run(n, 4); const xs = n.foes.map(f => f.x).sort((a, b) => a - b);
-  for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(FOE_SEP - 0.6);   // sıra: hiçbiri ötekinin içinde değil
-  expect(xs[0] - n.px).toBeLessThan(8);                                                                  // öndeki oyuncuya yaklaştı
-  // iki yandan gelenler birbirini itmez
-  const m = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); m.raidT = 999; m.hp = m.maxHp = 1e6; m.px = 40;
+test("düşmanlar üst üste binmez: ilk üçü yan yana (kısa aralık), dördüncüsü ve sonrası arkada bekler; iki yandan gelenler birbirini itmez", async () => {
+  const { FRONT_SEP, WAIT_SEP, MAX_ABREAST } = await import("../src/engine/scavenge");
+  expect(MAX_ABREAST).toBe(3);
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6; n.atkCd = 1e9;
+  n.px = 20; n.foes = [60, 60.5, 61, 61.5, 62].map((x, i) => foe(x, { id: i + 1, speed: 12 }));
+  run(n, 5); const xs = n.foes.map(f => f.x).sort((a, b) => a - b);
+  for (let i = 1; i <= 2; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(FRONT_SEP - 0.6);       // yan yana üç kurt
+  for (let i = 3; i <= 4; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(WAIT_SEP - 0.6);        // fazlası arkada bekler
+  expect(xs[0] - n.px).toBeLessThan(8);
+  const m = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); m.raidT = 999; m.hp = m.maxHp = 1e6; m.atkCd = 1e9; m.px = 40;
   m.foes = [foe(55, { id: 1, speed: 12 }), foe(25, { id: 2, speed: 12 })]; run(m, 3); expect(m.foes.some(f => f.x < m.px)).toBe(true); expect(m.foes.some(f => f.x > m.px)).toBe(true);
+});
+
+test("aynı anda en çok 3 düşman saldırır: beş kurttan üçü vurur", () => {
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6; n.armor = 0; n.atkCd = 1e9; n.px = 20;
+  n.foes = [26, 27, 28, 29, 30].map((x, i) => foe(x, { id: i + 1, speed: 12, dmg: 10, cd: 0 }));
+  let hits = 0; for (let t = 0; t < 14; t++) { stepScav(n, 0.05); hits += n.fx.filter(f => f.k === "hurt").length; n.fx = []; }   // ~0,9 sn: bir saldırı turu
+  expect(hits).toBeGreaterThanOrEqual(2); expect(hits).toBeLessThanOrEqual(3);
+});
+
+test("kapıya en çok 3 kurt vurur: bir kurt bir vuruş, dört kurt üç vuruş", () => {
+  const rounds = (count: number) => {
+    const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6; n.atkCd = 1e9;
+    const door = n.doors.find(d => d.floor === 0 && d.x === n.edges[1])!; door.state = "closed"; door.hp = door.level * 200 + 1000; const hp0 = door.hp;
+    n.px = door.x + 20; n.foes = [62, 58, 54, 50, 46].slice(0, count).map((x, i) => foe(x, { id: i + 1, speed: 12, dmg: 10, cd: 0 }));
+    run(n, 0.5); return Math.round((hp0 - door.hp) / 12);   // 12 = kurt vuruşu (10) × 1,2
+  };
+  expect(rounds(1)).toBe(1); expect(rounds(2)).toBe(2); expect(rounds(4)).toBe(3); expect(rounds(5)).toBe(3);
 });
 
 test("yırtıcı kurt atılınca sahne biraz yavaşlar; sürenin sonunda normale döner", async () => {
