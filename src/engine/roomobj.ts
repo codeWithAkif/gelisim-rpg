@@ -87,3 +87,18 @@ export function pickAlfa<T extends { id: number; max: number }>(wolves: T[]): T 
 export const flankSecs = (id: number, t: number, fast: boolean) => (fast ? 3.5 : 6) + (((id * 37 + Math.floor(t)) % 40) / 10);
 export const FLANK_LAND = 6;             // arkaya iniş mesafesi
 export const FLANK_TIME = 0.55;          // atlayış süresi
+
+/* ---------- hazırlık ve baskın ---------- */
+/** Atılma "soluk" haklarıyla çalışır: DASH_MAX hak, her biri DASH_REGEN sn'de dolar. Ardışık atılmalar arası kısa bekleme DASH_COOLDOWN. Hak bitince atılamazsın. */
+export const DASH_MAX = 3, DASH_REGEN = 4.5;
+/** Sürüde sıçramalar art arda gelir, aynı anda değil: biri hazırlanınca ötekiler bu kadar (oyun sn) bekler. Kaçışı tek atılmayla çözemezsin. */
+export const LUNGE_GAP = 0.75;
+/** Baskının nereden geleceği önceden bellidir (hazırlık süresinde görünür): tohum ve dalga sayısından türer, rastgele sayı çekmez. */
+export function raidPlan(seed: number, wave: number, floors: number): { side: -1 | 1; floor: number } {
+  const h = Math.imul((seed | 0) ^ Math.imul(wave + 1, 0x9e3779b1), 0x85ebca6b) >>> 0;
+  return { side: (h & 1) ? 1 : -1, floor: Math.floor(h / 2) % Math.max(1, floors) };
+}
+export const RAID_PLANNED = 0.75;        // baskındaki düşmanların bu oranı planlanan yerden gelir, kalanı rastgele
+/** Baskın bitince oyuncunun kaybı (can oranı): ≤ CLEAN_LOSS "temiz savunma" (tam ödül), ≤ OK_LOSS "savundun" (yarım), fazlası ödülsüz. */
+export const CLEAN_LOSS = 0.15, OK_LOSS = 0.4;
+export const raidBonus = (tier: number, wave: number, loss: number) => { const full = Math.round((6 + 4 * tier) * (1 + 0.15 * wave)); return loss <= CLEAN_LOSS ? { label: "Temiz savunma", money: full } : loss <= OK_LOSS ? { label: "Savundun", money: Math.round(full / 2) } : null; };
