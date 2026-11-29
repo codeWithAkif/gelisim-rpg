@@ -153,6 +153,13 @@ Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Kor
 - Üst ve alt şeritler sahnenin üstüne biner (duraklat + sayaçlar solda üstte, silah/ok ve Çanta sağ üstte), sahne bütün ekranı kaplar; `.siege` 520 px sınırı yatayda kalkar. Joystick solda, Eylem ve Atıl sağda altta.
 - **Ekran yönü (`ui/orientation.ts`):** uygulama dikey kilitli başlar (`AndroidManifest.xml` aynen kalır). Harabeye girince `@capacitor/screen-orientation` ile kilit kaldırılır (telefon yönüne göre döner), çıkınca yeniden dikeye kilitlenir; uygulama harabede kapanırsa sonraki açılış zaten dikeydir. Ayar: "Harabede ekranı döndür" (varsayılan açık). Yalnız telefonda çalışır; eklenti ilk kez bu sürümde geldiği için `native-version.txt` 5'e çıktı: yeni APK kurulmadan yan çevirme çalışmaz, web güncellemesi tek başına yetmez.
 
+## Harabe: yakın çekim, sıra olma, yavaşlama, kapı ve ateş topu
+- **Yakın çekim:** dikey ekranda dünya genişliği 110 → 80 birim (kat çok alçaksa karakter katı doldurmasın diye üst sınır var), yatayda kat ≈ 40 birim. Karakterler ve kurtlar yaklaşık %35 büyük görünür.
+- **Düşmanlar üst üste binmez (`separateFoes`, `FOE_SEP`=10):** aynı katta oyuncunun her yanında en yakın olan yerinde kalır, ötekiler arkasında en az 10 birim aralıkla sıraya girer (duvar ya da kapı yoksa). Çizimde arkadaki kurtlar biraz yukarıda ve önce çizilir (derinlik): üç dört kurt tek kurt gibi görünmez. Sonuç: kapıda yalnız öndeki vurur, önünde de sırayla saldırırlar (sıçrayan yırtıcı ve patron sıraya girmez). Boyutlarına göre (15-19 birim) 10 birim aralık, bir miktar binmeyi hâlâ bırakır; derinlik kaydırması bunu okunur kılar.
+- **Sıçrarken sahne yavaşlar:** yırtıcı kurt sıçramaya başlayınca zaman 0,3 sn (gerçek) boyunca ×0,45 akar, hafif sarsıntı ve "vuş" sesi (`SLOWMO`, `SLOWMO_TIME`). Vuruş duraksaması (hitStop) ayrıdır ve önceliklidir.
+- **Ateş ve buz topu:** yalnız kapalı kapıya, kilitli odaya, tavana ve tabana çarpınca sekip kalır. Kapı açık ya da kırıksa top yan odaya geçer (artık orada kapı varmış gibi sekmez).
+- **Kapılar:** sen geçince kapanır; gelenler kırmaya çalışır. Sıra olma sayesinde kapıya aynı anda yalnız öndeki vurur; kapı daha uzun dayanır ve yığılma okunur.
+
 ## Harabe: giriş ekranı
 Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek.
 

@@ -324,7 +324,7 @@ test("açılı atış: yatay + dikey çekince atış yükselir/alçalır ama tav
   const up2 = foe(n.px + 55, { floor: 1 }); n.foes = [up2]; castSpell(n, aim); run(n, 2); expect(up2.hp).toBe(500);
   n.proj = []; n.spellQ = []; n.foes = []; n.spell = { id: "x", kind: "ates", name: "Ateş", cd: 0, max: 4, mul: 2, r: 4 } as any; n.px = 20;
   castSpell(n, aim); run(n, 1.5);
-  const ball = n.proj[0]; if (ball) { expect(ball.y!).toBeGreaterThanOrEqual(-0.1); expect(ball.y!).toBeLessThanOrEqual(1); expect(ball.nb ?? 0).toBeGreaterThan(0); expect(Math.floor(ball.x / 100)).toBe(0); }
+  const ball = n.proj[0]; if (ball) { expect(ball.y!).toBeGreaterThanOrEqual(-0.1); expect(ball.y!).toBeLessThanOrEqual(1); expect(ball.nb ?? 0).toBeGreaterThan(0); }
   // tavan: son katın üstüne çıkan ateş topu bir kez sekip alçalır
   n.proj = []; n.foes = []; n.proj.push({ id: 99, kind: "ates", conf: true, x: 30, floor: n.site.floors - 1, y: n.site.floors - 1, slope: 0.05, dir: 1, left: 150, base: 10, r: 3 }); run(n, 0.2);
   expect(n.proj[0]?.slope).toBeLessThan(0);
@@ -346,12 +346,17 @@ test("gerçekçilik: kapalı kapı ok, büyü ve vuruşu durdurur; açık kapı 
   d.state = "open"; n.spell!.cd = 0; castSpell(n, { dx: 1, dy: 0 }); run(n, 2.5); expect(f.hp).toBeLessThan(500);                         // açıkken geçer
 });
 
-test("ateş topu odadan çıkmaz: oda duvarına (kapı açık olsa da) çarpıp döner; ölçülü sayıda sekince patlar", () => {
-  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = [];
-  n.proj.push({ id: 1, kind: "ates", x: 60, floor: 0, dir: 1, left: 400, base: 40, r: 3 });
-  let maxX = 0, minX = 999; for (let i = 0; i < 120 && n.proj.length; i++) { stepScav(n, 0.05); const p = n.proj[0]; if (p) { maxX = Math.max(maxX, p.x); minX = Math.min(minX, p.x); } }
-  expect(maxX).toBeLessThan(100); expect(minX).toBeGreaterThanOrEqual(0);       // 0. odanın içinde kaldı (açık kapıdan çıkmadı)
-  expect(n.proj.length).toBe(0);                                                // sekmeler bitince patladı
+test("ateş topu: kapalı kapıya çarpıp döner (ölçülü sayıda sekince patlar); kapı açık ya da kırıksa yan odaya geçer", () => {
+  const go = (state: "closed" | "open" | "broken") => {
+    const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = [];
+    const door = n.doors.find(d => d.floor === 0 && d.x === n.edges[1])!; door.state = state;
+    n.proj.push({ id: 1, kind: "ates", conf: true, room: 0, x: 60, floor: 0, dir: 1, left: 400, base: 40, r: 3 });
+    let maxX = 0, minX = 999; for (let i = 0; i < 120 && n.proj.length; i++) { stepScav(n, 0.05); const p = n.proj[0]; if (p) { maxX = Math.max(maxX, p.x); minX = Math.min(minX, p.x); } }
+    return { maxX, minX, left: n.proj.length, wallX: n.edges[1] };
+  };
+  const closed = go("closed"); expect(closed.maxX).toBeLessThanOrEqual(closed.wallX + 1); expect(closed.minX).toBeGreaterThanOrEqual(0); expect(closed.left).toBe(0);   // kapalı kapıdan çıkmadı, sekmeler bitince patladı
+  const open = go("open"); expect(open.maxX).toBeGreaterThan(open.wallX + 15);       // açık kapıdan geçti
+  const broken = go("broken"); expect(broken.maxX).toBeGreaterThan(broken.wallX + 15);   // kırık kapı da geçirir: orada kapı varmış gibi sekmez
 });
 
 import { siteLevel, SITE_REWARDS, rewardFor, CHEST_ID, harabeSave } from "../src/engine/scavenge";
@@ -486,4 +491,27 @@ test("giriş seçiminde en çok iki büyü; varsayılan: silah ve (oku varsa) ya
   const n = createScav(cfg, s, scavSite("koru_kule")!, 12, { kind: "yumruk", spells: [...ids, ...ids, "ates_topu", "buz_duvari"] });
   expect([n.spell, n.spell2].filter(Boolean).length).toBeLessThanOrEqual(2);
   if (ids.length >= 2) { expect(n.spell).toBeTruthy(); expect(n.spell2).toBeTruthy(); expect(n.spell!.id).not.toBe(n.spell2!.id); }
+});
+
+test("düşmanlar üst üste binmez: aynı yandaki kurtlar en az FOE_SEP aralıkla sıraya girer; kapıda yalnız öndeki vurur", async () => {
+  const { FOE_SEP } = await import("../src/engine/scavenge");
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6;
+  n.px = 40; n.foes = [foe(60, { id: 1, speed: 12 }), foe(60.5, { id: 2, speed: 12 }), foe(61, { id: 3, speed: 12 }), foe(61.5, { id: 4, speed: 12 })];
+  run(n, 4); const xs = n.foes.map(f => f.x).sort((a, b) => a - b);
+  for (let i = 1; i < xs.length; i++) expect(xs[i] - xs[i - 1]).toBeGreaterThanOrEqual(FOE_SEP - 0.6);   // sıra: hiçbiri ötekinin içinde değil
+  expect(xs[0] - n.px).toBeLessThan(8);                                                                  // öndeki oyuncuya yaklaştı
+  // iki yandan gelenler birbirini itmez
+  const m = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); m.raidT = 999; m.hp = m.maxHp = 1e6; m.px = 40;
+  m.foes = [foe(55, { id: 1, speed: 12 }), foe(25, { id: 2, speed: 12 })]; run(m, 3); expect(m.foes.some(f => f.x < m.px)).toBe(true); expect(m.foes.some(f => f.x > m.px)).toBe(true);
+});
+
+test("yırtıcı kurt atılınca sahne biraz yavaşlar; sürenin sonunda normale döner", async () => {
+  const { withKind } = await import("../src/engine/foekinds"); const { SLOWMO_TIME } = await import("../src/engine/scavenge");
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); n.raidT = 999; n.hp = n.maxHp = 1e6; n.px = 40;
+  const f = withKind(foe(62, { id: 1, speed: 14, dmg: 0, cd: 0, hp: 1e6, max: 1e6 }), "hizli"); n.foes = [f];
+  n.atkCd = 1e9;   // oyuncu vurmasın (vuruş duraksaması süreyi bozar)
+  let started = 0; for (let t = 0; t < 40 && !started; t++) { stepScav(n, 0.05); if ((f.lungeT ?? 0) > 0) started = n.slowT; }
+  expect(started).toBeGreaterThan(0); expect(started).toBeLessThanOrEqual(SLOWMO_TIME);
+  const t0 = n.time; stepScav(n, 0.05); const slowStep = n.time - t0;                       // yavaş akan zaman
+  run(n, 1); n.slowT = 0; n.atkCd = 1e9; const t1 = n.time; stepScav(n, 0.05); expect(slowStep).toBeLessThan((n.time - t1) * 0.7);
 });

@@ -124,15 +124,15 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   let W = 300, H = 400, paused = false, raf = 0, ended = false, last = performance.now(); let shake = 0; let walkT = 0; let lastLockedMsg = 0;
   const bolts: BoltFx[] = []; const bimpacts: Impact[] = [];
   const rings: { x: number; floor: number; t: number; r: number; color: string }[] = []; const pops: { x: number; floor: number; t: number; text: string; color: string }[] = []; const shots: { a: number; b: number; floor: number; t: number; toFloor?: number }[] = [];
-  const F = site.floors; const VIEW = 110;
+  const F = site.floors; const VIEW = 80;   // dikey ekranda dünya genişliği (birim); küçüldükçe yakın çekim
   const layout = () => { const r = stage.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
   // Dikey ekran: bütün katlar üst üste sığar, ölçek genişliğe bağlı. Yatay ekran: en çok iki kat görünür, ölçek kat yüksekliğine bağlı (kat ≈ FLOOR_U birim),
   // kamera dikeyde oyuncunun katını izler (aşağıdaki kat gizlenir, bir üst kat görünür).
-  const FLOOR_U = 53; let viewF = 0; let lastDrawT = 0;
+  const FLOOR_U = 40; let viewF = 0; let lastDrawT = 0;
   const landscape = () => W > H * 1.15;
   const visF = () => (landscape() ? Math.min(F, 2) : F);
   const fh = () => Math.min(H / visF(), 200);
-  const sc = () => (landscape() ? fh() / FLOOR_U : W / VIEW);
+  const sc = () => (landscape() ? fh() / FLOOR_U : Math.min(W / VIEW, (fh() * 0.62) / 20));   // dikeyde: kat çok alçaksa karakter katı doldurmasın
   const camX = () => { const v = W / sc(); return v >= n.w ? n.w / 2 : Math.max(v / 2, Math.min(n.w - v / 2, n.px)); };
   const X = (x: number) => (x - camX()) * sc() + W / 2;
   const top = () => (H - fh() * visF()) / 2;
@@ -267,7 +267,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       g.beginPath(); g.ellipse(x, y, 11, 4.5, 0, 0, 7); g.fill(); g.stroke(); for (let k = -1; k <= 1; k++) { g.beginPath(); g.moveTo(x + k * 5, y); g.lineTo(x + k * 5, y - 9); g.stroke(); }
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
-    for (const f of n.foes) {
+    for (const f of [...n.foes].sort((a, b) => (b.q ?? 0) - (a.q ?? 0))) {   // arkadakiler önce çizilir; öndeki öne biner
+      const lift = (f.q ?? 0) * 2.2 * sc();   // sıradaki kurtlar derinlik için biraz yukarıda durur
       const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const vk = f.kind ?? (f.boss && wolf ? "agir" as const : undefined); const kd = vk ? FOE_KINDS[vk] : undefined; const bm = f.boss ? (f.kind ? 1.6 : 1.2) : 1; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * bm * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
       const kArt = vk && artUrl(kindArt(f.def, vk)) ? kindArt(f.def, vk) : ""; const kSheet = vk && artUrl(kindSheet(f.def, vk)) ? kindSheet(f.def, vk) : "";
       const stk = f.pat?.phase === "sersem" ? RECOVER_TIME * 0.5 : f.strikeT ?? 0;   // sersemleyen patron toparlanma karesinde
@@ -289,11 +290,11 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         if (f.pat.move === "atilis") { const xa = X(f.x), xb = X(f.x + f.pat.dir * ATILIS_REACH); const lx = Math.min(xa, xb), lw = Math.abs(xb - xa), ly = gy(f.floor) - 5 * sc(); g.fillRect(lx, ly, lw, 5 * sc() + 5); g.strokeRect(lx, ly, lw, 5 * sc() + 5); }
         else { g.beginPath(); g.ellipse(X(f.x), gy(f.floor) + 1, BOSS.vurus.r * sc(), 3.6 * sc(), 0, 0, 7); g.fill(); g.stroke(); }
         g.restore(); }
-      if (!drawFoeOrDog(key, sheetKey, moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0), hh, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint, pose, frame, kd?.fps ?? 9)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
-      if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - h * sc() - 14); }
-      if (f.boss || f.pat) { const txt = f.pat?.phase === "hazir" ? BOSS[f.pat.move].name : f.pat?.phase === "sersem" ? "Sersem!" : f.boss ? "Bekçibaşı" : ""; if (txt) { g.fillStyle = f.pat?.phase === "sersem" ? "#F4D35E" : f.pat ? "#FF6A45" : "#E0583A"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `800 ${Math.max(15, sc() * 2.1)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(txt, X(f.x), gy(f.floor) - h * sc() - 26); g.fillText(txt, X(f.x), gy(f.floor) - h * sc() - 26); } }
-      if (kd && !f.boss) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - h * sc() - 12); }
-      if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
+      if (!drawFoeOrDog(key, sheetKey, moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0) + lift / fh(), hh, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint, pose, frame, kd?.fps ?? 9)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
+      if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - lift - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - lift - h * sc() - 14); }
+      if (f.boss || f.pat) { const txt = f.pat?.phase === "hazir" ? BOSS[f.pat.move].name : f.pat?.phase === "sersem" ? "Sersem!" : f.boss ? "Bekçibaşı" : ""; if (txt) { g.fillStyle = f.pat?.phase === "sersem" ? "#F4D35E" : f.pat ? "#FF6A45" : "#E0583A"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `800 ${Math.max(15, sc() * 2.1)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(txt, X(f.x), gy(f.floor) - lift - h * sc() - 26); g.fillText(txt, X(f.x), gy(f.floor) - lift - h * sc() - 26); } }
+      if (kd && !f.boss) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - lift - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - lift - h * sc() - 12); }
+      if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - lift - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
     }
     // köpek
     if (n.dog) { const dg = n.dog; const petId = s.pet?.id ?? "kopek"; drawFoeOrDog(artUrl("dusman_" + petId) ? "dusman_" + petId : "dusman_kurt", `anim_${petId}_yuru`, dg.moving, dg.x, dg.floor, 8, dg.face === 1, now, 1, artUrl("dusman_" + petId) ? "none" : ENEMIES[petId]?.tint ?? "none"); }
@@ -410,6 +411,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); sfx("crit"); buzz("heavy"); shake = 8; }
       if (f.k === "bite") sfx("hit");
       if (f.k === "bosswarn") { sfx("bad"); buzz("light"); }
+      if (f.k === "lunge") { sfx("whoosh"); shake = Math.max(shake, 4); }
       if (f.k === "slam") { sfx("thunk"); shake = Math.max(shake, 9); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: "rgba(224,88,58," }); }
       if (f.k === "cast") buzz("light");
       if (f.k === "dodge") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Sıyrıldın", color: "#9BD36B" }); sfx("whoosh"); }
