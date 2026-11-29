@@ -129,7 +129,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   if (import.meta.env.DEV) (window as unknown as { __scav?: Scav }).__scav = n;   // yalnız geliştirmede: tarayıcı denemeleri için
   const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!;
   const pauseEl = el.querySelector<HTMLElement>("#scPause")!; const tip = el.querySelector<HTMLElement>("#scTip")!;
-  { const rl = siteRule(site); const lvl = n.level > 1 ? `Seviye ${n.level}${n.level % 5 === 0 ? ": mühürlü sandık var!" : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
+  { const rl = siteRule(site); const lvl = n.level > 1 ? `Seviye ${n.level}${n.level % 5 === 0 ? ": bekçibaşı ve mühürlü sandık (ödül) var!" : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
   let dragD: { id: number; sx: number; side: 0 | 1 | -1 } | null = null;   // karakterden sürükleyerek atılma
   let W = 300, H = 400, paused = false, raf = 0, ended = false, last = performance.now(); let shake = 0; let walkT = 0; let lastLockedMsg = 0;
   const bolts: BoltFx[] = []; const bimpacts: Impact[] = [];
@@ -542,7 +542,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   acts.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled || n.phase !== "play" || paused) return;
     if (b.dataset.c === "exit") { if (leave(n)) sfx("win"); return; }
-    if (b.dataset.a === "pick") { const r = pickGround(n); if (r === "ok") sfx("coin"); else { sfx("bad"); if (r === "full") { tip.hidden = false; tip.textContent = "Çanta dolu: önce bir şey at"; setTimeout(() => { tip.hidden = true; }, 1500); } } }
+    if (b.dataset.a === "pick") { const r = pickGround(n); if (r === "ok") sfx("coin"); else { sfx("bad"); if (r === "none" && nearGround(n) && HEAL_IDS.includes(nearGround(n)!.item)) { tip.hidden = false; tip.textContent = `Yanında en çok ${MAX_HEALS} iyileştirme taşırsın: önce birini kullan`; setTimeout(() => { tip.hidden = true; }, 1800); }
+          if (r === "full") { tip.hidden = false; tip.textContent = "Çanta dolu: önce bir şey at"; setTimeout(() => { tip.hidden = true; }, 1500); } } }
     if (b.dataset.a === "doortoggle") { const r = toggleDoor(n); sfx(r === "none" ? "bad" : "thunk"); }
     if (b.dataset.a === "door") { const r = beginFortify(n); sfx(r === "ok" ? "tap" : "bad"); if (r === "cost") { tip.hidden = false; tip.textContent = "Malzeme yok: kutulardan ip ve demir parça bul"; setTimeout(() => { tip.hidden = true; }, 1600); } }
     if (b.dataset.a === "search") { if (beginSearch(n)) { sfx("tap"); stickReset(); } else sfx("bad"); }

@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { createScav, stepScav, scavSite, hitObject, shootArrow, speedOf, castSpell, type Scav, type SFoe } from "../src/engine/scavenge";
+import { setInput, createScav, stepScav, scavSite, hitObject, shootArrow, speedOf, castSpell, type Scav, type SFoe } from "../src/engine/scavenge";
 import { reaction, placeObjects, pickAlfa, OBJ_INFO, BARUT_R, type RoomObj } from "../src/engine/roomobj";
 import { Rng } from "../src/engine/rng";
 
@@ -173,3 +173,38 @@ test("baskını az can kaybıyla bitirirsen ödül: temiz tam, orta yarım, ağ�
   const n = mk(); n.alerted = true; n.raidT = 0.1; n.foes = []; n.px = 20; run(n, 0.5); expect(n.raidIds.length).toBeGreaterThan(0);
   const m0 = n.money; n.foes = n.foes.filter(f => !n.raidIds.includes(f.id)); run(n, 0.2); expect(n.money).toBeGreaterThan(m0); expect(n.raidIds.length).toBe(0);
 });
+
+test("tuzaklı kutu: fark edip kaçarsan tuzak uzakta patlar, dönünce hasar yok", async () => {
+  const { TRAP_FUSE } = await import("../src/engine/scavenge");
+  const n = mk(); n.px = 60; n.hp = n.maxHp = 100; n.spots = [{ id: 1, x: 60, floor: 0, name: "Sandık", stages: [{ kind: "empty", time: 3 }, { kind: "empty", time: 3 }, { kind: "empty", time: 3 }], stage: 0, prog: 0.7, done: false, trapped: true, seen: true }];
+  n.searchId = 1; setInputFar(n, 1); run(n, 0.3);   // kaçıyor
+  expect(n.spots[0].fuse !== undefined || n.spots[0].trapped === false).toBe(true);
+  run(n, TRAP_FUSE / 1.3 + 0.5); expect(n.spots[0].trapped).toBe(false); expect(n.hp).toBe(100);
+  setInputFar(n, 0); n.px = 60; run(n, 4); expect(n.hp).toBe(100);   // geri dönüp aramaya devam: güvenli
+});
+
+test("tuzak patlarken yanındaysan hasar yersin", () => {
+  const n = mk(); n.px = 60; n.hp = n.maxHp = 100; n.spots = [{ id: 1, x: 60, floor: 0, name: "Sandık", stages: [{ kind: "empty", time: 3 }, { kind: "empty", time: 3 }, { kind: "empty", time: 3 }], stage: 0, prog: 0.7, done: false, trapped: true, seen: true, fuse: 0.05 }];
+  run(n, 0.2); expect(n.hp).toBeLessThan(100);
+});
+
+test("iyileştirme sınırı: yanında en çok 3; kutudan çıkan fazlası yanına sığmaz, eve gider", async () => {
+  const { healsHeld, MAX_HEALS, finishScav } = await import("../src/engine/scavenge");
+  const s = fresh(); const n = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "yumruk", heals: { sargi_bezi: 3 } }); s.inventory.sargi_bezi = 3;
+  expect(healsHeld(n)).toBeLessThanOrEqual(MAX_HEALS);
+  n.carry = { sargi_bezi: 2 }; n.bag = {}; n.spots = [{ id: 1, x: 40, floor: 0, name: "Sandık", stages: [{ kind: "item", item: "yara_merhemi", n: 4, time: 0.5 }, { kind: "empty", time: 1 }, { kind: "empty", time: 1 }], stage: 0, prog: 0, done: false }];
+  n.px = 40; n.foes = []; run(n, 2); expect(healsHeld(n)).toBe(MAX_HEALS); expect(n.stash?.yara_merhemi).toBe(3);
+  n.phase = "over"; n.result = "exit"; const before = s.inventory.yara_merhemi ?? 0; finishScav(cfg, s, n); expect((s.inventory.yara_merhemi ?? 0) - before).toBe(4);
+});
+
+test("5. seviyede her harabede bekçibaşı ve onun salonunda mühürlü sandık; patron ayaktayken sandık açılmaz", async () => {
+  const { CHEST_ID, nearSpot, sealed, harabeSave } = await import("../src/engine/scavenge");
+  const s = fresh(); harabeSave(s, "koru_kulube").level = 5;
+  const n = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "yumruk" });
+  const boss = n.foes.find(f => f.boss); expect(boss).toBeTruthy(); const ch = n.spots.find(q => q.id === CHEST_ID)!; expect(ch).toBeTruthy();
+  n.floor = ch.floor; n.py = ch.floor; n.px = ch.x; expect(sealed(n, ch)).toBe(true); expect(nearSpot(n)?.id).not.toBe(CHEST_ID);
+  n.foes = n.foes.filter(f => !f.boss); expect(sealed(n, ch)).toBe(false); expect(nearSpot(n)?.id).toBe(CHEST_ID);
+  const s4 = fresh(); harabeSave(s4, "koru_kulube").level = 4; expect(createScav(cfg, s4, scavSite("koru_kulube")!, 3, { kind: "yumruk" }).foes.some(f => f.boss)).toBe(false);
+});
+
+const setInputFar = (n: Scav, dx: number) => setInput(n, dx, 0);
