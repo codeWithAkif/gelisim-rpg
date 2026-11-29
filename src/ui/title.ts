@@ -42,7 +42,7 @@ export function showTitle(o: TitleOpts) {
       ${toggle("ambient", "Ortam sesi", "Gerçek doğa kayıtları: yaylada rüzgâr ve koyun çanları, derede su, çarşıda kalabalık; gece cırcırböcekleri.")}
       ${toggle("music", "Müzik", "Bölge müzikleri (eklendikçe).")}
       ${toggle("haptic", "Titreşim", "Vuruşta, kritikte ve yaralanınca.")}
-      ${toggle("rotate", "Harabede ekranı döndür", "Harabeye girince telefonu yan çevirebilirsin (iki kat görünür); çıkınca yeniden dikey olur. Telefonun otomatik döndürme ayarı açık olmalı.")}
+      ${toggle("rotate", "Harabede ekranı yana çevir", "Harabeye girince ekran kendiliğinden yana döner (geniş görünüm); çıkınca yeniden dikey olur. Kapalıysa dikey kalır.")}
       ${toggle("notify", "Bildirimler", "Çalışma bitince telefona haber ver.")}
       <section class="sec"><h3>Yazı boyutu</h3><div class="choices">${chip("text", "normal", "Normal")}${chip("text", "buyuk", "Büyük")}</div></section>
       <p class="muted tiny">Ayarlar kaydından ayrı tutulur; yeni oyuna başlamak ayarları silmez.</p>

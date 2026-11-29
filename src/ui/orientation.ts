@@ -1,4 +1,4 @@
-// Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabede (yan görünüm) döndürme serbest bırakılır, çıkınca yeniden dikeye kilitlenir.
+// Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkınca yeniden dikeye kilitlenir.
 // Yalnız telefonda (Capacitor) çalışır; tarayıcıda ve eklenti yokken sessizce hiçbir şey yapmaz.
 // Dikkat: Capacitor eklentisi bir Proxy'dir; Promise ile doğrudan döndürülürse ".then" aranır (feel.ts'teki gibi kutuda taşınır).
 import { settings } from "./settings";
@@ -19,11 +19,13 @@ function load(): Promise<void> {
   })();
   return loading;
 }
-/** Harabeye girerken: ayar açıksa ekran telefonun yönüne göre dönebilir. */
-export async function rotateFree(): Promise<void> {
+/** Harabeye girerken: ayar açıksa ekran kendiliğinden yana döner (yatay kilit, iki yönde de). Kilit olmazsa serbest bırakılır. */
+export async function lockLandscape(): Promise<void> {
   if (!settings().rotate) return;
-  await load(); try { await box?.api?.unlock(); } catch { /* eklenti yok ya da izin yok */ }
+  await load(); try { await box?.api?.lock({ orientation: "landscape" }); } catch { try { await box?.api?.unlock(); } catch { /* eklenti yok ya da izin yok */ } }
 }
+/** Eski ad (uyumluluk). */
+export const rotateFree = lockLandscape;
 /** Harabeden çıkarken: yeniden dikey. */
 export async function lockPortrait(): Promise<void> {
   await load(); try { await box?.api?.lock({ orientation: "portrait" }); } catch { /* yok */ }
