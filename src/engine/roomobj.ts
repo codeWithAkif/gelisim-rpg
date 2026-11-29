@@ -101,4 +101,4 @@ export function raidPlan(seed: number, wave: number, floors: number): { side: -1
 export const RAID_PLANNED = 0.75;        // baskındaki düşmanların bu oranı planlanan yerden gelir, kalanı rastgele
 /** Baskın bitince oyuncunun kaybı (can oranı): ≤ CLEAN_LOSS "temiz savunma" (tam ödül), ≤ OK_LOSS "savundun" (yarım), fazlası ödülsüz. */
 export const CLEAN_LOSS = 0.15, OK_LOSS = 0.4;
-export const raidBonus = (tier: number, wave: number, loss: number) => { const full = Math.round((6 + 4 * tier) * (1 + 0.15 * wave)); return loss <= CLEAN_LOSS ? { label: "Temiz savunma", money: full } : loss <= OK_LOSS ? { label: "Savundun", money: Math.round(full / 2) } : null; };
+export const raidBonus = (tier: number, wave: number, loss: number) => { const full = Math.max(2, Math.round((6 + 4 * tier) * (1 + 0.15 * wave) * 0.4));   /* harabe bakırı bilerek az (LOOT_MONEY) */ return loss <= CLEAN_LOSS ? { label: "Temiz savunma", money: full } : loss <= OK_LOSS ? { label: "Savundun", money: Math.round(full / 2) } : null; };

@@ -377,7 +377,7 @@ test("derinleşme: harabe tamamen boşalınca yeniden dolar, seviye artar, düş
 
 test("her 5. seviyede mühürlü sandık: eşsiz eşya sonda; ikinci 5'lide büyü parşömeni; eşyalar yerde kalır; ödül tablosundaki her eşya ve büyü gerçek", () => {
   for (const [id, list] of Object.entries(SITE_REWARDS)) for (const rw of list) { if (rw.scroll) expect(cfg.spell.get(rw.scroll), `${id} ${rw.scroll}`).toBeTruthy(); if (rw.item) expect(itemInfoSafe(rw.item)).toBeTruthy(); }
-  expect(rewardFor("koru_agil", 4, 2)).toBeNull(); expect(rewardFor("koru_agil", 5, 2)).toEqual({ item: "cobanin_cizmesi" }); expect(rewardFor("koru_agil", 15, 2)!.money).toBeGreaterThan(0);
+  expect(rewardFor("koru_agil", 4, 2)).toBeNull(); expect(rewardFor("koru_agil", 5, 2)).toEqual({ item: "cobanin_cizmesi" }); expect(rewardFor("koru_agil", 15, 2)!.mat).toBe("demir_parca"); expect(rewardFor("koru_agil", 15, 2)!.money).toBeUndefined();
   const s = fresh(); const site = scavSite("koru_agil")!; harabeSave(s, site.id).level = 5;
   const n = createScav(cfg, s, site, 3, { kind: "yumruk" }); n.raidT = 999; n.foes = [];
   const chest = n.spots.find(q => q.id === CHEST_ID)!; expect(chest).toBeTruthy(); expect(chest.stages[2].kind).toBe("unique");

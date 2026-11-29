@@ -10,7 +10,7 @@ import { MARKETS, GAME_ITEMS, CONFIG_PRICES } from "../content/world";
 /* ---------- değer ve fiyat ---------- */
 /** Satın alınamayan şeylerin değeri (bakır): toplanan otlar, av, buluntular. */
 export const ITEM_VALUES: Record<string, number> = {
-  kekik: 2, isirgan: 2, nane: 1, adacayi: 2, mantar: 2, yaban_mersini: 1, kartal_tuyu: 8, eski_sikke: 18,
+  kekik: 2, isirgan: 2, nane: 1, adacayi: 2, mantar: 2, yaban_mersini: 1, kartal_tuyu: 8, eski_sikke: 6,
   elma: 1, temiz_giysi: 6, el_yapimi_bicak: 10, degnek: 1, kurt_postu: 34, deri_canta: 14, bez_torba: 2,
   dede_kilici: 60, zincir_zirh: 90,
 };
