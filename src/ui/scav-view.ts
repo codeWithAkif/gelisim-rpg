@@ -20,8 +20,10 @@ import { FOE_KINDS, kindArt, kindSheet, kindAttack, stillHeight, sheetHeight, RE
 import { BOSS, ATILIS_REACH } from "../engine/boss";
 import { foePose, attackFrame, REST, type Pose } from "./foe-pose";
 import { artUrl, itemPic, structPic } from "./art";
-import { esc } from "./sketch";
-import { sfx, buzz, howl, harabeAudio, harabeSteps } from "./feel";
+import { esc, roughPath } from "./sketch";
+import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { OBJ_INFO } from "../engine/roomobj";
+import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit } from "./feel";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 
 const imgCache = new Map<string, HTMLImageElement | null>();
@@ -225,6 +227,45 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const im = img(key); if (!im) return false; const gt = pose ? { dy: 0, rot: 0 } : gait(now, x, moving); const hh = h * sc(), w = hh * im.naturalWidth / im.naturalHeight;
     withPose(() => { g.save(); g.globalAlpha = alpha; g.translate(X(x), gy(fl) + gt.dy * sc()); g.rotate(gt.rot); if (right) g.scale(-1, 1); g.filter = tint; g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); }); return true;
   };
+  const embers: Ember[] = [];
+  /** Yere dökülmüş şeritler (yağ, çamur, su, yanan yağ) ve oda nesneleri (avize, barut/yağ/çamur/su fıçısı). Kural: engine/roomobj.ts. Alev çizimi ortak (ui/fire-fx.ts). */
+  function roomObjects(now: number) {
+    for (const z of n.zones) { const x = X(z.x); if (x < -80 || x > W + 80) continue; const y = gy(z.floor) + 3, rx = z.r * sc(), ry = Math.max(3, rx * 0.16);
+      g.save();
+      if (z.kind === "ates") { g.fillStyle = "rgba(20,12,6,.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); const k = Math.min(1, z.t / 1.2); for (let i = -1; i <= 1; i++) drawFlames(g, embers, x + i * rx * 0.55, y, rx * 0.5, z.id * 3 + i, now, k); }
+      else { g.fillStyle = z.kind === "yag" ? "rgba(28,22,10,.82)" : z.kind === "camur" ? "rgba(92,64,36,.85)" : "rgba(70,130,175,.55)"; g.strokeStyle = "rgba(20,14,8,.7)"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.stroke();
+        g.strokeStyle = z.kind === "su" ? "rgba(220,240,255,.75)" : z.kind === "yag" ? "rgba(240,190,70,.6)" : "rgba(50,34,18,.65)"; g.lineWidth = 1; g.beginPath(); g.ellipse(x - rx * 0.2, y - 0.5, rx * 0.5, ry * 0.5, 0, 3.4, 5.9); g.stroke(); }
+      g.restore(); }
+    drawEmbers(g, embers, now);
+    let near: { o: (typeof n.objs)[number]; d: number } | undefined;
+    for (const o of n.objs) {
+      if (o.gone) continue; const x = X(o.x); if (x < -40 || x > W + 40) continue; const y = gy(o.floor) + 2; const hh = 6.4 * sc(), ww = 4.8 * sc(); const seed = o.id;
+      g.save(); g.translate(x, y); g.lineJoin = "round";
+      if (o.kind === "avize") {
+        const yTop = -(fh() * 0.86), yc = -(fh() * 0.66), r = 3.6 * sc(); g.strokeStyle = "#1E160E"; g.lineWidth = 1.6; g.setLineDash([3, 2]); g.beginPath(); g.moveTo(0, yTop); g.lineTo(0, yc - 4); g.stroke(); g.setLineDash([]);
+        g.strokeStyle = "#1E160E"; g.lineWidth = 5; g.beginPath(); g.moveTo(-r, yc - 3); g.quadraticCurveTo(-r * 0.6, yc + 5, 0, yc + 5); g.quadraticCurveTo(r * 0.6, yc + 5, r, yc - 3); g.stroke();
+        g.strokeStyle = "#B8943A"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-r, yc - 3); g.quadraticCurveTo(-r * 0.6, yc + 5, 0, yc + 5); g.quadraticCurveTo(r * 0.6, yc + 5, r, yc - 3); g.stroke();
+        for (const cx of [-r, 0, r]) { g.fillStyle = "#EFE6CC"; g.fillRect(cx - 1.5, yc - 10 + (cx === 0 ? 8 : 0), 3, 7); const fl = 0.7 + 0.3 * Math.sin(now / 90 + cx + seed); g.fillStyle = "#FFB84A"; g.beginPath(); g.ellipse(cx, yc - 12 + (cx === 0 ? 8 : 0), 2 * fl, 3.4 * fl, 0, 0, 7); g.fill(); }
+      } else {
+        const fill = o.kind === "barut" ? "#4B3A2A" : o.kind === "yag" ? "#3A3014" : o.kind === "camur" ? "#6E4D2C" : "#3E6C8F"; const band = o.kind === "barut" ? "#B8341E" : "#1E160E";
+        const pts: [number, number][] = [[-ww * 0.5, 0], [-ww * 0.58, -hh * 0.5], [-ww * 0.5, -hh], [ww * 0.5, -hh], [ww * 0.58, -hh * 0.5], [ww * 0.5, 0]];
+        const path = new Path2D(roughPath(pts, 0.8, seed, true)); g.fillStyle = fill; g.strokeStyle = "#1E160E"; g.lineWidth = 1.7; g.fill(path); g.stroke(path);
+        g.strokeStyle = band; g.lineWidth = 2; for (const t of [0.25, 0.75]) { g.beginPath(); g.moveTo(-ww * 0.56, -hh * t); g.lineTo(ww * 0.56, -hh * t); g.stroke(); }
+        g.lineWidth = 1.4;
+        if (o.kind === "barut") { g.strokeStyle = "#E8D9A8"; g.beginPath(); g.moveTo(-ww * 0.16, -hh * 0.62); g.lineTo(ww * 0.16, -hh * 0.38); g.moveTo(ww * 0.16, -hh * 0.62); g.lineTo(-ww * 0.16, -hh * 0.38); g.stroke();
+          g.strokeStyle = "#8A6A3A"; g.beginPath(); g.moveTo(0, -hh); g.quadraticCurveTo(ww * 0.3, -hh - 5, ww * 0.18, -hh - 9); g.stroke();
+          const lit = o.fuse !== undefined; if (lit || Math.sin(now / 260 + seed) > 0.4) { g.fillStyle = lit ? "#FFEB7A" : "#FF9A3A"; g.beginPath(); g.arc(ww * 0.18, -hh - 10, lit ? 3.6 + Math.sin(now / 40) : 2, 0, 7); g.fill(); } }
+        else if (o.kind === "yag") { g.fillStyle = "rgba(240,190,70,.85)"; g.beginPath(); g.moveTo(0, -hh * 0.72); g.quadraticCurveTo(ww * 0.2, -hh * 0.5, 0, -hh * 0.4); g.quadraticCurveTo(-ww * 0.2, -hh * 0.5, 0, -hh * 0.72); g.fill(); }
+        else if (o.kind === "camur") { g.fillStyle = "rgba(40,26,12,.75)"; for (const [bx, by] of [[-0.18, -0.65], [0.15, -0.5], [-0.05, -0.38]]) { g.beginPath(); g.arc(ww * bx, hh * by, 1.8, 0, 7); g.fill(); } }
+        else { g.strokeStyle = "rgba(220,240,255,.85)"; g.beginPath(); g.moveTo(-ww * 0.3, -hh * 0.5); g.quadraticCurveTo(-ww * 0.15, -hh * 0.62, 0, -hh * 0.5); g.quadraticCurveTo(ww * 0.15, -hh * 0.38, ww * 0.3, -hh * 0.5); g.stroke(); }
+      }
+      g.restore();
+      if (o.floor === n.floor && !n.climbing) { const d = Math.abs(o.x - n.px); if (d <= 26 && (!near || d < near.d)) near = { o, d }; }
+    }
+    if (near) { const o = near.o; const x = Math.max(70, Math.min(W - 70, X(o.x))), y = gy(o.floor) - (o.kind === "avize" ? fh() * 0.72 : 16 * sc() / 2); const info = OBJ_INFO[o.kind];
+      g.save(); g.textAlign = "center"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `700 ${Math.max(14, sc() * 1.9)}px Caveat, cursive`; g.fillStyle = "#F2E7C9"; g.strokeText(info.name, x, y - 12); g.fillText(info.name, x, y - 12);
+      g.font = `600 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.fillStyle = "#D8C79A"; g.strokeText(info.hint, x, y + 2); g.fillText(info.hint, x, y + 2); g.restore(); }
+  }
   function draw(now: number) {
     { const dtv = Math.min(0.1, (now - (lastDrawT || now)) / 1000); lastDrawT = now; const tf = targetF(); viewF = Math.abs(tf - viewF) < 0.003 ? tf : viewF + (tf - viewF) * Math.min(1, dtv * 7); }   // yatayda kamera katlar arası yumuşak kayar
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -257,6 +298,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // aranmamış kutular uzaktan parlar (altın nabız)
     for (const sp of n.spots) { if (sp.done || sp.floor !== n.floor) continue; const [flo, fhi] = freeRange(n, sp.floor); if (sp.x < flo || sp.x > fhi) continue; const sx = X(sp.x); if (sx < -20 || sx > W + 20) continue;
       const pulse = 0.5 + 0.5 * Math.sin(now / 380 + sp.id); const r = (9 + pulse * 5) * sc() / 2.2; const gr = g.createRadialGradient(sx, gy(sp.floor) - 8 * sc() / 2, 1, sx, gy(sp.floor) - 8 * sc() / 2, r); gr.addColorStop(0, `rgba(244,211,94,${0.35 + pulse * 0.25})`); gr.addColorStop(1, "rgba(244,211,94,0)"); g.fillStyle = gr; g.fillRect(sx - r, gy(sp.floor) - 8 * sc() / 2 - r, r * 2, r * 2); }
+    roomObjects(now);
     // yolda küçük ödüller
     for (const d of n.drops) { const dx = X(d.x); if (dx < -20 || dx > W + 20) continue; const by = gy(d.floor) - 5 - Math.abs(Math.sin(now / 300 + d.id)) * 2.5; const sz = 6 * sc(); const key = d.kind === "coin" ? "" : "esya_" + (d.item ?? "ok"); const im = key ? img(key) : null;
       g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(dx, gy(d.floor) + 3, sz * 0.4, 2.5, 0, 0, 7); g.fill();
@@ -288,7 +330,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       let sheetKey: string | null = kSheet && !walkSheet ? null : kSheet || (kArt ? null : wolf ? "anim_kurt_yuru" : null); let frame: number | undefined; let hh = h;
       if (af !== null && kAtk) { sheetKey = kAtk; frame = af; hh = sheetH(kAtk); if (pose) pose = { ...REST, dx: pose.dx }; }   // kare zaten çömelmeyi ve sıçramayı çiziyor; yalnız öne atılma kalır
       else if (walkSheet && kSheet) hh = sheetH(kSheet);
-      hh *= ds; h *= ds;
+      hh *= ds; h *= ds; if (f.alfa) { hh *= 1.12; h *= 1.12; }
       const base = kd && !kArt ? kd.tint : "none";
       const tint0 = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base; const dim = `brightness(${(1 - 0.08 * Math.min(2, f.q ?? 0)).toFixed(2)})`;
       const tint = (f.q ?? 0) > 0 ? (tint0 === "none" ? dim : `${tint0} ${dim}`) : tint0;
@@ -302,6 +344,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (!drawFoeOrDog(key, sheetKey, moving, f.x, f.floor + (climbing ? ((1.6 - f.climbT) / 1.6) * (f.toFloor - f.floor) : 0) + lift / fh(), hh, key === "dusman_kurt" || kArt ? right : !right, now, climbing ? 0.7 : 1, tint, pose, frame, kd?.fps ?? 9)) { g.fillStyle = "#B03A2A"; g.beginPath(); g.arc(X(f.x), gy(f.floor) - 12, 7, 0, 7); g.fill(); }
       if ((f.wind ?? 0) > 0) { g.fillStyle = "#E0583A"; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `800 ${Math.max(20, sc() * 3)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText("!", X(f.x), gy(f.floor) - lift - h * sc() - 14); g.fillText("!", X(f.x), gy(f.floor) - lift - h * sc() - 14); }
       if (f.boss || f.pat) { const txt = f.pat?.phase === "hazir" ? BOSS[f.pat.move].name : f.pat?.phase === "sersem" ? "Sersem!" : f.boss ? "Bekçibaşı" : ""; if (txt) { g.fillStyle = f.pat?.phase === "sersem" ? "#F4D35E" : f.pat ? "#FF6A45" : "#E0583A"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `800 ${Math.max(15, sc() * 2.1)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(txt, X(f.x), gy(f.floor) - lift - h * sc() - 26); g.fillText(txt, X(f.x), gy(f.floor) - lift - h * sc() - 26); } }
+      if (f.alfa) { g.fillStyle = "#FF6A45"; g.strokeStyle = "rgba(0,0,0,.85)"; g.lineWidth = 3.5; g.font = `800 ${Math.max(14, sc() * 1.9)}px Caveat, cursive`; g.textAlign = "center"; const ay = gy(f.floor) - lift - h * sc() - (kd && !f.boss ? 24 : 12); g.strokeText("Alfa", X(f.x), ay); g.fillText("Alfa", X(f.x), ay); }
       if (kd && !f.boss) { g.fillStyle = kd.tag; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.font = `700 ${Math.max(12, sc() * 1.5)}px Caveat, cursive`; g.textAlign = "center"; g.strokeText(kd.name, X(f.x), gy(f.floor) - lift - h * sc() - 12); g.fillText(kd.name, X(f.x), gy(f.floor) - lift - h * sc() - 12); }
       if (f.hp < f.max) { const w = 26, yy = gy(f.floor) - lift - h * sc() - 6; g.fillStyle = "rgba(20,16,10,.8)"; g.fillRect(X(f.x) - w / 2, yy, w, 4); g.fillStyle = "#D9503A"; g.fillRect(X(f.x) - w / 2, yy, w * Math.max(0, f.hp / f.max), 4); }
     }
@@ -341,7 +384,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     for (const p of [...pops]) { const a = Math.max(0, (now - p.t) / 1100); if (a > 1) { pops.splice(pops.indexOf(p), 1); continue; } g.globalAlpha = 1 - a; g.fillStyle = p.color; g.strokeStyle = "rgba(0,0,0,.7)"; g.lineWidth = 3; g.font = `700 ${Math.max(16, sc() * 2.3)}px Caveat, cursive`; g.textAlign = "center";
       const px = X(p.x), py = gy(p.floor) - 24 * sc() / 2.4 - a * 26; g.strokeText(p.text, px, py); g.fillText(p.text, px, py); g.globalAlpha = 1; }
     // uzaktaki hedefler: ekran kenarında yön oku (kutu, uyuyan bekçi, merdiven, çıkış)
-    { const edge = (x: number, fl: number, text: string, col: string) => { const px = X(x); if (px >= 16 && px <= W - 16) return; const left = px < 16; const ex = left ? 16 : W - 16, ey = gy(fl) - 14 * sc() / 2;
+    { const edge = (x: number, fl: number, text: string, col: string, onScreen = false) => { const px = X(x);
+        if (px >= 16 && px <= W - 16) { if (onScreen) { g.save(); g.font = `700 ${Math.max(13, sc() * 1.7)}px Caveat, cursive`; g.textAlign = "center"; g.fillStyle = col; g.strokeStyle = "rgba(0,0,0,.8)"; g.lineWidth = 3; g.strokeText(text, px, gy(Math.floor(fl)) - 30 * sc() / 2); g.fillText(text, px, gy(Math.floor(fl)) - 30 * sc() / 2); g.restore(); } return; } const left = px < 16; const ex = left ? 16 : W - 16, ey = gy(fl) - 14 * sc() / 2;
         g.save(); g.fillStyle = col; g.strokeStyle = "rgba(0,0,0,.75)"; g.lineWidth = 3; g.beginPath(); if (left) { g.moveTo(ex - 8, ey); g.lineTo(ex + 6, ey - 9); g.lineTo(ex + 6, ey + 9); } else { g.moveTo(ex + 8, ey); g.lineTo(ex - 6, ey - 9); g.lineTo(ex - 6, ey + 9); } g.closePath(); g.stroke(); g.fill();
         g.font = `700 ${Math.max(13, sc() * 1.8)}px Caveat, cursive`; g.textAlign = left ? "left" : "right"; const tx = left ? ex + 8 : ex - 8; g.strokeText(text, tx, ey + 5); g.fillStyle = "#F2E7C9"; g.fillText(text, tx, ey + 5); g.restore(); };
       if (n.phase === "play" && !n.climbing) {
@@ -352,9 +396,10 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         // ekran dışındaki uyanık düşmanlar: her yanda en yakınına kırmızı ok ve sayı (yakın çekimde baskın aniden belirmesin)
         { const awake = n.foes.filter(f => !f.idle && f.floor === n.floor && f.climbT <= 0);
           for (const side of [-1, 1] as const) { const off = awake.filter(f => (side < 0 ? X(f.x) < 16 : X(f.x) > W - 16)).sort((u, v) => Math.abs(u.x - n.px) - Math.abs(v.x - n.px)); if (off.length) edge(off[0].x, n.floor + 0.22, `${ENEMIES[off[0].def]?.name ?? "düşman"}${off.length > 1 ? ` ×${off.length}` : ""}`, "#FF5A3A"); } }
-        if (!sp) { const rest = n.spots.filter(q => !q.done && ((q.vault ? n.locks.find(l => l.floor === q.floor)?.open : true))); const tf = rest.length ? rest.map(q => q.floor).sort((a, b) => Math.abs(a - n.floor) - Math.abs(b - n.floor))[0] : 0;
-          if (tf !== n.floor) { const gap = tf > n.floor ? n.floor : n.floor - 1; edge(ladderAt(n.w, gap), n.floor, tf > n.floor ? "↑ merdiven" : "↓ merdiven", "#9BD36B"); }
-          else if (!rest.length) edge(EXIT_X, 0, "çıkış", "#9BD36B"); }
+        // merdiven ve çıkış: bulunduğun katta hep gösterilir (yeşil ok; ekrandaysa üstünde yazı)
+        if (n.floor < F - 1) edge(ladderAt(n.w, n.floor), n.floor + 0.4, "↑ merdiven", "#9BD36B", true);
+        if (n.floor > 0) edge(ladderAt(n.w, n.floor - 1), n.floor + 0.3, "↓ merdiven", "#9BD36B", true);
+        if (n.floor === 0) edge(EXIT_X, 0.15, "çıkış", "#9BD36B");
       } }
     // karanlık harabe: yalnız yakının görünür
     if (siteRule(site)?.id === "karanlik") { const cx = X(n.px), cy = gy(n.py) - 10 * sc(); const gr = g.createRadialGradient(cx, cy, 24 * sc() / 2, cx, cy, Math.max(W, H) * 0.42); gr.addColorStop(0, "rgba(6,5,8,0)"); gr.addColorStop(0.35, "rgba(6,5,8,.55)"); gr.addColorStop(1, "rgba(6,5,8,.93)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
@@ -400,6 +445,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const key = wheelItems().map(b => (b.hidden ? 0 : 1)).join("") + wheelEl.classList.contains("open"); if (wheelEl.dataset.k !== key) { wheelEl.dataset.k = key; layoutWheel(); }
   }
   function popFx() {
+    let woodN = 0, woodLv = 1;
     for (const f of n.fx.splice(0)) {
       const now = performance.now();
       if (f.k === "loot") { const nm = f.text.replace(/^\+(\d+) ([a-z_]+)$/, (_m, c, id) => `+${c} ${itemInfo(cfg, id).name}`); pops.push({ x: f.x, floor: f.floor, t: now, text: nm, color: "#F4E3A1" }); sfx(f.text === "boş" ? "page" : "coin"); }
@@ -432,13 +478,22 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (f.k === "unlock") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Kapı açıldı", color: "#9BD36B" }); sfx("win"); buzz("medium"); }
       if (f.k === "locked") { if (now - lastLockedMsg > 1500) { lastLockedMsg = now; tip.hidden = false; tip.textContent = "Kilitli: başka bir odada anahtar var"; setTimeout(() => { tip.hidden = true; }, 1400); sfx("bad"); } }
       if (f.k === "door") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Kapı kapandı", color: "#EFE6CC" }); sfx("thunk"); }
-      if (f.k === "doorhit") { sfx("hit"); }
+      if (f.k === "doorhit") { woodN++; woodLv = Math.max(woodLv, n.doors.find(d => d.floor === f.floor && Math.abs(d.x - f.x) < 1)?.level ?? 1); }
       if (f.k === "combo") { pops.push({ x: f.x, floor: f.floor, t: now, text: f.tag, color: f.tag.startsWith("Eşsiz") ? "#F4D35E" : f.tag.startsWith("Tuzak") ? "#E0583A" : f.tag === "Buhar" ? "#CFD8DC" : f.tag === "Sekti!" ? "#F1C14A" : "#8FC4FF" }); sfx(f.tag.startsWith("Tuzak") ? "bad" : f.tag.startsWith("Eşsiz") ? "perfect" : "crit"); }
-      if (f.k === "doorbreak") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Kapı kırıldı!", color: "#E0583A" }); sfx("bad"); buzz("heavy"); shake = 6; }
+      if (f.k === "doorbreak") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Kapı kırıldı!", color: "#E0583A" }); woodN += 3; sfx("thunk"); buzz("heavy"); shake = 6; }
+      if (f.k === "obj") {
+        if (f.what === "patla") { sfx("thunder"); shake = Math.max(shake, 11); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r * 2, color: "rgba(255,150,50," }); pops.push({ x: f.x, floor: f.floor, t: now, text: "Patladı!", color: "#FF9A3A" }); }
+        else if (f.what === "dus") { sfx("thunk"); sfx("clang"); shake = Math.max(shake, 8); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r * 1.4, color: "rgba(240,220,160," }); pops.push({ x: f.x, floor: f.floor, t: now, text: "Avize düştü!", color: "#F4D35E" }); }
+        else if (f.what === "dok") { sfx("splash"); pops.push({ x: f.x, floor: f.floor, t: now, text: f.kind === "yag" ? "Yağ döküldü" : f.kind === "camur" ? "Çamur yayıldı" : "Su yayıldı", color: f.kind === "su" ? "#8FC4FF" : "#D8C79A" }); }
+        else { sfx("fire"); buzz("medium"); pops.push({ x: f.x, floor: f.floor, t: now, text: "Yağ tutuştu!", color: "#FF9A3A" }); }
+      }
+      if (f.k === "flank") { sfx("whoosh"); pops.push({ x: f.x, floor: f.floor, t: now, text: "Arkana geçiyor!", color: "#FF6A45" }); }
+      if (f.k === "pack") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Sürünün alfası!", color: "#FF6A45" }); sfx("beat"); buzz("medium"); }
       if (f.k === "fortify") { pops.push({ x: f.x, floor: f.floor, t: now, text: `Kapı güçlendi · ${f.level * DOOR_BASE}`, color: "#9BD36B" }); sfx("good"); buzz("medium"); }
       if (f.k === "die") sfx("hit");
       if (f.k === "spot") sfx("good");
     }
+    if (woodN) woodHit(woodN, woodLv);
   }
   /* ---------- joystick ve düğmeler ---------- */
   const stick = q("#scStick"), knob = q("#scKnob"); let stickId = -1;

@@ -37,6 +37,19 @@ function hiss(dur: number, vol: number, freq: number, q = 1, delay = 0, type: Bi
   src.connect(f).connect(g).connect(dest ?? master); src.start(t, Math.random()); src.stop(t + dur + 0.02);
 }
 
+/** Ahşap kapıya vuruş: alçak tok darbe + kısa çatırtı + hafif gıcırtı. Perde her seferinde biraz değişir (art arda vuruş makine gibi durmaz);
+ * kapı güçlendikçe ses daha tok olur; aynı anda gelen vuruşlar tek sesle birleşir (hits arttıkça daha dolgun, ama gürültü olmaz). */
+export function woodHit(hits = 1, level = 1) {
+  if (!settings().sound) return;
+  const p = 0.88 + Math.random() * 0.26, low = Math.max(0.6, 1 - level * 0.04), v = Math.min(1, 0.55 + hits * 0.15);
+  tone(130 * p * low, 52 * low, 0.22, 0.5 * v, "sine");
+  tone(78 * p * low, 40, 0.3, 0.3 * v, "triangle", 0.01);
+  hiss(0.07, 0.38 * v, 1100 * p, 0.8, 0, "bandpass");
+  hiss(0.045, 0.22 * v, 2600 * p, 1.4, 0.03);
+  tone(210 * p, 150 * p, 0.22, 0.06 * v, "sawtooth", 0.05);
+  for (let i = 1; i < Math.min(hits, 3); i++) { tone(110 * p * low * (1 + i * 0.07), 48, 0.18, 0.3 * v, "sine", i * 0.05); hiss(0.05, 0.2 * v, 900 * p, 0.8, i * 0.05); }
+}
+
 export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw";
 export function sfx(k: Sfx) {
   if (!settings().sound) return;
