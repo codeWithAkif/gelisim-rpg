@@ -26,7 +26,7 @@ export const GUIDES: Record<"barikat" | "gizlenme" | "harabe" | "olcer" | "nobet
     "Sandığa, rafa yaklaşınca \"Ara\" çıkar. Aramak vakit ister; bulduğun çantana girer, çantan sınırlı.",
     "Bekçiler uyur. Biri seni fark ederse ötekileri çağırır ve baskın sayacı başlar. Sessiz ol, çabuk ol.",
     "Odalar arası kapılar sen geçince kapanır; gelenler onu kırmaya çalışır. Kapının önünde durup \"Güçlendir\"e bas: her seferinde 200 dayanıklılık, en çok 2000.",
-    "Atılmak için sağ alttaki \"kaydır\" alanında (ya da karakterin üstünde) sağa ya da sola sürükle: kısa bir sıçrayıştır, sırasında kimse sana vuramaz. Düşmanın başında kırmızı \"!\" görünce at.",
+    "Atılmak için sağ alttaki \"kaydır\" alanında sağa ya da sola sürükle: kısa bir sıçrayış, sırasında kimse vuramaz. Düşmanın başında kırmızı \"!\" görünce at.",
     "Sağ alttaki düğmeler hep açık: büyüler, ok ve tuzak. Büyü ve oku yan ve yukarı çekip bırakırsan atış açılı gider; düz çekersen düz gider.",
     "Kurtlar aynı değil: yırtıcı uzaktan sıçrar, ağır kurt geç ama sert vurur, kalın postluya büyü iyi işler. Başındaki \"!\" işaretini görünce atıl.",
     "Çıkış zemin katın solunda. Sayaç azalınca çık; ölürsen çantan düştüğün yerde kalır.",
