@@ -130,3 +130,19 @@ test("kapıyı kendin aç/kapat: açıkken kurt içeri girer, kapalıyken durur;
   const w = wolf(100); n.foes.push(w); run(n, 1); expect(w.x).toBeGreaterThan(66);
   expect(toggleDoor(n)).toBe("acildi"); n.doors[0].state = "broken"; expect(toggleDoor(n)).toBe("none");
 });
+
+test("ateş duvarı top gibi uçmaz: önüne yanan şerit kurar; içindekini yakar, kurtlar geçemez; buz duvarı da kurtları durdurur", () => {
+  const n = mk(); n.px = 30; n.face = 1; n.spell = { id: "sy_x", kind: "ates", name: "Ateş duvarı", cd: 0, max: 3, mul: 3, r: 8, wall: 3 } as never;
+  const inside = wolf(48); const beyond = wolf(120); n.foes.push(inside, beyond);
+  expect(castSpell(n)).toBe(true); run(n, 0.3);
+  expect(n.proj.length).toBe(0); const z = n.zones.find(q => q.kind === "ates"); expect(z).toBeTruthy(); expect(z!.r).toBeGreaterThan(8);
+  expect(inside.burn).toBeGreaterThan(0); run(n, 4); expect(beyond.x).toBeGreaterThan(z!.x + z!.r - 0.5);
+  const m = mk(); m.px = 30; m.face = 1; m.spell = { id: "buz_duvari", kind: "buz", name: "Buz duvarı", cd: 0, max: 3, mul: 1, r: 8, wall: 4 } as never;
+  const w = wolf(130); m.foes.push(w); castSpell(m); run(m, 3); const bz = m.zones.find(q => q.kind === "buz")!; expect(bz).toBeTruthy(); expect(w.x).toBeGreaterThan(bz.x + bz.r - 0.5);
+});
+
+test("duvar büyüsü kapalı kapının önünde biter, yer yoksa kurulmaz", () => {
+  const n = mk(); n.px = 30; n.face = 1; n.doors = [{ floor: 0, x: 60, level: 1, hp: 200, state: "closed" }]; n.spell = { id: "sy_x", kind: "ates", name: "Ateş duvarı", cd: 0, max: 3, mul: 3, r: 8, wall: 3 } as never;
+  castSpell(n); run(n, 0.3); const z = n.zones.find(q => q.kind === "ates"); if (z) expect(z.x + z.r).toBeLessThanOrEqual(60);
+  const m = mk(); m.px = 30; m.face = 1; m.doors = [{ floor: 0, x: 36, level: 1, hp: 200, state: "closed" }]; m.spell = n.spell; castSpell(m); run(m, 0.3); expect(m.zones.length).toBe(0);
+});

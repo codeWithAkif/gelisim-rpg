@@ -6,8 +6,8 @@ import type { Rng } from "./rng";
 export type ObjKind = "avize" | "barut" | "yag" | "camur" | "su";
 export interface RoomObj { id: number; kind: ObjKind; x: number; floor: number; gone?: boolean; fuse?: number }
 /** Yere dökülen şerit: yağ (kaydırır, tutuşur), çamur (yavaşlatır), su (ıslatır), ateş (yanan yağ: yaklaşılmaz, yakar). */
-export type ZoneKind = "yag" | "camur" | "su" | "ates";
-export interface Zone { id: number; kind: ZoneKind; x: number; floor: number; r: number; t: number }
+export type ZoneKind = "yag" | "camur" | "su" | "ates" | "buz";
+export interface Zone { id: number; kind: ZoneKind; x: number; floor: number; r: number; t: number; pow?: number }
 
 export const OBJ_INFO: Record<ObjKind, { name: string; hint: string; high: boolean }> = {
   avize: { name: "Avize", hint: "ipini vur: düşer", high: true },
@@ -20,7 +20,10 @@ export const OBJ_INFO: Record<ObjKind, { name: string; hint: string; high: boole
 export const AVIZE_R = 9, AVIZE_MUL = 5, AVIZE_ROOT = 2.2, AVIZE_PLAYER = 0.15;       // düşünce: yarıçap, hasar (oyuncu hasarı × çarpan), sersemletme, oyuncuya can oranı
 export const BARUT_R = 16, BARUT_MUL = 7, BARUT_FUSE = 0.25, BARUT_PLAYER = 0.2, BARUT_DOOR = 400;   // patlayınca: yarıçap, hasar, zincir gecikmesi, oyuncuya can oranı, kapıya hasar
 export const ZONE_R = 7;
-export const ZONE_SECS: Record<ZoneKind, number> = { yag: 999, camur: 30, su: 30, ates: 6 };
+export const ZONE_SECS: Record<ZoneKind, number> = { yag: 999, camur: 30, su: 30, ates: 6, buz: 9 };
+/** Duvar büyüsü (ateş/buz duvarı): oyuncunun önüne uzun bir şerit kurar; uzunluk 14 + duvar gücü × 3 (siege.ts wallLen ile aynı), en az WALL_GAP uzakta. Ateş duvarı yanan şerittir (7 sn), buz duvarı kurtları durdurur. */
+export const wallLength = (wall: number) => 14 + wall * 3;
+export const WALL_GAP = 8, WALL_FIRE_SECS = 7;
 export const FIRE_DPS = 0.35;            // yanan şeritte duran: saniyede n.dmg × bu
 export const SLIP_SECS = 0.9, SLIP_COOLDOWN = 3;   // yağda kayan düşman bu kadar yere düşer, sonra bu kadar süre bir daha kaymaz
 export const MUD_PLAYER = 0.55, OIL_PLAYER = 0.75;  // oyuncunun yürüme çarpanı
@@ -44,6 +47,7 @@ export function zoneEffect(kind: ZoneKind): { slow?: number; wet?: boolean; slip
   if (kind === "yag") return { slow: 0.25, slip: true };
   if (kind === "camur") return { slow: 0.3, wet: true };
   if (kind === "su") return { wet: true };
+  if (kind === "buz") return {};
   return { burn: true };
 }
 

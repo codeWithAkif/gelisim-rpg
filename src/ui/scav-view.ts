@@ -232,7 +232,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   function roomObjects(now: number) {
     for (const z of n.zones) { const x = X(z.x); if (x < -80 || x > W + 80) continue; const y = gy(z.floor) + 3, rx = z.r * sc(), ry = Math.max(3, rx * 0.16);
       g.save();
-      if (z.kind === "ates") { g.fillStyle = "rgba(20,12,6,.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); const k = Math.min(1, z.t / 1.2); for (let i = -1; i <= 1; i++) drawFlames(g, embers, x + i * rx * 0.55, y, rx * 0.5, z.id * 3 + i, now, k); }
+      if (z.kind === "ates") { g.fillStyle = "rgba(20,12,6,.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); const k = Math.min(1, z.t / 1.2); const cnt = Math.max(3, Math.round(z.r / 3.5)); for (let i = 0; i < cnt; i++) drawFlames(g, embers, x + (cnt === 1 ? 0 : (i / (cnt - 1) - 0.5) * 1.7 * rx), y, Math.min(rx * 0.5, 4.2 * sc()), z.id * 3 + i, now, k); }
+      else if (z.kind === "buz") { const hh = 9 * sc(); const k = Math.min(1, z.t / 1.5); g.globalAlpha = k; g.fillStyle = "rgba(170,215,240,.55)"; g.strokeStyle = "rgba(235,248,255,.95)"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - rx, y); for (let i = 0; i <= 6; i++) g.lineTo(x - rx + (2 * rx * i) / 6, y - hh * (i % 2 ? 0.7 : 1)); g.lineTo(x + rx, y); g.closePath(); g.fill(); g.stroke(); g.globalAlpha = 1; }
       else { g.fillStyle = z.kind === "yag" ? "rgba(28,22,10,.82)" : z.kind === "camur" ? "rgba(92,64,36,.85)" : "rgba(70,130,175,.55)"; g.strokeStyle = "rgba(20,14,8,.7)"; g.lineWidth = 1.2; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); g.stroke();
         g.strokeStyle = z.kind === "su" ? "rgba(220,240,255,.75)" : z.kind === "yag" ? "rgba(240,190,70,.6)" : "rgba(50,34,18,.65)"; g.lineWidth = 1; g.beginPath(); g.ellipse(x - rx * 0.2, y - 0.5, rx * 0.5, ry * 0.5, 0, 3.4, 5.9); g.stroke(); }
       g.restore(); }
