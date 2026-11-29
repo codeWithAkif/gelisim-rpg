@@ -119,11 +119,18 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const rings: { x: number; floor: number; t: number; r: number; color: string }[] = []; const pops: { x: number; floor: number; t: number; text: string; color: string }[] = []; const shots: { a: number; b: number; floor: number; t: number; toFloor?: number }[] = [];
   const F = site.floors; const VIEW = 110;
   const layout = () => { const r = stage.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1; W = r.width; H = r.height; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); cv.style.width = W + "px"; cv.style.height = H + "px"; g.setTransform(dpr, 0, 0, dpr, 0, 0); };
-  const sc = () => W / VIEW; const camX = () => Math.max(VIEW / 2, Math.min(n.w - VIEW / 2, n.px));
+  // Dikey ekran: bütün katlar üst üste sığar, ölçek genişliğe bağlı. Yatay ekran: en çok iki kat görünür, ölçek kat yüksekliğine bağlı (kat ≈ FLOOR_U birim),
+  // kamera dikeyde oyuncunun katını izler (aşağıdaki kat gizlenir, bir üst kat görünür).
+  const FLOOR_U = 53; let viewF = 0; let lastDrawT = 0;
+  const landscape = () => W > H * 1.15;
+  const visF = () => (landscape() ? Math.min(F, 2) : F);
+  const fh = () => Math.min(H / visF(), 200);
+  const sc = () => (landscape() ? fh() / FLOOR_U : W / VIEW);
+  const camX = () => { const v = W / sc(); return v >= n.w ? n.w / 2 : Math.max(v / 2, Math.min(n.w - v / 2, n.px)); };
   const X = (x: number) => (x - camX()) * sc() + W / 2;
-  const fh = () => Math.min(H / F, 200);
-  const top = () => (H - fh() * F) / 2;
-  const floorBottom = (f: number) => top() + fh() * (F - f);           // f=0 en altta
+  const top = () => (H - fh() * visF()) / 2;
+  const targetF = () => (landscape() && F > 2 ? Math.max(0, Math.min(F - 2, Math.floor(n.py + 1e-6))) : 0);
+  const floorBottom = (f: number) => top() + fh() * visF() + (viewF - f) * fh();           // f=0 en altta
   const groundY = (f: number) => floorBottom(f) - 10;
   window.addEventListener("resize", layout); const ro = new ResizeObserver(() => layout()); ro.observe(stage);
 
@@ -207,6 +214,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     withPose(() => { g.save(); g.globalAlpha = alpha; g.translate(X(x), gy(fl) + gt.dy * sc()); g.rotate(gt.rot); if (right) g.scale(-1, 1); g.filter = tint; g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); }); return true;
   };
   function draw(now: number) {
+    { const dtv = Math.min(0.1, (now - (lastDrawT || now)) / 1000); lastDrawT = now; const tf = targetF(); viewF = Math.abs(tf - viewF) < 0.003 ? tf : viewF + (tf - viewF) * Math.min(1, dtv * 7); }   // yatayda kamera katlar arası yumuşak kayar
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     g.fillStyle = "#14110C"; g.fillRect(-10, -10, W + 20, H + 20);
     for (let f = F - 1; f >= 0; f--) {

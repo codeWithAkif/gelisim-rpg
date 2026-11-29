@@ -805,3 +805,16 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .sc-act { min-width: 0; padding: 5px 11px; font-size: 17px; border-radius: 14px; opacity: .72; box-shadow: 1px 2px 0 rgba(0,0,0,.25); }
 .sc-act:active { opacity: 1; }
 .sc-act:disabled { opacity: .4; }
+/* yatay harabe: sahne bütün ekranı kaplar; üst ve alt şeritler sahnenin üstüne biner (en çok iki kat görünür) */
+@media (orientation: landscape) and (max-height: 560px) {
+  .siege.scav { max-width: none; }
+  .scav .nb-top { position: absolute; top: 0; left: 0; right: 0; z-index: 8; border-bottom: 0; padding: calc(var(--safe-top) + 4px) 200px 0 max(10px, env(safe-area-inset-left)); background: linear-gradient(rgba(14,11,8,.45), transparent); pointer-events: none; }
+  .scav .nb-top > * { pointer-events: auto; }
+  .scav .sc-bar { position: absolute; top: calc(var(--safe-top) + 4px); right: max(10px, env(safe-area-inset-right)); z-index: 9; border-top: 0; padding: 0; gap: 8px; font-size: 17px; color: #F2E7C9; text-shadow: 0 1px 2px #000; }
+  .scav .sc-heal { top: 48px; left: max(14px, env(safe-area-inset-left)); }
+  .scav .sc-stick { left: max(18px, env(safe-area-inset-left)); bottom: 12px; }
+  .scav .nb-tip { top: 46px; }
+  .scav .nb-top .btn { background: var(--paper); }
+  .scav .sc-hud { color: #F2E7C9; text-shadow: 0 1px 2px #000; justify-content: flex-start; gap: 18px; }
+  .scav .sc-hud .hot { color: #FF8A6A; }
+}
