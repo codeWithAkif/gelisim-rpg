@@ -11,7 +11,7 @@ import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
-  scavSpellInfo, MAX_HEALS, HEAL_IDS, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, toggleDoor, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, AIM_MIN, FLOOR_X, leave, finishScav, scavSite, canStartScav,
+  scavSpellInfo, MAX_HEALS, HEAL_IDS, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, toggleDoor, raidSpot, DASH_MAX, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, AIM_MIN, FLOOR_X, leave, finishScav, scavSite, canStartScav,
   traitLines, bagUsed, canStore, weaponLabel, bagItemCount, STACK, dropBag, healRun, healItemsAvailable, nearGround, groundNear, pickGround, SCAV_ENERGY, type ScavResult, loadoutOptions, defaultLoadout, atExit,
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
@@ -121,7 +121,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="scTip"></div>
       <div class="sc-heal" id="scHeal"></div><div class="sc-stick" id="scStick"><i id="scKnob"></i></div>
       <div class="sc-acts"><button class="sc-act" data-a="search" id="scSearch" hidden>Ara</button><button class="sc-act" data-a="doortoggle" id="scDoorT" hidden></button><button class="sc-act" data-a="door" id="scDoor" hidden></button><button class="sc-act" data-a="pick" id="scPick" hidden></button><button class="sc-act go" data-c="exit" id="scExit" hidden>Çık</button></div>
-      <div class="sc-dashpad" id="scPad" aria-label="Atılmak için sağa ya da sola kaydır"><b>«</b><i>kaydır</i><b>»</b></div>
+      <div class="sc-dashpad" id="scPad" aria-label="Atılmak için sağa ya da sola kaydır"><b>«</b><i>●●●</i><b>»</b></div>
       <div class="sc-wheel" id="scWheel" hidden><button class="sc-wh aim" data-a="spell" data-w="1" id="scSpell" hidden></button><button class="sc-wh aim" data-a="spell" data-w="2" id="scSpell2" hidden></button><button class="sc-wh aim" data-a="shoot" id="scShoot" hidden></button><button class="sc-wh" data-a="trap" id="scTrap" hidden></button></div></div>
     <div class="sc-bar"><span id="scAmmo"></span><button class="btn small" id="scBag" data-c="bag"></button></div>
     <div class="nb-card" id="scPause" hidden></div>`;
@@ -352,7 +352,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // köpek
     if (n.dog) { const dg = n.dog; const petId = s.pet?.id ?? "kopek"; drawFoeOrDog(artUrl("dusman_" + petId) ? "dusman_" + petId : "dusman_kurt", `anim_${petId}_yuru`, dg.moving, dg.x, dg.floor, 8, dg.face === 1, now, 1, artUrl("dusman_" + petId) ? "none" : ENEMIES[petId]?.tint ?? "none"); }
     // atılma ipucu: hazırsa karakterin iki yanında soluk ok; sürüklenen yan parlar (bekleme sırasında görünmez)
-    if (n.phase === "play" && !n.climbing && n.dashCd <= 0.05) { const cx0 = X(n.px), cy0 = gy(n.py) - 9 * sc(); const pul = 0.3 + 0.12 * Math.sin(now / 320); g.save(); g.font = `800 ${Math.max(24, sc() * 4.4)}px Caveat, cursive`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)";
+    if (n.phase === "play" && !n.climbing && n.dashCd <= 0.05 && n.dashN >= 1) { const cx0 = X(n.px), cy0 = gy(n.py) - 9 * sc(); const pul = 0.3 + 0.12 * Math.sin(now / 320); g.save(); g.font = `800 ${Math.max(24, sc() * 4.4)}px Caveat, cursive`; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 3; g.strokeStyle = "rgba(0,0,0,.55)";
       for (const sd of [-1, 1] as const) { const hot = dragD?.side === sd; g.globalAlpha = hot ? 0.95 : pul; g.fillStyle = hot ? "#F4D35E" : "#F2E7C9"; const tx = cx0 + sd * (hot ? 7.5 : 5.5) * sc(); const t = sd < 0 ? "«" : "»"; g.strokeText(t, tx, cy0); g.fillText(t, tx, cy0); } g.restore(); }
     // sen: merdivende yavaş yavaş çıkar
     { const x = n.px; const fl = n.py; const climbing = n.climbing; const key = n.atkFx > 0 ? "poz_kahraman_vurus" : "poz_kahraman_durus";
@@ -406,6 +406,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         if (n.floor < F - 1) edge(ladderAt(n.w, n.floor), n.floor + 0.4, "↑ merdiven", "#9BD36B", true);
         if (n.floor > 0) edge(ladderAt(n.w, n.floor - 1), n.floor + 0.3, "↓ merdiven", "#9BD36B", true);
         if (n.floor === 0) edge(EXIT_X, 0.15, "çıkış", "#9BD36B");
+        // sıradaki baskının çıkacağı yer (hazırlık süresinde)
+        if (n.alerted && n.raidHold <= 0 && isFinite(n.raidT)) { const rsp = raidSpot(n); if (rsp.floor === n.floor) edge(rsp.x, n.floor + 0.55, "baskın buradan", "#FF5A3A", true); }
       } }
     // karanlık harabe: yalnız yakının görünür
     if (siteRule(site)?.id === "karanlik") { const cx = X(n.px), cy = gy(n.py) - 10 * sc(); const gr = g.createRadialGradient(cx, cy, 24 * sc() / 2, cx, cy, Math.max(W, H) * 0.42); gr.addColorStop(0, "rgba(6,5,8,0)"); gr.addColorStop(0.35, "rgba(6,5,8,.55)"); gr.addColorStop(1, "rgba(6,5,8,.93)"); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
@@ -419,7 +421,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     if (!n.alerted) { rp.textContent = "Sessiz"; rp.className = "raid-pill calm"; }
     else if (raidsLeft(n) <= 0 && !isFinite(n.raidT)) { rp.textContent = n.raidHold > 0 ? `Son baskın · ${Math.ceil(n.raidHold)}` : "Baskın kalmadı"; rp.className = "raid-pill calm"; }
     else if (n.raidHold > 0) { rp.textContent = `Baskın bitti · ${Math.ceil(n.raidHold)}`; rp.className = "raid-pill calm"; }
-    else { rp.textContent = `BASKIN ${rs} · ${nextRaidCount(n)}×`; rp.className = `raid-pill ${rs <= 5 ? "red" : rs <= 9 ? "amber" : "green"}`; }
+    else { const rsp = raidSpot(n); rp.textContent = `BASKIN ${rs} · ${nextRaidCount(n)}× · ${rsp.side < 0 ? "←" : "→"} ${rsp.floor + 1}. kat`; rp.className = `raid-pill ${rs <= 5 ? "red" : rs <= 9 ? "amber" : "green"}`; }
     q("#scDanger").textContent = n.alerted ? `${raidsLeft(n)} baskın kaldı` : `${n.site.raids} baskın`;
     { const wa = n.weaponId && artUrl("harabe_silah_" + n.weaponId); q("#scAmmo").innerHTML = `${wa ? `<img class="sc-wicon" src="${wa}" alt="">` : ""}${esc(weaponLabel(n))}${n.bow ? ` · ok ${n.ammo}` : ""}`; } { const ka = artUrl("harabe_anahtar"); q("#scBag").innerHTML = `${n.keys.length ? (ka ? `<img class="sc-wicon" src="${ka}" alt="">×${n.keys.length} ` : `🔑${n.keys.length} `) : ""}Çanta ${bagUsed(n)}/${n.bagCap}`; }
     (q("#scExit") as HTMLElement).hidden = !atExit(n);
@@ -447,7 +449,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const ob = q("#scShoot") as HTMLButtonElement; ob.hidden = !(n.bow && n.ammo > 0); ob.innerHTML = `<small>Ok</small><b>${n.ammo}</b>`; ob.disabled = n.atkCd > 0;
     const tb = q("#scTrap") as HTMLButtonElement; tb.hidden = !n.traps.length;
     if (n.traps.length) { const hand = trapsInHand(n); const cool = n.traps.filter(x => x.state === "cool").map(x => Math.ceil(x.t)); tb.innerHTML = hand ? `<small>Tuzak</small><b>${hand}</b>` : `<small>Tuzak</small><b>${cool.length ? Math.min(...cool) : 0}</b>`; tb.disabled = !hand || n.climbing; }
-    { const pad = q("#scPad"); pad.classList.toggle("busy", n.dashCd > 0.05 || n.climbing); }
+    { const pad = q("#scPad"); pad.classList.toggle("busy", n.dashCd > 0.05 || n.dashN < 1 || n.climbing); const pips = "●".repeat(Math.floor(n.dashN)) + "○".repeat(DASH_MAX - Math.floor(n.dashN)); const pi = pad.querySelector("i"); if (pi && pi.textContent !== pips) pi.textContent = pips; }
     const any = wheelItems().some(b => !b.hidden); wheelEl.hidden = !any; if (!any) wheelEl.classList.remove("open");
     const key = wheelItems().map(b => (b.hidden ? 0 : 1)).join("") + wheelEl.classList.contains("open"); if (wheelEl.dataset.k !== key) { wheelEl.dataset.k = key; layoutWheel(); }
   }
@@ -494,6 +496,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         else if (f.what === "dok") { sfx("splash"); pops.push({ x: f.x, floor: f.floor, t: now, text: f.kind === "yag" ? "Yağ döküldü" : f.kind === "camur" ? "Çamur yayıldı" : "Su yayıldı", color: f.kind === "su" ? "#8FC4FF" : "#D8C79A" }); }
         else { sfx("fire"); buzz("medium"); pops.push({ x: f.x, floor: f.floor, t: now, text: "Yağ tutuştu!", color: "#FF9A3A" }); }
       }
+      if (f.k === "clean") { pops.push({ x: f.x, floor: f.floor, t: now, text: `${f.label}! +${f.money} bakır`, color: f.label === "Temiz savunma" ? "#F4D35E" : "#9BD36B" }); sfx("perfect"); buzz("medium"); }
       if (f.k === "flank") { sfx("whoosh"); pops.push({ x: f.x, floor: f.floor, t: now, text: "Arkana geçiyor!", color: "#FF6A45" }); }
       if (f.k === "pack") { pops.push({ x: f.x, floor: f.floor, t: now, text: "Sürünün alfası!", color: "#FF6A45" }); sfx("beat"); buzz("medium"); }
       if (f.k === "fortify") { pops.push({ x: f.x, floor: f.floor, t: now, text: `Kapı güçlendi · ${f.level * DOOR_BASE}`, color: "#9BD36B" }); sfx("good"); buzz("medium"); }

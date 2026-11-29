@@ -146,3 +146,30 @@ test("duvar büyüsü kapalı kapının önünde biter, yer yoksa kurulmaz", () 
   castSpell(n); run(n, 0.3); const z = n.zones.find(q => q.kind === "ates"); if (z) expect(z.x + z.r).toBeLessThanOrEqual(60);
   const m = mk(); m.px = 30; m.face = 1; m.doors = [{ floor: 0, x: 36, level: 1, hp: 200, state: "closed" }]; m.spell = n.spell; castSpell(m); run(m, 0.3); expect(m.zones.length).toBe(0);
 });
+
+test("atılma 3 soluk hakkıyla çalışır: hak bitince atılamazsın, zamanla dolar", async () => {
+  const { dash, DASH_MAX } = await import("../src/engine/scavenge");
+  const n = mk(); expect(n.dashN).toBe(DASH_MAX);
+  for (let i = 0; i < DASH_MAX; i++) { expect(dash(n)).toBe(true); run(n, 0.5); }
+  expect(dash(n)).toBe(false); expect(n.dashN).toBeLessThan(1);
+  run(n, 6); expect(dash(n)).toBe(true);
+});
+
+test("sürüde sıçramalar art arda gelir: aynı anda iki kurt hazırlanmaz", () => {
+  const n = mk(); n.px = 40; n.hp = n.maxHp = 1e6; for (const x of [62, 66, 70]) n.foes.push(wolf(x, { kind: "hizli" }));
+  let overlap = 0; for (let t = 0; t < 120; t++) { stepScav(n, 0.05); if (n.foes.filter(f => (f.lungeW ?? 0) > 0).length > 1) overlap++; }
+  expect(overlap).toBe(0);
+});
+
+test("baskının yeri önceden bellidir ve baskın o yerden gelir", async () => {
+  const { raidSpot } = await import("../src/engine/scavenge");
+  const n = mk(); n.alerted = true; n.raidT = 0.1; n.foes = []; const sp = raidSpot(n); expect(raidSpot(n)).toEqual(sp);
+  run(n, 0.5); expect(n.wave).toBe(1); const near = n.foes.filter(f => f.floor === sp.floor && Math.abs(f.x - sp.x) <= 8).length; expect(near).toBeGreaterThanOrEqual(Math.ceil(n.foes.length * 0.75) - 1);
+});
+
+test("baskını az can kaybıyla bitirirsen ödül: temiz tam, orta yarım, ağır kayıpta yok", async () => {
+  const { raidBonus } = await import("../src/engine/roomobj");
+  const full = raidBonus(2, 1, 0.05)!; const half = raidBonus(2, 1, 0.3)!; expect(full.label).toBe("Temiz savunma"); expect(half.money).toBe(Math.round(full.money / 2)); expect(raidBonus(2, 1, 0.6)).toBeNull();
+  const n = mk(); n.alerted = true; n.raidT = 0.1; n.foes = []; n.px = 20; run(n, 0.5); expect(n.raidIds.length).toBeGreaterThan(0);
+  const m0 = n.money; n.foes = n.foes.filter(f => !n.raidIds.includes(f.id)); run(n, 0.2); expect(n.money).toBeGreaterThan(m0); expect(n.raidIds.length).toBe(0);
+});
