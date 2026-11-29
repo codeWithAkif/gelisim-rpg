@@ -227,8 +227,10 @@ export const FOUND_WEAPONS: FoundWeapon[] = [
 /* ---------- başlangıç seçimi: yalnız TEK şey götürürsün ---------- */
 export type LoadKind = "yumruk" | "melee" | "bow" | "dog" | "trap" | "spell";
 /** Giriş teçhizatı. kind/id/off eski tek seçimdir; bow, trap, dog ve spells ile yanına ek şeyler alırsın (silah + yay + tuzak + köpek + en çok 2 büyü). */
-export interface Loadout { kind: LoadKind; id?: string; off?: string; q?: number; bow?: boolean; trap?: string; dog?: boolean; spells?: string[]; qs?: number[] }   // q/qs: büyünün girişte çizilen dizisinin kalitesi (0–1)
+export interface Loadout { kind: LoadKind; id?: string; off?: string; q?: number; bow?: boolean; trap?: string; dog?: boolean; spells?: string[]; qs?: number[]; heals?: Record<string, number> }   // q/qs: büyünün girişte çizilen dizisinin kalitesi (0–1)
 export const MAX_SPELLS = 2;
+/** Yanına alacağın iyileştirme (sargı bezi, yara merhemi) en çok bu kadar; harabede bulduklarının sınırı yok. */
+export const MAX_HEALS = 3; export const HEAL_IDS = ["sargi_bezi", "yara_merhemi"];
 export interface LoadOption { kind: LoadKind; id?: string; off?: string; label: string; note: string }
 export const hasBowItem = (s: GameState) => !!s.equipped.bow || Object.keys(s.inventory).some(id => (s.inventory[id] ?? 0) > 0 && slotsFor(id).includes("bow"));
 export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
@@ -247,9 +249,16 @@ export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) if (o.ok && scavSpellInfo(cfg, o.spell.id)) out.push({ kind: "spell", id: o.spell.id, label: o.spell.name, note: "büyü; her kullanımdan sonra dolması gerekir" });
   return out;
 }
+/** Seçilen iyileştirmelerden envanterde olan ve en çok MAX_HEALS tanesini yanına alır. */
+export function carryOf(s: GameState, heals: Record<string, number>): Record<string, number> {
+  let left = MAX_HEALS; const out: Record<string, number> = {};
+  for (const id of HEAL_IDS) { const k = Math.min(left, Math.max(0, heals[id] ?? 0), s.inventory[id] ?? 0); if (k > 0) { out[id] = k; left -= k; } }
+  return out;
+}
 export function defaultLoadout(cfg: Config, s: GameState): Loadout {
   const o = loadoutOptions(cfg, s); const w = o.find(x => x.kind === "melee" && !x.off && x.id === s.equipped.weapon) ?? o.find(x => x.kind === "melee" && !x.off);
   const base: Loadout = w ? { kind: "melee", id: w.id } : { kind: "yumruk" };
+  { let left = MAX_HEALS; const heals: Record<string, number> = {}; for (const id of HEAL_IDS) { const k = Math.min(left, s.inventory[id] ?? 0); if (k > 0) { heals[id] = k; left -= k; } } base.heals = heals; }   // evdeki iyileştirmelerden en çok 3 tanesi gelir
   if (o.some(x => x.kind === "bow") && (s.inventory.ok ?? 0) > 0) base.bow = true;   // okun varsa yay da gelir
   return base;
 }
@@ -277,6 +286,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null }
 export interface Scav {
+  carry?: Record<string, number>;   // yanında getirdiğin iyileştirmeler (kalan); tanımsızsa eski davranış: envanterin hepsi
   site: ScavSite; seed: number; rng: Rng; time: number; phase: "play" | "over"; result?: "exit" | "dead"; load: Loadout;
   w: number; edges: number[]; alerted: boolean; guardCount: number; killed: number[];   // genişlik; bekçiler fark etti mi; ilk bekçi kimlikleri; öldürülen bekçiler
   px: number; py: number; floor: number; face: 1 | -1; moving: boolean; climbing: boolean; input: { dx: number; dy: number }; hp: number; maxHp: number;
@@ -425,6 +435,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (rid === "boss" ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
+    carry: load.heals ? carryOf(s, load.heals) : undefined,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
   };
 }
@@ -910,8 +921,8 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
 export function healRun(cfg: Config, s: GameState, n: Scav, id: string): { ok: boolean; healed?: number } {
   const h = healOf(cfg, id); if (!h || n.phase !== "play" || n.hp >= n.maxHp) return { ok: false };
   if (n.bag[id] > 0) { n.bag[id]--; if (n.bag[id] <= 0) delete n.bag[id]; }
-  else if ((s.inventory[id] ?? 0) > 0) { s.inventory[id]--; if (s.inventory[id] <= 0) delete s.inventory[id]; }
+  else if ((s.inventory[id] ?? 0) > 0 && (!n.carry || (n.carry[id] ?? 0) > 0)) { s.inventory[id]--; if (s.inventory[id] <= 0) delete s.inventory[id]; if (n.carry) { n.carry[id]--; if (n.carry[id] <= 0) delete n.carry[id]; } }
   else return { ok: false };
   const before = n.hp; n.hp = Math.min(n.maxHp, n.hp + healPower(cfg, s, id) * 1.4 * n.tr.hp); const g: GainReport = {}; applyGain(cfg, s, "ilk_yardim", 0.3, g); return { ok: true, healed: Math.round(n.hp - before) };
 }
-export const healItemsAvailable = (s: GameState, n: Scav) => ["sargi_bezi", "yara_merhemi"].map(id => ({ id, n: (n.bag[id] ?? 0) + (s.inventory[id] ?? 0) })).filter(x => x.n > 0);
+export const healItemsAvailable = (s: GameState, n: Scav) => HEAL_IDS.map(id => ({ id, n: (n.bag[id] ?? 0) + (n.carry ? Math.min(n.carry[id] ?? 0, s.inventory[id] ?? 0) : (s.inventory[id] ?? 0)) })).filter(x => x.n > 0);

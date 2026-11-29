@@ -149,25 +149,25 @@ Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Kor
 
 ## Harabe: yatay ekran
 - Ekran genişliği yüksekliğin 1,15 katından fazlaysa yatay düzen devreye girer; dikey düzen aynen kalır (aynı formüller).
-- **En çok iki kat görünür.** Kamera oyuncunun katını izler (oyuncu alt katta, bir üst kat görünür; en üst katta ise bir alt kat görünür) ve katlar arasında yumuşak kayar (`viewF`). Ölçek genişliğe değil kat yüksekliğine bağlıdır (kat ≈ 53 birim), böylece yatayda karakterler dev gibi olmaz; yatay görüş alanı genişler.
+- **Kat görünümü yatayda da aynıdır** (oyuncunun katı + üst katın dörtte biri); ayrı bir yatay ölçek yoktur. Yalnız şeritler ve düğmeler yatay için yer değiştirir.
 - Üst ve alt şeritler sahnenin üstüne biner (duraklat + sayaçlar solda üstte, silah/ok ve Çanta sağ üstte), sahne bütün ekranı kaplar; `.siege` 520 px sınırı yatayda kalkar. Joystick solda, Eylem ve Atıl sağda altta.
 - **Ekran yönü (`ui/orientation.ts`):** uygulama dikey kilitli başlar (`AndroidManifest.xml` aynen kalır). Harabeye girince `@capacitor/screen-orientation` ile kilit kaldırılır (telefon yönüne göre döner), çıkınca yeniden dikeye kilitlenir; uygulama harabede kapanırsa sonraki açılış zaten dikeydir. Ayar: "Harabede ekranı döndür" (varsayılan açık). Yalnız telefonda çalışır; eklenti ilk kez bu sürümde geldiği için `native-version.txt` 5'e çıktı: yeni APK kurulmadan yan çevirme çalışmaz, web güncellemesi tek başına yetmez.
 
 ## Harabe: yakın çekim, sıra olma, yavaşlama, kapı ve ateş topu
-- **Yakın çekim:** dikey ekranda dünya genişliği 110 → 80 birim (kat çok alçaksa karakter katı doldurmasın diye üst sınır var), yatayda kat ≈ 40 birim. Karakterler ve kurtlar yaklaşık %35 büyük görünür.
+- **Yakın çekim:** ekranda oyuncunun katı ve bir üst katın dörtte biri görünür (`VIS_FLOORS` = 1,25; kat ≈ 40 birim, ölçek kat yüksekliğine bağlı); kamera oyuncunun katını izler, kat değişince yumuşak kayar. Dikey ve yatay ekranda aynı. Görüş alanı dar olduğundan (dikeyde ~33 birim) ekran dışındaki uyanık düşmanlar için kenarda kırmızı ok ve sayı çıkar ("Kurt ×2"). Daha az yakın isteniyorsa tek sayı: `VIS_FLOORS` büyütülür.
 - **En çok 3 düşman yan yana saldırır (`separateFoes`, `MAX_ABREAST`=3):** aynı katta oyuncunun her yanında en yakın üç düşman kısa aralıkla (5,5 birim) yan yana durur ve üçü de vurabilir (arkadakinin erişimi 6 birim uzar: kurdun başı öne uzanır). Dördüncüsü ve sonrası 11 birim arkada bekler, vuramaz; öndeki ölünce sıra ilerler. Çizimde sıradaki kurtlar çapraz (biraz yukarıda, arkada) durur: üç dört kurt tek kurt gibi görünmez. Sıçrayan yırtıcı ve patron sıraya girmez.
 - **Sıçrarken sahne yavaşlar:** yırtıcı kurt sıçramaya başlayınca zaman 0,3 sn (gerçek) boyunca ×0,45 akar, hafif sarsıntı ve "vuş" sesi (`SLOWMO`, `SLOWMO_TIME`). Vuruş duraksaması (hitStop) ayrıdır ve önceliklidir.
 - **Ateş ve buz topu:** yalnız kapalı kapıya, kilitli odaya, tavana ve tabana çarpınca sekip kalır. Kapı açık ya da kırıksa top yan odaya geçer (artık orada kapı varmış gibi sekmez).
 - **Kapılar:** sen geçince kapanır; gelenler kırmaya çalışır. Bir kurt da olsa dört kurt da olsa kapıya aynı anda en çok 3 kurt vurur (bir kurt 1 vuruş, dört kurt 3 vuruş); fazlası arkada bekler. Kapı gücü ve maliyeti için "Harabe kapıları" bölümüne bak.
 
 ## Harabe: giriş ekranı
-Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Seçim yapınca ekran yeniden çizilir ama kaydırma konumu korunur (başa dönmez). Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek.
+Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Seçim yapınca ekran yeniden çizilir ama kaydırma konumu korunur (başa dönmez). Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek, **iyileştirme**. İyileştirme (sargı bezi, yara merhemi): yanına en çok 3 tane alınır (`MAX_HEALS`); karoya dokundukça adet artar, sınıra ya da elindeki sayıya gelince sıfıra döner. Varsayılan: evdeki ilk üçü. Harabede bulduklarının sınırı yoktur; kullanılan envanterden düşer, kullanılmayan evde kalır.
 
 ## Harabe: tempo ve atılma
 
 Harabe hızlı aksiyon gibi hissettirmeli:
 - **Tempo ×1,3:** yürüme, arama, baskın sayacı ve bekleme süreleri %30 hızlı akar (`TEMPO`). Aramalar arası ara 1,1 → 0,5 sn.
-- **Atılma (karakterin üstüne basıp sağa ya da sola sürükle; düğme yok; joystick basılıyken ikinci parmakla da olur):** sürüklediğin yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
+- **Atılma (eylem düğmelerinin yanındaki "kaydır" alanında ya da karakterin üstünde sağa/sola sürükle; joystick basılıyken ikinci parmakla da olur):** sürüklediğin yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
 - **Vuruşa ağırlık:** her vuruşta zaman kısa süre neredeyse durur (kritikte daha uzun) ve ekran hafif sarsılır; düşman ölünce de sarsılır.
 
 ## Harabe: açılı atış ve gerçekçilik

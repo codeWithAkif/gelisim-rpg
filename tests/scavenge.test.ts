@@ -533,3 +533,22 @@ test("yırtıcı kurt atılınca sahne biraz yavaşlar; sürenin sonunda normale
   const t0 = n.time; stepScav(n, 0.05); const slowStep = n.time - t0;                       // yavaş akan zaman
   run(n, 1); n.slowT = 0; n.atkCd = 1e9; const t1 = n.time; stepScav(n, 0.05); expect(slowStep).toBeLessThan((n.time - t1) * 0.7);
 });
+
+test("yanına en çok 3 iyileştirme alınır: varsayılan evdeki ilk üçü; seçim 3'ü aşamaz ve envanteri aşamaz; kullanınca kalanı azalır", async () => {
+  const { MAX_HEALS, carryOf, defaultLoadout } = await import("../src/engine/scavenge"); const { healRun, healItemsAvailable } = await import("../src/engine/scavenge");
+  expect(MAX_HEALS).toBe(3);
+  const s = fresh(); s.inventory.sargi_bezi = 5; s.inventory.yara_merhemi = 4;
+  const d = defaultLoadout(cfg, s); expect(Object.values(d.heals ?? {}).reduce((a, b) => a + b, 0)).toBe(3);
+  expect(carryOf(s, { sargi_bezi: 9, yara_merhemi: 9 })).toEqual({ sargi_bezi: 3 });            // 3'ü aşmaz
+  expect(carryOf(s, { sargi_bezi: 1, yara_merhemi: 2 })).toEqual({ sargi_bezi: 1, yara_merhemi: 2 });
+  const s2 = fresh(); s2.inventory.sargi_bezi = 1; expect(carryOf(s2, { sargi_bezi: 3 })).toEqual({ sargi_bezi: 1 });   // envanteri aşmaz
+  const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk", heals: { sargi_bezi: 2, yara_merhemi: 1 } }); n.hp = 5;
+  expect(healItemsAvailable(s, n).map(x => `${x.id}:${x.n}`)).toEqual(["sargi_bezi:2", "yara_merhemi:1"]);       // evde 5-4 var ama yalnız seçilenler yanında
+  expect(healRun(cfg, s, n, "sargi_bezi").ok).toBe(true); expect(healRun(cfg, s, n, "sargi_bezi").ok).toBe(true); n.hp = 5;
+  expect(healRun(cfg, s, n, "sargi_bezi").ok).toBe(false);                                                        // üçüncü sargı yanında yok
+  expect(s.inventory.sargi_bezi).toBe(3);                                                                        // yalnız kullanılanlar envanterden düştü
+  // harabede bulunanın sınırı yok
+  n.bag.sargi_bezi = 2; expect(healRun(cfg, s, n, "sargi_bezi").ok).toBe(true);
+  // eski tek seçim (heals yok): envanterin hepsi
+  const old = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); old.hp = 5; expect(healItemsAvailable(s, old).find(x => x.id === "sargi_bezi")!.n).toBe(3);
+});
