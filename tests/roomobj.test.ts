@@ -122,3 +122,11 @@ test("ateş büyüsü kurdu geri sıçratır", () => {
   n.proj.push({ id: 1, kind: "ates", x: 40, floor: 0, dir: 1, left: 150, base: 5, r: 8, conf: true, room: 0 }); run(n, 0.5);
   expect(w.fear ?? 0).toBeGreaterThan(0); void castSpell;
 });
+
+test("kapıyı kendin aç/kapat: açıkken kurt içeri girer, kapalıyken durur; kırık kapı değişmez", async () => {
+  const { toggleDoor } = await import("../src/engine/scavenge");
+  const n = mk(); n.px = 60; n.doors = [{ floor: 0, x: 66, level: 1, hp: 200, state: "open" }];
+  expect(toggleDoor(n)).toBe("kapandi"); expect(n.doors[0].state).toBe("closed");
+  const w = wolf(100); n.foes.push(w); run(n, 1); expect(w.x).toBeGreaterThan(66);
+  expect(toggleDoor(n)).toBe("acildi"); n.doors[0].state = "broken"; expect(toggleDoor(n)).toBe("none");
+});
