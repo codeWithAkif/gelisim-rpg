@@ -273,7 +273,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
     for (const f of [...n.foes].sort((a, b) => (b.q ?? 0) - (a.q ?? 0))) {   // arkadakiler önce çizilir; öndeki öne biner
-      const lift = (f.q ?? 0) * 3 * sc();   // sıradaki kurtlar derinlik için biraz yukarıda durur
+      const lift = (f.q ?? 0) * 1.2 * sc(); const ds = 1 - 0.06 * Math.min(2, f.q ?? 0);   // sıradaki kurtlar biraz yukarıda, küçük ve koyu durur (derinlik); yer gölgesi onları zemine oturtur
       const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const vk = f.kind ?? (f.boss && wolf ? "agir" as const : undefined); const kd = vk ? FOE_KINDS[vk] : undefined; const bm = f.boss ? (f.kind ? 1.6 : 1.2) : 1; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * bm * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
       const kArt = vk && artUrl(kindArt(f.def, vk)) ? kindArt(f.def, vk) : ""; const kSheet = vk && artUrl(kindSheet(f.def, vk)) ? kindSheet(f.def, vk) : "";
       const stk = f.pat?.phase === "sersem" ? RECOVER_TIME * 0.5 : f.strikeT ?? 0;   // sersemleyen patron toparlanma karesinde
@@ -288,8 +288,12 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       let sheetKey: string | null = kSheet && !walkSheet ? null : kSheet || (kArt ? null : wolf ? "anim_kurt_yuru" : null); let frame: number | undefined; let hh = h;
       if (af !== null && kAtk) { sheetKey = kAtk; frame = af; hh = sheetH(kAtk); if (pose) pose = { ...REST, dx: pose.dx }; }   // kare zaten çömelmeyi ve sıçramayı çiziyor; yalnız öne atılma kalır
       else if (walkSheet && kSheet) hh = sheetH(kSheet);
+      hh *= ds; h *= ds;
       const base = kd && !kArt ? kd.tint : "none";
-      const tint = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base;
+      const tint0 = f.burn > 0 ? "sepia(1) saturate(4) hue-rotate(-20deg)" : f.root > 0 ? "hue-rotate(160deg) saturate(2)" : base; const dim = `brightness(${(1 - 0.08 * Math.min(2, f.q ?? 0)).toFixed(2)})`;
+      const tint = (f.q ?? 0) > 0 ? (tint0 === "none" ? dim : `${tint0} ${dim}`) : tint0;
+      // yer gölgesi: her düşmanı zemine oturtur (sıradaki kurtlar havada asılı görünmesin)
+      if (!climbing) { const rx = (wolf ? 7.3 * (kd?.scale ?? 1) * (f.boss ? 1.2 : 1) : 4.5) * sc() * ds; g.save(); g.fillStyle = `rgba(14,10,6,${0.34 - 0.06 * Math.min(2, f.q ?? 0)})`; g.beginPath(); g.ellipse(X(f.x), gy(f.floor) - lift + 4, rx, Math.max(3, rx * 0.17), 0, 0, 7); g.fill(); g.restore(); }
       // patron uyarısı: yer vuruşu dairesi ya da atılış şeridi (doldukça koyulaşır); kaçmak için zaman bu
       if (f.pat?.phase === "hazir") { const pr = 1 - f.pat.t / f.pat.total; const al = 0.2 + 0.4 * pr + 0.08 * Math.sin(now / 55); g.save(); g.fillStyle = `rgba(224,88,58,${al})`; g.strokeStyle = "rgba(120,20,10,.9)"; g.lineWidth = 2;
         if (f.pat.move === "atilis") { const xa = X(f.x), xb = X(f.x + f.pat.dir * ATILIS_REACH); const lx = Math.min(xa, xb), lw = Math.abs(xb - xa), ly = gy(f.floor) - 5 * sc(); g.fillRect(lx, ly, lw, 5 * sc() + 5); g.strokeRect(lx, ly, lw, 5 * sc() + 5); }
