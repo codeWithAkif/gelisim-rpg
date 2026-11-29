@@ -271,7 +271,7 @@ export interface SFoe { alfa?: boolean; fear?: number; flankT?: number; over?: b
 export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
-  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
+  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
   | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
@@ -457,6 +457,11 @@ export function nearSpot(n: Scav): Spot | undefined {
 }
 /** Yakındaki (±7) kapı. */
 export const doorNear = (n: Scav): Door | undefined => n.climbing ? undefined : n.doors.filter(d => d.floor === n.floor && Math.abs(d.x - n.px) <= 7).sort((a, b) => Math.abs(a.x - n.px) - Math.abs(b.x - n.px))[0];
+/** Kapıyı kendin aç ya da kapat (kırık değilse): açık kapıdan kurtlar içeri akar; tuzağa, barutun önüne çekmek ya da kapatıp nefes almak için. */
+export function toggleDoor(n: Scav): "acildi" | "kapandi" | "none" {
+  const d = doorNear(n); if (!d || d.state === "broken" || n.phase !== "play") return "none";
+  d.state = d.state === "open" ? "closed" : "open"; n.fort = null; n.fx.push({ k: "door", x: d.x, floor: d.floor, open: d.state === "open" }); return d.state === "open" ? "acildi" : "kapandi";
+}
 export const canFortify = (d: Door) => d.state === "broken" || d.level < DOOR_MAX_LEVEL;
 /** Güçlendirmenin bedeli çantandaki (bu girişte bulduğun) malzemeden gider: ilk dört seviye ip, sonrası demir parça; onarım bir ip. */
 export const fortifyCost = (d: Door): { item: string; n: number } => d.state === "broken" ? { item: "ip", n: 1 } : { item: d.level < 5 ? "ip" : "demir_parca", n: 1 };
