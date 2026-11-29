@@ -16,6 +16,7 @@ import { weaponSet, hasBow, totalArmor, slotsFor, gearOf } from "./gear";
 import { spellOptions, SPELL_FX } from "./magic";
 import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
 import { trapsOwned, trapEffect } from "./engineering";
+import { STRUCTURES } from "../content/engineering";
 import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
@@ -242,7 +243,7 @@ export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
     if (b) { const d = weaponSet(cfg, { ...s, equipped: { weapon: a, offhand: b } } as GameState); out.push({ kind: "melee", id: a, off: b, label: d.name, note: `çift elli · vuruş ${+d.dmg.toFixed(1)} · biraz daha yavaş` }); } }
   if (hasBowItem(s)) { const ok = Math.min(12, s.inventory.ok ?? 0); out.push({ kind: "bow", label: "Yay", note: ok ? `uzaktan · ${ok} ok` : "okun yok; kutulardan ok bulursan atarsın" }); }
   if (s.pet) out.push({ kind: "dog", label: s.pet.name, note: "arada koşup düşmanla dövüşür" });
-  for (const tp of trapsOwned(s)) out.push({ kind: "trap", id: tp.id, label: `Tuzak: ${tp.id.replace(/_/g, " ")}`, note: `${Math.min(3, tp.n)} tane taşırsın; tetiklenince dolana kadar bekler` });
+  for (const tp of trapsOwned(s)) out.push({ kind: "trap", id: tp.id, label: `Tuzak: ${STRUCTURES.find(d => d.id === tp.id)?.name ?? tp.id.replace(/_/g, " ")}`, note: `${Math.min(3, tp.n)} tane taşırsın; tetiklenince dolana kadar bekler` });
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) if (o.ok && scavSpellInfo(cfg, o.spell.id)) out.push({ kind: "spell", id: o.spell.id, label: o.spell.name, note: "büyü; her kullanımdan sonra dolması gerekir" });
   return out;
 }
@@ -563,9 +564,9 @@ export const HAND_Y = 0.12;
 const inBand = (rel: number) => rel >= -0.1 && rel <= 0.5;   // düşman gövdesi: zeminden 0,5 kata kadar
 /** Atılma: bulunduğun yönde kısa, çok hızlı bir sıçrayış; sırasında vurulmazsın (düşmanın "!" işaretini boşa çıkarmanın yolu). */
 export const DASH_TIME = 0.2, DASH_COOLDOWN = 1.1, DASH_MUL = 6;
-export function dash(n: Scav): boolean {
+export function dash(n: Scav, dir?: 1 | -1): boolean {
   if (n.phase !== "play" || n.climbing || n.dashCd > 0 || n.dashT > 0) return false;
-  n.dashDir = Math.abs(n.input.dx) > 0.2 ? (n.input.dx > 0 ? 1 : -1) : n.face; n.dashT = DASH_TIME; n.dashCd = DASH_COOLDOWN; n.searchId = 0; n.fort = null; n.face = n.dashDir;
+  n.dashDir = dir ?? (Math.abs(n.input.dx) > 0.2 ? (n.input.dx > 0 ? 1 : -1) : n.face); n.dashT = DASH_TIME; n.dashCd = DASH_COOLDOWN; n.searchId = 0; n.fort = null; n.face = n.dashDir;
   n.fx.push({ k: "dash", x: n.px, floor: n.floor }); return true;
 }
 /** Elle ok atışı: nişan aldığın yönde/katta ilk düşmana vurur. */

@@ -126,11 +126,11 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 
 ## Harabe: teçhizat, dönen menü, oda genişliği, kurt çeşitleri
 - **Giriş teçhizatı artık tek şey değil:** silah (ya da yumruk) + yay + tuzak + köpek + **en çok 2 büyü** birlikte alınır. Varsayılan: silah ve (oku varsa) yay. Seçim bölümleri: Silah / Yay / Büyü / Tuzak / Yoldaş. Zamanlama açıksa seçilen her büyünün dizisi girişte sırayla çizilir. Kod: `Loadout` (`kind/id/off` eski tek seçim; `bow`, `trap`, `dog`, `spells`, `qs` ek).
-- **Dönen menü ("Eylem" düğmesi):** sağ altta tek düğme; dokununca büyü 1, büyü 2, ok ve tuzak üstüne dizilir (hangisi varsa). Büyü ve ok yine basıp sürükleyerek açılı atılır; kullanınca menü kapanır. Atıl, Ara, kapı ve Çık düğmeleri ana düğmenin soluna alındı (sahneyi daha az kapatır). Bekleme süreleri düğmenin üstünde sayı olarak görünür.
+- **Eylem düğmeleri hep açık:** sağ altta büyü 1, büyü 2, ok ve tuzak düğmeleri alttan yukarı dizilir (hangisi varsa; ana düğme yok). Büyü ve ok basıp sürükleyerek açılı atılır; bekleme süreleri düğmenin üstünde sayı olarak görünür. Ara, kapı, Çıkış düğmeleri bunların soluna dizilir.
 - **İki büyü ayrı bekleme süresiyle çalışır:** `castSpell(n, aim, 1|2)`; her atış kendi büyüsüyle fırlar (kural yine `spellfx.ts`).
 - **Odalar farklı genişlikte:** ilk ve son oda 70 birim (merdivenler orada, kapılardan en az 35 uzak); aradakiler 70 (dar), 100 (orta) ya da 140 (geniş salon). Dağılım yerleşim tohumundan gelir, her girişte aynıdır (`roomEdges`). Geniş salonun duvar resmi birkaç parçaya bölünüp aynalanır.
 - **Kurt çeşitleri** (`engine/foekinds.ts`; bekçilerde ve baskınlarda ~%30, derinleştikçe artar; bekçibaşı çeşitsizdir ve en güçlü bekçiden en az 1,5 kat canlıdır):
-  - **Yırtıcı (hızlı):** can ×0,6, hız ×1,55; uzaktan (9-28 birim) hazırlanıp (0,32 sn, "!") sıçrar. Atıl ile sıyrılırsın.
+  - **Yırtıcı (hızlı):** can ×0,6, hız ×1,55; uzaktan (9-28 birim) hazırlanıp (0,32 sn, "!") sıçrar. Atılarak sıyrılırsın.
   - **Ağır kurt:** can ×2,3, hız ×0,6, vuruş ×1,9; saldırı hazırlığı 0,85 sn, iki saldırı arası 2,4 sn. Gelişini görüp kaçmak kolay, yakalanınca ağır.
   - **Kalın postlu:** can ×1,6; yakın vuruş ve ok hasarı ×0,55; büyü ve yanma tam vurur (büyüyü ödüllendirir).
   - Çizim dosyaları (`src/assets/art`): `dusman_kurt_<çeşit>.webp` (tek resim), `anim_kurt_<çeşit>_yuru.webp` (2×2 yürüme), `anim_kurt_<çeşit>_saldir.webp` (2×2 saldırı: 1 hazırlık, 2 atılma/sıçrama, 3 ısırma, 4 toparlanma). Hangisi yoksa bir alttakine düşülür: saldırı sayfası → yürüme sayfası → tek resim + `foe-pose` hareketi → temel kurt ve renk süzgeci. Çeşitler `<çeşit>` = `hizli`, `agir`, `kalin`.
@@ -153,11 +153,14 @@ Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Kor
 - Üst ve alt şeritler sahnenin üstüne biner (duraklat + sayaçlar solda üstte, silah/ok ve Çanta sağ üstte), sahne bütün ekranı kaplar; `.siege` 520 px sınırı yatayda kalkar. Joystick solda, Eylem ve Atıl sağda altta.
 - **Ekran yönü (`ui/orientation.ts`):** uygulama dikey kilitli başlar (`AndroidManifest.xml` aynen kalır). Harabeye girince `@capacitor/screen-orientation` ile kilit kaldırılır (telefon yönüne göre döner), çıkınca yeniden dikeye kilitlenir; uygulama harabede kapanırsa sonraki açılış zaten dikeydir. Ayar: "Harabede ekranı döndür" (varsayılan açık). Yalnız telefonda çalışır; eklenti ilk kez bu sürümde geldiği için `native-version.txt` 5'e çıktı: yeni APK kurulmadan yan çevirme çalışmaz, web güncellemesi tek başına yetmez.
 
+## Harabe: giriş ekranı
+Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek.
+
 ## Harabe: tempo ve atılma
 
 Harabe hızlı aksiyon gibi hissettirmeli:
 - **Tempo ×1,3:** yürüme, arama, baskın sayacı ve bekleme süreleri %30 hızlı akar (`TEMPO`). Aramalar arası ara 1,1 → 0,5 sn.
-- **Atılma ("Atıl" düğmesi; joystick basılıyken de, anında çalışır):** bulunduğun yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
+- **Atılma (karakterin üstüne basıp sağa ya da sola sürükle; düğme yok; joystick basılıyken ikinci parmakla da olur):** sürüklediğin yöne kısa ve çok hızlı sıçrayış (yaklaşık 40 birim); sırasında hiçbir vuruş sana değmez, soğuma 1,1 sn. Düşmanın başındaki "!" işaretini boşa çıkarmanın yolu.
 - **Vuruşa ağırlık:** her vuruşta zaman kısa süre neredeyse durur (kritikte daha uzun) ve ekran hafif sarsılır; düşman ölünce de sarsılır.
 
 ## Harabe: açılı atış ve gerçekçilik
