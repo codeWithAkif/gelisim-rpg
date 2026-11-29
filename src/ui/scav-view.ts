@@ -2,6 +2,7 @@
 import { castDrawPrompt } from "./gesture-view";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { settings } from "./settings";
+import { rotateFree, lockPortrait } from "./orientation";
 import { skillEase } from "../engine/timing";
 import { synthesize } from "../engine/synthesis";
 import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
@@ -492,7 +493,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
 
   /* ---------- döngü ---------- */
   function end() {
-    if (ended) return; ended = true; cancelAnimationFrame(raf); window.removeEventListener("resize", layout); ro.disconnect(); harabeAudio(false);
+    if (ended) return; ended = true; cancelAnimationFrame(raf); window.removeEventListener("resize", layout); ro.disconnect(); harabeAudio(false); void lockPortrait();
     const r = finishScav(cfg, s, n); persist(); sfx(r.result === "exit" ? "win" : "lose"); setTimeout(() => { el.remove(); onEnd(r); }, 350);
   }
   const loop = (now: number) => {
@@ -503,7 +504,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     if (n.phase === "over") { end(); return; }
     draw(now); hud(); raf = requestAnimationFrame(loop);
   };
-  layout(); harabeAudio(true, site.foes.includes("kurt")); tip.hidden = false; tip.textContent = `${site.name}. Bekçiler uyuyor; yaklaşırsan uyanırlar. Kutunun yanında dur: kendiliğinden arar.`; setTimeout(() => { tip.hidden = true; }, 4500);
+  layout(); void rotateFree(); harabeAudio(true, site.foes.includes("kurt")); tip.hidden = false; tip.textContent = `${site.name}. Bekçiler uyuyor; yaklaşırsan uyanırlar. Kutunun yanında dur: kendiliğinden arar.`; setTimeout(() => { tip.hidden = true; }, 4500);
   raf = requestAnimationFrame(loop); void itemPic; void walkT;
 }
 
