@@ -161,7 +161,7 @@ Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Kor
 - **Kapılar:** sen geçince kapanır; gelenler kırmaya çalışır. Bir kurt da olsa dört kurt da olsa kapıya aynı anda en çok 3 kurt vurur (bir kurt 1 vuruş, dört kurt 3 vuruş); fazlası arkada bekler. Kapı gücü ve maliyeti için "Harabe kapıları" bölümüne bak.
 
 ## Harabe: giriş ekranı
-Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek.
+Yanına alacakların büyük karolar halindedir (Silah, Yay, Büyü, Tuzak, Yoldaş): resim, ad ve kısa not; seçili karo yeşil çerçeveli ve işaretlidir. Altta yapışkan bir şerit seçilenlerin özetini ("Yanında: ...") ve Kapat / Gir düğmelerini gösterir; pencere kaydırılsa da Gir hep görünür. Seçim yapınca ekran yeniden çizilir ama kaydırma konumu korunur (başa dönmez). Karolar: silah (çift elli ise iki silah resmi), yay, büyü (elementin rengiyle parlayan küre), tuzak (yapı resmi, gerçek adıyla), köpek.
 
 ## Harabe: tempo ve atılma
 

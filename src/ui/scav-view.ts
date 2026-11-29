@@ -46,6 +46,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
   const loSummary = () => { const parts: string[] = [sel.kind === "melee" ? (wOpts.find(isSel)?.label ?? "Silah") : "Yumruk"]; if (sel.bow) parts.push("Yay"); for (const id of sel.spells ?? []) parts.push(spOpts.find(o => o.id === id)?.label ?? id); if (sel.trap) parts.push(trOpts.find(o => o.id === sel.trap)?.label.replace(/^Tuzak: /, "") ?? "Tuzak"); if (sel.dog) parts.push(dogOpt?.label ?? "Köpek"); return "Yanında: " + parts.join(" · "); };
   const stars = (t: number) => Array.from({ length: 4 }, (_, i) => `<i class="${i < t ? "on" : ""}">◆</i>`).join("");
   const draw = () => {
+    const keepTop = bg.querySelector<HTMLElement>(".modal.hub")?.scrollTop ?? 0; const keepSites = bg.querySelector<HTMLElement>(".site-list")?.scrollTop ?? 0;   // seçim yeniden çizince kaydırma konumu korunur
     const can = pick ? canStartScav(s, pick.id) : { ok: false, reason: "Burada aranacak harabe yok" };
     const sites = list.map(x => { const lock = x.unlock(s); const pr = siteProgress(s, x); const left = s.harabe?.[x.id]?.ground.length ?? 0;
       return `<button class="site-opt ${pick?.id === x.id ? "on" : ""}" data-site="${x.id}" ${lock ? "disabled" : ""}>
@@ -69,6 +70,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       ${can.ok ? "" : `<p class="tiny red" style="margin:0">${esc(can.reason ?? "")}</p>`}
       ${note ? `<p class="tiny red" style="margin:0">${esc(note)}</p>` : sel.spells?.length && settings().timing ? `<p class="tiny muted" style="margin:0">Büyüyü girişte avucunda hazırlarsın: dizisini aklından çiz. İyi çizim daha güçlü vurur.</p>` : ""}
       <div class="hub-foot"><p class="lo-sum">${esc(loSummary())}</p><div class="row"><button class="btn" data-x="close">Kapat</button><span style="flex:1"></span><button class="btn primary big" data-x="go" ${can.ok ? "" : "disabled"}>Gir</button></div></div></div>`;
+    { const m2 = bg.querySelector<HTMLElement>(".modal.hub"); if (m2) m2.scrollTop = keepTop; const sl = bg.querySelector<HTMLElement>(".site-list"); if (sl) sl.scrollTop = keepSites; }
   };
   draw(); document.body.appendChild(bg);
   bg.addEventListener("click", e => {
