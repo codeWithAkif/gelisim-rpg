@@ -322,11 +322,11 @@ test("açılı atış: yatay + dikey çekince atış yükselir/alçalır ama tav
   // büyü: kat atlamaz (çamur tavana çarpıp patlar), ateş/buz tavandan tabandan sekip odada kalır
   n.spell = { id: "c", kind: "camur", name: "Çamur", cd: 0, max: 4, mul: 2, r: 4 } as any; n.tr.spellShots = 1; n.px = 20; n.atkCd = 0;
   const up2 = foe(n.px + 55, { floor: 1 }); n.foes = [up2]; castSpell(n, aim); run(n, 2); expect(up2.hp).toBe(500);
-  n.proj = []; n.spellQ = []; n.foes = []; n.spell = { id: "x", kind: "ates", name: "Ateş", cd: 0, max: 4, mul: 2, r: 4 } as any; n.px = 20;
+  n.proj = []; n.spellQ = []; n.foes = []; n.objs = []; n.spell = { id: "x", kind: "ates", name: "Ateş", cd: 0, max: 4, mul: 2, r: 4 } as any; n.px = 20;
   castSpell(n, aim); run(n, 1.5);
   const ball = n.proj[0]; if (ball) { expect(ball.y!).toBeGreaterThanOrEqual(-0.1); expect(ball.y!).toBeLessThanOrEqual(1); expect(ball.nb ?? 0).toBeGreaterThan(0); }
   // tavan: son katın üstüne çıkan ateş topu bir kez sekip alçalır
-  n.proj = []; n.foes = []; n.proj.push({ id: 99, kind: "ates", conf: true, x: 30, floor: n.site.floors - 1, y: n.site.floors - 1, slope: 0.05, dir: 1, left: 150, base: 10, r: 3 }); run(n, 0.2);
+  n.proj = []; n.foes = []; n.objs = []; n.proj.push({ id: 99, kind: "ates", conf: true, x: 30, floor: n.site.floors - 1, y: n.site.floors - 1, slope: 0.05, dir: 1, left: 150, base: 10, r: 3 }); run(n, 0.2);
   expect(n.proj[0]?.slope).toBeLessThan(0);
 });
 

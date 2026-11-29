@@ -1,0 +1,124 @@
+// Harabe taktiği: oda nesneleri (avize, barut, yağ, çamur, su) ve kurt sürüsü (alfa, ateşten ürkme, kanat).
+import { test, expect } from "vitest";
+import { config as cfg } from "../src/engine/config";
+import { newGame } from "../src/engine/state";
+import { createScav, stepScav, scavSite, hitObject, shootArrow, speedOf, castSpell, type Scav, type SFoe } from "../src/engine/scavenge";
+import { reaction, placeObjects, pickAlfa, OBJ_INFO, BARUT_R, type RoomObj } from "../src/engine/roomobj";
+import { Rng } from "../src/engine/rng";
+
+const fresh = () => { const s = newGame(cfg, 4); s.quests.kurt = { status: "bitti", count: 1 }; s.location = "koru"; s.energy = 90; return s; };
+const run = (n: Scav, sec: number) => { for (let t = 0; t < sec / 0.05 && n.phase === "play"; t++) stepScav(n, 0.05); };
+let wid = 100;
+const wolf = (x: number, o: Partial<SFoe> = {}): SFoe => ({ id: wid++, def: "kurt", x, floor: 0, hp: 1e6, max: 1e6, speed: 14, dmg: 0, cd: 0, human: false, climbT: 0, toFloor: 0, hitT: 0, root: 0, slow: 0, burn: 0, ...o });
+const mk = () => { const n = createScav(cfg, fresh(), scavSite("koru_kulube")!, 3, { kind: "yumruk" }); n.foes = []; n.objs = []; n.zones = []; n.px = 60; n.hp = n.maxHp = 100; return n; };
+let oid = 1;
+const obj = (n: Scav, kind: RoomObj["kind"], x: number): RoomObj => { const o: RoomObj = { id: 9000 + oid++, kind, x, floor: 0 }; n.objs.push(o); return o; };
+
+test("tepki tablosu: avize her şeyle düşer, barut ateş/şimşek/okla patlar, yağ ateşle yanar, çamur ve su dökülür", () => {
+  expect(reaction("avize", "buz")).toBe("dus");
+  expect(reaction("barut", "ates")).toBe("patla"); expect(reaction("barut", "simsek")).toBe("patla"); expect(reaction("barut", "ok")).toBe("patla"); expect(reaction("barut", "buz")).toBeNull();
+  expect(reaction("yag", "ates")).toBe("yan"); expect(reaction("yag", "ok")).toBe("dok");
+  expect(reaction("camur", "ates")).toBe("dok"); expect(reaction("su", "ok")).toBe("dok");
+  for (const k of Object.keys(OBJ_INFO)) expect(OBJ_INFO[k as RoomObj["kind"]].name.length).toBeGreaterThan(2);
+});
+
+test("yerleşim: aynı tohum aynı sonuç, nesneler birbirine ve engele yaklaşmaz, harabede nesne var", () => {
+  const args = { rooms: 6, edges: [0, 70, 140, 280, 350, 420, 490], floors: 2, tier: 2, free: () => [24, 466] as [number, number], avoid: (_f: number, x: number) => Math.abs(x - 100) < 10 };
+  const a = placeObjects({ ...args, rng: new Rng(5) }), b = placeObjects({ ...args, rng: new Rng(5) });
+  expect(a).toEqual(b); expect(a.length).toBeGreaterThan(2);
+  for (const o of a) { expect(Math.abs(o.x - 100)).toBeGreaterThanOrEqual(10); for (const p of a) if (p !== o && p.floor === o.floor) expect(Math.abs(p.x - o.x)).toBeGreaterThanOrEqual(14); }
+  let any = 0; for (let sd = 1; sd < 8; sd++) any += createScav(cfg, fresh(), scavSite("koru_kule")!, sd, { kind: "yumruk" }).objs.length; expect(any).toBeGreaterThan(5);
+});
+
+test("avize: ipi kopunca altındaki kurda hasar verir ve sersemletir; uzaktakine dokunmaz; bir kez düşer", () => {
+  const n = mk(); n.px = 20; const near = wolf(80), far = wolf(120); n.foes.push(near, far); const o = obj(n, "avize", 80);
+  hitObject(n, o, "ok"); expect(o.gone).toBe(true); expect(near.hp).toBeLessThan(near.max); expect(near.root).toBeGreaterThan(1); expect(far.hp).toBe(far.max);
+  const hp = near.hp; hitObject(n, o, "ok"); expect(near.hp).toBe(hp);
+});
+
+test("avize altındayken kendi üstüne düşer; atılırken sıyrılırsın", () => {
+  const n = mk(); n.px = 80; const o = obj(n, "avize", 80); hitObject(n, o, "ok"); expect(n.hp).toBeLessThan(100);
+  const m = mk(); m.px = 80; m.dashT = 0.2; const o2 = obj(m, "avize", 80); hitObject(m, o2, "ok"); expect(m.hp).toBe(100);
+});
+
+test("barut: patlayınca menzildeki kurt yanar ve hasar alır, uzaktaki almaz; yakınındaki barut zincirle patlar; kapalı kapı kırılır", () => {
+  const n = mk(); n.px = 20; const near = wolf(70), far = wolf(70 + BARUT_R + 6); n.foes.push(near, far);
+  const b1 = obj(n, "barut", 66), b2 = obj(n, "barut", 66 + BARUT_R - 4);
+  n.doors.push({ floor: 0, x: 62, level: 1, hp: 200, state: "closed" });
+  hitObject(n, b1, "ates"); expect(b1.gone).toBe(true); expect(near.hp).toBeLessThan(near.max); expect(near.burn).toBeGreaterThan(0);
+  expect(n.doors[n.doors.length - 1].state).toBe("broken");
+  expect(b2.gone).toBeFalsy(); run(n, 0.5); expect(b2.gone).toBe(true);   // fitil bitince zincirleme
+});
+
+test("barut kendine de zarar verir; atılırken sıyrılırsın", () => {
+  const n = mk(); n.px = 60; const b = obj(n, "barut", 64); hitObject(n, b, "ok"); expect(n.hp).toBeLessThan(100); expect(n.hp).toBeGreaterThan(60);
+});
+
+test("ok yoldaki barut fıçısını vurur ve patlatır (düz atış alçak nesneye)", () => {
+  const n = mk(); n.bow = true; n.ammo = 5; n.atkCd = 0; n.px = 30; n.face = 1; const b = obj(n, "barut", 60); const w = wolf(66); n.foes.push(w);
+  expect(shootArrow(n)).toBe(true); expect(b.gone).toBe(true); expect(w.hp).toBeLessThan(w.max);
+});
+
+test("avize yalnız yukarı açılı atışla vurulur; düz ok altından geçer", () => {
+  const n = mk(); n.bow = true; n.ammo = 5; n.atkCd = 0; n.px = 30; n.face = 1; const a = obj(n, "avize", 55);
+  shootArrow(n); expect(a.gone).toBeFalsy();
+  n.atkCd = 0; shootArrow(n, { dx: 1, dy: -1.4 }); expect(a.gone).toBe(true);
+});
+
+test("yağ: dökülünce şerit olur, içindeki kurt kayıp yavaşlar; ateş tutuşturur, yanan şerit kurdu yakar", () => {
+  const n = mk(); n.px = 20; const o = obj(n, "yag", 70); hitObject(n, o, "ok");
+  expect(n.zones.some(z => z.kind === "yag")).toBe(true);
+  const w = wolf(70); n.foes.push(w); run(n, 0.2); expect(w.root).toBeGreaterThan(0); expect(w.slow).toBeGreaterThan(0);
+  n.proj.push({ id: 1, kind: "ates", x: 40, floor: 0, dir: 1, left: 150, base: 10, r: 8, conf: true, room: 0 }); run(n, 1.0);
+  expect(n.zones.some(z => z.kind === "ates")).toBe(true);
+});
+
+test("yanan yağ şeridi kurtları durdurur: şeridin öte yanındaki oyuncuya ulaşamazlar", () => {
+  const n = mk(); n.px = 40; n.zones.push({ id: 1, kind: "ates", x: 90, floor: 0, r: 7, t: 6 }); const w = wolf(130); n.foes.push(w);
+  run(n, 4); expect(w.x).toBeGreaterThan(90 + 7); expect(n.hp).toBe(100);
+  const m = mk(); m.px = 40; m.zones.push({ id: 1, kind: "ates", x: 90, floor: 0, r: 7, t: 6 }); const h = wolf(130, { human: true, def: "haydut" }); m.foes.push(h);   // insan ateşten ürkmez
+  run(m, 4); expect(h.x).toBeLessThan(90);
+});
+
+test("yanan şeride giren oyuncu yanar", () => {
+  const n = mk(); n.px = 90; n.zones.push({ id: 1, kind: "ates", x: 90, floor: 0, r: 7, t: 6 }); run(n, 2); expect(n.hp).toBeLessThan(100);
+});
+
+test("çamur oyuncuyu yavaşlatır, su kurdu ıslatır; ıslakken şimşek iletken, su şeridi şimşeği içindekilere iletir", () => {
+  const n = mk(); const v = speedOf(n); n.zones.push({ id: 1, kind: "camur", x: 60, floor: 0, r: 7, t: 20 }); expect(speedOf(n)).toBeLessThan(v);
+  const m = mk(); m.px = 20; const o = obj(m, "su", 80); hitObject(m, o, "ok"); const w1 = wolf(80), w2 = wolf(86); m.foes.push(w1, w2); run(m, 0.2); expect(w1.wet).toBeGreaterThan(0);
+  const hp1 = w1.hp, hp2 = w2.hp; m.proj.push({ id: 1, kind: "simsek", x: 40, floor: 0, dir: 1, left: 150, base: 50, r: 6 }); run(m, 1.2);
+  expect(w1.hp).toBeLessThan(hp1); expect(w2.hp).toBeLessThan(hp2);
+});
+
+test("su yanan şeridi söndürür", () => {
+  const n = mk(); n.px = 20; n.zones.push({ id: 1, kind: "ates", x: 80, floor: 0, r: 7, t: 6 }); const o = obj(n, "su", 80); hitObject(n, o, "ok");
+  expect(n.zones.some(z => z.kind === "ates")).toBe(false);
+});
+
+test("sürü: üç kurt varsa en canlısı alfa olur; alfa düşünce ötekiler ürküp kaçar", () => {
+  const n = mk(); n.px = 60; const a = wolf(90, { max: 2e6, hp: 2e6 }), b = wolf(100), c = wolf(110); n.foes.push(b, a, c);
+  expect(pickAlfa([a, b, c])).toBe(a); run(n, 0.2); expect(a.alfa).toBe(true); expect(b.alfa).toBeFalsy();
+  a.hp = 0.0001; run(n, 0.0); const hurt = n.foes.includes(a); expect(hurt).toBe(true);
+  // alfayı öldür
+  a.hp = 1; (n as unknown as { melee: number }).melee = 1e9; n.px = a.x - 3; n.face = 1; n.atkCd = 0; run(n, 0.2);
+  expect(n.foes.includes(a)).toBe(false); expect(b.fear ?? 0).toBeGreaterThan(0);
+  const x0 = b.x; run(n, 1); expect(Math.abs(b.x - n.px)).toBeGreaterThanOrEqual(Math.abs(x0 - n.px) - 0.01);
+});
+
+test("iki kurt sürü sayılmaz (alfa çıkmaz)", () => {
+  const n = mk(); n.foes.push(wolf(90), wolf(100)); run(n, 0.3); expect(n.foes.some(f => f.alfa)).toBe(false);
+});
+
+test("kanat: sürüde bekleyen kurt oyuncunun üstünden atlayıp arkaya geçer; arkası duvarsa atlamaz", () => {
+  const n = mk(); n.px = 100; n.foes.push(wolf(112), wolf(124), wolf(136), wolf(148));
+  let crossed = false; for (let t = 0; t < 400 && !crossed; t++) { stepScav(n, 0.05); if (n.foes.some(f => f.x < n.px - 2)) crossed = true; }
+  expect(crossed).toBe(true);
+  const m = mk(); m.px = 5; m.foes.push(wolf(17), wolf(29), wolf(41), wolf(53)); run(m, 20); expect(m.foes.every(f => f.x >= m.px - 0.5)).toBe(true);   // sırtın duvarda: arkaya geçemezler
+});
+
+test("ateş büyüsü kurdu geri sıçratır", () => {
+  const n = mk(); n.px = 20; n.spell = { id: "x", kind: "ates", name: "Ateş", cd: 0, max: 3, mul: 1, r: 8, bolt: null } as never; const w = wolf(50); n.foes.push(w);
+  n.proj.push({ id: 1, kind: "ates", x: 40, floor: 0, dir: 1, left: 150, base: 5, r: 8, conf: true, room: 0 }); run(n, 0.5);
+  expect(w.fear ?? 0).toBeGreaterThan(0); void castSpell;
+});

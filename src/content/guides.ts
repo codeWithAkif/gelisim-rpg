@@ -29,6 +29,8 @@ export const GUIDES: Record<"barikat" | "gizlenme" | "harabe" | "olcer" | "nobet
     "Atılmak için sağ alttaki \"kaydır\" alanında sağa ya da sola sürükle: kısa bir sıçrayış, sırasında kimse vuramaz. Düşmanın başında kırmızı \"!\" görünce at.",
     "Sağ alttaki düğmeler hep açık: büyüler, ok ve tuzak. Büyü ve oku yan ve yukarı çekip bırakırsan atış açılı gider; düz çekersen düz gider.",
     "Kurtlar aynı değil: yırtıcı uzaktan sıçrar, ağır kurt geç ama sert vurur, kalın postluya büyü iyi işler. Başındaki \"!\" işaretini görünce atıl.",
+    "Odadaki fıçılara ve avizeye bak, ok ya da büyüyle vur: barut patlar, yağ kaydırır ve yanar, çamur yavaşlatır, su ıslatır. Avizeyi yukarı açılı atışla düşür.",
+    "Üç kurt sürüdür, en güçlüsü alfa: onu devirirsen sürü dağılır. Kurt yanan yağa girmez. Sıradaki kurt arkana atlayabilir; sırtını duvara ver.",
     "Çıkış zemin katın solunda. Sayaç azalınca çık; ölürsen çantan düştüğün yerde kalır.",
   ] },
   olcer: { who: "Annemin defteri", portrait: "portre_anne", title: "Ölçer işi", steps: [
