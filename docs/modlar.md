@@ -151,7 +151,7 @@ Kural kaynağı `engine/boss.ts`; işleyiş `scavenge.ts` içinde `bossAct`. Kor
 - Ekran genişliği yüksekliğin 1,15 katından fazlaysa yatay düzen devreye girer; dikey düzen aynen kalır (aynı formüller).
 - **En çok iki kat görünür.** Kamera oyuncunun katını izler (oyuncu alt katta, bir üst kat görünür; en üst katta ise bir alt kat görünür) ve katlar arasında yumuşak kayar (`viewF`). Ölçek genişliğe değil kat yüksekliğine bağlıdır (kat ≈ 53 birim), böylece yatayda karakterler dev gibi olmaz; yatay görüş alanı genişler.
 - Üst ve alt şeritler sahnenin üstüne biner (duraklat + sayaçlar solda üstte, silah/ok ve Çanta sağ üstte), sahne bütün ekranı kaplar; `.siege` 520 px sınırı yatayda kalkar. Joystick solda, Eylem ve Atıl sağda altta.
-- **Not:** Android tarafı hâlâ dikey kilitli (`AndroidManifest.xml`, `screenOrientation="portrait"`). Telefonu gerçekten çevirebilmek için yön kilidinin açılması ve yeni APK gerekir (`native-version.txt` artırılır). Bu iş ayrıdır.
+- **Ekran yönü (`ui/orientation.ts`):** uygulama dikey kilitli başlar (`AndroidManifest.xml` aynen kalır). Harabeye girince `@capacitor/screen-orientation` ile kilit kaldırılır (telefon yönüne göre döner), çıkınca yeniden dikeye kilitlenir; uygulama harabede kapanırsa sonraki açılış zaten dikeydir. Ayar: "Harabede ekranı döndür" (varsayılan açık). Yalnız telefonda çalışır; eklenti ilk kez bu sürümde geldiği için `native-version.txt` 5'e çıktı: yeni APK kurulmadan yan çevirme çalışmaz, web güncellemesi tek başına yetmez.
 
 ## Harabe: tempo ve atılma
 
