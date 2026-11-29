@@ -268,7 +268,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (tr.state === "cool") { g.fillStyle = "#F2E7C9"; g.font = "700 14px Caveat, cursive"; g.textAlign = "center"; g.fillText(`${Math.ceil(tr.t)}`, x, y - 12); } g.globalAlpha = 1; }
     // düşmanlar
     for (const f of [...n.foes].sort((a, b) => (b.q ?? 0) - (a.q ?? 0))) {   // arkadakiler önce çizilir; öndeki öne biner
-      const lift = (f.q ?? 0) * 2.2 * sc();   // sıradaki kurtlar derinlik için biraz yukarıda durur
+      const lift = (f.q ?? 0) * 3 * sc();   // sıradaki kurtlar derinlik için biraz yukarıda durur
       const d = ENEMIES[f.def]; const wolf = f.def === "kurt" || f.def === "kar_kurdu"; const vk = f.kind ?? (f.boss && wolf ? "agir" as const : undefined); const kd = vk ? FOE_KINDS[vk] : undefined; const bm = f.boss ? (f.kind ? 1.6 : 1.2) : 1; let h = (wolf ? 9 : 20) * (d?.scale ?? 1) * bm * (kd?.scale ?? 1); const right = n.px > f.x; const climbing = f.climbT > 0; const moving = f.root <= 0 && !climbing;
       const kArt = vk && artUrl(kindArt(f.def, vk)) ? kindArt(f.def, vk) : ""; const kSheet = vk && artUrl(kindSheet(f.def, vk)) ? kindSheet(f.def, vk) : "";
       const stk = f.pat?.phase === "sersem" ? RECOVER_TIME * 0.5 : f.strikeT ?? 0;   // sersemleyen patron toparlanma karesinde

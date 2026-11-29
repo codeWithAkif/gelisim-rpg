@@ -503,7 +503,7 @@ function bossAct(n: Scav, f: SFoe, dt: number, d: number): boolean {
   return true;
 }
 /** Düşmanlar üst üste binmesin: her katta, oyuncunun her yanında en yakın olan yerinde kalır, ötekiler arkasında FOE_SEP aralıkla sıraya girer
- * (duvar ya da kapı yoksa). Kapıda yalnız öndeki kapıya vurur; önünde de sırayla saldırırlar. Sıçrayan yırtıcı ve patron hariç. */
+ * (duvar ya da kapı yoksa). Sıçrayan yırtıcı ve patron hariç. */
 function separateFoes(n: Scav) {
   for (const f of n.foes) f.q = 0;   // sıra numarası: 0 en önde; çizim arkadakileri biraz yukarı kaydırır (derinlik)
   const byFloor = new Map<number, SFoe[]>();
@@ -513,9 +513,15 @@ function separateFoes(n: Scav) {
     let last = -Infinity;
     let rank = 0;
     for (const f of grp) {
-      f.q = Math.min(3, rank++); const d = Math.abs(f.x - n.px); const want = last === -Infinity ? d : Math.max(d, last + FOE_SEP);
+      f.q = Math.min(MAX_ABREAST, rank++); const d = Math.abs(f.x - n.px);
+      const want = last === -Infinity ? d : Math.max(d, last + (rank - 1 <= MAX_ABREAST - 1 ? FRONT_SEP : WAIT_SEP));
       if (want > d) { const nx = n.px + side * want; const w = walls(n, fl, f.x); if (nx >= w.lo && nx <= w.hi) f.x = nx; }
       last = Math.abs(f.x - n.px);
+      // kapı: oyuncu ile arasındaki kapalı kapıya, ilk MAX_ABREAST düşman (erişimi içindeyse) vurur
+      if (fl === n.floor && f.q < MAX_ABREAST && f.cd <= 0) {
+        const w = walls(n, fl, f.x); const door = n.px > f.x ? w.dr : w.dl;
+        if (door && (door.x - f.x) * (n.px - f.x) > 0 && Math.abs(door.x - f.x) < Math.abs(n.px - f.x) && Math.abs(f.x - door.x) <= 3.6 + FRONT_SEP * f.q + 0.4) { f.cd = 1.5; hitDoor(n, door, f.dmg * 1.2); }
+      }
     }
   }
 }
@@ -686,8 +692,10 @@ function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false, ph
 export const TEMPO = 1.3;
 /** Yırtıcı kurt atılırken zaman bu kadar yavaşlar (çarpan) ve bu kadar sürer (sn, gerçek zaman). */
 export const SLOWMO = 0.45, SLOWMO_TIME = 0.3;
-/** Aynı katta, aynı yandaki iki düşman arasındaki en az mesafe: üst üste binmezler, kapıda ve önünüzde sıraya girerler. */
-export const FOE_SEP = 10;
+/** Aynı yandan en çok MAX_ABREAST düşman yan yana (FRONT_SEP aralıkla) saldırır; fazlası WAIT_SEP aralıkla arkada bekler. Kapıda da aynı: kapıya en çok 3 vurur.
+ * Arkadaki saldırganın erişimi REACH_STEP kadar uzar (kurt başı öne uzanır), böylece yan yana üç kurt da vurabilir. */
+export const MAX_ABREAST = 3, FRONT_SEP = 5.5, WAIT_SEP = 11, REACH_STEP = 6;
+const reachOf = (f: SFoe) => 5.5 + REACH_STEP * Math.min(MAX_ABREAST - 1, f.q ?? 0);
 export function stepScav(n: Scav, dt: number) {
   if (n.phase !== "play") return; dt = Math.min(dt, 0.05);
   if (n.hitStop > 0) { n.hitStop = Math.max(0, n.hitStop - dt); dt *= 0.15; }   // vuruşa ağırlık: kısa duraksama
@@ -825,7 +833,7 @@ export function stepScav(n: Scav, dt: number) {
       if ((f.lungeT ?? 0) > 0) { f.lungeT! -= dt; moveFoe(n, f, n.px, Math.max(0, Math.min(Math.abs(d) - 4, sp * 3.6 * dt)), dt, freeRange(n, f.floor)); if (f.lungeT! <= 0) { f.lungeT = 0; f.cd = Math.max(f.cd, 0.4); } continue; }
       if (f.cd <= 0 && Math.abs(d) > 9 && Math.abs(d) <= 28) { f.lungeW = 0.32; f.wind = 0.32; continue; }
     }
-    if (Math.abs(d) > 5.5) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - 5, sp * dt), dt, freeRange(n, f.floor)); }
+    if (Math.abs(d) > reachOf(f)) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - (reachOf(f) - 0.5), sp * dt), dt, freeRange(n, f.floor)); }
     else if ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed)) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = STRIKE_TIME + RECOVER_TIME; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
