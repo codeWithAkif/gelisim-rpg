@@ -208,3 +208,21 @@ test("5. seviyede her harabede bekçibaşı ve onun salonunda mühürlü sandık
 });
 
 const setInputFar = (n: Scav, dx: number) => setInput(n, dx, 0);
+
+test("ekonomi: harabe bakırı az (çarpan 0,4, seviye başına %5); tam boşaltılan harabe 5 gün bekler", async () => {
+  const { LOOT_MONEY, LEVEL_MONEY, RENEW_DAYS, canStartScav, finishScav, harabeSave, siteProgress } = await import("../src/engine/scavenge");
+  expect(LOOT_MONEY).toBeLessThanOrEqual(0.5); expect(LEVEL_MONEY).toBeLessThanOrEqual(0.05);
+  const sum = (lv: number) => { const s = fresh(); harabeSave(s, "koru_kule").level = lv; const n = createScav(cfg, s, scavSite("koru_kule")!, 3, { kind: "yumruk" }); return n.spots.reduce((a, sp) => a + sp.stages.reduce((b, st) => b + (st.kind === "money" ? st.money ?? 0 : 0), 0), 0); };
+  expect(sum(1)).toBeLessThan(40); expect(sum(10)).toBeLessThan(sum(1) * 1.6);
+  const s = fresh(); s.day = 10; const n = createScav(cfg, s, scavSite("koru_kulube")!, 3, { kind: "yumruk" });
+  for (const sp of n.spots) { sp.done = true; sp.stage = 3; harabeSave(s, "koru_kulube").stages[sp.id] = 3; }
+  n.phase = "over"; n.result = "exit"; const r = finishScav(cfg, s, n); expect(r.leveledUp).toBe(2);
+  expect(harabeSave(s, "koru_kulube").readyDay).toBe(10 + RENEW_DAYS); expect(canStartScav(s, "koru_kulube").ok).toBe(false);
+  s.day = 10 + RENEW_DAYS; expect(canStartScav(s, "koru_kulube").reason ?? "").not.toMatch(/yeniden dolar/); void siteProgress;
+});
+
+test("bekçibaşı bakır değil malzeme bırakır", () => {
+  const n = mk(); n.px = 40; const b = wolf(44, { boss: true, hp: 1, max: 1, speed: 0 }); n.foes = [b]; n.hp = n.maxHp = 1e6; n.atkCd = 0; n.face = 1; n.melee = 1e6; const g0 = n.ground.length;
+  for (let i = 0; i < 40 && n.foes.includes(b); i++) { b.idle = false; stepScav(n, 0.05); }
+  expect(n.foes.includes(b)).toBe(false); expect(n.ground.length).toBeGreaterThan(g0); expect(n.money).toBeLessThan(15);
+});

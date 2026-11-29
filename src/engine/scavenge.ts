@@ -90,24 +90,24 @@ export const SCAV_SITES: ScavSite[] = [
   { id: "koru_kule", place: "koru", tier: 3, name: "Eski korucu kulesi",
     desc: "Ağaçların arasında yükselen üç katlı taş bir kule. Her katta kilitli bir oda var; anahtarlar başka katlarda. Kurtlar kalabalık.",
     floors: 3, rooms: 5, vault: true, guards: 6, raids: 3, raidSize: 3, foes: ["kurt"], spotsPerFloor: 4, names: KORU_NAMES,
-    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "deri", w: 3, n: [1, 2] }, { item: "ok", w: 3, n: [3, 5] }, { item: "ip", w: 2, n: [1, 2] }, { item: "demir_parca", w: 4, n: [1, 2] }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 2 }, { weapon: true, w: 2 }],
+    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "deri", w: 3, n: [1, 2] }, { item: "ok", w: 3, n: [3, 5] }, { item: "ip", w: 2, n: [1, 2] }, { item: "demir_parca", w: 4, n: [1, 2] }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 1 }, { weapon: true, w: 2 }],
     unlock: s => done(s, "kurt_izi") ? null : "Önce kurtların nereden geldiğini bul (Hasan'ın işi)" },
   { id: "koru_kosk", place: "koru", tier: 4, name: "Yanık beyler köşkü",
     desc: "Korunun derinliğinde dört katlı, yarısı yanmış bir köşk. Yedi oda, kilitli odalar, bir sürü kurt. Kurtların başı buradan geliyordu.",
     floors: 4, rooms: 7, vault: true, guards: 9, raids: 4, raidSize: 3, foes: ["kurt"], spotsPerFloor: 4, names: ["Kömürleşmiş sandık", "Dolap", "Yatak", "Kasa", "Soba dibi", "Raf"],
-    loot: [{ item: "yara_merhemi", w: 3 }, { item: "sargi_bezi", w: 2 }, { item: "deri", w: 2, n: [2, 3] }, { item: "ok", w: 3, n: [4, 6] }, { item: "demir_parca", w: 4, n: [1, 3] }, { money: [4, 9], w: 5 }, { item: "eski_sikke", w: 3 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 2 }],
+    loot: [{ item: "yara_merhemi", w: 3 }, { item: "sargi_bezi", w: 2 }, { item: "deri", w: 2, n: [2, 3] }, { item: "ok", w: 3, n: [4, 6] }, { item: "demir_parca", w: 4, n: [1, 3] }, { money: [4, 9], w: 5 }, { item: "eski_sikke", w: 1 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 2 }],
     unlock: s => done(s, "akyele") ? null : "Önce sürünün başını yen" },
   { id: "karacam_sarnic", place: "karacam_sarnic", tier: 3, name: "Sarnıç mahzeni",
     desc: "Nemli taş katlar, aşağıya inen merdivenler. Eski depolar boş değil; haydutlar da bunu biliyor.",
     floors: 4, rooms: 7, vault: true, guards: 6, raids: 3, raidSize: 3, foes: ["haydut", "kurt"], spotsPerFloor: 4,
     names: ["Fıçı", "Dolap", "Sandık", "Kasa", "Taş niş"],
-    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 4, n: [1, 2] }, { item: "ok", w: 3, n: [2, 5] }, { item: "ip", w: 3 }, { item: "peynir", w: 2 }, { item: "deri", w: 2 }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 2 }, { weapon: true, w: 1 }],
+    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 4, n: [1, 2] }, { item: "ok", w: 3, n: [2, 5] }, { item: "ip", w: 3 }, { item: "peynir", w: 2 }, { item: "deri", w: 2 }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 1 }, { weapon: true, w: 1 }],
     unlock: s => done(s, "sarnic") ? null : "Önce Selim'in sarnıç işini bitir" },
   { id: "ardic_kul", place: "ardic_kul", tier: 4, name: "Yanık evler",
     desc: "Kül Yangını'ndan kalan beş katlı yıkık bir yapı. Isı hâlâ burada gibi. Muhafızlar da buraya göz kulak oluyor.",
     floors: 5, rooms: 7, vault: true, guards: 9, raids: 4, raidSize: 4, foes: ["muhafiz", "haydut"], spotsPerFloor: 4,
     names: ["Kömürleşmiş sandık", "Dolap", "Yatak", "Kasa", "Soba dibi"],
-    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 3, n: [1, 3] }, { item: "ok", w: 3, n: [3, 6] }, { item: "peynir", w: 2 }, { item: "ekmek", w: 2 }, { item: "deri", w: 2 }, { money: [4, 10], w: 5 }, { item: "eski_sikke", w: 2 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 1 }],
+    loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 3, n: [1, 3] }, { item: "ok", w: 3, n: [3, 6] }, { item: "peynir", w: 2 }, { item: "ekmek", w: 2 }, { item: "deri", w: 2 }, { money: [4, 10], w: 5 }, { item: "eski_sikke", w: 1 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 1 }],
     unlock: s => done(s, "kul_ana") ? null : "Önce Kül Ana'yı dinle" },
 ];
 export const scavSite = (id: string) => SCAV_SITES.find(x => x.id === id);
@@ -126,7 +126,7 @@ const ruleOf = (n: { site: { id: string } }) => SITE_RULES[n.site.id]?.id;
 export const sitesAt = (place: string) => SCAV_SITES.filter(x => x.place === place).sort((a, b) => a.tier - b.tier);
 
 /* ---------- kalıcı durum: boşaltılan sandık boş kalır ---------- */
-export interface HarabeSave { stages: Record<number, number>; opened: number[]; keys: number[]; killed: number[]; ground: { item: string; x: number; floor: number }[]; doors?: Record<string, number>; level?: number; picked?: number[] }
+export interface HarabeSave { stages: Record<number, number>; opened: number[]; keys: number[]; killed: number[]; ground: { item: string; x: number; floor: number }[]; doors?: Record<string, number>; level?: number; picked?: number[]; readyDay?: number }
 export function harabeSave(s: GameState, siteId: string): HarabeSave {
   const all = (s.harabe ??= {}); return (all[siteId] ??= { stages: {}, opened: [], keys: [], killed: [], ground: [] });
 }
@@ -135,7 +135,11 @@ export const layoutSeed = (s: GameState, siteId: string, level = 1) => { let h =
 /** Derinleşme seviyesi: bir harabeyi tamamen boşaltınca yeniden dolar ve bir seviye zorlaşır (1, 2, 3…). Kapı seviyeleri ve yerdeki eşyalar kalır. */
 export const siteLevel = (s: GameState, siteId: string) => s.harabe?.[siteId]?.level ?? 1;
 /** Her 5. seviyede mühürlü sandıktan eşsiz bir ödül: ilkinde o harabenin eşyası, ikincisinde büyü parşömeni, sonrakilerde bol bakır. */
-export interface SiteReward { item?: string; scroll?: string; money?: number }
+/** Harabe bakırı bilerek az: harabe güç ve malzeme kaynağıdır, para finansın (kervan, adamlar) işidir. Bakır çarpanı ve seviye başına artış (eskiden ×0,2). */
+export const LOOT_MONEY = 0.4, LEVEL_MONEY = 0.05;
+/** Tam boşaltılan harabe bu kadar oyun günü sonra yenilenir ve bir seviye zorlaşır. */
+export const RENEW_DAYS = 5;
+export interface SiteReward { item?: string; scroll?: string; money?: number; mat?: string; n?: number }
 export const SITE_REWARDS: Record<string, SiteReward[]> = {
   koru_kulube: [{ scroll: "sy_el_simsek_top" }],
   koru_agil: [{ item: "cobanin_cizmesi" }, { scroll: "sy_el_toprak_firlat" }],
@@ -147,7 +151,7 @@ export const SITE_REWARDS: Record<string, SiteReward[]> = {
 export const CHEST_ID = 9000;
 export function rewardFor(siteId: string, level: number, tier: number): SiteReward | null {
   if (level % 5 !== 0) return null; const k = level / 5;
-  return SITE_REWARDS[siteId]?.[k - 1] ?? { money: 40 * tier * k };
+  return SITE_REWARDS[siteId]?.[k - 1] ?? { mat: "demir_parca", n: 3 + 2 * k + tier };   // listede kalmayan seviyelerde bakır değil malzeme
 }
 /** Aranacak kutu sayısı ve kaçının boşaltıldığı (açılmış odalar dahil). */
 export function siteProgress(s: GameState, site: ScavSite): { done: number; total: number } {
@@ -162,6 +166,7 @@ export function canStartScav(s: GameState, siteId: string): { ok: boolean; reaso
   const lock = site.unlock(s); if (lock) return { ok: false, reason: lock };
   if (s.journey) return { ok: false, reason: "Yoldasın" };
   if (s.energy < SCAV_ENERGY + 6) return { ok: false, reason: "Çok yorgunsun" };
+  const rd = s.harabe?.[siteId]?.readyDay; if (rd && s.day < rd) return { ok: false, reason: `Yeni boşaltıldı: ${rd - s.day} gün sonra yeniden dolar` };
   if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: "Çok geç; önce uyu" };
   return { ok: true };
 }
@@ -410,13 +415,13 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     guards.push({ boss: true, idle: true, id: gid2++, def, x: bossRoom !== undefined ? Math.min(hi, (edges[bossRoom] + edges[bossRoom + 1]) / 2) : hi - 26, floor: bf, hp: bhp, max: bhp, speed: 11 + (d.move ?? 4) * 1.2, dmg: (d.damage[0] + d.damage[1]) / 2 * sc * 0.7 * 1.5, cd: 1.2, human: d.species === "insan", climbT: 0, toFloor: bf, hitT: 0, root: 0, slow: 0, burn: 0 });
   }
   // para ödülleri seviyeyle büyür
-  for (const sp of spots) for (const st of sp.stages) if (st.kind === "money" && st.money) st.money = Math.round(st.money * (1 + 0.2 * L));
+  for (const sp of spots) for (const st of sp.stages) if (st.kind === "money" && st.money) st.money = Math.max(1, Math.round(st.money * LOOT_MONEY * (1 + LEVEL_MONEY * L)));
   // 5. seviyenin katları: mühürlü sandık (üç aşama; sonuncusu eşsiz ödül)
   const rw = rewardFor(site.id, level, site.tier);
   if (rw) {
     const bf = site.floors - 1; const [flo2, fhi2] = freeSpan(bf); const x = bossRoom !== undefined ? Math.max(flo2 + 6, Math.min(fhi2 - 6, edges[bossRoom + 1] - 14)) : site.vault ? (vaultSpan(bf)[0] + vaultSpan(bf)[1]) / 2 : W - 40; const k = level / 5;   // sandık bekçibaşının salonunda durur
-    const last: Stage = rw.item ? { kind: "unique", item: rw.item, time: 4.5 } : rw.scroll ? { kind: "unique", spell: rw.scroll, time: 4.5 } : { kind: "money", money: rw.money ?? 40, time: 4 };
-    spots.push({ id: CHEST_ID, x, floor: bf, vault: true, name: "Mühürlü sandık", stages: [{ kind: "money", money: 12 * site.tier * k, time: 2.5 }, { kind: "item", item: "yara_merhemi", n: 2, time: 2.5 }, last], stage: 0, prog: 0, done: false });
+    const last: Stage = rw.item ? { kind: "unique", item: rw.item, time: 4.5 } : rw.scroll ? { kind: "unique", spell: rw.scroll, time: 4.5 } : rw.mat ? { kind: "item", item: rw.mat, n: rw.n ?? 3, time: 4 } : { kind: "money", money: rw.money ?? 10, time: 4 };
+    spots.push({ id: CHEST_ID, x, floor: bf, vault: true, name: "Mühürlü sandık", stages: [{ kind: "item", item: "demir_parca", n: 2 + k, time: 2.5 }, { kind: "item", item: "yara_merhemi", n: 2, time: 2.5 }, last], stage: 0, prog: 0, done: false });
   }
   if (rid === "tuzak") { const tr = new Rng(layoutSeed(s, site.id, level) ^ 0x5bd1e995); for (const sp of spots) if (!sp.vault && tr.chance(30)) sp.trapped = true; }
   // yolda küçük ödüller (ayrı tohum: yerleşim değişmez): katta 2 tane; üzerinden geçince alınır
@@ -424,8 +429,8 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   for (let f = 0; f < site.floors; f++) for (let k = 0; k < 2; k++) {
     const [lo, hi] = freeSpan(f); let x = lo + dr.next() * (hi - lo);
     for (let t = 0; t < 30 && (spots.some(q => q.floor === f && Math.abs(q.x - x) < 12) || ladders.some(l => Math.abs(l - x) < 10)); t++) x = lo + dr.next() * (hi - lo);
-    const roll = dr.next(); const kind: Drop["kind"] = roll < 0.55 ? "coin" : roll < 0.8 ? "ok" : "mat";
-    drops.push({ id: did++, x, floor: f, kind, ...(kind === "mat" ? { item: dr.chance(60) ? "ip" : "demir_parca" } : kind === "ok" ? { item: "ok" } : {}), n: kind === "coin" ? Math.round((2 + site.tier) * (1 + 0.2 * L)) : kind === "ok" ? 2 : 1 });
+    const roll = dr.next(); const kind: Drop["kind"] = roll < 0.4 ? "coin" : roll < 0.65 ? "ok" : "mat";
+    drops.push({ id: did++, x, floor: f, kind, ...(kind === "mat" ? { item: dr.chance(60) ? "ip" : "demir_parca" } : kind === "ok" ? { item: "ok" } : {}), n: kind === "coin" ? Math.max(1, Math.round((2 + site.tier) * LOOT_MONEY * (1 + LEVEL_MONEY * L))) : kind === "ok" ? 2 : 1 });
   }
   // oda nesneleri (ayrı tohum: yerleşim değişmez): avize, barut, yağ, çamur, su
   const objs = placeObjects({ rooms: site.rooms, edges, floors: site.floors, tier: site.tier, free: freeSpan, rng: new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15), avoid: (f, x) => spots.some(q => q.floor === f && Math.abs(q.x - x) < 12) || ladders.some(l => Math.abs(l - x) < 12) || edges.some(e => Math.abs(e - x) < 10) || (f === 0 && x < 30) || drops.some(d => d.floor === f && Math.abs(d.x - x) < 6) });
@@ -850,7 +855,8 @@ function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false, ph
   if (!quiet) n.hitStop = Math.max(n.hitStop, crit ? 0.09 : 0.04);
   f.hp -= dmg; f.hitT = 0.2; if (!quiet) n.fx.push({ k: "hit", x: f.x, floor: f.floor, dmg: Math.round(dmg), crit });
   if (f.hp <= 0 && n.foes.includes(f)) { n.foes = n.foes.filter(q => q !== f); if (f.alfa) packBreak(n, f); n.kills++; if (f.id <= n.guardCount && !n.killed.includes(f.id)) n.killed.push(f.id); n.fx.push({ k: "die", x: f.x, floor: f.floor });
-    if (f.boss) { const bonus = 12 * n.site.tier; n.money += bonus; n.fx.push({ k: "loot", text: `+${bonus} bakır (bekçibaşı)`, x: f.x, floor: f.floor }); } }
+    if (f.boss) { const bonus = Math.max(2, Math.round(12 * n.site.tier * LOOT_MONEY)); n.money += bonus; n.fx.push({ k: "loot", text: `+${bonus} bakır (bekçibaşı)`, x: f.x, floor: f.floor });
+      for (let i = 0; i < 2 + n.site.tier; i++) n.ground.push({ id: n.gid++, item: i % 2 ? "ip" : "demir_parca", x: f.x + (i - 1.5) * 5, floor: f.floor }); n.fx.push({ k: "combo", tag: "Bekçibaşı malzeme bıraktı", x: f.x, floor: f.floor }); } }
 }
 
 /** Zamanı ilerlet. */
@@ -1078,7 +1084,7 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır
   const learned = n.learned.filter(id => discover(s, id));
-  const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.picked = []; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
+  const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.readyDay = s.day + RENEW_DAYS; sv.picked = []; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
   const items: Record<string, number> = dead ? {} : { ...n.bag }; if (!dead) for (const [k, v] of Object.entries(n.stash ?? {})) items[k] = (items[k] ?? 0) + v; const lostItems = dead ? { ...n.bag } : {}; const money = dead ? Math.floor(n.money / 2) : n.money;
   s.money += money; const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
