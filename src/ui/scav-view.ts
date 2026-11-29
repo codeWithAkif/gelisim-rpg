@@ -11,7 +11,7 @@ import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
-  scavSpellInfo, MAX_HEALS, HEAL_IDS, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, toggleDoor, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, leave, finishScav, scavSite, canStartScav,
+  scavSpellInfo, MAX_HEALS, HEAL_IDS, type Scav, type Spot, type Loadout, MAX_SPELLS, type ScavSite, EXIT_X, ladderAt, SPOT_STAGES, sitesAt, siteProgress, TIER_NAMES, raidsLeft, createScav, stepScav, setInput, beginSearch, nearSpot, dash, ROOM_W, freeRange, siteLevel, siteRule, nextRaidCount, doorNear, beginFortify, toggleDoor, canFortify, fortifyCost, canAffordFortify, matCount, doorMax, DOOR_BASE, fortifySeconds, placeTrap, trapsInHand, castSpell, shootArrow, aimTarget, aimShot, AIM_MIN, FLOOR_X, leave, finishScav, scavSite, canStartScav,
   traitLines, bagUsed, canStore, weaponLabel, bagItemCount, STACK, dropBag, healRun, healItemsAvailable, nearGround, groundNear, pickGround, SCAV_ENERGY, type ScavResult, loadoutOptions, defaultLoadout, atExit,
 } from "../engine/scavenge";
 import { itemInfo } from "../engine/inventory";
@@ -356,10 +356,15 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // sen: merdivende yavaş yavaş çıkar
     { const x = n.px; const fl = n.py; const climbing = n.climbing; const key = n.atkFx > 0 ? "poz_kahraman_vurus" : "poz_kahraman_durus";
       const walkQ = n.moving ? quad("anim_kahraman_yuru", walkFrame(now, 0, 9)) : null; const bowQ = n.bow && n.atkFx > 0 ? quad("anim_kahraman_yay", 3) : null;
+      // nişan alırken: yay gerilir (sürükledikçe 1→3. kare) ve atış açısına doğru eğilir; büyüde el kalkar
+      let aimQ: ReturnType<typeof quad> = null, aimRot = 0;
+      if (aim && n.phase === "play" && !climbing) { const len = Math.hypot(aim.dx, aim.dy); const tg = aimShot(n, { dx: -aim.dx, dy: -aim.dy }); if (len > AIM_MIN) n.face = tg.dir;
+        if (aim.kind === "shoot" && n.bow) { aimQ = quad("anim_kahraman_yay", len < 0.3 ? 0 : len < 0.65 ? 1 : 2); aimRot = -tg.dir * Math.atan(tg.slope * FLOOR_X) * 0.55; } else if (aim.kind === "spell") aimQ = quad("anim_kahraman_buyu", 1); }
       const castQ = n.castT > 0 ? quad("anim_kahraman_buyu", Math.min(3, Math.floor((1 - n.castT / 0.6) * 4))) : null;
       const searchQ = n.searchId ? quad("anim_kahraman_ara", n.foundT > 0 ? 3 : walkFrame(now, 0, 2.5) % 3) : n.foundT > 0 ? quad("anim_kahraman_ara", 3) : null;
       const climbQ = climbing ? quad("anim_kahraman_tirman", Math.floor(n.py * 10)) : null;
       if (climbQ) { const hh = 20 * sc(), ww = hh * climbQ.sw / climbQ.sh; drawQuad(g, climbQ, X(x) - ww * 0.075, gy(fl), hh, false); }
+      else if (aimQ) { g.save(); g.translate(X(x), gy(fl) - 10 * sc()); g.rotate(aimRot); g.translate(-X(x), -(gy(fl) - 10 * sc())); drawQuad(g, aimQ, X(x), gy(fl), 20 * sc(), n.face === 1); g.restore(); }
       else if (castQ) drawQuad(g, castQ, X(x), gy(fl), 20 * sc(), n.face === 1);
       else if (searchQ) drawQuad(g, searchQ, X(x), gy(fl), 20 * sc(), n.face === 1);
       else if (bowQ) drawQuad(g, bowQ, X(x), gy(fl), 20 * sc(), n.face === 1);
@@ -375,7 +380,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     for (const r of [...rings]) { const a = Math.max(0, (now - r.t) / 500); if (a > 1) { rings.splice(rings.indexOf(r), 1); continue; } g.strokeStyle = `${r.color}${(1 - a).toFixed(2)})`; g.lineWidth = 4; g.beginPath(); g.ellipse(X(r.x), gy(r.floor) - 8 * sc(), Math.max(0.1, r.r * sc() * a), Math.max(0.1, r.r * sc() * 0.5 * a), 0, 0, 7); g.stroke(); }
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, sc() / 4.5))) bolts.splice(i, 1);
     for (let i = bimpacts.length - 1; i >= 0; i--) if (!drawImpact(g, bimpacts[i], now)) bimpacts.splice(i, 1);
-    if (aim && Math.hypot(aim.dx, aim.dy) > 0.25) {
+    if (aim && Math.hypot(aim.dx, aim.dy) > AIM_MIN) {
       const rv = { dx: -aim.dx, dy: -aim.dy }; const tg = aimShot(n, rv); const hx = X(n.px), hy = gy(n.py) - 11 * sc(); const len = 90 + Math.hypot(aim.dx, aim.dy) * 60; const ty = tg.slope ? 0 : tg.floor === n.floor ? 0 : (tg.floor > n.floor ? -1 : 1);
       g.save(); g.setLineDash([8, 6]); g.strokeStyle = "rgba(255,240,180,.9)"; g.lineWidth = 3; g.beginPath(); g.moveTo(hx, hy);
       const ex = hx + tg.dir * len, ey = tg.slope ? hy - tg.slope * (len / sc()) * fh() : hy + ty * Math.min(fh() * 0.7, 60); g.lineTo(ex, ey); g.stroke(); g.setLineDash([]);
@@ -509,7 +514,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const stickEnd = (e: PointerEvent) => { if (e.pointerId === stickId) stickReset(); };
   stick.addEventListener("pointerup", stickEnd); stick.addEventListener("pointercancel", stickEnd);
   // nişan: düğmeye basıp sürükle (ok atar gibi), bırakınca fırlar; kısa dokunuş otomatik nişandır
-  let aim: { kind: "spell" | "shoot"; which: 1 | 2; sx: number; sy: number; dx: number; dy: number; id: number } | null = null; const AIM_R = 70;
+  let aim: { kind: "spell" | "shoot"; which: 1 | 2; sx: number; sy: number; dx: number; dy: number; id: number } | null = null; const AIM_R = 90;
   const acts = el.querySelector<HTMLElement>(".sc-acts")!; const wheelEl = el.querySelector<HTMLElement>("#scWheel")!; const aimHosts = [acts, wheelEl];
   const closeWheel = () => { wheelEl.classList.remove("open"); layoutWheel(); };
   for (const host of aimHosts) host.addEventListener("pointerdown", e => {
@@ -519,7 +524,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   for (const host of aimHosts) host.addEventListener("pointermove", e => { if (!aim || e.pointerId !== aim.id) return; aim.dx = Math.max(-1, Math.min(1, (e.clientX - aim.sx) / AIM_R)); aim.dy = Math.max(-1, Math.min(1, (e.clientY - aim.sy) / AIM_R)); });
   const aimEnd = (e: PointerEvent) => {
     if (!aim || e.pointerId !== aim.id) return; const a = aim; aim = null; if (n.phase !== "play" || paused) return;
-    const manual = Math.hypot(a.dx, a.dy) > 0.25; const av = manual ? { dx: a.dx, dy: a.dy } : undefined;
+    const manual = Math.hypot(a.dx, a.dy) > AIM_MIN; const av = manual ? { dx: a.dx, dy: a.dy } : undefined;
     // sürüklemenin ters yönü: ok gibi geriye çekip bırakınca ters yöne fırlar
     const rv = av ? { dx: -av.dx, dy: -av.dy } : undefined;
     if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); }

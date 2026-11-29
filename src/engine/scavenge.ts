@@ -578,11 +578,16 @@ export function aimTarget(n: Scav, aim?: { dx: number; dy: number }): { floor: n
  * Eğim, x birimi başına kat cinsindendir; 45° çizgi bir kat çıkmak için FLOOR_X birim yatay gider. Yalnız dikey çekmek eskisi gibi
  * merdiven açıklığında bir üst/alt kata atar; yalnız yatay çekmek düz gider. */
 export const FLOOR_X = 55;
+/** Nişan: bu kadar küçük sürükleme otomatik nişandır; ±0,1 rad içi düz sayılır; en dik açı 1,25 rad (~72°). */
+export const AIM_MIN = 0.15, AIM_FLAT = 0.1, AIM_MAX = 1.25;
 export function aimShot(n: Scav, aim?: { dx: number; dy: number }): { floor: number; dir: 1 | -1; slope: number } {
   const base = aimTarget(n, aim);
-  if (!aim || n.climbing || base.floor !== n.floor || Math.abs(aim.dx) <= 0.25 || Math.abs(aim.dy) <= 0.25) return { ...base, slope: 0 };   // merdiven açıklığında alt/üst kata nişan eskisi gibi
-  const ang = Math.max(-1.1, Math.min(1.1, Math.atan2(-aim.dy, Math.abs(aim.dx))));   // yukarı çekmek (dy<0) yükseltir
-  return { floor: n.floor, dir: aim.dx > 0 ? 1 : -1, slope: Math.tan(ang) / FLOOR_X };
+  if (!aim || n.climbing || base.floor !== n.floor) return { ...base, slope: 0 };   // merdiven açıklığında alt/üst kata nişan eskisi gibi
+  if (Math.hypot(aim.dx, aim.dy) < AIM_MIN) return { ...base, slope: 0 };
+  // sürükleme açısı sürekli: yatay çekince düz, çapraz çekince o açıyla, yalnız dikey çekince bakılan yönde dik açıyla gider
+  const dir: 1 | -1 = Math.abs(aim.dx) > AIM_MIN * 0.6 ? (aim.dx > 0 ? 1 : -1) : base.dir;
+  const ang = Math.max(-AIM_MAX, Math.min(AIM_MAX, Math.atan2(-aim.dy, Math.max(Math.abs(aim.dx), 0.001))));   // yukarı çekmek (dy<0) yükseltir
+  return { floor: n.floor, dir, slope: Math.abs(ang) < AIM_FLAT ? 0 : Math.tan(ang) / FLOOR_X };
 }
 /** Büyü: nişan aldığın yöne (açılı, ya da merdiven açıklığında alt/üst kata) bir top fırlatır; çarpınca patlar. */
 export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
