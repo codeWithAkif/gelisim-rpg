@@ -39,6 +39,35 @@ Cilt 1 kendi içinde kapanır. Bölüm 4'te büyük gerçek açıklanır: Büyü
 
 **Serinin büyük sorusu (karar Cilt 3 sonunda verilir):** Rün cümlesini kim yazdı? Şimdiki öneri: Barlas dünyayı yeniden yazdı, asıl metin kayıp, Lonca'nın yasakladığı rünler asıl metnin parçaları. Cilt 4'te asıl metnin eksik kalan kelimesi oyuncunun rünüyle tamamlanır. Alternatif: kimse yazmadı, dil kendi kendine gelişti ve oyuncu "okuyan" yerine "yazan" olabilen ilk kişi.
 
+## 3b. Karakter ilerlemesi ve ölçek (kesin ilkeler; kademe dağılımı taslak)
+Oyuncu seri boyunca dünyadaki en güçlü büyücülerden biri olur, ama bu büyüme yalnız sayıyla gösterilmez. Dört eksen:
+1. **Anlayış:** bildiğin kural aileleri (Denge, Bağ, Sıra, Döngü, sonra Yön, Kayıt, Yazar). Her cilt yeni bir aile açar.
+2. **Ölçek:** büyünün etki alanı.
+3. **Ustalık:** aynı etkiyi daha az borçla yapmak. Sayı şişmeden hissedilen ilerleme budur (ilk büyü bir ahırı dondurdu; sonra aynı ısı kimseye zarar vermeden taşınır).
+4. **Ağ:** kimlerle birlikte çalışabildiğin. Büyük büyüler tek başına yapılmaz, ortak ritüelle yapılır.
+
+**Ölçek kademeleri:**
+| Kademe | Ölçek | Cilt |
+|---|---|---|
+| 1 | Kişisel: tek hedef, bir oda | Cilt 1, Bölüm 1–3 |
+| 2 | Topluluk: köy, kervan, gemi | Cilt 1 sonu, Cilt 2 |
+| 3 | Kale ve ordu: cephe, kuşatma | Cilt 3 |
+| 4 | Dünya kuralı: bir yasayı değiştiren büyü | Cilt 4 |
+
+**Kurallar:**
+- Büyük büyü büyük borç demektir (Barlas Yasası). Ölçek büyüdükçe bedel ve sorumluluk da büyür; en güçlü olduğunda da her büyü bir karardır.
+- **Cilt 1'in finali** (bütün ülkede bahar) oyuncunun kişisel gücü değil, Büyük Ocak'ın ve oyuncunun kurduğu ağın etkisidir. Böylece Cilt 2'de oyuncu dünyayı kurtarmış ama kişisel olarak hâlâ sınırlı biri olur ve yeni bir kuralda acemi başlar. Zero-to-hero hissi her ciltte yeniden yaşanır.
+- "Dünyadaki en güçlü büyücü" olmak Cilt 4'te gelir ve sayıyla değil anlayışla ölçülür: en çok kuralı bilen, cümlenin eksik kelimesini yazan kişi. Bedeli en ağır o öder.
+
+**Oyunda gösterilişi:**
+- **Sahne ölçeği:** harabe → barikat ve nöbet → kale ve cephe savaşı → dünya haritasında kural değiştirme. Mevcut çok birimli sahneler (barikat, nöbet) kale ve cephe savaşlarına genişletilir.
+- **Büyü gösterimi:** kademe 3–4 büyüler kısa bir sahneyle (tek ekran, çizim ve ses) gösterilir.
+- **Unvan ve davranış:** unvan değişir (çırak, Ölçer, sonrası); NPC'ler eskiden yaptıklarını anlatır.
+- **Eski yerlere dönüş:** Cilt 1'in yerlerinde hem kolaylaşma hem de dünyanın değiştiği görünür (kış kısalmış, köyler değişmiş).
+- **Dövme siluetin** yerler açıldıkça ve ustalaştıkça büyür; menüde büyü ölçeği göstergesi (hangi kademedesin, bir sonrakine ne eksik) bulunur.
+- **Harabe kalır** ama rolü değişir: kişisel keşif, kadim yerler ve rün bulmacası. Yeni ölçekler yeni sahneler ekler (Cilt 2: gemi ve liman savunması; Cilt 3: komuta savaşı ve ortak ritüel büyüler; Cilt 4: kural değiştirme sahneleri).
+- **Teknik:** büyünün ölçeği rün dilinin (Faz 2) içine girer; her rün cümlesinin etki alanı ve borcu hesaplanır, dört savaş sahnesi aynı değeri okur. Güç eğrisi (Faz 1) ölçek kademesini de içerir.
+
 ## 4. Bölgeler (kesin: Cilt 1)
 - **Taşpınar:** dağ köyü, ağıllar, Hasan, Muhtar Ayşe ve Şifacı Zehra. Oyunun başladığı yer.
 - **Karaçam:** surlu tüccar şehri, Isı Loncası'nın deposu, Selim'in dükkânı, sarnıç, Hancı Yaren'in kervan hanı.
