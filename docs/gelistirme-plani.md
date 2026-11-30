@@ -75,6 +75,9 @@ Hikâye bir seri olarak büyür: **4 cilt, toplam 15–18 bölüm.** Yayın temp
 - **Üretim kuralları:** bir bölüm = ~8 görev, 4–6 sahne, bir yeni bölge ve harabe, 1–2 yeni rün ya da mekanik, çizimler, test ve denge. Her bölüm veri dosyalarıyla (`scenes.ts`, `story.ts`, `chapters.ts`, `world.ts`) yazılır ve web güncellemesiyle (OTA) gelir; yayınlanmamış bölümler `soon` bayrağıyla "yakında" görünür. Cilt 2 yayınlanmadan önce en az 2–3 bölümü hazır olur. Kayıt uyumu için her yayında `SAVE_VERSION` ve geçiş kuralı denetlenir.
 - **Oyun bitince de oynanır:** harabe derinleşmesi, nöbet, Av, kervan, rün stüdyosu ve dövmeleri tamamlamak.
 
+## Karakter ilerlemesi ve ölçek (tüm seri)
+Ayrıntı `docs/dunya-kitabi.md` bölüm 3b'de. Özet: ilerleme dört eksendedir (anlayış, ölçek, ustalık, ağ); ölçek kademeleri 1–4 ciltlerle ilerler (kişisel → topluluk → kale ve ordu → dünya kuralı); büyük büyü büyük borçtur; Cilt 1'in finali kişisel güç değil Büyük Ocak'ın ve kurulan ağın etkisidir, bu yüzden Cilt 2'de oyuncu yeni bir kuralda acemi başlar. Plana etkisi: **Faz 1** güç endeksine ölçek kademesini ekler; **Faz 2** rün cümlesinin etki alanını ve borcunu hesaplar (dört sahne aynı değeri okur); **Faz 11** her cilt için yeni sahne türünü getirir (Cilt 2 gemi ve liman savunması, Cilt 3 komuta savaşı ve ortak ritüel, Cilt 4 kural değiştirme).
+
 ## Faz 0'a eklenen iş
 `docs/dunya-kitabi.md`: dünyanın kuralları, cilt taslakları, bölgeler, karakterler ve zaman çizelgesi. Yeni bölüm yazmadan önce bu belgeye bakılır ve çelişki yaratacak bir şey eklenirse önce belge güncellenir.
 
