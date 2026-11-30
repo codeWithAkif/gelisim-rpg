@@ -68,5 +68,15 @@ Güç yükselişleri hikâyeye bağlı: G12 kolay yol (Lonca kalıpları, borç 
 - Kendi rünün güç tavanı dikkatle testlenmeli, yoksa eğri bozulur.
 - Dört sahne tutarlılığı: dövme ve borç kuralları `spellfx.ts` ve `siege.ts` içinde tek yerde durmalı.
 
-## Hikâyenin devamı
-Planlanan hikâye 4 bölümde tamamlanır (32 görev); finalde defterin son sayfası oyuncunun kendi rünüyle kapanır. Oyun bitince de oynanır: harabe derinleşmesi, nöbet, Av, kervan, rün stüdyosu ve dövmeleri tamamlamak. Devam bölümü (ikinci sezon) bu planın dışında; final seçimleri o kapıyı bilerek açık bırakır. Karar, ilk oyuncu denemelerinden sonra verilir.
+## Seri yapısı: 4 cilt, ayda bir bölüm
+Hikâye bir seri olarak büyür: **4 cilt, toplam 15–18 bölüm.** Yayın temposu **"hazır olunca, yaklaşık ayda bir bölüm".** Ayrıntı ve cilt taslakları `docs/dunya-kitabi.md` içinde.
+- **Cilt 1 · Denge (Bölüm 1–4):** bu belgedeki 32 görevlik hikâye. Kendi içinde kapanır, ama final serinin kapısını bilerek açık bırakır: defterin son sayfasına yazdığın rün dünyanın başka bir yerinde karşılık bulur. Final seçimleri (ertele, kendi hesabına yaz, herkese yay), defterin sesi kararı, adlandırdığın büyüler ve ısıttığın çocuk kayda geçer, sonraki ciltlerde sonuç verir.
+- **Cilt 2–4:** her biri başka bir kuralı ve başka bir türü işler (taslak: Yön, Kayıt, Yazar). Her cildin kendi mini güç eğrisi ve başında yeni bir yetenek ailesi açan bir "kadim güç keşfi" vardır; sayıyı büyütmek yerine yeni rün türleri, dövme yerleri ve büyü biçimleri açılır. Zorluk seriyle birlikte yükselir ve her cildin sonunda oyuncuyu yakalar.
+- **Üretim kuralları:** bir bölüm = ~8 görev, 4–6 sahne, bir yeni bölge ve harabe, 1–2 yeni rün ya da mekanik, çizimler, test ve denge. Her bölüm veri dosyalarıyla (`scenes.ts`, `story.ts`, `chapters.ts`, `world.ts`) yazılır ve web güncellemesiyle (OTA) gelir; yayınlanmamış bölümler `soon` bayrağıyla "yakında" görünür. Cilt 2 yayınlanmadan önce en az 2–3 bölümü hazır olur. Kayıt uyumu için her yayında `SAVE_VERSION` ve geçiş kuralı denetlenir.
+- **Oyun bitince de oynanır:** harabe derinleşmesi, nöbet, Av, kervan, rün stüdyosu ve dövmeleri tamamlamak.
+
+## Faz 0'a eklenen iş
+`docs/dunya-kitabi.md`: dünyanın kuralları, cilt taslakları, bölgeler, karakterler ve zaman çizelgesi. Yeni bölüm yazmadan önce bu belgeye bakılır ve çelişki yaratacak bir şey eklenirse önce belge güncellenir.
+
+## Faz 11 · Sonraki ciltler (Cilt 2–4)
+Cilt 1 yayınlandıktan sonra Cilt 2'nin bölümleri, dünya kitabındaki taslağa ve üretim şablonuna göre, hazır oldukça yaklaşık ayda bir yayınlanır. Her cilt için ayrı güç eğrisi tablosu (`engine/curve.ts`) ve dengeleme turu yapılır.
