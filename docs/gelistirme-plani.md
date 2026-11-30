@@ -1,0 +1,72 @@
+# Gelişim planı: "Eksik Rün" (yeni kurgu, dövmeler, kendi rünün, güç eğrisi)
+
+Bu belge bir plandır; kodlama henüz başlamadı. Her faz ayrı bir sürüm olarak yayınlanır. Kararlar bu konuşmalarda alındı.
+
+## Verilmiş kararlar
+1. **Lonca dövmeleri kilitlenir** (silinmez). Oyuncunun para ve malzeme verip yaptırdığı dövme boşa gitmez. Güç kaybı G17–19'da kilitlenmeyle olur; G22'den sonra borçsuz biçimde yeniden açılır.
+2. **Görev sayısı 32.** Dağılım: Bölüm 1 → 8, Bölüm 2 → 8, Bölüm 3 → 6, Bölüm 4 → 10. Mevcut kilometre taşları (varis … d_bahar, ~31) buna uydurulur; yan hikâye taşlarından bir kısmı birleşir.
+3. **AI en sonda ve isteğe bağlı.** Çekirdek sistem (rün dili, rün stüdyosu, dövmeler) AI olmadan tam çalışır.
+4. `docs/modlar.md` içindeki "kalıcı güçlenme eklenmez" kuralı **yalnız harabe için** geçerlidir; dövme sınırlı bir istisnadır (sınırlı yer, silmek bedelli).
+
+## Kurgu özeti
+Dünya, rünlerle yazılan kurallarla işliyor. Isı Loncası çocuklara 12 yaşında hazır kalıp dövmesi yaptırıyor; kalıplar gücü Büyük Ocak'tan çekiyor. Oyuncu dövmesiz doğdu (annesi onu Lonca'dan sakladı) ve sıfır güçle başlıyor.
+
+- **Ana cümle (ilk Ölçer Barlas):** "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır." Yalnız açılışta ve finalde duyulur.
+- **Büyük gerçek:** Büyük Ocak yoktan ısı üretmiyor; geleceğin yazlarının ısısını ödünç alıyor. Uzayan kış, bu borcun faturası.
+- **Annen:** kaçırılmadı, kendini Soğuk Ocak'a kilitledi; borcu kendi bedenine yazıp erteledi. Zinciri kırarsan fatura bir anda gelir.
+- **Sungur:** borcu öne çekip çocuklara bırakmak istiyor; bu şimdilik insanları ölümden kurtarıyor. Asıl planı: bütün borcu hesabı temiz tek birine, yani dövmesiz oyuncuya yazmak.
+- **Final (üç seçenek):** (1) ertele, (2) borcu kendi hesabına yaz, (3) borcu herkese yay (yalnız yasaklı **DÖN** rünüyle). Defterin son sayfasına oyuncunun kendi çizdiği rün yazılır.
+- **Defter:** annenin bıraktığı bir "ses" var (programlanmış kopya); DÖN'ün ilk adımı o. Silmek ya da silmemek oyuncunun seçimi.
+
+## Üslup kuralları (hikâye metni)
+- Kısa, düz, açık cümle. Bilmece, şiirsel kalıp, "kurt geliyor, borç ödeniyor" gibi söz oyunu yok.
+- Bir cümle bir şeyi söyler: kim ne yaptı, ne oldu.
+- Ana cümle tek yerde, tek kişinin ağzından, açık biçimde.
+- Mektuplar ve notlar da aynı dilde ("Karaçam'daki Lonca kayıt defterine bak. Neden gittiğimi orada anlarsın.").
+
+## Güç ve zorluk eğrisi (hedef; `engine/curve.ts` bunu denetleyecek)
+Zorluk / Güç: G1–3: 4/1 · G4: 4/5 · G5: 4/5 · G6: 5/5 · G7: 6/5 · G8: 7/5 · G9: 8/6 · G10: 9/7 · G11: 10/7 · **G12: 11/14** · G13: 12/14 · G14: 13/15 · G15: 15/15 · G16: 16/15 · **G17: 17/10** · G18: 18/9 · **G19: 19/5** · G20: 20/**6** · G21: 20/**8** · G22: 20/**14** · **G23: 21/30** · G24: 22/30 · G25: 23/30 · G26: 24/30 · G27: 25/30 · G28: 26/30 · G29: 27/31 · G30: 28/31 · G31: 29/32 · G32: 31/32.
+
+Düz çizgi sorununu çözmek için G20–22'de güç artık sabit değil (kalın değerler): her görevde küçük, gerçek ilerleme olur.
+- G20: annenin ilk deney sayfası (5 → 6)
+- G21: yeni bir rün parçası bulunur (6 → 8)
+- G22: ilk kez kendi DÖN'ünü çalıştırırsın (8 → 14)
+- G23: DÖN dövmeye yazılır (14 → 30). 5 → 30 sıçraması üç adıma yayılır.
+
+Güç yükselişleri hikâyeye bağlı: G12 kolay yol (Lonca kalıpları, borç gizli), G17–19 güç kaybı oyuncunun kendi seçimi (kalıplar kilitlenir), G23 gerçek güç (borçsuz, kendi rünü).
+
+## Fazlar
+
+**Faz 0 · Zemin.** Bu belge ve hikâye belgesi; `docs/modlar.md` kural güncellemesi; `SAVE_VERSION` artışı ve basit kayıt geçişi.
+
+**Faz 1 · Eğriyi ölçülebilir yapmak (önce).** `engine/curve.ts` (saf): hedef tablo, `playerPower(state)`, `difficultyAt(görev)`. `tests/curve.test.ts` ve bot koşucu: her görev noktasında fark hedefle ±2. Görev listesi 32'ye sabitlenir, her göreve hedef güç, zorluk ve olay yazılır.
+
+**Faz 2 · Rün dilinin çekirdeği.** `engine/runes.ts` (saf): AL, VER, TUT, BAĞLA, EĞER, DÖN, maddeler, biçimler; rün cümlesi derleyicisi. Mevcut madde × biçim sentezi bunun özel hâli olur (geriye uyum testi). Denge bilançosu (aldığı, verdiği, borç) `spellfx.ts` içinde, dört sahnede (altıgen, barikat, nöbet, harabe) aynı. Testler: determinizm, bilanço, güç tavanı.
+
+**Faz 3 · Denge borcu ve Bölüm 1 sonucu.** Borç dünyaya yansır (çevre, düşman çekimi); harabe oda nesneleriyle birleşir. Borç göstergesi. Bölüm 1'in ilk büyü sahnesi sonucu gösterir.
+
+**Faz 4 · Rün stüdyosu: kendi rününü yazmak.** Dizi kur, Dene, kaydet, adlandır, sözlüğe ekle (makro rün). Motor etkiyi ve bedeli hesaplar; maliyet, bekleme ve güç tavanı sınırı. NPC'ler büyüyü verdiğin adla anar.
+
+**Faz 5 · Dövme sistemi.** `engine/tattoo.ts`. Yer sayısı: G4 → 1, G12 → 3, G22 → 6, final → 8. Dövmeci NPC (Karaçam), malzeme ve para (finans bağı), silmek bedelli. Lonca kalıbı: hızlı güç, borç taşır, G17–19'da kilitlenir. Kendi rünün dövmesi: yavaş başlar, güçlenir, borçsuz. Dört sahnede aynı kural. Karakter ekranında siluet üstünde.
+
+**Faz 6 · Eğriyi gerçekleştirmek.** Yukarıdaki görev değerleri; G19–22 mikro ilerlemeler; "kolaylaşma" hissi (eski harabeler ve düşmanlar G23'ten sonra belirgin kolay, küçük geri dönüş ödülleri); DÖN rünü ve yasaklı rünün açılması.
+
+**Faz 7 · Hikâye yazımı.** Bölüm 1–4 sahneleri baştan, düz üslupla. Sahneler: ahır ve ilk büyü, Lonca ustaları, kayıt defterinin hesabı, annenin kendini kilitlemesi, Sungur'un planı, final seçimi. Sungur'u çürütme: topladığın kanıtlarla (borç kayıtları, annenin sayfaları, kendi rünlerin) rün mantığıyla kanıt sunma mini oyunu. `tests/scenes.test.ts` denetler.
+
+**Faz 8 · Defterin sesi.** Seçime ve keşfe bağlı ~40 kenar notu; ilk bölümde ısıttığın çocuk finalde bir şey geri verir; finalde "annenin sesi" seçimi.
+
+**Faz 9 · Dengeleme ve yayın.** Botla tüm görevler yeniden ölçülür (final +1 civarı); harabe ekonomisi ve finans uyumu; rehber ve `docs/modlar.md` güncellenir.
+
+**Faz 10 · Sonraya.** Dünyayı okuma (rün işaretleri), isteğe bağlı AI çevirmeni (doğal dil → rün dizisi; offline'da anahtar kelime çözücü yedek; etkiyi hep motor hesaplar; bayrakla kapalı).
+
+## Sıra
+0 → 1 → 2 → 3 → (4 ve 5 birlikte) → 6 → 7 → 8 → 9. Bölüm 1 sahnesi Faz 3'ten sonra yazılabilir.
+
+## Riskler
+- Kapsam büyük: her faz ayrı sürüm. Bölüm 1–4'ün baştan yazılması en pahalı kısım.
+- Sentez motoruna geriye uyum (Faz 2'de eski büyüler aynı kalmalı).
+- Kendi rünün güç tavanı dikkatle testlenmeli, yoksa eğri bozulur.
+- Dört sahne tutarlılığı: dövme ve borç kuralları `spellfx.ts` ve `siege.ts` içinde tek yerde durmalı.
+
+## Hikâyenin devamı
+Planlanan hikâye 4 bölümde tamamlanır (32 görev); finalde defterin son sayfası oyuncunun kendi rünüyle kapanır. Oyun bitince de oynanır: harabe derinleşmesi, nöbet, Av, kervan, rün stüdyosu ve dövmeleri tamamlamak. Devam bölümü (ikinci sezon) bu planın dışında; final seçimleri o kapıyı bilerek açık bırakır. Karar, ilk oyuncu denemelerinden sonra verilir.
