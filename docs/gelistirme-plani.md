@@ -80,7 +80,14 @@ Ayrıntı `docs/dunya-kitabi.md` bölüm 3b'de. Özet: ilerleme dört eksendedir
 
 ## Ek iş (oyun hissi): birebir dövüşte sıyırma ve hedef noktaları
 Oyuncu geri bildirimi, yalnız plana alındı; henüz değişiklik yapılmadı.
-- **Sıyırdı sonucu çok sık çıkıyor** (hem oyuncu hem kurt için). "Sıyırdı" ağırlığı azaltılacak; vuruşlar daha net "tam isabet" ya da "ıska" olmalı. Kesin değer, ölçüm yapılarak belirlenir (kaç vuruşun sıyırdı çıktığı sayılıp hedef oran konur).
+- **Sıyırdı ve vurdu sonuçları özelliklere göre hesaplanacak** (rastgele ya da sabit değil). Mevcut durum: kurdun isabeti `engine/combat.ts` içinde `d.accuracy − (kaçınma + eşya) − kaçınma oyunu düzeltmesi` ile hesaplanıyor; oyuncunun vuruşu kılıç, refleks ve alışkanlığa göre. Yeni kural, oyuncunun örneğine göre şöyle:
+  1. **Özellik farkı:** savunan ve saldıranın ilgili özelliklerine (bacak kası ve refleks gibi) bakılır. Fark ne kadar saldıranın lehineyse isabet ihtimali o kadar yüksek. Örnek: kurdun refleksi 20, oyuncununki 10 ise fark 10; fark × %10 = %100, yani oyuncu bu vuruştan kaçamaz.
+  2. **Mini oyun düşürür:** çalım at ve kaç mini oyununun skoru (1–10) isabet ihtimalini düşürür. Örnek: skor 7 × %5 = %35; %100 − %35 = %65 isabet ihtimali kalır (oyuncunun sıyrılma ihtimali %35).
+  3. **Aynı mantık saldırıda ters yönde:** oyuncunun vuruşu, onun özellikleriyle kurdun savunma özelliklerinin farkına ve saldırı mini oyununun skoruna göre hesaplanır.
+  4. Katsayılar (%10, %5) örnek değerlerdir; kesin değerler ölçülerek belirlenir. İsabet ihtimali alt ve üst sınırla kısılır (en az %5, en çok %95 gibi), böylece hiçbir vuruş kesin ya da imkânsız olmaz.
+  5. **Sonucun adı ihtimalden çıkar:** vuruş gerçekleşirse "vurdu"; gerçekleşmezse mini oyunun skoruna göre "sıyrıldı" ya da "ıska". "Sıyırdı"nın aşırı sık çıkması ayrıca, bu hesapla birlikte dengelenir.
+  6. Kural `engine/combat.ts` içinde tek yerde durur; sahneler yalnız sonucu okur. Her adım için test yazılır (fark, mini oyun skoru, sınırlar).
+  - Doğrulanacak: örnekteki "%65" değeri isabet ihtimali mi yoksa sıyrılma ihtimali mi olduğu; plan şu an isabet %65, sıyrılma %35 olarak okuyor.
 - **Çalım at, kaç ve saldırı için çıkan noktaya dokunup çekmek zor.** Noktaya denk getirmek güç; **noktaların çapı iki katına çıkarılacak** (hem savunmada hem saldırıda aynı).
 - Bakılacak yerler: `ui/gesture-view.ts` (gövdede parlayan açık ve halka, "Sıyırdı" etiketi, hedef çapı `body0` içindeki `r`) ve `ui/minigame.ts` ("Tam isabet / Sıyırdı / Iska" eşikleri). Hangi sahnenin "birebir dövüş" olduğu kod okunurken doğrulanır; kural tek yerde durmalı ve dört savaş sahnesinde tutarlı olmalı.
 - Ölçüt: oyuncu denemesinde hedefe dokunma başarı oranı artar, sıyırdı oranı hedefin altına iner; testle eşikler denetlenir.
