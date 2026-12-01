@@ -78,6 +78,14 @@ Hikâye bir seri olarak büyür: **4 cilt, toplam 15–18 bölüm.** Yayın temp
 ## Karakter ilerlemesi ve ölçek (tüm seri)
 Ayrıntı `docs/dunya-kitabi.md` bölüm 3b'de. Özet: ilerleme dört eksendedir (anlayış, ölçek, ustalık, ağ); ölçek kademeleri 1–4 ciltlerle ilerler (kişisel → topluluk → kale ve ordu → dünya kuralı); büyük büyü büyük borçtur; Cilt 1'in finali kişisel güç değil Büyük Ocak'ın ve kurulan ağın etkisidir, bu yüzden Cilt 2'de oyuncu yeni bir kuralda acemi başlar. Plana etkisi: **Faz 1** güç endeksine ölçek kademesini ekler; **Faz 2** rün cümlesinin etki alanını ve borcunu hesaplar (dört sahne aynı değeri okur); **Faz 11** her cilt için yeni sahne türünü getirir (Cilt 2 gemi ve liman savunması, Cilt 3 komuta savaşı ve ortak ritüel, Cilt 4 kural değiştirme).
 
+## Ek iş (oyun hissi): birebir dövüşte sıyırma ve hedef noktaları
+Oyuncu geri bildirimi, yalnız plana alındı; henüz değişiklik yapılmadı.
+- **Sıyırdı sonucu çok sık çıkıyor** (hem oyuncu hem kurt için). "Sıyırdı" ağırlığı azaltılacak; vuruşlar daha net "tam isabet" ya da "ıska" olmalı. Kesin değer, ölçüm yapılarak belirlenir (kaç vuruşun sıyırdı çıktığı sayılıp hedef oran konur).
+- **Çalım at, kaç ve saldırı için çıkan noktaya dokunup çekmek zor.** Noktaya denk getirmek güç; **noktaların çapı iki katına çıkarılacak** (hem savunmada hem saldırıda aynı).
+- Bakılacak yerler: `ui/gesture-view.ts` (gövdede parlayan açık ve halka, "Sıyırdı" etiketi, hedef çapı `body0` içindeki `r`) ve `ui/minigame.ts` ("Tam isabet / Sıyırdı / Iska" eşikleri). Hangi sahnenin "birebir dövüş" olduğu kod okunurken doğrulanır; kural tek yerde durmalı ve dört savaş sahnesinde tutarlı olmalı.
+- Ölçüt: oyuncu denemesinde hedefe dokunma başarı oranı artar, sıyırdı oranı hedefin altına iner; testle eşikler denetlenir.
+- Zamanlama: Faz 1'den bağımsız, küçük bir iş; istenirse tek sürümde yapılabilir.
+
 ## Faz 0'a eklenen iş
 `docs/dunya-kitabi.md`: dünyanın kuralları, cilt taslakları, bölgeler, karakterler ve zaman çizelgesi. Yeni bölüm yazmadan önce bu belgeye bakılır ve çelişki yaratacak bir şey eklenirse önce belge güncellenir.
 
