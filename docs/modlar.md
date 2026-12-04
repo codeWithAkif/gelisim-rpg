@@ -284,3 +284,7 @@ kazancını artırır (`state.ts addRep`, en çok %25); **Aldatma** gizlenmede k
 stealthSkill`); **İz sürme** yolculukta pusu/sürpriz ihtimalini azaltır (`journey.ts`, en çok %25). Hitabet ve İnsan okuma
 pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkarırken `attr-use.ts`'i güncelle
 (`tests/synthesis.test.ts` her özelliğin açıklamasının olduğunu denetler).
+
+## Birebir dövüşte isabet ve hedef noktaları
+- **İsabet ihtimali** özellik farkından gelir (kurdun isabeti − senin kaçınman, `engine/combat.ts`); **mini oyun skoru** bunu orantılı değiştirir: kaçınmada skor (0–1) × `DODGE_MINI_ISABET` (25) puan düşer, saldırıda skor × `ATTACK_MINI_ISABET` (15) puan artar (`engine/timing.ts`). Hassas noktadan geçen kesik +40. Kusursuz oynayan neredeyse yenilmezdir, 0,7 skor hâlâ kaybedebilir (test: `savaşta zamanlama`). Önceki sabit puanlar (en çok 12 ve 14) yerine geçti.
+- **Hedef noktaları** taban değerde %25 büyük (`HEDEF_PAY`); refleksle gelen büyüme (`skillEase`) üstüne biner. Kaçınma penceresi, yönlü kaçış toleransı ve saldırı açığı halkası aynı çarpanı kullanır.
