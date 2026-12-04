@@ -47,6 +47,7 @@ export interface GameState {
   introDone: boolean;
   knownElements: string[];                     // annenin defterinden açılmış element sayfaları
   mana: number;
+  notlar?: Record<string, number>;             // defterin kenar notları: id → düştüğü gün (engine/notlar.ts)
   dovmeler?: { id: number; kalip: "lonca" | "kendi"; gun: number }[]; dovmeSeq?: number;   // engine/tattoo.ts
   adlar?: Record<string, string>;              // büyü kimliği → senin verdiğin ad (engine/kendirun.ts)
   tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)

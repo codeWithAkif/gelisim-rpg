@@ -1,4 +1,5 @@
 // Hikâye ilerleyişi: kilometre taşları koşulları sağlanınca açılır ve etkilerini uygular.
+import { notlariIsle } from "./notlar";
 import { borcEkle } from "./borc";
 import type { GameState } from "./state";
 import { log } from "./state";
@@ -6,7 +7,9 @@ import { CHAPTERS, type Milestone, type Chapter } from "../content/story";
 
 /** Yeni ulaşılan kilometre taşlarını işler; zincirleme açılanlar dahil. */
 export function advanceStory(s: GameState): Milestone[] {
-  const out: Milestone[] = [];
+  const out: Milestone[] = []; try { return advanceStory0(s, out); } finally { notlariIsle(s); }
+}
+function advanceStory0(s: GameState, out: Milestone[]): Milestone[] {
   for (let changed = true; changed;) {
     changed = false;
     for (const ch of CHAPTERS) for (const m of ch.milestones) {
