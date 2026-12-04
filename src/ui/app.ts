@@ -362,6 +362,7 @@ export function startApp(root: HTMLElement) {
         ] }, { name: s.name }, () => { render(); });
         break; }
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(false); break; }
+      case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
       case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(false); break; }
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
         const r = experiment(cfg, s, e.els, e.form as FormId);

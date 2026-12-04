@@ -1,4 +1,5 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
+import { kaynakAcik, kaynakId, KAYNAK_AYAR } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
@@ -547,6 +548,13 @@ export function runeSvg(id: string, size = 26): string {
 function seqHtml(els: string[], form: string): string {
   return `<span class="spell-seq">${[...els, "f_" + form].map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span>`;
 }
+/** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
+function kaynakHtml(s: GameState): string {
+  if (!kaynakAcik(s)) return "";
+  const cur = kaynakId(s);
+  const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+}
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
   const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
@@ -558,6 +566,7 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   return `<section class="sec"><h2>Büyüler</h2>
     <p class="muted tiny" style="margin:0">Savaşta "Büyü çiz" ile maddenin işaretlerini, en sonda biçimin işaretini çizersin. Savaşta dizi görünmez: aklında tut.
     Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${rows || `<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>
+    ${kaynakHtml(s)}
     ${riddlesHtml(s)}
     <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Deney ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
       Çalışırsa deftere yazılır; uymazsa söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>

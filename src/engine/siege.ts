@@ -2,6 +2,8 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { kaynakGuc, castBorc } from "./kaynak";
+import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import type { GameState } from "./state";
@@ -140,7 +142,7 @@ export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] 
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
     const reason = left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, r: 6 + (sp.area ?? 0) * 4, dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60)), ok: !reason && sg.phase === "fight", reason, left };
+    return { id: sp.id, name: sp.name, cd, mana, r: 6 + (sp.area ?? 0) * 4, dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
@@ -159,7 +161,7 @@ export const wallLen = (id: string) => 14 + (SPELL_FX[id]?.wall ?? 3) * 3;
 function pay(cfg: Config, s: GameState, sg: Siege, id: string): SiegeSpell | null {
   const sp = siegeSpells(cfg, s, sg).find(q => q.id === id); if (!sp?.ok) return null;
   const def = cfg.spell.get(id)!;
-  sg.mana -= sp.mana; sg.spellCd[id] = sp.cd; sg.stats.casts++;
+  sg.mana -= sp.mana; borcEkle(s, castBorc(s, sp.mana)); sg.spellCd[id] = sp.cd; sg.stats.casts++;
   if (def.mastery) sg.stats.castMastery[def.mastery] = (sg.stats.castMastery[def.mastery] ?? 0) + 1;
   return sp;
 }

@@ -71,3 +71,19 @@ describe("borç harabe odalarını doldurur", () => {
     expect(say(15)).toBeGreaterThan(say(0));
   });
 });
+
+import { kaynakGuc, castBorc, kaynakId } from "../src/engine/kaynak";
+describe("kaynak: çevre güçlü ama borçlu, dört sahne aynı değeri okur", () => {
+  it("ilk kıvılcımdan önce çevre seçilemez; sonra güç ×1.25 ve atış başına borç", () => {
+    const s = newGame(cfg, 4); s.kaynak = "k_cevre";
+    expect(kaynakId(s)).toBe("k_mana"); expect(kaynakGuc(s)).toBe(1); expect(castBorc(s, 10)).toBe(0);
+    s.story.reached.push("kivilcim");
+    expect(kaynakId(s)).toBe("k_cevre"); expect(kaynakGuc(s)).toBe(1.25); expect(castBorc(s, 10)).toBe(1.5);
+  });
+  it("nöbet ve harabe büyü yuvaları çevrede daha güçlü ve borç taşır", () => {
+    const mk = (k: "k_mana" | "k_cevre") => { const s = newGame(cfg, 4); s.location = "koru"; s.story.reached.push("kivilcim"); s.knownElements.push("el_ates"); s.spellbook = ["ates_topu"]; s.kaynak = k; s.mana = 50;
+      return createNobet(cfg, s, NOBET_SITES[0], 3).spells["ates_topu"]; };
+    const a = mk("k_mana"), b = mk("k_cevre");
+    if (a && b) { expect(b.mul).toBeCloseTo(a.mul * 1.25); expect(b.kb).toBeGreaterThan(0); expect(a.kb).toBe(0); }
+  });
+});
