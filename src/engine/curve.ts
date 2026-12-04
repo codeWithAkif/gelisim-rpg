@@ -23,7 +23,8 @@ export const GUC_OZELLIKLERI = ["kilic", "refleks", "bacak", "okculuk"] as const
 export const GUC_OLCEK = 0.6;
 /** G19–22 mikro ilerlemeler: Ardıç bölümünde her adım küçük bir güç getirir (düşüşten sonra toparlanma). */
 export const MIKRO: Record<string, number> = { d_varis: 1, d_kul: 2, d_yaren: 3 };
-export const mikroGuc = (s: GameState) => Object.entries(MIKRO).reduce((a, [id, v]) => a + ((s.story?.reached ?? []).includes(id) ? v : 0), 0);
+export const DON_MIKRO = 6;   // ilk dengeli DÖN atışı (G22): 8 → 14
+export const mikroGuc = (s: GameState) => Object.entries(MIKRO).reduce((a, [id, v]) => a + ((s.story?.reached ?? []).includes(id) ? v : 0), 0) + (s.story?.flags.don_ilk !== undefined ? DON_MIKRO : 0);
 /** Oyuncunun güç endeksi (eğri ölçeğinde): savaş özelliklerinin ortalaması. Henüz hikâyeye bağlı sıçramalar (dövme, kilit) yok. */
 export function oyuncuGucu(cfg: Config, s: GameState): number {
   const ort = GUC_OZELLIKLERI.reduce((a, id) => a + (effectiveAttr(cfg, s, id) || 10), 0) / GUC_OZELLIKLERI.length;

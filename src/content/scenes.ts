@@ -15,7 +15,7 @@ export type Beat =
   | { t: "incele"; prompt: string; spots: Spot[] }                    // görselin üstünde dokunarak incelenecek yerler (hepsi bulununca sürer)
   | { t: "ses"; layers: AmbCue[] }                                    // sahnenin ortam sesi (src/assets/ses/ortam_<id>.ogg)
   | { t: "bekle"; ms: number }
-  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[] }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer
+  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[]; gerek?: string }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer; gerek: bu hikâye bayrağı yoksa seçenek kapalı görünür
   | { t: "ad" }                                                       // oyuncunun adı sorulur
   | { t: "sis"; tur?: "damla" }                                       // sesi izleme (oynanır): sisin içinde çan, karanlık sarnıçta su damlası
   | { t: "baslik"; text: string; sub?: string };                      // bölüm kartı: karanlıkta büyük başlık
@@ -246,8 +246,9 @@ export const SCENES: Record<string, Scene> = {
     m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
     anne(MOTTO),
     { t: "sec", prompt: "Seçim benimdi.", secenekler: [
-      { ad: "Dengeyi yeniden kur", flag: "final_denge", sonra: [m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true), anne("Her ısının bir geri dönüşü olsun. Bunu sen başlattın.")] },
-      { ad: "Ocağı kapat", flag: "final_kapat", sonra: [m("Ocağı kapatmayı seçtim. Kimse artık dışarıdan ısı çekmeyecek.", true), anne("Zor bir yol. Ama temiz.")] },
+      { ad: "Ertele", flag: "final_ertele", sonra: [m("Borcu ertelemeyi seçtim. Annem kilitli kalacak, Ocak yanmaya devam edecek.", true), anne("Biraz zaman kazandın. Bu zaman bir gün biter.")] },
+      { ad: "Borcu kendi hesabıma yaz", flag: "final_hesap", sonra: [m("Borcu kendi hesabıma yazdım. Annem kilitten çıktı. Bedelini bundan sonra ben taşıyacağım.", true), anne("Bunu sana yaptırmak istemezdim. Ama yalnız değilsin.")] },
+      { ad: "Borcu herkese yay (DÖN)", gerek: "don_ilk", flag: "final_yay", sonra: [m("DÖN rününü Ocak'ın üstüne yazdım. Borç herkese eşit paylaştı; kimseyi ezmedi.", true), anne("Yasaklı rün. Lonca bunu hiç unutmayacak.")] },
     ] },
   ] },
   e_sonra: { id: "e_sonra", beats: [

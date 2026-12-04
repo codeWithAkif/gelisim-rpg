@@ -1,5 +1,6 @@
 // Denge borcu: büyü dışarıdan güç çekince dünyada borç birikir (rün dili, kaynak k_cevre/k_ocak).
 // Saf kural dosyası (DOM yok). Borç oyuncunun kendi mana'sından ayrıdır; ödenmezse dünya geri alır.
+import { donDengeli } from "./don";
 import type { GameState } from "./state";
 
 export const BORC_ESIK = [0, 3, 8, 15] as const;   // kademe 0 temiz, 1 hafif, 2 ağır, 3 tehlikeli
@@ -13,6 +14,7 @@ export function borcKademe(b: number): 0 | 1 | 2 | 3 {
 /** Büyü borcu ekler (derle().borc). Tavanı geçmez. */
 export function borcEkle(s: GameState, n: number): number {
   s.borc = Math.min(BORC_TAVAN, borc(s) + Math.max(0, n));
+  if (s.story && donDengeli(s)) s.story.flags.don_ilk ??= s.day;   // ilk dengeli DÖN atışı (G22)
   if (s.story) s.story.flags.borcEn = Math.max(s.story.flags.borcEn ?? 0, s.borc);   // hikâye: dünya borcu gördü mü
   return s.borc;
 }

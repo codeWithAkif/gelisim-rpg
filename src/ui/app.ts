@@ -224,7 +224,7 @@ export function startApp(root: HTMLElement) {
     const playScenes = (k: number) => {
       if (k >= toPlay.length) { showPages(fresh, after); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
-      playScene(SCENES[m.scene!], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); } }, () => {
+      playScene(SCENES[m.scene!], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
         playScenes(k + 1);
@@ -384,6 +384,7 @@ export function startApp(root: HTMLElement) {
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(false); break; }
       case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
       case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(false); break; }
+      case "don": { s.don = !s.don; persist(); sfx("tap"); render(false); break; }
       case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(false); break; }
       case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(false); break; }
       case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(false); break; }
