@@ -8,3 +8,14 @@
 - Görsel yön: kâğıt/mürekkep defter. Renkler `src/ui/style.css` başındaki değişkenlerde; yeni görsel öğeler `src/ui/sketch.ts` içindeki titrek çizgi yardımcılarıyla çizilir.
 - Hedef: dikey ekran telefon, tamamen offline (dış ağ isteği yok, fontlar `@fontsource` ile paketli).
 - Tutarlılık: bir büyü ya da mekanik birden çok savaş sahnesinde (altıgen savaş, barikat, nöbet, harabe) aynı kuralla çalışır ve aynı görünür. Kural tek yerde durur (`engine/spellfx.ts`, `engine/siege.ts` `spellAim`, `ui/fire-fx.ts`); yeni bir şey eklerken dört sahneyi de tara. Ayrıntı: `docs/modlar.md` "Tutarlılık".
+
+## Araçlar ve bilinen tuzaklar
+- **Yayın:** `tools/yayinla.sh "başlık"` test, commit, PR, birleştirme ve yayın sonucunu tek komutla yapar ve "Sürüm 0.1.N" yazar. Testler için `tools/ozet.sh` (tek satır özet). Sürüm = `0.1.<yayın akışı koşu numarası>`.
+- **Yalnız `.md` değişiklikleri yayın akışını tetiklemez** (`paths-ignore`), yeni sürüm çıkmaz.
+- **GitHub:** MCP araçları yok; `gh api` (REST) kullanılır. `gh pr`, `gh issue` gibi komutlar çalışmaz. Çıktıyı `--jq` ile kısalt (yayın listesi çok uzun).
+- **Yayın akışında APK adımı Maven 429 ile düşebilir:** koda bağlı değil; `gh api -X POST repos/<repo>/actions/runs/<id>/rerun-failed-jobs` ile yeniden çalıştır.
+- **`tests/chapters.test.ts` yavaş:** tam koşuda 5 sn sınırını aşıp düşebilir; tek başına geçer (`tools/ozet.sh` bunu kendiliğinden yeniden dener).
+- **Test sonucunu `tail -3` ile değerlendirme;** düşen test gözden kaçar. Rehber adımları 170 karakterden kısa olmalı (`tests/coach.test.ts`).
+- **Playwright:** betikler `.cjs` olmalı (`require("playwright")`); başlık ekranı `document.querySelectorAll(".title-screen,.intro,.scene")` ile kaldırılır; harabe `openScav(...)` ile açılır, deneme kancaları `window.__scav`.
+- **Görseller:** hareketli görseller Gifer paketiyle gelir (`docs/gorsel-is-akisi.md`); elle kesme yok. Rapor temizse görsele ayrıca bakma.
+- **Plan ve dünya:** `docs/gelistirme-plani.md`, `docs/dunya-kitabi.md`, `docs/karakter-animasyonlari.md`.
