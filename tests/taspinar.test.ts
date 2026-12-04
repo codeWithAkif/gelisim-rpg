@@ -86,3 +86,18 @@ test("büyü, tanışma görevleri bitmeden açılmaz; 17. görev kıvılcım", 
   s.story.reached.push("t_gece"); advanceStory(s); expect(s.story.reached).toContain("kivilcim");
   expect(GOREVLER[16].tas).toBe("kivilcim");
 });
+
+import { QUESTS } from "../src/content/world";
+import { SPEAKERS } from "../src/content/scenes";
+test("Bölüm 1 görevleri sadece 'Yap' değil: mini oyun, savaş ya da kuşatma bağlı; kazanç ve sahne arka planı var", () => {
+  const ids = ["mesaj", "agil_nobet", "kurt", "annenin_izi", "t_firin", "t_degirmen", "t_demir", "t_boya", "t_dulger", "t_keci", "t_otlar", "t_pazar", "t_un", "t_barikat", "t_gece", "kurt_izi", "donmus_av", "kopek", "t_hazirlik", "akyele"];
+  for (const id of ids) { const q = QUESTS.find(x => x.id === id)!; expect(!!(q.oyun || q.battle || q.siege), id).toBe(true); expect(Object.keys(q.rewards.gains ?? {}).length + (q.rewards.relics?.length ?? 0), id).toBeGreaterThan(0); }
+  for (const [id, sc] of Object.entries(SCENES)) if (id.startsWith("t_")) { expect(sc.beats[0].t, id).toBe("gorsel"); expect((sc.beats[0] as { art: string | null }).art, id).toBeTruthy(); }
+  for (const k of ["kemal", "nuri", "fadime", "omer", "veli"]) expect(SPEAKERS[k].portrait, k).toBeTruthy();
+});
+test("oyun puanı kazancı ölçekler (%60–%140); dostluk raporlanır", () => {
+  const al = (puan?: number) => { const s = newGame(cfg, 1); const r = completeQuest(cfg, s, "t_firin", undefined, puan); return r; };
+  const dusuk = al(0).gains.ust_govde, yuksek = al(1).gains.ust_govde, yok = al().gains.ust_govde;
+  expect(yuksek / dusuk).toBeGreaterThan(2); expect(yok).toBeGreaterThan(dusuk); expect(yok).toBeLessThan(yuksek);
+  const r = al(1); expect(r.dost).toMatchObject({ ad: "Fırıncı Fadime", n: 2 }); expect(r.puan).toBe(1);
+});

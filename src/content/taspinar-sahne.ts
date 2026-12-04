@@ -3,11 +3,17 @@ import type { Scene, Beat } from "./scenes";
 
 const m = (text: string): Beat => ({ t: "metin", text, center: false });
 const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
-const S = (id: string, beats: Beat[]): Scene => ({ id, beats });
+const ART: Record<string, string> = {
+  t_firin: "yer_koy_meydani", t_degirmen: "yer_dere", t_demir: "yer_demirhane", t_boya: "yer_nuri_evi", t_dulger: "yer_koy_meydani", t_keci: "yer_koru",
+  t_otlar: "yer_zehra_evi", t_pazar: "yer_koy_meydani", t_un: "yer_dere", t_barikat: "yer_koy_meydani", t_gece: "yer_yayla", t_fisilti: "yer_koy_meydani",
+  t_kurt_izi: "hikaye_kar", t_donmus_av: "yer_zehra_evi", t_kopek: "yer_yayla", t_hazirlik: "yer_demirhane",
+};
+/** Her sahne yerin resmiyle açılır (karartma yok). */
+const S = (id: string, beats: Beat[]): Scene => ({ id, beats: [{ t: "gorsel", art: ART[id] ?? null, gece: id === "t_gece" }, ...beats.filter((b, i) => !(i === 0 && b.t === "gorsel"))] });
 
 export const TASPINAR_SPEAKERS: Record<string, { name: string; portrait?: string }> = {
-  fadime: { name: "Fırıncı Fadime" }, omer: { name: "Değirmenci Ömer" }, veli: { name: "Dülger Veli" },
-  nuri: { name: "Ressam Nuri" }, kemal: { name: "Demirci Kemal" }, elif: { name: "Elif" },
+  fadime: { name: "Fırıncı Fadime", portrait: "portre_selvi" }, omer: { name: "Değirmenci Ömer", portrait: "portre_bora" }, veli: { name: "Dülger Veli", portrait: "portre_dilsiz" },
+  nuri: { name: "Ressam Nuri", portrait: "portre_nuri" }, kemal: { name: "Demirci Kemal", portrait: "portre_kemal" }, elif: { name: "Elif" },
 };
 
 export const TASPINAR_SCENES: Record<string, Scene> = {

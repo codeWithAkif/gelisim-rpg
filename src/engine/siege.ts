@@ -404,6 +404,11 @@ export function escalate(def: SiegeDef, times: number): SiegeDef {
 
 /* ---------- kuşatmalar ---------- */
 export const SIEGES: Record<string, SiegeDef> = {
+  /** Öğretici: Veli'nin gösterdiği ilk barikat; iki küçük dalga, kazıklar yetmeli. */
+  ogretici: { id: "ogretici", name: "İlk barikat", ground: "cayir", waves: [
+    { foes: [{ def: "kurt", count: 2 }], interval: 4 },
+    { foes: [{ def: "kurt", count: 3 }], interval: 3.5 },
+  ] },
   agil: { id: "agil", name: "Ağıl gecesi", ground: "cayir", waves: [
     { foes: [{ def: "kurt", count: 3 }], interval: 3 },
     { foes: [{ def: "kurt", count: 4 }], interval: 2.4 },
