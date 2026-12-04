@@ -44,3 +44,11 @@ describe("temiz savunma borç öder", () => {
     finishScav(cfg, s, n); expect(s.borc).toBe(1);
   });
 });
+
+import { makeScenario } from "../src/engine/combat";
+describe("borç kurt çeker", () => {
+  it("kademe 2'de sürüye bir kurt eklenir", () => {
+    const mk3 = (b: number) => { const s = newGame(cfg, 4); s.borc = b; return makeScenario(s, "mera", ["kurt", "kurt"]).enemies.length; };
+    expect(mk3(8)).toBe(mk3(0) + 1);
+  });
+});
