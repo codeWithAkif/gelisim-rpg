@@ -280,7 +280,7 @@ export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
   | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "clean"; label: string; money: number; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
-  | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
+  | { k: "yem"; x: number; floor: number } | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
 export const DOOR_BASE = 200, DOOR_MAX_LEVEL = 10;
@@ -296,6 +296,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
 export interface Scav {
+  yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
   eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts zorlukOlcek)
   borcYeni?: number;                               // bu harabede atılan büyülerin yazdığı borç (çıkışta işlenir)
@@ -458,7 +459,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
-    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, eg: egerSecili(s), nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
+    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, eg: egerSecili(s), yem: Math.min(YEM_EN_COK, s.inventory.peynir ?? 0), yemKul: 0, baits: [], nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     carry: load.heals ? carryOf(s, load.heals) : undefined, objs, zones: [], zid: 1, dashN: DASH_MAX, raidIds: [], raidHp0: 0, raidMin: 0,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
@@ -613,6 +614,12 @@ export function aimShot(n: Scav, aim?: { dx: number; dy: number }): { floor: num
   return { floor: n.floor, dir, slope: Math.abs(ang) < AIM_FLAT ? 0 : Math.tan(ang) / FLOOR_X };
 }
 /** Büyü: nişan aldığın yöne (açılı, ya da merdiven açıklığında alt/üst kata) bir top fırlatır; çarpınca patlar. */
+/** Yem: bulunduğun yere peynir bırakırsın; yakındaki kurtlar yemeğe gidip YEM_SURE saniye oyalanır (boss ve insanlar ilgilenmez). */
+export const YEM_EN_COK = 2, YEM_SURE = 5, YEM_MENZIL = 70;
+export function dropBait(n: Scav): boolean {
+  if (n.phase !== "play" || n.climbing || (n.yem ?? 0) <= 0) return false;
+  n.yem!--; n.yemKul = (n.yemKul ?? 0) + 1; (n.baits ??= []).push({ x: n.px, floor: n.floor, t: YEM_SURE }); n.fx.push({ k: "yem", x: n.px, floor: n.floor }); return true;
+}
 export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
   const sp = which === 2 ? n.spell2 : n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
   const { floor, dir, slope } = aimShot(n, aim); n.face = dir; n.searchId = 0; n.searchWait = 1.2;
@@ -1016,6 +1023,10 @@ export function stepScav(n: Scav, dt: number) {
     if (f.root > 0) continue;
     const sp = f.speed * (f.slow > 0 ? 0.45 : 1) * (ruleOf(n) === "camur" && f.floor === 0 ? 0.8 : 1) * (!f.alfa && !f.human && isWolf(f.def) && n.foes.some(q => q.alfa) ? ALFA_SPEED : 1);
     if ((f.fear ?? 0) > 0) { f.fear! -= dt; if (f.floor === pf) moveFoe(n, f, f.x - Math.sign(n.px - f.x || 1) * 60, sp * dt * 0.9, dt, foeFree(n, f)); continue; }   // ürküp kaçar
+    if (!f.boss && !f.human && isWolf(f.def)) {   // yem: kurt yemeğe gider ve oyalanır
+      const yem = n.baits?.find(b => b.t > 0 && b.floor === f.floor && Math.abs(b.x - f.x) < YEM_MENZIL);
+      if (yem) { if (Math.abs(yem.x - f.x) > 3) moveFoe(n, f, yem.x, sp * dt, dt, foeFree(n, f)); else yem.t -= dt * 0.5; if (!(f.floor === pf && Math.abs(f.x - n.px) < 10)) continue; }
+    }
     if (f.floor !== pf) {
       const gap = pf > f.floor ? f.floor : f.floor - 1; const lx = ladderAt(n.w, gap); const d = lx - f.x;
       if (Math.abs(d) > 1) moveFoe(n, f, lx, Math.min(Math.abs(d), sp * dt), dt, [-Infinity, Infinity]);
@@ -1093,6 +1104,7 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
   if (n.borcYeni) borcEkle(s, n.borcYeni);
+  if (n.yemKul) removeItem(s, "peynir", n.yemKul);
   if (!dead && n.temiz) borcOde(s, n.temiz * 2);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır

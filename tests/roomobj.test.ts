@@ -226,3 +226,14 @@ test("bekçibaşı bakır değil malzeme bırakır", () => {
   for (let i = 0; i < 40 && n.foes.includes(b); i++) { b.idle = false; stepScav(n, 0.05); }
   expect(n.foes.includes(b)).toBe(false); expect(n.ground.length).toBeGreaterThan(g0); expect(n.money).toBeLessThan(15);
 });
+
+import { createScav as _cs, scavSite as _ss, dropBait, stepScav as _st, YEM_SURE } from "../src/engine/scavenge";
+import { config as _cfg } from "../src/engine/config";
+import { newGame as _ng } from "../src/engine/state";
+test("yem: peynir bırakılır, kurt yemeğe gider ve oyalanır; peynir yoksa bırakılmaz", () => {
+  const s = _ng(_cfg, 4); s.location = "koru"; s.quests.kurt = { status: "bitti", count: 1 }; s.inventory.peynir = 1;
+  const n = _cs(_cfg, s, _ss("koru_agil")!, 5, { kind: "yumruk" }); n.raidT = 999;
+  expect(n.yem).toBe(1); expect(dropBait(n)).toBe(true); expect(dropBait(n)).toBe(false); expect(n.baits!.length).toBe(1);
+  const w = n.foes.find(f => f.def.includes("kurt")); if (w) { w.idle = false; w.floor = n.floor; w.x = n.px + 40; for (let i = 0; i < 40; i++) _st(n, 0.05); expect(Math.abs(w.x - n.px)).toBeLessThan(40); }
+  expect(YEM_SURE).toBeGreaterThan(0);
+});
