@@ -302,3 +302,7 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 ## Faz 10: dünyayı okuma ve kelime çözücü
 - **Rün işaretleri** (`content/okuma.ts`, `engine/okuma.ts`): yayla, meydan, dere, koru ve demirhanede birer işaret var. Maddelerini biliyorsan yerde "İşareti oku" çıkar; okuyunca kısa bir sahne oynar, Defter → Büyüler'de "Okuduğum işaretler" altında işaretin gösterdiği dizi görünür. Dizi ipucudur: büyüyü yine Deney'de bulursun; güç ya da denge değişmez.
 - **Kelime çözücü** (`engine/cevirmen.ts`): Deney'deki yazı kutusuna "çevreden ateş topu bağla" gibi bir cümle yazılır; çözücü madde ve biçimi seçer, çevre/TUT/BAĞLA/VER/EĞER kelimelerini işler (çevre kaynağı açıksa). Etkiyi `runes.ts` `derle()` hesaplar; çözücü yalnız öneri üretir. Tamamen çevrimdışı; AI çevirmeni yapılmadı.
+
+## DÖN ve final seçimleri
+- **DÖN** (`engine/don.ts`, `engine/kaynak.ts`): e_kendi sonrası, çevre kaynağıyla Büyüler sayfasında seçilir. İki VER ile borç sıfırsa (dengeli) güç ×1,5 ve alan %25 büyür; VER yetmezse borç ×2. Dört sahne `kaynakGuc`, `castBorc` ve `alanCarpan` üzerinden aynı kuralı okur. İlk dengeli atış `don_ilk` bayrağını yazar: eğri güç endeksine +6 (G22) ve kendi rün dövmesinin tavanı ×1,5 (G23).
+- **Final**: üç seçenek: ertele, borcu kendi hesabıma yaz, borcu herkese yay. Üçüncüsü `don_ilk` bayrağı ister, yoksa kapalı görünür. Ana cümle ("Hiçbir şey yoktan çıkmaz…") yalnız açılışta ve finalde annenin sesiyle duyulur.

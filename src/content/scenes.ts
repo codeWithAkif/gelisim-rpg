@@ -159,7 +159,7 @@ export const SCENES: Record<string, Scene> = {
     anne("ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur."),
     m("Annemin el yazısı. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş."),
     soz("zehra", "Bunu okumak yasak, biliyorsun. Yakmak da."),
-    soz("zehra", "Ama annen bana bir şey daha dedi: \"Ateşi öğrenmeyen, kimin ocağında yandığını da bilemez.\""),
+    soz("zehra", "Ama annen bana bir şey daha dedi: \"Ateşi öğrenmeyen, ısının bedelini de bilemez.\""),
     m("Yaprağı defterime koydum. Ateşi çalışmam gerek; avucumda tutabilene kadar."),
   ] },
 
@@ -449,6 +449,9 @@ export const SCENES: Record<string, Scene> = {
     soz("derya", "Annen bana suyu öğretmişti. Şimdi sıra sende."),
     anne("Su ısıyı emer, taşır ve geri verir."),
     m("Defterime yeni bir sayfa eklendi: SU."),
+    soz("derya", "Isı Loncası çocuklara on iki yaşında bir kalıp dövmesi yapar. Kalıp güç verir; gücü Büyük Ocak'tan çeker."),
+    soz("derya", "Sen dövmesizsin. Annen seni bu yüzden sakladı. Lonca dövmesizi hesapta tutamaz."),
+    soz("derya", "Dövmeci Karaçam'da. Kendi rününü yazabilirsen ona kendi dövmeni yaptırırsın. Lonca kalıbı hızlıdır ama her gün dünyaya borç yazar."),
     soz("derya", "Isı Loncası her ay kuzeye boş taş yollar, dolu taş geri alır."),
     soz("derya", "Kayıtları depoda tutarlar. O defteri getir; ne olduğunu orada göreceğiz."),
   ] },
@@ -746,6 +749,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "incele", prompt: "Yolun kenarında.", spots: [
       { x: 0.82, y: 0.45, label: "Çiçek", text: "Kayaların arasında bir çiçek. Karın içinden çıkmış." },
     ] },
+    m("Kış gitti. Ama defterdeki borç satırı silinmedi."),
     m("Annemin defterinin son sayfasına bir hesap yazılmıştı. Yeni bir sayfa açıldı."),
     m("Hikâye burada bitmiyor. Her büyünün hesabını artık ben tutacağım.", true),
     { t: "gorsel", art: null },
