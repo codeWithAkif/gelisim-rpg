@@ -21,6 +21,7 @@ import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
 import { DASH_MAX, DASH_REGEN, LUNGE_GAP, raidPlan, RAID_PLANNED, raidBonus, wallLength, WALL_GAP, WALL_FIRE_SECS, OBJ_INFO, AVIZE_R, AVIZE_MUL, AVIZE_ROOT, AVIZE_PLAYER, BARUT_R, BARUT_MUL, BARUT_FUSE, BARUT_PLAYER, BARUT_DOOR, ZONE_R, ZONE_SECS, FIRE_DPS, SLIP_SECS, SLIP_COOLDOWN, MUD_PLAYER, OIL_PLAYER, reaction, inObjBand, zoneEffect, placeObjects, PACK_MIN, ALFA_SPEED, FEAR_SECS, FIRE_RECOIL, isWolf, pickAlfa, flankSecs, FLANK_LAND, FLANK_TIME, type RoomObj, type Zone, type ObjKind, type Cause } from "./roomobj";
+import { borcKademe, borc } from "./borc";
 import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
 
@@ -356,7 +357,8 @@ export const stageSeconds = (n: Scav, sp: Spot) => sp.stages[sp.stage] ? sp.stag
 export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: number, load: Loadout = defaultLoadout(cfg, s)): Scav {
   // derinleşme: her seviyede biraz daha çok bekçi, baskın ve güçlü düşman; yerleşim seviyeye göre yeniden dağılır
   const level = siteLevel(s, site0.id); const L = level - 1;
-  const site: ScavSite = L ? { ...site0, guards: site0.guards + Math.min(4, Math.floor(L / 2)), raids: site0.raids + Math.min(3, Math.floor(L / 3)), raidSize: site0.raidSize + Math.floor(L / 2) } : site0;
+  const site: ScavSite = { ...(L ? { ...site0, guards: site0.guards + Math.min(4, Math.floor(L / 2)), raids: site0.raids + Math.min(3, Math.floor(L / 3)), raidSize: site0.raidSize + Math.floor(L / 2) } : site0) };
+  /* denge borcu: kademe başına baskına +1 düşman (engine/borc.ts) */ if (borcKademe(borc(s))) site.raidSize += borcKademe(borc(s));
   const mats0: Record<string, number> = {}; for (const id of ["ip", "demir_parca"]) { const k = Math.min(6, s.inventory[id] ?? 0); if (k > 0) mats0[id] = k; }
   const worn = new Set(Object.values(s.equipped).filter((x): x is string => !!x));
   const perks = ["cobanin_cizmesi:camur", "bekcibasi_kilici:islatir", "komurlesmis_yay:yay_sek", "sarnic_feneri:fener", "kul_maskesi:maske"].filter(x => worn.has(x.split(":")[0])).map(x => x.split(":")[1]);
