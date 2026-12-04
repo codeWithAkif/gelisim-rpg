@@ -115,7 +115,7 @@ export const ENEMIES: Record<string, EnemyDef> = {
 /** Evcil köpek savaşta düşman tanımı biçimini kullanır (çizim, isabet). */
 ENEMIES.kopek = { ...ENEMIES.kurt, id: "kopek", name: "Karabaş", hp: 14, damage: [2, 4], accuracy: 55, evasion: 22, weakPoints: [], scale: 0.78, tint: "sepia(.9) saturate(1.6) brightness(.62)", desc: "Hasan'ın verdiği çoban köpeği." };
 ENEMIES.akyele = {
-  ...ENEMIES.kurt, id: "akyele", name: "Akyele", hp: 40, damage: [4, 8], evasion: 20, accuracy: 66, armor: 1, anatomyOf: "kurt", scale: 1.3, tint: "brightness(1.35) saturate(.4)",
+  ...ENEMIES.kurt, id: "akyele", name: "Akyele", hp: 50, damage: [5, 9], evasion: 22, accuracy: 68, armor: 1, anatomyOf: "kurt", scale: 1.3, tint: "brightness(1.35) saturate(.4)",
   desc: "Boynunda beyaz bir yele. Kuzeyden inen sürünün başı; açlığı onu cesur, yaşı onu kurnaz yapmış.",
 };
 
@@ -194,8 +194,8 @@ export const QUESTS: QuestDef[] = [
     id: "akyele", title: "Sürünün başı", giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], at: "koru",
     text: "Muhtar Ayşe köyü topladı: kurtlar artık köyün tavuklarına iniyor. Akyele'nin inine git ve sürüyü dağıt. Kolay olmayacak; hazırlanmadan gitme.",
     battle: { enemies: ["akyele", "kurt", "kurt"], map: "in" },
-    rewards: { items: { kurt_postu: 1 }, money: 15, relics: ["kor_tasi", "akyele_disi"], note: "Köy on beş bakır topladı. Akyele'nin postu artık senin." },
-    afterText: "Akyele düşünce sürü kuzeye kaçtı; geceler sessizleşti. İnin dibinde, karların arasında sönmemiş bir kor parlıyordu: annenin defterindeki çizimin aynısı.",
+    rewards: { items: { kurt_postu: 1 }, money: 15, relics: ["akyele_disi"], note: "Köy on beş bakır topladı. Akyele'nin postu artık senin." },
+    afterText: "Akyele düşünce sürü kuzeye kaçtı; geceler sessizleşti.",
   },
 ];
 

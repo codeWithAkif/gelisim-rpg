@@ -63,10 +63,10 @@ export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
   kar_kurdu: { id: "kar_kurdu", name: "Kar kurdu", species: "hayvan", hp: 26, damage: [4, 7], move: 4, evasion: 18, accuracy: 62, armor: 1, anatomyOf: "kurt", weakPoints: [], tint: "brightness(1.5) saturate(.15)",
     words: { one: "kar kurdu", pl: "kar kurtları", rest: "karın içinde yatıyor", hunt: "açlıktan çıldırmış", den: "ine" },
     desc: "Kuzeyin beyaz kurdu. Soğuk onları da aşağı itiyor; geçitte donan her şeyi yiyorlar." },
-  kayhan: { id: "kayhan", name: "Kayhan Bey", ...HUMAN, hp: 46, damage: [5, 9], move: 3, evasion: 16, accuracy: 68, armor: 4, scale: 1.15, tint: "hue-rotate(190deg) saturate(.4) brightness(1.2)",
+  kayhan: { id: "kayhan", name: "Kayhan Bey", ...HUMAN, hp: 80, damage: [6, 11], move: 3, evasion: 16, accuracy: 72, armor: 4, scale: 1.15, tint: "hue-rotate(190deg) saturate(.4) brightness(1.2)",
     words: { one: "Kayhan Bey", pl: "Kayhan Bey'in adamları", rest: "ocağın başında", hunt: "seni bekliyor", den: "ocağa" },
     desc: "Ayazkale'nin beyi. Kılıcı buz gibi; elleri hiç ısınmıyor. Soğuk Ocak'ın taşlarıyla zenginleşti." },
-  sungur: { id: "sungur", name: "Vezir Sungur", ...HUMAN, hp: 56, damage: [5, 10], move: 3, evasion: 18, accuracy: 70, armor: 3, scale: 1.15, tint: "hue-rotate(250deg) saturate(.6) brightness(.9)",
+  sungur: { id: "sungur", name: "Vezir Sungur", ...HUMAN, hp: 95, damage: [7, 12], move: 3, evasion: 18, accuracy: 74, armor: 3, scale: 1.15, tint: "hue-rotate(250deg) saturate(.6) brightness(.9)",
     words: { one: "Vezir Sungur", pl: "Sungur'un muhafızları", rest: "ocağın başında", hunt: "seni bekliyor", den: "ocağa" },
     desc: "Kralın gölgesi. Kül Yangını'nı o başlattı, suçu Ölçerlere o yükledi. Isıyı toplayıp ölümsüz olmak istiyor." },
 };

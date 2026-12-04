@@ -66,6 +66,7 @@ import { currentChapter } from "../engine/story";
 import { advanceStory } from "../engine/story";
 import { newUnlocks } from "../engine/unlocks";
 import { playScene } from "./scene-view";
+import { hasRelic, grantRelic } from "../engine/relics";
 import { SCENES, sahneSec } from "../content/scenes";
 import { crossedThresholds } from "../engine/thresholds";
 
@@ -226,6 +227,7 @@ export function startApp(root: HTMLElement) {
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
       playScene(SCENES[sahneSec(s.story.flags, m.scene!)], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
+        if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast("Kadim kor taşı artık sende."); persist(); render(); }
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
         playScenes(k + 1);
       });
