@@ -71,7 +71,8 @@ test("savaşta zamanlama: iyi oynayan oyuncu daha sık kazanır ama kurt hâlâ 
   const none = rate(), poor = rate(0), great = rate(1), good = rate(0.7);
   expect(good).toBeGreaterThan(none);
   expect(great).toBeGreaterThan(none + 0.15);
-  expect(great).toBeLessThan(0.97);
+  expect(good).toBeLessThan(0.97);   // kusursuz oynayan (skor 10/10) neredeyse yenilmezdir; ama iyi oynayan (0,7) hâlâ kaybedebilir
+  expect(none).toBeLessThan(0.9);
   // başaramamak hiçbir şeyi değiştirmez (ceza yok)
   expect(poor).toBe(none);
   expect(attackTimingMods(undefined)).toEqual({ hit: 0, crit: 0, dmg: 1 });
@@ -104,4 +105,10 @@ test("gizlice yaklaşınca uyuyan bir kurdun dibinde başlarsın; ilk vuruş iki
     playerAttack(cfg, s, b, t);
     expect(b.firstStrike).toBe(false);
   }
+});
+
+test("isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru orantılı düşer; hedef payı %25", async () => {
+  const { dodgeMods, HEDEF_PAY, DODGE_MINI_ISABET } = await import("../src/engine/timing");
+  expect(HEDEF_PAY).toBe(1.25);
+  expect(dodgeMods(0.7).hit).toBe(Math.round(0.7 * DODGE_MINI_ISABET)); expect(dodgeMods(1).hit).toBe(DODGE_MINI_ISABET); expect(dodgeMods(0).hit).toBe(0); expect(dodgeMods(undefined).hit).toBe(0);
 });

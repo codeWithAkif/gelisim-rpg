@@ -47,6 +47,10 @@ export function grade(offset: number, win: number): Grade {
   return { q: 0, label: "Kaçırdın" };
 }
 
+/** Hedef noktaların taban büyüklük payı (yeni oyuncuya biraz daha geniş başlar; refleksle gelen büyüme üstüne biner). */
+export const HEDEF_PAY = 1.25;
+/** Mini oyun skoru (0–1) isabet ihtimalini bu kadar puan etkiler: kaçınmada düşürür (en çok 50 puan), saldırıda artırır (en çok 30 puan). */
+export const DODGE_MINI_ISABET = 25, ATTACK_MINI_ISABET = 15;
 /** Saldırı zamanlaması: halka hedefe oturduğunda dokun. Pencere silah becerisi ve refleksle genişler. */
 export function attackWindow(s: GameState): number {
   const w = s.equipped.weapon; const fam = w ? (s.familiarity[w] ?? 0) : 0;
@@ -59,10 +63,11 @@ export function attackWindow(s: GameState): number {
  */
 export function attackTimingMods(q?: number): { hit: number; crit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, crit: 0, dmg: 1 };
-  if (q > 1) return { hit: 14, crit: 45, dmg: 1.5 };   // hassas noktadan geçen kesik / kafaya ok: zor ama yıkıcı
-  if (q >= 0.95) return { hit: 6, crit: 12, dmg: 1.3 };
-  if (q >= 0.6) return { hit: 3, crit: Math.round(6 * q), dmg: 1.15 };
-  return { hit: 3, crit: 0, dmg: 1.1 };
+  if (q > 1) return { hit: 40, crit: 45, dmg: 1.5 };   // hassas noktadan geçen kesik / kafaya ok: zor ama yıkıcı
+  const hit = Math.max(3, Math.round(q * ATTACK_MINI_ISABET));   // özellik farkından gelen isabet ihtimaline mini oyun skoru eklenir
+  if (q >= 0.95) return { hit, crit: 12, dmg: 1.3 };
+  if (q >= 0.6) return { hit, crit: Math.round(6 * q), dmg: 1.15 };
+  return { hit, crit: 0, dmg: 1.1 };
 }
 /** Savunma zamanlaması: kurt atıldığında doğru anda kaçmak. */
 export function dodgeWindow(s: GameState): number {
@@ -74,9 +79,11 @@ export function dodgeWindow(s: GameState): number {
  */
 export function dodgeMods(q?: number): { hit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, dmg: 1 };
-  if (q >= 0.95) return { hit: 12, dmg: 0.75 };
-  if (q >= 0.6) return { hit: Math.round(8 * q), dmg: 0.85 };
-  return { hit: 4, dmg: 0.9 };
+  // isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru × DODGE_MINI_ISABET puan düşer (skor 7/10 → 35 puan)
+  const hit = Math.round(Math.min(1, q) * DODGE_MINI_ISABET);
+  if (q >= 0.95) return { hit, dmg: 0.75 };
+  if (q >= 0.6) return { hit, dmg: 0.85 };
+  return { hit, dmg: 0.9 };
 }
 export const dodgeMod = (q?: number) => dodgeMods(q).hit;
 

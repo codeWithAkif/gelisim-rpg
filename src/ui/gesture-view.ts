@@ -1,6 +1,7 @@
 // Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak,
 // büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynanır, 0–1 kalite döner.
 import { slashScore, dirScore, swipeOf, runeScore, recognize, RUNES, type P } from "../engine/gesture";
+import { HEDEF_PAY } from "../engine/timing";
 import { wolfSketch, esc, WOLF_OUTLINE } from "./sketch";
 import { artUrl } from "./art";
 import { sfx, buzz } from "./feel";
@@ -94,7 +95,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
     const ease = Math.max(0.8, Math.min(2.5, o.ease));
     // açıklar: sırayla parlar; süre ve boy beceriyle büyür
     const litMs = Math.min(900, 360 * ease), gapMs = () => 380 + Math.random() * 420;
-    const rOpen = (aim ? W * 0.05 : W * 0.065) * Math.sqrt(ease);
+    const rOpen = (aim ? W * 0.05 : W * 0.065) * Math.sqrt(ease) * HEDEF_PAY;
     const opens: { x: number; y: number; t0: number; t1: number }[] = [];
     let tNext = 450 + Math.random() * 300;
     const LIMIT = 2900; const t0 = performance.now(); let done = false;
@@ -173,7 +174,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
     const crouch = 350 + Math.random() * 400;
     const feintT = feint ? 420 : 0, pause = feint ? 250 + Math.random() * 450 : 0;
     const lead = crouch + feintT + pause, dur = 620 + Math.random() * 160;
-    const hw = 0.13 * ease, center = 0.68;                 // kaçış penceresi (atılışın oranı)
+    const hw = 0.13 * ease * HEDEF_PAY, center = 0.68;                 // kaçış penceresi (atılışın oranı)
     const t0 = performance.now();
     const away = (o.from + 180) % 360; let done = false; let trail: P[] = [];
     const img = art.attack ?? art.url ? Object.assign(new Image(), { src: (art.attack ?? art.url)! }) : null;
@@ -208,7 +209,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
           const timing = off <= hw * 0.5 ? 1 : off <= hw ? 0.75 : off <= hw * 1.7 ? 0.4 : 0;
           const sw = swipeOf(pts);
           // yana kaçış en iyisi; geri kaçmak yarım
-          const dir = Math.max(dirScore(sw, away + 90, 40 * ease, 35), dirScore(sw, away - 90, 40 * ease, 35), dirScore(sw, away, 35 * ease, 35) * 0.6);
+          const dir = Math.max(dirScore(sw, away + 90, 40 * ease * HEDEF_PAY, 35), dirScore(sw, away - 90, 40 * ease * HEDEF_PAY, 35), dirScore(sw, away, 35 * ease * HEDEF_PAY, 35) * 0.6);
           q = dir * timing;
           label = timing === 0 ? (p < center ? "Erken davrandın" : "Geç kaldın") : dir === 0 ? "Yanlış yöne" : q >= 0.95 ? "Tam kaçış!" : q >= 0.55 ? "Yana kaçtın" : "Ucu ucuna";
         }
