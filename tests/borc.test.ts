@@ -1,5 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { borcEkle, borcOde, borcGun, borcKademe, borcBaski, BORC_TAVAN } from "../src/engine/borc";
+import { config as cfg } from "../src/engine/config";
+import { newGame } from "../src/engine/state";
+import { createScav, scavSite } from "../src/engine/scavenge";
 import type { GameState } from "../src/engine/state";
 
 const mk = () => ({} as GameState);
@@ -15,4 +18,11 @@ describe("denge borcu", () => {
     const s = mk(); expect(borcBaski(s)).toBe(1); borcEkle(s, 9); expect(borcBaski(s)).toBeCloseTo(1.24);
   });
   it("günde erir", () => { const s = mk(); borcEkle(s, 2); borcGun(s, 2); expect(s.borc).toBe(1); borcGun(s, 9); expect(s.borc).toBe(0); });
+});
+
+describe("borç harabe baskınında", () => {
+  it("kademe başına baskın büyür, kaynak harabe değişmez", () => {
+    const mk2 = (b: number) => { const s = newGame(cfg, 4); s.location = "koru"; s.borc = b; return createScav(cfg, s, scavSite("koru_kule")!, 5, { kind: "yumruk" }).site.raidSize; };
+    const a = mk2(0); expect(mk2(9)).toBe(a + 2); expect(mk2(0)).toBe(a);
+  });
 });
