@@ -97,3 +97,18 @@ describe("TUT ve VER", () => {
     s.kaynak = "k_mana"; expect(kaynakGuc(s)).toBe(1); expect(castBorc(s, 10)).toBe(0);
   });
 });
+
+import { egerMul, alanCarpan, egerSecili } from "../src/engine/kaynak";
+import { areaHexes } from "../src/engine/magic";
+describe("BAĞLA ve EĞER", () => {
+  it("EĞER koşul tutunca ×1.7, tutmayınca ×0.85; yalnız çevre kaynağıyla", () => {
+    const s = newGame(cfg, 4); s.story.reached.push("kivilcim"); s.eger = "c_islak"; expect(egerSecili(s)).toBeUndefined();
+    s.kaynak = "k_cevre"; expect(egerSecili(s)).toBe("c_islak");
+    expect(egerMul("c_islak", { wet: true, burn: false })).toBe(1.7); expect(egerMul("c_islak", { wet: false, burn: true })).toBe(0.85);
+    expect(egerMul("c_yanik", { wet: false, burn: true })).toBe(1.7); expect(egerMul(undefined, { wet: true, burn: true })).toBe(1);
+  });
+  it("BAĞLA alanı büyütür ve borcu artırır", () => {
+    const s = newGame(cfg, 4); s.story.reached.push("kivilcim"); s.kaynak = "k_cevre"; const b0 = castBorc(s, 10), a0 = alanCarpan(s);
+    s.bagla = true; expect(alanCarpan(s)).toBe(1.3); expect(a0).toBe(1); expect(castBorc(s, 10)).toBeCloseTo(b0 * 1.2, 1);
+  });
+});

@@ -11,6 +11,13 @@ export const KAYNAK_AYAR: Record<KaynakId, { ad: string; guc: number; borcOran: 
 /** Rün cümlesindeki TUT ve VER'in oyundaki karşılığı (savaşta çizmeden, Büyüler sayfasından kurulan duruş).
  *  TUT: büyüyü tutarak yapmak: %20 güçlü, borç ×1.5. VER: ısıyı geri vermek: her biri gücü %10 kısar, atış borcunun yarısını öder (en çok 2). */
 export const TUT_GUC = 1.2, TUT_BORC = 1.5, VER_GUC = 0.9, VER_ODEME = 0.5, VER_EN_COK = 2;
+/** EĞER: hedef şu durumdaysa büyü ×1.7, değilse ×0.85 (ıslak + şimşek gibi). BAĞLA: alan ×1.3, borç ×1.2. Yalnız çevre kaynağıyla (rün cümlesi AL ile başlar). */
+export type Eger = "c_islak" | "c_yanik";
+export const EGER_VAR = 1.7, EGER_YOK = 0.85, BAGLA_ALAN = 1.3, BAGLA_BORC = 1.2;
+export const egerSecili = (s: GameState): Eger | undefined => (s.kaynak === "k_cevre" && s.story.reached.includes("kivilcim") ? s.eger : undefined);
+export const baglaAcik = (s: GameState) => s.kaynak === "k_cevre" && s.story.reached.includes("kivilcim") && !!s.bagla;
+export const alanCarpan = (s: GameState) => (baglaAcik(s) ? BAGLA_ALAN : 1);
+export const egerMul = (eg: Eger | undefined, st: { wet: boolean; burn: boolean }) => !eg ? 1 : (eg === "c_islak" ? st.wet : st.burn) ? EGER_VAR : EGER_YOK;
 export const kaynakAcik = (s: GameState) => s.story.reached.includes("kivilcim");
 export const kaynakId = (s: GameState): KaynakId => (s.kaynak === "k_cevre" && kaynakAcik(s) ? "k_cevre" : "k_mana");
 const tutAcik = (s: GameState) => kaynakId(s) === "k_cevre" && !!s.tut;
@@ -18,7 +25,7 @@ const verSayi = (s: GameState) => (kaynakId(s) === "k_cevre" ? Math.max(0, Math.
 export const kaynakGuc = (s: GameState) => dovmeCarpan(s) * KAYNAK_AYAR[kaynakId(s)].guc * (tutAcik(s) ? TUT_GUC : 1) * Math.pow(VER_GUC, verSayi(s));
 /** Bir atışın dünyaya yazdığı borç (manaCost'a göre); VER'ler yarısına kadar öder, en az 0. */
 export const castBorc = (s: GameState, manaCost = 0) => {
-  const ham = manaCost * KAYNAK_AYAR[kaynakId(s)].borcOran * (tutAcik(s) ? TUT_BORC : 1);
+  const ham = manaCost * KAYNAK_AYAR[kaynakId(s)].borcOran * (tutAcik(s) ? TUT_BORC : 1) * (baglaAcik(s) ? BAGLA_BORC : 1);
   return Math.round(Math.max(0, ham * (1 - VER_ODEME * verSayi(s))) * 10) / 10;
 };
 /** DÖN, Lonca'nın yasakladığı rün: kendi rününü yazınca (e_kendi) çözülür. */

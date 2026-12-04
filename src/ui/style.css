@@ -847,3 +847,5 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .sc-dashpad[data-side="l"] b:first-child, .sc-dashpad[data-side="r"] b:last-child { color: #B8860B; opacity: 1; transform: scale(1.25); }
 .sc-dashpad.busy { opacity: .4; }
 .lo-n { position: absolute; top: 4px; left: 6px; font-style: normal; font-family: var(--f-hand); font-size: 20px; font-weight: 700; color: var(--green); }
+.scene .sc-choices { display: grid; gap: 10px; margin-top: 14px; }
+.scene .sc-choices .btn { width: 100%; }

@@ -249,7 +249,7 @@ export function vucutScreen(cfg: Config, s: GameState, ui: UiState = {}): string
   const list = `<section class="sec"><h3 style="color:${esc(cur.color)}">${esc(cur.name)}</h3><div class="attr-group">${attrs.map(row).join("")}</div>
     ${folded.length ? `<details class="more-attrs"><summary class="muted">Diğer ${folded.length} özellik</summary><div class="attr-group">${folded.map((a, i) => row(a, i + attrs.length)).join("")}</div></details>` : ""}</section>`;
   const since = sinceStart(cfg, s);
-  const body = cur.id === "fiziksel" ? `<div class="body-wrap">${bodySketch(lv, pd, nm, artUrl("vucut_insan"), id => night[id] ?? 0)}</div>` : "";
+  const body = cur.id === "fiziksel" ? `<div class="body-wrap">${bodySketch(lv, pd, nm, artUrl("vucut_insan"), id => night[id] ?? 0, dovmeler(s))}</div>` : "";
   const growth = nightTop.length || since.length ? `<div class="card growth">
       ${nightTop.length ? `<p style="margin:0"><b class="hand green">Bu gece işlenen</b> ${nightTop.map(([id, v]) => `${esc(nm(id))} <b class="green">+${v.toFixed(1)}</b>`).join(" · ")}</p>` : ""}
       ${since.length ? `<p class="tiny muted" style="margin:0">Gün 1'den bu yana en çok: ${since.map(x => `${esc(x.name)} +${x.gain.toFixed(1)}`).join(" · ")}</p>` : ""}</div>` : "";
@@ -570,7 +570,7 @@ function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
   const cur = kaynakId(s);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button><button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button><button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder. BAĞLA: alan %30 büyür, borç ×1,2. EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);

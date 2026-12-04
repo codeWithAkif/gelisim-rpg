@@ -15,6 +15,7 @@ export type Beat =
   | { t: "incele"; prompt: string; spots: Spot[] }                    // görselin üstünde dokunarak incelenecek yerler (hepsi bulununca sürer)
   | { t: "ses"; layers: AmbCue[] }                                    // sahnenin ortam sesi (src/assets/ses/ortam_<id>.ogg)
   | { t: "bekle"; ms: number }
+  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[] }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer
   | { t: "ad" }                                                       // oyuncunun adı sorulur
   | { t: "sis"; tur?: "damla" }                                       // sesi izleme (oynanır): sisin içinde çan, karanlık sarnıçta su damlası
   | { t: "baslik"; text: string; sub?: string };                      // bölüm kartı: karanlıkta büyük başlık
@@ -35,7 +36,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_defter" },
     m("Bu cümleyi annem yazdı. Defterinin son dolu sayfasına."),
     m("Annem bir Ölçer'di. Ateşin neden yandığını, suyun neden donduğunu ölçerdi."),
-    m("Ona göre büyü dua değildi. Hesaptı."),
+    m("Ona göre büyü dua değildi. Ölçüp hesap yapıyordu."),
     { t: "gorsel", art: "hikaye_yangin" },
     m("On iki yıl önce başkent Ardıç bir gecede yandı."),
     m("Sabah olunca Ölçerlere kundakçı dediler. Defterlerini meydanlarda yaktılar."),
@@ -152,7 +153,7 @@ export const SCENES: Record<string, Scene> = {
     m("İçeride eski bir sandık. Zehra kilidi açmadan önce elini bir süre kapağın üstünde tuttu."),
     soz("zehra", "On iki yıl önce bir kış gecesi geldi. Yanında bu heybe vardı, bir de defter."),
     soz("zehra", "Defteri götürdü. Bir yaprağı bıraktı. \"Çocuğum gelirse ona ver,\" dedi."),
-    anne("ATEŞ. Isı, maddenin titreşimidir. Titreşimi tek noktada topla; nefesin yakıtındır."),
+    anne("ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur."),
     m("Annemin el yazısı. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş."),
     soz("zehra", "Bunu okumak yasak, biliyorsun. Yakmak da."),
     soz("zehra", "Ama annen bana bir şey daha dedi: \"Ateşi öğrenmeyen, kimin ocağında yandığını da bilemez.\""),
@@ -220,10 +221,30 @@ export const SCENES: Record<string, Scene> = {
   e_final: { id: "e_final", beats: [
     { t: "gorsel", art: "yer_ardic_saray" },
     m("Sungur'un karşısına kanıtlarla çıktım. Elimde kayıtlar, kolumda kendi rünüm vardı."),
+    soz("sungur", "Soğuk doğal bir şey. Ben kimseden bir şey çalmadım."),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Borç kayıtları", flag: "kanit_1_dogru", sonra: [soz("sen", "Lonca her yıl ısı çekti, hiç geri vermedi. İşte kayıtlar."), m("Ölçerler kayıtları okudu. Sungur sustu.")] },
+      { ad: "Annemin sayfaları", flag: "kanit_1_yanlis", sonra: [soz("sungur", "Bir kadının defteri. Ölçülmemiş sözler."), m("Haklıydı: sayfalar hesabı göstermiyordu. Kayıtları göstermeliydim.")] },
+      { ad: "Kendi rünüm", flag: "kanit_1_yanlis", sonra: [soz("sungur", "Bir dövme neyi kanıtlar?"), m("Rünüm borçsuz olduğunu gösterir, Lonca'nın borcunu değil.")] },
+    ] },
+    soz("sungur", "Peki, ısıyı geri vermek mümkün olsaydı neden kimse yapmadı?"),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Kendi rünüm", flag: "kanit_2_dogru", sonra: [soz("sen", "Yaptım. Rünüm aldığını geri veriyor. İşte borçsuz bir büyü."), m("Sungur rünün çalıştığını gözleriyle gördü.")] },
+      { ad: "Borç kayıtları", flag: "kanit_2_yanlis", sonra: [soz("sungur", "Kayıtlar yapılmadığını gösterir, yapılamayacağını değil.")] },
+      { ad: "Annemin sayfaları", flag: "kanit_2_yanlis", sonra: [soz("sungur", "Sayfa yazmakla iş bitmez.")] },
+    ] },
+    soz("sungur", "Ya senin annen? Kendini kilitledi. Bunu neden yaptı?"),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Annemin sayfaları", flag: "kanit_3_dogru", sonra: [soz("sen", "Ocağı sizin elinize vermemek için. Sayfalarında planınız yazılı."), m("Ölçerler sayfaları okudu ve başlarını salladı.")] },
+      { ad: "Borç kayıtları", flag: "kanit_3_yanlis", sonra: [soz("sungur", "Annenin kararını kayıtlar açıklamaz.")] },
+      { ad: "Kendi rünüm", flag: "kanit_3_yanlis", sonra: [soz("sungur", "Bunun annenle ne ilgisi var?")] },
+    ] },
     soz("sen", "Aldığını geri ver. Ödemeyi başkasına yazma."),
     m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
-    m("Seçim benimdi: ocağı kapatmak ya da dengeyi yeniden kurmak."),
-    m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true),
+    { t: "sec", prompt: "Seçim benimdi.", secenekler: [
+      { ad: "Dengeyi yeniden kur", flag: "final_denge", sonra: [m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true), anne("Her ısının bir geri dönüşü olsun. Bunu sen başlattın.")] },
+      { ad: "Ocağı kapat", flag: "final_kapat", sonra: [m("Ocağı kapatmayı seçtim. Kimse artık dışarıdan ısı çekmeyecek.", true), anne("Zor bir yol. Ama temiz.")] },
+    ] },
   ] },
   e_sonra: { id: "e_sonra", beats: [
     { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
@@ -238,7 +259,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_ates_kurt" },
     m("Kurtlar ateşi görünce dağıldı."),
     m("Ama meranın kenarında Hasan duruyordu. Her şeyi görmüştü."),
-    soz("hasan", "Bunu kimseye gösterme, evlat."),
+    soz("hasan", "O {buyu} dediğin şeyi kimseye gösterme, evlat."),
     soz("hasan", "On iki yıl önce bunun için insan astılar."),
     { t: "ses", layers: [{ id: "meydan", vol: 0.8 }] },
     { t: "gorsel", art: "yer_koy_meydani" },
@@ -717,10 +738,10 @@ export const SCENES: Record<string, Scene> = {
     { t: "incele", prompt: "Yolun kenarında.", spots: [
       { x: 0.82, y: 0.45, label: "Çiçek", text: "Kayaların arasında bir çiçek. Karın içinden çıkmış." },
     ] },
-    m("Annemin defterinin son boş sayfasına ben yazdım:"),
-    m("\"Sönen her ateş, başka bir ocakta yanar. Ve bir gün evine döner.\"", true),
+    m("Annemin defterinin son sayfasına bir hesap yazılmıştı. Yeni bir sayfa açıldı."),
+    m("Hikâye burada bitmiyor. Her büyünün hesabını artık ben tutacağım.", true),
     { t: "gorsel", art: null },
-    { t: "baslik", text: "Son", sub: "Defterin açık kalıyor" },
+    { t: "baslik", text: "Bölüm 4 sonu", sub: "Defterin yeni bir sayfası açıldı" },
   ] },
 
   /* ================= Selim'in defteri: ticaretin yan hikâyesi ================= */
@@ -809,4 +830,5 @@ export function sisSides(seed: number, rounds = 3): (0 | 1)[] {
   return out;
 }
 /** Metindeki {ad} yerine oyuncunun adı. */
-export const fill = (text: string, name: string) => text.replace(/\{ad\}/g, name || "Yolcu");
+/** {ad} oyuncunun adı; {buyu} ilk büyüne verdiği ad (yoksa "ateş topu"): NPC'ler büyüyü senin adınla anar. */
+export const fill = (text: string, name: string, buyu = "ateş topu") => text.replace(/\{ad\}/g, name || "Yolcu").replace(/\{buyu\}/g, buyu);

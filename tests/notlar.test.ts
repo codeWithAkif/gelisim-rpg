@@ -17,3 +17,18 @@ describe("defterin kenar notları", () => {
     s.story.reached.push("ilk_is"); advanceStory(s); expect(notListesi(s).map(n => n.id)).toContain("n_ilk_is");
   });
 });
+
+import { SCENES } from "../src/content/scenes";
+describe("sahnede dallanan seçim", () => {
+  it("final sahnesi iki seçenek sunar ve her biri bayrak yazar; seçime bağlı not düşer", () => {
+    const secler = SCENES.e_final.beats.filter(b => b.t === "sec"); const sec = secler[secler.length - 1]; expect(secler.length).toBe(4); expect(sec && sec.t === "sec" && sec.secenekler.map(o => o.flag)).toEqual(["final_denge", "final_kapat"]);
+    const s = newGame(cfg, 4); s.story.flags.final_kapat = 5; expect(notlariIsle(s).map(n => n.id)).toContain("n_kapat"); expect(s.notlar!.n_denge).toBeUndefined();
+  });
+});
+
+describe("Sungur'u kanıtla çürütme", () => {
+  it("üç iddia, her birinde bir doğru ve iki yanlış kanıt", () => {
+    const secler = SCENES.e_final.beats.filter(b => b.t === "sec").slice(0, 3);
+    for (const b of secler) if (b.t === "sec") { expect(b.secenekler.length).toBe(3); expect(b.secenekler.filter(o => o.flag.endsWith("_dogru")).length).toBe(1); }
+  });
+});

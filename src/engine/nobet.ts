@@ -6,7 +6,7 @@
 // Kalan: en çok kaç dalga dayandığın (rekor), beşer dalgada kese ve karakterin gerçek kullanımla gelişimi.
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
 import { zorlukOlcek, gucCarpan } from "./curve";
-import { kaynakGuc, castBorc } from "./kaynak";
+import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
@@ -90,6 +90,7 @@ export type NFx =
   | { k: "hurt"; dmg: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
 export interface Nobet {
+  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcYeni?: number;                               // nöbette atılan büyülerin yazdığı borç (bitince işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
@@ -116,7 +117,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
   const dmg = (6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10) * gucCarpan(cfg, s);
   const rng = new Rng(seed);
   return {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
     hp, maxHp: hp, regen: 0.3, dmg: dmg, rate: (0.9 + lvA(s, "refleks") / 80) * (1 + pm("cabuk") * 0.05), range: (30 + lvA(s, "gorus") / 8) * (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 10 ? 1.1 : 1), crit: 0.05 + lvA(s, "okculuk") / 400 + pm("keskin") * 0.02 + (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 75 ? 0.1 : 0),
     bow: hasBow(s), melee: (weaponSet(cfg, s).dmg + lvA(s, "ust_govde") / 10) * (1 + pm("guc") * 0.08), meleeCd: 0, meleeFx: 0,
     prep: owned(s, "kazik_barikat") + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
@@ -216,7 +217,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, o.spell.id) };
+    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id) };
   }
   return out;
 }
@@ -232,7 +233,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, id) };
+  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -396,11 +397,11 @@ function spawn(n: Nobet) {
 }
 /** Büyü vuruşu: birleşik tepki (iletken, buhar, çatlama) ve ıslatma. Kural engine/spellfx.ts'te, dört sahnede aynı. */
 function spellHit(n: Nobet, f: NFoe, kind: string, dmg: number) {
-  const c = combo(kind, { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 });
+  const st = { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 }; const c = combo(kind, st);
   if (c?.quench) { f.burn = 0; f.wet = 0; }
   if (wets(kind)) f.wet = WET_SECS;
   if (c) n.fx.push({ k: "combo", tag: c.tag, x: f.x, y: f.y });
-  hurt(n, f, dmg * (c?.mul ?? 1), false);
+  hurt(n, f, dmg * (c?.mul ?? 1) * egerMul(n.eg, st), false);
 }
 function hurt(n: Nobet, f: NFoe, dmg: number, crit: boolean, quiet = false) {
   if (f.hp <= 0) return;

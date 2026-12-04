@@ -1,6 +1,6 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
 import { dovmeYaptir, dovmeSil } from "../engine/tattoo";
-import { adVer, uygulaAdlar } from "../engine/kendirun";
+import { adVer, uygulaAdlar, buyuAdi } from "../engine/kendirun";
 import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -221,7 +221,7 @@ export function startApp(root: HTMLElement) {
     const playScenes = (k: number) => {
       if (k >= toPlay.length) { showPages(fresh, after); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
-      playScene(SCENES[m.scene!], { name: s.name }, () => {
+      playScene(SCENES[m.scene!], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); } }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
         playScenes(k + 1);
@@ -368,6 +368,8 @@ export function startApp(root: HTMLElement) {
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(false); break; }
       case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
       case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(false); break; }
+      case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(false); break; }
+      case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(false); break; }
       case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(false); break; }
       case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(`Adı artık "${r.ad}".`); } else toast(r.hata); render(false); break; }
       case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi"); if (r.ok) { persist(); toast("Dövme işlendi."); } else toast(r.hata); render(false); break; }

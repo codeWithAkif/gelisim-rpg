@@ -1,4 +1,5 @@
 // Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
+import { dropBait } from "../engine/scavenge";
 import { castDrawPrompt } from "./gesture-view";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { settings } from "./settings";
@@ -141,12 +142,14 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   // Yakın çekim: ekranda oyuncunun katı ve bir üst katın dörtte biri görünür (VIS_FLOORS = 1,25); ölçek kat yüksekliğine bağlıdır (kat ≈ FLOOR_U birim).
   // Kamera dikeyde oyuncunun katını izler ve katlar arasında yumuşak kayar. Hem dikey hem yatay ekranda aynı.
   const VIS_FLOORS = 1.25, FLOOR_U = 40; let viewF = 0; let lastDrawT = 0;
-  const fh = () => H / VIS_FLOORS;
+  const fh = () => (H - ctrlBand()) / VIS_FLOORS;
   const sc = () => fh() / FLOOR_U;
   const camX = () => { const v = W / sc(); return v >= n.w ? n.w / 2 : Math.max(v / 2, Math.min(n.w - v / 2, n.px)); };
   const X = (x: number) => (x - camX()) * sc() + W / 2;
   const targetF = () => Math.max(0, Math.min(F - 1, Math.floor(n.py + 1e-6)));
-  const floorBottom = (f: number) => H + (viewF - f) * fh();           // f=0 en altta; görünen en alt kat ekranın dibinde
+  /** Alt kontrol şeridi (joystick, düğmeler): dünya bunun üstünde biter, nesneler kontrollerin altında kalmaz. */
+  const ctrlBand = () => Math.round(Math.min(96, H * 0.2));
+  const floorBottom = (f: number) => H - ctrlBand() + (viewF - f) * fh();           // f=0 en altta; görünen en alt kat ekranın dibinde
   const groundY = (f: number) => floorBottom(f) - 10;
   window.addEventListener("resize", layout); const ro = new ResizeObserver(() => layout()); ro.observe(stage);
 
@@ -273,6 +276,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   }
   function draw(now: number) {
     { const dtv = Math.min(0.1, (now - (lastDrawT || now)) / 1000); lastDrawT = now; const tf = targetF(); viewF = Math.abs(tf - viewF) < 0.003 ? tf : viewF + (tf - viewF) * Math.min(1, dtv * 7); }   // yatayda kamera katlar arası yumuşak kayar
+    g.fillStyle = "#1B140D"; g.fillRect(0, H - ctrlBand(), W, ctrlBand());   // kontrol şeridi
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     g.fillStyle = "#14110C"; g.fillRect(-10, -10, W + 20, H + 20);
     for (let f = F - 1; f >= 0; f--) {
@@ -448,8 +452,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         db.disabled = !canFortify(dn) || (!n.fort && !canAffordFortify(n, dn)); db.classList.toggle("busy", n.fort?.d === dn); } }
     const gnear = nearGround(n); const pk = q("#scPick") as HTMLButtonElement; pk.hidden = !gnear; if (gnear) { pk.textContent = `Al: ${itemInfo(cfg, gnear.item).name}`; pk.classList.toggle("busy", !canStore(n, gnear.item)); }
     updateWheel();
-    const hl = healItemsAvailable(s, n); const hk = hl.map(x => x.id + x.n).join() + (n.hp < n.maxHp); const he = q("#scHeal");
-    if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = hl.map(x => `<button class="sc-sup" data-heal="${x.id}" ${n.hp >= n.maxHp ? "disabled" : ""} aria-label="${esc(itemInfo(cfg, x.id).name)}">${itemPic(x.id, 30)}<i>${x.n}</i></button>`).join(""); }
+    const hl = healItemsAvailable(s, n); const hk = hl.map(x => x.id + x.n).join() + (n.hp < n.maxHp) + "y" + (n.yem ?? 0); const he = q("#scHeal");
+    if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = hl.map(x => `<button class="sc-sup" data-heal="${x.id}" ${n.hp >= n.maxHp ? "disabled" : ""} aria-label="${esc(itemInfo(cfg, x.id).name)}">${itemPic(x.id, 30)}<i>${x.n}</i></button>`).join("") + ((n.yem ?? 0) > 0 ? `<button class="sc-sup" data-yem="1" aria-label="Yem bırak (kurtlar yemeğe gider)">${itemPic("peynir", 30)}<i>${n.yem}</i></button>` : ""); }
   }
   /** Dönen menü: hangi seçenekler var, yelpaze konumları ve süre/ok sayıları. */
   const wheelItems = () => [q("#scSpell"), q("#scSpell2"), q("#scShoot"), q("#scTrap")] as HTMLButtonElement[];
@@ -596,7 +600,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       ${near.length ? `<p class="tiny muted" style="margin:0">Yerde (yanında):</p>` : ""}${near.map(gi => `<div class="choice bagrow">${itemPic(gi.item, 36)}<b>${esc(itemInfo(cfg, gi.item).name)}</b><button class="btn small" data-take="${gi.id}" ${!canStore(n, gi.item) ? "disabled" : ""}>Al</button></div>`).join("")}
       <button class="choice" data-p="resume"><b>Kapat</b></button>`;
   }
-  q("#scHeal").addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-heal]"); if (!b || b.disabled || n.phase !== "play" || paused) return; const r = healRun(cfg, s, n, b.dataset.heal!); if (r.ok) { sfx("good"); buzz("light"); pops.push({ x: n.px, floor: n.floor, t: performance.now(), text: `+${r.healed} can`, color: "#9BD36B" }); (q("#scHeal") as HTMLElement).dataset.k = ""; } else sfx("bad"); });
+  q("#scHeal").addEventListener("click", e => { if ((e.target as HTMLElement).closest("[data-yem]")) { if (n.phase === "play" && !paused) { if (dropBait(n)) sfx("tap"); else sfx("bad"); } return; } const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-heal]"); if (!b || b.disabled || n.phase !== "play" || paused) return; const r = healRun(cfg, s, n, b.dataset.heal!); if (r.ok) { sfx("good"); buzz("light"); pops.push({ x: n.px, floor: n.floor, t: performance.now(), text: `+${r.healed} can`, color: "#9BD36B" }); (q("#scHeal") as HTMLElement).dataset.k = ""; } else sfx("bad"); });
   el.querySelector(".sc-bar")!.addEventListener("click", e => { if ((e.target as HTMLElement).closest("[data-c=bag]") && n.phase === "play" && !paused) showBag(); });
   el.querySelector(".nb-top")!.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-c]"); if (!b || b.dataset.c !== "pause") return;

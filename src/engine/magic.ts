@@ -1,7 +1,7 @@
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
-import { kaynakGuc, castBorc } from "./kaynak";
+import { kaynakGuc, castBorc, egerSecili, egerMul } from "./kaynak";
 import { borcEkle } from "./borc";
 import type { Config, Spell } from "./config";
 import type { GameState } from "./state";
@@ -41,7 +41,7 @@ export function baseElements(cfg: Config, id: string, seen = new Set<string>()):
   return [...new Set(c.ingredients.flatMap(i => baseElements(cfg, i.id, seen)))];
 }
 export const hexRange = (sp: Spell) => Math.max(1, Math.round((sp.range ?? 5) / 5));
-export const hexArea = (sp: Spell) => Math.floor((sp.area ?? 0) / 5);
+export const hexArea = (sp: Spell, k = 1) => Math.floor((sp.area ?? 0) * k / 5);
 const mastery = (cfg: Config, s: GameState, sp: Spell) => sp.mastery ? (s.attrs[sp.mastery]?.level ?? 0) : 0;
 
 export interface SpellOption { spell: Spell; known: boolean; ok: boolean; reason?: string }
@@ -72,7 +72,7 @@ function spellEnvPct(cfg: Config, s: GameState, b: Battle, sp: Spell): number {
 }
 
 export function areaHexes(b: Battle, sp: Spell, tx: number, ty: number): [number, number][] {
-  const r = hexArea(sp); const out: [number, number][] = [];
+  const r = hexArea(sp, b.alanC); const out: [number, number][] = [];
   for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (dist(x, y, tx, ty) <= r) out.push([x, y]);
   return out;
 }
@@ -84,7 +84,7 @@ export function previewSpell(cfg: Config, s: GameState, b: Battle, spellId: stri
   const inRange = dist(p.x, p.y, tx, ty) <= hexRange(sp) && !(tx === p.x && ty === p.y);
   const area = areaHexes(b, sp, tx, ty);
   const targets = enemies(b).filter(e => area.some(([x, y]) => x === e.x && y === e.y));
-  const single = hexArea(sp) === 0;
+  const single = hexArea(sp, b.alanC) === 0;
   const ev = targets[0] ? ENEMIES[targets[0].def!].evasion : 0;
   const unaware = targets[0] && !targets[0].alert ? 15 : 0;
   const hit = single ? Math.max(15, Math.min(97, 70 + effectiveAttr(cfg, s, "mekansal", ctx) * 0.4 + m * 0.4 - ev * 0.5 + unaware)) : 100;
@@ -121,7 +121,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
   } else {
     s.mana = Math.max(0, s.mana - (sp.manaCost ?? 0)); borcEkle(s, castBorc(s, sp.manaCost));
     const parts: string[] = [];
-    const single = hexArea(sp) === 0;
+    const single = hexArea(sp, b.alanC) === 0;
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: false, hits }); // hits aşağıda dolar
     // birleşik tepkiler ve sekme: kural engine/spellfx.ts'te, dört sahnede aynı
     const kind = fxKind(fx); const rain = b.weather === "yagmur";
@@ -136,7 +136,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       if (single && !rng.chance(pv.hit)) { parts.push(`${e.name} son anda sıçradı.`); continue; }
       const cb = cmb(e); if (cb) parts.push(`${cb.tag}`);
       if (wets(kind)) e.wet = 3;
-      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (cb?.mul ?? 1));
+      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
       if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
       if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow);
       if (fx.blind) e.blind = Math.max(e.blind ?? 0, fx.blind);

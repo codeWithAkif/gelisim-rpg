@@ -36,3 +36,10 @@ describe("Bölüm 5: Eksik Rün zinciri", () => {
     expect(s.story.reached).not.toContain("e_sonra"); s.day += 1; advanceStory(s); expect(s.story.reached).toContain("e_sonra");
   });
 });
+
+import { fill } from "../src/content/scenes";
+describe("NPC büyüyü adınla anar", () => {
+  it("{buyu} verdiğin adla dolar, adsızsa özgün ad", () => {
+    expect(fill("Şu {buyu}...", "Akif", "Kızıl Yumak")).toBe("Şu Kızıl Yumak..."); expect(fill("Şu {buyu}...", "Akif")).toBe("Şu ateş topu...");
+  });
+});
