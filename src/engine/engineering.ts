@@ -85,6 +85,9 @@ export function dismantle(cfg: Config, s: GameState, id: string): { ok: boolean;
 /* ---------- savaşta kullanım ---------- */
 /** Barikat dayanıklılık çarpanı (seviyeye göre). */
 export const barricadeMul = (s: GameState) => 1 + 0.3 * (levelOf(s, "kazik_barikat") - 1);
+/** Çivili barikat: barikata değen düşman, her temasta bir miktar can kaybeder (kuşatma ve nöbette aynı kural). Seviye arttıkça çiviler sertleşir. */
+export const CIVI_ARALIK = 0.8;
+export const civiHasar = (s: GameState) => 1.5 + 0.5 * (levelOf(s, "kazik_barikat") - 1);
 /** Kuşatmada kurulabilecek barikat sayısı: ücretsiz iki geçici kazık + yaptıkların. */
 export const FREE_STAKES = 2;
 export const barricadeCount = (s: GameState) => FREE_STAKES + owned(s, "kazik_barikat");

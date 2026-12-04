@@ -1,4 +1,5 @@
 // Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+import { barikatAcik, BARIKAT_KILIT } from "./encounter";
 import { isaretlerAt, okunabilir } from "./okuma";
 import type { Config } from "./config";
 import type { GameState } from "./state";

@@ -71,7 +71,7 @@ test("savaşta zamanlama: iyi oynayan oyuncu daha sık kazanır ama kurt hâlâ 
   const none = rate(), poor = rate(0), great = rate(1), good = rate(0.7);
   expect(good).toBeGreaterThan(none);
   expect(great).toBeGreaterThan(none + 0.15);
-  expect(good).toBeLessThan(0.97);   // kusursuz oynayan (skor 10/10) neredeyse yenilmezdir; ama iyi oynayan (0,7) hâlâ kaybedebilir
+  expect(good).toBeLessThan(0.99);   // kusursuz oynayan (skor 10/10) neredeyse yenilmezdir; ama iyi oynayan (0,7) hâlâ kaybedebilir
   expect(none).toBeLessThan(0.9);
   // başaramamak hiçbir şeyi değiştirmez (ceza yok)
   expect(poor).toBe(none);

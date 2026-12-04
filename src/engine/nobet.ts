@@ -23,7 +23,7 @@ import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
 import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, type BoltStyle } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
-import { trapEffect, barricadeMul, trapsOwned, owned } from "./engineering";
+import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroDef, heroStats } from "./estate";
 
@@ -83,7 +83,7 @@ export const CARDS: Card[] = [
 ];
 
 /* ---------- durum ---------- */
-export interface NFoe { wet?: number; id: number; def: string; x: number; y: number; hp: number; max: number; speed: number; dmg: number; cd: number; r: number; boss: boolean; burn: number; burnMul?: number; slow: number; root: number; stun: number; peck: number; human: boolean; reward: number }
+export interface NFoe { civiT?: number; wet?: number; id: number; def: string; x: number; y: number; hp: number; max: number; speed: number; dmg: number; cd: number; r: number; boss: boolean; burn: number; burnMul?: number; slow: number; root: number; stun: number; peck: number; human: boolean; reward: number }
 export interface Shot { x: number; y: number; tx: number; ty: number; target: number; dmg: number; crit: boolean; pierce: number; burn: boolean; hit: number[] }
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
@@ -100,7 +100,7 @@ export interface Nobet {
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
   spells: Record<SpellId, NSpell>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
-  prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
+  civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
   helpers: { id: string; name: string; role: string; cd: number; dmg: number; a: number }[];
   pet?: { x: number; y: number; hx: number; hy: number; cd: number; lv: number; wx: number; wy: number; wt: number }; // wx/wy: boşta gezindiği nokta
   loot: Loot; rewarded: number; lines: NLine[]; foes: NFoe[]; shots: Shot[]; fx: NFx[]; nextId: number; seed: number; rng: Rng;
@@ -120,7 +120,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
     borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
     hp, maxHp: hp, regen: 0.3, dmg: dmg, rate: (0.9 + lvA(s, "refleks") / 80) * (1 + pm("cabuk") * 0.05), range: (30 + lvA(s, "gorus") / 8) * (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 10 ? 1.1 : 1), crit: 0.05 + lvA(s, "okculuk") / 400 + pm("keskin") * 0.02 + (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 75 ? 0.1 : 0),
     bow: hasBow(s), melee: (weaponSet(cfg, s).dmg + lvA(s, "ust_govde") / 10) * (1 + pm("guc") * 0.08), meleeCd: 0, meleeFx: 0,
-    prep: owned(s, "kazik_barikat") + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
+    civi: civiHasar(s), prep: owned(s, "kazik_barikat") + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
     lv: { dmg: 0, rate: 0, hp: 0, regen: 0, range: 0 }, rerolls: 2, coins: 8 + pm("miras") * 6, cards: {}, offer: [],
     page: 0, pageNeed: 6, fireCd: 0, shotsFired: 0,
     spells: startSpells(cfg, s), helpers: partyHeroes(s).map((h, i) => ({ id: h.id, name: heroDef(h.id)!.name, role: heroDef(h.id)!.role, cd: 0.6 + i * 0.4, dmg: (heroStats(h).dmg[0] + heroStats(h).dmg[1]) / 2, a: Math.PI * (0.62 + i * 0.28) })), pet: s.pet ? { x: TOWER.x, y: TOWER.y + 16, hx: TOWER.x, hy: TOWER.y + 16, cd: 0, lv: 1, wx: TOWER.x, wy: TOWER.y + 16, wt: 0 } : undefined,
@@ -449,7 +449,8 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
       const nx = f.x + dx / d * sp * dt, ny = f.y + dy / d * sp * dt;
       // barikat yolu keser: düşman durup barikata vurur
       const bl = n.bars.find(b => segDist(nx, ny, b) < f.r * 0.7 + 1.4 && segDist(nx, ny, b) <= segDist(f.x, f.y, b));
-      if (bl) { bl.hp -= f.dmg * 0.9 * dt; if (bl.hp <= 0) { n.bars = n.bars.filter(q => q !== bl); n.fx.push({ k: "barbreak", x: bl.x, y: bl.y }); } continue; }
+      if (bl) { if (f.civiT) f.civiT = Math.max(0, f.civiT - dt); else { f.civiT = CIVI_ARALIK; hurt(n, f, n.civi, false); if (f.hp <= 0) continue; }   // çivi: değen can kaybeder
+        bl.hp -= f.dmg * 0.9 * dt; if (bl.hp <= 0) { n.bars = n.bars.filter(q => q !== bl); n.fx.push({ k: "barbreak", x: bl.x, y: bl.y }); } continue; }
       f.x = nx; f.y = ny;
       // tuzak: yakınına gelen basar
       const tr = n.traps.find(q => q.armed && Math.hypot(q.x - f.x, q.y - f.y) < 3.2);

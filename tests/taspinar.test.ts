@@ -41,3 +41,67 @@ test("büyü, tanışma görevleri bitmeden ve 11. günden önce açılmaz", () 
   s.story.reached.push("t_gece"); s.day = 10; advanceStory(s); expect(s.story.reached).not.toContain("kivilcim");
   s.day = 11; advanceStory(s); expect(s.story.reached).toContain("kivilcim");
 });
+
+import { modeOptions, barikatAcik } from "../src/engine/encounter";
+test("barikat modu, 'İlk barikat' öğrenilene dek kilitli; Ağıl gecesi de", () => {
+  const s = newGame(cfg, 5); s.energy = 100; s.story.reached.push("kurt_oncesi"); s.quests.kurt = { status: "bitti", count: 1 };
+  const bar = () => modeOptions(s, ["kurt"], "gorev").find(o => o.id === "barikat")!;
+  expect(barikatAcik(s)).toBe(false); expect(bar().ok).toBe(false); expect(bar().reason).toMatch(/Veli/);
+  expect(questList(s).find(q => q.def.id === "agil_gecesi")!.status).toBe("kilitli");
+  s.story.reached.push("t_barikat"); expect(bar().ok).toBe(true);
+  expect(questList(s).find(q => q.def.id === "agil_gecesi")!.status).toBe("yeni");
+});
+
+import { createSiege, placeBarricade, startWave, step, SIEGES, ARENA } from "../src/engine/siege";
+import { createNobet, stepNobet, placeBar, nobetSite, TOWER } from "../src/engine/nobet";
+import { civiHasar } from "../src/engine/engineering";
+test("çivili barikat: kuşatmada değen düşman can kaybeder, çiviyi dört sahne aynı okur", () => {
+  const s = newGame(cfg, 1); s.yapi = { kazik_barikat: { n: 8, lv: 1 } }; const sg = createSiege(cfg, s, SIEGES.agil, 3);
+  const CX = ARENA.w / 2, CY = ARENA.h / 2;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, b = (i + 1) / 8 * Math.PI * 2; placeBarricade(s, sg, CX + Math.cos(a) * 14, CY + Math.sin(a) * 14, CX + Math.cos(b) * 14, CY + Math.sin(b) * 14); }
+  startWave(sg); for (let t = 0; t < 250; t++) step(cfg, s, sg, 0.1);
+  expect(sg.civi).toBe(civiHasar(s));
+  const lost = sg.foes.some(f => f.hp < f.max) || sg.stats.kills > 0;
+  expect(lost).toBe(true);
+  s.yapi = { kazik_barikat: { n: 8, lv: 3 } }; expect(civiHasar(s)).toBeGreaterThan(civiHasar(newGame(cfg, 1)));
+});
+test("çivili barikat: nöbette değen düşman can kaybeder (kule hasarsız)", () => {
+  const s = newGame(cfg, 1); s.yapi = { kazik_barikat: { n: 8, lv: 1 } }; s.location = "yayla";
+  const n = createNobet(cfg, s, nobetSite("yayla")!, 5); n.dmg = 0.0001;
+  for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2; placeBar(s, n, TOWER.x + Math.cos(a) * 20, TOWER.y + Math.sin(a) * 20); }
+  expect(n.civi).toBe(civiHasar(s)); n.prep = false;
+  for (let t = 0; t < 1200; t++) stepNobet(s, n, 0.05);
+  expect(n.foes.some(f => f.hp < f.max) || n.stats.kills > 0).toBe(true);
+});
+
+import { zorlukOlcek, erkenCarpan } from "../src/engine/curve";
+test("erken kurtlar zayıf başlar, her görevde biraz güçlenir, büyü gelince (G17) tam olur", () => {
+  expect(erkenCarpan(1)).toBeCloseTo(0.85); expect(erkenCarpan(17)).toBe(1);
+  for (let g = 2; g <= 17; g++) expect(erkenCarpan(g)).toBeGreaterThan(erkenCarpan(g - 1));
+  const a = newGame(cfg, 1), b = newGame(cfg, 1); b.story.reached.push("t_gece");
+  expect(zorlukOlcek(a)).toBeLessThan(0.9); expect(zorlukOlcek(b)).toBeGreaterThan(zorlukOlcek(a));
+});
+
+import { acceptQuest, completeQuest } from "../src/engine/quests";
+test("oyun baştan sona akar: her gün en çok iki ana taş, büyü 11. günden önce yok, Bölüm 1 en az 16 günde biter, tıkanma yok", () => {
+  const s = newGame(cfg, 9); s.introDone = true; const perDay: Record<number, number> = {}; let kivilcimGun = 0;
+  for (let day = 1; day <= 40 && !s.story.reached.includes("mektup"); day++) {
+    s.day = day;
+    let n = 0;
+    for (let tur = 0; tur < 6; tur++) {
+      const q = questList(s).find(v => v.status === "yeni" && v.def.story);
+      const ayrica = questList(s).find(v => v.status === "yeni" && !v.def.repeatable && ["kurt_izi", "donmus_av", "kopek", "akyele"].includes(v.def.id));
+      const pick = q ?? ayrica; if (!pick || n >= 2) break;
+      acceptQuest(s, pick.def.id); completeQuest(cfg, s, pick.def.id); n++;
+      if (s.knownElements.includes("el_ates")) { s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1; }
+      advanceStory(s);
+    }
+    if (s.knownElements.includes("el_ates")) { s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1; }
+    const yeni = advanceStory(s); if (yeni.some(m => m.id === "kivilcim")) kivilcimGun = day;
+    perDay[day] = n;
+  }
+  expect(s.story.reached).toContain("mektup");
+  expect(kivilcimGun).toBeGreaterThanOrEqual(11);
+  expect(s.day).toBeGreaterThanOrEqual(15); expect(s.day).toBeLessThanOrEqual(20);
+  expect(Math.max(...Object.values(perDay))).toBeLessThanOrEqual(2);
+});

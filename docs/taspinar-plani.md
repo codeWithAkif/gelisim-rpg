@@ -24,7 +24,13 @@
 - T8 Dengeleme: bot ölçümü, testler.
 - T9 Tek yayın.
 
-## Durum
-- **T0 bitti (yayınlanmadı):** Bölüm 1 = 25 görev, toplam 49. `content/taspinar.ts` (3 yeni köylü, 11 tanışma görevi, görev/taş günleri), `content/taspinar-sahne.ts` (sahneler). Günde en çok 2 görev: görevlerde `gun`, taşlarda `gun` (kilitliyken "yarın gel", Sıradaki adım "Uyu"). Kıvılcım ancak `t_gece` sonrası ve 11. günden itibaren. Eğri: `engine/curve.ts` `egriNo(yeniNo)` yeni numarayı eski 32'lik tabloya çevirir (dövme eşikleri ve kolaylaşma eski sırayla çalışır).
-- T1 (tanışma sahneleri) ilk hâliyle yazıldı; dostluk ve karakter ayrıntıları T2'de derinleşir.
-- Açık: Ateş yaprağı hâlâ G5'te (iz) veriliyor; T3'te büyü keşfine bağlanacak.
+## Durum (hepsi tek yayında)
+- **T0 Zemin ✓** Bölüm 1 = 25 görev, toplam 49. `content/taspinar.ts` (3 yeni köylü, 11 tanışma görevi, görev/taş günleri), günde en çok 2 görev: görevlerde ve taşlarda `gun` ("yarın gel"; Sıradaki adım "Uyu"). `engine/curve.ts` `egriNo` yeni numarayı eski 32'lik tabloya çevirir.
+- **T1 Tanışma ✓** `content/taspinar-sahne.ts`: her görev kısa sahne; Fadime, Ömer, Veli, Kemal, Nuri, Zehra, Hasan, Ayşe, Elif.
+- **T2 Dostluk ✓** `engine/dostluk.ts`: görev +2 (hayati +3, tekrarlı +0,5), günlük istek +1; eşikler 3/6/10 → ders ücreti %75/%50/bedava.
+- **T3 Büyü keşfi ✓** Annenin yaprağı Zehra'dan gelir ama okunmaz; gece ağılda (G16) ısıyla açılır (Ateş çalışılabilir). İlk kıvılcım G17, en erken 11. gün, tanışma görevleri bitmeden olmaz.
+- **T4 Keşfin bedeli ✓** `BUYU_TEPKI`: Ayşe, Fadime, Veli korkar (görev parası yarıya, dostluk yarı hızlı); Kemal uzaklaşır (ders indirimi kalkar); Nuri ilgilenir (dostluk ×1,5); Hasan, Ömer sadık; Zehra temkinli. Defter'de kişinin altında yazar.
+- **T5 Barikat kilidi ✓** `encounter.ts` `barikatAcik`: "İlk barikat" (G15, Veli) öncesi barikat modu, Ağıl gecesi ve nöbet kapalı. Eski kayıt: kıvılcımı geçenler tanışmayı yapmış sayılır (migrate).
+- **T6 Çivili barikat ✓** `engineering.ts` `civiHasar`/`CIVI_ARALIK`: değen düşman 0,8 sn'de bir çivi hasarı alır (kuşatma ve nöbet; seviye arttıkça sertleşir).
+- **T7 Zayıf kurtlar ✓** `curve.ts` `erkenCarpan`: G1'de canın %85'i, G17'de tam. (Başlangıç zorluğu kuralı yüzünden fazla düşürülmedi.)
+- **T8 Dengeleme ✓** testler yeşil; tam akış testi (`tests/taspinar.test.ts`): 16 günde Bölüm 1 biter.

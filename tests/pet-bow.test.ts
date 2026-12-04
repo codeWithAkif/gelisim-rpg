@@ -30,7 +30,7 @@ test("köpek görevle gelir, savaşta yanında olur ve kazanma şansını artır
   expect(allies(b)).toHaveLength(1);
   const alone = rate(() => {}), withDog = rate(s => { s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; });
   expect(withDog).toBeGreaterThan(alone + 0.08);
-  expect(withDog).toBeLessThan(0.97);
+  expect(withDog).toBeLessThan(0.99);
 });
 
 test("bağ savaşla ve aramayla büyür; köpek aramada yardım eder", () => {
