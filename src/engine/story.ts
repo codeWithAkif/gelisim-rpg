@@ -1,4 +1,5 @@
 // Hikâye ilerleyişi: kilometre taşları koşulları sağlanınca açılır ve etkilerini uygular.
+import { borcEkle } from "./borc";
 import type { GameState } from "./state";
 import { log } from "./state";
 import { CHAPTERS, type Milestone, type Chapter } from "../content/story";
@@ -14,6 +15,7 @@ export function advanceStory(s: GameState): Milestone[] {
       const e = m.effects;
       if (e?.learnElement && !s.knownElements.includes(e.learnElement)) s.knownElements.push(e.learnElement);
       if (e?.items) for (const [k, n] of Object.entries(e.items)) s.inventory[k] = (s.inventory[k] ?? 0) + n;
+      if (e?.borc) borcEkle(s, e.borc);
       if (e?.flag) s.story.flags[e.flag] = s.day;
       if (e?.cart) { s.trade ??= { carts: 0, caravans: [], seq: 1 }; s.trade.carts += e.cart; }
       log(s, `Yeni sayfa: ${m.title}`, "quest");
