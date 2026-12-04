@@ -190,7 +190,6 @@ export const SCENES: Record<string, Scene> = {
     m("Başka yerden ısı alırsam, o yer soğuyor ve borcum artıyor."),
     m("Borç artınca çevreme daha çok kurt geliyor."),
     m("Uyuyunca borç biraz azalıyor. Bir baskını hiç yaralanmadan savunursam daha çok azalıyor."),
-    anne("Önce alev, sonra hilal: ateş top olur. Biçimi değiştir, ateş başka bir şey olur."),
   ] },
 
   /** Bölüm 5: Eksik Rün. Düz cümleler; her sahne tek bir şeyi söyler. */
@@ -813,6 +812,20 @@ export const SCENES: Record<string, Scene> = {
     m("İlk kervanım kârla döndü. Avucumda bakırlar; sayıyorum, yeniden sayıyorum."),
     soz("selim", "Gördün mü? Isı gibi: bir yerde birikir, bir yerde eksilir."),
     soz("selim", "Ama yol her zaman sakin geçmez. Bir izci bul. Gözü olmayan kervan kördür."),
+  ] },
+
+  /** Çoban taşı: ateş topunun dizisi burada öğrenilir (kıvılcımda anlatılmaz). */
+  isaret_is_yayla: { id: "isaret_is_yayla", beats: [
+    { t: "ses", layers: [{ id: "ruzgar", vol: 0.3 }, { id: "koyun", vol: 0.4 }] },
+    { t: "gorsel", art: "yer_yayla" },
+    m("Hasan'ın çoban taşı. Yüzünde yanık bir iz var."),
+    m("Parmağımı izin üstünde gezdirdim. İki işaretten oluşuyor."),
+    { t: "bekle", ms: 600 },
+    m("Önce Alev: ısıyı avucuma toplar."),
+    m("Sonra Hilal: ısıyı tek bir hedefe gönderir."),
+    m("Alev, sonra Hilal. Ateş topu.", true),
+    soz("hasan", "Eski çobanlar kurdu böyle korkutmuş. Taşa bakıp öğrenmişler."),
+    m("Diziyi Defter → Büyüler sayfasına da yazdım. Savaşta kimse hatırlatmaz; aklımda tutacağım."),
   ] },
 
   /** İlk dövme: Karaçam'da Dövmeci Tolga; Lonca kalıbının sınırı, kendi rününün yavaş yolu. */

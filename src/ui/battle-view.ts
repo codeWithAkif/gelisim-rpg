@@ -21,6 +21,7 @@ import { esc, wolfSketch, humanSketch } from "./sketch";
 import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast } from "../engine/magic";
 import { MapRenderer } from "./battle-render";
 import { boltStyle } from "../engine/spellfx";
+import { okundu } from "../engine/okuma";
 import { type CoachStep, type CoachEvent, coachLine, coachNext, coachLearned, type SpellStep, type SpellEvent, spellCoachLine, spellCoachNext } from "../engine/coach";
 import { artUrl } from "./art";
 
@@ -64,7 +65,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
   let shown = "";
   function renderCoach() {
     const hasan = coach ? coachLine(coach, timingOn()) : null;
-    const line = hasan ?? (spellCoach ? spellCoachLine(spellCoach) : null);
+    const line = hasan ?? (spellCoach ? spellCoachLine(spellCoach, okundu(s, "is_yayla")) : null);
     bubble.classList.toggle("on", !!line);
     if (!line) { bubble.innerHTML = ""; shown = ""; return; }
     if (shown === line.text) return;   // aynı öğüt: balon yeniden çizilmesin (canlandırma baştan başlamasın)
@@ -327,7 +328,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         spellEv("acildi"); busy = true; renderPanel();
         const allowed = [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES];
         const lv = Math.max(...s.knownElements.map(e => s.attrs[{ el_ates: "ates" }[e] ?? e.replace("el_", "") + "_buyu"]?.level ?? 0), 0);
-        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? "Zehra: Alev, sonra Hilal." : undefined });
+        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? (okundu(s, "is_yayla") ? "Çoban taşındaki diziyi çiz." : "Önce yaylada çoban taşını oku.") : undefined });
         busy = false;
         if (!res) { spellEv("vazgecti"); renderPanel(); return; }
         const form = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;

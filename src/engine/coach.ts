@@ -33,10 +33,10 @@ export const coachLearned = (step: CoachStep) => step === "son" || step === "bit
 /* ---------- Zehra'nın dersi: ilk kez büyü çizerken ---------- */
 export type SpellStep = "ac" | "ciz" | "hedef" | "son" | "bitti";
 export type SpellEvent = "acildi" | "cizildi" | "sondu" | "yapti" | "tamam" | "vazgecti";
-export function spellCoachLine(step: SpellStep): CoachLine | null {
+export function spellCoachLine(step: SpellStep, tasOkundu = true): CoachLine | null {
   switch (step) {
     case "ac": return { text: "Büyüyü listeden seçmezsin; aklından çizersin. \"Büyü çiz\"e bas." };
-    case "ciz": return { text: "Önce maddenin işareti, en sonda biçimi. Ateş topu: Alev, sonra Hilal." };
+    case "ciz": return { text: tasOkundu ? "Önce maddenin işareti, en sonda biçimi. Çoban taşındaki diziyi çiz." : "Önce maddenin işareti, en sonda biçimi. Dizi için Hasan'ın yaylasındaki çoban taşını oku." };
     case "hedef": return { text: "Avucunda tutuyorsun. Kırmızı kesikli altıgenlerin içindeki bir hedefe dokun, sonra \"Büyüyü yap\". Uzaksa Vazgeç, yaklaş, yeniden çiz." };
     case "son": return { text: "Dizileri Defter → Büyüler'de bulursun. Savaşta kimse hatırlatmaz; aklında tut. Yeni bir dizi denersen yeni bir büyü bulabilirsin.", button: "Anladım" };
     case "bitti": return null;

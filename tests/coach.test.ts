@@ -33,7 +33,7 @@ test("Zehra'nın büyü dersi: aç → çiz → hedef → anladım; sönerse ya 
   expect(spellCoachNext("ciz", "cizildi")).toBe("hedef");
   expect(spellCoachNext("hedef", "yapti")).toBe("son");
   expect(spellCoachNext("son", "tamam")).toBe("bitti");
-  expect(spellCoachLine("ciz")!.text).toMatch(/Alev, sonra Hilal/);
+  expect(spellCoachLine("ciz", true)!.text).toMatch(/Çoban taşındaki diziyi çiz/); expect(spellCoachLine("ciz", false)!.text).toMatch(/çoban taşını oku/);
 });
 
 test("Selim'in kervan öğüdü o an yapılacak tek şeyi söyler; öğütler kısa", async () => {
