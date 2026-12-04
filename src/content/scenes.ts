@@ -36,7 +36,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_defter" },
     m("Bu cümleyi annem yazdı. Defterinin son dolu sayfasına."),
     m("Annem bir Ölçer'di. Ateşin neden yandığını, suyun neden donduğunu ölçerdi."),
-    m("Ona göre büyü dua değildi. Hesaptı."),
+    m("Ona göre büyü dua değildi. Ölçüp hesap yapıyordu."),
     { t: "gorsel", art: "hikaye_yangin" },
     m("On iki yıl önce başkent Ardıç bir gecede yandı."),
     m("Sabah olunca Ölçerlere kundakçı dediler. Defterlerini meydanlarda yaktılar."),
@@ -153,7 +153,7 @@ export const SCENES: Record<string, Scene> = {
     m("İçeride eski bir sandık. Zehra kilidi açmadan önce elini bir süre kapağın üstünde tuttu."),
     soz("zehra", "On iki yıl önce bir kış gecesi geldi. Yanında bu heybe vardı, bir de defter."),
     soz("zehra", "Defteri götürdü. Bir yaprağı bıraktı. \"Çocuğum gelirse ona ver,\" dedi."),
-    anne("ATEŞ. Isı, maddenin titreşimidir. Titreşimi tek noktada topla; nefesin yakıtındır."),
+    anne("ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur."),
     m("Annemin el yazısı. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş."),
     soz("zehra", "Bunu okumak yasak, biliyorsun. Yakmak da."),
     soz("zehra", "Ama annen bana bir şey daha dedi: \"Ateşi öğrenmeyen, kimin ocağında yandığını da bilemez.\""),
@@ -221,6 +221,24 @@ export const SCENES: Record<string, Scene> = {
   e_final: { id: "e_final", beats: [
     { t: "gorsel", art: "yer_ardic_saray" },
     m("Sungur'un karşısına kanıtlarla çıktım. Elimde kayıtlar, kolumda kendi rünüm vardı."),
+    soz("sungur", "Soğuk doğal bir şey. Ben kimseden bir şey çalmadım."),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Borç kayıtları", flag: "kanit_1_dogru", sonra: [soz("sen", "Lonca her yıl ısı çekti, hiç geri vermedi. İşte kayıtlar."), m("Ölçerler kayıtları okudu. Sungur sustu.")] },
+      { ad: "Annemin sayfaları", flag: "kanit_1_yanlis", sonra: [soz("sungur", "Bir kadının defteri. Ölçülmemiş sözler."), m("Haklıydı: sayfalar hesabı göstermiyordu. Kayıtları göstermeliydim.")] },
+      { ad: "Kendi rünüm", flag: "kanit_1_yanlis", sonra: [soz("sungur", "Bir dövme neyi kanıtlar?"), m("Rünüm borçsuz olduğunu gösterir, Lonca'nın borcunu değil.")] },
+    ] },
+    soz("sungur", "Peki, ısıyı geri vermek mümkün olsaydı neden kimse yapmadı?"),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Kendi rünüm", flag: "kanit_2_dogru", sonra: [soz("sen", "Yaptım. Rünüm aldığını geri veriyor. İşte borçsuz bir büyü."), m("Sungur rünün çalıştığını gözleriyle gördü.")] },
+      { ad: "Borç kayıtları", flag: "kanit_2_yanlis", sonra: [soz("sungur", "Kayıtlar yapılmadığını gösterir, yapılamayacağını değil.")] },
+      { ad: "Annemin sayfaları", flag: "kanit_2_yanlis", sonra: [soz("sungur", "Sayfa yazmakla iş bitmez.")] },
+    ] },
+    soz("sungur", "Ya senin annen? Kendini kilitledi. Bunu neden yaptı?"),
+    { t: "sec", prompt: "Hangi kanıtı gösteriyorsun?", secenekler: [
+      { ad: "Annemin sayfaları", flag: "kanit_3_dogru", sonra: [soz("sen", "Ocağı sizin elinize vermemek için. Sayfalarında planınız yazılı."), m("Ölçerler sayfaları okudu ve başlarını salladı.")] },
+      { ad: "Borç kayıtları", flag: "kanit_3_yanlis", sonra: [soz("sungur", "Annenin kararını kayıtlar açıklamaz.")] },
+      { ad: "Kendi rünüm", flag: "kanit_3_yanlis", sonra: [soz("sungur", "Bunun annenle ne ilgisi var?")] },
+    ] },
     soz("sen", "Aldığını geri ver. Ödemeyi başkasına yazma."),
     m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
     { t: "sec", prompt: "Seçim benimdi.", secenekler: [
@@ -720,10 +738,10 @@ export const SCENES: Record<string, Scene> = {
     { t: "incele", prompt: "Yolun kenarında.", spots: [
       { x: 0.82, y: 0.45, label: "Çiçek", text: "Kayaların arasında bir çiçek. Karın içinden çıkmış." },
     ] },
-    m("Annemin defterinin son boş sayfasına ben yazdım:"),
-    m("\"Sönen her ateş, başka bir ocakta yanar. Ve bir gün evine döner.\"", true),
+    m("Annemin defterinin son sayfasına bir hesap yazılmıştı. Yeni bir sayfa açıldı."),
+    m("Hikâye burada bitmiyor. Her büyünün hesabını artık ben tutacağım.", true),
     { t: "gorsel", art: null },
-    { t: "baslik", text: "Son", sub: "Defterin açık kalıyor" },
+    { t: "baslik", text: "Bölüm 4 sonu", sub: "Defterin yeni bir sayfası açıldı" },
   ] },
 
   /* ================= Selim'in defteri: ticaretin yan hikâyesi ================= */

@@ -50,7 +50,7 @@ test("işlere bağlı sahneler ve sahnede söz verilen işler var; bütün böl�
   const b2end = SCENES.k_defter.beats[SCENES.k_defter.beats.length - 1];
   expect(b2end.t).toBe("baslik");
   expect(SCENES.a_ocak.beats[SCENES.a_ocak.beats.length - 1].t).toBe("baslik");
-  const fin = SCENES.d_bahar.beats; expect(fin[fin.length - 1]).toMatchObject({ t: "baslik", text: "Son" });
+  const fin = SCENES.d_bahar.beats; expect(fin[fin.length - 1]).toMatchObject({ t: "baslik", text: "Bölüm 4 sonu" });
   expect(SCENES.k_derya.beats.some(b => b.t === "sis" && b.tur === "damla")).toBe(true);
   const last = SCENES.mektup.beats[SCENES.mektup.beats.length - 1];
   expect(last.t).toBe("baslik");
