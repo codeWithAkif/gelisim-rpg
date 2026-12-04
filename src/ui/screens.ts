@@ -4,7 +4,7 @@ import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
 import { ISARETLER } from "../content/okuma";
 import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT } from "../engine/tattoo";
-import { kaynakAcik, kaynakId, KAYNAK_AYAR, donAcik } from "../engine/kaynak";
+import { kaynakAcik, kaynakId, KAYNAK_AYAR, kuralAcik, type Kural } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
@@ -571,9 +571,17 @@ function adHtml(s: GameState, id: string): string {
 /** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
 function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
-  const cur = kaynakId(s);
+  const cur = kaynakId(s); const ac = (k: Kural) => kuralAcik(s, k);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button><button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>${donAcik(s) ? `<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>` : ""}<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder. BAĞLA: alan %30 büyür, borç ×1,2. EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." : ""}${cur === "k_cevre" && donAcik(s) ? " DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+  const kurallar: { k: Kural; chip: string; not: string }[] = [
+    { k: "ver", chip: `<button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>`, not: "VER: gücü %10 kısar, borcun yarısını öder." },
+    { k: "tut", chip: `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button>`, not: "TUT: %20 güçlü, borç ×1,5." },
+    { k: "bagla", chip: `<button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>`, not: "BAĞLA: alan %30 büyür, borç ×1,2." },
+    { k: "eger", chip: `<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>`, not: "EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." },
+    { k: "don", chip: `<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>`, not: "DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2." },
+  ];
+  const acik = kurallar.filter(x => ac(x.k)); const kapali = kurallar.length - acik.length;
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? ` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
@@ -591,7 +599,7 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
     ${riddlesHtml(s)}
     <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Deney ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
       Çalışırsa deftere yazılır; uymazsa söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
-      <div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>
+      ${kuralAcik(s, "cevirmen") ? `<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
       ${e.cevri ? `<p class="tiny muted" style="margin:4px 0 0">${esc(e.cevri)}</p>` : ""}
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>

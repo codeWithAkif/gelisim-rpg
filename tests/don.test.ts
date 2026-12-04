@@ -8,7 +8,7 @@ import { mikroGuc, DON_MIKRO } from "../src/engine/curve";
 import { dovmeYaptir, dovmeler, dovmeGuc } from "../src/engine/tattoo";
 import { SCENES } from "../src/content/scenes";
 
-const hazir = () => { const s = newGame(cfg, 4); s.story.reached.push("kivilcim", "e_kendi"); s.kaynak = "k_cevre"; s.don = true; return s; };
+const hazir = () => { const s = newGame(cfg, 4); s.story.reached.push("kivilcim", "e_kendi", "mektup", "k_derya", "a_anne", "d_kul"); s.kaynak = "k_cevre"; s.don = true; return s; };
 describe("DÖN: dört sahnenin okuduğu tek kural", () => {
   it("e_kendi olmadan ya da çevre kaynağı olmadan etkisiz", () => {
     const s = newGame(cfg, 4); s.don = true; s.kaynak = "k_cevre"; s.story.reached.push("kivilcim"); expect(donSecili(s)).toBe(false);
