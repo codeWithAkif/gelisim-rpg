@@ -298,3 +298,7 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 - **BAĞLA / EĞER** (`engine/kaynak.ts`, yalnız çevre kaynağıyla): BAĞLA alanı ×1,3 ve borcu ×1,2; EĞER hedef ıslak/yanıksa ×1,7, değilse ×0,85. Dört sahne `egerMul` ve `alanCarpan` okur.
 - **Yem** (harabe): peynir (en çok 2) bırakılır; yakındaki kurtlar 5 sn oyalanır (boss ve insanlar değil).
 - **Sahne seçimi**: `Beat { t: "sec" }`; Bölüm 5 finalinde üç iddia (Sungur'u kanıtla çürütme) ve ocağı kapat / dengeyi kur seçimi.
+
+## Faz 10: dünyayı okuma ve kelime çözücü
+- **Rün işaretleri** (`content/okuma.ts`, `engine/okuma.ts`): yayla, meydan, dere, koru ve demirhanede birer işaret var. Maddelerini biliyorsan yerde "İşareti oku" çıkar; okuyunca kısa bir sahne oynar, Defter → Büyüler'de "Okuduğum işaretler" altında işaretin gösterdiği dizi görünür. Dizi ipucudur: büyüyü yine Deney'de bulursun; güç ya da denge değişmez.
+- **Kelime çözücü** (`engine/cevirmen.ts`): Deney'deki yazı kutusuna "çevreden ateş topu bağla" gibi bir cümle yazılır; çözücü madde ve biçimi seçer, çevre/TUT/BAĞLA/VER/EĞER kelimelerini işler (çevre kaynağı açıksa). Etkiyi `runes.ts` `derle()` hesaplar; çözücü yalnız öneri üretir. Tamamen çevrimdışı; AI çevirmeni yapılmadı.

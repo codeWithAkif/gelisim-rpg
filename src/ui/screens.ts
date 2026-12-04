@@ -1,5 +1,8 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
 import { notListesi } from "../engine/notlar";
+import { matterOf, cellSpellId } from "../engine/synthesis";
+import { okundu, okunanSayi } from "../engine/okuma";
+import { ISARETLER } from "../content/okuma";
 import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT } from "../engine/tattoo";
 import { kaynakAcik, kaynakId, KAYNAK_AYAR } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
@@ -42,7 +45,7 @@ import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
 export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
-  exp?: { els: string[]; form?: string; last?: { kind: string; text: string } } }
+  exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
 
 const fmt = (v: number) => (Math.abs(v) < 0.01 ? v.toFixed(3) : Math.abs(v) < 0.1 ? v.toFixed(2) : v.toFixed(1));
 const catColor = (cfg: Config, id?: string) => cfg.cat.get(id ?? "")?.color ?? "var(--pencil)";
@@ -584,14 +587,24 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
     <p class="muted tiny" style="margin:0">Savaşta "Büyü çiz" ile maddenin işaretlerini, en sonda biçimin işaretini çizersin. Savaşta dizi görünmez: aklında tut.
     Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${rows || `<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>
     ${kaynakHtml(s)}
+    ${isaretHtml(s)}
     ${riddlesHtml(s)}
     <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Deney ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
       Çalışırsa deftere yazılır; uymazsa söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
+      <div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>
+      ${e.cevri ? `<p class="tiny muted" style="margin:4px 0 0">${esc(e.cevri)}</p>` : ""}
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>
       ${e.last ? `<p class="${e.last.kind === "yeni" ? "hand blue" : e.last.kind === "patladi" ? "red" : ""}" style="margin:4px 0 0">${esc(e.last.text)}</p>` : ""}</section>`;
 }
 
+/** Okuduğun rün işaretleri: kısa not ve gösterdiği dizi. */
+function isaretHtml(s: GameState): string {
+  const rows = ISARETLER.filter(i => okundu(s, i.id)).map(i => { const m = matterOf(i.els).matter; const id = m ? cellSpellId(m, i.bicim as never) : null; const q = id ? spellSequence(id) : null;
+    return `<div class="page-sheet"><div class="ttl">${esc(i.ad)} <span class="muted tiny">${esc(place(i.yer)?.name ?? i.yer)}</span></div><p class="tiny" style="margin:0">${esc(i.metin)}</p>${q ? seqHtml(q.els, q.form) : ""}</div>`; }).join("");
+  if (!rows) return "";
+  return `<section class="sec"><h2>Okuduğum işaretler <span class="muted tiny">${okunanSayi(s)}/${ISARETLER.length}</span></h2>${rows}</section>`;
+}
 function riddlesHtml(s: GameState): string {
   const found = MOTHER_PAGES.filter(p => pageFound(s, p.id)); const waiting = pagesWaiting(s);
   if (!found.length && !waiting.length) return "";

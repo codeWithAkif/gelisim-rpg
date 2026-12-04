@@ -57,7 +57,7 @@ Güç yükselişleri hikâyeye bağlı: G12 kolay yol (Lonca kalıpları, borç 
 
 **Faz 9 · Dengeleme ve yayın.** Botla tüm görevler yeniden ölçülür (final +1 civarı); harabe ekonomisi ve finans uyumu; rehber ve `docs/modlar.md` güncellenir.
 
-**Faz 10 · Sonraya.** Dünyayı okuma (rün işaretleri), isteğe bağlı AI çevirmeni (doğal dil → rün dizisi; offline'da anahtar kelime çözücü yedek; etkiyi hep motor hesaplar; bayrakla kapalı).
+**Faz 10 · Yapıldı (AI hariç).** Dünyayı okuma (rün işaretleri) ve anahtar kelime çözücü oyunda; AI çevirmeni sonraya (isteğe bağlı AI çevirmeni (doğal dil → rün dizisi; offline'da anahtar kelime çözücü yedek; etkiyi hep motor hesaplar; bayrakla kapalı).
 
 ## Sıra
 0 → 1 → 2 → 3 → (4 ve 5 birlikte) → 6 → 7 → 8 → 9. Bölüm 1 sahnesi Faz 3'ten sonra yazılabilir.
