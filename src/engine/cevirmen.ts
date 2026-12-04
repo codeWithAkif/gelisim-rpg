@@ -2,7 +2,7 @@
 // Yalnız öneri üretir: element + biçim seçer ve operatör kelimelerini not eder; etkiyi motor (runes.ts) hesaplar.
 import type { GameState } from "./state";
 import { derle, type Derleme } from "./runes";
-import { kaynakAcik } from "./kaynak";
+import { kaynakAcik, kuralAcik } from "./kaynak";
 
 const ELEMENT: [string, string[]][] = [
   ["el_ates", ["ateş", "alev", "yangın", "yak"]], ["el_su", ["su", "suyu", "suya", "suyla", "yağmur", "ıslak", "sel"]], ["el_toprak", ["toprak", "taş", "kaya", "çamur"]],
@@ -32,9 +32,9 @@ export function cevir(s: GameState, metin: string, donAcik = false): Cevri {
   const r: string[] = []; const cevre = ws.some(w => esles(w, "çevre")) && kaynakAcik(s);
   if (cevre) r.push("AL", "k_cevre"); r.push(...els, "f_" + bicim);
   const eg = ws.findIndex(w => esles(w, "eğer")); const kos = eg >= 0 ? ws.slice(eg + 1).find(w => esles(w, "ıslak") || esles(w, "yanık") || esles(w, "donmuş")) : undefined;
-  if (cevre && kos) r.push("EGER", esles(kos, "ıslak") ? "c_islak" : esles(kos, "yanık") ? "c_yanik" : "c_donmus");
-  if (cevre && ws.some(w => esles(w, "tut"))) r.push("TUT"); if (cevre && ws.some(w => esles(w, "bağla"))) r.push("BAGLA");
-  for (const w of ws) if (cevre && esles(w, "ver")) r.push("VER");
+  if (cevre && kos && kuralAcik(s, "eger")) r.push("EGER", esles(kos, "ıslak") ? "c_islak" : esles(kos, "yanık") ? "c_yanik" : "c_donmus");
+  if (cevre && kuralAcik(s, "tut") && ws.some(w => esles(w, "tut"))) r.push("TUT"); if (cevre && kuralAcik(s, "bagla") && ws.some(w => esles(w, "bağla"))) r.push("BAGLA");
+  for (const w of ws) if (cevre && kuralAcik(s, "ver") && esles(w, "ver")) r.push("VER");
   const d = derle(r, { donAcik }); if (!d.ok) return { ok: false, els, bicim, notlar, hata: d.hata };
   if (!cevre && ws.some(w => esles(w, "çevre"))) notlar.push("Çevre kaynağı henüz açık değil, kendi manan kullanıldı.");
   return { ok: true, els, bicim, notlar: [...notlar, ...d.notlar], derleme: d };

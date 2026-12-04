@@ -41,7 +41,7 @@ describe("anahtar kelime çözücü", () => {
   });
   it("operatörler yalnız çevre kaynağı açıkken işler; etkiyi motor hesaplar", () => {
     const s = mk(); const kapali = cevir(s, "çevreden ateş topu"); expect(kapali.ok).toBe(true); expect(kapali.derleme!.borc).toBe(0);
-    s.story.reached.push("kivilcim");
+    s.story.reached.push("kivilcim", "mektup", "k_derya", "a_anne", "d_kul");
     const acik = cevir(s, "çevreden ateş topu bağla"); expect(acik.derleme!.borc).toBeGreaterThan(0); expect(acik.derleme!.olcek).toBe(2);
     expect(acik.derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top", "BAGLA"]));
   });

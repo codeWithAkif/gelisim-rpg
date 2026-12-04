@@ -306,3 +306,6 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 ## DÖN ve final seçimleri
 - **DÖN** (`engine/don.ts`, `engine/kaynak.ts`): e_kendi sonrası, çevre kaynağıyla Büyüler sayfasında seçilir. İki VER ile borç sıfırsa (dengeli) güç ×1,5 ve alan %25 büyür; VER yetmezse borç ×2. Dört sahne `kaynakGuc`, `castBorc` ve `alanCarpan` üzerinden aynı kuralı okur. İlk dengeli atış `don_ilk` bayrağını yazar: eğri güç endeksine +6 (G22) ve kendi rün dövmesinin tavanı ×1,5 (G23).
 - **Final**: üç seçenek: ertele, borcu kendi hesabıma yaz, borcu herkese yay. Üçüncüsü `don_ilk` bayrağı ister, yoksa kapalı görünür. Ana cümle ("Hiçbir şey yoktan çıkmaz…") yalnız açılışta ve finalde annenin sesiyle duyulur.
+
+## Kurallar yavaş açılır
+`engine/kaynak.ts` `KURAL_ACILIS`: VER (Annenin mektubu), TUT ve kelime çözücü (Su), BAĞLA (Annem), EĞER (O gece), DÖN (Kendi rünün). Kilitliyken kural dört sahnede de etkisizdir ve Büyüler sayfasında düğmesi görünmez; sayfada "yeni kural açılacak" notu çıkar. Açılışlar kilometre taşı metinlerinde söylenir.
