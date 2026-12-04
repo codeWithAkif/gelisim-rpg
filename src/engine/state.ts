@@ -47,6 +47,7 @@ export interface GameState {
   introDone: boolean;
   knownElements: string[];                     // annenin defterinden açılmış element sayfaları
   mana: number;
+  tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   story: { reached: string[]; flags: Record<string, number> };

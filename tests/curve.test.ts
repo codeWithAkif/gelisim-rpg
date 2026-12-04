@@ -1,8 +1,8 @@
 // Güç ve zorluk eğrisi: hedef tablo plandaki gibi, sıçramalar doğru yerde, oyuncu gücü başlangıçta düşük.
-import { test, expect } from "vitest";
+import { test, expect, describe, it } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { EGRI, GOREV_SAYISI, hedefZorluk, hedefGuc, hedefFark, oyuncuGucu, gorevNo } from "../src/engine/curve";
+import { GOREVLER, EGRI, GOREV_SAYISI, hedefZorluk, hedefGuc, hedefFark, oyuncuGucu, gorevNo } from "../src/engine/curve";
 
 test("eğri 32 görev: zorluk hiç düşmez, başlangıç ve bitiş plandaki gibi", () => {
   expect(GOREV_SAYISI).toBe(32); expect(EGRI[0]).toEqual([4, 1]); expect(EGRI[31]).toEqual([31, 32]);
@@ -20,5 +20,18 @@ test("oyuncu gücü: yeni oyunda eğrinin başında; özellik arttıkça artar; 
   const s = newGame(cfg, 1); const g0 = oyuncuGucu(cfg, s); expect(g0).toBeGreaterThanOrEqual(1); expect(g0).toBeLessThan(6);
   for (const id of ["kilic", "refleks", "bacak", "okculuk"]) if (s.attrs[id]) s.attrs[id].level = 40;
   expect(oyuncuGucu(cfg, s)).toBeGreaterThan(g0 + 10);
-  expect(gorevNo(s, 20)).toBeGreaterThanOrEqual(1); expect(gorevNo(s, 20)).toBeLessThanOrEqual(32);
+  expect(gorevNo(s)).toBeGreaterThanOrEqual(1); expect(gorevNo(s)).toBeLessThanOrEqual(32);
+});
+
+import { CHAPTERS } from "../src/content/story";
+describe("32 görev listesi", () => {
+  it("32 görev, sıralı numara, her gerçek taş hikâyede var, yeniler Faz 7'ye kadar taşsız", () => {
+    expect(GOREVLER.length).toBe(32); expect(GOREVLER.map(g => g.no)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
+    const ids = new Set(CHAPTERS.flatMap(c => c.milestones.map(m => m.id)));
+    for (const g of GOREVLER) if (!g.yeni) expect(ids.has(g.tas), g.tas).toBe(true);
+    expect(GOREVLER.filter(g => g.yeni).length).toBe(8);
+  });
+  it("gorevNo en ileri ulaşılmış taşı verir", () => {
+    const s = newGame(cfg, 4); s.story.reached.push("varis", "ilk_is", "k_selim"); expect(gorevNo(s)).toBe(12);
+  });
 });

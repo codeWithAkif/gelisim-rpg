@@ -87,3 +87,13 @@ describe("kaynak: çevre güçlü ama borçlu, dört sahne aynı değeri okur", 
     if (a && b) { expect(b.mul).toBeCloseTo(a.mul * 1.25); expect(b.kb).toBeGreaterThan(0); expect(a.kb).toBe(0); }
   });
 });
+
+describe("TUT ve VER", () => {
+  it("TUT güç ve borcu artırır; VER borcu öder, gücü kısar; kendi manada etkisiz", () => {
+    const s = newGame(cfg, 4); s.story.reached.push("kivilcim"); s.kaynak = "k_cevre";
+    const g0 = kaynakGuc(s), b0 = castBorc(s, 10);
+    s.tut = true; expect(kaynakGuc(s)).toBeCloseTo(g0 * 1.2); expect(castBorc(s, 10)).toBeCloseTo(b0 * 1.5, 1);
+    s.tut = false; s.ver = 2; expect(kaynakGuc(s)).toBeCloseTo(g0 * 0.81); expect(castBorc(s, 10)).toBe(0);
+    s.kaynak = "k_mana"; expect(kaynakGuc(s)).toBe(1); expect(castBorc(s, 10)).toBe(0);
+  });
+});

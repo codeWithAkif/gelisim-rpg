@@ -1,4 +1,5 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
@@ -363,6 +364,8 @@ export function startApp(root: HTMLElement) {
         break; }
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(false); break; }
       case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
+      case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(false); break; }
+      case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(false); break; }
       case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(false); break; }
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
         const r = experiment(cfg, s, e.els, e.form as FormId);

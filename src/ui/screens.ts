@@ -553,7 +553,7 @@ function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
   const cur = kaynakId(s);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
