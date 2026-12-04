@@ -56,7 +56,7 @@ export const CHAPTERS: Chapter[] = [
       { id: "kivilcim", title: "İlk kıvılcım", hint: "Ateş çalış: Ateş büyün 5 olunca avucunda ilk alev yanar. Her yerde çalışabilirsin.", reached: s => (s.attrs.ates?.level ?? 0) >= 5, scene: "kivilcim",
         go: { act: "session-pick", id: "calisma_ates", button: "Ateş çalış" },
         effects: { borc: 3 },
-        text: "Donan çocuk Elif'i ilk alevinle ısıttın. Isı ahırın duvarından geldi: duvar soğudu, üç kuzu öldü. Defterde BORÇ çıktı. Büyük büyü büyük borç demek. Uyursan borç biraz erir; baskını yara almadan savunursan daha çok erir. Ateş topu artık savaşta kullanılabilir: Büyü çiz, önce Alev işareti, sonra Hilal. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
+        text: "Donan çocuk Elif'i ilk alevinle ısıttın. Isı ahırın duvarından geldi: duvar soğudu, üç kuzu öldü. Defterde BORÇ yazdı: başka yerden ısı alırsan borcun artar ve çevrene daha çok kurt gelir. Uyuyunca borç azalır; baskını yaralanmadan savunursan daha çok azalır. Ateş topu artık savaşta kullanılabilir: Büyü çiz, önce Alev işareti, sonra Hilal. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
       { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
         text: "Kurtlar ateşi görünce dağıldı. Hasan uzaktan bakıp bir dua mırıldandı. Köyde biri yasak bir şey gördüğünü fısıldıyor." },

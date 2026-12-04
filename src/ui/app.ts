@@ -372,7 +372,7 @@ export function startApp(root: HTMLElement) {
         const c = cevir(s, inp?.value ?? "", donAcik(s)); e.yaz = inp?.value ?? "";
         if (c.els.length) e.els = c.els; if (c.bicim) e.form = c.bicim;
         e.cevri = c.ok && c.derleme ? `Anladım: güç ×${c.derleme.guc.toFixed(1)}, borç ${c.derleme.borc}, ölçek ${c.derleme.olcek}.${c.notlar.length ? " " + c.notlar.join(" ") : ""}` : (c.hata ?? "") + (c.notlar.length ? " " + c.notlar.join(" ") : "");
-        sfx(c.ok ? "tap" : "bad"); render(false); break; }
+        sfx(c.ok ? "tap" : "bad"); render(); break; }
       case "mpage": { const pg = takePage(s, id); if (!pg) { toast("Sayfayı burada alamazsın."); break; } persist(); render();
         playScene({ id: "sayfa_" + pg.id, beats: [
           { t: "ses", layers: [{ id: "ruzgar", vol: 0.25 }] }, { t: "gorsel", art: pg.art },
@@ -381,22 +381,22 @@ export function startApp(root: HTMLElement) {
           { t: "metin", text: "Bilmecenin cevabı bir büyü. Defter → Büyüler'de dene ya da savaşta çiz." },
         ] }, { name: s.name }, () => { render(); });
         break; }
-      case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(false); break; }
-      case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
-      case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(false); break; }
-      case "don": { s.don = !s.don; persist(); sfx("tap"); render(false); break; }
-      case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(false); break; }
-      case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(false); break; }
-      case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(false); break; }
-      case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(`Adı artık "${r.ad}".`); } else toast(r.hata); render(false); break; }
-      case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi"); if (r.ok) { persist(); toast("Dövme işlendi."); } else toast(r.hata); render(false); break; }
-      case "dovme-sil": { const r = dovmeSil(s, Number(id)); if (r.ok) { persist(); toast("Dövme silindi."); } else toast(r.hata); render(false); break; }
-      case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(false); break; }
+      case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(); break; }
+      case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(); break; }
+      case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(); break; }
+      case "don": { s.don = !s.don; persist(); sfx("tap"); render(); break; }
+      case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(); break; }
+      case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(); break; }
+      case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(); break; }
+      case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(`Adı artık "${r.ad}".`); } else toast(r.hata); render(); break; }
+      case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi"); if (r.ok) { persist(); toast("Dövme işlendi."); } else toast(r.hata); render(); break; }
+      case "dovme-sil": { const r = dovmeSil(s, Number(id)); if (r.ok) { persist(); toast("Dövme silindi."); } else toast(r.hata); render(); break; }
+      case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(); break; }
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
         const r = experiment(cfg, s, e.els, e.form as FormId);
         if ("error" in r) { toast(r.error); sfx("bad"); break; }
         e.last = { kind: r.kind, text: r.text }; sfx(r.kind === "yeni" ? "perfect" : r.kind === "patladi" ? "hurt" : r.kind === "bilinen" ? "good" : "bad"); if (r.kind === "yeni") buzz("heavy");
-        persist(); render(false); break; }
+        persist(); render(); break; }
       case "feast": { const r = feast(s); sfx(r.ok ? "good" : "bad"); toast(r.ok ? "Doyasıya yedin. Bu gece kasların daha çok gelişecek." : r.reason ?? ""); persist(); render(); break; }
       case "scav": doScav(id); break;
       case "av": doHunt(id); break;
