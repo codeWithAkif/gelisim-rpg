@@ -102,7 +102,7 @@ export const SCAV_SITES: ScavSite[] = [
     unlock: s => done(s, "akyele") ? null : "Önce sürünün başını yen" },
   { id: "karacam_sarnic", place: "karacam_sarnic", tier: 3, name: "Sarnıç mahzeni",
     desc: "Nemli taş katlar, aşağıya inen merdivenler. Eski depolar boş değil; haydutlar da bunu biliyor.",
-    floors: 4, rooms: 7, vault: true, guards: 6, raids: 3, raidSize: 3, foes: ["haydut", "kurt"], spotsPerFloor: 4,
+    floors: 4, rooms: 7, vault: true, guards: 8, raids: 4, raidSize: 4, foes: ["haydut", "kurt"], spotsPerFloor: 4,
     names: ["Fıçı", "Dolap", "Sandık", "Kasa", "Taş niş"],
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 4, n: [1, 2] }, { item: "ok", w: 3, n: [2, 5] }, { item: "ip", w: 3 }, { item: "peynir", w: 2 }, { item: "deri", w: 2 }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 1 }, { weapon: true, w: 1 }],
     unlock: s => done(s, "sarnic") ? null : "Önce Selim'in sarnıç işini bitir" },

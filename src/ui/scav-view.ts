@@ -141,12 +141,14 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   // Yakın çekim: ekranda oyuncunun katı ve bir üst katın dörtte biri görünür (VIS_FLOORS = 1,25); ölçek kat yüksekliğine bağlıdır (kat ≈ FLOOR_U birim).
   // Kamera dikeyde oyuncunun katını izler ve katlar arasında yumuşak kayar. Hem dikey hem yatay ekranda aynı.
   const VIS_FLOORS = 1.25, FLOOR_U = 40; let viewF = 0; let lastDrawT = 0;
-  const fh = () => H / VIS_FLOORS;
+  const fh = () => (H - ctrlBand()) / VIS_FLOORS;
   const sc = () => fh() / FLOOR_U;
   const camX = () => { const v = W / sc(); return v >= n.w ? n.w / 2 : Math.max(v / 2, Math.min(n.w - v / 2, n.px)); };
   const X = (x: number) => (x - camX()) * sc() + W / 2;
   const targetF = () => Math.max(0, Math.min(F - 1, Math.floor(n.py + 1e-6)));
-  const floorBottom = (f: number) => H + (viewF - f) * fh();           // f=0 en altta; görünen en alt kat ekranın dibinde
+  /** Alt kontrol şeridi (joystick, düğmeler): dünya bunun üstünde biter, nesneler kontrollerin altında kalmaz. */
+  const ctrlBand = () => Math.round(Math.min(96, H * 0.2));
+  const floorBottom = (f: number) => H - ctrlBand() + (viewF - f) * fh();           // f=0 en altta; görünen en alt kat ekranın dibinde
   const groundY = (f: number) => floorBottom(f) - 10;
   window.addEventListener("resize", layout); const ro = new ResizeObserver(() => layout()); ro.observe(stage);
 
@@ -273,6 +275,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   }
   function draw(now: number) {
     { const dtv = Math.min(0.1, (now - (lastDrawT || now)) / 1000); lastDrawT = now; const tf = targetF(); viewF = Math.abs(tf - viewF) < 0.003 ? tf : viewF + (tf - viewF) * Math.min(1, dtv * 7); }   // yatayda kamera katlar arası yumuşak kayar
+    g.fillStyle = "#1B140D"; g.fillRect(0, H - ctrlBand(), W, ctrlBand());   // kontrol şeridi
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     g.fillStyle = "#14110C"; g.fillRect(-10, -10, W + 20, H + 20);
     for (let f = F - 1; f >= 0; f--) {
