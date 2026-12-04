@@ -93,6 +93,13 @@ Oyuncu geri bildirimi, yalnız plana alındı; henüz değişiklik yapılmadı.
 - Ölçüt: oyuncu denemesinde hedefe dokunma başarı oranı artar, sıyırdı oranı hedefin altına iner; testle eşikler denetlenir.
 - Zamanlama: Faz 1'den bağımsız, küçük bir iş; istenirse tek sürümde yapılabilir.
 
+## İlerleme durumu
+- **Oyun hissi işi:** yapıldı (0.1.144): hedef noktaları %25 büyük, isabet mini oyun skoruyla orantılı (kaçınma 25, saldırı 15 puan; 50 puan ilk savaşı fazla kolaylaştırıyordu).
+- **Faz 0:** belgeler tamam. `SAVE_VERSION` artışı kayıt şeması değişince (Faz 2/5) yapılır; şimdilik değişiklik yok, `migrate` zaten eksik alanları dolduruyor.
+- **Faz 1:** `engine/curve.ts` (hedef tablo, `oyuncuGucu`, `gorevNo` iskeleti) ve `tests/curve.test.ts` eklendi. Eksik: görev listesinin 32'ye sabitlenmesi ve botla her görev noktasında ölçüm.
+- **İlke (oyuncu geri bildirimi):** başlangıç **zor** olmalı; oyuncuda hırs yaratması önemli. Bu yüzden G1–3'te güç zorluğun gerisinde kalır (eğri −3) ve savaş değişiklikleri ilk sahneleri kolaylaştırmamalı.
+- **Ertelendi:** Gifer ve animasyon işleri en sona bırakıldı.
+
 ## Faz 0'a eklenen iş
 `docs/dunya-kitabi.md`: dünyanın kuralları, cilt taslakları, bölgeler, karakterler ve zaman çizelgesi. Yeni bölüm yazmadan önce bu belgeye bakılır ve çelişki yaratacak bir şey eklenirse önce belge güncellenir.
 

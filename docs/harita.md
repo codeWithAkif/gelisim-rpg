@@ -57,6 +57,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Weather:19, XY:20, Unit:21, BattleEvent:29, Battle:44, key:68, inside:69, neighbors:70, dist:75, behind:80, planar:85, WIND_NAMES:86, Scenario:90, Plan:91, DEFAULT_PLAN:92, foeWords:95, cap:96, makeScenario:100, PrepOption:108, prepOptions:109, doPrep:120, prepDone:128, planCost:131, Advice:140, assessPlan:142, player:181, allies:182, enemies:183, unitAt:184, unitById:185, maxHp:187, enemySpots:197, createBattle:211, weatherEnv:273, ctxAt:280, moveRange:286, sightRange:291, visible:297, knownWeakPoints:304, discoverable:309 … (+31)
 - **config.ts** (80 satır) — Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
   Link:7, Attribute:8, Activity:16, Derived:22, Environment:26, Item:30, Category:35, Giver:36, Importance:37, RepDim:38, Element:39, Combo:40, Spell:41, GameConfig:43, Config:50, config:79
+- **curve.ts** (32 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
+  EGRI:8, GOREV_SAYISI:13, hedefZorluk:15, hedefGuc:16, hedefFark:18, GUC_OZELLIKLERI:21, GUC_OLCEK:22, oyuncuGucu:24, gorevNo:29
 - **derived.ts** (59 satır) — Türetilmiş değerler (kritik, kaçınma, isabet…) = taban + Σ katsayı × özellik, sonra ekipman bonusu, sonra ortam yüzdesi. Anatomi bilgisi hedefin türüne göre seç
   Context:7, envPct:16, effectiveAttr:28, DerivedBreakdown:33, derived:35, maxMana:56
 - **encounter.ts** (91 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
@@ -123,8 +125,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   elementName:10, matterOf:13, cellSpellId:22, spellSequence:26, SynthResult:32, synthesize:34, discover:45, discovered:48, EXPERIMENT:51, ExperimentResult:52, experiment:53, cellCount:69, pageFound:72, pageSolved:73, pagesAt:75, pagesWaiting:77, takePage:78
 - **thresholds.ts** (88 satır) — Eşikler: bir özellik belli bir seviyeye gelince açılan somut şey. Yeni kural yok; oyunda zaten var olan kapılar (zayıf noktalar, el işi, yapılar, büyüler, harab
   Threshold:12, allThresholds:21, met:45, crossedThresholds:52, nextThreshold:65, CORE_ATTRS:76, attrShown:81
-- **timing.ts** (111 satır) — Zamanlama ve mini oyun hesapları (DOM yok). Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler: refleksi yüksek karakterde savuş
-  MiniKind:6, MINI_NAMES:23, miniFor:27, skillEase:31, miniEase:34, Grade:37, grade:42, attackWindow:51, attackTimingMods:60, dodgeWindow:68, dodgeMods:75, dodgeMod:81, rhythmScore:85, sessionRounds:99, MAX_FOCUS_BONUS:101, sessionBoost:106
+- **timing.ts** (118 satır) — Zamanlama ve mini oyun hesapları (DOM yok). Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler: refleksi yüksek karakterde savuş
+  MiniKind:6, MINI_NAMES:23, miniFor:27, skillEase:31, miniEase:34, Grade:37, grade:42, HEDEF_PAY:51, DODGE_MINI_ISABET:53, attackWindow:55, attackTimingMods:64, dodgeWindow:73, dodgeMods:80, dodgeMod:88, rhythmScore:92, sessionRounds:106, MAX_FOCUS_BONUS:108, sessionBoost:113
 - **trade.ts** (172 satır) — Kervan ticareti: ucuz al, uzağa götür, pahalı sat. Kervan oyun günleriyle yol alır; sonucu her gece uykuda işlenir. Yolun tehlikesi yola çıkmadan görünür: izci 
   Caravan:12, TradeState:13, tradeOf:15, tradeOpen:18, postAt:20, openPosts:25, goodValue:31, buyPrice:35, routeDanger:37, sellTotal:41, capacity:48, nextCartCost:49, buyCart:50, cartsBusy:59, cartsFree:60, guardPower:65, ambushChance:71, repelNeed:73, CaravanPlan:75, planCaravan:76, sendCaravan:97, CaravanReport:109, nightlyTrade:110, hasPaper:144, papersAt:146, buyPaper:147, feastHere:159, feast:164
 - **travel.ts** (93 satır) — Yolculuk: yerler arası en kısa yol, süre ve yorgunluk. Yürümek bacağı ve dayanıklılığı geliştirir.
@@ -167,8 +169,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gesture-view.ts** (403 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
-  FoeArt:63, foeArt:64, slashPrompt:83, dodgePrompt:163, runePrompt:226, castDrawPrompt:267, pushPrompt:316, bowPrompt:345
+- **gesture-view.ts** (404 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
+  FoeArt:64, foeArt:65, slashPrompt:84, dodgePrompt:164, runePrompt:227, castDrawPrompt:268, pushPrompt:317, bowPrompt:346
 - **guide.ts** (31 satır) — İlk girişte öğüt: konuşanın portresi, sayfa sayfa kısa cümleler, en sonda "Başla". Bir kez gösterilir (s.story.flags.ogretici_<anahtar>); sonra doğrudan oyuna g
   withGuide:9
 - **intro.ts** (35 satır) — Giriş görselleri: çizilmiş sahne görseli varsa o, yoksa titrek çizgili eskiz (ana menüde kullanılır). Oyunun açılışı artık sahne olarak oynar: content/scenes.ts
