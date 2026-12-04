@@ -54,13 +54,16 @@ export function stealthGoal(ids: string[], ctx: Context): "sizma" | "pusu" | "ka
   if (ctx === "yol") return "kacis";
   return ids.every(isHuman) && !ids.some(isBoss) ? "sizma" : "pusu";
 }
+/** Barikat savaş modu, Dülger Veli'den "İlk barikat" öğrenilene dek kapalı (dört sahne: kuşatma, nöbet, harabe kapısı, devriye). */
+export const barikatAcik = (s: GameState) => s.story.reached.includes("t_barikat");
+export const BARIKAT_KILIT = "Önce Dülger Veli'den barikat kurmayı öğren (İlk barikat işi).";
 export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOption[] {
   const human = ids.some(isHuman); const goal = stealthGoal(ids, ctx);
   const tired = s.energy < 15 ? "Bu yorgunlukla olmaz; dinlen." : undefined;
   return [
     { id: "yakin", name: "Göğüs göğüse", desc: "Araziyi oku, nereden gireceğini seç, sırayla vuruş.", outcome: "Hepsini yenersen iş biter.", ok: !tired, reason: tired },
     { id: "barikat", name: "Barikat kur", desc: `Kazık çak, ${s.pet ? "köpeğini yerleştir, " : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
-      outcome: ctx === "yol" ? "Atlatırsan yoluna devam edersin." : "Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir.", ok: !tired, reason: tired },
+      outcome: ctx === "yol" ? "Atlatırsan yoluna devam edersin." : "Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir.", ok: !tired && barikatAcik(s), reason: !barikatAcik(s) ? BARIKAT_KILIT : tired },
     { id: "gizlen", name: goal === "kacis" ? "Gizlenip kaç" : goal === "sizma" ? "Gizlenip sız" : "Gizlenip pusu kur",
       desc: human ? "Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç." : "Rüzgârın altından git; kurtlar gözden önce kokunu alır.",
       outcome: goal === "kacis" ? "Görünmeden geçersen savaş olmaz." : goal === "sizma" ? "Görünmeden içeri girersen iş savaşsız biter." : "Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar.",

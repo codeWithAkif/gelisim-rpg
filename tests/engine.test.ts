@@ -108,12 +108,14 @@ describe("görevler", () => {
     walkQuest(cfg, s, "mesaj");
     expect(repOf(s, "taspinar", "taninirlik")).toBe(1);
     expect(s.inventory.peynir).toBe(1);
+    expect(questList(s).find(q => q.def.id === "agil_nobet")!.status).toBe("kilitli");   // yarın (günde en çok 2 görev)
+    s.day = 2;
     expect(questList(s).find(q => q.def.id === "agil_nobet")!.status).toBe("yeni");   // önce gece ağılda nöbet
     expect(questList(s).find(q => q.def.id === "kurt")!.status).toBe("kilitli");
   });
 
   it("ağılda nöbet gece tutulur: gündüz başlanırsa akşam beklenir; sonra kurt avı açılır", () => {
-    const s = newGame(cfg, 1); s.quests.mesaj = { status: "bitti", count: 1 }; s.location = "yayla";
+    const s = newGame(cfg, 1); s.day = 3; s.quests.mesaj = { status: "bitti", count: 1 }; s.location = "yayla";
     acceptQuest(s, "agil_nobet"); const r = walkQuest(cfg, s, "agil_nobet");
     expect("error" in r).toBe(false); expect(s.minute).toBeGreaterThanOrEqual(NIGHT_START + 180);
     expect(questList(s).find(q => q.def.id === "kurt")!.status).toBe("yeni");
@@ -177,11 +179,16 @@ describe("hikâye", () => {
     s.quests.annenin_izi = { status: "bitti", count: 1 };
     const got = advanceStory(s).map(m => m.id);
     expect(got).toEqual(["ilk_is", "suru", "iz"]);
-    expect(s.knownElements).toContain("el_ates");
+    expect(s.knownElements).not.toContain("el_ates");        // yaprak mühürlü: tanışma görevleri boyunca büyü yok
     s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1;
-    expect(advanceStory(s).map(m => m.id)).toEqual(["kivilcim", "ates_kurt"]);
+    expect(advanceStory(s)).toHaveLength(0);                   // tanışma görevleri bitmeden büyü yok
+    s.quests.t_gece = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["t_gece"]);
+    expect(s.knownElements).toContain("el_ates");            // yaprak gece ateşinde açılır
+    expect(advanceStory(s)).toHaveLength(0);                   // büyü en erken 11. günde
+    s.day = 11; expect(advanceStory(s).map(m => m.id)).toEqual(["kivilcim"]);
+    s.day = 12; expect(advanceStory(s).map(m => m.id)).toEqual(["ates_kurt"]);
     s.quests.akyele = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["suru_basi"]);
-    s.day += 1; expect(advanceStory(s).map(m => m.id)).toEqual(["mektup"]);
+    s.day = 16; expect(advanceStory(s).map(m => m.id)).toEqual(["mektup"]);
   });
 });
 

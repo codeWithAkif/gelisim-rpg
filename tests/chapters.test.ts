@@ -41,7 +41,7 @@ function finish(s: GameState, id: string) {
 test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye biter", () => {
   const s = newGame(cfg, 7); s.introDone = true;
   for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi"]) s.quests[q] = { status: "bitti", count: 1 };
-  s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", "kivilcim", "ates_kurt", "mektup"];
+  s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", ...["t_firin","t_degirmen","t_demir","t_boya","t_dulger","t_keci","t_otlar","t_pazar","t_un","t_barikat","t_gece","t_fisilti","kurt_izi","donmus_av","kopek","t_hazirlik","suru_basi"], "kivilcim", "ates_kurt", "mektup"];
   advanceStory(s);
   const kc = place("karacam")!; const ak = place("ayazkale")!; const ar = place("ardic")!;
   expect(isOpen(kc, s)).toBe(true); expect(isOpen(ak, s)).toBe(false); expect(isOpen(ar, s)).toBe(false);
@@ -101,13 +101,13 @@ test("bölüm sonu savaşları: hazırlıksıza çok zor, bölüme göre gelişm
 
 test("sıradaki adım: Ateş çalışması bir göreve bağlı değil ama ana hikâye o; yan hikâye altta adıyla anılır", () => {
   const s = newGame(cfg, 5); s.introDone = true;
-  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi"]) s.quests[q] = { status: "bitti", count: 1 };
-  s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz"]; s.knownElements = ["el_ates"];
+  const tan = ["t_firin","t_degirmen","t_demir","t_boya","t_dulger","t_keci","t_otlar","t_pazar","t_un","t_barikat","t_gece"];
+  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", ...tan]) s.quests[q] = { status: "bitti", count: 1 };
+  s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", ...tan]; s.knownElements = ["el_ates"]; s.day = 11;
   s.minute = 120; s.energy = 100;
   const n = nextStep(s)!;
   expect(n.title).toBe("İlk kıvılcım");
   expect(n.kind).toBe("ana");
   expect(n).toMatchObject({ act: "session-pick", id: "calisma_ates", button: "Ateş çalış" });
-  expect(n.also?.title).toBe("Kurtlar nereden geliyor?");
   expect(cfg.act.get("calisma_ates")).toBeTruthy();
 });

@@ -6,6 +6,7 @@ import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
 import { REGION_NAMES } from "../content/map";
 import { applyGain, type GainReport } from "./progression";
+import { dostArttir, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 
@@ -18,6 +19,8 @@ export function questList(s: GameState): QuestView[] {
     if (def.retiredBy && s.quests[def.retiredBy]?.status === "bitti") return { def, status: "bitti" as const };
     if (st === "bitti" && !def.repeatable) return { def, status: "bitti" };
     if (st === "aktif") return { def, status: "aktif" };
+    if (def.gun && s.day < def.gun) return { def, status: "kilitli", reason: "Bugünlük bu kadar; yarın gel" };
+    if (def.siege && !s.story.reached.includes("t_barikat")) return { def, status: "kilitli", reason: "Önce Veli'den barikat kurmayı öğren" };
     const missing = (def.requires ?? []).filter(r => s.quests[r]?.status !== "bitti");
     if (missing.length) return { def, status: "kilitli", reason: "Önce: " + missing.map(m => QUESTS.find(q => q.id === m)?.title).join(", ") };
     return { def, status: "yeni" };
@@ -46,19 +49,21 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
   const extra = bonus ? bonusMoney(def.rewards.money ?? 0, bonus) : 0;
-  s.money += (def.rewards.money ?? 0) + extra;
+  const para = Math.round((def.rewards.money ?? 0) * (tepki(s, def.giverNpc) === "korku" ? 0.5 : 1));
+  s.money += para + extra;
   const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
   const gains: GainReport = {};
   for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n, gains);
   if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
   const relics: Relic[] = [];
   for (const r of def.rewards.relics ?? []) { const g = grantRelic(cfg, s, r, gains); if (g) relics.push(g); }
+  dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
   for (const n of [def.giverNpc, "ayse"]) if (!s.metNpcs.includes(n)) s.metNpcs.push(n);
   if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");
   log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
   if (def.afterText && count === 1) log(s, def.afterText, "quest");
-  return { items, money: (def.rewards.money ?? 0) + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
+  return { items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
 }
 
 /** Savaşsız görevi yerinde bitirir (yolculuk ayrıca haritadan yapılır). */

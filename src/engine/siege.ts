@@ -19,7 +19,7 @@ import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
-import { barricadeCount, barricadeMul } from "./engineering";
+import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 
@@ -32,7 +32,7 @@ export interface SiegeDef { id: string; name: string; waves: SiegeWave[]; ground
 
 export interface Barricade { id: number; x1: number; y1: number; x2: number; y2: number; hp: number; max: number; kind: "kazik" | "buz" }
 export interface Foe { id: number; def: string; x: number; y: number; hp: number; max: number; speed: number; dmg: [number, number]; atkCd: number; slowT: number; stunT: number; burnT: number; side: number; r: number; human: boolean; flee?: boolean;
-  burnDps?: number; burnAcc?: number; wetT?: number }   // tutuşunca saniyede kaç can yanar; birikmiş kesir
+  burnDps?: number; burnAcc?: number; wetT?: number; civiT?: number }   // tutuşunca saniyede kaç can yanar; birikmiş kesir
 export interface Zone { x: number; y: number; r: number; kind: "ates" | "camur"; t: number; dps?: number }   // dps: alevin saniyelik yakması
 export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: number; crit: boolean; life: number }
 export type SiegeFx =
@@ -46,7 +46,7 @@ export interface Siege {
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
   hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number;
-  budget: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
+  budget: number; civi: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
   pet?: { x: number; y: number; px: number; py: number; hp: number; max: number; cd: number; down?: boolean };
   helpers: { id: string; name: string; role: string; x: number; y: number; cd: number; dmg: [number, number]; range: number }[];
   queue: { def: string; at: number; side: number }[];
@@ -66,7 +66,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
     borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
-    meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
+    meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
   };
@@ -299,6 +299,8 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     }
     let mx = dx / L * sp * dt, my = dy / L * sp * dt;
     const block = sg.barricades.find(b => b.hp > 0 && segDist(f.x + mx, f.y + my, b) < f.r);
+    if (f.civiT) f.civiT = Math.max(0, f.civiT - dt);
+    if (block && block.kind === "kazik" && !f.civiT) { f.civiT = CIVI_ARALIK; damage(sg, f, sg.civi, "kilic"); if (f.hp <= 0) continue; }   // çivi: değen can kaybeder
     if (block) {
       if (!f.human && sg.def.ground !== "tas") {
         // kurtlar dolanır: barikat boyunca kayar

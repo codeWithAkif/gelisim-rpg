@@ -1,3 +1,4 @@
+import { TASPINAR_NPCS, TASPINAR_QUESTS, TASPINAR_GUN } from "./taspinar";
 import { CHAPTER_MAPS, CHAPTER_QUESTS, CHAPTER_NPCS, CHAPTER_ENEMIES } from "./chapters";
 // Oyun tarafı içerik: config editöründe henüz ekranı olmayan veriler.
 // İleride editöre "Dünya" sekmesi eklenince buradan taşınacak.
@@ -137,6 +138,7 @@ export interface QuestDef {
   night?: boolean;       // gece yapılır: gündüz başlanırsa akşam beklenir (saat ilerler)
   scene?: string;        // bitince ödül penceresi yerine bu sahne oynar (content/scenes.ts)
   before?: string;       // savaştan önce bir kez oynanan sahne (ör. Hasan pusuyu öğretir)
+  gun?: number;          // en erken hangi günde açılır (günde en çok 2 görev: Taşpınar akışı)
   needPaper?: string;    // bu iş için parayla alınan bir belge gerekir (content/trade.ts PAPERS)
 }
 export const QUESTS: QuestDef[] = [
@@ -173,13 +175,13 @@ export const QUESTS: QuestDef[] = [
     rewards: { items: { deri: 1, peynir: 1 }, money: 3, note: "Sabah Hasan ağılı saydı: tek kuzu eksik değil. Bir deri, bir peynir ve üç bakır." },
   },
   {
-    id: "kurt_izi", title: "Kurtlar nereden geliyor?", giverNpc: "hasan", importance: "onemli", scene: "karaca", minutes: 60, requires: ["kurt"], at: "koru", doneText: "İzleri sür",
+    id: "kurt_izi", title: "Kurtlar nereden geliyor?", giverNpc: "hasan", importance: "onemli", scene: "karaca", minutes: 60, requires: ["kurt"], after: "t_fisilti", at: "koru", doneText: "İzleri sür",
     text: "\"Bu dağda otuz yıldır çobanım, hiç bu kadar kurt görmedim,\" diyor Hasan. İzler Meşe korusunun kuzeyine çıkıyor. Nereden geldiklerini bul.",
     rewards: { money: 3, gains: { iz_surme: 1.5, koku: 0.8 }, note: "İzleri sürmek sana iz okumayı öğretti. Hasan üç bakır verdi." },
     afterText: "İzler korunun kuzeyinde, eski bir kaya yarığında bitiyor. Yarığın ağzında, yazın ortasında donmuş bir karaca yatıyor; tüyleri kırağı tutmuş. Kurtlar avlarının peşinden aşağı inmiş.",
   },
   {
-    id: "kopek", title: "Öksüz yavru", giverNpc: "hasan", importance: "basit", minutes: 20, requires: ["kurt_izi"], at: "yayla", doneText: "Yavruyu al",
+    id: "kopek", title: "Öksüz yavru", giverNpc: "hasan", importance: "basit", minutes: 20, requires: ["donmus_av"], at: "yayla", doneText: "Yavruyu al",
     text: "Kurtlar Hasan'ın çoban köpeğini parçalamış; geriye bir yavru kalmış. \"Bana bakacak gücüm yok,\" diyor Hasan. \"Sen gezersin, o da seninle gezsin.\"",
     rewards: { pet: "kopek", items: { ekmek: 1 }, note: "Kara kulaklı bir yavru. Adı Karabaş. Hasan bir ekmek de sıkıştırdı." },
     afterText: "Karabaş ilk gün peşinden ayrılmadı. Burnu senin göremediğin şeyleri buluyor; büyüdükçe kurtlara karşı da yanında duracak.",
@@ -191,7 +193,7 @@ export const QUESTS: QuestDef[] = [
     afterText: "Zehra uzun süre sustu. \"Kuzeyde ısı çekiliyor. Önce otlar, sonra karacalar, sonra kurtlar iniyor. Sürüyü Akyele dediğimiz yaşlı bir dişi yönetiyor; boynunda beyaz yele var. O düşerse sürü dağılır, yoksa her gece yenisi gelir.\"",
   },
   {
-    id: "akyele", title: "Sürünün başı", giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], at: "koru",
+    id: "akyele", title: "Sürünün başı", giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], after: "t_hazirlik", at: "koru",
     text: "Muhtar Ayşe köyü topladı: kurtlar artık köyün tavuklarına iniyor. Akyele'nin inine git ve sürüyü dağıt. Kolay olmayacak; hazırlanmadan gitme.",
     battle: { enemies: ["akyele", "kurt", "kurt"], map: "in" },
     rewards: { items: { kurt_postu: 1 }, money: 15, relics: ["akyele_disi"], note: "Köy on beş bakır topladı. Akyele'nin postu artık senin." },
@@ -265,7 +267,8 @@ export const MAPS: Record<string, BattleMap> = {
 };
 export const MAP_CHARS: Record<string, Terrain> = { ".": "cayir", ",": "uzun_ot", "~": "camur", "^": "kaya", T: "tepe", "=": "su", "*": "agac", k: "kar" };
 Object.assign(MAPS, CHAPTER_MAPS);
-QUESTS.push(...CHAPTER_QUESTS);
-NPCS.push(...CHAPTER_NPCS);
+QUESTS.push(...TASPINAR_QUESTS, ...CHAPTER_QUESTS);
+for (const q of QUESTS) if (TASPINAR_GUN[q.id] !== undefined) q.gun = TASPINAR_GUN[q.id];
+NPCS.push(...TASPINAR_NPCS, ...CHAPTER_NPCS);
 Object.assign(ENEMIES, CHAPTER_ENEMIES);
 for (const id of ["kar_kurdu"]) ENEMIES[id].weakPoints = ENEMIES.kurt.weakPoints;

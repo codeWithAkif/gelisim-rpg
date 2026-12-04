@@ -13,7 +13,7 @@ function advanceStory0(s: GameState, out: Milestone[]): Milestone[] {
   for (let changed = true; changed;) {
     changed = false;
     for (const ch of CHAPTERS) for (const m of ch.milestones) {
-      if (s.story.reached.includes(m.id) || !m.reached(s)) continue;
+      if (s.story.reached.includes(m.id) || (m.gun && s.day < m.gun) || !m.reached(s)) continue;
       s.story.reached.push(m.id);
       const e = m.effects;
       if (e?.learnElement && !s.knownElements.includes(e.learnElement)) s.knownElements.push(e.learnElement);

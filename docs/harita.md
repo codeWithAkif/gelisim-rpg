@@ -22,11 +22,11 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Guide:3, GUIDES:4
 - **hunt.ts** (9 satır) — Av: hikâyeden bağımsız, istediğin zaman çıkıp yabanda dövüşmek (altıgen savaş, barikat ya da gizlenme). Yalnız vahşi yerlerde; her sefer biraz zaman ve enerji a
   Hunt:3, HUNTS:4, HUNT_MINUTES:8
-- **map.ts** (53 satır) — Dünya haritası: yerler, yollar ve kim nerede. Koordinatlar ülke haritası birimidir (1000 × 1400). Taşpınar vadisi haritanın ortasında; uzak yerler sonraki bölüm
-  Place:6, PLACES:14, Road:24, ROADS:30, NPC_PLACE:45, REGION_NAMES:46, ACTIVITY_PLACES:48, SHOP_PLACE:51, START_PLACE:52
+- **map.ts** (54 satır) — Dünya haritası: yerler, yollar ve kim nerede. Koordinatlar ülke haritası birimidir (1000 × 1400). Taşpınar vadisi haritanın ortasında; uzak yerler sonraki bölüm
+  Place:7, PLACES:15, Road:25, ROADS:31, NPC_PLACE:46, REGION_NAMES:47, ACTIVITY_PLACES:49, SHOP_PLACE:52, START_PLACE:53
 - **mother-pages.ts** (31 satır) — Annenin deney sayfaları: defterden kopup dünyaya dağılmış bilmeceler. Her biri bir imza büyüyü anlatır; cevabı oyuncu kendisi bulur (Defter → Büyüler → Deney ya
   MotherPage:3, MOTHER_PAGES:7, motherPage:30
-- **notlar.ts** (51 satır) — Defterin kenar notları (Faz 8): oyuncunun seçimine ve keşfine göre defter kendi kendine not düşer. Düz cümleler, tek fikir.
+- **notlar.ts** (53 satır) — Defterin kenar notları (Faz 8): oyuncunun seçimine ve keşfine göre defter kendi kendine not düşer. Düz cümleler, tek fikir.
   Not:5, NOTLAR:6
 - **okuma.ts** (12 satır) — Dünyayı okuma: yerlerde taşa, ağaca, duvara kazınmış rün işaretleri. Kaynağı okuyabilmek için işaretteki maddeleri bilmek gerekir. Okuyunca kısa bir not düşer v
   Isaret:3, ISARETLER:4, isaret:11
@@ -34,27 +34,31 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   PetType:5, PET_TYPES:11
 - **relics.ts** (39 satır) — Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar. Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
   Relic:5, RELICS:6
-- **scenes.ts** (835 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
-  MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:22, Scene:23, SCENES:29, SPEAKERS:806, sisSides:822, fill:834
+- **scenes.ts** (913 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
+  MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:22, Scene:23, sahneSec:32, SCENES:36, SPEAKERS:882, sisSides:900, fill:912
 - **spells.ts** (16 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:6, RELIC_SPELLS:15
-- **story.ts** (180 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Özet (oyuncuya parça parça açılır): Annen bir Ölçer'di: büyüyü dua değil hesap olarak gören, ateşi
-  IntroPage:15, INTRO:16, Milestone:23, Chapter:36, CHAPTERS:41, ELEMENT_PAGES:172
+- **story.ts** (216 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Özet (oyuncuya parça parça açılır): Annen bir Ölçer'di: büyüyü dua değil hesap olarak gören, ateşi
+  IntroPage:15, INTRO:16, Milestone:23, Chapter:37, CHAPTERS:42, ELEMENT_PAGES:208
 - **synthesis.ts** (134 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
   FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, Fx:54, formMismatch:56, BOOK_CELLS:66, SIGNATURES:72, generateSpell:99, synthSpells:125
+- **taspinar-sahne.ts** (134 satır) — Taşpınar tanışma sahneleri (Bölüm 1, G6–G25): her köylünün bir huyu var; cümleler kısa ve düz.
+  TASPINAR_SPEAKERS:8, TASPINAR_SCENES:13
+- **taspinar.ts** (78 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüleri tanıma, günde en çok 2 görev, büyü 17. görevde (en erken 11. gün). Bu dosya yalnız tür alır (world.ts içe aktarır)
+  TASPINAR_NPCS:5, TASPINAR_NPC_PLACE:10, TASPINAR_GUN:13, TASPINAR_TAS_GUN:19, TASPINAR_QUESTS:24
 - **trade.ts** (60 satır) — Kervan ticareti: mallar, ticaret yerleri, yollar ve belgeler (parayla alınan, hikâyenin kapısını açan kâğıtlar). Kurallar engine/trade.ts içinde. Editörde karşı
   Region:5, Good:6, GOODS:8, good:20, TRADE_POSTS:23, REGION_NAMES:24, Route:27, ROUTES:28, route:36, CART_CAP:39, CART_COSTS:40, Paper:43, PAPERS:44, paper:54, FEAST_BONUS:58, FEAST_COST:59
 - **travel-events.ts** (30 satır) — Yolda karşına çıkabilecekler. Her olayın koşulu, ağırlığı ve seçenekleri var; sonuçları engine/journey.ts uygular.
   TravelEventDef:3, TRAVEL_EVENTS:8
-- **world.ts** (272 satır)
-  ItemKind:5, GameItem:6, GAME_ITEMS:19, Craft:47, CRAFTS:49, SHOP:55, MARKETS:57, CONFIG_PRICES:63, CONFIG_WEAPON_DAMAGE:66, CONFIG_ARMOR:67, Npc:69, NPCS:70, teacherOf:78, Terrain:80, TerrainInfo:81, TERRAIN:82, WeakPoint:93, FoeWords:94, WOLF_WORDS:95, EnemyDef:96, ENEMIES:103, AMBUSH_MAP:123, QuestDef:125, QUESTS:142, MapStart:203, BattleMap:204, MAPS:206, MAP_CHARS:266
+- **world.ts** (275 satır)
+  ItemKind:6, GameItem:7, GAME_ITEMS:20, Craft:48, CRAFTS:50, SHOP:56, MARKETS:58, CONFIG_PRICES:64, CONFIG_WEAPON_DAMAGE:67, CONFIG_ARMOR:68, Npc:70, NPCS:71, teacherOf:79, Terrain:81, TerrainInfo:82, TERRAIN:83, WeakPoint:94, FoeWords:95, WOLF_WORDS:96, EnemyDef:97, ENEMIES:104, AMBUSH_MAP:124, QuestDef:126, QUESTS:144, MapStart:205, BattleMap:206, MAPS:208, MAP_CHARS:268
 
 ## src/engine
 
-- **actions.ts** (135 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+- **actions.ts** (136 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
   PlaceAction:25, placeActions:30, nextHint:79, NextStep:89, nextStep:92
-- **borc.ts** (29 satır) — Denge borcu: büyü dışarıdan güç çekince dünyada borç birikir (rün dili, kaynak k_cevre/k_ocak). Saf kural dosyası (DOM yok). Borç oyuncunun kendi mana'sından ay
-  BORC_ESIK:5, BORC_TAVAN:6, BORC_GUNLUK_AZALMA:7, borc:9, borcKademe:10, borcEkle:14, borcOde:20, borcGun:24, borcBaski:26, borcKurtVar:28
+- **borc.ts** (31 satır) — Denge borcu: büyü dışarıdan güç çekince dünyada borç birikir (rün dili, kaynak k_cevre/k_ocak). Saf kural dosyası (DOM yok). Borç oyuncunun kendi mana'sından ay
+  BORC_ESIK:6, BORC_TAVAN:7, BORC_GUNLUK_AZALMA:8, borc:10, borcKademe:11, borcEkle:15, borcOde:22, borcGun:26, borcBaski:28, borcKurtVar:30
 - **boss.ts** (25 satır) — Bekçibaşı (harabe patronu) saldırı kalıpları: hazırlık (uyarı), icra, sersemleme. Saf veri ve küçük yardımcılar (DOM yok). Oyuncu kalıbı görüp kaçabilir: atılma
   BossMove:3, BossPat:4, BOSS:5, ATILIS_REACH:13, bossPhase:14, bossTempo:16, chooseMove:18, inLane:24
 - **cevirmen.ts** (42 satır) — Anahtar kelime çözücü: yazdığın cümleden rün dizisini çıkarır (AI yok, tamamen çevrimdışı). Yalnız öneri üretir: element + biçim seçer ve operatör kelimelerini 
@@ -65,10 +69,12 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Weather:22, XY:23, Unit:24, BattleEvent:32, Battle:47, key:72, inside:73, neighbors:74, dist:79, behind:84, planar:89, WIND_NAMES:90, Scenario:94, Plan:95, DEFAULT_PLAN:96, foeWords:99, cap:100, makeScenario:104, PrepOption:114, prepOptions:115, doPrep:126, prepDone:134, planCost:137, Advice:146, assessPlan:148, player:187, allies:188, enemies:189, unitAt:190, unitById:191, maxHp:193, enemySpots:203, createBattle:217, weatherEnv:280, ctxAt:287, moveRange:293, sightRange:298, visible:304, knownWeakPoints:311, discoverable:316 … (+31)
 - **config.ts** (80 satır) — Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
   Link:7, Attribute:8, Activity:16, Derived:22, Environment:26, Item:30, Category:35, Giver:36, Importance:37, RepDim:38, Element:39, Combo:40, Spell:41, GameConfig:43, Config:50, config:79
-- **curve.ts** (59 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
-  EGRI:9, GOREV_SAYISI:14, hedefZorluk:16, hedefGuc:17, hedefFark:19, GUC_OZELLIKLERI:22, GUC_OLCEK:23, MIKRO:25, mikroGuc:26, oyuncuGucu:28, Gorev:33, GOREVLER:35, gorevNo:45, ZORLUK_ADIM:50, zorlukOlcek:51, GUC_HISSI:57, gucCarpan:58
+- **curve.ts** (75 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
+  EGRI:9, GOREV_SAYISI:14, egriNo:17, hedefZorluk:25, hedefGuc:26, hedefFark:28, GUC_OZELLIKLERI:31, GUC_OLCEK:32, MIKRO:34, DON_MIKRO:35, mikroGuc:36, oyuncuGucu:38, Gorev:43, GOREVLER:52, gorevNo:61, ZORLUK_ADIM:66, zorlukOlcek:67, GUC_HISSI:73, gucCarpan:74
 - **derived.ts** (59 satır) — Türetilmiş değerler (kritik, kaçınma, isabet…) = taban + Σ katsayı × özellik, sonra ekipman bonusu, sonra ortam yüzdesi. Anatomi bilgisi hedefin türüne göre seç
   Context:7, envPct:16, effectiveAttr:28, DerivedBreakdown:33, derived:35, maxMana:56
+- **don.ts** (8 satır) — DÖN: Lonca'nın yasakladığı döngü rünü. Çevre kaynağıyla ve e_kendi sonrası açılır. Dengeli DÖN (iki VER ile borç sıfır) güçlü ve geniştir; dengesiz DÖN borcu ka
+  DON_GUC:4, donAcikMi:5, donSecili:6, donDengeli:7
 - **encounter.ts** (91 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
   isBoss:10, isHuman:11, encounterSeed:14, rollFoes:24, Bonus:37, bonusOf:38, bonusMoney:41, Mode:46, Context:47, ModeOption:48, stealthGoal:53, modeOptions:57, siegeFromFoes:72, groundOf:87
 - **engineering.ts** (102 satır) — Mühendislik atölyesi: kalıcı yapılar yapılır, geliştirilir, sökülür. DOM yok. Yapılar tükenmez: kuşatmada ve savaş hazırlığında kullanılır, sonra yerinde durur.
@@ -91,8 +97,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   ItemInfo:11, itemInfo:12, DEFAULT_BAG:19, bagOf:20, POUCH_SHARE:22, pouchSlots:23, pouchesOf:24, capacity:25, attachPouch:31, detachPouch:39, InvTab:47, INV_TABS:48, inTab:55, Stack:58, stacks:59, slotsUsed:69, addItem:72, removeItem:84, freeCount:89, equip:93, unequip:112, drop:118, buy:123, craftCheck:134, craftById:139, completeCraft:141
 - **journey.ts** (171 satır) — Yolculuk haritada gerçek zamanlı ama sıkıştırılmış ilerler: oyunda 1 saatlik yol ≈ 10 sn. Oyun saati yolun gerçek süresi kadar ilerler. Yolda sürprizler çıkar; 
   JourneyEvent:13, MS_PER_GAME_MIN:15, Journey:17, startJourney:40, journeyProgress:63, journeyLeftMs:68, journeyPoint:73, dueEvent:82, pauseJourney:88, resumeJourney:89, canUseChoice:91, EventOutcome:96, resolveEvent:98, finishJourney:148, turnBack:161
-- **kaynak.ts** (33 satır) — Büyünün kaynağı (rün dilindeki AL): kendi manan ya da çevre. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur. Çevre: büyü daha güç
-  KaynakId:6, KAYNAK_AYAR:7, TUT_GUC:13, Eger:15, EGER_VAR:16, egerSecili:17, baglaAcik:18, alanCarpan:19, egerMul:20, kaynakAcik:21, kaynakId:22, kaynakGuc:25, castBorc:27, donAcik:32
+- **kaynak.ts** (38 satır) — Büyünün kaynağı (rün dilindeki AL): kendi manan ya da çevre. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur. Çevre: büyü daha güç
+  KaynakId:7, KAYNAK_AYAR:8, TUT_GUC:14, KURAL_ACILIS:17, Kural:18, kuralAcik:19, Eger:20, EGER_VAR:21, egerSecili:22, baglaAcik:23, alanCarpan:24, egerMul:25, kaynakAcik:26, kaynakId:27, kaynakGuc:30, castBorc:32, donAcik:37
 - **kendirun.ts** (31 satır) — Rün stüdyosu (Faz 4): bildiğin bir büyüye kendi adını verirsin (makro rün). Ad her yerde görünür: savaş listesi, defter, anlatım. Saf kural dosyası (DOM yok). A
   AD_EN_AZ:6, adHakki:8, adTemizle:9, adVer:11, adSil:22, uygulaAdlar:25, asilAd:28, buyuAdi:30
 - **magic.ts** (180 satır) — Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek, ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam
@@ -109,8 +115,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Pet:8, petType:10, fill:13, companion:17, homePets:18, homeSlots:20, petMul:24, moodWord:28, perksOf:29, doing:31, tickPets:41, Act:56, feed:57, caress:68, play:75, rename:86, canAdopt:92, adopt:100, swapWithHome:108, sendHome:115, release:122
 - **progression.ts** (138 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
   DEFERRED_CATEGORIES:12, GainReport:15, applyGain:18, ActivityCheck:34, canDoActivity:36, ActivityResult:59, doActivity:62, realUse:80, summarize:88, SleepReport:94, sleep:98, lastNight:124, sinceStart:126, eat:131
-- **quests.ts** (85 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
-  npc:12, QuestView:14, questList:15, acceptQuest:27, RewardReport:34, completeQuest:35, walkQuest:65, itemName:79, QuestKind:82, questKind:83, KIND_ORDER:84
+- **quests.ts** (86 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
+  npc:12, QuestView:14, questList:15, acceptQuest:28, RewardReport:35, completeQuest:36, walkQuest:66, itemName:80, QuestKind:83, questKind:84, KIND_ORDER:85
 - **relics.ts** (22 satır) — Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
   hasRelic:7, grantRelic:9
 - **rest.ts** (112 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
@@ -141,8 +147,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   advanceStory:9, openSideStories:32, currentChapter:36, nextMilestone:39
 - **synthesis.ts** (82 satır) — Büyü sentezi kuralları: çizilen element işaretlerinden madde, son işaretten biçim; ikisinden büyü. Keşif: yeni bir hücre ilk kez başarıyla yapılınca deftere yaz
   elementName:10, matterOf:13, cellSpellId:22, spellSequence:26, SynthResult:32, synthesize:34, discover:45, discovered:48, EXPERIMENT:51, ExperimentResult:52, experiment:53, cellCount:69, pageFound:72, pageSolved:73, pagesAt:75, pagesWaiting:77, takePage:78
-- **tattoo.ts** (49 satır) — Dövme sistemi (Faz 5): rünleri derine yazarsın. Yer sayısı hikâyeyle açılır; iki kalıp vardır. · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19
-  Kalip:9, Dovme:10, DOVMECI_YER:11, FIYAT:12, SILME_FIYAT:13, LONCA_GUC:14, yerSayisi:17, dovmeler:21, bosYer:22, loncaKilitli:24, dovmeYaptir:26, dovmeSil:33, dovmeGuc:41, toplamDovmeGuc:44, dovmeCarpan:46, dovmeGun:48
+- **tattoo.ts** (52 satır) — Dövme sistemi (Faz 5): rünleri derine yazarsın. Yer sayısı hikâyeyle açılır; iki kalıp vardır. · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19
+  Kalip:11, Dovme:12, DOVMECI_YER:13, FIYAT:14, SILME_FIYAT:15, LONCA_GUC:16, yerSayisi:19, dovmeler:23, bosYer:24, loncaKilitli:26, dovmeYaptir:28, dovmeSil:35, dovmeGuc:43, toplamDovmeGuc:47, dovmeCarpan:49, dovmeGun:51
 - **thresholds.ts** (88 satır) — Eşikler: bir özellik belli bir seviyeye gelince açılan somut şey. Yeni kural yok; oyunda zaten var olan kapılar (zayıf noktalar, el işi, yapılar, büyüler, harab
   Threshold:12, allThresholds:21, met:45, crossedThresholds:52, nextThreshold:65, CORE_ATTRS:76, attrShown:81
 - **timing.ts** (118 satır) — Zamanlama ve mini oyun hesapları (DOM yok). Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler: refleksi yüksek karakterde savuş
@@ -171,14 +177,14 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (749 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
-  startApp:77
+- **app.ts** (752 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+  startApp:78
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54
 - **battle-render.ts** (535 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
   MapView:17, Overlay:25, MapRenderer:36
-- **battle-view.ts** (389 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
-  openBattle:29
+- **battle-view.ts** (390 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
+  openBattle:30
 - **daylight.ts** (59 satır) — Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir. Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
   darkness:15, phase:22, PHASE_ICONS:31, applyDaylight:40
 - **diyar-screen.ts** (124 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
@@ -215,7 +221,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:120, openScavHub:637
 - **scene-view.ts** (173 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:10, playScene:12
-- **screens.ts** (616 satır) — Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
+- **screens.ts** (624 satır) — Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
   UiState:46, gainList:53, Vital:63, vitals:64, Alert:75, alerts:76, DARK_WARN_MIN:89, timeNote:91, statusBar:100, nextCard:126, defterScreen:134, vucutScreen:234, cantaScreen:267, calisScreen:340, sessionSheet:386, KIND_NAMES:436, gorevlerPage:440, pazarSection:479, runeSvg:550
 - **seek-view.ts** (113 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:20

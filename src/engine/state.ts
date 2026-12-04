@@ -53,6 +53,7 @@ export interface GameState {
   eger?: "c_islak" | "c_yanik"; bagla?: boolean; don?: boolean;   // rün cümlesi duruşu (engine/kaynak.ts)
   tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
+  dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   story: { reached: string[]; flags: Record<string, number> };
   session?: Session;
@@ -99,6 +100,14 @@ export function newGame(cfg: Config, seed = Date.now() % 2147483647): GameState 
 /** Config'e sonradan eklenen özellikleri eski kayda ekler. */
 export function migrate(cfg: Config, s: GameState): GameState {
   s.journal ??= {};
+  // eski kayıt (Bölüm 1 sekiz görevliydi): kıvılcımı geçmiş oyuncu tanışma görevlerini yapmış sayılır
+  if (s.story?.reached?.includes("kivilcim") && !s.story.reached.includes("t_gece")) {
+    for (const id of ["t_firin", "t_degirmen", "t_demir", "t_boya", "t_dulger", "t_keci", "t_otlar", "t_pazar", "t_un", "t_barikat", "t_gece", "t_fisilti"]) {
+      if (!s.story.reached.includes(id)) s.story.reached.push(id);
+      s.quests[id] ??= { status: "bitti", count: 1 };
+    }
+  }
+  if (s.quests?.akyele && !s.story.reached.includes("t_hazirlik")) { s.story.reached.push("t_hazirlik"); s.quests.t_hazirlik ??= { status: "bitti", count: 1 }; }
   s.location ??= "koy_meydani"; // eski kayıtlar köyde
   if (!s.equipped.bag) { s.equipped.bag = "bez_torba"; s.inventory.bez_torba = (s.inventory.bez_torba ?? 0) + 1; }
   normalizeGear(s);

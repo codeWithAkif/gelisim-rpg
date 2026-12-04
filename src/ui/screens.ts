@@ -1,4 +1,5 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
+import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
 import { notListesi } from "../engine/notlar";
 import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
@@ -136,7 +137,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const region = s.region ?? "taspinar";
   const people = NPCS.filter(n => (n.region ?? "taspinar") === region || s.metNpcs.includes(n.id)).map(n => {
     const known = s.metNpcs.includes(n.id) || rep >= (n.minRep ?? 0);
-    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}</div><div class="rl">${known ? esc(n.role) : "Henüz tanışmadın"}</div></div></div>`;
+    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : "Henüz tanışmadın"}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;
   const wolfMarks = (s.journal.kurt ?? []).map(id => ENEMIES.kurt.weakPoints.find(w => w.id === id)!).filter(Boolean);
@@ -349,7 +350,7 @@ export function calisScreen(cfg: Config, s: GameState, ui: UiState): string {
       return `<span class="chip"><b style="background:${esc(catColor(cfg, at?.cat))}"></b>${esc(at?.name ?? g.attribute)}</span>`;
     }).join("");
     return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(a.name)}</span>
-      <span class="entry-meta">saatte yorgunluk ${Math.round((a.fatigue ?? 0) * perHour)}${t ? ` · ${t.fee ?? 0} bakır/sa` : ""}</span></div>
+      <span class="entry-meta">saatte yorgunluk ${Math.round((a.fatigue ?? 0) * perHour)}${t ? ` · ${dersUcreti(s, t) ? dersUcreti(s, t) + " bakır/sa" : "bedava"}` : ""}</span></div>
       ${t ? `<div style="font-size:14px" class="muted">Öğretmen: ${esc(t.name)}</div>` : ""}
       <div class="chips">${chips}</div>
       <details class="uses-d"><summary class="tiny muted">Ne işe yarar?</summary>${usesHtml(cfg, s, [...a.gains].sort((x, y) => y.w - x.w).slice(0, 4).map(g => g.attribute))}</details>

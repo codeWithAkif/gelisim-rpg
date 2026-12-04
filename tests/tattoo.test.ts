@@ -8,11 +8,11 @@ import { sleep } from "../src/engine/progression";
 const at = (...ids: string[]) => { const s = newGame(cfg, 4); s.story.reached.push(...ids); s.location = "karacam"; s.money = 500; return s; };
 describe("dövme sistemi", () => {
   it("yer sayısı görevle açılır: G4→1, G12→3, G22→6, final→8", () => {
-    expect(yerSayisi(at())).toBe(0); expect(yerSayisi(at("suru"))).toBe(1); expect(yerSayisi(at("k_selim"))).toBe(3);
+    expect(yerSayisi(at())).toBe(0); expect(yerSayisi(at("t_gece"))).toBe(1); expect(yerSayisi(at("k_selim"))).toBe(3);
     expect(yerSayisi(at("d_yaren"))).toBe(6); expect(yerSayisi(at("e_final"))).toBe(8);
   });
   it("yer yoksa, para yoksa ya da Karaçam dışındaysa yaptırılmaz; yer dolunca durur", () => {
-    const s = at("suru"); expect(dovmeYaptir(at(), "lonca").ok).toBe(false);
+    const s = at("t_gece"); expect(dovmeYaptir(at(), "lonca").ok).toBe(false);
     s.location = "yayla"; expect(dovmeYaptir(s, "kendi").ok).toBe(false); s.location = "karacam";
     expect(dovmeYaptir(s, "kendi").ok).toBe(true); expect(s.money).toBe(500 - FIYAT.kendi); expect(bosYer(s)).toBe(0); expect(dovmeYaptir(s, "kendi").ok).toBe(false);
   });

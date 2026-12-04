@@ -30,7 +30,7 @@ describe("borç harabe baskınında", () => {
 import { advanceStory } from "../src/engine/story";
 describe("ilk büyü borcu", () => {
   it("ilk kıvılcım borç 3 yazar, bir kez", () => {
-    const s = newGame(cfg, 4); s.attrs.ates.level = 5; s.story.reached.push("kivilcim_oncesi");
+    const s = newGame(cfg, 4); s.attrs.ates.level = 5; s.day = 11; s.story.reached.push("t_gece");
     advanceStory(s); const b = s.borc ?? 0; expect(b).toBeGreaterThanOrEqual(3);
     advanceStory(s); expect(s.borc).toBe(b);
   });
