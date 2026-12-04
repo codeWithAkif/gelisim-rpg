@@ -4,7 +4,7 @@ import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
 import { ISARETLER } from "../content/okuma";
 import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT } from "../engine/tattoo";
-import { kaynakAcik, kaynakId, KAYNAK_AYAR } from "../engine/kaynak";
+import { kaynakAcik, kaynakId, KAYNAK_AYAR, donAcik } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
@@ -573,7 +573,7 @@ function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
   const cur = kaynakId(s);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button><button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button><button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder. BAĞLA: alan %30 büyür, borç ×1,2. EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button><button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>${donAcik(s) ? `<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>` : ""}<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder. BAĞLA: alan %30 büyür, borç ×1,2. EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." : ""}${cur === "k_cevre" && donAcik(s) ? " DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);

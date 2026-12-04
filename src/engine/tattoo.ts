@@ -39,7 +39,8 @@ export function dovmeSil(s: GameState, id: number): { ok: true } | { ok: false; 
 }
 /** Bir dövmenin güç puanı (eğri ölçeğinde). */
 export function dovmeGuc(s: GameState, d: Dovme): number {
-  return d.kalip === "lonca" ? LONCA_GUC : Math.min(KENDI_TAVAN, KENDI_BASLA + KENDI_ARTIS_GUN * Math.max(0, s.day - d.gun));
+  // DÖN dövmeye yazılır (G23): ilk dengeli DÖN atışından sonra kendi rünün tavanı 1,5 kat
+  return d.kalip === "lonca" ? LONCA_GUC : Math.min(KENDI_TAVAN * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1), KENDI_BASLA + KENDI_ARTIS_GUN * Math.max(0, s.day - d.gun) * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1));
 }
 export const toplamDovmeGuc = (s: GameState) => dovmeler(s).reduce((a, d) => a + dovmeGuc(s, d), 0);
 /** Büyü çarpanı (kaynakGuc ile çarpılır): tüm sahneler aynı. */
