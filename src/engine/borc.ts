@@ -22,3 +22,5 @@ export function borcOde(s: GameState, n: number): number {
 export function borcGun(s: GameState, gun = 1) { s.borc = Math.max(0, borc(s) - BORC_GUNLUK_AZALMA * gun); }
 /** Borç baskısı: harabe baskınlarına ve sürülere çarpan (kademe başına +%12). */
 export const borcBaski = (s: GameState) => 1 + 0.12 * borcKademe(borc(s));
+/** Kademe 2 ve üstünde kurt gelen her sahne (altıgen, barikat, nöbet, harabe) bir kurt fazla getirir: tek kural. */
+export const borcKurtVar = (s: GameState) => borcKademe(borc(s)) >= 2;

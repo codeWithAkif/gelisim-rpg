@@ -5,6 +5,7 @@
 // Kırıntı, yükseltmeler ve kartlar YALNIZ O NÖBET içindir; kalıcı para ya da güçlenme yoktur (docs/modlar.md).
 // Kalan: en çok kaç dalga dayandığın (rekor), beşer dalgada kese ve karakterin gerçek kullanımla gelişimi.
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES, addRep } from "./state";
@@ -86,6 +87,7 @@ export type NFx =
   | { k: "hurt"; dmg: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
 export interface Nobet {
+  borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
   site: NobetSite; phase: "play" | "card" | "over"; time: number; wave: number; waveLeft: number; spawnT: number; breakT: number;
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
@@ -109,7 +111,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
   const dmg = 6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10;
   const rng = new Rng(seed);
   return {
-    site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
+    borcK: borcKurtVar(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
     hp, maxHp: hp, regen: 0.3, dmg: dmg, rate: (0.9 + lvA(s, "refleks") / 80) * (1 + pm("cabuk") * 0.05), range: (30 + lvA(s, "gorus") / 8) * (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 10 ? 1.1 : 1), crit: 0.05 + lvA(s, "okculuk") / 400 + pm("keskin") * 0.02 + (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 75 ? 0.1 : 0),
     bow: hasBow(s), melee: (weaponSet(cfg, s).dmg + lvA(s, "ust_govde") / 10) * (1 + pm("guc") * 0.08), meleeCd: 0, meleeFx: 0,
     prep: owned(s, "kazik_barikat") + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
@@ -420,7 +422,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
       for (const [k, v] of Object.entries(r.items)) n.loot.items[k] = (n.loot.items[k] ?? 0) + v;
       n.fx.push({ k: "reward", wave: n.wave, loot: r }); n.rewarded = n.wave;
     }
-    if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = waveSize(n.wave); n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
+    if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = waveSize(n.wave) + (n.borcK && !isBossWave(n.wave) && n.site.foes.includes("kurt") ? 1 : 0); n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
       for (const b of n.bars) b.hp = Math.min(b.max, b.hp + b.max * 0.5);       // dalga arasında barikatlar onarılır, tuzaklar yeniden kurulur
       for (const q of n.traps) q.armed = true; }
   } else if (n.waveLeft > 0 && (n.spawnT -= dt) <= 0) { spawn(n); n.spawnT = Math.max(0.25, 1.3 - n.wave * 0.04) * (0.6 + n.rng.next() * 0.8); }

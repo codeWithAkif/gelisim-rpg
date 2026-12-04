@@ -2,6 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -37,6 +38,7 @@ export type SiegeFx =
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
 export interface Siege {
+  borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
   hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number;
   budget: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
@@ -58,7 +60,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -97,6 +99,7 @@ export function startWave(sg: Siege) {
   const w = sg.def.waves[sg.wave]; if (!w) return;
   const rng = new Rng(sg.seed + sg.wave * 977); let at = 1.2;
   for (const f of w.foes) for (let i = 0; i < f.count; i++) { sg.queue.push({ def: f.def, at, side: rng.int(0, 3) }); at += w.interval * (0.6 + rng.next() * 0.8); }
+  if (sg.borcK && w.foes.some(f => f.def === "kurt")) sg.queue.push({ def: "kurt", at, side: rng.int(0, 3) });   // borç kurt çeker (engine/borc.ts)
   sg.queue.sort((a, b) => a.at - b.at); sg.time = 0; sg.waveKills = 0; sg.phase = "fight"; sg.fx.push({ k: "wave", n: sg.wave + 1 });
 }
 function spawn(sg: Siege, def: string, side: number, rng: Rng) {

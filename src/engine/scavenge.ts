@@ -21,7 +21,7 @@ import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
 import { DASH_MAX, DASH_REGEN, LUNGE_GAP, raidPlan, RAID_PLANNED, raidBonus, wallLength, WALL_GAP, WALL_FIRE_SECS, OBJ_INFO, AVIZE_R, AVIZE_MUL, AVIZE_ROOT, AVIZE_PLAYER, BARUT_R, BARUT_MUL, BARUT_FUSE, BARUT_PLAYER, BARUT_DOOR, ZONE_R, ZONE_SECS, FIRE_DPS, SLIP_SECS, SLIP_COOLDOWN, MUD_PLAYER, OIL_PLAYER, reaction, inObjBand, zoneEffect, placeObjects, PACK_MIN, ALFA_SPEED, FEAR_SECS, FIRE_RECOIL, isWolf, pickAlfa, flankSecs, FLANK_LAND, FLANK_TIME, type RoomObj, type Zone, type ObjKind, type Cause } from "./roomobj";
-import { borcKademe, borc, borcOde } from "./borc";
+import { borcKademe, borc, borcOde, borcKurtVar } from "./borc";
 import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
 
@@ -294,6 +294,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
 export interface Scav {
+  borcK?: boolean;                                 // denge borcu kademe 2+: baskına bir kurt daha
   temiz?: number;                                  // temiz savunulan baskın sayısı (borç öder)
   dashN: number; lungeGap?: number; raidIds: number[]; raidHp0: number; raidMin: number;   // atılma hakları; sıçrama aralığı; son baskının düşmanları ve baskın boyunca en düşük can
   objs: RoomObj[]; zones: Zone[]; zid: number; zoneBurn?: number; alfaCd?: number; sealT?: number; stash?: Record<string, number>;   // oda nesneleri (avize, fıçılar) ve yere dökülen şeritler
@@ -360,6 +361,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const level = siteLevel(s, site0.id); const L = level - 1;
   const site: ScavSite = { ...(L ? { ...site0, guards: site0.guards + Math.min(4, Math.floor(L / 2)), raids: site0.raids + Math.min(3, Math.floor(L / 3)), raidSize: site0.raidSize + Math.floor(L / 2) } : site0) };
   /* denge borcu: kademe başına baskına +1 düşman (engine/borc.ts) */ if (borcKademe(borc(s))) site.raidSize += borcKademe(borc(s));
+  const borcK = borcKurtVar(s);
   const mats0: Record<string, number> = {}; for (const id of ["ip", "demir_parca"]) { const k = Math.min(6, s.inventory[id] ?? 0); if (k > 0) mats0[id] = k; }
   const worn = new Set(Object.values(s.equipped).filter((x): x is string => !!x));
   const perks = ["cobanin_cizmesi:camur", "bekcibasi_kilici:islatir", "komurlesmis_yay:yay_sek", "sarnic_feneri:fener", "kul_maskesi:maske"].filter(x => worn.has(x.split(":")[0])).map(x => x.split(":")[1]);
@@ -451,7 +453,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
-    spots, searchId: 0, searchWait: 0, foes: alive, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
+    spots, searchId: 0, searchWait: 0, foes: alive, borcK, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     carry: load.heals ? carryOf(s, load.heals) : undefined, objs, zones: [], zid: 1, dashN: DASH_MAX, raidIds: [], raidHp0: 0, raidMin: 0,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
@@ -840,7 +842,7 @@ export function raidSpot(n: Scav, wave = n.wave): { floor: number; x: number; si
 }
 function spawnRaid(n: Scav) {
   if (raidsLeft(n) <= 0) { n.raidT = Infinity; return; }
-  n.wave++; const count = Math.min(7, n.site.raidSize + n.wave - 1); const scale = 1 + n.wave * 0.1 + (n.site.tier - 1) * 0.08 + (n.level - 1) * 0.1;
+  n.wave++; const count = Math.min(7, n.site.raidSize + n.wave - 1) + (n.borcK && n.site.foes.includes("kurt") ? 1 : 0);   /* borç kurt çeker */ const scale = 1 + n.wave * 0.1 + (n.site.tier - 1) * 0.08 + (n.level - 1) * 0.1;
   for (let i = 0; i < count; i++) {
     const def = n.site.foes[n.rng.int(0, n.site.foes.length - 1)]; const d = ENEMIES[def];
     const floor = n.rng.chance(60) ? n.floor : n.rng.int(0, n.site.floors - 1); const [lo, hi] = freeRange(n, floor); const x = n.rng.chance(50) ? hi - 6 - n.rng.next() * 30 : lo + 10 + n.rng.next() * 30;
