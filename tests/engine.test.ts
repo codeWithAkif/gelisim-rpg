@@ -179,10 +179,11 @@ describe("hikâye", () => {
     s.quests.annenin_izi = { status: "bitti", count: 1 };
     const got = advanceStory(s).map(m => m.id);
     expect(got).toEqual(["ilk_is", "suru", "iz"]);
-    expect(s.knownElements).toContain("el_ates");
+    expect(s.knownElements).not.toContain("el_ates");        // yaprak mühürlü: tanışma görevleri boyunca büyü yok
     s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1;
     expect(advanceStory(s)).toHaveLength(0);                   // tanışma görevleri bitmeden büyü yok
-    s.story.reached.push("t_gece");
+    s.quests.t_gece = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["t_gece"]);
+    expect(s.knownElements).toContain("el_ates");            // yaprak gece ateşinde açılır
     expect(advanceStory(s)).toHaveLength(0);                   // büyü en erken 11. günde
     s.day = 11; expect(advanceStory(s).map(m => m.id)).toEqual(["kivilcim"]);
     s.day = 12; expect(advanceStory(s).map(m => m.id)).toEqual(["ates_kurt"]);

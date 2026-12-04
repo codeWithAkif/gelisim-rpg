@@ -6,7 +6,7 @@ import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
 import { REGION_NAMES } from "../content/map";
 import { applyGain, type GainReport } from "./progression";
-import { dostArttir } from "./dostluk";
+import { dostArttir, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 
@@ -48,7 +48,8 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
   const extra = bonus ? bonusMoney(def.rewards.money ?? 0, bonus) : 0;
-  s.money += (def.rewards.money ?? 0) + extra;
+  const para = Math.round((def.rewards.money ?? 0) * (tepki(s, def.giverNpc) === "korku" ? 0.5 : 1));
+  s.money += para + extra;
   const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
   const gains: GainReport = {};
   for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n, gains);
@@ -61,7 +62,7 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");
   log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
   if (def.afterText && count === 1) log(s, def.afterText, "quest");
-  return { items, money: (def.rewards.money ?? 0) + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
+  return { items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
 }
 
 /** Savaşsız görevi yerinde bitirir (yolculuk ayrıca haritadan yapılır). */

@@ -96,6 +96,12 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     m("Uzaktan bir uluma geldi. Sonra bir tane daha. Sürüyü dolaştık, kimse kaybolmamıştı."),
     soz("hasan", "Bu sefer kuzuları almadılar. Ama yaklaşıyorlar."),
     m("Ağılda ateş yaktık. Hasan çorba ısıttı. Ayın altında kurtlar uzaktan bakıyordu."),
+    m("Defterimdeki yaprağı ateşe yaklaştırdım. Isındıkça harfler belirdi."),
+    { t: "metin", text: "ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur.", voice: "anne", center: true },
+    soz("hasan", "O ne?"),
+    soz("sen", "Annemin yaprağı. Isı görünce açılıyormuş."),
+    soz("hasan", "Köylüler bundan korkar. Kimseye anlatma, sürüden önce."),
+    m("Yaprağı defterime koydum. Ateşi çalışmam gerek; avucumda tutabilene kadar."),
   ]),
   t_fisilti: S("t_fisilti", [
     m("Meydanda herkes sustu. Ayşe yanıma geldi."),

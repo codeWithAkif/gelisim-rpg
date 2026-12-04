@@ -163,11 +163,10 @@ export const SCENES: Record<string, Scene> = {
     m("İçeride eski bir sandık. Zehra kilidi açmadan önce elini bir süre kapağın üstünde tuttu."),
     soz("zehra", "On iki yıl önce bir kış gecesi geldi. Yanında bu heybe vardı, bir de defter."),
     soz("zehra", "Defteri götürdü. Bir yaprağı bıraktı. \"Çocuğum gelirse ona ver,\" dedi."),
-    anne("ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur."),
-    m("Annemin el yazısı. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş."),
-    soz("zehra", "Bunu okumak yasak, biliyorsun. Yakmak da."),
-    soz("zehra", "Ama annen bana bir şey daha dedi: \"Ateşi öğrenmeyen, ısının bedelini de bilemez.\""),
-    m("Yaprağı defterime koydum. Ateşi çalışmam gerek; avucumda tutabilene kadar."),
+    m("Annemin el yazısı. Ama mürekkep soluk, harfler seçilmiyor. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş."),
+    soz("zehra", "Yazıyı şimdi okuyamazsın. Isı görmeden açılmıyor."),
+    soz("zehra", "Önce köyü tanı, köy seni tanısın. Zamanı gelince okursun."),
+    m("Yaprağı defterime koydum. Bir şey saklıyordu; ama beklemeyi bildim."),
   ] },
 
   /** İlk kıvılcım: avuçta ilk alev. */

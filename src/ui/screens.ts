@@ -1,5 +1,5 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
-import { dersUcreti, dostluk, dostRozet } from "../engine/dostluk";
+import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
 import { notListesi } from "../engine/notlar";
 import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
@@ -137,7 +137,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const region = s.region ?? "taspinar";
   const people = NPCS.filter(n => (n.region ?? "taspinar") === region || s.metNpcs.includes(n.id)).map(n => {
     const known = s.metNpcs.includes(n.id) || rep >= (n.minRep ?? 0);
-    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : "Henüz tanışmadın"}</div></div></div>`;
+    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : "Henüz tanışmadın"}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;
   const wolfMarks = (s.journal.kurt ?? []).map(id => ENEMIES.kurt.weakPoints.find(w => w.id === id)!).filter(Boolean);

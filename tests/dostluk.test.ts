@@ -18,3 +18,14 @@ test("görev bitirmek görevi verenle dostluğu artırır", () => {
   const s = newGame(cfg, 1); acceptQuest(s, "t_demir"); completeQuest(cfg, s, "t_demir");
   expect(dostluk(s, "kemal")).toBe(2); expect(dostluk(s, "nuri")).toBe(0);
 });
+
+import { tepki, TEPKI_METIN, BUYU_TEPKI } from "../src/engine/dostluk";
+test("büyü keşfedilince tepki başlar: korkan az öder, uzaklaşan indirimi keser, ilgilenen çabuk dost olur", () => {
+  const s = newGame(cfg, 1); const kemal = NPCS.find(n => n.id === "kemal")!;
+  dostArttir(s, "kemal", 6); expect(dersUcreti(s, kemal)).toBe(1); expect(tepki(s, "kemal")).toBeUndefined();
+  s.story.reached.push("kivilcim");
+  expect(dersUcreti(s, kemal)).toBe(2); expect(tepki(s, "ayse")).toBe("korku");
+  acceptQuest(s, "mesaj"); const para0 = s.money; completeQuest(cfg, s, "t_pazar"); expect(s.money - para0).toBe(2);   // Ayşe: 4 → 2
+  dostArttir(s, "nuri", 2); expect(dostluk(s, "nuri")).toBe(3); dostArttir(s, "hasan", 2); expect(dostluk(s, "hasan")).toBe(2);
+  for (const k of Object.keys(BUYU_TEPKI)) expect(TEPKI_METIN[BUYU_TEPKI[k]], k).toBeTruthy();
+});
