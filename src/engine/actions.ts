@@ -81,7 +81,7 @@ export function nextHint(s: GameState): PlaceAction | null {
   const q = questList(s).find(v => v.status === "aktif" && v.def.at !== s.location);
   if (q) return { act: "show-place", id: q.def.at, label: `Sıradaki iş: ${q.def.title}`, sub: `${place(q.def.at)?.name ?? ""} tarafında` };
   const n = questList(s).find(v => v.status === "yeni" && NPC_PLACE[v.def.giverNpc] !== s.location);
-  if (n) return { act: "show-place", id: NPC_PLACE[n.def.giverNpc], label: `Yeni iş: ${n.def.title}`, sub: `${npc(n.def.giverNpc).name} ${place(NPC_PLACE[n.def.giverNpc])?.name ?? ""} tarafında` };
+  if (n) return { act: "show-place", id: NPC_PLACE[n.def.giverNpc], label: `Yeni iş: ${n.def.title}`, sub: `${npc(n.def.giverNpc).name}: ${place(NPC_PLACE[n.def.giverNpc])?.name ?? ""}` };
   const m = nextMilestone(s);
   return m?.hint ? { act: "show-place", id: "", label: m.title, sub: m.hint } : null;
 }
