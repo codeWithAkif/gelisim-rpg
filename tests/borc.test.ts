@@ -26,3 +26,12 @@ describe("borç harabe baskınında", () => {
     const a = mk2(0); expect(mk2(9)).toBe(a + 2); expect(mk2(0)).toBe(a);
   });
 });
+
+import { advanceStory } from "../src/engine/story";
+describe("ilk büyü borcu", () => {
+  it("ilk kıvılcım borç 3 yazar, bir kez", () => {
+    const s = newGame(cfg, 4); s.attrs.ates.level = 5; s.story.reached.push("kivilcim_oncesi");
+    advanceStory(s); const b = s.borc ?? 0; expect(b).toBeGreaterThanOrEqual(3);
+    advanceStory(s); expect(s.borc).toBe(b);
+  });
+});

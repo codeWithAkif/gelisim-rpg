@@ -25,7 +25,7 @@ export interface Milestone {
   hint: string;                      // henüz ulaşılmadıysa oyuncuya ipucu
   reached: (s: GameState) => boolean;
   text: string;                      // ulaşınca açılan sayfa
-  effects?: { learnElement?: string; items?: Record<string, number>; flag?: string; cart?: number };
+  effects?: { learnElement?: string; items?: Record<string, number>; flag?: string; cart?: number; borc?: number };
   side?: boolean;                    // yan hikâye: bölümün bitmesini beklemez
   after?: string;                    // yan hikâye ancak bu sayfadan sonra görünür (bölümler boyu süren yan hikâyeler)
   /** Bir göreve bağlı olmayan hedeflerde "Sıradaki adım" kartının düğmesi (ör. Ateş çalış). */
@@ -55,7 +55,8 @@ export const CHAPTERS: Chapter[] = [
         text: "Zehra eski bir sandığı açtı. İçinde annenin elinden çıkmış tek bir yaprak: ATEŞ. \"Isı, maddenin titreşimidir. Titreşimi tek noktada topla; nefesin yakıtındır.\" Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki \"Ateş çalış\" ya da haritada bir yere dokunup Çalış." },
       { id: "kivilcim", title: "İlk kıvılcım", hint: "Ateş çalış: Ateş büyün 5 olunca avucunda ilk alev yanar. Her yerde çalışabilirsin.", reached: s => (s.attrs.ates?.level ?? 0) >= 5, scene: "kivilcim",
         go: { act: "session-pick", id: "calisma_ates", button: "Ateş çalış" },
-        text: "Avucunda bir an için gerçek bir alev durdu. Nefesin titredi, alev de titredi. Ateş topu artık savaşta kullanılabilir: Büyü çiz, önce Alev işareti, sonra Hilal. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
+        effects: { borc: 3 },
+        text: "Avucunda bir an için gerçek bir alev durdu. Ateş ahırın duvarından çekildi: duvar soğudu, içerideki keçiler titredi. Dünya bunu not etti. Nefesin titredi, alev de titredi. Ateş topu artık savaşta kullanılabilir: Büyü çiz, önce Alev işareti, sonra Hilal. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
       { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
         text: "Kurtlar ateşi görünce dağıldı. Hasan uzaktan bakıp bir dua mırıldandı. Köyde biri yasak bir şey gördüğünü fısıldıyor." },
