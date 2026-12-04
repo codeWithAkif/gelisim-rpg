@@ -11,7 +11,7 @@ import { journeyPoint, journeyProgress, journeyLeftMs } from "../engine/journey"
 import { fmtDur } from "../engine/session";
 import { darkness } from "./daylight";
 import { isSeen } from "../engine/explore";
-import { placeActions, nextHint } from "../engine/actions";
+import { placeActions, nextHint, nextStep } from "../engine/actions";
 
 const W = 1000, H = 1400;
 function hash(x: number, y: number) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -187,10 +187,16 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
 
   /** Buradayken yapılabilecekler: kart üzerinden doğrudan. */
   function hereActions(): string {
+    const st = nextStep(s);
+    const top = st ? `<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div></div>` : "";
+    const body = hereActions0();
+    return top ? `<div class="here-acts">${top}</div>${body}` : body;
+  }
+  function hereActions0(): string {
     const acts = placeActions(cfg, s, s.location);
     if (!acts.length) {
       const n = nextHint(s);
-      return `<p class="hand blue" style="margin:0">Burada şu an yapacak bir şey yok.</p>${n ? `<div class="here-act next"><div><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div>${n.id ? `<button class="btn small blue" data-sel="${n.id}">Haritada göster</button>` : ""}</div>` : ""}`;
+      return `<p class="hand blue" style="margin:0">Burada şu an yapacak başka bir şey yok.</p>${n ? `<div class="here-act next"><div><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div>${n.id ? `<button class="btn small blue" data-sel="${n.id}">Haritada göster</button>` : ""}</div>` : ""}`;
     }
     const n = acts.some(x => x.primary) ? null : nextHint(s);
     const nextRow = n && n.id ? `<div class="here-act next">${ACT_ICONS["show-place"]}<div class="grow"><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div><button class="btn small blue" data-sel="${n.id}">Göster</button></div>` : "";
