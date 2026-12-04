@@ -28,6 +28,7 @@ import { esc, ICONS } from "./sketch";
 import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, type UiState } from "./screens";
 import { openBattle } from "./battle-view";
 import { openPlan } from "./plan-view";
+import { secimUygula } from "../engine/secim";
 import { playMini } from "./minigame";
 import { skillEase } from "../engine/timing";
 import { openSiege } from "./siege-view";
@@ -227,7 +228,7 @@ export function startApp(root: HTMLElement) {
     const playScenes = (k: number) => {
       if (k >= toPlay.length) { showPages(fresh, after); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
-      playScene(SCENES[sahneSec(s.story.flags, m.scene!)], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
+      playScene(SCENES[sahneSec(s.story.flags, m.scene!)], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast("Kadim kor taşı artık sende."); persist(); render(); }
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }

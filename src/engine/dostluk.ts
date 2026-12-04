@@ -19,7 +19,7 @@ export const dostluk = (s: GameState, npc: string) => s.dost?.[npc] ?? 0;
 export function dostArttir(s: GameState, npc: string, n = 1): number {
   s.dost ??= {};
   const t = tepki(s, npc); n *= t === "ilgi" ? 1.5 : t === "korku" ? 0.5 : 1;
-  const once = s.dost[npc] ?? 0, simdi = Math.min(DOST_ENFAZLA, once + n);
+  const once = s.dost[npc] ?? 0, simdi = Math.max(0, Math.min(DOST_ENFAZLA, once + n));
   s.dost[npc] = simdi;
   const ad = NPCS.find(x => x.id === npc)?.name;
   if (ad && Math.floor(simdi) > Math.floor(once) && DOST_ESIK.some(([e]) => once < e && simdi >= e))
