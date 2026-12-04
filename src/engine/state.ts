@@ -47,6 +47,7 @@ export interface GameState {
   introDone: boolean;
   knownElements: string[];                     // annenin defterinden açılmış element sayfaları
   mana: number;
+  borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   story: { reached: string[]; flags: Record<string, number> };
   session?: Session;
   journey?: Journey;                           // süren yolculuk                           // süren gerçek zamanlı çalışma
@@ -100,6 +101,7 @@ export function migrate(cfg: Config, s: GameState): GameState {
   s.introDone ??= true;
   s.knownElements ??= [];
   s.mana ??= -1;
+  s.borc ??= 0;
   s.story ??= { reached: [], flags: {} };
   for (const a of cfg.data.attributes) {
     if (!s.attrs[a.id]) { const lv = a.base ?? 0; s.attrs[a.id] = { level: lv, pending: 0, peak: lv, lastUsedDay: s.day }; }
