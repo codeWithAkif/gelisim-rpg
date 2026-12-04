@@ -11,6 +11,8 @@
 
 ## Araçlar ve bilinen tuzaklar
 - **Yayın:** `tools/yayinla.sh "başlık"` test, commit, PR, birleştirme ve yayın sonucunu tek komutla yapar ve "Sürüm 0.1.N" yazar. Testler için `tools/ozet.sh` (tek satır özet). Sürüm = `0.1.<yayın akışı koşu numarası>`.
+- **Kod haritası:** bir şeyi aramadan önce `docs/harita.md`'ye bak (dosya görevi ve dışa aktarılan adlar, satır numarasıyla); kod değişince `node tools/harita.mjs` ile yenile.
+- **Ekran aracı:** `node tools/ekran.cjs harabe --nesne barut:66,avize:58 --serit ates:76 --kurt 2 --cikti x.png` oyunu telefon boyutunda açıp durumu kurar, görüntü alır ve ölçümleri JSON basar (`--yatay`, `--js "n.hp=1"`, `--site`, `--seviye`). Sunucuyu kendisi açıp kapatır. Görüntüye bakmadan önce JSON ölçümüne bak.
 - **Yalnız `.md` değişiklikleri yayın akışını tetiklemez** (`paths-ignore`), yeni sürüm çıkmaz.
 - **GitHub:** MCP araçları yok; `gh api` (REST) kullanılır. `gh pr`, `gh issue` gibi komutlar çalışmaz. Çıktıyı `--jq` ile kısalt (yayın listesi çok uzun).
 - **Yayın akışında APK adımı Maven 429 ile düşebilir:** koda bağlı değil; `gh api -X POST repos/<repo>/actions/runs/<id>/rerun-failed-jobs` ile yeniden çalıştır.
