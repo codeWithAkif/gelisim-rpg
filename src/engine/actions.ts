@@ -35,6 +35,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
     out.push({ act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? `Savun: ${q.def.title}` : q.def.battle ? `Savaş: ${q.def.title}` : `${q.def.doneText ?? "Yap"}: ${q.def.title}`, sub: q.def.siege ? "Dalga dalga saldırı; önce barikat kurarsın." : q.def.battle ? "Göğüs göğüse, barikat ya da gizlenerek." : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
     out.push({ act: "accept", id: q.def.id, label: `İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
+  // günü gelmemiş iş: "yarın gel" (boş görünmesin)
+  for (const q of qs) if (q.status === "kilitli" && q.def.story && q.def.gun && s.day < q.def.gun && NPC_PLACE[q.def.giverNpc] === placeId && !(q.def.requires ?? []).some(r => s.quests[r]?.status !== "bitti"))
+    out.push({ act: "show-place", id: placeId, label: `Yarın: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name}: "Bugünlük bu kadar, yarın gel." Uyuyup günü geçir.`, disabled: "Yarın" });
   for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
     out.push({ act: "deliver", id: r.def.id, label: `${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : "Çantanda yeterince yok" });
   if (FINDS[placeId]) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: `Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }

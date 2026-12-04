@@ -112,3 +112,10 @@ test("gün 1'de ilk iş bitince Sıradaki adım 'Uyu' düğmesi verir (düğmesi
   const n = nextStep(s)!; expect(n.act).toBe("sleep"); expect(n.button).toBe("Uyu");
   s.day = 2; expect(nextStep(s)!.act).not.toBe("sleep");
 });
+
+import { placeActions } from "../src/engine/actions";
+test("günü gelmemiş iş, vereninin yerinde 'Yarın' diye görünür", () => {
+  const s = newGame(cfg, 2); s.quests.mesaj = { status: "bitti", count: 1 };
+  expect(placeActions(cfg, s, "yayla").some(a => a.label.startsWith("Yarın: Ağılda nöbet"))).toBe(true);
+  s.day = 2; expect(placeActions(cfg, s, "yayla").some(a => a.label.startsWith("İşi üstlen: Ağılda nöbet"))).toBe(true);
+});
