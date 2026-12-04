@@ -187,8 +187,9 @@ export const SCENES: Record<string, Scene> = {
     m("İçeride keçiler ve kuzular titriyordu. Sabaha kadar üç kuzu dayanamadı."),
     m("Bir çocuğu ısıttım. Üç kuzu donarak öldü. Aynı ısı, başka yerde."),
     m("Defterin kenarında yeni bir sayı belirdi: BORÇ 3."),
-    m("Çaldığım ısı bir gün geri ister. Isı çalınan yere kurtlar gelir."),
-    m("Uyursam biraz erir. Baskını yara almadan savunursam daha çok erir."),
+    m("Başka yerden ısı alırsam, o yer soğuyor ve borcum artıyor."),
+    m("Borç artınca çevreme daha çok kurt geliyor."),
+    m("Uyuyunca borç biraz azalıyor. Bir baskını hiç yaralanmadan savunursam daha çok azalıyor."),
     anne("Önce alev, sonra hilal: ateş top olur. Biçimi değiştir, ateş başka bir şey olur."),
   ] },
 
