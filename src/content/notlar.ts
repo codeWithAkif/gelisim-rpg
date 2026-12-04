@@ -43,6 +43,7 @@ export const NOTLAR: Not[] = [
   { id: "n_kanit", ne: s => has(s, "e_kanit"), metin: "Üç kanıt. Hepsi aynı şeyi söylüyor." },
   { id: "n_sifir", ne: s => (s.story.flags.borcEn ?? 0) >= 3 && (s.borc ?? 0) <= 0.01, metin: "Borç sıfır. Sayfa temiz. Bu his güzel." },
   { id: "n_final", ne: s => has(s, "e_final"), metin: "Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek." },
+  { id: "n_elif", ne: s => has(s, "kivilcim"), metin: "Elif'i ısıttım. Üç kuzu donarak öldü. İkisini de unutmayacağım." },
   { id: "n_ertele", ne: s => (s.story.flags.final_ertele ?? 0) > 0, metin: "Borcu erteledim. Annem hâlâ kilitli. Zaman kazandım, bedelini bilmiyorum." },
   { id: "n_final_hesap", ne: s => (s.story.flags.final_hesap ?? 0) > 0, metin: "Borcu kendi hesabıma yazdım. Annem özgür. Her kış bir şeyi hatırlayacağım." },
   { id: "n_yay", ne: s => (s.story.flags.final_yay ?? 0) > 0, metin: "DÖN ile borcu herkese yaydım. Kimse ezilmedi, kimse bunu unutmayacak." },
