@@ -65,6 +65,8 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   return { puan, dost: { ad: npc(def.giverNpc).name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
 }
 
+/** Görevin enerji bedeli: iş uzadıkça yorar (60 dk ≈ 28, 90 dk ≈ 37); günde 2–3 iş sonrası uyku gerekir. */
+export const isEnerji = (def: { minutes: number }) => Math.round(10 + def.minutes * 0.3);
 /** Savaşsız görevi yerinde bitirir (yolculuk ayrıca haritadan yapılır). */
 export function walkQuest(cfg: Config, s: GameState, id: string, puan?: number): RewardReport | { error: string } {
   const def = QUESTS.find(q => q.id === id)!;
@@ -76,7 +78,7 @@ export function walkQuest(cfg: Config, s: GameState, id: string, puan?: number):
     s.satiety = Math.max(0, s.satiety - (startAt - s.minute) / 60 * 3); s.minute = startAt;
   }
   if (DAY_MINUTES - s.minute < def.minutes) return { error: "Bugün buna vakit yok" };
-  s.minute += def.minutes; s.energy = Math.max(0, s.energy - 3); s.satiety = Math.max(0, s.satiety - 3);
+  s.minute += def.minutes; s.energy = Math.max(0, s.energy - isEnerji(def)); s.satiety = Math.max(0, s.satiety - 3);
   return completeQuest(cfg, s, id, undefined, puan);
 }
 

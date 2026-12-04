@@ -115,3 +115,9 @@ test("konuşma seçimleri: sahnede var, etkisi kazanç ve dostluk verir, iki kez
   expect(secimUygula(cfg, s, "ay_durust")).toBeUndefined(); expect(dostluk(s, "ayse")).toBe(1);
   expect(SCENES.varis.beats.some(b => b.t === "incele")).toBe(true);
 });
+
+import { walkQuest, isEnerji } from "../src/engine/quests";
+test("işler enerji harcar: uzun iş daha çok yorar, üç işten sonra dinlenmek gerekir", () => {
+  expect(isEnerji({ minutes: 60 })).toBe(28); expect(isEnerji({ minutes: 90 })).toBeGreaterThan(isEnerji({ minutes: 60 }));
+  const s = newGame(cfg, 1); s.energy = 100; s.minute = 0; acceptQuest(s, "t_firin"); walkQuest(cfg, s, "t_firin"); expect(s.energy).toBeCloseTo(72, 0);
+});
