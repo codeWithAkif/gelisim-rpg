@@ -200,7 +200,7 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     rewards: { money: 12, relics: ["kul_ana_muskasi"], note: "Kül Ana'nın torunları muhafızların anahtarını getirdi; Kül Ana boynuna bir muska taktı." },
     afterText: "Avlunun dibinde, nöbetçilerin bile bakmadığı bir kapı: dehlizin ağzı. İçeriden uğultu geliyor; duvarlarda kırağı, ama hava sıcak. Isı buraya akıyor." },
   { id: "buyuk_ocak", after: "d_saray", title: "Büyük Ocak", giverNpc: "kulana", importance: "hayati", story: true, before: "buyuk_once", minutes: 120, at: "ardic_dehliz",
-    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Sönen her ateş,\" diyor gülümseyerek, \"başka bir ocakta yanar. Benimkinde.\"",
+    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Isı yok olmaz,\" diyor gülümseyerek. \"Benim ocağıma gelir.\"",
     battle: { enemies: ["sungur", "muhafiz", "muhafiz"], map: "dehliz" },
     rewards: { money: 40, relics: ["buyuk_kor"], note: "Büyük Ocak kırıldı. Elinde, onun kalbinden kalan son kor." },
     afterText: "Ocak çatladığında içindeki ısı patlamadı; dağıldı. Dehlizden çıktığında Ardıç'ın üstüne ılık bir yağmur yağıyordu. Kuzeyde Ayazkale'nin buzları çözülüyor, Taşpınar'da kayısılar yeniden çiçek açacak. Ateş sönmemişti; yalnız evinden uzaktaydı. Şimdi döndü." },

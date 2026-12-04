@@ -12,7 +12,7 @@ sahnenin kendi sesi. Bölüm 1 bu rehbere göre yazıldı; diğer bölümler de 
 - **Her sahne bir soru bırakır.** Hasan'ın sahnesi "Kurt böyle avlanmaz" ve "Mevsimlerden yazdı, kapıda kırağı vardı" ile biter. Cevap hemen verilmez.
 - **Gizem dozu.** Açılışta ne olduğunu değil, *bir şeylerin yanlış olduğunu* söyle. Kötüyü, sebebi, annenin yerini erken açıklama.
 - **Konuşmalar doğal ve yöresel, ama okunur.** Hasan kısa konuşur, köy dilinde; ağız taklidi yapılmaz.
-- **Mottoya dokun, tekrarlama.** "Sönen her ateş, başka bir ocakta yanar." Bölümler bu cümleye ancak büyük anlarda döner (açılış, final). Arada ima et: "Evler ısınmıyor", "kapıda kırağı".
+- **Mottoya dokun, tekrarlama.** "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır." Yalnız açılışta ve finalde, annenin sesiyle duyulur; arada başka sahne bu cümleyi tekrarlamaz. Arada ima et: "Evler ısınmıyor", "kapıda kırağı".
 
 ## Tempo
 

@@ -2,8 +2,8 @@
 // yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatıcı ui/scene-view.ts. Yazım kuralları:
 // docs/anlatim-rehberi.md. Metin birinci tekil şahıs ("ben"), kısa cümle, göster-anlatma.
 
-/** Oyunun mottosu: annenin defterindeki son cümle. Fizik (ısı yok olmaz) ve gizem (kimin ocağında?). */
-export const MOTTO = "Sönen her ateş, başka bir ocakta yanar.";
+/** Oyunun ana cümlesi: annenin defterindeki son cümle (ilk Ölçer Barlas'tan). Yalnız açılışta ve finalde duyulur. */
+export const MOTTO = "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır.";
 
 export type Voice = "anlatici" | "anne";
 export interface AmbCue { id: string; vol: number }
@@ -36,10 +36,13 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_defter" },
     m("Bu cümleyi annem yazdı. Defterinin son dolu sayfasına."),
     m("Annem bir Ölçer'di. Ateşin neden yandığını, suyun neden donduğunu ölçerdi."),
-    m("Ona göre büyü dua değildi. Ölçüp hesap yapıyordu."),
+    m("Ona göre büyü dua değildi. Hesaptı."),
     { t: "gorsel", art: "hikaye_yangin" },
     m("On iki yıl önce başkent Ardıç bir gecede yandı."),
     m("Sabah olunca Ölçerlere kundakçı dediler. Defterlerini meydanlarda yaktılar."),
+    m("Bu ülkede çocuklar on iki yaşına gelince Isı Loncası'na götürülür. Koluna hazır bir rün dövmesi yaparlar. Dövme güç verir."),
+    m("Bana yapmadılar. Annem beni Lonca'dan sakladı. Nedenini hiç söylemedi."),
+    m("Dövmem yok. Büyüm yok. Gücüm yok."),
     m("Annem o gece kayboldu. Geriye bu defter kaldı."),
     { t: "ses", layers: [{ id: "kar", vol: 0.4 }] },
     { t: "gorsel", art: "hikaye_kar" },
@@ -111,7 +114,7 @@ export const SCENES: Record<string, Scene> = {
     ] },
     soz("hasan", "Otuz yıldır çobanım. Kurt kuzuyu yer. Dondurmaz."),
     m("Kuzuyu elime aldım. Soğuğu avucuma işledi. Annemin defterindeki cümle aklımdan çıkmadı."),
-    anne(MOTTO),
+    m("Isı yok olmaz. Bir yere gider."),
     soz("hasan", "İzler meradaki kayalıklara gidiyor. Yarın gece orada bekleyelim."),
   ] },
 
@@ -241,6 +244,7 @@ export const SCENES: Record<string, Scene> = {
     ] },
     soz("sen", "Aldığını geri ver. Ödemeyi başkasına yazma."),
     m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
+    anne(MOTTO),
     { t: "sec", prompt: "Seçim benimdi.", secenekler: [
       { ad: "Dengeyi yeniden kur", flag: "final_denge", sonra: [m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true), anne("Her ısının bir geri dönüşü olsun. Bunu sen başlattın.")] },
       { ad: "Ocağı kapat", flag: "final_kapat", sonra: [m("Ocağı kapatmayı seçtim. Kimse artık dışarıdan ısı çekmeyecek.", true), anne("Zor bir yol. Ama temiz.")] },
@@ -573,7 +577,10 @@ export const SCENES: Record<string, Scene> = {
     soz("anne", "Şimdi ayazı öğren. Ayaz bir madde değil; ısının yokluğu."),
     anne("Isıyı bir yerden çekersen, başka bir yere gider."),
     m("Defterime yeni bir sayfa eklendi: AYAZ."),
-    soz("anne", "Önce ocağı kapatmalıyız. Yoksa kaçtığımı anlarlar."),
+    soz("anne", "Beni kimse kaçırmadı. Kendimi buraya kilitledim."),
+    soz("anne", "Büyük Ocak ısıyı gelecek yazlardan ödünç alıyor. Bu borcun faturası uzayan kış."),
+    soz("anne", "Borcun bir kısmını kendi bedenime yazdım. Böylece fatura herkese bir anda gelmedi."),
+    soz("anne", "Beni buradan çıkarırsan o borç bir anda ödenir. Önce ocağı kapatmanın bir yolunu bulmalıyız."),
   ] },
 
   /** Soğuk Ocak, savaştan önce (bir kez): Kayhan ocağın başında. */
@@ -713,8 +720,8 @@ export const SCENES: Record<string, Scene> = {
     m("Dehlizin dibinde Büyük Ocak. Mavi bir girdap; ortası kor gibi yanıyor."),
     m("Başında uzun kaftanlı bir adam. Avuçları ocağa uzanmış, buz mavisi."),
     soz("sungur", "Ölçerin çocuğu. Annen de bir zamanlar buraya kadar gelmişti."),
-    soz("sungur", "Bilir misin? Sönen her ateş, başka bir ocakta yanar."),
-    soz("sungur", "Benimkinde."),
+    soz("sungur", "Isı yok olmaz. Benim ocağıma gelir."),
+    soz("sungur", "Bedelini başkaları öder."),
     soz("sen", "O ısı senin değil."),
     soz("sungur", "Isı kimin ki? Toplayanın olur."),
     { t: "bekle", ms: 800 },
