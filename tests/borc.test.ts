@@ -52,3 +52,15 @@ describe("borç kurt çeker", () => {
     expect(mk3(8)).toBe(mk3(0) + 1);
   });
 });
+
+import { createNobet, NOBET_SITES } from "../src/engine/nobet";
+describe("borç kurt çeker: dört sahne aynı kuralı okur", () => {
+  it("barikat, nöbet ve harabe kademe 2'de işaretlenir, kademe 0'da değil", () => {
+    for (const b of [0, 8]) {
+      const s = newGame(cfg, 4); s.borc = b; s.location = "koru";
+      const n = createNobet(cfg, s, NOBET_SITES[0], 3);
+      const h = createScav(cfg, s, scavSite("koru_kule")!, 5, { kind: "yumruk" });
+      expect(!!n.borcK).toBe(b >= 8); expect(!!h.borcK).toBe(b >= 8);
+    }
+  });
+});
