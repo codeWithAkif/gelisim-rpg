@@ -1,4 +1,5 @@
 // Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
+import { dersUcreti } from "./dostluk";
 import { borcGun } from "./borc";
 import { dovmeGun } from "./tattoo";
 // getiri azalır, fiziksel kazanç dinlenirken işlenir. Körelme yok: kullanılmayan beceri kaybolmaz (oyuncu kararı).
@@ -49,7 +50,7 @@ export function canDoActivity(cfg: Config, s: GameState, actId: string): Activit
     const need = act.teacherRep ?? 0;
     const have = repOf(s, s.region, "taninirlik");
     if (have < need) return { ok: false, reason: `${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})` };
-    fee = t.fee ?? 0;
+    fee = dersUcreti(s, t);
     if (s.money < fee) return { ok: false, reason: `Ders ücreti ${fee} bakır` };
   }
   if (act.kind === "kullanim") return { ok: false, reason: "Bu, gerçek durumda kendiliğinden gelişir" };

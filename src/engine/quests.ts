@@ -6,6 +6,7 @@ import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
 import { REGION_NAMES } from "../content/map";
 import { applyGain, type GainReport } from "./progression";
+import { dostArttir } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 
@@ -54,6 +55,7 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
   const relics: Relic[] = [];
   for (const r of def.rewards.relics ?? []) { const g = grantRelic(cfg, s, r, gains); if (g) relics.push(g); }
+  dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
   for (const n of [def.giverNpc, "ayse"]) if (!s.metNpcs.includes(n)) s.metNpcs.push(n);
   if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");

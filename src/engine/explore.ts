@@ -1,4 +1,5 @@
 // Keşif: etrafı aramak, koleksiyon, günlük istekler ve gezdikçe açılan harita (DOM yok).
+import { dostArttir } from "./dostluk";
 import type { Config } from "./config";
 import { petMul } from "./pet";
 import { type GameState, DAY_MINUTES, addRep, log, minutesLeft, hourOf } from "./state";
@@ -162,7 +163,7 @@ export function deliverRequest(cfg: Config, s: GameState, id: string): { ok: boo
   s.money += v.def.money;
   for (const [k, n] of Object.entries(v.def.gift ?? {})) addItem(cfg, s, k, n);
   addRep(s, s.region, "taninirlik", v.def.rep); addRep(s, s.region, "guven", v.def.rep);
-  s.requests!.done.push(id);
+  s.requests!.done.push(id); dostArttir(s, v.def.npc, 1);
   log(s, `${v.npcName}: "${v.def.thanks}" (+${v.def.money} bakır)`, "quest");
   return { ok: true, text: v.def.thanks };
 }

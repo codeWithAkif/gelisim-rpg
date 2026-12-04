@@ -53,6 +53,7 @@ export interface GameState {
   eger?: "c_islak" | "c_yanik"; bagla?: boolean; don?: boolean;   // rün cümlesi duruşu (engine/kaynak.ts)
   tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
+  dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   story: { reached: string[]; flags: Record<string, number> };
   session?: Session;

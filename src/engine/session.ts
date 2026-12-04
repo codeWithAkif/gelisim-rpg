@@ -1,6 +1,7 @@
 // Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika.
 // Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir.
 // Oturum sürerken başka bir şey yapılamaz; uygulama kapansa da süre işler.
+import { dersUcreti } from "./dostluk";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log, minutesLeft, repOf } from "./state";
 import { applyGain, summarize, DEFERRED_CATEGORIES, type GainReport } from "./progression";
@@ -60,7 +61,7 @@ export function planSession(cfg: Config, s: GameState, actId: string, ms: number
     const need = act.teacherRep ?? 0, have = repOf(s, s.region, "taninirlik");
     if (have < need) return { ok: false, reason: `${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})`, ...base };
     if (ms < 1_800_000) return { ok: false, reason: "Öğretmen yarım saatten kısa ders vermez", ...base };
-    fee = (t.fee ?? 0) * Math.max(1, Math.ceil(hours));
+    fee = dersUcreti(s, t) * Math.max(1, Math.ceil(hours));
     if (s.money < fee) return { ok: false, reason: `Ders ücreti ${fee} bakır`, energy, minutes, fee };
   }
   // ağır bedensel çalışma: sürdürülebilecek süre dayanıklılığa bağlı
