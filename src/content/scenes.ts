@@ -85,6 +85,11 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "yer_yayla" },
     m("Gece boyu ağılın çevresinde bir şey dolaştı. Hasan sabaha kadar fenerini söndürmedi."),
     m("Sabah, ağılın kapısında kırağı vardı. Mevsimlerden yazdı."),
+    { t: "incele", prompt: "Ağılın çevresine bakıyorum.", spots: [
+      { x: 0.25, y: 0.7, label: "Çit", text: "Çitin bir direği kırık. Kırık yer dışarıdan değil, içeriden bükülmüş." },
+      { x: 0.55, y: 0.78, label: "İz", text: "Toprakta bir iz var. Ne kurt ne köpek; basılan yer donmuş." },
+      { x: 0.8, y: 0.55, label: "Kapı", text: "Kapının tahtasında ince bir kırağı. Güneş çıktı ama erimiyor." },
+    ] },
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.3 }, { id: "koyun", vol: 0.6 }] },
     soz("hasan", "Ben sürüyü bırakamam. Köye in, muhtar Ayşe'ye anlat. Belki seni dinler."),
   ] },
@@ -99,6 +104,11 @@ export const SCENES: Record<string, Scene> = {
     soz("ayse", "Hasan yaşlandı. Kurt kurttur."),
     m("Sonra yüzüme baktı. Uzun uzun."),
     soz("ayse", "Seni bir yerden tanıyor gibiyim."),
+    { t: "sec", prompt: "Ayşe'ye ne dersin?", secenekler: [
+      { ad: "Annemin izini arıyorum.", flag: "ay_durust", sonra: [soz("sen", "Annemin izini arıyorum. Mektubu buradan gönderilmiş."), soz("ayse", "Dürüst konuşuyorsun. Bu köyde nadir görülür.")] },
+      { ad: "Kurtlar köyün derdi, bana bakma.", flag: "ay_sert", sonra: [soz("sen", "Kurtlar köyün derdi. Ben yalnızca haber getirdim."), soz("ayse", "Kaba konuşuyorsun. Ama haksız değilsin.")] },
+      { ad: "Yardım edebilirim, ne gerekiyorsa söyle.", flag: "ay_yardim", sonra: [soz("sen", "Köyün neye ihtiyacı varsa söyle, yaparım."), soz("ayse", "Bunu çok kişi söyler. Bakalım yaparsın da.")] },
+    ] },
     m("Bir şey diyecekti. Vazgeçti."),
     soz("ayse", "Madem merak ettin, bu gece Hasan'la ağılda bekle. Kendi gözünle gör, sonra gel bana anlat."),
   ] },

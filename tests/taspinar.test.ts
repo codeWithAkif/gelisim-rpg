@@ -101,3 +101,17 @@ test("oyun puanı kazancı ölçekler (%60–%140); dostluk raporlanır", () => 
   expect(yuksek / dusuk).toBeGreaterThan(2); expect(yok).toBeGreaterThan(dusuk); expect(yok).toBeLessThan(yuksek);
   const r = al(1); expect(r.dost).toMatchObject({ ad: "Fırıncı Fadime", n: 2 }); expect(r.puan).toBe(1);
 });
+
+import { secimUygula } from "../src/engine/secim";
+import { SECIM_ETKI } from "../src/content/taspinar";
+import { dostluk } from "../src/engine/dostluk";
+test("konuşma seçimleri: sahnede var, etkisi kazanç ve dostluk verir, iki kez işlenmez", () => {
+  const sec = (id: string) => SCENES[id].beats.find(b => b.t === "sec") as { secenekler: { flag: string }[] } | undefined;
+  expect(sec("ayse")!.secenekler.map(x => x.flag)).toEqual(["ay_durust", "ay_sert", "ay_yardim"]);
+  expect(sec("t_pazar")!.secenekler.length).toBe(2); expect(sec("t_fisilti")!.secenekler.length).toBe(3);
+  for (const id of ["ayse", "t_pazar", "t_fisilti"]) for (const o of sec(id)!.secenekler) expect(SECIM_ETKI[o.flag], o.flag).toBeTruthy();
+  const s = newGame(cfg, 1); const h0 = s.attrs.hitabet.level;
+  expect(secimUygula(cfg, s, "ay_durust")).toMatch(/Dürüst/); expect(dostluk(s, "ayse")).toBe(1); expect(s.attrs.hitabet.level).toBeGreaterThan(h0);
+  expect(secimUygula(cfg, s, "ay_durust")).toBeUndefined(); expect(dostluk(s, "ayse")).toBe(1);
+  expect(SCENES.varis.beats.some(b => b.t === "incele")).toBe(true);
+});

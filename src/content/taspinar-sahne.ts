@@ -78,6 +78,10 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     soz("ayse", "Fadime Ömer'in yanına konmaz; kavga ederler. Veli de ortaya."),
     soz("sen", "Hepsini nereden biliyorsun?"),
     soz("ayse", "Bu köyü kırk yıldır ben çeviriyorum."),
+    { t: "sec", prompt: "Fadime ile Ömer'in tezgâhını nereye koyarsın?", secenekler: [
+      { ad: "Ayrı uçlara koyarım.", flag: "pz_ayri", sonra: [soz("sen", "Kavga etmesinler diye ayrı uçlara koyuyorum."), soz("ayse", "Akıllıca. Pazar sakin geçer.")] },
+      { ad: "Yan yana koyarım, barışsınlar.", flag: "pz_yan", sonra: [soz("sen", "Yan yana duracaklar. Konuşmadan barışılmaz."), soz("fadime", "Yan yana mı? Bana mı sordun?"), soz("omer", "Olur.")] },
+    ] },
     m("Pazar günü ilk kez köylülerle birlikte güldüm. Ayşe beni artık adımla çağırıyor."),
   ]),
   t_un: S("t_un", [
@@ -115,6 +119,11 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     soz("sen", "Ben kimseye zarar vermem."),
     soz("ayse", "Biliyorum. Ama köy korkunun akıl yürütmesini sevmez."),
     m("Biraz uzakta Fadime kolunu bağlamış, bakıyordu. Veli kapısına çekilmişti. Nuri ise merakla gülümsedi."),
+    { t: "sec", prompt: "Köye ne anlatırsın?", secenekler: [
+      { ad: "Her şeyi açıkça anlatırım.", flag: "fi_acik", sonra: [soz("sen", "Defterimi ve alevi anlatacağım. Saklayacak bir şeyim yok."), soz("ayse", "Cesursun. Herkes dinleyecek mi bilmem.")] },
+      { ad: "Korkulacak bir şey olmadığını söylerim.", flag: "fi_gizli", sonra: [soz("sen", "Zarar vermem. Kimsenin kapısına gelmem."), soz("veli", "Kapıma gelme yeter.")] },
+      { ad: "Yarın meydanda küçük bir alev gösteririm.", flag: "fi_gosteri", sonra: [soz("sen", "Yarın meydanda küçük bir alev yakacağım. Kendi gözünüzle görün."), soz("nuri", "Ben geleceğim. Yakından çizmek isterim.")] },
+    ] },
     soz("ayse", "Zaman geçer. Bazıları alışır, bazıları alışmaz."),
   ]),
   t_kurt_izi: S("t_kurt_izi", [

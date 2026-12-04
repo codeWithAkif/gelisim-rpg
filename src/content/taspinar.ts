@@ -97,3 +97,16 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     rewards: { items: { ip: 1 }, money: 4, note: "Kemal kazıkları bir demete bağladı: \"Dönersen anlatırsın.\"" },
     afterText: "Kemal sana ilk kez dedi ki: \"Çırak olabilirsin. Önce dön.\"" }),
 ];
+
+/** Konuşma seçimlerinin sonucu: kazanç ve dostluk. Seçim sahnede yapılır, sonuç bir bildirimle gösterilir. */
+export interface SecimEtki { gains?: Record<string, number>; dost?: Record<string, number>; metin: string }
+export const SECIM_ETKI: Record<string, SecimEtki> = {
+  ay_durust: { gains: { hitabet: 0.6 }, dost: { ayse: 1 }, metin: "Dürüst konuştun: Hitabet gelişti, Ayşe ile dostluk +1." },
+  ay_sert: { gains: { aldatma: 0.4 }, metin: "Sert konuştun: Ayşe biraz mesafeli kaldı." },
+  ay_yardim: { gains: { insan_okuma: 0.6 }, dost: { ayse: 1 }, metin: "Yardım sözü verdin: İnsan okuma gelişti, Ayşe ile dostluk +1." },
+  pz_ayri: { gains: { insan_okuma: 0.6 }, dost: { ayse: 1 }, metin: "Pazar sakin geçti: Ayşe ile dostluk +1." },
+  pz_yan: { gains: { hitabet: 0.6 }, dost: { omer: 1, fadime: 0.5 }, metin: "Yan yana koydun: Ömer ile dostluk +1, Fadime ile +0,5." },
+  fi_acik: { gains: { hitabet: 0.6 }, dost: { ayse: 1, nuri: 1 }, metin: "Açık konuştun: Ayşe ve Nuri ile dostluk +1." },
+  fi_gizli: { gains: { aldatma: 0.6 }, dost: { veli: 1 }, metin: "Yatıştırdın: Veli ile dostluk +1." },
+  fi_gosteri: { gains: { hitabet: 0.4, ates: 0.2 }, dost: { nuri: 2 }, metin: "Gösteri sözü verdin: Nuri ile dostluk +2." },
+};
