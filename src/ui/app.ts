@@ -361,7 +361,7 @@ export function startApp(root: HTMLElement) {
           [{ label: `Satın al (${pp.cost})`, cls: "primary", fn: () => { const r = buyPaper(s, id); sfx(r.ok ? "perfect" : "bad"); toast(r.ok ? `${pp.name} artık sende.` : r.reason ?? ""); persist(); render(); } }, { label: "Kapat", fn: () => {} }]);
         break; }
       case "oku": { const r = oku(s, id); if (!r.ok) { toast(r.reason); sfx("bad"); break; } persist(); render();
-        playScene({ id: "isaret_" + id, beats: [
+        playScene(r.isaret.sahne && SCENES[r.isaret.sahne] ? SCENES[r.isaret.sahne] : { id: "isaret_" + id, beats: [
           { t: "ses", layers: [{ id: "ruzgar", vol: 0.2 }] },
           { t: "metin", text: `${r.isaret.ad}. Üstünde bir rün işareti var.` }, { t: "bekle", ms: 500 },
           { t: "metin", text: r.isaret.metin, center: true },
