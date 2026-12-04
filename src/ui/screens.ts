@@ -249,7 +249,7 @@ export function vucutScreen(cfg: Config, s: GameState, ui: UiState = {}): string
   const list = `<section class="sec"><h3 style="color:${esc(cur.color)}">${esc(cur.name)}</h3><div class="attr-group">${attrs.map(row).join("")}</div>
     ${folded.length ? `<details class="more-attrs"><summary class="muted">Diğer ${folded.length} özellik</summary><div class="attr-group">${folded.map((a, i) => row(a, i + attrs.length)).join("")}</div></details>` : ""}</section>`;
   const since = sinceStart(cfg, s);
-  const body = cur.id === "fiziksel" ? `<div class="body-wrap">${bodySketch(lv, pd, nm, artUrl("vucut_insan"), id => night[id] ?? 0)}</div>` : "";
+  const body = cur.id === "fiziksel" ? `<div class="body-wrap">${bodySketch(lv, pd, nm, artUrl("vucut_insan"), id => night[id] ?? 0, dovmeler(s))}</div>` : "";
   const growth = nightTop.length || since.length ? `<div class="card growth">
       ${nightTop.length ? `<p style="margin:0"><b class="hand green">Bu gece işlenen</b> ${nightTop.map(([id, v]) => `${esc(nm(id))} <b class="green">+${v.toFixed(1)}</b>`).join(" · ")}</p>` : ""}
       ${since.length ? `<p class="tiny muted" style="margin:0">Gün 1'den bu yana en çok: ${since.map(x => `${esc(x.name)} +${x.gain.toFixed(1)}`).join(" · ")}</p>` : ""}</div>` : "";

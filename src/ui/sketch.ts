@@ -102,7 +102,13 @@ export function humanSketch(opts: { marks: { name: string; at: [number, number] 
 
 /** Vücut çizimi: kas grupları seviyesine göre koyulaşır, uykuda işlenecek kazanç kesikli yeşil çizilir. */
 /** grew: bu gece işlenen gelişme; olan kaslar sabah bir süre parlar. */
-export function bodySketch(lv: (id: string) => number, pend: (id: string) => number, names: (id: string) => string, imageUrl?: string | null, grew: (id: string) => number = () => 0): string {
+/** Dövme yerleri (siluet üstünde): Lonca kalıbı kırmızı kare-çarpı, kendi rün mavi daire-çizgi; yaptırdıkça sırayla dolar. */
+const DOVME_YERLERI: [number, number][] = [[100, 100], [62, 120], [138, 120], [75, 85], [125, 85], [100, 150], [88, 230], [112, 230]];
+function dovmeIsaretleri(list: { kalip: "lonca" | "kendi" }[]): string {
+  return list.slice(0, 8).map((d, i) => { const [x, y] = DOVME_YERLERI[i]; const c = d.kalip === "lonca" ? "#C2483A" : "#5A7FB8";
+    return d.kalip === "lonca" ? `<g stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"><path d="M${x - 5} ${y - 5}l10 10M${x + 5} ${y - 5}l-10 10"/><rect x="${x - 6}" y="${y - 6}" width="12" height="12" rx="1"/></g>` : `<g stroke="${c}" stroke-width="1.6" fill="none" stroke-linecap="round"><circle cx="${x}" cy="${y}" r="6"/><path d="M${x} ${y - 6}v12"/></g>`; }).join("");
+}
+export function bodySketch(lv: (id: string) => number, pend: (id: string) => number, names: (id: string) => string, imageUrl?: string | null, grew: (id: string) => number = () => 0, dovme: { kalip: "lonca" | "kendi" }[] = []): string {
   const s = 3;
   const fig = [
     roughEllipse(100, 40, 20, 25, 1.4, s),
@@ -148,7 +154,7 @@ export function bodySketch(lv: (id: string) => number, pend: (id: string) => num
     <path d="M214,94 L106,120" stroke="var(--pencil)" stroke-width=".7" fill="none"/><path d="M214,134 L117,118" stroke="var(--pencil)" stroke-width=".7" fill="none"/>`;
   parts += labelAt(266, 92, "r", names("kardiyo"), `${kv.toFixed(1)}${kp > 0.01 ? ` <tspan fill="var(--green)">+${kp.toFixed(1)}</tspan>` : ""}`);
   parts += labelAt(266, 132, "r", names("nefes"), `${nv.toFixed(1)}${np > 0.01 ? ` <tspan fill="var(--green)">+${np.toFixed(1)}</tspan>` : ""}`, "var(--blue)");
-  return `<svg viewBox="-70 0 340 360" role="img" aria-label="Vücut çizimi">${imageUrl ? `<image href="${imageUrl}" x="10" y="0" width="180" height="360" preserveAspectRatio="xMidYMid meet"/>` : ""}<g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">${imageUrl ? "" : fig.map(d => `<path d="${d}"/>`).join("")}</g>${parts}</svg>`;
+  return `<svg viewBox="-70 0 340 360" role="img" aria-label="Vücut çizimi">${imageUrl ? `<image href="${imageUrl}" x="10" y="0" width="180" height="360" preserveAspectRatio="xMidYMid meet"/>` : ""}<g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">${imageUrl ? "" : fig.map(d => `<path d="${d}"/>`).join("")}</g>${parts}${dovmeIsaretleri(dovme)}</svg>`;
 }
 
 export const ICONS = {

@@ -43,6 +43,8 @@ export const NOTLAR: Not[] = [
   { id: "n_kanit", ne: s => has(s, "e_kanit"), metin: "Üç kanıt. Hepsi aynı şeyi söylüyor." },
   { id: "n_sifir", ne: s => (s.story.flags.borcEn ?? 0) >= 3 && (s.borc ?? 0) <= 0.01, metin: "Borç sıfır. Sayfa temiz. Bu his güzel." },
   { id: "n_final", ne: s => has(s, "e_final"), metin: "Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek." },
+  { id: "n_denge", ne: s => (s.story.flags.final_denge ?? 0) > 0, metin: "Dengeyi seçtim. Artık her ısı geri dönecek." },
+  { id: "n_kapat", ne: s => (s.story.flags.final_kapat ?? 0) > 0, metin: "Ocağı kapattım. Isı artık yalnız evlerde." },
   { id: "n_cocuk", ne: s => has(s, "e_sonra"), metin: "Karaçam'daki çocuk kapıma bir kürk bıraktı. İçinde bir not: teşekkür ederim." },
   { id: "n_anne_ses", ne: s => has(s, "e_sonra"), metin: "Annemin sesi defterden okundu: yaz. Yeni sayfalar artık senin." },
 ];

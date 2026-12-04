@@ -7,9 +7,10 @@ import { esc } from "./sketch";
 import { sfx, sceneAmbience, bellCue, stepsBurst, oneShot } from "./feel";
 import { animScale } from "./settings";
 
-export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void }
+export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void; onChoice?: (flag: string) => void }
 
-export function playScene(scene: Scene, opts: SceneOpts, onDone: () => void) {
+export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
+  const scene: Scene = { ...scene0, beats: [...scene0.beats] };   // seçimler araya beat ekler; özgün sahne bozulmasın
   let name = opts.name ?? "";
   const el = document.createElement("div"); el.className = "scene"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Sahne");
   el.innerHTML = `<div class="sc-art"><img class="a" alt=""><img class="b" alt=""></div><div class="sc-shade"></div>
@@ -66,6 +67,16 @@ export function playScene(scene: Scene, opts: SceneOpts, onDone: () => void) {
     stage.querySelector("[data-s=name]")!.addEventListener("click", e => { e.stopPropagation(); go(); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
     inp.addEventListener("click", e => e.stopPropagation());
+  };
+
+  /* ---------- seç: dallanan sahne ---------- */
+  const choose = (b: Extract<Beat, { t: "sec" }>) => {
+    busy = true; tapHint.classList.remove("on");
+    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.prompt)}</p><div class="sc-choices">${b.secenekler.map((o, k) => `<button class="btn" data-k="${k}">${esc(o.ad)}</button>`).join("")}</div></div>`;
+    stage.addEventListener("click", function pick(e) {
+      const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]"); if (!k) return; e.stopPropagation(); stage.removeEventListener("click", pick);
+      const o = b.secenekler[+k.dataset.k!]; opts.onChoice?.(o.flag); scene.beats.splice(i + 1, 0, ...o.sonra); busy = false; sfx("page"); next();
+    });
   };
 
   /* ---------- incele: görselin üstünde dokunarak bak ---------- */
@@ -137,6 +148,7 @@ export function playScene(scene: Scene, opts: SceneOpts, onDone: () => void) {
       if (b.t === "baslik") { el.classList.add("titlecard"); stage.innerHTML = `<div class="sc-line sc-title"><p class="sc-big">${esc(b.text)}</p>${b.sub ? `<p class="sc-small">${esc(b.sub)}</p>` : ""}</div>`; tapHint.classList.add("on"); return; }
       if (b.t === "bekle") { waiting = true; stage.innerHTML = ""; setTimeout(() => { waiting = false; next(); }, b.ms * Math.max(0.3, speed || 0.3)); return; }
       if (b.t === "ad") { askName(); return; }
+      if (b.t === "sec") { choose(b); return; }
       if (b.t === "sis") { fog(b.tur ?? "can"); return; }
       show(b); return;
     }
@@ -150,7 +162,7 @@ export function playScene(scene: Scene, opts: SceneOpts, onDone: () => void) {
       while (++i < scene.beats.length) {
         const b = scene.beats[i];
         if (b.t === "ses") sceneAmbience(b.layers); else if (b.t === "gorsel") setArt(b.art, !!b.gece);
-        else if (b.t === "ad") { askName(); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
+        else if (b.t === "ad") { askName(); return; } else if (b.t === "sec") { choose(b); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
       }
       finish(); return;
     }

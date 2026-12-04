@@ -221,7 +221,7 @@ export function startApp(root: HTMLElement) {
     const playScenes = (k: number) => {
       if (k >= toPlay.length) { showPages(fresh, after); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
-      playScene(SCENES[m.scene!], { name: s.name }, () => {
+      playScene(SCENES[m.scene!], { name: s.name, onChoice: f => { s.story.flags[f] = s.day; persist(); } }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
         playScenes(k + 1);

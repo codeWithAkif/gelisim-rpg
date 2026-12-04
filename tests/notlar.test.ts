@@ -17,3 +17,11 @@ describe("defterin kenar notları", () => {
     s.story.reached.push("ilk_is"); advanceStory(s); expect(notListesi(s).map(n => n.id)).toContain("n_ilk_is");
   });
 });
+
+import { SCENES } from "../src/content/scenes";
+describe("sahnede dallanan seçim", () => {
+  it("final sahnesi iki seçenek sunar ve her biri bayrak yazar; seçime bağlı not düşer", () => {
+    const sec = SCENES.e_final.beats.find(b => b.t === "sec"); expect(sec && sec.t === "sec" && sec.secenekler.map(o => o.flag)).toEqual(["final_denge", "final_kapat"]);
+    const s = newGame(cfg, 4); s.story.flags.final_kapat = 5; expect(notlariIsle(s).map(n => n.id)).toContain("n_kapat"); expect(s.notlar!.n_denge).toBeUndefined();
+  });
+});

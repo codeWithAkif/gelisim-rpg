@@ -15,6 +15,7 @@ export type Beat =
   | { t: "incele"; prompt: string; spots: Spot[] }                    // görselin üstünde dokunarak incelenecek yerler (hepsi bulununca sürer)
   | { t: "ses"; layers: AmbCue[] }                                    // sahnenin ortam sesi (src/assets/ses/ortam_<id>.ogg)
   | { t: "bekle"; ms: number }
+  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[] }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer
   | { t: "ad" }                                                       // oyuncunun adı sorulur
   | { t: "sis"; tur?: "damla" }                                       // sesi izleme (oynanır): sisin içinde çan, karanlık sarnıçta su damlası
   | { t: "baslik"; text: string; sub?: string };                      // bölüm kartı: karanlıkta büyük başlık
@@ -222,8 +223,10 @@ export const SCENES: Record<string, Scene> = {
     m("Sungur'un karşısına kanıtlarla çıktım. Elimde kayıtlar, kolumda kendi rünüm vardı."),
     soz("sen", "Aldığını geri ver. Ödemeyi başkasına yazma."),
     m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
-    m("Seçim benimdi: ocağı kapatmak ya da dengeyi yeniden kurmak."),
-    m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true),
+    { t: "sec", prompt: "Seçim benimdi.", secenekler: [
+      { ad: "Dengeyi yeniden kur", flag: "final_denge", sonra: [m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true), anne("Her ısının bir geri dönüşü olsun. Bunu sen başlattın.")] },
+      { ad: "Ocağı kapat", flag: "final_kapat", sonra: [m("Ocağı kapatmayı seçtim. Kimse artık dışarıdan ısı çekmeyecek.", true), anne("Zor bir yol. Ama temiz.")] },
+    ] },
   ] },
   e_sonra: { id: "e_sonra", beats: [
     { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
