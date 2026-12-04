@@ -438,7 +438,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     drops.push({ id: did++, x, floor: f, kind, ...(kind === "mat" ? { item: dr.chance(60) ? "ip" : "demir_parca" } : kind === "ok" ? { item: "ok" } : {}), n: kind === "coin" ? Math.max(1, Math.round((2 + site.tier) * LOOT_MONEY * (1 + LEVEL_MONEY * L))) : kind === "ok" ? 2 : 1 });
   }
   // oda nesneleri (ayrı tohum: yerleşim değişmez): avize, barut, yağ, çamur, su
-  const objs = placeObjects({ rooms: site.rooms, edges, floors: site.floors, tier: site.tier, free: freeSpan, rng: new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15), avoid: (f, x) => spots.some(q => q.floor === f && Math.abs(q.x - x) < 12) || ladders.some(l => Math.abs(l - x) < 12) || edges.some(e => Math.abs(e - x) < 10) || (f === 0 && x < 30) || drops.some(d => d.floor === f && Math.abs(d.x - x) < 6) });
+  const objs = placeObjects({ rooms: site.rooms, edges, floors: site.floors, tier: site.tier + borcKademe(borc(s)), free: freeSpan, rng: new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15), avoid: (f, x) => spots.some(q => q.floor === f && Math.abs(q.x - x) < 12) || ladders.some(l => Math.abs(l - x) < 12) || edges.some(e => Math.abs(e - x) < 10) || (f === 0 && x < 30) || drops.some(d => d.floor === f && Math.abs(d.x - x) < 6) });
   // kayıtlı durum: boşaltılan sandık boş, açılan kapı açık, öldürülen bekçi yok, yerde bırakılanlar yerde
   const sv = harabeSave(s, site.id);
   for (const sp of spots) { const st = sv.stages[sp.id] ?? 0; sp.stage = Math.min(SPOT_STAGES, st); sp.done = st >= SPOT_STAGES; }
