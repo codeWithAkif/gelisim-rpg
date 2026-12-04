@@ -105,3 +105,10 @@ test("oyun baştan sona akar: her gün en çok iki ana taş, büyü 11. günden 
   expect(s.day).toBeGreaterThanOrEqual(15); expect(s.day).toBeLessThanOrEqual(20);
   expect(Math.max(...Object.values(perDay))).toBeLessThanOrEqual(2);
 });
+
+import { nextStep } from "../src/engine/actions";
+test("gün 1'de ilk iş bitince Sıradaki adım 'Uyu' düğmesi verir (düğmesiz kalmaz)", () => {
+  const s = newGame(cfg, 2); s.introDone = true; s.quests.mesaj = { status: "bitti", count: 1 }; advanceStory(s); s.minute = 120;
+  const n = nextStep(s)!; expect(n.act).toBe("sleep"); expect(n.button).toBe("Uyu");
+  s.day = 2; expect(nextStep(s)!.act).not.toBe("sleep");
+});

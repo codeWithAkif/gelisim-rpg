@@ -130,6 +130,8 @@ function stepCore(s: GameState): NextStep | null {
       act: fight ? "fight" : "walk", id: q.def.id, button: fight ? "Hazırlan" : (q.def.doneText ?? "Yap"), kind };
   }
   const m = m0;
+  const bekleyen = questList(s).find(v => v.status === "kilitli" && v.def.story && v.def.gun && s.day < v.def.gun && !s.journey);
+  if (bekleyen && !m?.go) return { title: m?.title ?? bekleyen.def.title, text: "Bugünlük bu kadar. Uyu; yarın yeni bir iş çıkar.", act: "sleep", id: "", button: "Uyu", kind: "uyku" };
   if (m?.gun && s.day < m.gun && !s.journey) return { title: m.title, text: "Bugünlük bu kadar. Uyu; yarın yeni bir iş çıkar.", act: "sleep", id: "", button: "Uyu", kind: "uyku" };
   if (m?.go && !s.journey) return { title: m.title, text: m.hint, act: m.go.act, id: m.go.id, button: m.go.button, kind: "ana" };
   return m ? { title: m.title, text: m.hint ?? "Defterin bir sonraki sayfası seni bekliyor." } : null;
