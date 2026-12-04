@@ -1,13 +1,15 @@
 // Oyun botu: harabeyi motorla (ekransız) oynatıp zorluk ve ekonomi tablosu basar. Denge değişince hızlı ölçüm içindir.
-// Kullanım: npx vite-node tools/bot.ts -- [--site koru_kule,koru_kosk] [--kosu 20] [--beceri 0,1] [--seviye 1]
+// Kullanım: npx vite-node tools/bot.ts -- [--site koru_kule,koru_kosk] [--kosu 20] [--beceri 0,1] [--seviye 1] [--gorev 1,8,12,23]
+//   --gorev: eğri ölçümü; her görev için hikâye taşları ve savaş özellikleri hedef güce ayarlanır (curve.ts), zorluk çarpanı o görevden gelir.
 //   beceri 0: yumrukla arar; beceri 1: yay, atılma ve sargı kullanır. Çıktı: bitiş/ölüm sayısı, süre, can, bakır, atılma, temiz savunma, kanat.
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
+import { GOREVLER, hedefGuc, hedefZorluk, GUC_OZELLIKLERI, GUC_OLCEK } from "../src/engine/curve";
 import { healRun, SCAV_SITES, createScav, stepScav, setInput, ladderAt, EXIT_X, dash, shootArrow, castSpell, leave, atExit, freeRange, harabeSave } from "../src/engine/scavenge";
 const a = process.argv.slice(2); const arg = (ad: string, v: string) => { const i = a.indexOf("--" + ad); return i >= 0 ? a[i + 1] : v; };
 const siteler = arg("site", SCAV_SITES.map(x => x.id).join(",")).split(","); const kosu = +arg("kosu", "20"); const beceriler = arg("beceri", "0,1").split(",").map(Number); const seviye = +arg("seviye", "1");
-function oyna(siteId: string, seed: number, skill: number) {
-  const s = newGame(cfg, seed); s.quests.kurt = { status: "bitti", count: 1 }; s.location = "koru"; s.energy = 90; s.inventory.ok = 12; s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.sargi_bezi = 3;
+function oyna(siteId: string, seed: number, skill: number, gorev = 0) {
+  const s = newGame(cfg, seed); if (gorev) { for (const g of GOREVLER.filter(x => x.no <= gorev && !x.yeni)) s.story.reached.push(g.tas); const ort = 10 + (hedefGuc(gorev) - 1) / GUC_OLCEK; for (const id of GUC_OZELLIKLERI) s.attrs[id] = { level: ort, pending: 0, peak: ort, lastUsedDay: s.day }; } s.quests.kurt = { status: "bitti", count: 1 }; s.location = "koru"; s.energy = 90; s.inventory.ok = 12; s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.sargi_bezi = 3;
   const site = SCAV_SITES.find(x => x.id === siteId)!; if (seviye > 1) harabeSave(s, siteId).level = seviye;
   const n = createScav(cfg, s, site, seed, { kind: "yumruk", bow: true, heals: { sargi_bezi: 3 } }); const ev: Record<string, number> = {}; let t = 0;
   while (n.phase === "play" && t < 600) {
@@ -22,6 +24,13 @@ function oyna(siteId: string, seed: number, skill: number) {
     setInput(n, dx, dy); stepScav(n, 0.05); for (const f of n.fx.splice(0)) ev[f.k] = (ev[f.k] ?? 0) + 1;
   }
   return { sonuc: n.result ?? "zaman", t: Math.round(n.time), hp: Math.round(n.hp), para: n.money, ev };
+}
+const gorevler = arg("gorev", "").split(",").filter(Boolean).map(Number);
+if (gorevler.length) {
+  console.log("görev  zorluk güç fark  çıktı/öldü  can");
+  for (const g of gorevler) { const r = Array.from({ length: kosu }, (_, i) => oyna(siteler[0], 100 + i, beceriler[beceriler.length - 1], g)); const e = r.filter(q => q.sonuc === "exit").length, d = r.filter(q => q.sonuc === "dead").length;
+    console.log(`${String(g).padStart(4)}  ${String(hedefZorluk(g)).padStart(6)} ${String(hedefGuc(g)).padStart(4)} ${String(hedefGuc(g) - hedefZorluk(g)).padStart(4)}  ${String(e).padStart(4)}/${String(d).padEnd(5)}  ${Math.round(r.reduce((p, q) => p + q.hp, 0) / r.length)}`); }
+  process.exit(0);
 }
 console.log(`${"harabe".padEnd(16)} beceri  çıktı/öldü  süre  can  bakır  atılma temiz kanat`);
 for (const id of siteler) for (const sk of beceriler) {

@@ -1,4 +1,6 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
+import { notListesi } from "../engine/notlar";
+import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT } from "../engine/tattoo";
 import { kaynakAcik, kaynakId, KAYNAK_AYAR } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
@@ -153,6 +155,8 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   ];
   if (s.knownElements.length) pages.push({ title: "Annem", html: `<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
   if (s.knownElements.length) pages.push({ title: "Büyüler", html: spellsPage(cfg, s, ui) });
+  if (yerSayisi(s) > 0) pages.push({ title: "Dövmeler", html: dovmePage(s) });
+  if (notListesi(s).length) pages.push({ title: "Kenar notları", html: `<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
   if (relics.length) pages.push({ title: "Kadim", html: `<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? `<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
@@ -548,17 +552,30 @@ export function runeSvg(id: string, size = 26): string {
 function seqHtml(els: string[], form: string): string {
   return `<span class="spell-seq">${[...els, "f_" + form].map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span>`;
 }
+/** Dövmeler: yer sayısı, Lonca ve kendi rün kalıpları, silme. Dövmeci Karaçam'da. */
+function dovmePage(s: GameState): string {
+  const list = dovmeler(s).map(d => `<div class="entry"><div class="entry-head"><span class="entry-title">${d.kalip === "lonca" ? "Lonca kalıbı" : "Kendi rünün"}</span><span class="tiny muted">+${dovmeGuc(s, d).toFixed(1)} güç</span></div>
+    <div class="tiny muted">${d.kalip === "lonca" ? "Hızlı güç; her gün dünyaya borç yazar." : "Yavaş başlar, günle güçlenir; borçsuz."}</div>
+    ${s.location === DOVMECI_YER ? `<button class="chip" data-act="dovme-sil" data-id="${d.id}">Sil (${SILME_FIYAT} bakır)</button>` : ""}</div>`).join("");
+  const yap = s.location === DOVMECI_YER && bosYer(s) > 0 ? `<div class="chips"><button class="chip" data-act="dovme-yap" data-id="lonca">Lonca kalıbı (${FIYAT.lonca} bakır)</button><button class="chip" data-act="dovme-yap" data-id="kendi">Kendi rünün (${FIYAT.kendi} bakır)</button></div>` : `<p class="muted tiny" style="margin:6px 0 0">${s.location === DOVMECI_YER ? "Boş yerin yok." : "Dövmeci Karaçam'da."}</p>`;
+  return `<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${list}${yap}</section>`;
+}
+/** Büyüye kendi adını ver (rün stüdyosu). */
+function adHtml(s: GameState, id: string): string {
+  if (!s.knownElements.length) return "";
+  return `<div class="row" style="gap:6px;margin-top:6px"><input id="ad-${id}" type="text" maxlength="16" placeholder="Kendi adın" value="${esc(s.adlar?.[id] ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="ad-ver" data-id="${id}">Adlandır</button></div>`;
+}
 /** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
 function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
   const cur = kaynakId(s);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
+  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button><button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>` : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder." : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}</p></section>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
   const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div></div>`; }).join("");
+    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${adHtml(s, o.spell.id)}</div>`; }).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");

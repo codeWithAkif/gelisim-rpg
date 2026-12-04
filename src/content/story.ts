@@ -145,6 +145,27 @@ export const CHAPTERS: Chapter[] = [
         text: "Ocak kırıldığında ısı patlamadı; dağıldı. Ardıç'a ılık bir yağmur yağdı, Ayazkale'nin buzları çözüldü, Taşpınar'da kayısılar çiçek açtı. Annenin defterinin son boş sayfasına sen yazdın: \"Sönen her ateş, başka bir ocakta yanar. Ve bir gün evine döner.\" SON. (Defterin açık kalıyor: dolaşmaya, öğrenmeye devam edebilirsin.)" },
     ],
   },
+  {
+    id: "b5", title: "Bölüm 5: Eksik Rün", place: "Başkent",
+    milestones: [
+      { id: "e_kayit", title: "Kayıt defteri", hint: "Ocak kırıldı. Defterini aç.", reached: s => has(s, "d_bahar"), scene: "e_kayit",
+        text: "Ocak kırıldı ama ısı bir yerden gelmişti. Annenin defterinin son sayfasında bir hesap belirdi: alınan ısı, verilen ısı. Aradaki fark BORÇ." },
+      { id: "e_hesap", title: "Lonca'nın hesabı", hint: "Çevreden güç çek ve borcun 3'e çıkmasına izin ver; hesabı gör.", reached: s => has(s, "e_kayit") && (s.story.flags.borcEn ?? 0) >= 3, scene: "e_hesap",
+        text: "Lonca yıllardır çevreden ısı çekiyordu ve hiç geri vermiyordu. Borç büyüdükçe soğuk şimdi bir yere yığılmıştı. Hesabı kimse ödememişti." },
+      { id: "e_sungur", title: "Sungur'un izi", hint: "Karaçam'da bir dövme yaptır; Lonca kalıbını bu iz tanır.", reached: s => has(s, "e_hesap") && (s.dovmeler?.length ?? 0) >= 1, scene: "e_sungur",
+        text: "Dövme ışıldadı. Lonca kalıbında Sungur'un işareti var: borcu hep başkasına yazan bir imza." },
+      { id: "e_kendi", title: "Kendi rünün", hint: "Bir büyüne kendi adını ver (Defter → Büyüler).", reached: s => has(s, "e_sungur") && Object.keys(s.adlar ?? {}).length >= 1, scene: "e_kendi",
+        text: "Kendi adını verdiğin büyü artık senin. Lonca'nın yasakladığı döngü rünü, DÖN, sana açıldı." },
+      { id: "e_plan", title: "Sungur'un planı", hint: "Borcunu sıfıra indir: uyu ya da baskını temiz savun.", reached: s => has(s, "e_kendi") && (s.borc ?? 0) <= 0.01, scene: "e_plan",
+        text: "Borcunu ödeyince Sungur'un planı açıldı: son Ocak'ı kıracak, bütün soğuğu bir kente yığacaktı. Ödemeyi sana bırakacaktı." },
+      { id: "e_kanit", title: "Kanıt", hint: "Karaçam'da kendi rününü dövme yaptır; kanıtın üçü tamam olsun.", reached: s => has(s, "e_plan") && (s.dovmeler ?? []).some(d => d.kalip === "kendi"), scene: "e_kanit",
+        text: "Üç kanıtın var: borç kayıtları, annenin sayfaları, kendi yazdığın rün. Hepsi aynı şeyi söylüyor." },
+      { id: "e_final", title: "Final seçimi", hint: "Borcun sıfırdayken Sungur'un karşısına çık.", reached: s => has(s, "e_kanit") && (s.borc ?? 0) <= 0.01, scene: "e_final", effects: { flag: "final_gun" },
+        text: "Sungur'un karşısına kanıtlarla çıktın. Seçim senindi: ocağı kapatmak ya da dengeyi yeniden kurmak." },
+      { id: "e_sonra", title: "Sonrası", hint: "Bir gün geçsin.", reached: s => has(s, "e_final") && s.day > (s.story.flags.final_gun ?? 1e9), scene: "e_sonra",
+        text: "Ertesi gün kar yağmadı, yağmur da yağmadı. Hava olması gerektiği gibiydi." },
+    ],
+  },
 ];
 
 /** Element sayfaları: annenin defterinden açılan notlar. */

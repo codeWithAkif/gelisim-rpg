@@ -12,7 +12,9 @@ export function borcKademe(b: number): 0 | 1 | 2 | 3 {
 }
 /** Büyü borcu ekler (derle().borc). Tavanı geçmez. */
 export function borcEkle(s: GameState, n: number): number {
-  s.borc = Math.min(BORC_TAVAN, borc(s) + Math.max(0, n)); return s.borc;
+  s.borc = Math.min(BORC_TAVAN, borc(s) + Math.max(0, n));
+  if (s.story) s.story.flags.borcEn = Math.max(s.story.flags.borcEn ?? 0, s.borc);   // hikâye: dünya borcu gördü mü
+  return s.borc;
 }
 /** Borç öder (VER, harabe baskısını savuşturmak, yerel iş). Ödenen miktarı döndürür. */
 export function borcOde(s: GameState, n: number): number {

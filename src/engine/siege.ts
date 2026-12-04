@@ -2,6 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { zorlukOlcek } from "./curve";
 import { kaynakGuc, castBorc } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
@@ -40,6 +41,7 @@ export type SiegeFx =
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
 export interface Siege {
+  zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
   hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number;
@@ -62,7 +64,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    borcK: borcKurtVar(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -109,7 +111,7 @@ function spawn(sg: Siege, def: string, side: number, rng: Rng) {
   const [x, y] = side === 0 ? [u * ARENA.w, -4] : side === 1 ? [ARENA.w + 4, u * ARENA.h] : side === 2 ? [u * ARENA.w, ARENA.h + 4] : [-4, u * ARENA.h];
   const human = d.species === "insan";
   const speed = (human ? 6 : 10) * (d.move / (human ? 3 : 4)) * (d.scale ? 0.8 : 1);
-  sg.foes.push({ id: sg.nextId++, def, x, y, hp: d.hp, max: d.hp, speed, dmg: d.damage, atkCd: 0.6, slowT: 0, stunT: 0, burnT: 0, side: rng.next() < 0.5 ? -1 : 1, r: d.scale ? 4.2 : 3.2, human });
+  sg.foes.push({ id: sg.nextId++, def, x, y, hp: d.hp * (sg.zk ?? 1), max: d.hp * (sg.zk ?? 1), speed, dmg: d.damage, atkCd: 0.6, slowT: 0, stunT: 0, burnT: 0, side: rng.next() < 0.5 ? -1 : 1, r: d.scale ? 4.2 : 3.2, human });
 }
 
 /* ---------- oyuncu eylemleri ---------- */
