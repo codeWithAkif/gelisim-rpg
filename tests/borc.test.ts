@@ -35,3 +35,12 @@ describe("ilk büyü borcu", () => {
     advanceStory(s); expect(s.borc).toBe(b);
   });
 });
+
+import { finishScav } from "../src/engine/scavenge";
+describe("temiz savunma borç öder", () => {
+  it("harabeden çıkınca temiz savunma başına 2", () => {
+    const s = newGame(cfg, 4); s.location = "koru"; s.borc = 5;
+    const n = createScav(cfg, s, scavSite("koru_kule")!, 5, { kind: "yumruk" }); n.temiz = 2; n.result = "exit";
+    finishScav(cfg, s, n); expect(s.borc).toBe(1);
+  });
+});

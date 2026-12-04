@@ -21,7 +21,7 @@ import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
 import { DASH_MAX, DASH_REGEN, LUNGE_GAP, raidPlan, RAID_PLANNED, raidBonus, wallLength, WALL_GAP, WALL_FIRE_SECS, OBJ_INFO, AVIZE_R, AVIZE_MUL, AVIZE_ROOT, AVIZE_PLAYER, BARUT_R, BARUT_MUL, BARUT_FUSE, BARUT_PLAYER, BARUT_DOOR, ZONE_R, ZONE_SECS, FIRE_DPS, SLIP_SECS, SLIP_COOLDOWN, MUD_PLAYER, OIL_PLAYER, reaction, inObjBand, zoneEffect, placeObjects, PACK_MIN, ALFA_SPEED, FEAR_SECS, FIRE_RECOIL, isWolf, pickAlfa, flankSecs, FLANK_LAND, FLANK_TIME, type RoomObj, type Zone, type ObjKind, type Cause } from "./roomobj";
-import { borcKademe, borc } from "./borc";
+import { borcKademe, borc, borcOde } from "./borc";
 import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
 
@@ -294,6 +294,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
 export interface Scav {
+  temiz?: number;                                  // temiz savunulan baskın sayısı (borç öder)
   dashN: number; lungeGap?: number; raidIds: number[]; raidHp0: number; raidMin: number;   // atılma hakları; sıçrama aralığı; son baskının düşmanları ve baskın boyunca en düşük can
   objs: RoomObj[]; zones: Zone[]; zid: number; zoneBurn?: number; alfaCd?: number; sealT?: number; stash?: Record<string, number>;   // oda nesneleri (avize, fıçılar) ve yere dökülen şeritler
   carry?: Record<string, number>;   // yanında getirdiğin iyileştirmeler (kalan); tanımsızsa eski davranış: envanterin hepsi
@@ -1035,6 +1036,7 @@ export function stepScav(n: Scav, dt: number) {
   separateFoes(n);
   // baskın bitti mi: hazırlıkla kazandıysan (az can kaybı) ödül; kaçarak kazanırsan ödül az ya da yok
   if (n.raidIds.length && !n.foes.some(f => n.raidIds.includes(f.id))) { const loss = Math.max(0, (n.raidHp0 - n.raidMin) / n.maxHp); const b = raidBonus(n.site.tier, n.wave, loss); n.raidIds = [];
+    if (b?.label === "Temiz savunma") n.temiz = (n.temiz ?? 0) + 1;   // temiz savunma dünya borcunu öder
     if (b) { n.money += b.money; n.fx.push({ k: "clean", label: b.label, money: b.money, x: n.px, floor: n.floor }); } }
   if (n.hp <= 0) { n.hp = 0; n.phase = "over"; n.result = "dead"; return; }
   // köpek: yanında durur, arada çıkıp düşmanla dövüşür
@@ -1083,6 +1085,7 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
+  if (!dead && n.temiz) borcOde(s, n.temiz * 2);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır
   const learned = n.learned.filter(id => discover(s, id));
