@@ -4,6 +4,7 @@
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
 import { zorlukOlcek, gucCarpan } from "./curve";
+import { alanCarpan } from "./kaynak";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
@@ -44,6 +45,7 @@ export type BattleEvent =
   | { k: "shoot"; from: XY; to: XY; target: string; hit: boolean; crit: boolean; dmg: number };
 
 export interface Battle {
+  alanC?: number;                                  // BAĞLA: büyü alanı çarpanı (engine/kaynak.ts)
   w: number; h: number; tiles: Terrain[][];
   /** Düşman turundan önce oynanan kaçınma komutunun sonucu (0–1); tur sonunda silinir. */
   dodgeQ?: number;
@@ -262,7 +264,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
   const traps: Record<string, number> = {}; const trapInfo: NonNullable<Battle["trapInfo"]> = {};
   plan.traps.forEach(([x, y], i) => { traps[key(x, y)] = 1; trapInfo[key(x, y)] = trapEffect(s, plan.trapTypes?.[i] ?? "ilmik_tuzagi"); });
   const b: Battle = {
-    w: tiles[0].length, h: tiles.length, tiles, weather, night, wind: sc.wind, units, turn: 1, phase: "player",
+    alanC: alanCarpan(s), w: tiles[0].length, h: tiles.length, tiles, weather, night, wind: sc.wind, units, turn: 1, phase: "player",
     seed: rng.seed, log: [], events: [],
     stats: { attacks: 0, hits: 0, crits: 0, observed: 0, dmgTaken: 0, moves: 0, casts: 0, castMastery: {}, ambushes: 0, pushes: 0 }, questId,
     fire: {}, walls: {}, traps, trapInfo, torch: { has: plan.torch, thrown: false }, flock: m.flock, firstStrike: !!plan.surprise,

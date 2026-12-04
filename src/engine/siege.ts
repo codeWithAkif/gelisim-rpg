@@ -3,7 +3,7 @@
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
 import { zorlukOlcek } from "./curve";
-import { kaynakGuc, castBorc } from "./kaynak";
+import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
@@ -41,6 +41,7 @@ export type SiegeFx =
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
 export interface Siege {
+  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
@@ -64,7 +65,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -144,7 +145,7 @@ export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] 
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
     const reason = left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, r: 6 + (sp.area ?? 0) * 4, dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s)), ok: !reason && sg.phase === "fight", reason, left };
+    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
@@ -209,11 +210,11 @@ export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number
   // birleşik tepkiler ve sekme: kural engine/spellfx.ts'te, dört sahnede aynı
   const kind = fxKind(fx); const quenched = new Set<Foe>();
   const strikeFoe = (f: Foe, dmg: number) => {
-    const c = combo(kind, { wet: (f.wetT ?? 0) > 0, burn: f.burnT > 0 });
+    const st = { wet: (f.wetT ?? 0) > 0, burn: f.burnT > 0 }; const c = combo(kind, st);
     if (c?.quench) { f.burnT = 0; f.burnDps = 0; f.wetT = 0; quenched.add(f); }
     if (wets(kind)) f.wetT = WET_SECS;
     if (c) sg.fx.push({ k: "combo", tag: c.tag, x: f.x, y: f.y });
-    damage(sg, f, dmg * (c?.mul ?? 1), "buyu");
+    damage(sg, f, dmg * (c?.mul ?? 1) * egerMul(sg.eg, st), "buyu");
   };
   if (bounces(kind) && hits.length) {
     const nxt = sg.foes.filter(f => !hits.includes(f) && Math.hypot(f.x - x, f.y - y) <= sp.r + f.r + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];

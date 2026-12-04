@@ -5,7 +5,7 @@
 // Boşaltılan sandık boş kalır, açılan kapı açık kalır, öldürülen bekçi dönmez (kayıtta: s.harabe).
 // Saf simülasyon (DOM yok): stepScav(dt) zamanı ilerletir.
 import { zorlukOlcek, gucCarpan } from "./curve";
-import { kaynakGuc, castBorc } from "./kaynak";
+import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -296,6 +296,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
 export interface Scav {
+  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts zorlukOlcek)
   borcYeni?: number;                               // bu harabede atılan büyülerin yazdığı borç (çıkışta işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: baskına bir kurt daha
@@ -403,7 +404,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), r: info.r, bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), r: info.r * alanCarpan(s), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -457,7 +458,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
-    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
+    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, eg: egerSecili(s), nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     carry: load.heals ? carryOf(s, load.heals) : undefined, objs, zones: [], zid: 1, dashN: DASH_MAX, raidIds: [], raidHp0: 0, raidMin: 0,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
@@ -676,7 +677,7 @@ export function shootArrow(n: Scav, aim?: { dx: number; dy: number }): boolean {
 }
 /** Büyü bir düşmana değer: önce birleşik tepki (iletken, buhar, çatlama), sonra etki ve hasar. Kural engine/spellfx.ts'te. */
 function strike(n: Scav, f: SFoe, kind: SpellKind, base: number) {
-  const c = combo(kind, { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 });
+  const st = { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 }; const c = combo(kind, st);
   if (kind === "ates" && !c?.quench) { f.burn = Math.max(f.burn, 4); if (!f.human && !f.boss) f.fear = Math.max(f.fear ?? 0, FIRE_RECOIL); }   // hayvan ateşten ürker
   if (c?.quench) { f.burn = 0; f.wet = 0; }
   if (kind === "buz" || kind === "sarmasik") f.root = Math.max(f.root, 3.5);
@@ -685,7 +686,7 @@ function strike(n: Scav, f: SFoe, kind: SpellKind, base: number) {
   if (kind === "kilic") f.root = Math.max(f.root, 2);
   if (wets(kind)) f.wet = WET_SECS;
   if (c) n.fx.push({ k: "combo", tag: c.tag, x: f.x, floor: f.floor });
-  hurtFoe(n, f, base * (c?.mul ?? 1), false);
+  hurtFoe(n, f, base * (c?.mul ?? 1) * egerMul(n.eg, st), false);
 }
 /** Top bu düşmanla aynı hizada mı: düzde aynı kat, açılıda yükseklik farkı 0,3 kattan az. */
 const isConf = (pj: Proj) => pj.conf ?? bounces(pj.kind);
