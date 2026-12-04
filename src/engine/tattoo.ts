@@ -3,7 +3,9 @@
 //  · Kendi rünün: yavaş başlar, gün geçtikçe güçlenir, borçsuz.
 // Saf kural dosyası (DOM yok). Güç, kaynak.ts'teki büyü çarpanına ve eğrideki oyuncu gücüne girer (dört sahne aynı değeri okur).
 import type { GameState } from "./state";
-import { gorevNo } from "./curve";
+import { gorevNo as yeniNo, egriNo } from "./curve";
+/** Dövme eşikleri eski (32 görevli) sırayla yazıldı: yeni numara eski sıraya çevrilir. */
+const gorevNo = (s: GameState) => egriNo(yeniNo(s));
 import { borcEkle } from "./borc";
 
 export type Kalip = "lonca" | "kendi";

@@ -6,33 +6,35 @@ import { GOREVLER, EGRI, GOREV_SAYISI, hedefZorluk, hedefGuc, hedefFark, oyuncuG
 
 test("eğri 32 görev: zorluk hiç düşmez, başlangıç ve bitiş plandaki gibi", () => {
   expect(GOREV_SAYISI).toBe(32); expect(EGRI[0]).toEqual([4, 1]); expect(EGRI[31]).toEqual([31, 32]);
-  for (let g = 2; g <= 32; g++) expect(hedefZorluk(g)).toBeGreaterThanOrEqual(hedefZorluk(g - 1));
-  expect(hedefFark(1)).toBe(-3); expect(hedefFark(32)).toBe(1);   // başta oyun önde (hırs), finalde oyuncu zor farkla önde
+  for (let g = 2; g <= 49; g++) expect(hedefZorluk(g)).toBeGreaterThanOrEqual(hedefZorluk(g - 1));
+  expect(hedefFark(1)).toBe(-3); expect(hedefFark(49)).toBe(1);   // başta oyun önde (hırs), finalde oyuncu zor farkla önde
 });
 
-test("sıçramalar: G12 kolay yol, G17–19 kayıp, G22→G23 büyük sıçrama; G20–22 güç sabit değil", () => {
-  expect(hedefGuc(12) - hedefGuc(11)).toBeGreaterThanOrEqual(7); expect(hedefGuc(19)).toBeLessThan(hedefGuc(16) - 5);
-  expect(hedefGuc(23) - hedefGuc(22)).toBeGreaterThanOrEqual(15); expect(hedefGuc(20)).toBeLessThan(hedefGuc(21)); expect(hedefGuc(21)).toBeLessThan(hedefGuc(22));
-  expect(hedefFark(19)).toBe(-14); expect(hedefFark(23)).toBeGreaterThan(0);
+test("sıçramalar: eski G12 kolay yol, G17–19 kayıp, G22→G23 büyük sıçrama (yeni numara = eski + 17)", () => {
+  const n = (g: number) => g + 17;
+  expect(hedefGuc(n(12)) - hedefGuc(n(11))).toBeGreaterThanOrEqual(7); expect(hedefGuc(n(19))).toBeLessThan(hedefGuc(n(16)) - 5);
+  expect(hedefGuc(n(23)) - hedefGuc(n(22))).toBeGreaterThanOrEqual(15); expect(hedefGuc(n(20))).toBeLessThan(hedefGuc(n(21))); expect(hedefGuc(n(21))).toBeLessThan(hedefGuc(n(22)));
+  expect(hedefFark(n(19))).toBe(-14); expect(hedefFark(n(23))).toBeGreaterThan(0);
 });
 
 test("oyuncu gücü: yeni oyunda eğrinin başında; özellik arttıkça artar; görev numarası sınırlar içinde", () => {
   const s = newGame(cfg, 1); const g0 = oyuncuGucu(cfg, s); expect(g0).toBeGreaterThanOrEqual(1); expect(g0).toBeLessThan(6);
   for (const id of ["kilic", "refleks", "bacak", "okculuk"]) if (s.attrs[id]) s.attrs[id].level = 40;
   expect(oyuncuGucu(cfg, s)).toBeGreaterThan(g0 + 10);
-  expect(gorevNo(s)).toBeGreaterThanOrEqual(1); expect(gorevNo(s)).toBeLessThanOrEqual(32);
+  expect(gorevNo(s)).toBeGreaterThanOrEqual(1); expect(gorevNo(s)).toBeLessThanOrEqual(49);
 });
 
 import { CHAPTERS } from "../src/content/story";
-describe("32 görev listesi", () => {
-  it("32 görev, sıralı numara, her gerçek taş hikâyede var, yeniler Faz 7'ye kadar taşsız", () => {
-    expect(GOREVLER.length).toBe(32); expect(GOREVLER.map(g => g.no)).toEqual(Array.from({ length: 32 }, (_, i) => i + 1));
+describe("49 görev listesi", () => {
+  it("49 görev (Bölüm 1: 25), sıralı numara, her gerçek taş hikâyede var, kıvılcım 17. görev", () => {
+    expect(GOREVLER.length).toBe(49); expect(GOREVLER.map(g => g.no)).toEqual(Array.from({ length: 49 }, (_, i) => i + 1));
+    expect(GOREVLER.filter(g => g.bolum === 1).length).toBe(25); expect(GOREVLER[16].tas).toBe("kivilcim"); expect(GOREVLER[24].tas).toBe("mektup");
     const ids = new Set(CHAPTERS.flatMap(c => c.milestones.map(m => m.id)));
     for (const g of GOREVLER) if (!g.yeni) expect(ids.has(g.tas), g.tas).toBe(true);
     expect(GOREVLER.filter(g => g.yeni).length).toBe(8);
   });
   it("gorevNo en ileri ulaşılmış taşı verir", () => {
-    const s = newGame(cfg, 4); s.story.reached.push("varis", "ilk_is", "k_selim"); expect(gorevNo(s)).toBe(12);
+    const s = newGame(cfg, 4); s.story.reached.push("varis", "ilk_is", "k_selim"); expect(gorevNo(s)).toBe(29);
   });
 });
 

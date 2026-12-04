@@ -129,6 +129,7 @@ function stepCore(s: GameState): NextStep | null {
       act: fight ? "fight" : "walk", id: q.def.id, button: fight ? "Hazırlan" : (q.def.doneText ?? "Yap"), kind };
   }
   const m = m0;
+  if (m?.gun && s.day < m.gun && !s.journey) return { title: m.title, text: "Bugünlük bu kadar. Uyu; yarın yeni bir iş çıkar.", act: "sleep", id: "", button: "Uyu", kind: "uyku" };
   if (m?.go && !s.journey) return { title: m.title, text: m.hint, act: m.go.act, id: m.go.id, button: m.go.button, kind: "ana" };
   return m ? { title: m.title, text: m.hint ?? "Defterin bir sonraki sayfası seni bekliyor." } : null;
 }

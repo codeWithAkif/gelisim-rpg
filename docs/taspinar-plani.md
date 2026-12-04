@@ -23,3 +23,8 @@
 - T7 Zayıf başlayan kurtlar.
 - T8 Dengeleme: bot ölçümü, testler.
 - T9 Tek yayın.
+
+## Durum
+- **T0 bitti (yayınlanmadı):** Bölüm 1 = 25 görev, toplam 49. `content/taspinar.ts` (3 yeni köylü, 11 tanışma görevi, görev/taş günleri), `content/taspinar-sahne.ts` (sahneler). Günde en çok 2 görev: görevlerde `gun`, taşlarda `gun` (kilitliyken "yarın gel", Sıradaki adım "Uyu"). Kıvılcım ancak `t_gece` sonrası ve 11. günden itibaren. Eğri: `engine/curve.ts` `egriNo(yeniNo)` yeni numarayı eski 32'lik tabloya çevirir (dövme eşikleri ve kolaylaşma eski sırayla çalışır).
+- T1 (tanışma sahneleri) ilk hâliyle yazıldı; dostluk ve karakter ayrıntıları T2'de derinleşir.
+- Açık: Ateş yaprağı hâlâ G5'te (iz) veriliyor; T3'te büyü keşfine bağlanacak.

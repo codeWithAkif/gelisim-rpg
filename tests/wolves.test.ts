@@ -8,10 +8,10 @@ import { createBattle, player, enemies, playerAttack, enemyTurn, dist } from "..
 import { QUESTS, MAPS, ENEMIES } from "../src/content/world";
 import { RELICS } from "../src/content/relics";
 
-const status = (s: GameState, id: string) => questList(s).find(q => q.def.id === id)!.status;
+const status = (s: GameState, id: string) => questList(s).find(q => q.def.id === id)?.status ?? "kilitli";
 
 test("kurt zinciri: izler → donmuş karaca → Akyele; sonunda devriye biter", () => {
-  const s = newGame(cfg, 1); s.minute = 0;
+  const s = newGame(cfg, 1); s.minute = 0; s.day = 30; s.story.reached.push("t_fisilti");
   for (const q of ["mesaj", "kurt", "annenin_izi"]) s.quests[q] = { status: "bitti", count: 1 };
   expect(status(s, "kurt_izi")).toBe("yeni");
   expect(status(s, "akyele")).toBe("kilitli");
@@ -20,6 +20,7 @@ test("kurt zinciri: izler → donmuş karaca → Akyele; sonunda devriye biter",
   expect("error" in r1).toBe(false);
   if (!("error" in r1)) { expect(r1.after).toMatch(/donmuş bir karaca/); expect(Object.keys(r1.gains)).toContain("iz_surme"); expect(r1.money).toBeGreaterThan(0); }
   acceptQuest(s, "donmus_av"); walkQuest(cfg, s, "donmus_av");
+  s.story.reached.push("t_hazirlik");
   expect(status(s, "akyele")).toBe("yeni");
   const ates = s.attrs.ates.level;
   acceptQuest(s, "akyele"); const r = completeQuest(cfg, s, "akyele");

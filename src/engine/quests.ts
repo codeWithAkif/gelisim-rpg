@@ -18,6 +18,7 @@ export function questList(s: GameState): QuestView[] {
     if (def.retiredBy && s.quests[def.retiredBy]?.status === "bitti") return { def, status: "bitti" as const };
     if (st === "bitti" && !def.repeatable) return { def, status: "bitti" };
     if (st === "aktif") return { def, status: "aktif" };
+    if (def.gun && s.day < def.gun) return { def, status: "kilitli", reason: "Bugünlük bu kadar; yarın gel" };
     const missing = (def.requires ?? []).filter(r => s.quests[r]?.status !== "bitti");
     if (missing.length) return { def, status: "kilitli", reason: "Önce: " + missing.map(m => QUESTS.find(q => q.id === m)?.title).join(", ") };
     return { def, status: "yeni" };

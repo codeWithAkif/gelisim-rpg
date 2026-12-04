@@ -1,6 +1,7 @@
 // Dünya haritası: yerler, yollar ve kim nerede. Koordinatlar ülke haritası birimidir (1000 × 1400).
 // Taşpınar vadisi haritanın ortasında; uzak yerler sonraki bölümlerde açılır.
 
+import { TASPINAR_NPC_PLACE } from "./taspinar";
 import { CHAPTER_PLACES, CHAPTER_ROADS, CHAPTER_NPC_PLACE } from "./chapters";
 
 export interface Place {
@@ -42,7 +43,7 @@ export const ROADS: Road[] = [
 ];
 
 /** Kimin nerede olduğu. */
-export const NPC_PLACE: Record<string, string> = { hasan: "yayla", ayse: "koy_meydani", nuri: "nuri_evi", kemal: "demirhane", zehra: "zehra_evi", ...CHAPTER_NPC_PLACE };
+export const NPC_PLACE: Record<string, string> = { hasan: "yayla", ayse: "koy_meydani", nuri: "nuri_evi", kemal: "demirhane", zehra: "zehra_evi", ...TASPINAR_NPC_PLACE, ...CHAPTER_NPC_PLACE };
 export const REGION_NAMES: Record<Place["region"], string> = { taspinar: "Taşpınar", karacam: "Karaçam", ayazkale: "Ayazkale", ardic: "Ardıç" };
 /** Belli yerlerde yapılabilen çalışmalar (yoksa her yerde). Dersler öğretmenin yerinde. */
 export const ACTIVITY_PLACES: Record<string, string[]> = {
