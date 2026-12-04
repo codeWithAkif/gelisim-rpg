@@ -1,4 +1,5 @@
 // Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
+import { borcGun } from "./borc";
 // getiri azalır, fiziksel kazanç dinlenirken işlenir. Körelme yok: kullanılmayan beceri kaybolmaz (oyuncu kararı).
 import { FEAST_BONUS } from "../content/trade";
 import type { Config } from "./config";
@@ -95,6 +96,7 @@ export interface SleepReport { applied: GainReport; decayed: GainReport; recover
 /** quality: uyunan yerin kalitesi (yatak 1, saman 0.9, çadır 0.8, açıkta 0.65). */
 export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   // zengin sofra: o akşam kurulduysa gece işlenen gelişim fazla (para gelişime dönüşür)
+  borcGun(s);   // dünya borcu uykuda biraz erir
   const feast = s.feast === s.day ? FEAST_BONUS : 1; delete s.feast;
   const recovery = (s.satiety >= 40 ? 1 : s.satiety >= 15 ? 0.75 : 0.45) * quality * feast;
   const applied: GainReport = {}, decayed: GainReport = {};
