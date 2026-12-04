@@ -6,7 +6,7 @@ import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
 import { REGION_NAMES } from "../content/map";
 import { applyGain, type GainReport } from "./progression";
-import { dostArttir, tepki } from "./dostluk";
+import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 
@@ -19,7 +19,7 @@ export function questList(s: GameState): QuestView[] {
     if (def.retiredBy && s.quests[def.retiredBy]?.status === "bitti") return { def, status: "bitti" as const };
     if (st === "bitti" && !def.repeatable) return { def, status: "bitti" };
     if (st === "aktif") return { def, status: "aktif" };
-    if (def.siege && !s.story.reached.includes("t_barikat")) return { def, status: "kilitli", reason: "Önce Veli'den barikat kurmayı öğren" };
+    if (def.siege && def.id !== "t_barikat" && !s.story.reached.includes("t_barikat")) return { def, status: "kilitli", reason: "Önce Veli'den barikat kurmayı öğren" };
     const missing = (def.requires ?? []).filter(r => s.quests[r]?.status !== "bitti");
     if (missing.length) return { def, status: "kilitli", reason: "Önce: " + missing.map(m => QUESTS.find(q => q.id === m)?.title).join(", ") };
     return { def, status: "yeni" };
@@ -33,8 +33,8 @@ export function acceptQuest(s: GameState, id: string) {
   log(s, `${npc(def.giverNpc).name}: "${def.title}" işini üstlendin.`, "quest");
 }
 
-export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string }
-export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bonus): RewardReport {
+export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number }
+export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bonus, puan?: number): RewardReport {
   const def = QUESTS.find(q => q.id === id)!;
   const count = (s.quests[id]?.count ?? 0) + 1;
   s.quests[id] = { status: "bitti", count };
@@ -52,21 +52,21 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   s.money += para + extra;
   const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
   const gains: GainReport = {};
-  for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n, gains);
+  for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n * (puan === undefined ? 1 : 0.6 + 0.8 * puan), gains);
   if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
   const relics: Relic[] = [];
   for (const r of def.rewards.relics ?? []) { const g = grantRelic(cfg, s, r, gains); if (g) relics.push(g); }
-  dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
+  const dostOnce = dostluk(s, def.giverNpc); const dostSon = dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
   for (const n of [def.giverNpc, "ayse"]) if (!s.metNpcs.includes(n)) s.metNpcs.push(n);
   if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");
   log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
   if (def.afterText && count === 1) log(s, def.afterText, "quest");
-  return { items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
+  return { puan, dost: { ad: npc(def.giverNpc).name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
 }
 
 /** Savaşsız görevi yerinde bitirir (yolculuk ayrıca haritadan yapılır). */
-export function walkQuest(cfg: Config, s: GameState, id: string): RewardReport | { error: string } {
+export function walkQuest(cfg: Config, s: GameState, id: string, puan?: number): RewardReport | { error: string } {
   const def = QUESTS.find(q => q.id === id)!;
   if (s.journey) return { error: "Yoldasın" };
   // gece işi: gündüz başlanırsa akşam beklenir (gece yarısına doğru başlar)
@@ -77,7 +77,7 @@ export function walkQuest(cfg: Config, s: GameState, id: string): RewardReport |
   }
   if (DAY_MINUTES - s.minute < def.minutes) return { error: "Bugün buna vakit yok" };
   s.minute += def.minutes; s.energy = Math.max(0, s.energy - 3); s.satiety = Math.max(0, s.satiety - 3);
-  return completeQuest(cfg, s, id);
+  return completeQuest(cfg, s, id, undefined, puan);
 }
 
 export function itemName(cfg: Config, id: string) { return GAME_ITEMS[id]?.name ?? cfg.item.get(id)?.name ?? id; }

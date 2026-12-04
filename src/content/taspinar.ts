@@ -1,6 +1,37 @@
 // Taşpınar akışı (Bölüm 1, 25 görev): köylüleri tanıma; büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; gün kilidi yok.
 // Bu dosya yalnız tür alır (world.ts içe aktarır); döngüsel bağımlılık olmasın.
 import type { QuestDef, Npc } from "./world";
+import type { MiniKind } from "../engine/timing";
+
+/** Görev → mini oyun (oynanınca puan 0–1 gelir; kazanç %60–%140 arası ölçeklenir). beceri: oyunun zorluğunu belirleyen özellik. */
+export interface Oyun { kind: MiniKind; ad: string; beceri: string }
+export const TASPINAR_OYUN: Record<string, Oyun> = {
+  mesaj: { kind: "kosu", ad: "Köye iniş", beceri: "kardiyo" },
+  agil_nobet: { kind: "mum", ad: "Nöbet sabrı", beceri: "odak" },
+  annenin_izi: { kind: "hafiza", ad: "Sandığın deseni", beceri: "hafiza" },
+  t_firin: { kind: "odun", ad: "Dal kes", beceri: "ust_govde" },
+  t_degirmen: { kind: "yuzme", ad: "Çarkı aç", beceri: "kardiyo" },
+  t_demir: { kind: "ocak", ad: "Körüğü çevir", beceri: "demircilik" },
+  t_boya: { kind: "ayikla", ad: "Mor çiçeği bul", beceri: "simya" },
+  t_dulger: { kind: "cizgi", ad: "Tahtayı ölç", beceri: "el_becerisi" },
+  t_keci: { kind: "kosu", ad: "İzi sür", beceri: "iz_surme" },
+  t_otlar: { kind: "hafiza", ad: "Otları eşle", beceri: "hafiza" },
+  t_pazar: { kind: "hafiza", ad: "Tezgâhları diz", beceri: "hafiza" },
+  t_un: { kind: "tirmanma", ad: "Çuvalla yamaç", beceri: "ust_govde" },
+  kurt_izi: { kind: "kosu", ad: "Kar izi", beceri: "iz_surme" },
+  donmus_av: { kind: "cizgi", ad: "Yarayı çiz", beceri: "anatomi_hayvan" },
+  kopek: { kind: "mum", ad: "Yavruyu sakinleştir", beceri: "irade" },
+  t_hazirlik: { kind: "kesme", ad: "Kazığı sivrilt", beceri: "el_becerisi" },
+};
+/** Görev → kazanılan özellikler (ham puan; oyun puanıyla ölçeklenir). */
+export const TASPINAR_KAZANC: Record<string, Record<string, number>> = {
+  mesaj: { kardiyo: 0.8, hitabet: 0.5 }, agil_nobet: { isitme: 0.8, gorus: 0.6, irade: 0.4 }, kurt: { kilic: 0.8, refleks: 0.6 }, annenin_izi: { hafiza: 1 },
+  t_firin: { ust_govde: 1 }, t_degirmen: { kardiyo: 0.8, nefes: 0.6 }, t_demir: { demircilik: 1, el_becerisi: 0.6 }, t_boya: { simya: 0.8, gorus: 0.6 },
+  t_dulger: { el_becerisi: 0.8, mekansal: 0.6 }, t_keci: { iz_surme: 1 }, t_otlar: { simya: 0.8, hafiza: 0.6 }, t_pazar: { hitabet: 0.8, hafiza: 0.4 },
+  t_un: { ust_govde: 0.8, kardiyo: 0.6 }, t_barikat: { taktik: 1 }, t_gece: { gorus: 0.6, cevresel: 0.6, kilic: 0.4 },
+  kurt_izi: { iz_surme: 1.5, koku: 0.8 }, donmus_av: { anatomi_hayvan: 1.5 }, kopek: { irade: 1 }, t_hazirlik: { demircilik: 0.8, el_becerisi: 0.6 },
+};
+
 
 export const TASPINAR_NPCS: Npc[] = [
   { id: "fadime", name: "Fırıncı Fadime", role: "Fırıncı", giver: "koylu", note: "Sabahın dördünde kalkar. Sert konuşur, ekmeği bedavaya vermez." },
@@ -49,11 +80,11 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     text: "Ömer'in unu fırına ve pazara gidecek. Çuvalları dereden meydana taşı.",
     rewards: { items: { ekmek: 2 }, money: 4, note: "Ömer ilk kez gülümsedi. \"Güvenilir adamsın.\"" },
     afterText: "Ömer artık seninle konuşuyor. Dost bildiği çok az kişi var." }),
-  Q("t_barikat", "t_un", { title: "İlk barikat", giverNpc: "veli", at: "koy_meydani", minutes: 90, doneText: "Barikat kur",
-    text: "Veli kurtlara karşı meydana barikat kuruyor. Kazıkları nasıl dikeceğini gösterecek; sen de kur.",
+  Q("t_barikat", "t_un", { title: "İlk barikat", giverNpc: "veli", at: "yayla", minutes: 90, siege: "ogretici",
+    text: "Veli kurtlara karşı ağıla barikat kuruyor. Kazıkları nasıl dikeceğini gösterecek; sonra gelen kurtlara karşı sen savun.",
     rewards: { items: { ip: 2 }, money: 5, note: "Veli kazıkları iki kez saydı: \"Kurtlar bunu bir gece dener. Sonra gelmezler.\"" },
     afterText: "Barikat kurmayı öğrendin: kazıklar kurtları durdurur. Artık barikat savaşları senin için açık." }),
-  Q("t_gece", "t_barikat", { title: "Gece gezintisi", giverNpc: "hasan", at: "yayla", minutes: 120, night: true, doneText: "Hasan'la dolaş",
+  Q("t_gece", "t_barikat", { title: "Gece gezintisi", giverNpc: "hasan", at: "yayla", minutes: 120, night: true, battle: { enemies: ["kurt", "kurt"], map: "mera" },
     text: "Hasan geceleri sürüyü dolaşıyor. Bu gece seni de çağırdı; kurt izi var.",
     rewards: { items: { ekmek: 1 }, money: 3, note: "Hasan ateşte çorba ısıttı. \"Yarın daha sessiz olur,\" dedi." },
     afterText: "Gece yaylada kurt uluması duydun. Uzakta, ama gittikçe yaklaşıyor." }),

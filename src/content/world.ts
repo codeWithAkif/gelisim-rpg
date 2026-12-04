@@ -1,4 +1,4 @@
-import { TASPINAR_NPCS, TASPINAR_QUESTS } from "./taspinar";
+import { TASPINAR_NPCS, TASPINAR_QUESTS, TASPINAR_OYUN, TASPINAR_KAZANC, type Oyun } from "./taspinar";
 import { CHAPTER_MAPS, CHAPTER_QUESTS, CHAPTER_NPCS, CHAPTER_ENEMIES } from "./chapters";
 // Oyun tarafı içerik: config editöründe henüz ekranı olmayan veriler.
 // İleride editöre "Dünya" sekmesi eklenince buradan taşınacak.
@@ -138,6 +138,7 @@ export interface QuestDef {
   night?: boolean;       // gece yapılır: gündüz başlanırsa akşam beklenir (saat ilerler)
   scene?: string;        // bitince ödül penceresi yerine bu sahne oynar (content/scenes.ts)
   before?: string;       // savaştan önce bir kez oynanan sahne (ör. Hasan pusuyu öğretir)
+  oyun?: Oyun;           // görevi mini oyunla yap (content/taspinar.ts)
   needPaper?: string;    // bu iş için parayla alınan bir belge gerekir (content/trade.ts PAPERS)
 }
 export const QUESTS: QuestDef[] = [
@@ -267,6 +268,7 @@ export const MAPS: Record<string, BattleMap> = {
 export const MAP_CHARS: Record<string, Terrain> = { ".": "cayir", ",": "uzun_ot", "~": "camur", "^": "kaya", T: "tepe", "=": "su", "*": "agac", k: "kar" };
 Object.assign(MAPS, CHAPTER_MAPS);
 QUESTS.push(...TASPINAR_QUESTS, ...CHAPTER_QUESTS);
+for (const q of QUESTS) { if (TASPINAR_OYUN[q.id]) q.oyun = TASPINAR_OYUN[q.id]; if (TASPINAR_KAZANC[q.id]) q.rewards.gains = { ...TASPINAR_KAZANC[q.id], ...q.rewards.gains }; }
 NPCS.push(...TASPINAR_NPCS, ...CHAPTER_NPCS);
 Object.assign(ENEMIES, CHAPTER_ENEMIES);
 for (const id of ["kar_kurdu"]) ENEMIES[id].weakPoints = ENEMIES.kurt.weakPoints;

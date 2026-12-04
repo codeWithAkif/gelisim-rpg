@@ -28,6 +28,8 @@ import { esc, ICONS } from "./sketch";
 import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, type UiState } from "./screens";
 import { openBattle } from "./battle-view";
 import { openPlan } from "./plan-view";
+import { playMini } from "./minigame";
+import { skillEase } from "../engine/timing";
 import { openSiege } from "./siege-view";
 import { openStealth } from "./stealth-view";
 import { diyarScreen } from "./diyar-screen";
@@ -552,22 +554,30 @@ export function startApp(root: HTMLElement) {
     return `${r.after ? `<p class="story-after">${esc(r.after)}</p>` : ""}
       <p style="margin:0">${esc(r.note)}</p>
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
+      ${r.puan !== undefined ? `<p class="hand" style="margin:0">Oyun puanın: <b>%${Math.round(r.puan * 100)}</b>${r.puan >= 0.7 ? " (kazanç arttı)" : ""}</p>` : ""}
       <p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>
+      ${r.dost && r.dost.n > 0 ? `<p class="hand" style="margin:0">Dostluk: ${esc(r.dost.ad)} <b>+${r.dost.n}</b> (toplam ${r.dost.toplam}/10)</p>` : ""}
       ${r.relics.map(x => `<div class="relic-card"><div class="relic-glow"></div><div><p class="hand red" style="margin:0">Kadim eşya</p><h3>${esc(x.name)}</h3><p class="tiny" style="margin:0">${esc(x.desc)}</p></div></div>`).join("")}
       ${Object.keys(r.gains).length ? `<h3>${r.relics.length ? "Güç sıçraması" : "Öğrendiklerin"}</h3>${gainList(cfg, r.gains, 8)}` : ""}`;
   }
-  function doWalk(id: string) {
-        const r = walkQuest(cfg, s, id);
+  async function doWalk(id: string) {
+        const qd = QUESTS.find(q => q.id === id);
+        // iş bir mini oyunla yapılır: puan kazancı ölçekler; vazgeçilirse zaman harcanmaz
+        let puan: number | undefined;
+        if (qd?.oyun) {
+          const sc = await playMini(qd.oyun.kind, skillEase(s, qd.oyun.beceri), qd.oyun.ad, v => v >= 0.7 ? "Eli yatkın: kazancın artar." : "Olsun, iş yine de biter.");
+          if (sc < 0) return; puan = sc;
+        }
+        const r = walkQuest(cfg, s, id, puan);
         if ("error" in r) { toast(r.error); return; }
         persist(); render();
-        // ana hikâye işinde ödül penceresi araya girmez: sahne oynar, ödül kısa bir notla gelir
-        const qd = QUESTS.find(q => q.id === id);
-        if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => { toast(r.note ?? "İş bitti."); storyTick(); }); return; }
-        if (qd?.story) { toast(r.note ?? "İş bitti."); storyTick(); return; }
         sfx(r.relics.length ? "perfect" : "page");
-        modal(`<h2>${esc(QUESTS.find(q => q.id === id)!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: () => storyTick() }]);
-        return;
-        }
+        // kazanç kartı: ne kazandın, neyin gelişti, kimle dostluğun arttı; sonra (varsa) sahne
+        modal(`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: () => {
+          if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick()); return; }
+          storyTick();
+        } }]);
+  }
   /** Nasıl savaşacaksın: göğüs göğüse, barikat, gizlenme. Her karşılaşmada sorulur. */
   const heroLinesHtml = (l: string[]) => l.length ? `<p class="hand blue" style="margin:0">${l.map(esc).join(" ")}</p>` : "";
   function chooseMode(title: string, foes: string[], ctx: Context, pick: (m: Mode, called: string[]) => void, cancel?: () => void, place?: string) {
