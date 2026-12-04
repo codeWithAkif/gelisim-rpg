@@ -1,6 +1,6 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
 import { dovmeYaptir, dovmeSil } from "../engine/tattoo";
-import { adVer, uygulaAdlar } from "../engine/kendirun";
+import { adVer, uygulaAdlar, buyuAdi } from "../engine/kendirun";
 import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -221,7 +221,7 @@ export function startApp(root: HTMLElement) {
     const playScenes = (k: number) => {
       if (k >= toPlay.length) { showPages(fresh, after); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
-      playScene(SCENES[m.scene!], { name: s.name, onChoice: f => { s.story.flags[f] = s.day; persist(); } }, () => {
+      playScene(SCENES[m.scene!], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; persist(); } }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
         playScenes(k + 1);

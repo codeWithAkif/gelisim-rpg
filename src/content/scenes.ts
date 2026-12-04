@@ -241,7 +241,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_ates_kurt" },
     m("Kurtlar ateşi görünce dağıldı."),
     m("Ama meranın kenarında Hasan duruyordu. Her şeyi görmüştü."),
-    soz("hasan", "Bunu kimseye gösterme, evlat."),
+    soz("hasan", "O {buyu} dediğin şeyi kimseye gösterme, evlat."),
     soz("hasan", "On iki yıl önce bunun için insan astılar."),
     { t: "ses", layers: [{ id: "meydan", vol: 0.8 }] },
     { t: "gorsel", art: "yer_koy_meydani" },
@@ -812,4 +812,5 @@ export function sisSides(seed: number, rounds = 3): (0 | 1)[] {
   return out;
 }
 /** Metindeki {ad} yerine oyuncunun adı. */
-export const fill = (text: string, name: string) => text.replace(/\{ad\}/g, name || "Yolcu");
+/** {ad} oyuncunun adı; {buyu} ilk büyüne verdiği ad (yoksa "ateş topu"): NPC'ler büyüyü senin adınla anar. */
+export const fill = (text: string, name: string, buyu = "ateş topu") => text.replace(/\{ad\}/g, name || "Yolcu").replace(/\{buyu\}/g, buyu);

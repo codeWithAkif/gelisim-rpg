@@ -7,7 +7,7 @@ import { esc } from "./sketch";
 import { sfx, sceneAmbience, bellCue, stepsBurst, oneShot } from "./feel";
 import { animScale } from "./settings";
 
-export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void; onChoice?: (flag: string) => void }
+export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void; onChoice?: (flag: string) => void; buyu?: string }
 
 export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   const scene: Scene = { ...scene0, beats: [...scene0.beats] };   // seçimler araya beat ekler; özgün sahne bozulmasın
@@ -41,7 +41,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   };
   const show = (b: Extract<Beat, { t: "metin" } | { t: "soz" }>) => {
     tapHint.classList.remove("on");
-    const text = fill(b.text, name);
+    const text = fill(b.text, name, opts.buyu);
     if (b.t === "soz") {
       const sp = SPEAKERS[b.who] ?? { name: b.who }; const pic = sp.portrait ? artUrl(sp.portrait) : undefined;
       stage.innerHTML = `<div class="sc-line soz${b.who === "sen" ? " sen" : ""}">${pic ? `<img class="sc-face" src="${pic}" alt="">` : ""}<div><div class="sc-who">${esc(sp.name)}</div><p class="sc-text"></p></div></div>`;
