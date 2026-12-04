@@ -26,6 +26,12 @@ const m = (text: string, center = false): Beat => ({ t: "metin", text, center })
 const anne = (text: string): Beat => ({ t: "metin", text, voice: "anne", center: true });
 const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
 
+const ELIF_MEKTUP: Beat[] = [m("Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: \"Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım.\"")];
+/** Bir kilometre taşının oynayacağı sahne: e_sonra, final seçimine göre ayrışır. */
+export const sahneSec = (flags: Record<string, number>, id: string): string => {
+  if (id !== "e_sonra") return id;
+  return flags.final_yay !== undefined ? "e_sonra_yay" : flags.final_hesap !== undefined ? "e_sonra_hesap" : flags.final_ertele !== undefined ? "e_sonra_ertele" : id;
+};
 export const SCENES: Record<string, Scene> = {
   /** Soğuk açılış: defterin son cümlesi, yangının gölgesi, uzayan kış, dağ yolu. Sonunda sis. */
   acilis: { id: "acilis", beats: [
@@ -259,8 +265,32 @@ export const SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
     m("Ertesi gün kar yağmadı, yağmur da yağmadı."),
     m("Hava olması gerektiği gibiydi. Kayısılar çiçek tuttu, kurtlar dağa döndü."),
-    m("Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: \"Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım.\""),
+    ...ELIF_MEKTUP,
     anne("Bu defterin yeni sayfaları artık senin elinde. Yaz."),
+  ] },
+  e_sonra_ertele: { id: "e_sonra_ertele", beats: [
+    { t: "ses", layers: [{ id: "ruzgar", vol: 0.35 }] },
+    m("Bir hafta hava düzgündü. Sonra sabahları yine kırağı düşmeye başladı."),
+    m("Ocak yanmaya devam ediyor. Annem hâlâ Ayazkale'de, kilitli."),
+    m("Borcu erteledim. Fatura bir gün yine gelecek."),
+    ...ELIF_MEKTUP,
+    anne("Zaman kazandın. Onu boşa harcama. Yaz."),
+  ] },
+  e_sonra_hesap: { id: "e_sonra_hesap", beats: [
+    { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
+    m("Annem kilitten çıktı. Taşpınar'a birlikte döndük."),
+    m("Her sabah avucum buz gibi uyanıyorum. Borç artık benim hesabımda."),
+    m("Ama kış geri çekildi. Kayısılar çiçek tuttu, kurtlar dağa döndü."),
+    ...ELIF_MEKTUP,
+    anne("Bunu yalnız taşımayacaksın. Defterin yeni sayfalarına birlikte yazarız."),
+  ] },
+  e_sonra_yay: { id: "e_sonra_yay", beats: [
+    { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
+    m("Isı herkese eşit paylaştı. O yıl herkes biraz üşüdü, kimse ölmedi."),
+    m("Lonca DÖN rününü yasakladığı için peşime ajan saldı. Kayısılar yine de çiçek tuttu."),
+    m("Annem kilitten çıktı. Hâlâ bana bakıyor; sanki ilk kez görüyor."),
+    ...ELIF_MEKTUP,
+    anne("Yasak bir rün yazdın. Şimdi onun bedelini birlikte öğreneceğiz."),
   ] },
 
   /** Ateş ve kurt: büyüyle kazanılan ilk savaş; Hasan gördü; köyde fısıltı. */
@@ -784,6 +814,19 @@ export const SCENES: Record<string, Scene> = {
     soz("selim", "Ama yol her zaman sakin geçmez. Bir izci bul. Gözü olmayan kervan kördür."),
   ] },
 
+  /** İlk dövme: Karaçam'da Dövmeci Tolga; Lonca kalıbının sınırı, kendi rününün yavaş yolu. */
+  dovmeci_ilk: { id: "dovmeci_ilk", beats: [
+    { t: "ses", layers: [{ id: "carsi", vol: 0.4 }] },
+    { t: "gorsel", art: "yer_karacam_han" },
+    m("Dövmeci Tolga'nın dükkânı çarşının arka sokağında. Duvarda yüzlerce kalıp asılı."),
+    soz("tolga", "Lonca kalıbı ezberdir. Herkes aynı on iki işareti öğrenir. Çabuk güç verir."),
+    soz("sen", "Ya kalıbın yetmediği bir durum çıkarsa?"),
+    soz("tolga", "O zaman ezberci çaresiz kalır. Kalıp düşünmez."),
+    m("İğneyi koluma indirdi. Mürekkep soğuktu."),
+    soz("tolga", "Kendi rününü yazarsan onu da dövebilirim. Yavaş başlar, günle güçlenir. Borç yazmaz."),
+    soz("tolga", "Lonca kalıbı hızlıdır ama her gün dünyaya borç yazar. Hangisini yaptıracağın sana kalmış."),
+  ] },
+
   /** Kayıp kervan: Selim'in izcisiz kervanı soyulur; tekerlekte yine tebeşir. */
   kayip_kervan: { id: "kayip_kervan", beats: [
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.4 }, { id: "carsi", vol: 0.2 }] },
@@ -833,6 +876,7 @@ export const SPEAKERS: Record<string, { name: string; portrait?: string }> = {
   kayhan: { name: "Kayhan Bey" },
   kulana: { name: "Kül Ana", portrait: "portre_kulana" },
   sungur: { name: "Vezir Sungur" },
+  tolga: { name: "Dövmeci Tolga" },
 };
 
 /** Sis oyunu: çan sesi hangi yandan gelir (0 sol, 1 sağ). Tohumdan, art arda aynı yan en çok iki kez. */

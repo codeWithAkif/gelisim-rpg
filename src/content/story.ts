@@ -88,6 +88,9 @@ export const CHAPTERS: Chapter[] = [
         scene: "k_defter",
         text: "Loncanın kayıtlarını geçen aya kadar annen tutmuş. En altta başka bir el: \"Ölçer L. Soğuk Ocak'ta çalıştırılıyor.\" On iki yıl boyunca öldüğünü sandığın annen kuzeyde, Ayazkale'de. Kar geçidinin yolu açıldı (yayladan kuzeye), ama geçidin gümrüğü loncanın beratını ister (150 bakır, lonca kâtibi). Bölüm 2 burada bitiyor." },
       /* ---- Selim'in defteri: ticaretin yan hikâyesi (bölümler boyu sürer) ---- */
+      { id: "dovmeci_ilk", side: true, title: "İlk dövme", hint: "Karaçam'da Dövmeci Tolga'ya git; Defter → Dövmeler.",
+        reached: s => (s.dovmeler?.length ?? 0) >= 1, scene: "dovmeci_ilk",
+        text: "İlk dövmeni yaptırdın. Tolga: Lonca kalıbı hızlıdır ama borç yazar; kendi rünün yavaştır ama borçsuz." },
       { id: "f_ders", side: true, after: "k_selim", title: "Selim'in dersi", hint: "Karaçam çarşısına uğra; Selim seni bekliyor.",
         reached: s => s.story.flags.selimGun !== undefined && s.day > s.story.flags.selimGun && s.location === "karacam", scene: "selim_ders", effects: { cart: 1 },
         text: "Selim ucuz al, pahalı sat'ı öğretti ve sana eski bir araba verdi. Haritada bir ticaret yerinin kartından Kervan kur." },
