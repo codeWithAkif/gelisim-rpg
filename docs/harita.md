@@ -103,6 +103,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Rng:2
 - **roomobj.ts** (105 satır) — Harabe taktiği: oda nesneleri ve kurt sürüsü. Saf kural dosyası (DOM yok); işleyiş scavenge.ts içinde. Oyuncunun odayı okuması beklenir: avize, barut ve yağ/çam
   ObjKind:6, RoomObj:7, ZoneKind:9, Zone:10, OBJ_INFO:12, AVIZE_R:20, BARUT_R:21, ZONE_R:22, ZONE_SECS:23, wallLength:25, WALL_GAP:26, FIRE_DPS:27, SLIP_SECS:28, MUD_PLAYER:29, OBJ_BAND:30, Cause:32, Reaction:33, reaction:35, bandOf:42, inObjBand:43, zoneEffect:46, PlaceArgs:54, placeObjects:57, PACK_MIN:77, ALFA_SPEED:78, FEAR_SECS:79, FIRE_RECOIL:80, isWolf:81, pickAlfa:83, flankSecs:87, FLANK_LAND:88, FLANK_TIME:89, DASH_MAX:93, LUNGE_GAP:95, raidPlan:97, RAID_PLANNED:101, CLEAN_LOSS:103, raidBonus:104
+- **runes.ts** (58 satır) — Rün dili (Faz 2): rünler kelime ve kuraldır. Bir rün cümlesi → etki, ölçek (1–4) ve denge borcu. Bu katman mevcut büyü sentezinin (engine/synthesis.ts: madde × 
+  OPERATORLER:9, Operator:10, KAYNAKLAR:12, Kaynak:13, KOSULLAR:15, KOSUL_CARPAN:16, TUT_SURE:17, Cumle:19, Derleme:20, Hata:21, Secenek:22, ayristir:26, derle:43
 - **save.ts** (45 satır) — Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
   load:6, save:13, reset:14, freezeSaves:22, encodeBackup:25, BackupInfo:28, decodeBackup:30, currentBackup:39, restoreBackup:42
 - **scavenge.ts** (1113 satır) — Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok harabe olabilir (oda, kat, bekçi ve baskın sayısı artar
