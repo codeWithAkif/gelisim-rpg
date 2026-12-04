@@ -35,9 +35,6 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
     out.push({ act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? `Savun: ${q.def.title}` : q.def.battle ? `Savaş: ${q.def.title}` : `${q.def.doneText ?? "Yap"}: ${q.def.title}`, sub: q.def.siege ? "Dalga dalga saldırı; önce barikat kurarsın." : q.def.battle ? "Göğüs göğüse, barikat ya da gizlenerek." : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
     out.push({ act: "accept", id: q.def.id, label: `İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
-  // günü gelmemiş iş: "yarın gel" (boş görünmesin)
-  for (const q of qs) if (q.status === "kilitli" && q.def.story && q.def.gun && s.day < q.def.gun && NPC_PLACE[q.def.giverNpc] === placeId && !(q.def.requires ?? []).some(r => s.quests[r]?.status !== "bitti"))
-    out.push({ act: "show-place", id: placeId, label: `Yarın: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name}: "Bugünlük bu kadar, yarın gel." Uyuyup günü geçir.`, disabled: "Yarın" });
   for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
     out.push({ act: "deliver", id: r.def.id, label: `${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : "Çantanda yeterince yok" });
   if (FINDS[placeId]) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: `Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
@@ -133,9 +130,6 @@ function stepCore(s: GameState): NextStep | null {
       act: fight ? "fight" : "walk", id: q.def.id, button: fight ? "Hazırlan" : (q.def.doneText ?? "Yap"), kind };
   }
   const m = m0;
-  const bekleyen = questList(s).find(v => v.status === "kilitli" && v.def.story && v.def.gun && s.day < v.def.gun && !s.journey);
-  if (bekleyen && !m?.go) return { title: bekleyen.def.title, text: `Yarın açılacak: ${npc(bekleyen.def.giverNpc).name} seni bekliyor. Bugünlük bu kadar, uyu.`, act: "sleep", id: "", button: "Uyu", kind: "uyku" };
-  if (m?.gun && s.day < m.gun && !s.journey) return { title: m.title, text: `Yarın açılacak: ${m.title}. Bugünlük bu kadar, uyu.`, act: "sleep", id: "", button: "Uyu", kind: "uyku" };
   if (m?.go && !s.journey) return { title: m.title, text: m.hint, act: m.go.act, id: m.go.id, button: m.go.button, kind: "ana" };
   return m ? { title: m.title, text: m.hint ?? "Defterin bir sonraki sayfası seni bekliyor." } : null;
 }

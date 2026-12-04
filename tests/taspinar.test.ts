@@ -5,41 +5,14 @@ import { newGame } from "../src/engine/state";
 import { GOREVLER } from "../src/engine/curve";
 import { CHAPTERS } from "../src/content/story";
 import { SCENES } from "../src/content/scenes";
-import { TASPINAR_GUN, TASPINAR_TAS_GUN } from "../src/content/taspinar";
 import { questList } from "../src/engine/quests";
 import { advanceStory } from "../src/engine/story";
 
-const TAS_GOREV: Record<string, string> = { ilk_is: "mesaj", donmus_kuzu: "agil_nobet", suru: "kurt", iz: "annenin_izi", suru_basi: "akyele" };
-const gunu = (tas: string) => tas === "varis" ? 1 : (TASPINAR_GUN[TAS_GOREV[tas] ?? tas] ?? TASPINAR_TAS_GUN[tas])!;
-
-test("Bölüm 1 tam 25 ana görev; hepsinin günü ve sahnesi var", () => {
+test("Bölüm 1 tam 25 ana görev; hepsinin sahnesi var", () => {
   const b1 = CHAPTERS.find(c => c.id === "b1")!.milestones.filter(m => !m.side);
   expect(b1.length).toBe(25);
   expect(b1.map(m => m.id)).toEqual(GOREVLER.filter(g => g.bolum === 1).map(g => g.tas));
-  for (const m of b1) { expect(SCENES[m.scene ?? ""], m.id).toBeTruthy(); expect(gunu(m.id), m.id).toBeGreaterThan(0); }
-});
-
-test("günde en çok 2 görev, en az 16 gün; büyü 17. görevde ve 11. günden önce gelmez", () => {
-  const b1 = GOREVLER.filter(g => g.bolum === 1); const perDay: Record<number, number> = {};
-  for (const g of b1) perDay[gunu(g.tas)] = (perDay[gunu(g.tas)] ?? 0) + 1;
-  expect(Math.max(...Object.values(perDay))).toBeLessThanOrEqual(2);
-  expect(Math.max(...b1.map(g => gunu(g.tas)))).toBeGreaterThanOrEqual(15);
-  const gunler = b1.map(g => gunu(g.tas)); for (let i = 1; i < gunler.length; i++) expect(gunler[i]).toBeGreaterThanOrEqual(gunler[i - 1]);
-  expect(GOREVLER[16].tas).toBe("kivilcim"); expect(gunu("kivilcim")).toBeGreaterThanOrEqual(11);
-});
-
-test("görev kendi gününden önce kilitli ('yarın gel'), günü gelince açılır", () => {
-  const s = newGame(cfg, 3); s.story.reached.push("iz"); s.day = 3;
-  const f = () => questList(s).find(q => q.def.id === "t_firin")!;
-  expect(f().status).toBe("kilitli"); expect(f().reason).toMatch(/yarın/i);
-  s.day = 4; expect(f().status).toBe("yeni");
-});
-
-test("büyü, tanışma görevleri bitmeden ve 11. günden önce açılmaz", () => {
-  const s = newGame(cfg, 3); s.introDone = true; s.attrs.ates.level = 6; s.day = 30; advanceStory(s);
-  expect(s.story.reached).not.toContain("kivilcim");
-  s.story.reached.push("t_gece"); s.day = 10; advanceStory(s); expect(s.story.reached).not.toContain("kivilcim");
-  s.day = 11; advanceStory(s); expect(s.story.reached).toContain("kivilcim");
+  for (const m of b1) expect(SCENES[m.scene ?? ""], m.id).toBeTruthy();
 });
 
 import { modeOptions, barikatAcik } from "../src/engine/encounter";
@@ -83,7 +56,7 @@ test("erken kurtlar zayıf başlar, her görevde biraz güçlenir, büyü gelinc
 });
 
 import { acceptQuest, completeQuest } from "../src/engine/quests";
-test("oyun baştan sona akar: her gün en çok iki ana taş, büyü 11. günden önce yok, Bölüm 1 en az 16 günde biter, tıkanma yok", () => {
+test("oyun baştan sona akar: görevler sırayla, tıkanma yok, Bölüm 1 biter", () => {
   const s = newGame(cfg, 9); s.introDone = true; const perDay: Record<number, number> = {}; let kivilcimGun = 0;
   for (let day = 1; day <= 40 && !s.story.reached.includes("mektup"); day++) {
     s.day = day;
@@ -91,7 +64,7 @@ test("oyun baştan sona akar: her gün en çok iki ana taş, büyü 11. günden 
     for (let tur = 0; tur < 6; tur++) {
       const q = questList(s).find(v => v.status === "yeni" && v.def.story);
       const ayrica = questList(s).find(v => v.status === "yeni" && !v.def.repeatable && ["kurt_izi", "donmus_av", "kopek", "akyele"].includes(v.def.id));
-      const pick = q ?? ayrica; if (!pick || n >= 2) break;
+      const pick = q ?? ayrica; if (!pick) break;
       acceptQuest(s, pick.def.id); completeQuest(cfg, s, pick.def.id); n++;
       if (s.knownElements.includes("el_ates")) { s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1; }
       advanceStory(s);
@@ -101,21 +74,15 @@ test("oyun baştan sona akar: her gün en çok iki ana taş, büyü 11. günden 
     perDay[day] = n;
   }
   expect(s.story.reached).toContain("mektup");
-  expect(kivilcimGun).toBeGreaterThanOrEqual(11);
-  expect(s.day).toBeGreaterThanOrEqual(15); expect(s.day).toBeLessThanOrEqual(20);
-  expect(Math.max(...Object.values(perDay))).toBeLessThanOrEqual(2);
+  expect(kivilcimGun).toBeGreaterThan(0);
 });
 
 import { nextStep } from "../src/engine/actions";
-test("gün 1'de ilk iş bitince Sıradaki adım 'Uyu' düğmesi verir (düğmesiz kalmaz)", () => {
-  const s = newGame(cfg, 2); s.introDone = true; s.quests.mesaj = { status: "bitti", count: 1 }; advanceStory(s); s.minute = 120;
-  const n = nextStep(s)!; expect(n.act).toBe("sleep"); expect(n.button).toBe("Uyu");
-  s.day = 2; expect(nextStep(s)!.act).not.toBe("sleep");
-});
-
 import { placeActions } from "../src/engine/actions";
-test("günü gelmemiş iş, vereninin yerinde 'Yarın' diye görünür", () => {
-  const s = newGame(cfg, 2); s.quests.mesaj = { status: "bitti", count: 1 };
-  expect(placeActions(cfg, s, "yayla").some(a => a.label.startsWith("Yarın: Ağılda nöbet"))).toBe(true);
-  s.day = 2; expect(placeActions(cfg, s, "yayla").some(a => a.label.startsWith("İşi üstlen: Ağılda nöbet"))).toBe(true);
+
+test("büyü, tanışma görevleri bitmeden açılmaz; 17. görev kıvılcım", () => {
+  const s = newGame(cfg, 3); s.introDone = true; s.attrs.ates.level = 6; advanceStory(s);
+  expect(s.story.reached).not.toContain("kivilcim");
+  s.story.reached.push("t_gece"); advanceStory(s); expect(s.story.reached).toContain("kivilcim");
+  expect(GOREVLER[16].tas).toBe("kivilcim");
 });

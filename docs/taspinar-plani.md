@@ -34,3 +34,5 @@
 - **T6 Çivili barikat ✓** `engineering.ts` `civiHasar`/`CIVI_ARALIK`: değen düşman 0,8 sn'de bir çivi hasarı alır (kuşatma ve nöbet; seviye arttıkça sertleşir).
 - **T7 Zayıf kurtlar ✓** `curve.ts` `erkenCarpan`: G1'de canın %85'i, G17'de tam. (Başlangıç zorluğu kuralı yüzünden fazla düşürülmedi.)
 - **T8 Dengeleme ✓** testler yeşil; tam akış testi (`tests/taspinar.test.ts`): 16 günde Bölüm 1 biter.
+
+**Güncelleme (oyuncu kararı):** Gün sayısı kuralı kaldırıldı. Görev sayısı (25) ve sırası kalır; günler enerji bitince uyumakla kendiliğinden geçer. Görevlerde ve taşlarda `gun` kilidi, "Yarın" satırı ve gün sınırı yok.

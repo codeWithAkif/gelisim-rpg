@@ -1,4 +1,4 @@
-// Taşpınar akışı (Bölüm 1, 25 görev): köylüleri tanıma, günde en çok 2 görev, büyü 17. görevde (en erken 11. gün).
+// Taşpınar akışı (Bölüm 1, 25 görev): köylüleri tanıma; büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; gün kilidi yok.
 // Bu dosya yalnız tür alır (world.ts içe aktarır); döngüsel bağımlılık olmasın.
 import type { QuestDef, Npc } from "./world";
 
@@ -9,17 +9,8 @@ export const TASPINAR_NPCS: Npc[] = [
 ];
 export const TASPINAR_NPC_PLACE: Record<string, string> = { fadime: "koy_meydani", omer: "dere", veli: "koy_meydani" };
 
-/** Görev → en erken gün. Günde en çok iki görev; ilk 16 görev büyüsüz geçer, büyü 17. görevde 11. günden sonra gelir. */
-export const TASPINAR_GUN: Record<string, number> = {
-  mesaj: 1, agil_nobet: 2, kurt: 3, annenin_izi: 3,
-  t_firin: 4, t_degirmen: 5, t_demir: 5, t_boya: 6, t_dulger: 7, t_keci: 7, t_otlar: 8, t_pazar: 9, t_un: 9, t_barikat: 10, t_gece: 10,
-  t_fisilti: 12, kurt_izi: 13, donmus_av: 14, kopek: 14, t_hazirlik: 15, akyele: 15,
-};
-/** Kilometre taşı → en erken gün (görevi olmayan taşlar da bekler). */
-export const TASPINAR_TAS_GUN: Record<string, number> = { kivilcim: 11, ates_kurt: 12, mektup: 16 };
-
-const Q = (id: string, after: string, o: Omit<QuestDef, "id" | "after" | "gun" | "story" | "importance"> & { importance?: QuestDef["importance"] }): QuestDef =>
-  ({ importance: "basit", story: true, ...o, id, after, gun: TASPINAR_GUN[id] });
+const Q = (id: string, after: string, o: Omit<QuestDef, "id" | "after" | "story" | "importance"> & { importance?: QuestDef["importance"] }): QuestDef =>
+  ({ importance: "basit", story: true, ...o, id, after });
 
 export const TASPINAR_QUESTS: QuestDef[] = [
   Q("t_firin", "iz", { title: "Fırının odunu", giverNpc: "fadime", at: "koru", minutes: 60, doneText: "Dal topla",

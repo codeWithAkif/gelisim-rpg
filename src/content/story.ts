@@ -30,7 +30,6 @@ export interface Milestone {
   after?: string;                    // yan hikâye ancak bu sayfadan sonra görünür (bölümler boyu süren yan hikâyeler)
   /** Bir göreve bağlı olmayan hedeflerde "Sıradaki adım" kartının düğmesi (ör. Ateş çalış). */
   go?: { act: "session-pick" | "sleep"; id: string; button: string };
-  gun?: number;                      // en erken bu günde ulaşılır (günde en çok 2 görev)
   scene?: string;                    // varsa "Yeni sayfa" penceresi yerine bu sahne oynar (content/scenes.ts)
   accept?: string;                   // sahne bitince bu iş kendiliğinden üstlenilir (sahnede söz verildiyse)
 }
@@ -76,11 +75,11 @@ export const CHAPTERS: Chapter[] = [
       { id: "t_gece", title: "Gece gezintisi", hint: "Hasan'la geceleyin yaylayı dolaş.", reached: s => done(s, "t_gece"),
         effects: { learnElement: "el_ates" }, scene: "t_gece",
         text: "Ağılın ateşinde annenin yaprağı ısındı; harfler belirdi: ATEŞ. Isıyı tek yerde topla. Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki \"Ateş çalış\" ya da haritada bir yere dokunup Çalış." },
-      { id: "kivilcim", title: "İlk kıvılcım", hint: "Ateş çalış: Ateş büyün 5 olunca avucunda ilk alev yanar. Her yerde çalışabilirsin.", reached: s => has(s, "t_gece") && (s.attrs.ates?.level ?? 0) >= 5, gun: 11, scene: "kivilcim",
+      { id: "kivilcim", title: "İlk kıvılcım", hint: "Ateş çalış: Ateş büyün 5 olunca avucunda ilk alev yanar. Her yerde çalışabilirsin.", reached: s => has(s, "t_gece") && (s.attrs.ates?.level ?? 0) >= 5, scene: "kivilcim",
         go: { act: "session-pick", id: "calisma_ates", button: "Ateş çalış" },
         effects: { borc: 3 },
         text: "Donan çocuk Elif'i ilk alevinle ısıttın. Isı ahırın duvarından geldi: duvar soğudu, üç kuzu öldü. Defterde BORÇ yazdı: başka yerden ısı alırsan borcun artar ve çevrene daha çok kurt gelir. Uyuyunca borç azalır; baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
-      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, gun: 12, scene: "ates_kurt",
+      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
         text: "Kurtlar ateşi görünce dağıldı. Hasan uzaktan bakıp bir dua mırıldandı. Köyde biri yasak bir şey gördüğünü fısıldıyor." },
       { id: "t_fisilti", title: "Köyün konuşması", hint: "Muhtar Ayşe köyün büyü hakkındaki konuşmasını anlatmak istiyor.", reached: s => done(s, "t_fisilti"), scene: "t_fisilti",
@@ -95,7 +94,7 @@ export const CHAPTERS: Chapter[] = [
         text: "Kemal sana ilk kez dedi ki: Çırak olabilirsin. Önce dön." },
       { id: "suru_basi", title: "Sürünün başı", hint: "Muhtar Ayşe'nin Akyele işini üstlen ve sürünün başını yen.", reached: s => done(s, "akyele"), scene: "suru_basi",
         text: "Akyele düştü, sürü dağıldı. Ama donmuş karacayı unutamıyorsun: kuzeyde bir şey ısıyı çekiyor, ve annenin defterindeki çizimin aynısı olan kor taşı şimdi senin cebinde." },
-      { id: "mektup", title: "Annenin mektubu", hint: "Sürünün başı Akyele'yi yen, sonra bir gece uyu; sabah Zehra seni bekliyor.", go: { act: "sleep", id: "", button: "Uyu" }, reached: s => has(s, "ates_kurt") && has(s, "suru_basi") && s.day > (s.story.flags.zaferGun ?? 1e9), gun: 16, scene: "mektup",
+      { id: "mektup", title: "Annenin mektubu", hint: "Sürünün başı Akyele'yi yen, sonra bir gece uyu; sabah Zehra seni bekliyor.", go: { act: "sleep", id: "", button: "Uyu" }, reached: s => has(s, "ates_kurt") && has(s, "suru_basi") && s.day > (s.story.flags.zaferGun ?? 1e9), scene: "mektup",
         text: "Zehra annenin bıraktığı mühürlü mektubu sana verdi: \"Isıyı çeken biri var. Kuzeyde değil, aramızda. Karaçam'daki tüccar Selim'e git; kimin için çalıştığını o bilir.\" Bölüm 1 burada bitiyor. Yeni kural: VER (Defter → Büyüler → Büyü kaynağı)." },
     ],
   },
