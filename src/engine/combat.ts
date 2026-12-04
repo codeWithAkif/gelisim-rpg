@@ -3,6 +3,7 @@
 // Kritik vuruş: silah ustalığı + alışkınlık + türe özel anatomi + gözlem + pozisyon + pusu.
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
+import { borcKademe } from "./borc";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
 import { derived, effectiveAttr, maxMana, type Context } from "./derived";
@@ -98,6 +99,8 @@ const battleWords = (b: Battle) => foeWords(b.units.filter(u => u.side === "enem
 function rollWeather(rng: Rng): Weather { const r = rng.next(); return r < 0.25 ? "yagmur" : r < 0.4 ? "sis" : "acik"; }
 /** Aynı gün aynı iş için aynı koşullar: tekrar açınca hava değişmez. */
 export function makeScenario(s: GameState, mapId: string, enemies: string[], questId = ""): Scenario {
+  /* denge borcu: kademe 2 ve üstünde kurt sürüsüne bir kurt daha gelir (borç çeken yere kurt çekilir) */
+  if (borcKademe(s.borc ?? 0) >= 2 && enemies.includes("kurt") && enemies.length < 8) enemies = [...enemies, "kurt"];
   let h = s.seed ^ (s.day * 2654435761); for (const c of questId) h = (h * 31 + c.charCodeAt(0)) | 0;
   const rng = new Rng(h);
   const weatherNow = rollWeather(rng);
