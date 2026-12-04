@@ -1,4 +1,5 @@
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
+import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
 import { RUNES } from "../engine/gesture";
@@ -53,7 +54,7 @@ export function gainList(cfg: Config, g: GainReport, limit = 6): string {
 }
 
 /* ---------------- Göstergeler ve uyarılar ---------------- */
-export interface Vital { key: "hp" | "energy" | "food" | "mana"; label: string; value: number; max: number; color: string }
+export interface Vital { key: "hp" | "energy" | "food" | "mana" | "borc"; label: string; value: number; max: number; color: string }
 export function vitals(cfg: Config, s: GameState): Vital[] {
   const hpM = maxHp(cfg, s);
   const out: Vital[] = [
@@ -62,6 +63,7 @@ export function vitals(cfg: Config, s: GameState): Vital[] {
     { key: "food", label: "Tokluk", value: s.satiety, max: 100, color: "#A9783E" },
   ];
   if (s.knownElements.length) { const mm = maxMana(cfg, s); out.push({ key: "mana", label: "Mana", value: s.mana < 0 ? mm : s.mana, max: mm, color: "#5A7FB8" }); }
+  if ((s.borc ?? 0) > 0) out.push({ key: "borc", label: "Borç", value: Math.round(s.borc! * 10) / 10, max: BORC_TAVAN, color: "#7A5A8C" });
   return out;
 }
 export interface Alert { id: string; level: "red" | "amber"; text: string }
