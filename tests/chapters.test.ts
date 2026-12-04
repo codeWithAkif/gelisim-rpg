@@ -66,7 +66,7 @@ test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye b
   finish(s, "saray_yolu"); expect(isOpen(place("ardic_dehliz")!, s)).toBe(true);
   finish(s, "buyuk_ocak");
   expect(s.story.reached).toContain("d_bahar");
-  expect(CHAPTERS.every(c => c.milestones.every(m => m.side || s.story.reached.includes(m.id)))).toBe(true);
+  expect(CHAPTERS.filter(c => c.id !== "b5").every(c => c.milestones.every(m => m.side || s.story.reached.includes(m.id)))).toBe(true);
 });
 
 /** Basit oyuncu: yakındakine vurur. Gelişmiş karakter + iyi ekipmanla bölüm sonu savaşlarının kazanılabilirliği. */

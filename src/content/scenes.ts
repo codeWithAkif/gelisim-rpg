@@ -178,6 +178,60 @@ export const SCENES: Record<string, Scene> = {
     anne("Önce alev, sonra hilal: ateş top olur. Biçimi değiştir, ateş başka bir şey olur."),
   ] },
 
+  /** Bölüm 5: Eksik Rün. Düz cümleler; her sahne tek bir şeyi söyler. */
+  e_kayit: { id: "e_kayit", beats: [
+    { t: "ses", layers: [{ id: "ruzgar", vol: 0.25 }] },
+    m("Ocak kırıldı. Isı bir yerden gelmişti."),
+    m("Defterimi açtım. Son sayfada bir hesap vardı: alınan ısı, verilen ısı."),
+    anne("Ödenmeyen şeyin adı borçtur. Dünya hesabı unutmaz."),
+    m("Aradaki fark kırmızı yazılmıştı. Bunu kimin ödeyeceğini bilmiyordum."),
+  ] },
+  e_hesap: { id: "e_hesap", beats: [
+    { t: "gorsel", art: "yer_ardic_dehliz" },
+    m("Lonca yıllardır çevreden ısı çekiyordu. Hiç geri vermiyordu."),
+    m("Her çekilen avuç dolusu ısı bir yere yazılıyordu. O yer ben değildim, başkalarıydı."),
+    soz("derya", "Soğuk bir yere yığılır. Yığılan yer önce kar tutar, sonra kurt çağırır."),
+    m("Kurtların neden çoğaldığını şimdi biliyorum."),
+  ] },
+  e_sungur: { id: "e_sungur", beats: [
+    m("Dövmeci kolumu sildi, sonra mürekkebi bastı. Deri kızardı."),
+    m("Lonca kalıbında küçük bir işaret vardı. Sungur'un işareti."),
+    m("Güç hemen geldi. Borç da hemen yazıldı."),
+    m("Bu işaret borcu hep başkasına yazıyor. Benim kalıbım bunu yapmayacak.", true),
+  ] },
+  e_kendi: { id: "e_kendi", beats: [
+    m("Bir büyüye kendi adımı verdim. Defter onu kabul etti."),
+    anne("Adını koyduğun şey senindir. Başkasının kalıbını giymene gerek yok."),
+    m("Lonca'nın yasakladığı rün açıldı: DÖN. Aldığını geri verir, sonra yine alır."),
+    m("Borç yok. Güç yavaş geliyor ama kalıyor."),
+  ] },
+  e_plan: { id: "e_plan", beats: [
+    m("Borcumu ödedim. Sayfa temizdi."),
+    soz("derya", "Sungur son Ocak'ı kıracak. Bütün soğuğu tek bir kente yığacak."),
+    m("O kentin halkı borcun bedelini ödeyecek. Sungur hiçbir şey ödemeyecek."),
+    m("Planın açığını gördüm: o da ödemeyi başkasına yazıyor."),
+  ] },
+  e_kanit: { id: "e_kanit", beats: [
+    m("Üç kanıtım var."),
+    m("Birincisi: borç kayıtları. İkincisi: annemin sayfaları. Üçüncüsü: kendi rünüm."),
+    m("Hepsi aynı şeyi söylüyor: ısıyı çekersen geri vermelisin."),
+    m("Sungur bunu inkâr ederse rünlerle gösteririm.", true),
+  ] },
+  e_final: { id: "e_final", beats: [
+    { t: "gorsel", art: "yer_ardic_saray" },
+    m("Sungur'un karşısına kanıtlarla çıktım. Elimde kayıtlar, kolumda kendi rünüm vardı."),
+    soz("sen", "Aldığını geri ver. Ödemeyi başkasına yazma."),
+    m("Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı."),
+    m("Seçim benimdi: ocağı kapatmak ya da dengeyi yeniden kurmak."),
+    m("Dengeyi yeniden kurmayı seçtim. Isı artık alınan kadar verilecek.", true),
+  ] },
+  e_sonra: { id: "e_sonra", beats: [
+    { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
+    m("Ertesi gün kar yağmadı, yağmur da yağmadı."),
+    m("Hava olması gerektiği gibiydi. Kayısılar çiçek tuttu, kurtlar dağa döndü."),
+    anne("Bu defterin yeni sayfaları artık senin elinde. Yaz."),
+  ] },
+
   /** Ateş ve kurt: büyüyle kazanılan ilk savaş; Hasan gördü; köyde fısıltı. */
   ates_kurt: { id: "ates_kurt", beats: [
     { t: "ses", layers: [{ id: "gece", vol: 0.5 }, { id: "ruzgar", vol: 0.3 }] },
