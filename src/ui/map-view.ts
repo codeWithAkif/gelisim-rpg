@@ -188,7 +188,7 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
   /** Buradayken yapılabilecekler: kart üzerinden doğrudan. */
   function hereActions(): string {
     const st = nextStep(s);
-    const top = st ? `<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div></div>` : "";
+    const top = st ? `<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div>${st.act && (st.act !== "show-place" || st.id) ? `<button class="btn small blue" ${st.act === "show-place" ? `data-sel="${esc(st.id ?? "")}"` : `data-act="${st.act}" data-id="${esc(st.id ?? "")}"`}>${esc(st.act === "show-place" ? "Git" : st.button ?? "Tamam")}</button>` : ""}</div>` : "";
     const body = hereActions0();
     return top ? `<div class="here-acts">${top}</div>${body}` : body;
   }
