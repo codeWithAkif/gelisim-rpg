@@ -4,6 +4,7 @@
 // Bulduklarını çantana koyarsın; "Çıkış"a ulaşırsan hepsi senin. Ölürsen çanta düştüğün yerde kalır.
 // Boşaltılan sandık boş kalır, açılan kapı açık kalır, öldürülen bekçi dönmez (kayıtta: s.harabe).
 // Saf simülasyon (DOM yok): stepScav(dt) zamanı ilerletir.
+import { kaynakGuc, castBorc } from "./kaynak";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -21,7 +22,7 @@ import { petMul } from "./pet";
 import { healOf, healPower } from "./healing";
 import { discover } from "./synthesis";
 import { DASH_MAX, DASH_REGEN, LUNGE_GAP, raidPlan, RAID_PLANNED, raidBonus, wallLength, WALL_GAP, WALL_FIRE_SECS, OBJ_INFO, AVIZE_R, AVIZE_MUL, AVIZE_ROOT, AVIZE_PLAYER, BARUT_R, BARUT_MUL, BARUT_FUSE, BARUT_PLAYER, BARUT_DOOR, ZONE_R, ZONE_SECS, FIRE_DPS, SLIP_SECS, SLIP_COOLDOWN, MUD_PLAYER, OIL_PLAYER, reaction, inObjBand, zoneEffect, placeObjects, PACK_MIN, ALFA_SPEED, FEAR_SECS, FIRE_RECOIL, isWolf, pickAlfa, flankSecs, FLANK_LAND, FLANK_TIME, type RoomObj, type Zone, type ObjKind, type Cause } from "./roomobj";
-import { borcKademe, borc, borcOde, borcKurtVar } from "./borc";
+import { borcKademe, borc, borcOde, borcKurtVar, borcEkle } from "./borc";
 import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
 
@@ -292,8 +293,9 @@ export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
-export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
+export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
 export interface Scav {
+  borcYeni?: number;                               // bu harabede atılan büyülerin yazdığı borç (çıkışta işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: baskına bir kurt daha
   temiz?: number;                                  // temiz savunulan baskın sayısı (borç öder)
   dashN: number; lungeGap?: number; raidIds: number[]; raidHp0: number; raidMin: number;   // atılma hakları; sıçrama aralığı; son baskının düşmanları ve baskın boyunca en düşük can
@@ -399,7 +401,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), r: info.r, bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), r: info.r, bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -611,7 +613,7 @@ export function aimShot(n: Scav, aim?: { dx: number; dy: number }): { floor: num
 export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
   const sp = which === 2 ? n.spell2 : n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
   const { floor, dir, slope } = aimShot(n, aim); n.face = dir; n.searchId = 0; n.searchWait = 1.2;
-  sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6;
+  sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6; n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
   // odaklı biri büyüyü üst üste 2-3 kez salar
   for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
   n.fx.push({ k: "cast", kind: sp.kind, x: n.px, floor }); return true;
@@ -1087,6 +1089,7 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
+  if (n.borcYeni) borcEkle(s, n.borcYeni);
   if (!dead && n.temiz) borcOde(s, n.temiz * 2);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır

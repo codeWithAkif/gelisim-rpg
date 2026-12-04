@@ -5,6 +5,8 @@
 // Kırıntı, yükseltmeler ve kartlar YALNIZ O NÖBET içindir; kalıcı para ya da güçlenme yoktur (docs/modlar.md).
 // Kalan: en çok kaç dalga dayandığın (rekor), beşer dalgada kese ve karakterin gerçek kullanımla gelişimi.
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { kaynakGuc, castBorc } from "./kaynak";
+import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import type { GameState } from "./state";
@@ -87,6 +89,7 @@ export type NFx =
   | { k: "hurt"; dmg: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
 export interface Nobet {
+  borcYeni?: number;                               // nöbette atılan büyülerin yazdığı borç (bitince işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
   site: NobetSite; phase: "play" | "card" | "over"; time: number; wave: number; waveLeft: number; spawnT: number; breakT: number;
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
@@ -195,7 +198,7 @@ export const petGuard = (n: Nobet) => 16 + (n.pet?.lv ?? 1) * 3 + (n.petBond >= 
 /* ---------- büyüler: yalnızca gerçekten bildiklerin ---------- */
 export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
 export type SpellId = string;
-export interface NSpell { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; len?: number; dur?: number; bolt?: BoltStyle | null }   // bolt: şimşek büyüsü zincir mi (elden) yıldırım mı (gökten); engine/spellfx.ts
+export interface NSpell { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; len?: number; dur?: number; bolt?: BoltStyle | null }   // bolt: şimşek büyüsü zincir mi (elden) yıldırım mı (gökten); engine/spellfx.ts
 /** Yere çizilen şerit (ateş duvarı, buz ve taş duvarı): süresi dolana kadar üstünden geçenleri etkiler. */
 export interface NLine { id: number; x1: number; y1: number; x2: number; y2: number; t: number; max: number; kind: "ates" | "buz" | "yavas"; mul: number; hit: number[] }
 /** Nöbette karşılığı olan büyüler (config kimliği → etki). Diğer büyüler nöbette kullanılamaz. */
@@ -211,7 +214,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, o.spell.id) };
+    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, o.spell.id) };
   }
   return out;
 }
@@ -227,7 +230,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, id) };
+  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r, bolt: boltStyle(cfg, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -246,6 +249,7 @@ export function throwLanding(tx: number, ty: number): { x: number; y: number } {
 export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number): boolean {
   const sp = n.spells[id]; if (!sp || sp.cd > 0 || n.phase !== "play" || n.prep) return false;
   if (tx === undefined && !n.foes.length) return false;
+  n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
   let from: [number, number] | undefined;
   if (tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
   const R = sp.r; const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
@@ -532,6 +536,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
 export interface NobetResult { gains: GainReport; wave: number; best: boolean; prev: number; minutes: number; loot: Loot; dropped: Record<string, number>; notes: string[] }
 export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   const save = nobetSave(s);
+  if (n.borcYeni) borcEkle(s, n.borcYeni);
   const wave = Math.max(0, n.wave - (n.waveLeft > 0 || n.foes.length ? 1 : 0)); // tamamlanan dalga
   save.runs++;
   s.money += n.loot.money; const dropped: Record<string, number> = {};
