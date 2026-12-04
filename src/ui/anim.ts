@@ -16,6 +16,11 @@ export function quad(key: string, frame: number): Quad | null {
   const im = img(key); if (!im) return null; const f = ((frame % 4) + 4) % 4; const sw = im.naturalWidth / 2, sh = im.naturalHeight / 2;
   return { im, sx: (f % 2) * sw, sy: Math.floor(f / 2) * sh, sw, sh };
 }
+/** Izgaralı sayfadan bir kare (sütun × satır serbest; Gifer paketleri). */
+export function quadG(key: string, frame: number, cols: number, rows: number): Quad | null {
+  const im = img(key); if (!im) return null; const n = cols * rows; const f = ((frame % n) + n) % n; const sw = im.naturalWidth / cols, sh = im.naturalHeight / rows;
+  return { im, sx: (f % cols) * sw, sy: Math.floor(f / cols) * sh, sw, sh };
+}
 /** Yürüme karesi: zamana göre 4 kare döner. */
 export const walkFrame = (now: number, seed = 0, fps = 9) => Math.floor(now / (1000 / fps) + seed) % 4;
 /** Yay karesi: atış döngüsünün ilerlemesine (0–1, atıştan sonra 0'dan başlar) göre. */
