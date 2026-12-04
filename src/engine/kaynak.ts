@@ -21,3 +21,5 @@ export const castBorc = (s: GameState, manaCost = 0) => {
   const ham = manaCost * KAYNAK_AYAR[kaynakId(s)].borcOran * (tutAcik(s) ? TUT_BORC : 1);
   return Math.round(Math.max(0, ham * (1 - VER_ODEME * verSayi(s))) * 10) / 10;
 };
+/** DÖN, Lonca'nın yasakladığı rün: kendi rününü yazınca (e_kendi) çözülür. */
+export const donAcik = (s: GameState) => s.story.reached.includes("e_kendi");

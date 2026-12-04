@@ -3,6 +3,7 @@
 // Kritik vuruş: silah ustalığı + alışkınlık + türe özel anatomi + gözlem + pozisyon + pusu.
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
+import { zorlukOlcek } from "./curve";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
@@ -221,6 +222,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
   if (plan.readWind && !paid(plan, "readWind")) applyGain(cfg, s, "koku", 0.2, {});
   if (plan.traps.length) applyGain(cfg, s, "el_becerisi", 0.3 * plan.traps.length, {});
   const tiles = m.rows.map(r => [...r].map(c => MAP_CHARS[c] ?? "cayir"));
+  const zk = zorlukOlcek(s);
   const weather = plan.timing === "aksam" ? sc.weatherEvening : sc.weatherNow;
   const night = plan.timing === "aksam" || hourOf(s) >= 20 || hourOf(s) < 6;
   const hpMax = maxHp(cfg, s);
@@ -231,7 +233,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
   const spots = enemySpots(mapId, enemyIds.length, sc.seed);
   enemyIds.forEach((id, i) => {
     const d = ENEMIES[id]; const [x, y] = spots[i];
-    units.push({ uid: "e" + i, side: "enemy", def: id, name: d.scale ? d.name : `${d.name} ${i + 1}`, x, y, hp: d.hp, maxHp: d.hp, moveLeft: 0, acted: false, slowed: 0, alert: (night || !!plan.ambushed) && !plan.surprise });
+    units.push({ uid: "e" + i, side: "enemy", def: id, name: d.scale ? d.name : `${d.name} ${i + 1}`, x, y, hp: Math.round(d.hp * zk), maxHp: Math.round(d.hp * zk), moveLeft: 0, acted: false, slowed: 0, alert: (night || !!plan.ambushed) && !plan.surprise });
   });
   // gizlice yaklaştın: uyuyan kurtlardan birinin dibindesin; ilk vuruş iki kat
   if (plan.surprise) {

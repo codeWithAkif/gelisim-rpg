@@ -21,10 +21,13 @@ export const hedefFark = (g: number) => hedefGuc(g) - hedefZorluk(g);
 /** Güç endeksine giren savaş özellikleri; ortalama 10'da güç 1, 60'ta ~31. (Dövme ve rün gelince buraya eklenir.) */
 export const GUC_OZELLIKLERI = ["kilic", "refleks", "bacak", "okculuk"] as const;
 export const GUC_OLCEK = 0.6;
+/** G19–22 mikro ilerlemeler: Ardıç bölümünde her adım küçük bir güç getirir (düşüşten sonra toparlanma). */
+export const MIKRO: Record<string, number> = { d_varis: 1, d_kul: 2, d_yaren: 3 };
+export const mikroGuc = (s: GameState) => Object.entries(MIKRO).reduce((a, [id, v]) => a + ((s.story?.reached ?? []).includes(id) ? v : 0), 0);
 /** Oyuncunun güç endeksi (eğri ölçeğinde): savaş özelliklerinin ortalaması. Henüz hikâyeye bağlı sıçramalar (dövme, kilit) yok. */
 export function oyuncuGucu(cfg: Config, s: GameState): number {
   const ort = GUC_OZELLIKLERI.reduce((a, id) => a + (effectiveAttr(cfg, s, id) || 10), 0) / GUC_OZELLIKLERI.length;
-  return Math.max(1, 1 + (ort - 10) * GUC_OLCEK + toplamDovmeGuc(s));
+  return Math.max(1, 1 + (ort - 10) * GUC_OLCEK + toplamDovmeGuc(s) + mikroGuc(s));
 }
 /** 32 görev: sıra numarası = dizi sırası + 1. `tas` ilgili ana kilometre taşı (content/story.ts); yeni olanlar (G25+) Faz 7'de yazılır, o zamana dek gerçek taş yoktur. */
 export interface Gorev { no: number; ad: string; tas: string; bolum: 1 | 2 | 3 | 4; yeni?: boolean }
@@ -41,4 +44,11 @@ export const GOREVLER: readonly Gorev[] = ([
 /** Hikâyede şimdiki görev numarası (1..32): ulaşılmış en ileri görevin taşı. */
 export function gorevNo(s: GameState): number {
   const r = s.story?.reached ?? []; let n = 1; for (const g of GOREVLER) if (r.includes(g.tas)) n = g.no; return n;
+}
+
+/** Düşman canına çarpan (dört sahne aynı): zorluk hedefi her görevde biraz artar (4 → 1.0). G23'ten sonra eski, düşük kademeli yerler belirgin kolaylaşır (kolaylaşma hissi). */
+export const ZORLUK_ADIM = 0.025, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
+export function zorlukOlcek(s: GameState, tier = 3): number {
+  const g = gorevNo(s); const z = 1 + ZORLUK_ADIM * (hedefZorluk(g) - hedefZorluk(1));
+  return g >= KOLAY_GOREV && tier <= 2 ? z * KOLAY_CARPAN : z;
 }
