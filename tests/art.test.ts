@@ -1,5 +1,5 @@
 import { test, expect } from "vitest";
-import { readdirSync, statSync } from "node:fs";
+import { readdirSync, statSync, readFileSync } from "node:fs";
 import { NPCS, GAME_ITEMS, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR } from "../src/content/world";
 import "../src/content/gear";
 import "../src/content/engineering";
@@ -9,6 +9,7 @@ import { HEROES } from "../src/content/estate";
 import { PET_TYPES } from "../src/content/pets";
 import { STRUCTURES } from "../src/content/engineering";
 import { FOE_KINDS } from "../src/engine/foekinds";
+const ANIM_SEKANS: Record<string, unknown> = JSON.parse(readFileSync(new URL("../src/content/anim-sekanslar.json", import.meta.url), "utf8"));   // tools/gifer-al.py ile kayıtlı sayfalar
 
 // Görsel dosya adları ada göre eşleşir; yanlış yazılan ad oyunda sessizce eskize döner.
 const DIR = "src/assets/art";
@@ -18,7 +19,7 @@ test("her görsel bilinen bir kişi, yer ya da eşyaya ait ve küçük boyutlu",
     expect(f, f).toMatch(/^(portre|yer|esya|hikaye|dusman|poz|harita|anim|vucut|yapi|kule|harabe)_[a-z0-9_]+\.webp$/);
     const [, kind, id] = f.match(/^([a-z]+)_(.+)\.webp$/)!;
     if (kind === "portre") expect(id === "anne" || NPCS.some(n => n.id === id) || HEROES.some(h => h.id === id), f).toBe(true);
-    if (kind === "anim") expect(["kahraman_yuru", "kahraman_yay", "kahraman_ara", "kahraman_tirman", "kahraman_buyu", "kurt_yuru", ...Object.keys(PET_TYPES).map(k => k + "_yuru"), ...Object.keys(FOE_KINDS).flatMap(k => [`kurt_${k}_yuru`, `kurt_${k}_saldir`])], f).toContain(id);
+    if (kind === "anim") expect(["kahraman_yuru", "kahraman_yay", "kahraman_ara", "kahraman_tirman", "kahraman_buyu", "kurt_yuru", ...Object.keys(ANIM_SEKANS), ...Object.keys(PET_TYPES).map(k => k + "_yuru"), ...Object.keys(FOE_KINDS).flatMap(k => [`kurt_${k}_yuru`, `kurt_${k}_saldir`])], f).toContain(id);
     if (kind === "yapi") expect(STRUCTURES.some(d => d.id === id), f).toBe(true);
     if (kind === "kule") expect(PLACES.some(p => p.id === id), f).toBe(true);   // eski nöbet kuleleri; kuşatma arka planı için saklı
     if (kind === "harabe") expect(/^(oda_(koru|karacam_sarnic|ardic_kul)|merdiven|kilit_kapi|kapi_acik|cikis|sandik|dolap|fici|cuval|raf|yatak|ocak|kasa|tas_nis|soba|anahtar|silah_(pasli_kilic|eski_mizrak|civili_sopa|kemik_balta|avci_yayi|kisa_yay))$/.test(id), f).toBe(true);
