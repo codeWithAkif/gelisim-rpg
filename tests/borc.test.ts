@@ -64,3 +64,10 @@ describe("borç kurt çeker: dört sahne aynı kuralı okur", () => {
     }
   });
 });
+
+describe("borç harabe odalarını doldurur", () => {
+  it("yüksek borçta toplamda daha çok oda nesnesi", () => {
+    const say = (b: number) => { let k = 0; for (let sd = 1; sd <= 12; sd++) { const s = newGame(cfg, sd); s.location = "koru"; s.borc = b; k += createScav(cfg, s, scavSite("koru_kule")!, sd, { kind: "yumruk" }).objs.length; } return k; };
+    expect(say(15)).toBeGreaterThan(say(0));
+  });
+});

@@ -169,6 +169,12 @@ export const SCENES: Record<string, Scene> = {
     m("Avucumda bir an için gerçek bir alev durdu."),
     m("Nefesim titredi; alev de titredi. Söndüğünde avucum hâlâ sıcaktı."),
     m("Sönen ateş bir yere gider. Bu sefer benim avucuma geldi."),
+    { t: "bekle", ms: 600 },
+    m("Ahırın duvarına elimi koydum. Duvar buz gibiydi."),
+    m("Ateş avucuma o duvardan gelmişti. İçeride keçiler titriyordu."),
+    m("Defterin kenarında yeni bir sayı belirdi: BORÇ 3."),
+    m("Çaldığım ısı bir gün geri ister. Isı çalınan yere kurtlar gelir."),
+    m("Uyursam biraz erir. Baskını yara almadan savunursam daha çok erir."),
     anne("Önce alev, sonra hilal: ateş top olur. Biçimi değiştir, ateş başka bir şey olur."),
   ] },
 
