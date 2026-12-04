@@ -1,5 +1,6 @@
 // Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu.
 // Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu değiştirmez. Testler ve bot, gerçek oyunun eğriye uyup uymadığını buradan denetler.
+import { toplamDovmeGuc } from "./tattoo";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { effectiveAttr } from "./derived";
@@ -23,7 +24,7 @@ export const GUC_OLCEK = 0.6;
 /** Oyuncunun güç endeksi (eğri ölçeğinde): savaş özelliklerinin ortalaması. Henüz hikâyeye bağlı sıçramalar (dövme, kilit) yok. */
 export function oyuncuGucu(cfg: Config, s: GameState): number {
   const ort = GUC_OZELLIKLERI.reduce((a, id) => a + (effectiveAttr(cfg, s, id) || 10), 0) / GUC_OZELLIKLERI.length;
-  return Math.max(1, 1 + (ort - 10) * GUC_OLCEK);
+  return Math.max(1, 1 + (ort - 10) * GUC_OLCEK + toplamDovmeGuc(s));
 }
 /** 32 görev: sıra numarası = dizi sırası + 1. `tas` ilgili ana kilometre taşı (content/story.ts); yeni olanlar (G25+) Faz 7'de yazılır, o zamana dek gerçek taş yoktur. */
 export interface Gorev { no: number; ad: string; tas: string; bolum: 1 | 2 | 3 | 4; yeni?: boolean }

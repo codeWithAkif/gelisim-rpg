@@ -1,5 +1,6 @@
 // Büyünün kaynağı (rün dilindeki AL): kendi manan ya da çevre. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur.
 // Çevre: büyü daha güçlü, ama her atış dünyaya borç yazar (engine/borc.ts). Seçim oyuncunundur (Büyüler sayfası), ilk kıvılcımdan sonra açılır.
+import { dovmeCarpan } from "./tattoo";
 import type { GameState } from "./state";
 
 export type KaynakId = "k_mana" | "k_cevre";
@@ -14,7 +15,7 @@ export const kaynakAcik = (s: GameState) => s.story.reached.includes("kivilcim")
 export const kaynakId = (s: GameState): KaynakId => (s.kaynak === "k_cevre" && kaynakAcik(s) ? "k_cevre" : "k_mana");
 const tutAcik = (s: GameState) => kaynakId(s) === "k_cevre" && !!s.tut;
 const verSayi = (s: GameState) => (kaynakId(s) === "k_cevre" ? Math.max(0, Math.min(VER_EN_COK, s.ver ?? 0)) : 0);
-export const kaynakGuc = (s: GameState) => KAYNAK_AYAR[kaynakId(s)].guc * (tutAcik(s) ? TUT_GUC : 1) * Math.pow(VER_GUC, verSayi(s));
+export const kaynakGuc = (s: GameState) => dovmeCarpan(s) * KAYNAK_AYAR[kaynakId(s)].guc * (tutAcik(s) ? TUT_GUC : 1) * Math.pow(VER_GUC, verSayi(s));
 /** Bir atışın dünyaya yazdığı borç (manaCost'a göre); VER'ler yarısına kadar öder, en az 0. */
 export const castBorc = (s: GameState, manaCost = 0) => {
   const ham = manaCost * KAYNAK_AYAR[kaynakId(s)].borcOran * (tutAcik(s) ? TUT_BORC : 1);
