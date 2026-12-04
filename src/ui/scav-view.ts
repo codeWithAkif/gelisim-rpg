@@ -21,6 +21,8 @@ import { BOSS, ATILIS_REACH } from "../engine/boss";
 import { foePose, attackFrame, REST, type Pose } from "./foe-pose";
 import { artUrl, itemPic, structPic } from "./art";
 import { esc, roughPath } from "./sketch";
+import { quadG } from "./anim";
+import { DURMA_SEKANSLARI, sekansKaresi, rastgeleTekrar, SEKANS_OLCEK } from "./animseq";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { OBJ_INFO } from "../engine/roomobj";
 import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit } from "./feel";
@@ -228,6 +230,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     withPose(() => { g.save(); g.globalAlpha = alpha; g.translate(X(x), gy(fl) + gt.dy * sc()); g.rotate(gt.rot); if (right) g.scale(-1, 1); g.filter = tint; g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); }); return true;
   };
   const embers: Ember[] = [];
+  let idle: { id: string; t0: number; rep: number } | null = null, standSince = 0, idleAt = 0;   // kahramanın durma animasyonu durumu
+  if (import.meta.env.DEV) (window as unknown as { __scavIdle?: (id: string) => void }).__scavIdle = (id: string) => { idle = { id, t0: performance.now(), rep: 2 }; };   // yalnız geliştirme: durma animasyonunu zorla başlat
   /** Yere dökülmüş şeritler (yağ, çamur, su, yanan yağ) ve oda nesneleri (avize, barut/yağ/çamur/su fıçısı). Kural: engine/roomobj.ts. Alev çizimi ortak (ui/fire-fx.ts). */
   function roomObjects(now: number) {
     for (const z of n.zones) { const x = X(z.x); if (x < -80 || x > W + 80) continue; const y = gy(z.floor) + 3, rx = z.r * sc(), ry = Math.max(3, rx * 0.16);
@@ -356,6 +360,15 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       for (const sd of [-1, 1] as const) { const hot = dragD?.side === sd; g.globalAlpha = hot ? 0.95 : pul; g.fillStyle = hot ? "#F4D35E" : "#F2E7C9"; const tx = cx0 + sd * (hot ? 7.5 : 5.5) * sc(); const t = sd < 0 ? "«" : "»"; g.strokeText(t, tx, cy0); g.fillText(t, tx, cy0); } g.restore(); }
     // sen: merdivende yavaş yavaş çıkar
     { const x = n.px; const fl = n.py; const climbing = n.climbing; const key = n.atkFx > 0 ? "poz_kahraman_vurus" : "poz_kahraman_durus";
+      // durma: ayakta beklerken 5–10 sn'de bir rastgele durma animasyonu (kitap okuma gibi); arada nefes alma
+      const dursun = !climbing && !n.moving && n.atkFx <= 0 && n.castT <= 0 && !n.searchId && n.foundT <= 0 && !aim && n.phase === "play";
+      let durmaQ: ReturnType<typeof quadG> = null;
+      if (!dursun) { idle = null; standSince = 0; }
+      else {
+        if (!standSince) { standSince = now; idleAt = 5000 + Math.random() * 5000; }
+        if (!idle && now - standSince >= idleAt) { const ids = DURMA_SEKANSLARI(); if (ids.length) { const id = ids[Math.floor(Math.random() * ids.length)]; idle = { id, t0: now, rep: rastgeleTekrar(id, Math.random()) }; } else idleAt = Infinity; }
+        if (idle) { const f = sekansKaresi(idle.id, now - idle.t0, idle.rep); if (f) durmaQ = quadG(f.sayfa, f.kare, f.cols, f.rows); else { idle = null; standSince = now; idleAt = 5000 + Math.random() * 5000; } }
+      }
       const walkQ = n.moving ? quad("anim_kahraman_yuru", walkFrame(now, 0, 9)) : null; const bowQ = n.bow && n.atkFx > 0 ? quad("anim_kahraman_yay", 3) : null;
       // nişan alırken: yay gerilir (sürükledikçe 1→3. kare) ve atış açısına doğru eğilir; büyüde el kalkar
       let aimQ: ReturnType<typeof quad> = null, aimRot = 0;
@@ -369,6 +382,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       else if (castQ) drawQuad(g, castQ, X(x), gy(fl), 20 * sc(), n.face === 1);
       else if (searchQ) drawQuad(g, searchQ, X(x), gy(fl), 20 * sc(), n.face === 1);
       else if (bowQ) drawQuad(g, bowQ, X(x), gy(fl), 20 * sc(), n.face === 1);
+      else if (durmaQ) drawQuad(g, durmaQ, X(x), gy(fl), 20 * SEKANS_OLCEK * sc(), n.face === 1);
       else if (walkQ) drawQuad(g, walkQ, X(x), gy(fl), 20 * sc(), n.face === 1);
       else { const im = img(key); if (im) { const hh = 20 * sc(), w = hh * im.naturalWidth / im.naturalHeight; const bob = climbing ? Math.sin(fl * 16) * 3 : 0; g.save(); g.globalAlpha = climbing ? 0.85 : 1; g.translate(X(x), gy(fl) + bob); if (n.face === 1) g.scale(-1, 1); g.drawImage(im, -w / 2, -hh, w, hh); g.restore(); } }
       { const w = 44, hx = X(x) - w / 2, hy = gy(fl) - 20 * sc() - 14; g.fillStyle = "rgba(20,16,10,.85)"; g.fillRect(hx - 1, hy - 1, w + 2, 8); g.fillStyle = n.hp / n.maxHp < 0.3 ? "#E0483A" : "#D9503A"; g.fillRect(hx, hy, w * Math.max(0, n.hp / n.maxHp), 6);
