@@ -89,7 +89,6 @@ test("büyü, tanışma görevleri bitmeden açılmaz; 17. görev kıvılcım", 
 
 import { QUESTS } from "../src/content/world";
 import { SPEAKERS } from "../src/content/scenes";
-import { completeQuest } from "../src/engine/quests";
 test("Bölüm 1 görevleri sadece 'Yap' değil: mini oyun, savaş ya da kuşatma bağlı; kazanç ve sahne arka planı var", () => {
   const ids = ["mesaj", "agil_nobet", "kurt", "annenin_izi", "t_firin", "t_degirmen", "t_demir", "t_boya", "t_dulger", "t_keci", "t_otlar", "t_pazar", "t_un", "t_barikat", "t_gece", "kurt_izi", "donmus_av", "kopek", "t_hazirlik", "akyele"];
   for (const id of ids) { const q = QUESTS.find(x => x.id === id)!; expect(!!(q.oyun || q.battle || q.siege), id).toBe(true); expect(Object.keys(q.rewards.gains ?? {}).length + (q.rewards.relics?.length ?? 0), id).toBeGreaterThan(0); }
