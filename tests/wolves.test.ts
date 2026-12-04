@@ -23,8 +23,8 @@ test("kurt zinciri: izler → donmuş karaca → Akyele; sonunda devriye biter",
   expect(status(s, "akyele")).toBe("yeni");
   const ates = s.attrs.ates.level;
   acceptQuest(s, "akyele"); const r = completeQuest(cfg, s, "akyele");
-  expect(r.relics.map(x => x.id).sort()).toEqual(["akyele_disi", "kor_tasi"]);
-  expect(s.attrs.ates.level).toBeCloseTo(ates + 4, 5);           // ani sıçrama
+  expect(r.relics.map(x => x.id).sort()).toEqual(["akyele_disi"]);
+  expect(s.attrs.ates.level).toBeCloseTo(ates, 5);           // kor taşı hikâye sahnesinde verilir
   expect(s.journal.kurt).toEqual(expect.arrayContaining(["boyun", "burun", "arka_bacak"]));
   expect(status(s, "devriye")).toBe("bitti");                     // sürü dağıldı
   expect(s.inventory.kurt_postu).toBe(1);

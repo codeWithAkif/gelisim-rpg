@@ -180,6 +180,7 @@ describe("hikâye", () => {
     expect(s.knownElements).toContain("el_ates");
     s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1;
     expect(advanceStory(s).map(m => m.id)).toEqual(["kivilcim", "ates_kurt"]);
+    s.quests.akyele = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["suru_basi"]);
     s.day += 1; expect(advanceStory(s).map(m => m.id)).toEqual(["mektup"]);
   });
 });
