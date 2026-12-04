@@ -1,4 +1,5 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+import { adVer, uygulaAdlar } from "../engine/kendirun";
 import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -76,6 +77,7 @@ export function startApp(root: HTMLElement) {
   let mapState: ReturnType<ReturnType<typeof mountMap>["state"]> | undefined;
   let mapApi: ReturnType<typeof mountMap> | undefined;
   if (!s.hp) s.hp = maxHp(cfg, s);
+  uygulaAdlar(cfg, s);
 
   root.innerHTML = `<div id="statusSlot"></div><main id="main" tabindex="-1"></main>
     <nav class="tabs" aria-label="Bölümler">${TABS.map(([id, label]) => `<button data-tab="${id}">${ICONS[id]}<span>${label}</span></button>`).join("")}</nav>
@@ -366,6 +368,7 @@ export function startApp(root: HTMLElement) {
       case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(false); break; }
       case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(false); break; }
       case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(false); break; }
+      case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(`Adı artık "${r.ad}".`); } else toast(r.hata); render(false); break; }
       case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(false); break; }
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
         const r = experiment(cfg, s, e.els, e.form as FormId);

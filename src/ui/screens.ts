@@ -548,6 +548,11 @@ export function runeSvg(id: string, size = 26): string {
 function seqHtml(els: string[], form: string): string {
   return `<span class="spell-seq">${[...els, "f_" + form].map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span>`;
 }
+/** Büyüye kendi adını ver (rün stüdyosu). */
+function adHtml(s: GameState, id: string): string {
+  if (!s.knownElements.length) return "";
+  return `<div class="row" style="gap:6px;margin-top:6px"><input id="ad-${id}" type="text" maxlength="16" placeholder="Kendi adın" value="${esc(s.adlar?.[id] ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="ad-ver" data-id="${id}">Adlandır</button></div>`;
+}
 /** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
 function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
@@ -558,7 +563,7 @@ function kaynakHtml(s: GameState): string {
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
   const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div></div>`; }).join("");
+    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${adHtml(s, o.spell.id)}</div>`; }).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");
