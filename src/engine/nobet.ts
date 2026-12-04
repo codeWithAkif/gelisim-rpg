@@ -5,7 +5,7 @@
 // Kırıntı, yükseltmeler ve kartlar YALNIZ O NÖBET içindir; kalıcı para ya da güçlenme yoktur (docs/modlar.md).
 // Kalan: en çok kaç dalga dayandığın (rekor), beşer dalgada kese ve karakterin gerçek kullanımla gelişimi.
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
-import { zorlukOlcek } from "./curve";
+import { zorlukOlcek, gucCarpan } from "./curve";
 import { kaynakGuc, castBorc } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
@@ -113,7 +113,7 @@ const lvA = (s: GameState, a: string) => s.attrs[a]?.level ?? 10;
 export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: number): Nobet {
   const pm = (_id: string) => 0;   // kalıcı güçlenme yok: her şey karakterden
   const hp = Math.round(maxHp(cfg, s) + 10);
-  const dmg = 6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10;
+  const dmg = (6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10) * gucCarpan(cfg, s);
   const rng = new Rng(seed);
   return {
     borcK: borcKurtVar(s), zk: zorlukOlcek(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,

@@ -4,7 +4,7 @@
 // Bulduklarını çantana koyarsın; "Çıkış"a ulaşırsan hepsi senin. Ölürsen çanta düştüğün yerde kalır.
 // Boşaltılan sandık boş kalır, açılan kapı açık kalır, öldürülen bekçi dönmez (kayıtta: s.harabe).
 // Saf simülasyon (DOM yok): stepScav(dt) zamanı ilerletir.
-import { zorlukOlcek } from "./curve";
+import { zorlukOlcek, gucCarpan } from "./curve";
 import { kaynakGuc, castBorc } from "./kaynak";
 import type { Config } from "./config";
 import type { GameState } from "./state";
@@ -457,7 +457,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
-    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: 6 + lv("okculuk") / 4 + lv("ust_govde") / 10, melee, rate: 0.9 + lv("refleks") / 80,
+    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     carry: load.heals ? carryOf(s, load.heals) : undefined, objs, zones: [], zid: 1, dashN: DASH_MAX, raidIds: [], raidHp0: 0, raidMin: 0,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,

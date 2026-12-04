@@ -47,8 +47,12 @@ export function gorevNo(s: GameState): number {
 }
 
 /** Düşman canına çarpan (dört sahne aynı): zorluk hedefi her görevde biraz artar (4 → 1.0). G23'ten sonra eski, düşük kademeli yerler belirgin kolaylaşır (kolaylaşma hissi). */
-export const ZORLUK_ADIM = 0.025, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
+export const ZORLUK_ADIM = 0.015, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
 export function zorlukOlcek(s: GameState, tier = 3): number {
   const g = gorevNo(s); const z = 1 + ZORLUK_ADIM * (hedefZorluk(g) - hedefZorluk(1));
   return g >= KOLAY_GOREV && tier <= 2 ? z * KOLAY_CARPAN : z;
 }
+
+/** Güç endeksi savaşta hissedilsin: can ve silah hasarı güç endeksiyle artar (başlangıçta 1.0, G23'te ~+35%). Dört sahne aynı fonksiyonu okur. */
+export const GUC_HISSI = 0.03;
+export const gucCarpan = (cfg: Config, s: GameState) => 1 + GUC_HISSI * Math.max(0, oyuncuGucu(cfg, s) - 1);

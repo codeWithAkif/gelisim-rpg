@@ -288,3 +288,10 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 ## Birebir dövüşte isabet ve hedef noktaları
 - **İsabet ihtimali** özellik farkından gelir (kurdun isabeti − senin kaçınman, `engine/combat.ts`); **mini oyun skoru** bunu orantılı değiştirir: kaçınmada skor (0–1) × `DODGE_MINI_ISABET` (25) puan düşer, saldırıda skor × `ATTACK_MINI_ISABET` (15) puan artar (`engine/timing.ts`). Hassas noktadan geçen kesik +40. Kusursuz oynayan neredeyse yenilmezdir, 0,7 skor hâlâ kaybedebilir (test: `savaşta zamanlama`). Önceki sabit puanlar (en çok 12 ve 14) yerine geçti.
 - **Hedef noktaları** taban değerde %25 büyük (`HEDEF_PAY`); refleksle gelen büyüme (`skillEase`) üstüne biner. Kaçınma penceresi, yönlü kaçış toleransı ve saldırı açığı halkası aynı çarpanı kullanır.
+
+## Eksik Rün sistemleri (Faz 2–9)
+- **Büyü kaynağı** (`engine/kaynak.ts`): kendi manan (borçsuz) ya da çevre (%25 güçlü, atış başına borç). TUT: %20 güçlü, borç ×1,5. VER: gücü %10 kısar, borcun yarısını öder. Dört sahne aynı fonksiyonu okur.
+- **Denge borcu** (`engine/borc.ts`): kademe 3/8/15; harabe baskınına +1 düşman/kademe, kademe 2'de kurtlu sahnelerde +1 kurt (`borcKurtVar`); uyku 0,5, temiz savunma 2 öder.
+- **Dövme** (`engine/tattoo.ts`): yer G4→1, G12→3, G22→6, final→8; Lonca kalıbı +3 güç ama günde 0,7 borç, G17–19'da silinemez; kendi rünün yavaş artar, borçsuz.
+- **Eğri** (`engine/curve.ts`): 32 görev (`GOREVLER`), `zorlukOlcek` (düşman canı), `gucCarpan` (can ve hasar), G23+ eski yerler ×0,7, mikro güç (G20–22), DÖN `e_kendi` ile açılır.
+- **Bölüm 5** (`content/story.ts` b5): e_kayit … e_sonra; **kenar notları** (`content/notlar.ts`), **rün adlandırma** (`engine/kendirun.ts`).
