@@ -3,7 +3,7 @@ import { barikatAcik, BARIKAT_KILIT } from "./encounter";
 import { isaretlerAt, okunabilir } from "./okuma";
 import type { Config } from "./config";
 import type { GameState } from "./state";
-import { questList, npc, questKind, KIND_ORDER } from "./quests";
+import { barikatYapildi, questList, npc, questKind, KIND_ORDER } from "./quests";
 import { minutesLeft } from "./state";
 import { canSearch, dailyRequests } from "./explore";
 import { activityPlace, place } from "./travel";
@@ -32,7 +32,7 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   const out: PlaceAction[] = [];
   const qs = questList(s);
   for (const q of qs) if (q.status === "aktif" && q.def.at === placeId)
-    out.push({ act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? `Savun: ${q.def.title}` : q.def.battle ? `Savaş: ${q.def.title}` : `${q.def.doneText ?? "Yap"}: ${q.def.title}`, sub: q.def.siege ? "Dalga dalga saldırı; önce barikat kurarsın." : q.def.battle ? "Göğüs göğüse, barikat ya da gizlenerek." : `${q.def.minutes} dk`, primary: true });
+    out.push({ disabled: q.def.id === "t_barikat" && !barikatYapildi(s) ? "Önce El işi'nden kazık barikatı yap" : undefined, act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? `Savun: ${q.def.title}` : q.def.battle ? `Savaş: ${q.def.title}` : `${q.def.doneText ?? "Yap"}: ${q.def.title}`, sub: q.def.siege ? "Dalga dalga saldırı; önce barikat kurarsın." : q.def.battle ? "Göğüs göğüse, barikat ya da gizlenerek." : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
     out.push({ act: "accept", id: q.def.id, label: `İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
   for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
@@ -125,6 +125,8 @@ function stepCore(s: GameState): NextStep | null {
         ? { title: `Önce: ${pp.name}`, text: `${pp.seller} satıyor (${pp.cost} bakır): ${place(pp.place)?.name ?? ""}.`, act: s.location === pp.place ? "paper" : "show-place", id: s.location === pp.place ? pp.id : pp.place, button: s.location === pp.place ? "Satın al" : "Haritada göster", kind }
         : { title: `Önce: ${pp.name}`, text: `${pp.cost} bakır gerekir; cebinde ${s.money} var. Kervanla ticaret yap, adamlarını işe yolla.`, act: "show-place", id: pp.place, button: "Kâtibi göster", kind }; }
     if (q.def.at !== s.location) return { title: q.def.title, text: `${place(q.def.at)?.name ?? ""} tarafına git.`, act: "show-place", id: q.def.at, button: "Haritada göster", kind };
+    if (q.def.id === "t_barikat" && !barikatYapildi(s))
+      return { title: q.def.title, text: "Önce kazık barikatı yap: Çanta → El işi. Veli malzemeyi verdi; kurtlara yaptığın kadar barikatla girersin.", kind };
     const fight = !!(q.def.battle || q.def.siege);
     return { title: q.def.title, text: fight ? (q.def.siege ? "Buradasın. Savunmaya hazırlan." : "Buradasın. Savaşa hazırlan.") : `Buradasın. ${q.def.doneText ?? "İşi yap"} (${q.def.minutes} dk).`,
       act: fight ? "fight" : "walk", id: q.def.id, button: fight ? "Hazırlan" : (q.def.doneText ?? "Yap"), kind };

@@ -26,9 +26,15 @@ export function questList(s: GameState): QuestView[] {
   });
 }
 
+/** İlk barikat: kuşatmaya, El işi'nden yaptığın barikat sayısı kadar kazıkla girilir; hiç yapmadıysan girilmez. */
+export const barikatYapildi = (s: GameState) => (s.yapi?.kazik_barikat?.n ?? 0) > 0;
 export function acceptQuest(s: GameState, id: string) {
   const def = QUESTS.find(q => q.id === id)!;
   s.quests[id] = { ...s.quests[id], status: "aktif" };
+  if (id === "t_barikat" && !s.quests[id]?.count && !s.story.flags.barikat_malzeme) {   // Veli ilk barikatın malzemesini verir; kazığı sen yaparsın
+    s.story.flags.barikat_malzeme = s.day; for (const [k, n] of Object.entries({ odun: 6, ip: 3, demir_parca: 1 })) s.inventory[k] = (s.inventory[k] ?? 0) + n;
+    log(s, "Veli kazık için odun, ip ve demir parçası verdi. Çanta → El işi'nden kazık barikatı yap.", "quest");
+  }
   if (!s.metNpcs.includes(def.giverNpc)) s.metNpcs.push(def.giverNpc);
   log(s, `${npc(def.giverNpc).name}: "${def.title}" işini üstlendin.`, "quest");
 }
