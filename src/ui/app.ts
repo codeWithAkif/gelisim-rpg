@@ -382,10 +382,12 @@ export function startApp(root: HTMLElement) {
       case "fight": doFight(id); break;
       case "show-place": tab = "harita"; mapState = { view: mapState?.view ?? { cx: place(id)!.x, cy: place(id)!.y + 70, w: 300 }, sel: id }; if (mapState.view.w > 500 || Math.hypot(mapState.view.cx - place(id)!.x, mapState.view.cy - place(id)!.y) > mapState.view.w / 2) mapState.view = { cx: (place(id)!.x + place(s.location)!.x) / 2, cy: (place(id)!.y + place(s.location)!.y) / 2 + 70, w: 300 }; render(false); break;
       case "equip": {
-        const [iid, sl] = id.split("|"); const kind = itemInfo(cfg, iid).kind; const r = equip(cfg, s, iid, sl as GearSlot | undefined);
+        const [iid, sl] = id.split("|"); const kind = itemInfo(cfg, iid).kind; const onceki = (sl && kind !== "Çanta" ? s.equipped[sl as GearSlot] : undefined) ?? undefined; const r = equip(cfg, s, iid, sl as GearSlot | undefined);
         if (r.ok) sfx("thunk");
         toast(!r.ok ? r.reason ?? "" : kind === "Silah" ? (r.slot === "bow" ? "Yayı sırtına astın; kılıcınla birlikte taşırsın." : "Yeni silaha alışman zaman alacak.") : kind === "Çanta" ? `Artık ${itemInfo(cfg, bagOf(s)).capacity} gözün var.` : "Kuşandın.");
-        ui.sel = undefined; persist(); render(); break;
+        if (r.ok && kind !== "Çanta") { const yeri = r.slot ?? (sl as GearSlot | undefined); if (onceki && onceki !== iid) toast(`${itemInfo(cfg, iid).name} takıldı; ${itemInfo(cfg, onceki).name} çantana döndü.`); ui.sel = yeri ? "eq:" + yeri : undefined; }
+        else ui.sel = undefined;
+        persist(); render(); break;
       }
       case "menu": persist(); openTitle(); break;
       case "search": doSearch(); break;
