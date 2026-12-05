@@ -36,7 +36,7 @@ export interface Foe { id: number; def: string; x: number; y: number; hp: number
 export interface Zone { x: number; y: number; r: number; kind: "ates" | "camur"; t: number; dps?: number }   // dps: alevin saniyelik yakması
 export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: number; crit: boolean; life: number }
 export type SiegeFx =
-  | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" }
+  | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
   | { k: "hurt"; dmg: number } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
@@ -240,7 +240,7 @@ export function ignite(f: Foe, dps: number, secs = 3.5) {
   f.burnT = Math.max(f.burnT, secs); f.burnDps = Math.max(f.burnT > 0 ? f.burnDps ?? 0 : 0, dps);
   if (!f.human && f.hp < f.max * 0.5) f.flee = true;
 }
-function damage(sg: Siege, f: Foe, dmg: number, by: "ok" | "kilic" | "buyu" | "kopek" | "ates", crit = false) {
+function damage(sg: Siege, f: Foe, dmg: number, by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi", crit = false) {
   f.hp -= dmg; sg.fx.push({ k: "hit", x: f.x, y: f.y, dmg, crit, by });
   if (f.hp <= 0 && f.hp + dmg > 0) { sg.fx.push({ k: "die", x: f.x, y: f.y }); sg.stats.kills++; sg.waveKills++; }
 }
@@ -300,7 +300,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     let mx = dx / L * sp * dt, my = dy / L * sp * dt;
     const block = sg.barricades.find(b => b.hp > 0 && segDist(f.x + mx, f.y + my, b) < f.r);
     if (f.civiT) f.civiT = Math.max(0, f.civiT - dt);
-    if (block && block.kind === "kazik" && !f.civiT) { f.civiT = CIVI_ARALIK; damage(sg, f, sg.civi, "kilic"); if (f.hp <= 0) continue; }   // çivi: değen can kaybeder
+    if (block && block.kind === "kazik" && !f.civiT) { f.civiT = CIVI_ARALIK; damage(sg, f, sg.civi, "civi"); if (f.hp <= 0) continue; }   // çivi: değen can kaybeder
     if (block) {
       if (!f.human && sg.def.ground !== "tas") {
         // kurtlar dolanır: barikat boyunca kayar
@@ -326,7 +326,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     if (h.role === "usta") { const b = sg.barricades.filter(q => q.hp < q.max).sort((x, y) => x.hp / x.max - y.hp / y.max)[0]; if (b) b.hp = Math.min(b.max, b.hp + 5); h.cd = 1.0; continue; }
     const t = sg.foes.filter(f => Math.hypot(f.x - h.x, f.y - h.y) <= h.range + f.r).sort((x, y) => Math.hypot(x.x - h.x, x.y - h.y) - Math.hypot(y.x - h.x, y.y - h.y))[0];
     if (!t) { h.cd = 0.25; continue; }
-    damage(sg, t, rng.int(h.dmg[0], h.dmg[1]), h.role === "okcu" || h.role === "izci" ? "ok" : "kilic"); h.cd = h.role === "okcu" ? 1.25 : 1.0;
+    damage(sg, t, rng.int(h.dmg[0], h.dmg[1]), h.role === "okcu" || h.role === "izci" ? "ok" : "civi"); h.cd = h.role === "okcu" ? 1.25 : 1.0;
   }
   if (sg.pet && !sg.pet.down) {
     const pt = sg.pet; pt.cd = Math.max(0, pt.cd - dt);
