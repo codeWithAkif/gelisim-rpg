@@ -1,3 +1,4 @@
+import { buyuGuc, buyuKaydet } from "./buyugelisim";
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
@@ -113,13 +114,13 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
   const from: XY = [p.x, p.y];
   // işaret kötü çizildiyse büyü dağılır; iyi çizim odak kaymasını da azaltır
   const fizzle = quality === undefined ? rng.chance(pv.fizzle) : quality < 0.3 || rng.chance(pv.fizzle * (1 - quality));
-  const power = (quality === undefined ? 1 : 0.8 + 0.4 * quality) * kaynakGuc(s);
+  const power = (quality === undefined ? 1 : 0.8 + 0.4 * quality) * kaynakGuc(s) * buyuGuc(s, sp.id);
   if (fizzle) {
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: true, hits });
     s.mana = Math.max(0, s.mana - Math.ceil((sp.manaCost ?? 0) / 2));
     text = `${sp.name} elinde dağıldı; odağın kaydı.`;
   } else {
-    s.mana = Math.max(0, s.mana - (sp.manaCost ?? 0)); borcEkle(s, castBorc(s, sp.manaCost));
+    s.mana = Math.max(0, s.mana - (sp.manaCost ?? 0)); borcEkle(s, castBorc(s, sp.manaCost)); buyuKaydet(s, sp.id, quality);
     const parts: string[] = [];
     const single = hexArea(sp, b.alanC) === 0;
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: false, hits }); // hits aşağıda dolar

@@ -1,3 +1,4 @@
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
 // İçeride bekçiler uyur; biri seni fark ederse ötekileri çağırır ve baskın sayacı başlar (baskın sayısı sınırlı).
@@ -311,7 +312,7 @@ export interface Scav {
   spots: Spot[]; searchId: number; searchWait: number; foes: SFoe[]; nextId: number; wave: number; raidT: number; raidHold: number; spellQ: { t: number; dir: 1 | -1; floor: number; slope?: number; sp?: SpellSlot }[];
   bag: Record<string, number>; bagCap: number; bowName: string; dual: boolean; drops: Drop[]; picked: number[]; mats: Record<string, number>; matsStart: Record<string, number>; hitStop: number; slowT: number; dashT: number; dashCd: number; dashDir: 1 | -1; level: number; perks: string[]; learned: string[]; money: number; ammo: number; ammoStart: number; bow: boolean; dmg: number; melee: number; rate: number; atkCd: number; atkFx: number; weaponName: string;
   foundWeapons: string[]; weaponId: string; castT: number; foundT: number; armor: number; tr: ScavTraits; searched: number; shots: number; kills: number; found: number; fx: SFx[];
-  ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: SpellSlot; spell2?: SpellSlot;
+  kullan?: Record<string, number>; ground: GItem[]; gid: number; proj: Proj[]; locks: Lock[]; doors: Door[]; fort: { d: Door; prog: number } | null; keys: number[]; traps: TrapSlot[]; trapFx: Record<string, { dmg: number; slow: number; fire: boolean }>; dog?: Dog; dogBond: number; dogMul: number; spell?: SpellSlot; spell2?: SpellSlot;
 }
 /** Çantada aynı eşyalar üst üste durur: bir göze en çok STACK tane sığar. */
 export const STACK = 5;
@@ -405,7 +406,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300), r: info.r * alanCarpan(s), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -623,7 +624,7 @@ export function dropBait(n: Scav): boolean {
 export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
   const sp = which === 2 ? n.spell2 : n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
   const { floor, dir, slope } = aimShot(n, aim); n.face = dir; n.searchId = 0; n.searchWait = 1.2;
-  sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6; n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
+  buyuSay(n.kullan ??= {}, sp.id); sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6; n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
   // odaklı biri büyüyü üst üste 2-3 kez salar
   for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
   n.fx.push({ k: "cast", kind: sp.kind, x: n.px, floor }); return true;
@@ -1108,6 +1109,7 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   if (!dead && n.temiz) borcOde(s, n.temiz * 2);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
   // okunan parşömenler ölsen de bilgi olarak kalır; harabe tamamen boşaldıysa yeniden dolar ve bir seviye zorlaşır
+  buyuBosalt(s, n.kullan);
   const learned = n.learned.filter(id => discover(s, id));
   const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.readyDay = s.day + RENEW_DAYS; sv.picked = []; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
   const items: Record<string, number> = dead ? {} : { ...n.bag }; if (!dead) for (const [k, v] of Object.entries(n.stash ?? {})) items[k] = (items[k] ?? 0) + v; const lostItems = dead ? { ...n.bag } : {}; const money = dead ? Math.floor(n.money / 2) : n.money;

@@ -1,3 +1,4 @@
+import { buyuGuc, buyuDolma, buyuKaydet, buyuSay, buyuBosalt } from "./buyugelisim";
 // Nöbet (sonsuz kule savunması): kulenin tepesindesin, menziline gireni kendiliğinden vurursun.
 // Düşenlerden kırıntı (bakır kırıntısı) toplanır; onunla nöbet boyunca hasar, atış hızı, can,
 // yenilenme ve menzil artırılır. Öldürdükçe defter sayfası dolar; dolunca üç karttan biri seçilir.
@@ -98,7 +99,7 @@ export interface Nobet {
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
-  spells: Record<SpellId, NSpell>;
+  spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
   civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
   helpers: { id: string; name: string; role: string; cd: number; dmg: number; a: number }[];
@@ -217,7 +218,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id) };
+    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id) };
   }
   return out;
 }
@@ -233,7 +234,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120), mul: info.mul * kaynakGuc(s) * (1 + m / 100), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id) };
+  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -252,7 +253,7 @@ export function throwLanding(tx: number, ty: number): { x: number; y: number } {
 export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number): boolean {
   const sp = n.spells[id]; if (!sp || sp.cd > 0 || n.phase !== "play" || n.prep) return false;
   if (tx === undefined && !n.foes.length) return false;
-  n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
+  n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0); buyuSay(n.kullan ??= {}, id);
   let from: [number, number] | undefined;
   if (tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
   const R = sp.r; const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
@@ -306,7 +307,7 @@ export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: numbe
   const vx = x2 - x1, vy = y2 - y1; const u = Math.max(0, Math.min(1, ((TOWER.x - x1) * vx + (TOWER.y - y1) * vy) / (vx * vx + vy * vy)));
   if (Math.hypot(TOWER.x - (x1 + vx * u), TOWER.y - (y1 + vy * u)) < TOWER.r + 3) return { ok: false, reason: "Kendi üstüne kuramazsın" };
   const fire = !!SPELL_FX[id]?.ignite || sp.kind === "ates"; const kind: NLine["kind"] = fire ? "ates" : sp.kind === "buz" ? "buz" : "yavas";
-  const dur = sp.dur ?? 7;
+  const dur = sp.dur ?? 7; buyuSay(n.kullan ??= {}, id);
   n.lines.push({ id: n.nextId++, x1, y1, x2, y2, t: dur, max: dur, kind, mul: sp.mul, hit: [] });
   n.fx.push({ k: "spell", id, kind: sp.kind, x: x1, y: y1, r: 0, x2, y2, hits: [], wall: true });
   sp.cd = sp.max; n.stats.skills++;
@@ -541,6 +542,7 @@ export interface NobetResult { gains: GainReport; wave: number; best: boolean; p
 export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   const save = nobetSave(s);
   if (n.borcYeni) borcEkle(s, n.borcYeni);
+  buyuBosalt(s, n.kullan);
   const wave = Math.max(0, n.wave - (n.waveLeft > 0 || n.foes.length ? 1 : 0)); // tamamlanan dalga
   save.runs++;
   s.money += n.loot.money; const dropped: Record<string, number> = {};

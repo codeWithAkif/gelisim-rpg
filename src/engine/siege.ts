@@ -19,6 +19,7 @@ import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
+import { buyuGuc, buyuDolma, buyuKaydet, buyuSay, buyuBosalt } from "./buyugelisim";
 import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
@@ -142,10 +143,10 @@ export interface SiegeSpell { id: string; name: string; cd: number; mana: number
 export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] {
   return spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => {
     const sp = o.spell; const m = sp.mastery ? s.attrs[sp.mastery]?.level ?? 0 : 0;
-    const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12); const mana = sp.manaCost ?? 0;
+    const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
     const reason = left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s)), ok: !reason && sg.phase === "fight", reason, left };
+    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
@@ -164,7 +165,7 @@ export const wallLen = (id: string) => 14 + (SPELL_FX[id]?.wall ?? 3) * 3;
 function pay(cfg: Config, s: GameState, sg: Siege, id: string): SiegeSpell | null {
   const sp = siegeSpells(cfg, s, sg).find(q => q.id === id); if (!sp?.ok) return null;
   const def = cfg.spell.get(id)!;
-  sg.mana -= sp.mana; borcEkle(s, castBorc(s, sp.mana)); sg.spellCd[id] = sp.cd; sg.stats.casts++;
+  sg.mana -= sp.mana; borcEkle(s, castBorc(s, sp.mana)); sg.spellCd[id] = sp.cd; sg.stats.casts++; buyuKaydet(s, id);
   if (def.mastery) sg.stats.castMastery[def.mastery] = (sg.stats.castMastery[def.mastery] ?? 0) + 1;
   return sp;
 }

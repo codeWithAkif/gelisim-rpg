@@ -1,3 +1,4 @@
+import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
 import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
 import { notListesi } from "../engine/notlar";
@@ -585,10 +586,17 @@ function kaynakHtml(s: GameState): string {
   const acik = kurallar.filter(x => ac(x.k)); const kapali = kurallar.length - acik.length;
   return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? ` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
 }
+/** Büyünün seviye çubuğu ve yetenekleri: açılanlar koyu, kilitliler soluk. */
+function gelisimHtml(s: GameState, id: string): string {
+  const puan = buyuPuan(s, id), sv = svOf(puan), yet = yetenekler(id);
+  const sonraki = sv < SV_MAX ? ESIK[sv] : 0; const oran = sv >= SV_MAX ? 1 : (puan - ESIK[sv - 1]) / (ESIK[sv] - ESIK[sv - 1]);
+  const satir = yet.map((y, i) => `<li class="${sv >= i + 2 ? "" : "muted"}"><b>Sv${i + 2}</b> ${esc(y.ad)}: ${esc(y.not)}</li>`).join("");
+  return `<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? "en üst" : `${puan}/${sonraki}`}</span></div><ul class="gel-list tiny">${satir}</ul></div>`;
+}
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
   const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${adHtml(s, o.spell.id)}</div>`; }).join("");
+    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}${adHtml(s, o.spell.id)}</div>`; }).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");
