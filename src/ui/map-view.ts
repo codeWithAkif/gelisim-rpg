@@ -230,10 +230,10 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
         ${hereActions()}
         ${peopleRow}
         <details class="place-more"><summary class="tiny muted">Bu yer hakkında</summary>${placePic(sel, p.name, "art-thumb")}<p class="tiny" style="margin:0">${esc(p.desc)}</p></details>`
-      : `${folded ? "" : placePic(sel, p.name, "art-thumb")}<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${plan ? `${plan.minutes} dk yol` : ""} <span class="fold-btn">${folded ? "▴" : "▾"}</span></span></div>
+      : `${(() => { const pic = folded ? "" : placePic(sel, p.name, "art-thumb"); return pic ? `<div class="pic-go">${pic}<button class="btn primary go-fab" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""; })()}<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${plan ? `${plan.minutes} dk yol` : ""} <span class="fold-btn">${folded ? "▴" : "▾"}</span></span></div>
         <p class="tiny" style="margin:0">${esc(p.desc)}</p>${peopleRow}
         ${(() => { const acts = placeActions(cfg, s, sel); return acts.length ? `<p class="tiny" style="margin:0"><b>Orada:</b> ${acts.slice(0, 3).map(x => esc(x.label)).join(" · ")}${acts.length > 3 ? " …" : ""}</p>` : ""; })()}
-        <div class="row"><button class="btn primary" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button>${plan && !plan.ok ? `<span class="lock">${esc(plan.reason ?? "")}</span>` : ""}</div>`;
+        ${folded || !placePic(sel, p.name, "art-thumb") ? `<div class="row"><button class="btn primary" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""}${plan && !plan.ok ? `<div class="row"><span class="lock">${esc(plan.reason ?? "")}</span></div>` : ""}`;
   }
 
   /* ---------- sürükle, kıstır, tekerlek ---------- */
