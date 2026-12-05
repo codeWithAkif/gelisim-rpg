@@ -42,7 +42,8 @@ import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, t
 import { addItem } from "../engine/inventory";
 import { isNight } from "../engine/state";
 import type { BattleOutcome } from "../engine/combat";
-import { SIEGES, escalate } from "../engine/siege";
+import { SIEGES, escalate, spellAim } from "../engine/siege";
+import { RUNES, spellRunes } from "../engine/gesture";
 import { applyDaylight } from "./daylight";
 import { notifyAt, clearNotify } from "../notify";
 import { showTitle } from "./title";
@@ -140,6 +141,7 @@ export function startApp(root: HTMLElement) {
     if (keepScroll) main.scrollTop = y; else main.scrollTop = 0;
     if (tab === "defter") mountBook(keepScroll ? leafY : 0);
     vitalAlerts();
+    yeniBuyuKontrol();
   }
   /** Defter: sayfalar yana kaydırılarak çevrilir; sekmeler sayfaya atlar. */
   function mountBook(leafY: number) {
@@ -256,6 +258,29 @@ export function startApp(root: HTMLElement) {
         [{ label: "Deftere işle", cls: "primary", fn: () => show(i + 1) }]);
     };
     show(0);
+  }
+  /** Yeni büyü açılınca bir kez gösterilen kart: rünler çizilir, sonra parmakla uygulama anlatılır. */
+  let gorulenBuyu: Set<string> | null = null;
+  function yeniBuyuKontrol() {
+    const book = s.spellbook ?? [];
+    if (!gorulenBuyu) { gorulenBuyu = new Set(book); return; }
+    const yeni = book.filter(id => !gorulenBuyu!.has(id)); if (!yeni.length || document.querySelector(".modal-bg")) return;
+    const sira = (i: number) => {
+      if (i >= yeni.length) return;
+      const id = yeni[i]; gorulenBuyu!.add(id); const sp = cfg.spell.get(id); if (!sp) { sira(i + 1); return; }
+      const runes = spellRunes(cfg, (sp.sources ?? []).map(x => x.id)).filter(r => RUNES[r]);
+      const aim = spellAim(id);
+      const nasil = aim === "wall" ? "Yere parmağınla bir çizgi çek: duvar o çizgide yükselir." : aim === "throw" ? "Hedefe doğru parmağını sürükle: büyü oraya fırlar." : "Parmağınla hedefe dokun: büyü oraya düşer.";
+      const kutu = (r: string, k: number) => `<div class="rune-card"><svg viewBox="-4 -4 108 108" width="64" height="64"><path class="rune-draw" style="animation-delay:${k * 1.4}s" pathLength="1" d="${RUNES[r].pts.map(([x, y], j) => `${j ? "L" : "M"}${(x * 100).toFixed(1)} ${(y * 100).toFixed(1)}`).join(" ")}"/></svg><span class="tiny">${esc(RUNES[r].name)}</span></div>`;
+      const yol = aim === "wall" ? "M10 70 L90 30" : aim === "throw" ? "M12 75 Q50 5 90 55" : "M50 20 L50 60";
+      modal(`<p class="hand muted" style="margin:0">Yeni büyü</p><h2>${esc(sp.name)} açıldı!</h2>
+        <p style="margin:4px 0">1. Önce rünü çiz:</p><div class="rune-row">${runes.map(kutu).join("")}</div>
+        <p style="margin:6px 0 2px">2. Sonra uygula:</p>
+        <div class="finger-demo"><svg viewBox="0 0 100 80" width="100" height="80"><path class="finger-path" d="${yol}"/></svg><span class="finger" style="offset-path:path('${yol}')">☝</span></div>
+        <p class="hand" style="margin:2px 0">${nasil}</p>`,
+        [{ label: "Anladım", cls: "primary", fn: () => sira(i + 1) }]);
+    };
+    sira(0);
   }
   function modal(html: string, buttons: { label: string; cls?: string; fn: () => void }[]) {
     const bg = document.createElement("div"); bg.className = "modal-bg";
