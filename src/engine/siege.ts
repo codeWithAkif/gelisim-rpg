@@ -14,12 +14,12 @@ import { maxHp } from "./combat";
 import { maxMana } from "./derived";
 import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
-import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R } from "./spellfx";
+import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, type WPt } from "./spellfx";
 import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
-import { buyuGuc, buyuDolma, buyuKaydet, yetenekVar } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuKaydet, yetenekVar, acikYetenek, zincirEk, alanKat, sureKat, etkiKat } from "./buyugelisim";
 import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
@@ -147,7 +147,7 @@ export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] 
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
     const reason = left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
+    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
@@ -177,23 +177,25 @@ export function castThrow(cfg: Config, s: GameState, sg: Siege, id: string, tx: 
   return cast(cfg, s, sg, id, CX + dx * k, CY + dy * k, true);
 }
 /** Haritaya çizilen duvar: ateş duvarı yanan bir şerittir (geçen tutuşur, hayvan kaçar); buz ve taş engel kurar. */
-export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: number, y1: number, x2: number, y2: number): { ok: boolean; reason?: string } {
-  let L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return { ok: false, reason: "Daha uzun çiz" };
-  const max = wallLen(id); if (L > max) { const k = max / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = max; }
-  if (segDist(CX, CY, { x1, y1, x2, y2 }) < PLAYER_R + 2) return { ok: false, reason: "Kendi üstüne kuramazsın" };
-  const fx = SPELL_FX[id] ?? {};
+export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
+  const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], wallLen(id), yetenekVar(s, id, "serbest"), yetenekVar(s, id, "halka"));
+  const total = segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0); if (total < 4) return { ok: false, reason: "Daha uzun çiz" };
+  if (!ring && segs.some(g => segDist(CX, CY, { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }) < PLAYER_R + 2)) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+  const fx = SPELL_FX[id] ?? {}; const kalici = yetenekVar(s, id, "kalici") ? KALICI_CARPAN : 1;
   const sp = pay(cfg, s, sg, id); if (!sp) return { ok: false, reason: "Büyü hazır değil" };
-  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2;
-  sg.fx.push({ k: "cast", spell: id, x: mx, y: my, r: L / 2, fire: !!fx.ignite, line: [x1, y1, x2, y2] });
-  if (fx.ignite) {
-    // yanan şerit: boyunca alev alanları; şeridin üstündeki düşman hemen tutuşur
-    const n = Math.max(2, Math.round(L / 3));
-    const dps = Math.max(3, Math.round(sp.dmg * 0.3));
-    for (let i = 0; i <= n; i++) sg.zones.push({ x: x1 + (x2 - x1) * i / n, y: y1 + (y2 - y1) * i / n, r: 3.2, kind: "ates", t: 7, dps });
-    for (const f of sg.foes) if (f.hp > 0 && segDist(f.x, f.y, { x1, y1, x2, y2 }) < f.r + 2) { damage(sg, f, Math.round(sp.dmg * 0.6), "buyu"); ignite(f, dps); }
-    return { ok: true };
+  for (const [ax, ay, bx, by] of segs) {
+    const L = Math.hypot(bx - ax, by - ay); const mx = (ax + bx) / 2, my = (ay + by) / 2;
+    sg.fx.push({ k: "cast", spell: id, x: mx, y: my, r: L / 2, fire: !!fx.ignite, line: [ax, ay, bx, by] });
+    if (fx.ignite) {
+      // yanan şerit: boyunca alev alanları; şeridin üstündeki düşman hemen tutuşur
+      const n = Math.max(2, Math.round(L / 3)); const dps = Math.max(3, Math.round(sp.dmg * 0.3));
+      for (let i = 0; i <= n; i++) sg.zones.push({ x: ax + (bx - ax) * i / n, y: ay + (by - ay) * i / n, r: 3.2, kind: "ates", t: 7 * kalici, dps });
+      for (const f of sg.foes) if (f.hp > 0 && segDist(f.x, f.y, { x1: ax, y1: ay, x2: bx, y2: by }) < f.r + 2) { damage(sg, f, Math.round(sp.dmg * 0.6), "buyu"); ignite(f, dps); }
+    } else {
+      const hp = (30 + (fx.wall ?? 3) * 6) * kalici;
+      sg.barricades.push({ id: sg.nextId++, x1: ax, y1: ay, x2: bx, y2: by, hp, max: hp, kind: "buz" });
+    }
   }
-  sg.barricades.push({ id: sg.nextId++, x1, y1, x2, y2, hp: 30 + (fx.wall ?? 3) * 6, max: 30 + (fx.wall ?? 3) * 6, kind: "buz" });
   return { ok: true };
 }
 
@@ -212,6 +214,7 @@ export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number
 }
 function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y: number, thrown: boolean, sp: SiegeSpell, dmgMul: number): boolean {
   const fx = SPELL_FX[id] ?? {};
+  const yet = acikYetenek(s, id); const ek = etkiKat(yet), uz = sureKat(yet);
   if (yetenekVar(s, id, "patlama") && !fx.chain && !fx.wall && spellAim(id) !== "at") sp = { ...sp, r: sp.r * PATLAMA_R };
   sg.fx.push({ k: "cast", spell: id, x, y, r: sp.r, ...(thrown ? { from: [CX, CY] as [number, number] } : {}) });
   if (fx.wall) {
@@ -221,7 +224,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     return true;
   }
   let hits = sg.foes.filter(f => Math.hypot(f.x - x, f.y - y) <= sp.r + f.r);
-  if (fx.chain && hits.length) { const first = hits[0]; hits = [first, ...sg.foes.filter(f => f !== first).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y)).slice(0, 3)]; }
+  if (fx.chain && hits.length) { const first = hits[0]; hits = [first, ...sg.foes.filter(f => f !== first).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y)).slice(0, 3 + zincirEk(yet))]; }
   // birleşik tepkiler ve sekme: kural engine/spellfx.ts'te, dört sahnede aynı
   const kind = fxKind(fx); const quenched = new Set<Foe>();
   const strikeFoe = (f: Foe, dmg: number) => {
@@ -237,17 +240,17 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
   }
   for (const f of hits) {
     strikeFoe(f, sp.dmg * dmgMul);
-    if (fx.slow) f.slowT = Math.max(f.slowT, fx.slow * 1.2);
-    if (fx.blind) f.stunT = Math.max(f.stunT, fx.blind * 0.8);
-    if (fx.root) f.stunT = Math.max(f.stunT, fx.root * 1.4);   // sarmaşık: yerinden kıpırdayamaz
-    if (fx.stun) f.stunT = Math.max(f.stunT, fx.stun * 1.2);
+    if (fx.slow) f.slowT = Math.max(f.slowT, fx.slow * 1.2 * ek);
+    if (fx.blind) f.stunT = Math.max(f.stunT, fx.blind * 0.8 * ek);
+    if (fx.root) f.stunT = Math.max(f.stunT, fx.root * 1.4 * ek);   // sarmaşık: yerinden kıpırdayamaz
+    if (fx.stun) f.stunT = Math.max(f.stunT, fx.stun * 1.2 * ek);
     if (fx.ignite && !quenched.has(f)) ignite(f, Math.max(2, Math.round(sp.dmg * 0.15)));   // hayvanlar yarı canla ateşten kaçar; ıslağa ateş buhar olur
   }
   const cf = sg.fx.find(e => e.k === "cast" && e.spell === id && e.x === x && e.y === y) as Extract<SiegeFx, { k: "cast" }> | undefined;
   const bs = boltStyle(cfg, id);
   if (cf) { cf.fire = !!fx.ignite; if (bs) { cf.chain = hits.map(f => [f.x, f.y] as [number, number]); cf.bolt = bs; } }
-  if (fx.ignite) sg.zones.push({ x, y, r: sp.r * 0.8, kind: "ates", t: 4, dps: Math.max(2, Math.round(sp.dmg * 0.12)) });
-  if (fx.mud) sg.zones.push({ x, y, r: sp.r, kind: "camur", t: 6 });
+  if (fx.ignite) sg.zones.push({ x, y, r: sp.r * 0.8, kind: "ates", t: 4 * uz, dps: Math.max(2, Math.round(sp.dmg * 0.12)) });
+  if (fx.mud) sg.zones.push({ x, y, r: sp.r, kind: "camur", t: 6 * uz });
   return true;
 }
 /** Tutuştur: birkaç saniye yanar, saniyede dps kadar can gider (yenilenir, güçlüsü geçer). Hayvan yarı canla kaçar. */

@@ -152,7 +152,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     else if (spellReady(n, id)) { arm(id); sfx("tap"); buzz("light"); }
     else sfx("bad");
   });
-  let armed: SpellId | null = null; let aim: { x: number; y: number } | null = null; let aimStart: { x: number; y: number } | null = null;
+  let armed: SpellId | null = null; let aim: { x: number; y: number } | null = null; let aimStart: { x: number; y: number } | null = null; let aimPts: [number, number][] = [];
   const aimHint = (id: SpellId) => { const k = nobetAim(n, id); return k === "wall" ? "Duvarı yere çiz: parmağını sürükle, bırak." : k === "throw" ? "Kuleden gitmesini istediğin yere doğru sürükle, bırak." : k === "dir" ? "Kılıçların yükseleceği yöne dokun." : "Hedefe dokun."; };
   /** Büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar düşmanlar kıpırdamaz. */
   function arm(id: SpellId | null) {
@@ -217,7 +217,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   cv.addEventListener("pointerdown", e => {
     if (n.phase !== "play") return;
     const p = at(e);
-    if (armed) { aim = p; aimStart = p; cv.setPointerCapture(e.pointerId); return; }   // parmağı kaldırınca uygulanır; sürükleyerek nişan düzeltilir
+    if (armed) { aim = p; aimStart = p; aimPts = [[p.x, p.y]]; cv.setPointerCapture(e.pointerId); return; }   // parmağı kaldırınca uygulanır; sürükleyerek nişan düzeltilir
     if (buildSel) {
       if (!canPlaceNow(n)) { sfx("bad"); return; }
       if (pickUp(n, p.x, p.y)) { sfx("tap"); renderBuild(); return; }
@@ -225,12 +225,12 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     }
     if (n.pet && placePet(n, p.x, p.y)) { sfx("tap"); petMark = performance.now(); }
   });
-  cv.addEventListener("pointermove", e => { if (armed && aim) aim = at(e); });
+  cv.addEventListener("pointermove", e => { if (armed && aim) { aim = at(e); const l = aimPts[aimPts.length - 1]; if (l && Math.hypot(aim.x - l[0], aim.y - l[1]) > 1.5 && aimPts.length < 200) aimPts.push([aim.x, aim.y]); } });
   cv.addEventListener("pointerup", e => {
     if (!armed || !aim) return;
     const p = at(e); const id = armed; const k = nobetAim(n, id);
     if (k === "wall") {
-      const a = aimStart ?? p; const r = useWall(n, id, a.x, a.y, p.x, p.y);
+      const a = aimStart ?? p; const r = useWall(n, id, a.x, a.y, p.x, p.y, aimPts);
       if (r.ok) afterCast(id, true); else { say(r.reason ?? "Olmadı"); sfx("bad"); aim = null; aimStart = null; }
       return;
     }
@@ -314,7 +314,10 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (k === "wall") {
         const a = aimStart ?? aim; const L = Math.hypot(aim.x - a.x, aim.y - a.y); const m = Math.min(1, (sp.len ?? wallLen(armed)) / (L || 1));
         g.setLineDash([6, 4]); g.strokeStyle = fire ? "rgba(230,110,40,.9)" : "rgba(120,180,220,.95)"; g.lineWidth = scale * 1.6;
-        g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(a.x + (aim.x - a.x) * m), Y(a.y + (aim.y - a.y) * m)); g.stroke();
+        g.beginPath();
+        if ((sp.yet?.includes("serbest") || sp.yet?.includes("halka")) && aimPts.length > 1) aimPts.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1])));
+        else { g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(a.x + (aim.x - a.x) * m), Y(a.y + (aim.y - a.y) * m)); }
+        g.stroke();
       } else if (k === "throw") {
         const l = throwLanding(aim.x, aim.y); const x0 = X(TOWER.x), y0 = Y(TOWER.y - 6), x1 = X(l.x), y1 = Y(l.y);
         g.strokeStyle = C("--red"); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();

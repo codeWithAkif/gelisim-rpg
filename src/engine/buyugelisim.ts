@@ -50,3 +50,10 @@ export function buyuKaydet(s: GameState, id: string, kalite?: number, adet = 1):
 /** Savaş sahnelerinin kullandığı sayaç: sahne sonunda buyuBosalt ile deftere işlenir. */
 export function buyuSay(kayit: Record<string, number>, id: string, kalite?: number) { kayit[id] = (kayit[id] ?? 0) + (kalite !== undefined && kalite >= 0.8 ? 2 : 1); }
 export function buyuBosalt(s: GameState, kayit: Record<string, number> | undefined) { for (const [id, k] of Object.entries(kayit ?? {})) buyuKaydet(s, id, undefined, k); }
+
+/** Akıntı, perde ve zincir yeteneklerinin sayıları (dört sahnede aynı). */
+export const GENIS_R = 1.35, UZUN_SURE = 1.5, YAVAS_SURE = 2;
+export const zincirEk = (yet: Yetenek[]) => (yet.includes("zincir2") ? 2 : yet.includes("zincir1") ? 1 : 0) + (yet.includes("catal") ? 2 : 0);
+export const alanKat = (yet: Yetenek[]) => (yet.includes("genis") ? GENIS_R : 1);
+export const sureKat = (yet: Yetenek[]) => (yet.includes("uzun") ? UZUN_SURE : 1);
+export const etkiKat = (yet: Yetenek[]) => (yet.includes("yavas") ? YAVAS_SURE : 1);

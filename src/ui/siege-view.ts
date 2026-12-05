@@ -1,3 +1,4 @@
+import { yetenekVar } from "../engine/buyugelisim";
 // Kuşatma ekranı: gerçek zamanlı savunma. Kurulum: parmakla barikat çek, köpeği yerleştir.
 // Savaş: kendinden geriye çekip bırak → ok; büyüye dokun, sonra hedefe dokun → büyü (dolma süreli).
 // Dalga aralarında dinlen, kazık ekle.
@@ -51,7 +52,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   let armed: string | null = null; let petMode = false;
   // büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar kurtlar kıpırdamaz
-  let aimDrag: { x: number; y: number; cx: number; cy: number } | null = null;
+  let aimDrag: { x: number; y: number; cx: number; cy: number; pts: [number, number][] } | null = null;
   const arm = (id: string | null) => { armed = id; aimDrag = null; frozen = !!id; if (!id) last = performance.now(); }; let drag: { x: number; y: number; cx: number; cy: number; bow: boolean } | null = null;
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean }[] = []; let shake = 0, flash = 0, swing = 0;
   const cs = getComputedStyle(document.documentElement); const C = (n: string) => cs.getPropertyValue(n).trim();
@@ -125,7 +126,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     if (sg.phase === "fight") {
       if (armed) {
         if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
-        aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y }; return;
+        aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return;
       }
       if (Math.hypot(p.x - CX, p.y - CY) < 18) drag = { x: p.x, y: p.y, cx: p.x, cy: p.y, bow: true };
       return;
@@ -137,12 +138,12 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       drag = { x: p.x, y: p.y, cx: p.x, cy: p.y, bow: false };
     }
   });
-  cv.addEventListener("pointermove", e => { const p = toArena(e); if (aimDrag) { aimDrag.cx = p.x; aimDrag.cy = p.y; return; } if (!drag) return; drag.cx = p.x; drag.cy = p.y; });
+  cv.addEventListener("pointermove", e => { const p = toArena(e); if (aimDrag) { aimDrag.cx = p.x; aimDrag.cy = p.y; const l = aimDrag.pts[aimDrag.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 1.5 && aimDrag.pts.length < 200) aimDrag.pts.push([p.x, p.y]); return; } if (!drag) return; drag.cx = p.x; drag.cy = p.y; });
   const up = () => {
     if (aimDrag && armed) {
       const a = aimDrag; aimDrag = null; const id = armed;
       if (spellAim(id) === "wall") {
-        const r = castWall(cfg, s, sg, id, a.x, a.y, a.cx, a.cy);
+        const r = castWall(cfg, s, sg, id, a.x, a.y, a.cx, a.cy, a.pts);
         if (r.ok) { sfx("fire"); buzz("medium"); arm(null); } else pops.push({ x: a.cx, y: a.cy, t: performance.now(), text: r.reason ?? "", color: C("--red") });
       } else {
         if (Math.hypot(a.cx - CX, a.cy - CY) < 4) { pops.push({ x: CX, y: CY - 8, t: performance.now(), text: "İleri doğru sürükle", color: C("--ink-soft") }); return; }
@@ -240,7 +241,11 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       if (aim === "wall") {
         const L = Math.hypot(aimDrag.cx - aimDrag.x, aimDrag.cy - aimDrag.y); const k = L > wallLen(armed) ? wallLen(armed) / L : 1;
         g.strokeStyle = fire ? "rgba(230,110,40,.85)" : "rgba(120,180,220,.9)"; g.lineWidth = scale * 1.6; g.lineCap = "round"; g.setLineDash([6, 4]);
-        g.beginPath(); g.moveTo(X(aimDrag.x), Y(aimDrag.y)); g.lineTo(X(aimDrag.x + (aimDrag.cx - aimDrag.x) * k), Y(aimDrag.y + (aimDrag.cy - aimDrag.y) * k)); g.stroke(); g.setLineDash([]);
+        const yol = yetenekVar(s, armed, "serbest") || yetenekVar(s, armed, "halka");
+        g.beginPath();
+        if (yol && aimDrag.pts.length > 1) { aimDrag.pts.forEach((q, i) => i ? g.lineTo(X(q[0]), Y(q[1])) : g.moveTo(X(q[0]), Y(q[1]))); }
+        else { g.moveTo(X(aimDrag.x), Y(aimDrag.y)); g.lineTo(X(aimDrag.x + (aimDrag.cx - aimDrag.x) * k), Y(aimDrag.y + (aimDrag.cy - aimDrag.y) * k)); }
+        g.stroke(); g.setLineDash([]);
       } else {
         const dx = aimDrag.cx - CX, dy = aimDrag.cy - CY, L = Math.hypot(dx, dy) || 1; const k = Math.min(1, THROW_RANGE / L);
         const tx = CX + dx * k, ty = CY + dy * k; const rr = siegeSpells(cfg, s, sg).find(q => q.id === armed)?.r ?? 6;

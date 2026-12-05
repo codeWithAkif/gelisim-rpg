@@ -28,3 +28,17 @@ describe("top yetenekleri (barikat)", () => {
     const b = hazir(2); expect(cast(cfg, b.s, b.sg, "ates_topu", 40, 40, true)).toBe(true); expect(b.sg.echo).toHaveLength(1);
   });
 });
+
+import { wallParcalari } from "../src/engine/spellfx";
+import { zincirEk } from "../src/engine/buyugelisim";
+describe("duvar çizimi ve zincir", () => {
+  it("düz çizim tek parça, serbest çizim kıvrık, kapalı çizim halka", () => {
+    const yol: [number, number][] = Array.from({ length: 20 }, (_, i) => [10 + i * 2, 20 + Math.sin(i) * 6]);
+    expect(wallParcalari(yol, 20, false, false).segs).toHaveLength(1);
+    const k = wallParcalari(yol, 40, true, false); expect(k.segs.length).toBeGreaterThan(2); expect(k.ring).toBe(false);
+    const daire: [number, number][] = Array.from({ length: 24 }, (_, i) => [50 + Math.cos(i / 23 * 6.28) * 10, 50 + Math.sin(i / 23 * 6.28) * 10]);
+    const h = wallParcalari(daire, 20, false, true); expect(h.ring).toBe(true); expect(h.segs).toHaveLength(10);
+    expect(wallParcalari(daire, 20, false, false).ring).toBe(false);   // Sv3 değilse halka olmaz
+  });
+  it("zincir seviyeyle uzar", () => { expect(zincirEk([])).toBe(0); expect(zincirEk(["zincir1"])).toBe(1); expect(zincirEk(["zincir1", "zincir2", "catal"])).toBe(4); });
+});

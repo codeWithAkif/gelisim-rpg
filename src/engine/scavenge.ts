@@ -1,4 +1,4 @@
-import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, type Yetenek } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, type Yetenek } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
 // İçeride bekçiler uyur; biri seni fark ederse ötekileri çağırır ve baskın sayacı başlar (baskın sayısı sınırlı).
@@ -17,7 +17,7 @@ import { ENEMIES } from "../content/world";
 import { addItem, removeItem, capacity } from "./inventory";
 import { weaponSet, hasBow, totalArmor, slotsFor, gearOf } from "./gear";
 import { spellOptions, SPELL_FX } from "./magic";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, KALICI_CARPAN, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
 import { trapsOwned, trapEffect } from "./engineering";
 import { STRUCTURES } from "../content/engineering";
 import { petMul } from "./pet";
@@ -406,7 +406,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s) * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s) * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1) * alanKat(acikYetenek(s, w.id)), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -638,13 +638,15 @@ function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; s
   n.proj.push({ id: n.gid++, kind: sp.kind, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
 }
 /** Duvar büyüsü: oyuncunun önüne (WALL_GAP uzakta) uzun bir şerit. Ateş duvarı yanan şerittir (içindekini tutuşturur, kurtlar girmez, yağı tutuşturur); buz ve öteki duvarlar kurtları durduran engeldir. Kapalı kapıya ya da kilide çarpmaz, önünde biter. */
-function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot) {
+function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
+  // halka (Sv3): harabede çizim yok; duvar iki yanına birden kurulur
+  if (!yanki && sp.yet?.includes("halka")) placeWall(n, dir === 1 ? -1 : 1, sp, true);
   const len = wallLength(sp.wall ?? 3); const [lo, hi] = freeRange(n, n.floor); const wall = wallBetween(n, n.floor, n.px, n.px + dir * (WALL_GAP + len));
   const far = wall !== undefined ? Math.abs(wall - n.px) - 2 : Infinity; const span = Math.min(len, far - WALL_GAP);
   if (span < 4) { n.fx.push({ k: "combo", tag: "Yer dar", x: n.px, floor: n.floor }); return; }
   let cx = n.px + dir * (WALL_GAP + span / 2); cx = Math.max(lo + span / 2, Math.min(hi - span / 2, cx));
   const fire = sp.kind === "ates"; const base = n.dmg * sp.mul * 0.5 * spellMul(n);
-  n.zones.push({ id: n.zid++, kind: fire ? "ates" : "buz", x: cx, floor: n.floor, r: span / 2, t: fire ? WALL_FIRE_SECS : ZONE_SECS.buz, pow: Math.max(0.5, sp.mul / 3) });
+  n.zones.push({ id: n.zid++, kind: fire ? "ates" : "buz", x: cx, floor: n.floor, r: span / 2, t: (fire ? WALL_FIRE_SECS : ZONE_SECS.buz) * (sp.yet?.includes("kalici") ? KALICI_CARPAN : 1), pow: Math.max(0.5, sp.mul / 3) });
   n.fx.push({ k: "combo", tag: fire ? "Ateş duvarı" : "Duvar", x: cx, floor: n.floor });
   if (fire) { igniteZones(n, cx, n.floor, span / 2);
     for (const f of [...n.foes]) if (f.floor === n.floor && f.climbT <= 0 && Math.abs(f.x - cx) <= span / 2) strike(n, f, "ates", base * 0.6); }

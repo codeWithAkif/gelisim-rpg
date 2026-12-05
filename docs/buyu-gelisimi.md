@@ -1,4 +1,4 @@
-# Büyü gelişimi (öneri, onay bekliyor)
+# Büyü gelişimi (uygulandı: 0.1.182–184)
 
 Her büyü kullanıldıkça kendi seviyesini atlar (Sv1–4). Seviye atlayınca yeni bir yetenek açılır; yetenek dört savaş sahnesinde (altıgen, barikat, nöbet, harabe) aynı çalışır. Kural tek yerde: `engine/buyugelisim.ts` (+ `spellfx.ts`).
 
