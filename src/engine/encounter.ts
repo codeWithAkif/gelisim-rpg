@@ -72,18 +72,20 @@ export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOpti
 }
 
 /** Barikat savaşı: karşılaşmanın düşmanlarından dalgalar kurar. Barikat görünce sürüye yenileri katılır. */
+export const BARIKAT_CARPAN = 6;   // barikat görünce sürü büyür: her düşman bu kadar gelir (kolay mod dengesi)
 export function siegeFromFoes(name: string, ids: string[], ground: SiegeDef["ground"]): SiegeDef {
   const bosses = ids.filter(isBoss), regular = ids.filter(i => !isBoss(i));
   const kinds = [...new Set(regular.length ? regular : ids)];
-  const total = regular.length + 1;
-  const waveCount = total <= 3 ? 2 : 3;
-  const sizes = Array.from({ length: waveCount }, (_, i) => Math.floor(total / waveCount) + (i < total % waveCount ? 1 : 0)).reverse();
+  const pool = regular.length ? regular : ids;
+  const total = Math.round((pool.length + (bosses.length ? 1 : 0)) * BARIKAT_CARPAN) + (bosses.length ? 3 : 0);
+  const waveCount = Math.min(6, Math.max(3, 2 + Math.ceil(total / 4)));
+  const sizes = Array.from({ length: waveCount }, (_, i) => Math.floor(total / waveCount) + (i < total % waveCount ? 1 : 0)).sort((x, y) => x - y);
   let k = 0;
   const waves = sizes.map((n, w) => {
     const counts: Record<string, number> = {};
-    for (let i = 0; i < n; i++) { const d = regular[k] ?? kinds[k % kinds.length]; k++; counts[d] = (counts[d] ?? 0) + 1; }
+    for (let i = 0; i < n; i++) { const d = pool[k % pool.length] ?? kinds[k % kinds.length]; k++; counts[d] = (counts[d] ?? 0) + 1; }
     if (w === waveCount - 1) for (const b of bosses) counts[b] = (counts[b] ?? 0) + 1;
-    return { foes: Object.entries(counts).map(([def, count]) => ({ def, count })), interval: 2.8 - w * 0.45 };
+    return { foes: Object.entries(counts).map(([def, count]) => ({ def, count })), interval: Math.max(1.2, 2.6 - w * 0.3) };
   });
   return { id: "karsilasma", name, ground, waves };
 }

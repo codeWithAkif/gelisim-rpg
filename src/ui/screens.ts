@@ -465,6 +465,7 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
       <div class="chips" style="margin:0 0 2px">${kindChip(kind)}</div>
       <div class="person">${personPic(g, 40)}<div><div class="nm" style="font-size:19px">${esc(g.name)}</div><div class="rl">${esc(g.role)}</div></div></div>
       <p style="margin:0">${esc(q.def.text)}</p>${reward}
+      ${q.status === "bitti" ? `<div class="row"><button class="btn small" data-act="replay-quest" data-id="${q.def.id}">Tekrar oyna (deneme)</button></div>` : ""}
       ${q.status === "kilitli" ? `<div class="lock">${esc(q.reason ?? "")}</div>` : ""}<div class="row">${action}</div></div>`;
   };
   const tabs: [string, string, number][] = [["acik", "Açık işler", open.length], ["biten", "Biten işler", closed.length], ["sonraki", "Sonraki iş", next.length]];

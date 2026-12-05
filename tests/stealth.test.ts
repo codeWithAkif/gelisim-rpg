@@ -84,5 +84,6 @@ test("savaş şekilleri: sızma, pusu, kaçış; barikat dalgaları karşılaşm
   const all = sg.waves.flatMap(w => w.foes);
   expect(all.find(f => f.def === "akyele")).toBeTruthy();
   expect(sg.waves[sg.waves.length - 1].foes.some(f => f.def === "akyele")).toBe(true);
-  expect(all.filter(f => f.def === "kurt").reduce((a, f) => a + f.count, 0)).toBe(3);
+  expect(all.filter(f => f.def === "kurt").reduce((a, f) => a + f.count, 0)).toBeGreaterThanOrEqual(10);
+  expect(sg.waves.length).toBeGreaterThanOrEqual(5);
 });

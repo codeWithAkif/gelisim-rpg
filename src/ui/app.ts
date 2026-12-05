@@ -431,6 +431,7 @@ export function startApp(root: HTMLElement) {
       case "scav": doScav(id); break;
       case "av": doHunt(id); break;
       case "nobet": doNobet(id); break;
+      case "replay-quest": { delete s.quests[id]; sfx("page"); toast("Görev yeniden açıldı: işi verenin yanına git, ödüller yine verilir."); persist(); render(false); break; }
       case "market": tab = "canta"; ui.bagPage = "pazar"; render(false); break;
       case "study": tab = "calis"; sfx("page"); render(false); break;
       case "olcer": {
