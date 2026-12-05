@@ -304,7 +304,16 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     const bon = Object.entries(gm.bonus ?? {}).map(([a, v]) => `${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`).join(", ");
     const stats = [where, it.damage ? `hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? `koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? `kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? `değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? `ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? `koruma ${it.armor}` : "", it.capacity ? `${it.capacity} göz` : "", it.satiety ? `tokluk +${it.satiety}` : "",
       it.kind === "Silah" && s.familiarity[selId] !== undefined ? `alışkınlık ${Math.round(s.familiarity[selId] ?? 0)}/100` : ""].filter(Boolean).join(" · ");
-    detail = `<div class="item-detail">${itemPic(selId, 64)}<div><div class="entry-title">${esc(it.name)}</div><div class="muted tiny">${esc(it.kind)}${stats ? " · " + stats : ""}</div>
+    // ne sağladığı: düz cümle; giyilmemişse şu an takılıyla fark
+    const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
+    if (kor) sag.push(`koruma +${kor} (gelen hasarı azaltır)`);
+    if (gm.dodge) sag.push(`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
+    for (const [a, v] of Object.entries(gm.bonus ?? {})) sag.push(`${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`);
+    if (it.damage) sag.push(`vuruş ${it.damage}`);
+    let fark = ""; const yer = !equippedKey && gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
+    if (yer && s.equipped[yer] && s.equipped[yer] !== selId) { const o = s.equipped[yer]!; const d = kor - (gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0); fark = ` Şu an takılı ${itemInfo(cfg, o).name} yerine koruma ${d === 0 ? "aynı" : d > 0 ? "+" + d : d}.`; }
+    const saglar = sag.length ? `<p class="hand blue" style="margin:2px 0">Sağladığı: ${esc(sag.join(", "))}.${esc(fark)}</p>` : "";
+    detail = `<div class="item-detail">${itemPic(selId, 64)}<div><div class="entry-title">${esc(it.name)}</div><div class="muted tiny">${esc(it.kind)}${stats ? " · " + stats : ""}</div>${saglar}
       <p style="margin:4px 0 8px;font-size:15px">${esc(it.desc)}</p><div class="row">${acts.join("")}</div></div></div>`;
   }
   const crafts = CRAFTS.map(c => {
