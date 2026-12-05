@@ -2,6 +2,7 @@
 // Kolaylık (ease) karakterin becerisinden gelir: pencere, tolerans ve süreler onunla genişler.
 import { type MiniKind, MINI_NAMES, grade, rhythmScore } from "../engine/timing";
 import { dirScore, swipeOf, runeScore, RUNES, type P } from "../engine/gesture";
+import { quad, drawQuad, walkFrame } from "./anim";
 import { WOLF_OUTLINE } from "./sketch";
 import { sfx, buzz, note } from "./feel";
 
@@ -91,7 +92,9 @@ function kosu(S: number, c: Ink, ease: number): Game {
       stepPhase += dt * speed * 0.06 * (now - stumble < 400 ? 0.3 : 1);
       if (yOf(now) === 0 && now - lastStep > 330 / (1 + now / D)) { sfx("step"); lastStep = now; }
       g.save(); if (now - stumble < 400) { g.translate(px, py); g.rotate(0.3); g.translate(-px, -py); }
-      stickman(g, px, py, S * 0.2, c, yOf(now) > 0 ? 0.8 : stepPhase, stepPhase);
+      // gerçek karakter görseli (yürüme sayfası); sayfa yüklenmediyse çöp adam
+      const kq = quad("anim_kahraman_yuru", yOf(now) > 0 ? 1 : walkFrame(now, 0, 10 * (1 + now / D * 0.5)));
+      if (kq) drawQuad(g, kq, px, py + S * 0.03, S * 0.3, true); else stickman(g, px, py, S * 0.2, c, yOf(now) > 0 ? 0.8 : stepPhase, stepPhase);
       g.restore();
       drawParts(g, parts, now); drawPops(g, pops, now);
       counter(g, c, S, `${cleared} / ${total} engel · ${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
