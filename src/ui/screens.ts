@@ -319,7 +319,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
   const crafts = CRAFTS.map(c => {
     const chk = craftCheck(cfg, s, c); const p = itemInfo(cfg, c.product);
     const needs = Object.entries(c.needs).map(([id, n]) => `<span class="chip ${freeCount(cfg, s, id) >= n ? "" : "miss"}">${n} ${esc(itemInfo(cfg, id).name)}</span>`).join("");
-    return `<div class="entry"><div class="item-detail">${itemPic(c.product, 48)}<div><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${c.minutes} dk</span></div>
+    return `<div class="entry"><div class="item-detail">${itemPic(c.product, 48)}<div><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${c.minutes} dk</span></div>${saglarHtml(cfg, s, c.product)}
       <div class="chips">${needs}${Object.entries(c.skill).map(([a, v]) => `<span class="chip">${esc(cfg.attr.get(a)?.name ?? a)} ${v}</span>`).join("")}</div>
       ${chk.ok ? `<div class="row" style="margin-top:6px"><button class="btn small" data-act="craft" data-id="${esc(c.id)}">Başla</button></div>` : `<div class="lock">${esc(chk.reason ?? "")}</div>`}</div></div></div>`;
   }).join("");
@@ -488,6 +488,19 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
 }
 
 /** Pazar: Çanta'nın bir sekmesi. Pazarın olduğu yerde alış-satış, değilse en yakın pazara yönlendirme. */
+/** Bir eşyanın ne sağladığı (pazar ve el işinde de görünür); giyilebilirse şu an takılıyla farkı. */
+function saglarHtml(cfg: Config, s: GameState, id: string): string {
+  const it = itemInfo(cfg, id); const gm = gearOf(id); const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
+  if (kor) sag.push(`koruma +${kor}`);
+  if (gm.dodge) sag.push(`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
+  for (const [a, v] of Object.entries(gm.bonus ?? {})) sag.push(`${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`);
+  if (it.damage) sag.push(`vuruş ${it.damage}`);
+  if (it.satiety) sag.push(`tokluk +${it.satiety}`);
+  if (it.capacity) sag.push(`${it.capacity} göz`);
+  let fark = ""; const yer = gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
+  if (yer) { const o = s.equipped[yer]; const d = kor - (o ? gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0 : 0); fark = o ? ` (şu an ${itemInfo(cfg, o).name}: ${d === 0 ? "aynı" : d > 0 ? "+" + d + " fazla" : -d + " eksik"})` : " (o yerin boş)"; }
+  return sag.length ? `<div class="tiny blue"><b>Sağladığı:</b> ${esc(sag.join(", "))}${esc(fark)}</div>` : "";
+}
 export function pazarSection(cfg: Config, s: GameState): string {
   const market = MARKETS[s.location];
   if (!market) {
@@ -498,7 +511,7 @@ export function pazarSection(cfg: Config, s: GameState): string {
   }
   const shop = market.items.map(id => {
     const it = itemInfo(cfg, id);
-    return `<div class="shop-item">${itemPic(id, 40)}<div><div class="nm">${esc(it.name)}</div><div class="muted tiny">${esc(it.desc)}</div></div>
+    return `<div class="shop-item">${itemPic(id, 40)}<div><div class="nm">${esc(it.name)}</div><div class="muted tiny">${esc(it.desc)}</div>${saglarHtml(cfg, s, id)}</div>
       <button class="btn small price" data-act="buy" data-id="${id}" ${s.money < (it.price ?? 0) ? "disabled" : ""}><span class="coin">${VITAL_ICONS.coin}</span>${it.price}</button></div>`;
   }).join("");
   return `<section class="sec"><div class="entry-head"><h2>${esc(market.name)}</h2><span class="hand">${s.money} bakır</span></div><h3>Al</h3><div>${shop}</div>${sellList(cfg, s)}</section>`;
