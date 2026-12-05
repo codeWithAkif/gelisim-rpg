@@ -24,7 +24,7 @@ import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 
 export const ARENA = { w: 100, h: 140 };
-const CX = ARENA.w / 2, CY = ARENA.h / 2;
+export const CX = ARENA.w / 2, CY = ARENA.h / 2;
 export const PLAYER_R = 4, MELEE_R = 8.5, BARRICADE_MAX_LEN = 22;
 
 export interface SiegeWave { foes: { def: string; count: number }[]; interval: number }
