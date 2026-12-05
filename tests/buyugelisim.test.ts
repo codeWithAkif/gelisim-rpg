@@ -19,3 +19,12 @@ describe("büyü gelişimi", () => {
     for (const id of ["ates_topu", "sy_el_ates_duvar", "simsek_zinciri", "camur_tuzagi"]) expect(yetenekler(id)).toHaveLength(3);
   });
 });
+
+import { createSiege, cast, startWave, SIEGES } from "../src/engine/siege";
+describe("top yetenekleri (barikat)", () => {
+  it("Sv2 ateş topu art arda ikinci kez çıkar, Sv1'de çıkmaz", () => {
+    const hazir = (sv: number) => { const s = newGame(cfg, 3); s.knownElements = ["el_ates"]; s.attrs.ates.level = 8; s.mana = 99; s.buyuPuan = { ates_topu: [0, 10, 30, 70][sv - 1] }; const sg = createSiege(cfg, s, SIEGES.agil, 1); startWave(sg); sg.mana = 99; return { s, sg }; };
+    const a = hazir(1); expect(cast(cfg, a.s, a.sg, "ates_topu", 40, 40, true)).toBe(true); expect(a.sg.echo).toHaveLength(0);
+    const b = hazir(2); expect(cast(cfg, b.s, b.sg, "ates_topu", 40, 40, true)).toBe(true); expect(b.sg.echo).toHaveLength(1);
+  });
+});

@@ -26,6 +26,10 @@ export function boltStyle(cfg: Config, id: string): BoltStyle | null {
  * uçan toplar (harabe) ayrıca duvara, kapalı kapıya ve yapı kenarına çarpınca bir kez geri döner.
  * Yeni bir sahne ya da büyü eklerken yalnız bu fonksiyonları çağır; sayıları burada değiştir. */
 export const WET_SECS = 6;
+/** Büyü gelişimi (engine/buyugelisim.ts): art arda ikinci atış gücü ve gecikmesi; patlayan topun alan büyütmesi. Dört sahnede aynı. */
+export const ECHO_MUL = 0.6;
+export const ECHO_DELAY = 0.45;
+export const PATLAMA_R = 1.4;
 export const BOUNCE_MUL = 0.6;
 export const BOUNCE_RANGE = 16;      // harabe/nöbet/barikat birimi; altıgen savaşta 2 altıgen
 export const BOUNCE_HEX = 2;

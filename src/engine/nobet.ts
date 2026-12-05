@@ -1,4 +1,4 @@
-import { buyuGuc, buyuDolma, buyuKaydet, buyuSay, buyuBosalt } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, type Yetenek } from "./buyugelisim";
 // Nöbet (sonsuz kule savunması): kulenin tepesindesin, menziline gireni kendiliğinden vurursun.
 // Düşenlerden kırıntı (bakır kırıntısı) toplanır; onunla nöbet boyunca hasar, atış hızı, can,
 // yenilenme ve menzil artırılır. Öldürdükçe defter sayfası dolar; dolunca üç karttan biri seçilir.
@@ -21,7 +21,7 @@ import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, type BoltStyle } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK } from "./engineering";
@@ -99,7 +99,7 @@ export interface Nobet {
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
-  spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
+  echo?: { t: number; id: SpellId; x: number; y: number }[]; spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
   civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
   helpers: { id: string; name: string; role: string; cd: number; dmg: number; a: number }[];
@@ -202,7 +202,7 @@ export const petGuard = (n: Nobet) => 16 + (n.pet?.lv ?? 1) * 3 + (n.petBond >= 
 /* ---------- büyüler: yalnızca gerçekten bildiklerin ---------- */
 export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
 export type SpellId = string;
-export interface NSpell { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; len?: number; dur?: number; bolt?: BoltStyle | null }   // bolt: şimşek büyüsü zincir mi (elden) yıldırım mı (gökten); engine/spellfx.ts
+export interface NSpell { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; len?: number; dur?: number; bolt?: BoltStyle | null; yet?: Yetenek[] }   // bolt: şimşek büyüsü zincir mi (elden) yıldırım mı (gökten); engine/spellfx.ts
 /** Yere çizilen şerit (ateş duvarı, buz ve taş duvarı): süresi dolana kadar üstünden geçenleri etkiler. */
 export interface NLine { id: number; x1: number; y1: number; x2: number; y2: number; t: number; max: number; kind: "ates" | "buz" | "yavas"; mul: number; hit: number[] }
 /** Nöbette karşılığı olan büyüler (config kimliği → etki). Diğer büyüler nöbette kullanılamaz. */
@@ -218,7 +218,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id) };
+    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id), yet: acikYetenek(s, o.spell.id) };
   }
   return out;
 }
@@ -234,7 +234,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id) };
+  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id), yet: acikYetenek(s, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -250,13 +250,19 @@ export function throwLanding(tx: number, ty: number): { x: number; y: number } {
   const dx = tx - TOWER.x, dy = ty - (TOWER.y - 6), d = Math.hypot(dx, dy) || 1; const k = Math.min(1, THROW_RANGE / d);
   return { x: TOWER.x + dx * k, y: TOWER.y - 6 + dy * k };
 }
-export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number): boolean {
-  const sp = n.spells[id]; if (!sp || sp.cd > 0 || n.phase !== "play" || n.prep) return false;
+export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki = false): boolean {
+  const sp = n.spells[id]; if (!sp || (sp.cd > 0 && !yanki) || n.phase !== "play" || n.prep) return false;
   if (tx === undefined && !n.foes.length) return false;
-  n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0); buyuSay(n.kullan ??= {}, id);
+  if (!yanki) { n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0); buyuSay(n.kullan ??= {}, id); }
   let from: [number, number] | undefined;
   if (tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
-  const R = sp.r; const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
+  const top = bounces(sp.kind); const yet = sp.yet ?? [];
+  const R = sp.r * (top && yet.includes("patlama") ? PATLAMA_R : 1); const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
+  // büyü gelişimi: top art arda ikinci kez çıkar (iki hedefte en yakın başka düşmana)
+  if (!yanki && top && yet.includes("cift")) {
+    const o = yet.includes("iki_hedef") ? n.foes.filter(f => Math.hypot(f.x - c.x, f.y - c.y) > R).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0] : undefined;
+    (n.echo ??= []).push({ t: ECHO_DELAY, id, x: o ? o.x : c.x, y: o ? o.y : c.y });
+  }
   const inR = (f: NFoe, r = R) => Math.hypot(f.x - c.x, f.y - c.y) < r;
   let x2: number | undefined, y2: number | undefined, fx0 = c.x, fy0 = c.y;
   const pts: [number, number][] = [];
@@ -295,7 +301,7 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number): boole
     if (nxt) { hits.push(nxt.id); n.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); if (sp.kind === "ates") nxt.burn = Math.max(nxt.burn, 2); else nxt.slow = Math.max(nxt.slow, 2.5); spellHit(n, nxt, sp.kind, n.dmg * sp.mul * BOUNCE_MUL); }
   }
   n.fx.push({ k: "spell", id, kind: sp.kind, x: fx0, y: fy0, r: sp.kind === "kilic" ? 5 : R, x2, y2, hits, pts, from });
-  sp.cd = sp.max; n.stats.skills++;
+  if (!yanki) { sp.cd = sp.max; n.stats.skills++; }
   return true;
 }
 /** Yere çizilen duvar (ateş duvarı, buz ve taş duvarı): patlamaz; çizilen şerit süresince üstünden geçeni etkiler.
@@ -421,6 +427,8 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   if (n.phase !== "play") return;
   if (n.prep) return;                                  // kurulum bitmeden dalgalar gelmez
   dt = Math.min(dt, 0.05); n.time += dt;
+  if (n.echo?.length) for (const e of n.echo) { e.t -= dt; if (e.t <= 0) { const sp = n.spells[e.id]; if (sp) { const m = sp.mul; sp.mul = m * ECHO_MUL; useSpell(n, e.id, e.x, e.y, true); sp.mul = m; } } }
+  if (n.echo) n.echo = n.echo.filter(e => e.t > 0);
   n.hp = Math.min(n.maxHp, n.hp + n.regen * dt);
   for (const sp of Object.values(n.spells)) sp.cd = Math.max(0, sp.cd - dt);
   // dalga

@@ -1,4 +1,4 @@
-import { buyuGuc, buyuDolma, buyuSay, buyuBosalt } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, type Yetenek } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
 // İçeride bekçiler uyur; biri seni fark ederse ötekileri çağırır ve baskın sayacı başlar (baskın sayısı sınırlı).
@@ -17,7 +17,7 @@ import { ENEMIES } from "../content/world";
 import { addItem, removeItem, capacity } from "./inventory";
 import { weaponSet, hasBow, totalArmor, slotsFor, gearOf } from "./gear";
 import { spellOptions, SPELL_FX } from "./magic";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
 import { trapsOwned, trapEffect } from "./engineering";
 import { STRUCTURES } from "../content/engineering";
 import { petMul } from "./pet";
@@ -295,7 +295,7 @@ export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
-export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number }
+export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
 export interface Scav {
   yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
   eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
@@ -406,7 +406,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s) * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -627,6 +627,8 @@ export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 
   buyuSay(n.kullan ??= {}, sp.id); sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6; n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
   // odaklı biri büyüyü üst üste 2-3 kez salar
   for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
+  // büyü gelişimi: top art arda ikinci kez çıkar; iki hedefte ikincisi öbür yöne gider (kural engine/spellfx.ts)
+  if (!sp.wall && bounces(sp.kind) && sp.yet?.includes("cift")) n.spellQ.push({ t: ECHO_DELAY, dir: sp.yet.includes("iki_hedef") ? (dir === 1 ? -1 : 1) : dir, floor, slope: sp.yet.includes("iki_hedef") ? undefined : slope, sp: { ...sp, mul: sp.mul * ECHO_MUL } });
   n.fx.push({ k: "cast", kind: sp.kind, x: n.px, floor }); return true;
 }
 const spellMul = (n: Scav) => n.tr.spellPow;
