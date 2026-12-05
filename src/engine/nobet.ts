@@ -1,4 +1,4 @@
-import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, type Yetenek } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat, etkiKat, type Yetenek } from "./buyugelisim";
 // Nöbet (sonsuz kule savunması): kulenin tepesindesin, menziline gireni kendiliğinden vurursun.
 // Düşenlerden kırıntı (bakır kırıntısı) toplanır; onunla nöbet boyunca hasar, atış hızı, can,
 // yenilenme ve menzil artırılır. Öldürdükçe defter sayfası dolar; dolunca üç karttan biri seçilir.
@@ -21,7 +21,7 @@ import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, type WPt, type BoltStyle } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK } from "./engineering";
@@ -218,7 +218,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, o.spell.id), yet: acikYetenek(s, o.spell.id) };
+    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s) * alanKat(acikYetenek(s, o.spell.id)), bolt: boltStyle(cfg, o.spell.id), yet: acikYetenek(s, o.spell.id) };
   }
   return out;
 }
@@ -234,7 +234,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s), bolt: boltStyle(cfg, id), yet: acikYetenek(s, id) };
+  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s) * alanKat(acikYetenek(s, id)), bolt: boltStyle(cfg, id), yet: acikYetenek(s, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -271,16 +271,16 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
     let list: NFoe[];
     if (sp.bolt === "chain") {
       const first = [...n.foes].filter(f => inR(f, R * 1.3)).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
-      list = first ? [first, ...n.foes.filter(f => f !== first && Math.hypot(f.x - first.x, f.y - first.y) < 24).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y)).slice(0, 3)] : [];
+      list = first ? [first, ...n.foes.filter(f => f !== first && Math.hypot(f.x - first.x, f.y - first.y) < 24).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y)).slice(0, 3 + zincirEk(yet))] : [];
     } else list = n.foes.filter(f => inR(f));
     for (const f of list) { pts.push([f.x, f.y]); hits.push(f.id); f.slow = Math.max(f.slow, 1.5); spellHit(n, f, "simsek", n.dmg * sp.mul); }
     if (!pts.length) pts.push([c.x, c.y]);
   } else if (sp.kind === "ates") {
     for (const f of [...n.foes]) if (inR(f)) { hits.push(f.id); const wasWet = (f.wet ?? 0) > 0; spellHit(n, f, "ates", n.dmg * sp.mul); if (!wasWet) f.burn = Math.max(f.burn, 3.5); }
   } else if (sp.kind === "buz") {
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, f.boss ? 1.5 : 3.5); f.slow = Math.max(f.slow, 4); spellHit(n, f, "buz", n.dmg * sp.mul); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, (f.boss ? 1.5 : 3.5) * etkiKat(yet)); f.slow = Math.max(f.slow, 4 * etkiKat(yet)); spellHit(n, f, "buz", n.dmg * sp.mul); }
   } else if (sp.kind === "camur") {
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.slow = Math.max(f.slow, 5); spellHit(n, f, "camur", n.dmg * sp.mul); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.slow = Math.max(f.slow, 5 * etkiKat(yet)); spellHit(n, f, "camur", n.dmg * sp.mul); }
   } else if (sp.kind === "sarmasik") {
     for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, f.boss ? 1.5 : 3.5); hurt(n, f, n.dmg * sp.mul, false); }
   } else if (sp.kind === "karga") {
@@ -306,16 +306,21 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
 }
 /** Yere çizilen duvar (ateş duvarı, buz ve taş duvarı): patlamaz; çizilen şerit süresince üstünden geçeni etkiler.
  * Ateş duvarı geçeni tutuşturur ve o yanmaya devam eder; buz dondurur; taş yavaşlatır. */
-export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: number, y2: number): { ok: boolean; reason?: string } {
+export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
   const sp = n.spells[id]; if (!sp || sp.cd > 0 || n.phase !== "play" || n.prep) return { ok: false, reason: "Büyü hazır değil" };
-  let L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return { ok: false, reason: "Daha uzun çiz" };
-  const max = sp.len ?? wallLen(id); if (L > max) { const k = max / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = max; }
-  const vx = x2 - x1, vy = y2 - y1; const u = Math.max(0, Math.min(1, ((TOWER.x - x1) * vx + (TOWER.y - y1) * vy) / (vx * vx + vy * vy)));
-  if (Math.hypot(TOWER.x - (x1 + vx * u), TOWER.y - (y1 + vy * u)) < TOWER.r + 3) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+  const yet = sp.yet ?? [];
+  const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], sp.len ?? wallLen(id), yet.includes("serbest"), yet.includes("halka"));
+  if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return { ok: false, reason: "Daha uzun çiz" };
+  for (const [ax, ay, bx, by] of segs) {
+    const vx = bx - ax, vy = by - ay; const u = Math.max(0, Math.min(1, ((TOWER.x - ax) * vx + (TOWER.y - ay) * vy) / ((vx * vx + vy * vy) || 1)));
+    if (!ring && Math.hypot(TOWER.x - (ax + vx * u), TOWER.y - (ay + vy * u)) < TOWER.r + 3) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+  }
   const fire = !!SPELL_FX[id]?.ignite || sp.kind === "ates"; const kind: NLine["kind"] = fire ? "ates" : sp.kind === "buz" ? "buz" : "yavas";
-  const dur = sp.dur ?? 7; buyuSay(n.kullan ??= {}, id);
-  n.lines.push({ id: n.nextId++, x1, y1, x2, y2, t: dur, max: dur, kind, mul: sp.mul, hit: [] });
-  n.fx.push({ k: "spell", id, kind: sp.kind, x: x1, y: y1, r: 0, x2, y2, hits: [], wall: true });
+  const dur = (sp.dur ?? 7) * (yet.includes("kalici") ? KALICI_CARPAN : 1); buyuSay(n.kullan ??= {}, id);
+  for (const [ax, ay, bx, by] of segs) {
+    n.lines.push({ id: n.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, mul: sp.mul, hit: [] });
+    n.fx.push({ k: "spell", id, kind: sp.kind, x: ax, y: ay, r: 0, x2: bx, y2: by, hits: [], wall: true });
+  }
   sp.cd = sp.max; n.stats.skills++;
   return { ok: true };
 }

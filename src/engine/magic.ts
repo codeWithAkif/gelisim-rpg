@@ -1,4 +1,4 @@
-import { buyuGuc, buyuKaydet, yetenekVar } from "./buyugelisim";
+import { buyuGuc, buyuKaydet, yetenekVar, acikYetenek, zincirEk, etkiKat } from "./buyugelisim";
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
@@ -139,14 +139,15 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       if (wets(kind)) e.wet = 3;
       const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
       if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
-      if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow);
+      if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow * etkiKat(acikYetenek(s, spellId)));
       if (fx.blind) e.blind = Math.max(e.blind ?? 0, fx.blind);
       if (fx.root) { e.rooted = Math.max(e.rooted ?? 0, fx.root); parts.push(`${e.name} sarmaşıklara dolandı.`); }
       if (fx.stun && e.hp > 0) { e.stunned = Math.max(e.stunned ?? 0, fx.stun); parts.push(`${e.name} havaya savruldu, sersemledi.`); }
       if (fx.ignite && b.weather !== "yagmur" && !(cb?.quench) && ENEMIES[e.def!]?.species === "hayvan") e.scared = true; // kurtlar ateşten korkar; yağmurda alev cılız
       if (fx.chain) {
         const wet = b.weather === "yagmur" || ["su", "camur"].includes(b.tiles[e.y][e.x]);
-        for (const o of enemies(b)) if (o !== e && dist(o.x, o.y, e.x, e.y) === 1) {
+        const ekZ = zincirEk(acikYetenek(s, spellId));   // büyü gelişimi: zincir daha uzağa atlar
+        for (const o of enemies(b)) if (o !== e && (dist(o.x, o.y, e.x, e.y) === 1 || (ekZ > 0 && dist(o.x, o.y, e.x, e.y) <= 1 + ekZ))) {
           const cd = Math.round(dmg * (wet ? 0.8 : 0.5)); o.hp = Math.max(0, o.hp - cd); parts.push(`Şimşek ${o.name}'e atladı: ${cd}.`);
           parts.push(moraleCheck(b, o).trim());
         }
