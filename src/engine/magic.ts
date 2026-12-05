@@ -172,8 +172,14 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       // büyü gelişimi: serbest çizim duvarı genişletir (5 altıgen), halka hedefin çevresini sarar (6), kalıcı süreyi iki katlar
       const yet = acikYetenek(s, spellId); const kac = yet.includes("halka") ? 7 : yet.includes("serbest") ? 5 : 3;
       const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, kac);
-      spots.forEach(([x, y]) => { b.walls[x + "," + y] = fx.wall! * (yet.includes("kalici") ? KALICI_CARPAN : 1); });
-      parts.push("Önünde buzdan bir duvar yükseldi.");
+      const els = baseElements(cfg, spellId); const alev = els.includes("el_ates") || !!fx.ignite;
+      if (alev) {   // ateş duvarı: buz değil, yanan bir sıra; hayvanlar girmez, geçen yanar
+        if (b.weather === "yagmur") parts.push("Yağmur alevi bastırıyor.");
+        else { spots.forEach(([x, y]) => { b.fire[x + "," + y] = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1)); b.events.push({ k: "ignite", at: [x, y] }); }); parts.push("Önünde bir sıra alev yandı."); }
+      } else {
+        spots.forEach(([x, y]) => { b.walls[x + "," + y] = fx.wall! * (yet.includes("kalici") ? KALICI_CARPAN : 1); });
+        parts.push(els.includes("el_toprak") ? "Önünde yerden bir duvar yükseldi." : "Önünde buzdan bir duvar yükseldi.");
+      }
     }
     if (b.weather === "yagmur" && fx.ignite) parts.push("Yağmur alevi bastırıyor.");
     text = `${sp.name}! ${parts.filter(Boolean).join(" ") || "Boşluğa çarptı."}`;

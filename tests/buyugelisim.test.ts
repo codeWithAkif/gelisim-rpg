@@ -42,3 +42,14 @@ describe("duvar çizimi ve zincir", () => {
   });
   it("zincir seviyeyle uzar", () => { expect(zincirEk([])).toBe(0); expect(zincirEk(["zincir1"])).toBe(1); expect(zincirEk(["zincir1", "zincir2", "catal"])).toBe(4); });
 });
+
+import { createBattle, enemies, player } from "../src/engine/combat";
+import { castSpell } from "../src/engine/magic";
+describe("altıgende ateş duvarı", () => {
+  it("buz değil alev şeridi kurar", () => {
+    const s = newGame(cfg, 2); s.knownElements.push("el_ates"); s.attrs.ates.level = 12; s.mana = 40; s.spellbook = ["sy_el_ates_duvar"];
+    const b = createBattle(cfg, s, "mera", ["kurt"], 9); const e = enemies(b)[0]; const p = player(b); p.x = e.x; p.y = Math.min(b.h - 1, e.y + 2); b.weather = "acik";
+    const log = castSpell(cfg, s, b, "sy_el_ates_duvar", e.x, Math.max(0, e.y + 1))!;
+    expect(log).toContain("alev"); expect(log).not.toContain("buz"); expect(Object.keys(b.walls)).toHaveLength(0); expect(Object.keys(b.fire).length).toBeGreaterThan(0);
+  });
+});
