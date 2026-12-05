@@ -17,7 +17,7 @@ export interface StructureDef {
 export const STRUCTURES: StructureDef[] = [
   { id: "kazik_barikat", name: "Kazık barikatı", kind: "barikat", icon: "barikat", maxLv: 5, minutes: 120, energy: 8,
     desc: "Sivri kazıklardan sökülüp kurulabilen çit. Kuşatmada düşmanı yavaşlatır, yönünü değiştirir.",
-    cost: { odun: 6, ip: 3, demir_parca: 1 }, skill: { el_becerisi: 11 },
+    cost: { odun: 6, ip: 3, demir_parca: 1 }, skill: { el_becerisi: 10 },
     upCost: lv => ({ odun: 3 + lv * 2, ip: 1 + lv, demir_parca: lv >= 2 ? lv - 1 : 0 }),
     effect: lv => `dayanıklılık +%${Math.round((lv - 1) * 30)}` },
   { id: "ilmik_tuzagi", name: "İlmik tuzağı", kind: "tuzak", icon: "ilmik", maxLv: 5, minutes: 90, energy: 6,

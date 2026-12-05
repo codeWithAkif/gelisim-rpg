@@ -6,7 +6,7 @@ import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
-import { acceptQuest, walkQuest, completeQuest, itemName, type RewardReport } from "../engine/quests";
+import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, type RewardReport } from "../engine/quests";
 import { maxHp } from "../engine/combat";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
@@ -623,6 +623,7 @@ export function startApp(root: HTMLElement) {
           modal(`<h2>${won ? "Savunma tuttu" : "Savunma düştü"}</h2><p class="lede">${won ? "Son dalga da çekildi." : "Geri çekilmek zorunda kaldın. Dinlen, kazıkları daha iyi yerleştir, yeniden dene."}</p>
             <h3>Savaşta gelişen</h3>${gainList(cfg, gains, 6)}${extra}`, [{ label: "Devam", cls: "primary", fn: () => storyTick() }]);
         };
+        if (q.id === "t_barikat" && !barikatYapildi(s)) { toast("Önce Çanta → El işi'nden kazık barikatı yap."); return; }
         if (q.siege) {
           const cl = callable(s, q.at);
           const go = (called: string[]) => openSiege(cfg, s, escalate(SIEGES[q.siege!], s.quests[id]?.count ?? 0), (s.seed + s.day * 31) | 0, (won, gains, hs) => siegeEnd(won, gains, undefined, hs), persist, called);

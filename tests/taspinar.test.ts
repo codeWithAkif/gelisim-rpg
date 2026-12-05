@@ -121,3 +121,17 @@ test("işler enerji harcar: uzun iş daha çok yorar, üç işten sonra dinlenme
   expect(isEnerji({ minutes: 60 })).toBe(28); expect(isEnerji({ minutes: 90 })).toBeGreaterThan(isEnerji({ minutes: 60 }));
   const s = newGame(cfg, 1); s.energy = 100; s.minute = 0; acceptQuest(s, "t_firin"); walkQuest(cfg, s, "t_firin"); expect(s.energy).toBeCloseTo(72, 0);
 });
+
+import { build } from "../src/engine/engineering";
+import { barikatYapildi } from "../src/engine/quests";
+test("İlk barikat: Veli malzeme verir, önce El işi'nden barikat yapılır, kuşatmaya yapılan sayıda kazıkla girilir", () => {
+  const s = newGame(cfg, 1); s.energy = 100; s.minute = 0; s.story.reached.push("t_un");
+  acceptQuest(s, "t_barikat"); expect(s.inventory.odun).toBeGreaterThanOrEqual(6); expect(s.inventory.demir_parca).toBeGreaterThanOrEqual(1);
+  expect(barikatYapildi(s)).toBe(false);
+  expect(placeActions(cfg, s, "yayla").find(a => a.id === "t_barikat")!.disabled).toMatch(/barikat/i);
+  expect(nextStep(s)!.text).toMatch(/El işi/); expect(nextStep(s)!.act).toBeUndefined();
+  expect(createSiege(cfg, s, SIEGES.ogretici, 1).budget).toBe(0);                 // hiç yapmadıysan kazık yok
+  expect(build(cfg, s, "kazik_barikat").ok).toBe(true); expect(barikatYapildi(s)).toBe(true);
+  expect(createSiege(cfg, s, SIEGES.ogretici, 1).budget).toBe(1);                 // yaptığın kadar
+  expect(placeActions(cfg, s, "yayla").find(a => a.id === "t_barikat")!.disabled).toBeUndefined();
+});

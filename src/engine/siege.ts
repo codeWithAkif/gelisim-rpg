@@ -19,7 +19,7 @@ import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
-import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK } from "./engineering";
+import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 
@@ -66,7 +66,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
     borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
-    meleeCd: 0, bowCd: 0, helpers: [], budget: barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
+    meleeCd: 0, bowCd: 0, helpers: [], budget: def.id === "ogretici" ? owned(s, "kazik_barikat") : barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
   };
