@@ -1,4 +1,4 @@
-import { buyuGuc, buyuKaydet, yetenekVar, acikYetenek, zincirEk, etkiKat } from "./buyugelisim";
+import { buyuGuc, buyuKaydet, yetenekVar, acikYetenek, zincirEk, etkiKat, sureKat } from "./buyugelisim";
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
@@ -13,7 +13,7 @@ import { ENEMIES, TERRAIN, type Terrain } from "../content/world";
 import { RELIC_SPELLS } from "../content/spells";
 import { synthSpells } from "../content/synthesis";
 import { hasRelic } from "./relics";
-import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL } from "./spellfx";
+import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN } from "./spellfx";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
 export const SPELL_FX: Record<string, { ignite?: boolean; wall?: number; slow?: number; blind?: number; chain?: boolean; mud?: boolean; root?: number; stun?: number }> = {
@@ -165,12 +165,14 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
     }
     for (const [x, y] of areaHexes(b, sp, tx, ty)) {
       const k = x + "," + y;
-      if (fx.ignite && b.weather !== "yagmur" && rng.chance(IGNITE[b.tiles[y][x]] ?? 0)) { b.fire[k] = 3; b.events.push({ k: "ignite", at: [x, y] }); parts.push(`${TERRAIN[b.tiles[y][x]].name} tutuştu.`); }
+      if (fx.ignite && b.weather !== "yagmur" && rng.chance(IGNITE[b.tiles[y][x]] ?? 0)) { b.fire[k] = Math.round(3 * sureKat(acikYetenek(s, spellId))); b.events.push({ k: "ignite", at: [x, y] }); parts.push(`${TERRAIN[b.tiles[y][x]].name} tutuştu.`); }
       if (fx.mud && !TERRAIN[b.tiles[y][x]].blocks) b.tiles[y][x] = "camur";
     }
     if (fx.wall) {
-      const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, 3);
-      spots.forEach(([x, y]) => { b.walls[x + "," + y] = fx.wall!; });
+      // büyü gelişimi: serbest çizim duvarı genişletir (5 altıgen), halka hedefin çevresini sarar (6), kalıcı süreyi iki katlar
+      const yet = acikYetenek(s, spellId); const kac = yet.includes("halka") ? 7 : yet.includes("serbest") ? 5 : 3;
+      const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, kac);
+      spots.forEach(([x, y]) => { b.walls[x + "," + y] = fx.wall! * (yet.includes("kalici") ? KALICI_CARPAN : 1); });
       parts.push("Önünde buzdan bir duvar yükseldi.");
     }
     if (b.weather === "yagmur" && fx.ignite) parts.push("Yağmur alevi bastırıyor.");

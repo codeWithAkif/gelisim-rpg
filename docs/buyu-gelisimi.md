@@ -24,3 +24,7 @@ Seviye ayrıca küçük bir sayısal pay verir: Sv başına %5 güç, %5 daha az
 2. Top yetenekleri: çift atış, iki hedef, patlama (dört sahnede).
 3. Duvar yetenekleri: serbest çizim, halka, kalıcı alev.
 4. Zincir ve akıntı/perde yetenekleri.
+
+## Sahne farkları (son durum)
+- Harabe: çizim yok; halka duvarı iki yana birden kurar, zincir şimşek vurduğundan başkalarına atlar, iki hedefte ikinci top öbür yöne gider.
+- Altıgen savaş: buz duvarı serbest (5 altıgen), halka (7) ve kalıcı (süre ×2) olur; ateşin yanma süresi "uzun" ile uzar; zincir daha uzak komşulara atlar.

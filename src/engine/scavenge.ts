@@ -1,4 +1,4 @@
-import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, type Yetenek } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, zincirEk, type Yetenek } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
 // İçeride bekçiler uyur; biri seni fark ederse ötekileri çağırır ve baskın sayacı başlar (baskın sayısı sınırlı).
@@ -292,7 +292,7 @@ export const fortifySeconds = (d: Door) => d.state === "broken" ? 2.5 : 2 + d.le
 export interface Drop { id: number; x: number; floor: number; kind: "coin" | "ok" | "mat"; item?: string; n: number }
 export interface Lock { floor: number; x: number; side: "R" | "L"; key: number; open: boolean }
 export interface GItem { id: number; item: string; x: number; floor: number }
-export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
+export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number; ek?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
@@ -635,7 +635,7 @@ const spellMul = (n: Scav) => n.tr.spellPow;
 function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; sp?: SpellSlot }) {
   const sp = q.sp ?? n.spell; if (!sp) return; const wide = n.tr.spellShots >= 3 ? 1.3 : 1;
   if (sp.wall) { placeWall(n, q.dir, sp); return; }   // duvar büyüsü top gibi uçmaz: önüne şerit olarak kurulur (kural siege.ts castWall ile aynı)
-  n.proj.push({ id: n.gid++, kind: sp.kind, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
+  n.proj.push({ id: n.gid++, kind: sp.kind, ek: sp.kind === "simsek" ? zincirEk(sp.yet ?? []) : 0, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
 }
 /** Duvar büyüsü: oyuncunun önüne (WALL_GAP uzakta) uzun bir şerit. Ateş duvarı yanan şerittir (içindekini tutuşturur, kurtlar girmez, yağı tutuşturur); buz ve öteki duvarlar kurtları durduran engeldir. Kapalı kapıya ya da kilide çarpmaz, önünde biter. */
 function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
@@ -707,6 +707,8 @@ function explode(n: Scav, pj: Proj) {
   const hits = n.foes.filter(f => onFloor(f, pj) && f.climbT <= 0 && Math.abs(f.x - pj.x) <= pj.r + 4 && wallBetween(n, f.floor, pj.x, f.x) === undefined);
   const rest = n.foes.filter(f => !hits.includes(f) && onFloor(f, pj) && f.climbT <= 0 && wallBetween(n, f.floor, pj.x, f.x) === undefined && Math.abs(f.x - pj.x) <= pj.r + 4 + BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - pj.x) - Math.abs(b.x - pj.x));
   for (const f of hits) strike(n, f, pj.kind, pj.base);
+  // büyü gelişimi: zincir şimşek, vurduğu düşmandan başkalarına da atlar (kural buyugelisim.ts zincirEk; barikat ve nöbetle aynı)
+  if (pj.kind === "simsek" && pj.ek && hits.length) for (const f of n.foes.filter(q => !hits.includes(q) && q.floor === pj.floor && q.climbT <= 0 && Math.abs(q.x - hits[0].x) < 24).sort((a, b) => Math.abs(a.x - hits[0].x) - Math.abs(b.x - hits[0].x)).slice(0, pj.ek)) { n.fx.push({ k: "combo", tag: "Atladı!", x: f.x, floor: f.floor }); strike(n, f, "simsek", pj.base * 0.5); }
   // sekme: çarpan top bir kez daha sekip en yakın ikinci düşmana vurur
   if (bounces(pj.kind) && hits.length && rest[0] && n.foes.includes(rest[0])) { n.fx.push({ k: "combo", tag: "Sekti!", x: rest[0].x, floor: rest[0].floor }); strike(n, rest[0], pj.kind, pj.base * BOUNCE_MUL); }
   if (pj.kind === "ates") igniteZones(n, pj.x, pj.floor, pj.r);   // yağ şeridi tutuşur
