@@ -1,4 +1,4 @@
-import { buyuGuc, buyuKaydet } from "./buyugelisim";
+import { buyuGuc, buyuKaydet, yetenekVar } from "./buyugelisim";
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
@@ -13,7 +13,7 @@ import { ENEMIES, TERRAIN, type Terrain } from "../content/world";
 import { RELIC_SPELLS } from "../content/spells";
 import { synthSpells } from "../content/synthesis";
 import { hasRelic } from "./relics";
-import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX } from "./spellfx";
+import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL } from "./spellfx";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
 export const SPELL_FX: Record<string, { ignite?: boolean; wall?: number; slow?: number; blind?: number; chain?: boolean; mud?: boolean; root?: number; stun?: number }> = {
@@ -152,6 +152,15 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
         }
       }
       const m = moraleCheck(b, e); if (m) parts.push(m.trim());
+    }
+    // büyü gelişimi (engine/buyugelisim.ts): top art arda ikinci kez çıkar; patlayan top çevreye de vurur
+    if (bounces(kind) && pv.targets[0] && !fx.wall) {
+      const hexHit = (e: Unit, k: number, etiket: string) => { const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * k); if (dm <= 0 || e.hp <= 0) return; e.hp = Math.max(0, e.hp - dm); parts.push(`${etiket} ${e.name} ${dm} hasar aldı.`); hits.push({ uid: e.uid, dmg: dm }); if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow); const mm = moraleCheck(b, e); if (mm) parts.push(mm.trim()); };
+      if (yetenekVar(s, spellId, "cift")) {
+        const baska = yetenekVar(s, spellId, "iki_hedef") ? enemies(b).filter(o => !pv.targets.includes(o) && o.hp > 0).sort((x, y) => dist(x.x, x.y, tx, ty) - dist(y.x, y.y, tx, ty))[0] : undefined;
+        for (const e of baska ? [baska] : pv.targets) hexHit(e, ECHO_MUL, "İkinci top!");
+      }
+      if (yetenekVar(s, spellId, "patlama")) for (const o of enemies(b)) if (!pv.targets.includes(o) && dist(o.x, o.y, tx, ty) <= 1) hexHit(o, 0.5, "Patladı!");
     }
     for (const [x, y] of areaHexes(b, sp, tx, ty)) {
       const k = x + "," + y;

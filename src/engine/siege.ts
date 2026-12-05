@@ -14,12 +14,12 @@ import { maxHp } from "./combat";
 import { maxMana } from "./derived";
 import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
-import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS } from "./spellfx";
+import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R } from "./spellfx";
 import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
-import { buyuGuc, buyuDolma, buyuKaydet, buyuSay, buyuBosalt } from "./buyugelisim";
+import { buyuGuc, buyuDolma, buyuKaydet, yetenekVar } from "./buyugelisim";
 import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
@@ -46,6 +46,7 @@ export interface Siege {
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
+  echo: { t: number; id: string; x: number; y: number; mul: number; thrown: boolean }[];
   hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number;
   budget: number; civi: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
   pet?: { x: number; y: number; px: number; py: number; hp: number; max: number; cd: number; down?: boolean };
@@ -66,7 +67,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, echo: [], phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: def.id === "ogretici" ? owned(s, "kazik_barikat") : barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -199,6 +200,19 @@ export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: n
 export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y: number, thrown = false): boolean {
   const sp = pay(cfg, s, sg, id); if (!sp) return false;
   const fx = SPELL_FX[id] ?? {};
+  // büyü gelişimi (engine/buyugelisim.ts): top büyüleri art arda ikinci kez çıkar; ikincisi en yakın başka düşmana gidebilir
+  if (!fx.wall && !fx.chain && spellAim(id) !== "at") {
+    if (yetenekVar(s, id, "cift")) {
+      let ex = x, ey = y;
+      if (yetenekVar(s, id, "iki_hedef")) { const o = sg.foes.filter(f => f.hp > 0 && Math.hypot(f.x - x, f.y - y) > sp.r).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0]; if (o) { ex = o.x; ey = o.y; } }
+      sg.echo.push({ t: ECHO_DELAY, id, x: ex, y: ey, mul: ECHO_MUL, thrown });
+    }
+  }
+  return castCore(cfg, s, sg, id, x, y, thrown, sp, 1);
+}
+function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y: number, thrown: boolean, sp: SiegeSpell, dmgMul: number): boolean {
+  const fx = SPELL_FX[id] ?? {};
+  if (yetenekVar(s, id, "patlama") && !fx.chain && !fx.wall && spellAim(id) !== "at") sp = { ...sp, r: sp.r * PATLAMA_R };
   sg.fx.push({ k: "cast", spell: id, x, y, r: sp.r, ...(thrown ? { from: [CX, CY] as [number, number] } : {}) });
   if (fx.wall) {
     // buz duvarı: hedef noktada, merkeze dik bir duvar
@@ -219,10 +233,10 @@ export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number
   };
   if (bounces(kind) && hits.length) {
     const nxt = sg.foes.filter(f => !hits.includes(f) && Math.hypot(f.x - x, f.y - y) <= sp.r + f.r + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-    if (nxt) { sg.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); strikeFoe(nxt, sp.dmg * BOUNCE_MUL); if (fx.ignite) ignite(nxt, Math.max(2, Math.round(sp.dmg * 0.1))); if (fx.slow) nxt.slowT = Math.max(nxt.slowT, fx.slow * 0.8); }
+    if (nxt) { sg.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); strikeFoe(nxt, sp.dmg * dmgMul * BOUNCE_MUL); if (fx.ignite) ignite(nxt, Math.max(2, Math.round(sp.dmg * 0.1))); if (fx.slow) nxt.slowT = Math.max(nxt.slowT, fx.slow * 0.8); }
   }
   for (const f of hits) {
-    strikeFoe(f, sp.dmg);
+    strikeFoe(f, sp.dmg * dmgMul);
     if (fx.slow) f.slowT = Math.max(f.slowT, fx.slow * 1.2);
     if (fx.blind) f.stunT = Math.max(f.stunT, fx.blind * 0.8);
     if (fx.root) f.stunT = Math.max(f.stunT, fx.root * 1.4);   // sarmaşık: yerinden kıpırdayamaz
@@ -251,6 +265,9 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   if (sg.phase !== "fight") return;
   dt = Math.min(dt, 0.1); sg.time += dt;
   const rng = new Rng(sg.seed + Math.floor(sg.time * 60));
+  // gelişmiş büyünün art arda ikinci atışı (bedeli ilkinde ödendi)
+  for (const e of sg.echo) { e.t -= dt; if (e.t <= 0) { const sp = siegeSpells(cfg, { ...s, mana: 999 } as GameState, sg).find(q => q.id === e.id); if (sp) castCore(cfg, s, sg, e.id, e.x, e.y, e.thrown, sp, e.mul); } }
+  sg.echo = sg.echo.filter(e => e.t > 0);
   // doğanlar
   while (sg.queue.length && sg.queue[0].at <= sg.time) { const q = sg.queue.shift()!; spawn(sg, q.def, q.side, rng); }
   for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt);
