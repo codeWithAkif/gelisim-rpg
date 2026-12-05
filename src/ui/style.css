@@ -866,3 +866,8 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .finger-path { fill: none; stroke: var(--red); stroke-width: 2.5; stroke-dasharray: 4 4; stroke-linecap: round; }
 .finger { position: absolute; left: 0; top: 0; font-size: 24px; offset-rotate: 0deg; animation: finger-go 2.2s ease-in-out infinite; }
 @keyframes finger-go { 0% { offset-distance: 0%; opacity: 0; } 15% { opacity: 1; } 80% { offset-distance: 100%; opacity: 1; } 100% { offset-distance: 100%; opacity: 0; } }
+
+.gel { margin-top: 6px; }
+.gel-bar { flex: 1; height: 8px; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; }
+.gel-bar i { display: block; height: 100%; background: var(--blue); }
+.gel-list { margin: 4px 0 0; padding-left: 16px; }

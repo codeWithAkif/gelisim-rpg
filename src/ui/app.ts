@@ -44,6 +44,7 @@ import { isNight } from "../engine/state";
 import type { BattleOutcome } from "../engine/combat";
 import { SIEGES, escalate, spellAim } from "../engine/siege";
 import { RUNES, spellRunes } from "../engine/gesture";
+import { yetenekler } from "../engine/buyugelisim";
 import { applyDaylight } from "./daylight";
 import { notifyAt, clearNotify } from "../notify";
 import { showTitle } from "./title";
@@ -262,6 +263,15 @@ export function startApp(root: HTMLElement) {
   /** Yeni büyü açılınca bir kez gösterilen kart: rünler çizilir, sonra parmakla uygulama anlatılır. */
   let gorulenBuyu: Set<string> | null = null;
   function yeniBuyuKontrol() {
+    const kart = s.buyuKart ?? [];
+    if (kart.length && !document.querySelector(".modal-bg")) {
+      const [id, svS] = kart.shift()!.split(":"); const sv = +svS; const sp = cfg.spell.get(id); const y = yetenekler(id)[sv - 2];
+      persist(); sfx("perfect"); buzz("heavy");
+      modal(`<p class="hand muted" style="margin:0">Büyü seviye atladı</p><h2>${esc(sp?.name ?? id)} · Sv${sv}</h2>
+        <p style="margin:4px 0">+%5 güç, %5 daha kısa dolma.</p>${y ? `<p class="hand blue" style="margin:2px 0"><b>${esc(y.ad)}</b>: ${esc(y.not)}</p>` : ""}`,
+        [{ label: "Güzel", cls: "primary", fn: () => yeniBuyuKontrol() }]);
+      return;
+    }
     const book = s.spellbook ?? [];
     if (!gorulenBuyu) { gorulenBuyu = new Set(book); return; }
     const yeni = book.filter(id => !gorulenBuyu!.has(id)); if (!yeni.length || document.querySelector(".modal-bg")) return;
