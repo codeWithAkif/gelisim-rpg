@@ -22,7 +22,7 @@ import { mountMap } from "./map-view";
 import { place, here } from "../engine/travel";
 import { startJourney, dueEvent, pauseJourney, resumeJourney, resolveEvent, finishJourney, turnBack, canUseChoice } from "../engine/journey";
 import { makeScenario, DEFAULT_PLAN, foeWords, cap } from "../engine/combat";
-import { AMBUSH_MAP } from "../content/world";
+import { AMBUSH_MAP, GAME_ITEMS } from "../content/world";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { esc, ICONS } from "./sketch";
 import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, type UiState } from "./screens";
@@ -549,12 +549,18 @@ export function startApp(root: HTMLElement) {
     });
   }
   /** Görev ödülü: eşya, para, öğrenilen, kadim eşya ve hikâyenin devamı. */
+  /** Kazanılan eşyanın kısa ipucu: kuşanılabilir mi, yenir mi? */
+  function itemHint(id: string): string {
+    const slot = (GAME_ITEMS as Record<string, { slot?: string }>)[id]?.slot;
+    return slot === "Çanta" ? "Yeni çanta: Çanta sekmesinden kuşan, göz sayın artar." : slot === "Silah" || slot === "Zırh" || slot === "Takı" ? "Kuşanabilirsin: Çanta sekmesinde." : slot === "Yiyecek" ? "Çantana eklendi; acıkınca ye." : "Çantana eklendi.";
+  }
   function rewardHtml(r: RewardReport): string {
-    const items = Object.entries(r.items).map(([k, n]) => `${itemName(cfg, k)}${n > 1 ? " ×" + n : ""}`);
-    if (r.money) items.push(`${r.money} bakır`);
+    const items: string[] = r.money ? [`${r.money} bakır`] : [];
+    const itemRows = Object.entries(r.items).map(([k, n]) => `<div class="reward-item">${itemPic(k, 40)}<div><b>${esc(itemName(cfg, k))}${n > 1 ? " ×" + n : ""}</b><div class="tiny muted">${esc(itemHint(k))}</div></div></div>`).join("");
     return `${r.after ? `<p class="story-after">${esc(r.after)}</p>` : ""}
       <p style="margin:0">${esc(r.note)}</p>
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
+      ${itemRows ? `<div class="reward-items">${itemRows}<p class="hand red" style="margin:2px 0 0">Çanta'ya bak: yeni eşyalarına dokunup ne işe yaradığını oku.</p></div>` : ""}
       ${r.puan !== undefined ? `<p class="hand" style="margin:0">Oyun puanın: <b>%${Math.round(r.puan * 100)}</b>${r.puan >= 0.7 ? " (kazanç arttı)" : ""}</p>` : ""}
       <p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>
       ${r.dost && r.dost.n > 0 ? `<p class="hand" style="margin:0">Dostluk: ${esc(r.dost.ad)} <b>+${r.dost.n}</b> (toplam ${r.dost.toplam}/10)</p>` : ""}
@@ -574,10 +580,9 @@ export function startApp(root: HTMLElement) {
         persist(); render();
         sfx(r.relics.length ? "perfect" : "page");
         // kazanç kartı: ne kazandın, neyin gelişti, kimle dostluğun arttı; sonra (varsa) sahne
-        modal(`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: () => {
-          if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick()); return; }
-          storyTick();
-        } }]);
+        const sonra = () => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick()); return; } storyTick(); };
+        modal(`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: sonra },
+          ...(Object.keys(r.items).length ? [{ label: "Çantaya bak", fn: () => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast("Yeni eşyaların çantanda."); } }] : [])]);
   }
   /** Nasıl savaşacaksın: göğüs göğüse, barikat, gizlenme. Her karşılaşmada sorulur. */
   const heroLinesHtml = (l: string[]) => l.length ? `<p class="hand blue" style="margin:0">${l.map(esc).join(" ")}</p>` : "";

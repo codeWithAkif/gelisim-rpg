@@ -568,14 +568,21 @@ function ocak(S: number, c: Ink, ease: number): Game {
 function mum(S: number, c: Ink, ease: number): Game {
   const D = 20000; let hold: P | null = null; let cur: P | null = null; let calm = 0, total = 0, last = 0; let flick = 0;
   const flies: { t: number; y: number; dir: number }[] = []; let nextFly = 3000; const pops: Pop[] = []; let lifted = 0;
+  // alevin başına konan sinek: parmağını kaldırıp kovmalısın; kaldırmazsan alev titrer
+  let alertT = -1e9, shooed = true, resolved = true, nextAlert = 4500, neutralUntil = 0, badUntil = 0;
+  const ALERT = 2200; const alertOn = (now: number) => now >= alertT && now < alertT + ALERT && !shooed;
   return {
-    hint: "Parmağını ekrana koy ve kıpırdatmadan tut. Alev senin nefesin: sen sakin kalırsan o da sakin kalır. Sineğe aldırma.",
+    hint: "Parmağını ekrana koy ve kıpırdatmadan tut. Alev senin nefesin. Küçük sineklere aldırma; ama sinek alevin başına konarsa parmağını kaldır, sineği kov, sonra parmağını yeniden koy.",
     frame(now, g) {
       const dt = last ? Math.min(50, now - last) : 16; last = now;
       const moved = hold && cur ? Math.hypot(cur.x - hold.x, cur.y - hold.y) : 99;
       const still = !!hold && moved < 10 * ease;
-      if (now < D) { total += dt; if (still) calm += dt; }
-      flick += ((still ? 0 : 1) - flick) * 0.06;
+      // sinek alevin başına konar: süre dolarsa ve parmak hâlâ basılıysa alev titrer
+      if (now > nextAlert && now < D - 4000) { alertT = now; shooed = false; resolved = false; nextAlert = now + 5500 + rnd() * 2500; sfx("whoosh"); }
+      if (!resolved && now >= alertT + ALERT) { resolved = true; badUntil = now + 1500; pops.push({ text: "Sinek kondu!", x: S / 2, y: S * 0.3, t: now, color: c.red }); sfx("bad"); }
+      const alerting = alertOn(now), neutral = alerting || now < neutralUntil, bad = now < badUntil;
+      if (now < D && !neutral) { total += dt; if (still && !bad) calm += dt; }
+      flick += ((still && !bad && !alerting ? 0 : 1) - flick) * 0.06;
       // sinek
       if (now > nextFly && now < D - 2000) { flies.push({ t: now, y: S * (0.2 + rnd() * 0.5), dir: rnd() < 0.5 ? 1 : -1 }); nextFly = now + 2500 + rnd() * 2500; sfx("whoosh"); }
       for (const f of flies) { const k = (now - f.t) / 2200; if (k > 1) continue; const x = f.dir > 0 ? k * S : S - k * S; const y = f.y + Math.sin(k * 30) * 14; g.fillStyle = c.ink; g.beginPath(); g.arc(x, y, 2.5, 0, TAU); g.fill(); g.strokeStyle = c.pencil; g.lineWidth = 1; g.beginPath(); g.ellipse(x - 2, y - 3, 3, 1.5, -0.5, 0, TAU); g.ellipse(x + 2, y - 3, 3, 1.5, 0.5, 0, TAU); g.stroke(); }
@@ -588,14 +595,16 @@ function mum(S: number, c: Ink, ease: number): Game {
       g.beginPath(); g.moveTo(cx - 9, top - 8); g.quadraticCurveTo(cx - 12 + sway * 0.3, top - h * 0.6, cx + sway, top - h); g.quadraticCurveTo(cx + 12 + sway * 0.3, top - h * 0.6, cx + 9, top - 8); g.closePath(); g.fillStyle = "#F0A040"; g.fill();
       g.beginPath(); g.ellipse(cx + sway * 0.3, top - 16, 4, 9, 0, 0, TAU); g.fillStyle = "#FFF0C0"; g.fill();
       if (hold && cur) { g.strokeStyle = still ? c.green : c.red; g.lineWidth = 2; wob(g, hold.x, hold.y, 10 * ease, 0.6, 3); g.stroke(); }
-      g.fillStyle = still ? c.green : c.soft; g.font = "700 24px Caveat, cursive"; g.textAlign = "center";
-      g.fillText(!hold ? "Parmağını koy" : still ? "Sakin…" : "Kıpırdadın", cx, S * 0.12);
+      if (alerting) { const fx = cx + Math.sin(now / 55) * 7, fy = top - h - 10 + Math.cos(now / 70) * 4; g.fillStyle = c.ink; g.beginPath(); g.arc(fx, fy, 5, 0, TAU); g.fill(); g.strokeStyle = c.pencil; g.lineWidth = 1.4; g.beginPath(); g.ellipse(fx - 6, fy - 5, 6, 3, -0.5, 0, TAU); g.ellipse(fx + 6, fy - 5, 6, 3, 0.5, 0, TAU); g.stroke(); }
+      g.fillStyle = alerting ? c.red : still ? c.green : c.soft; g.font = "700 24px Caveat, cursive"; g.textAlign = "center";
+      g.fillText(alerting ? "Sinek kondu! Parmağını kaldır" : !hold ? "Parmağını koy" : bad ? "Sinek alevi titretti" : still ? "Sakin…" : "Kıpırdadın", cx, S * 0.12);
       drawPops(g, pops, now); counter(g, c, S, `${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
       return now >= D;
     },
     down(x, y, now) { hold = { x, y, t: now }; cur = hold; },
     move(x, y, now) { if (hold) cur = { x, y, t: now }; },
-    up(now) { if (hold) { lifted++; pops.push({ text: "Odağın koptu", x: S / 2, y: S * 0.3, t: now, color: c.red }); sfx("bad"); } hold = cur = null; },
+    up(now) { if (hold && alertOn(now)) { shooed = true; resolved = true; neutralUntil = now + 2200; pops.push({ text: "Kovdun!", x: S / 2, y: S * 0.3, t: now, color: c.green }); sfx("good"); }
+      else if (hold) { lifted++; pops.push({ text: "Odağın koptu", x: S / 2, y: S * 0.3, t: now, color: c.red }); sfx("bad"); } hold = cur = null; },
     score: () => clamp01(calm / Math.max(1, total) * 1.08 - lifted * 0.03),
   };
 }
