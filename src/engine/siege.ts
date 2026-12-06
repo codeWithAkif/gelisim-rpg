@@ -142,11 +142,11 @@ export function shoot(s: GameState, sg: Siege, angle: number, power: number): bo
 }
 export interface SiegeSpell { id: string; name: string; cd: number; mana: number; r: number; dmg: number; ok: boolean; reason?: string; left: number }
 export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] {
-  return spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => {
+  return spellOptions(cfg, { ...s, mana: 999 } as GameState).map(o => {   // bildiğin ama ustalığı yetmeyen büyü de listelenir (sebebi yazar)
     const sp = o.spell; const m = sp.mastery ? s.attrs[sp.mastery]?.level ?? 0 : 0;
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
-    const reason = left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
+    const reason = !o.ok ? o.reason : left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
     return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }

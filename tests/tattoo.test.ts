@@ -31,3 +31,18 @@ describe("dövme sistemi", () => {
     const s = at("k_selim"); dovmeYaptir(s, "lonca"); s.borc = 0; sleep(cfg, s); expect(s.borc ?? 0).toBeGreaterThan(0);
   });
 });
+
+import { dovmeBuyu, dovmeEslesme } from "../src/engine/tattoo";
+describe("kendi rünün: çizilen işaretler", () => {
+  it("yalnız ateş tüm ateş büyülerini, ateş + hilal tam Ateş topunu güçlendirir; yer dolu olamaz", () => {
+    const s = at("t_gece"); s.location = "karacam"; s.money = 500; s.knownElements = ["el_ates", "el_su"];
+    expect(dovmeYaptir(s, "kendi", { yer: "sag_kol", els: ["el_ates"] }).ok).toBe(true);
+    expect(dovmeBuyu(s, "ates_topu")).toBeGreaterThan(1); expect(dovmeEslesme(s, "ates_topu").tam).toBe(false);
+    expect(dovmeBuyu(s, "buz_duvari")).toBe(1);
+    const t = at("t_gece"); t.location = "karacam"; t.money = 500; t.knownElements = ["el_ates"];
+    expect(dovmeYaptir(t, "kendi", { yer: "sag_kol", els: ["el_ates"], form: "top" }).ok).toBe(true);
+    expect(dovmeEslesme(t, "ates_topu").tam).toBe(true); expect(dovmeBuyu(t, "ates_topu")).toBeGreaterThan(dovmeBuyu(s, "ates_topu"));
+    expect(dovmeYaptir(t, "kendi", { yer: "sag_kol", els: ["el_ates"] })).toMatchObject({ ok: false });
+    expect(dovmeYaptir(t, "kendi", { yer: "sol_kol", els: ["el_su"] })).toMatchObject({ ok: false });   // bilmediğin element
+  });
+});

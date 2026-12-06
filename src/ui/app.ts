@@ -1,5 +1,5 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
-import { dovmeYaptir, dovmeSil } from "../engine/tattoo";
+import { dovmeYaptir, dovmeSil, ELEMENT_RENK, FIYAT as DOVME_FIYAT } from "../engine/tattoo";
 import { adVer, uygulaAdlar, buyuAdi } from "../engine/kendirun";
 import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
@@ -25,7 +25,7 @@ import { makeScenario, DEFAULT_PLAN, foeWords, cap } from "../engine/combat";
 import { AMBUSH_MAP, GAME_ITEMS } from "../content/world";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { esc, ICONS } from "./sketch";
-import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, type UiState } from "./screens";
+import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, runeSvg, type UiState } from "./screens";
 import { openBattle } from "./battle-view";
 import { openPlan } from "./plan-view";
 import { secimUygula } from "../engine/secim";
@@ -43,7 +43,7 @@ import { addItem } from "../engine/inventory";
 import { isNight } from "../engine/state";
 import type { BattleOutcome } from "../engine/combat";
 import { SIEGES, escalate, spellAim } from "../engine/siege";
-import { RUNES, spellRunes } from "../engine/gesture";
+import { RUNES, spellRunes, recognize, ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
 import { yetenekler } from "../engine/buyugelisim";
 import { applyDaylight } from "./daylight";
 import { notifyAt, clearNotify } from "../notify";
@@ -260,6 +260,44 @@ export function startApp(root: HTMLElement) {
     };
     show(0);
   }
+  /** Kendi rünün: kullanıcı rünleri parmağıyla çizer; tanınan elementler (ve en sonda biçim) dövmenin içeriği olur. */
+  function dovmeCiz() {
+    const yer = ui.dovmeYer; if (!yer) { toast("Önce vücutta bir yer seç."); return; }
+    const bilinen = ELEMENT_RUNES.filter(r => s.knownElements.includes(r)); const seq: string[] = [];
+    const bg = document.createElement("div"); bg.className = "modal-bg";
+    bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Kendi rünün</p><h2>Rünü çiz</h2>
+      <p class="tiny muted" style="margin:0">Önce bildiğin bir elementi çiz, istersen ardından bir biçim (hilal gibi). Her işaret ayrı çizilir. Yalnız ateş: tüm ateş büyüleri güçlenir; ateş + hilal: Ateş topu çok güçlenir.</p>
+      <div class="rune-row" id="dseq" style="min-height:34px;margin:6px 0"></div><canvas class="dv-canvas" id="dcv" width="280" height="190"></canvas><p class="tiny" id="dnote" style="margin:0">Parmağınla bir işaret çiz.</p>
+      <div class="row"><button class="btn small" data-k="geri">Sonuncuyu sil</button><button class="btn primary" data-k="yap">Dövme yap (${DOVME_FIYAT.kendi} bakır)</button><button class="btn small" data-k="iptal">Vazgeç</button></div></div>`;
+    document.body.appendChild(bg);
+    const cv = bg.querySelector<HTMLCanvasElement>("#dcv")!; const g = cv.getContext("2d")!; const note = bg.querySelector<HTMLElement>("#dnote")!; const sh = bg.querySelector<HTMLElement>("#dseq")!;
+    let pts: { x: number; y: number }[] = [];
+    const goster = () => { sh.innerHTML = seq.map(r => `<span class="rune-card">${runeSvg(r, 40, r.startsWith("f_") ? "#B9524A" : ELEMENT_RENK[r])}<span class="tiny">${esc(RUNES[r]?.name ?? r)}</span></span>`).join("") || `<span class="tiny muted">Henüz işaret yok.</span>`; };
+    const temizle = () => { g.clearRect(0, 0, cv.width, cv.height); };
+    const pos = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) * cv.width / r.width, y: (e.clientY - r.top) * cv.height / r.height }; };
+    cv.addEventListener("pointerdown", e => { cv.setPointerCapture(e.pointerId); temizle(); pts = [pos(e)]; });
+    cv.addEventListener("pointermove", e => { if (!pts.length) return; const p = pos(e); const l = pts[pts.length - 1]; pts.push(p); g.strokeStyle = "#3A2E22"; g.lineWidth = 4; g.lineCap = "round"; g.beginPath(); g.moveTo(l.x, l.y); g.lineTo(p.x, p.y); g.stroke(); });
+    cv.addEventListener("pointerup", () => {
+      const cizim = pts; pts = []; if (cizim.length < 4) return;
+      const hepsi = recognize(cizim, [...bilinen, ...FORM_RUNES], 1.3);
+      if (hepsi.q < 0.45) { note.textContent = "Tanıyamadım; işareti bir daha çiz."; sfx("bad"); return; }
+      const form = hepsi.id.startsWith("f_");
+      if (seq.some(r => r.startsWith("f_"))) { note.textContent = "Biçim en sondadır; önce sonuncuyu sil."; sfx("bad"); return; }
+      if (!form && seq.length >= 2) { note.textContent = "En çok iki element."; sfx("bad"); return; }
+      if (!form && seq.includes(hepsi.id)) { note.textContent = "Bu elementi zaten çizdin."; sfx("bad"); return; }
+      if (form && !seq.length) { note.textContent = "Önce bir element çiz."; sfx("bad"); return; }
+      seq.push(hepsi.id); sfx("tap"); note.textContent = `${RUNES[hepsi.id].name} tanındı.`; temizle(); goster();
+    });
+    goster();
+    bg.addEventListener("click", e => {
+      const t = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-k]"); if (!t) return;
+      if (t.dataset.k === "geri") { seq.pop(); goster(); return; }
+      if (t.dataset.k === "iptal") { bg.remove(); return; }
+      const els = seq.filter(r => !r.startsWith("f_")); const f = seq.find(r => r.startsWith("f_"))?.slice(2);
+      const r = dovmeYaptir(s, "kendi", { yer, els, form: f });
+      if (r.ok) { bg.remove(); persist(); sfx("perfect"); toast("Rünün tenine işlendi."); render(); } else { note.textContent = r.hata; sfx("bad"); }
+    });
+  }
   /** Yeni büyü açılınca bir kez gösterilen kart: rünler çizilir, sonra parmakla uygulama anlatılır. */
   let gorulenBuyu: Set<string> | null = null;
   function yeniBuyuKontrol() {
@@ -431,7 +469,9 @@ export function startApp(root: HTMLElement) {
       case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(); break; }
       case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(); break; }
       case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(`Adı artık "${r.ad}".`); } else toast(r.hata); render(); break; }
-      case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi"); if (r.ok) { persist(); toast("Dövme işlendi."); } else toast(r.hata); render(); break; }
+      case "dovme-yer": ui.dovmeYer = ui.dovmeYer === id ? undefined : id; sfx("tap"); render(); break;
+      case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi", { yer: ui.dovmeYer }); if (r.ok) { persist(); sfx("perfect"); toast("Dövme işlendi."); } else toast(r.hata); render(); break; }
+      case "dovme-ciz": dovmeCiz(); break;
       case "dovme-sil": { const r = dovmeSil(s, Number(id)); if (r.ok) { persist(); toast("Dövme silindi."); } else toast(r.hata); render(); break; }
       case "exp-form": { const e = (ui.exp ??= { els: [] }); e.form = e.form === id ? undefined : id; sfx("tap"); render(); break; }
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
