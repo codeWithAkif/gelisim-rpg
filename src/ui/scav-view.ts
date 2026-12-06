@@ -1,4 +1,5 @@
 // Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
+import { kilitliHtml } from "../engine/magic";
 import { dropBait } from "../engine/scavenge";
 import { castDrawPrompt } from "./gesture-view";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
@@ -68,6 +69,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       ${sec("Silah", "birini seç", wOpts.map((o, i) => tile(`data-w="${i}"`, isSel(o), o.off ? `<span class="lo-two">${itemPic(o.id!, 46)}${itemPic(o.off, 46)}</span>` : itemPic(o.id!, 54), o.label, shortNote(o.note))).join("") + tile(`data-w="-1"`, sel.kind === "yumruk", `<i class="lo-fist">✊</i>`, "Yumruk", "silahsız"))}
       ${bowOpt ? sec("Yay", "açık ya da kapalı", tile(`data-t="bow"`, !!sel.bow, itemPic(s.equipped.bow ?? "av_yayi", 54), bowOpt.label, shortNote(bowOpt.note))) : ""}
       ${spOpts.length ? sec("Büyü", `en çok ${MAX_SPELLS}`, spOpts.map((o, i) => tile(`data-sp="${i}"`, !!sel.spells?.includes(o.id!), spellIc(o.id!, o.label), o.label, "çizerek hazırlanır")).join("")) : ""}
+      ${kilitliHtml(cfg, s, esc)}
       ${trOpts.length ? sec("Tuzak", "birini seç", trOpts.map((o, i) => tile(`data-tr="${i}"`, sel.trap === o.id, structPic(o.id!, 54) || itemPic(o.id!, 54), o.label.replace(/^Tuzak: /, ""), o.note.split(";")[0])).join("")) : ""}
       ${healOpts.length ? sec("İyileştirme", `en çok ${MAX_HEALS}`, healOpts.map(h => tile(`data-h="${h.id}"`, (sel.heals?.[h.id] ?? 0) > 0, itemPic(h.id, 54) + ((sel.heals?.[h.id] ?? 0) > 0 ? `<em class="lo-n">×${sel.heals![h.id]}</em>` : ""), h.name, `elinde ${h.owned}`)).join("")) : ""}
       ${dogOpt ? sec("Yoldaş", "açık ya da kapalı", tile(`data-t="dog"`, !!sel.dog, artUrl("dusman_" + (s.pet?.id ?? "kopek")) ? `<img class="art-item" src="${artUrl("dusman_" + (s.pet?.id ?? "kopek"))}" height="54" alt="">` : `<i class="lo-fist">🐕</i>`, dogOpt.label, "arada koşup dövüşür")) : ""}

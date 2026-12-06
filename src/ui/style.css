@@ -872,8 +872,8 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .gel-bar i { display: block; height: 100%; background: var(--blue); }
 .gel-list { margin: 4px 0 0; padding-left: 16px; }
 
-.dv-wrap { position: relative; width: 200px; height: 380px; margin: 8px auto; }
-.dv-body { display: block; }
+.dv-wrap { position: relative; width: 220px; aspect-ratio: 1 / 2; margin: 8px auto; }
+.dv-body { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
 .dv-slot { position: absolute; transform: translate(-50%, -50%); min-width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--blue); background: rgba(255,255,255,.35); color: var(--blue); font: 20px/1 var(--hand, inherit); display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0 4px; }
 .dv-slot.full { border-style: solid; border-color: var(--ink); background: rgba(255,255,255,.6); }
 .dv-slot.lock { opacity: .25; border-style: dotted; }

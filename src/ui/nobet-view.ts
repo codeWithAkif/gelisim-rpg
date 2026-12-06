@@ -19,7 +19,7 @@ import {
 import { ENEMIES } from "../content/world";
 import { hasBow } from "../engine/gear";
 import { structure, owned } from "../engine/engineering";
-import { spellOptions } from "../engine/magic";
+import { spellOptions, kilitliHtml } from "../engine/magic";
 import { artUrl, itemPic } from "./art";
 import { itemInfo } from "../engine/inventory";
 import { esc } from "./sketch";
@@ -41,7 +41,7 @@ function openNobetHubInner(cfg: Config, s: GameState, place: string, persist: ()
   const draw = () => {
     const sv = nobetSave(s); const can = canStartNobet(s, place);
     bg.innerHTML = `<div class="modal nobet-hub" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Nöbet</p><h2>${esc(site.name)}</h2>
-      <p style="margin:0">Kulenin tepesindesin. ${hasBow(s) ? "Yayınla menzilindekini vurursun" : "<b>Yayın yok: kule ok atmaz</b>; yalnız yanına gelene elindeki silahla vurursun"}. Büyülerinden bildiklerini kullanırsın: ${spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => o.spell.name).join(", ") || "henüz yok"}. Hazırladığın barikat ve tuzakları kurarsın. Düşenlerden kırıntı toplar, onunla güçlenirsin. Sayfa dolunca bir kart seçersin. Dalgalar bitmez; her dalgada daha hızlı ve daha sert gelirler. Her beş dalgada bir ödül var: ${site.purse.money} bakır ve yerin malından bir şey, ileride daha çok.</p>
+      <p style="margin:0">Kulenin tepesindesin. ${hasBow(s) ? "Yayınla menzilindekini vurursun" : "<b>Yayın yok: kule ok atmaz</b>; yalnız yanına gelene elindeki silahla vurursun"}. Büyülerinden bildiklerini kullanırsın: ${spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => o.spell.name).join(", ") || "henüz yok"}.${kilitliHtml(cfg, s, esc)} Hazırladığın barikat ve tuzakları kurarsın. Düşenlerden kırıntı toplar, onunla güçlenirsin. Sayfa dolunca bir kart seçersin. Dalgalar bitmez; her dalgada daha hızlı ve daha sert gelirler. Her beş dalgada bir ödül var: ${site.purse.money} bakır ve yerin malından bir şey, ileride daha çok.</p>
       ${artUrl(KULE_ART[place] ?? "") ? `<img class="story-art small" src="${artUrl(KULE_ART[place])}" alt="">` : ""}
       <div class="odds"><span>Rekor <b>${sv.best[place] ?? 0}. dalga</b></span><span>Nöbet <b>${sv.runs}</b></span><span>Enerji <b>−20</b></span></div>
       <p class="tiny muted" style="margin:0">Kırıntı, yükseltmeler ve kartlar yalnız bu nöbet için. Kalan: rekorun, beşer dalgada kese ve vücudunun gelişimi.</p>
