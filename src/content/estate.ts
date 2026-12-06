@@ -3,15 +3,17 @@
 import { GAME_ITEMS, ENEMIES } from "./world";
 
 /* ---------- rütbe ---------- */
-export interface RankDef { id: number; name: string; at: number; unlocks: string }
+/** Unvan için nüfuzdan başka şartlar: tamamlanmış kervan seferi, elindeki para, deftere yazılmış büyü sayısı (kademeli artar). */
+export interface RankKosul { sefer: number; para: number; buyu: number }
+export interface RankDef { id: number; name: string; at: number; unlocks: string; kosul?: RankKosul }
 // Eşikler hikâyeyle hizalı: Köy dostu annenin izi bulununca (ev ve adam ondan sonra), bir sonraki rütbe Bölüm 1 ortasından sonra.
 export const RANKS: RankDef[] = [
   { id: 0, name: "Yabancı", at: 0, unlocks: "Henüz kimse seni tanımıyor." },
   { id: 1, name: "Köy dostu", at: 22, unlocks: "Ev satın alabilirsin; bir adam tutabilirsin." },
-  { id: 2, name: "Taşpınar'ın adamı", at: 40, unlocks: "İşletme kurabilirsin; iki adam tutabilirsin." },
-  { id: 3, name: "Vadi ağası", at: 55, unlocks: "Evi büyütebilirsin; üç adam; ağır işler." },
-  { id: 4, name: "Bölgenin sözü geçeni", at: 95, unlocks: "Dört adam; büyük işletmeler; gece savunmalarını adamlarına devredebilirsin." },
-  { id: 5, name: "Diyar efendisi", at: 150, unlocks: "Beş adam. Sözün her yerde geçiyor." },
+  { id: 2, name: "Taşpınar'ın adamı", at: 40, unlocks: "İşletme kurabilirsin; iki adam tutabilirsin.", kosul: { sefer: 2, para: 60, buyu: 2 } },
+  { id: 3, name: "Vadi ağası", at: 55, unlocks: "Evi büyütebilirsin; üç adam; ağır işler.", kosul: { sefer: 6, para: 200, buyu: 5 } },
+  { id: 4, name: "Bölgenin sözü geçeni", at: 95, unlocks: "Dört adam; büyük işletmeler; gece savunmalarını adamlarına devredebilirsin.", kosul: { sefer: 14, para: 500, buyu: 10 } },
+  { id: 5, name: "Diyar efendisi", at: 150, unlocks: "Beş adam. Sözün her yerde geçiyor.", kosul: { sefer: 30, para: 1200, buyu: 18 } },
 ];
 
 /* ---------- ev ---------- */
