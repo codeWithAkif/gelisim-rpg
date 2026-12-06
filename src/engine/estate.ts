@@ -32,9 +32,21 @@ export function score(s: GameState): number {
   const quests = Object.values(s.quests).filter(q => q.status === "bitti" || (q.count ?? 0) > 0).length;
   return Math.floor(rep + quests * 2 + (e.house ? 8 + (e.house - 1) * 6 : 0) + Object.values(e.ventures!).reduce((n, v) => n + 5 * v.lv, 0) + e.heroes!.reduce((n, h) => n + 4 + h.lv, 0));
 }
-export function rankOf(s: GameState): { rank: RankDef; next?: RankDef; score: number; frac: number } {
-  const sc = score(s); const rank = [...RANKS].reverse().find(r => sc >= r.at)!; const next = RANKS.find(r => r.id === rank.id + 1);
-  return { rank, next, score: sc, frac: next ? (sc - rank.at) / (next.at - rank.at) : 1 };
+/** Bir unvanın nüfuz dışındaki şartlarından eksik olanlar (boşsa tamam). */
+export function rankEksik(s: GameState, r: RankDef): string[] {
+  const k = r.kosul; if (!k) return [];
+  const sefer = s.trade?.stats?.trips ?? 0, buyu = (s.spellbook ?? []).length; const out: string[] = [];
+  if (sefer < k.sefer) out.push(`kervan seferi ${sefer}/${k.sefer}`);
+  if (s.money < k.para) out.push(`para ${Math.floor(s.money)}/${k.para} bakır`);
+  if (buyu < k.buyu) out.push(`açık büyü ${buyu}/${k.buyu}`);
+  return out;
+}
+export function rankOf(s: GameState): { rank: RankDef; next?: RankDef; score: number; frac: number; eksik: string[] } {
+  const sc = score(s); let rank = RANKS[0];
+  for (const r of RANKS) { if (sc >= r.at && rankEksik(s, r).length === 0) rank = r; else break; }   // basamaklar atlanmaz: hepsi sırayla
+  const next = RANKS.find(r => r.id === rank.id + 1);
+  const eksik = next ? [...(sc < next.at ? [`nüfuz ${sc}/${next.at}`] : []), ...rankEksik(s, next)] : [];
+  return { rank, next, score: sc, frac: next ? Math.max(0, Math.min(1, (sc - rank.at) / (next.at - rank.at))) : 1, eksik };
 }
 export const rankNo = (s: GameState) => rankOf(s).rank.id;
 /** Diyar sekmesi "Köy dostu" olunca açılır (eski kayıtta evi ya da adamı olan için de açık). */

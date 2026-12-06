@@ -15,6 +15,7 @@ function rich(): GameState {
   const s = newGame(cfg, 8); s.location = "koy_meydani"; s.money = 1000; s.energy = 100;
   Object.assign(s.inventory, { odun: 30, ip: 20, deri: 10, demir_parca: 10 }); s.equipped.bag = "annenin_heybesi"; s.inventory.annenin_heybesi = 1;
   s.rep = { taspinar: { taninirlik: 40, guven: 20 } }; for (const q of ["mesaj", "kurt", "devriye", "agil_gecesi"]) s.quests[q] = { status: "bitti", count: 1 };
+  s.trade = { carts: 1, caravans: [], seq: 1, stats: { trips: 10, profitTrips: 8, robbed: 0, profit: 200 } }; s.spellbook = ["a", "b", "c", "d", "e", "f"];
   return s;
 }
 
@@ -80,4 +81,15 @@ test("Diyar Köy dostu olunca açılır; işletme ve görev panosu Karaçam'da (
   r.story.reached.push("k_varis"); expect(venturesOpen(r)).toBe(true);
   // eski kayıt: önceden kurulmuş işletmesi olan panoyu görmeye devam eder
   const old = newGame(cfg, 8); est(old).ventures!.agil = { lv: 1 } as never; expect(venturesOpen(old)).toBe(true);
+});
+
+test("unvan: nüfus yetse de sefer, para ve büyü şartı basamak basamak aranır", () => {
+  const r = rich(); r.rep = { taspinar: { taninirlik: 400, guven: 200 } };
+  expect(rankOf(r).rank.id).toBe(3);                              // 10 sefer, 6 büyü: Vadi ağası olur, Bölgenin sözü geçeni için yetmez
+  expect(rankOf(r).eksik.join(" ")).toMatch(/kervan seferi 10\/14/);
+  r.trade!.stats!.trips = 14; r.spellbook = Array.from({ length: 10 }, (_, i) => "s" + i); r.money = 250;
+  expect(rankOf(r).rank.id).toBe(3); expect(rankOf(r).eksik.join(" ")).toMatch(/para 250\/500/);
+  r.money = 600; expect(rankOf(r).rank.id).toBe(4);
+  expect(rankOf(r).eksik.join(" ")).toMatch(/kervan seferi 14\/30/);                 // efendi için çok daha fazlası lazım
+  expect(rankOf(r).eksik.join(" ")).toMatch(/açık büyü 10\/18/);
 });

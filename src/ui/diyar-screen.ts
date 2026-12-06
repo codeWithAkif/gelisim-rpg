@@ -33,7 +33,7 @@ function genelTab(_cfg: Config, s: GameState): string {
   return `<section class="sec"><h1>Diyar</h1><p class="lede">Tekrar eden işleri adamlarına bırakırsın.</p>
     <div class="card"><div class="entry-head"><span class="entry-title" style="font-size:26px">${esc(r.rank.name)}</span><span class="entry-meta">nüfuz ${r.score}${r.next ? ` / ${r.next.at}` : ""}</span></div>
       <div class="gb"><div class="gf" style="width:${Math.round(r.frac * 100)}%;background:var(--red)"></div></div>
-      <p class="tiny" style="margin:4px 0 0">${esc(r.rank.unlocks)}</p>${r.next ? `<p class="tiny muted" style="margin:0">Sıradaki: <b>${esc(r.next.name)}</b>: ${esc(r.next.unlocks)}</p>` : ""}
+      <p class="tiny" style="margin:4px 0 0">${esc(r.rank.unlocks)}</p>${r.next ? `<p class="tiny muted" style="margin:0">Sıradaki: <b>${esc(r.next.name)}</b>: ${esc(r.next.unlocks)}</p>${r.eksik.length ? `<p class="tiny red" style="margin:2px 0 0"><b>Eksik:</b> ${esc(r.eksik.join(" · "))}</p>` : ""}` : ""}
       <p class="tiny muted" style="margin:4px 0 0">Nüfuz; tanınırlık, güven, tamamlanan işler, evin, işletmelerin ve adamlarının toplamından gelir.</p></div></section>
     <section class="sec"><h2>Durum</h2><div class="odds">
       <span>Ev <b>${houseOf(s)?.name ?? "yok"}</b></span><span>İşletme <b>${Object.keys(e.ventures!).length}</b></span><span>Adam <b>${e.heroes!.length}/${heroLimit(s)}</b></span><span>Evcil <b>${(s.pet ? 1 : 0) + homePets(s).length}</b></span></div>
