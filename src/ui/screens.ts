@@ -5,7 +5,7 @@ import { notListesi } from "../engine/notlar";
 import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
 import { ISARETLER } from "../content/okuma";
-import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT } from "../engine/tattoo";
+import { yerSayisi, dovmeler, bosYer, dovmeGuc, DOVMECI_YER, FIYAT, SILME_FIYAT, YERLER, renkOf, ELEMENT_RENK, DOVME_ELEMENT, DOVME_BUYU } from "../engine/tattoo";
 import { kaynakAcik, kaynakId, KAYNAK_AYAR, kuralAcik, type Kural } from "../engine/kaynak";
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
@@ -34,7 +34,7 @@ import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, h
 import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds, isTwoHanded, WEAR_SLOTS, SLOT_NAMES, type GearSlot } from "../engine/gear";
 import { CHAPTERS, ELEMENT_PAGES } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS } from "../content/world";
-import { esc, inkBar, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS } from "./sketch";
+import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
 import { RELICS } from "../content/relics";
 import { REGION_NAMES } from "../content/map";
@@ -45,7 +45,7 @@ import { phase, PHASE_ICONS } from "./daylight";
 import { here, place, activityPlace, activityOpen, activityHere } from "../engine/travel";
 import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
-export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; bodyTab?: string; diyarTab?: string;
+export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
   exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
 
@@ -160,7 +160,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   ];
   if (s.knownElements.length) pages.push({ title: "Annem", html: `<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
   if (s.knownElements.length) pages.push({ title: "Büyüler", html: spellsPage(cfg, s, ui) });
-  if (yerSayisi(s) > 0) pages.push({ title: "Dövmeler", html: dovmePage(s) });
+  if (yerSayisi(s) > 0) pages.push({ title: "Dövmeler", html: dovmePage(s, ui) });
   if (notListesi(s).length) pages.push({ title: "Kenar notları", html: `<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
   if (relics.length) pages.push({ title: "Kadim", html: `<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
@@ -572,21 +572,37 @@ function petPage(_cfg: Config, s: GameState): string {
 
 /* ---------------- Büyüler (Defter sayfası): bildiğin dizilerin listesi ve deney ---------------- */
 /** Bir işaretin küçük çizimi (annenin defterindeki gibi). */
-export function runeSvg(id: string, size = 26): string {
+export function runeSvg(id: string, size = 26, renk?: string): string {
   const r = RUNES[id]; if (!r) return "";
   const pts = r.pts.map(([x, y]) => `${(2 + x * 20).toFixed(1)},${(2 + y * 20).toFixed(1)}`).join(" ");
-  return `<svg class="rune-glyph" width="${size}" height="${size}" viewBox="0 0 24 24" aria-label="${esc(r.name)}"><polyline points="${pts}" fill="none" stroke="${id.startsWith("f_") ? "var(--red)" : "var(--blue)"}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+  return `<svg class="rune-glyph" width="${size}" height="${size}" viewBox="0 0 24 24" aria-label="${esc(r.name)}"><polyline points="${pts}" fill="none" stroke="${renk ?? (id.startsWith("f_") ? "var(--red)" : "var(--blue)")}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 }
 function seqHtml(els: string[], form: string): string {
   return `<span class="spell-seq">${[...els, "f_" + form].map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span>`;
 }
-/** Dövmeler: yer sayısı, Lonca ve kendi rün kalıpları, silme. Dövmeci Karaçam'da. */
-function dovmePage(s: GameState): string {
-  const list = dovmeler(s).map(d => `<div class="entry"><div class="entry-head"><span class="entry-title">${d.kalip === "lonca" ? "Lonca kalıbı" : "Kendi rünün"}</span><span class="tiny muted">+${dovmeGuc(s, d).toFixed(1)} güç</span></div>
-    <div class="tiny muted">${d.kalip === "lonca" ? "Hızlı güç; her gün dünyaya borç yazar." : "Yavaş başlar, günle güçlenir; borçsuz."}</div>
-    ${s.location === DOVMECI_YER ? `<button class="chip" data-act="dovme-sil" data-id="${d.id}">Sil (${SILME_FIYAT} bakır)</button>` : ""}</div>`).join("");
-  const yap = s.location === DOVMECI_YER && bosYer(s) > 0 ? `<div class="chips"><button class="chip" data-act="dovme-yap" data-id="lonca">Lonca kalıbı (${FIYAT.lonca} bakır)</button><button class="chip" data-act="dovme-yap" data-id="kendi">Kendi rünün (${FIYAT.kendi} bakır)</button></div>` : `<p class="muted tiny" style="margin:6px 0 0">${s.location === DOVMECI_YER ? "Boş yerin yok." : "Dövmeci Karaçam'da."}</p>`;
-  return `<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${list}${yap}</section>`;
+/** Vücut çizimi: açık yerler seçilebilir, dolu yerlerde dövme kendi renginde görünür. */
+function dovmeBody(s: GameState, ui: UiState): string {
+  const acik = yerSayisi(s); const dol = dovmeler(s);
+  const g = [roughEllipse(100, 40, 20, 25, 1.4, 3), roughPath([[92, 64], [92, 74], [70, 82], [56, 96], [50, 140], [44, 186], [42, 222]], 1.4, 4), roughPath([[108, 64], [108, 74], [130, 82], [144, 96], [150, 140], [156, 186], [158, 222]], 1.4, 5), roughPath([[70, 96], [74, 150], [76, 196], [72, 250], [76, 300], [76, 348], [94, 350], [96, 300], [98, 214]], 1.4, 6), roughPath([[130, 96], [126, 150], [124, 196], [128, 250], [124, 300], [124, 348], [106, 350], [104, 300], [102, 214]], 1.4, 7)];
+  const svg = `<svg viewBox="0 0 200 380" width="200" height="380" class="dv-body" aria-hidden="true">${g.map(d => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>`).join("")}</svg>`;
+  const nokta = YERLER.map((y, i) => {
+    const d = dol.find(x => x.yer === y.id); const kilit = i >= acik; const sec = ui.dovmeYer === y.id;
+    const ic = d ? (d.kalip === "lonca" ? `<b style="color:${renkOf(d)}">L</b>` : [...(d.els ?? []), ...(d.form ? ["f_" + d.form] : [])].map(r => runeSvg(r, 16, r.startsWith("f_") ? renkOf(d) : ELEMENT_RENK[r])).join("")) : kilit ? "" : "+";
+    return `<button class="dv-slot ${d ? "full" : ""} ${kilit ? "lock" : ""} ${sec ? "sel" : ""}" style="left:${y.x / 2}%;top:${y.y / 380 * 100}%" ${kilit ? "disabled" : ""} data-act="dovme-yer" data-id="${y.id}" aria-label="${esc(y.ad)}${d ? " dolu" : kilit ? " kilitli" : " boş"}">${ic}</button>`;
+  }).join("");
+  return `<div class="dv-wrap">${svg}${nokta}</div>`;
+}
+/** Dövmeler: vücut, yer seçimi, Lonca ve kendi rün kalıpları, silme. Dövmeci Karaçam'da. */
+function dovmePage(s: GameState, ui: UiState = {}): string {
+  const yer = YERLER.find(y => y.id === ui.dovmeYer && YERLER.indexOf(y) < yerSayisi(s)); const d = yer ? dovmeler(s).find(x => x.yer === yer.id) : undefined;
+  const orada = s.location === DOVMECI_YER;
+  const adi = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? "Lonca kalıbı" : `Kendi rünün: ${[...(x.els ?? []).map(e => RUNES[e]?.name ?? e), ...(x.form ? [RUNES["f_" + x.form]?.name ?? x.form] : [])].join(" + ") || "işaretsiz"}`;
+  const etki = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? "Hızlı güç; her gün dünyaya borç yazar." : x.els?.length ? (x.form ? `Bu diziye uyan büyüde +%${Math.round(DOVME_BUYU * 100)} güç ve iki kat gelişim puanı (gün geçtikçe tavana yürür).` : `Bu elementin her büyüsünde +%${Math.round(DOVME_ELEMENT * 100)} güç (gün geçtikçe tavana yürür).`) : "Yavaş başlar, günle güçlenir; borçsuz.";
+  let panel = `<p class="muted tiny" style="margin:6px 0 0">${yerSayisi(s) ? "Vücutta bir yere dokun." : "Henüz dövme yeri açılmadı."}</p>`;
+  if (yer && d) panel = `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(yer.ad)}: ${esc(adi(d))}</span><span class="tiny muted">+${dovmeGuc(s, d).toFixed(1)} güç</span></div><div class="tiny muted">${esc(etki(d))}</div>${orada ? `<button class="chip" data-act="dovme-sil" data-id="${d.id}">Sil (${SILME_FIYAT} bakır)</button>` : ""}</div>`;
+  else if (yer) panel = `<div class="entry"><div class="entry-title">${esc(yer.ad)} boş</div>${orada ? `<div class="chips"><button class="chip" data-act="dovme-ciz">Kendi rünün: çiz (${FIYAT.kendi} bakır)</button><button class="chip" data-act="dovme-yap" data-id="lonca">Lonca kalıbı (${FIYAT.lonca} bakır)</button></div><p class="tiny muted" style="margin:4px 0 0">Kendi rünün: bildiğin bir elementi çiz (yalnız ateş: bütün ateş büyülerine +%${Math.round(DOVME_ELEMENT * 100)}), sonra biçim ekle (ateş + hilal: Ateş topu +%${Math.round(DOVME_BUYU * 100)}, iki kat gelişim).</p>` : `<p class="tiny muted" style="margin:4px 0 0">Dövmeci Karaçam'da.</p>`}</div>`;
+  const ozet = dovmeler(s).filter(x => !yer || x.yer !== yer.id).map(x => `<div class="tiny muted">${esc(YERLER.find(y => y.id === x.yer)?.ad ?? "Eski dövme")}: ${esc(adi(x))}</div>`).join("");
+  return `<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${dovmeBody(s, ui)}${panel}${ozet}</section>`;
 }
 /** Büyüye kendi adını ver (rün stüdyosu). */
 function adHtml(s: GameState, id: string): string {

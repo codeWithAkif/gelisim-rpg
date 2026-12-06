@@ -871,3 +871,11 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .gel-bar { flex: 1; height: 8px; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; }
 .gel-bar i { display: block; height: 100%; background: var(--blue); }
 .gel-list { margin: 4px 0 0; padding-left: 16px; }
+
+.dv-wrap { position: relative; width: 200px; height: 380px; margin: 8px auto; }
+.dv-body { display: block; }
+.dv-slot { position: absolute; transform: translate(-50%, -50%); min-width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--blue); background: rgba(255,255,255,.35); color: var(--blue); font: 20px/1 var(--hand, inherit); display: flex; align-items: center; justify-content: center; gap: 1px; padding: 0 4px; }
+.dv-slot.full { border-style: solid; border-color: var(--ink); background: rgba(255,255,255,.6); }
+.dv-slot.lock { opacity: .25; border-style: dotted; }
+.dv-slot.sel { box-shadow: 0 0 0 3px var(--red); }
+.dv-canvas { width: 100%; max-width: 280px; height: 190px; touch-action: none; border: 2px dashed var(--ink-soft); border-radius: 10px; background: rgba(255,255,255,.4); display: block; margin: 6px auto; }

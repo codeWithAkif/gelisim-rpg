@@ -7,9 +7,19 @@ import { gorevNo as yeniNo, egriNo } from "./curve";
 /** Dövme eşikleri eski (32 görevli) sırayla yazıldı: yeni numara eski sıraya çevrilir. */
 const gorevNo = (s: GameState) => egriNo(yeniNo(s));
 import { borcEkle } from "./borc";
+import { spellSequence } from "./synthesis";
 
 export type Kalip = "lonca" | "kendi";
-export interface Dovme { id: number; kalip: Kalip; gun: number }
+export interface Dovme { id: number; kalip: Kalip; gun: number; yer?: string; els?: string[]; form?: string }
+/** Vücutta dövme yerleri (ön görünüş; x, y 200×380 çizim kutusunda). Yer sayısı kadarı sırayla açılır. */
+export const YERLER: { id: string; ad: string; x: number; y: number }[] = [
+  { id: "sag_kol", ad: "Sağ kol", x: 58, y: 130 }, { id: "sol_kol", ad: "Sol kol", x: 142, y: 130 }, { id: "gogus", ad: "Göğüs", x: 100, y: 108 },
+  { id: "karin", ad: "Karın", x: 100, y: 160 }, { id: "sag_el", ad: "Sağ el", x: 48, y: 196 }, { id: "sol_el", ad: "Sol el", x: 152, y: 196 },
+  { id: "sag_bacak", ad: "Sağ bacak", x: 86, y: 270 }, { id: "sol_bacak", ad: "Sol bacak", x: 114, y: 270 },
+];
+/** Element renkleri: ateş turuncu, toprak kahve, su turkuaz, hava gri-mavi, ayaz açık mavi, şimşek sarı. */
+export const ELEMENT_RENK: Record<string, string> = { el_ates: "#E2701F", el_toprak: "#7A5230", el_su: "#1FA7B5", el_hava: "#8FA3B0", el_ayaz: "#7FC4E6", el_simsek: "#E5C21F" };
+export const renkOf = (d: Dovme) => d.kalip === "lonca" ? "#6B5E4A" : ELEMENT_RENK[d.els?.[0] ?? ""] ?? "#3A2E22";
 export const DOVMECI_YER = "karacam";
 export const FIYAT: Record<Kalip, number> = { lonca: 25, kendi: 40 };
 export const SILME_FIYAT = 20;
@@ -25,12 +35,20 @@ export const bosYer = (s: GameState) => yerSayisi(s) - dovmeler(s).length;
 /** Lonca kalıpları G17–19'da kilitli: silinemez. */
 export const loncaKilitli = (s: GameState) => { const g = gorevNo(s); return g >= 17 && g <= 19; };
 
-export function dovmeYaptir(s: GameState, kalip: Kalip): { ok: true } | { ok: false; hata: string } {
+export function dovmeYaptir(s: GameState, kalip: Kalip, o: { yer?: string; els?: string[]; form?: string } = {}): { ok: true } | { ok: false; hata: string } {
   if (s.location !== DOVMECI_YER) return { ok: false, hata: "Dövmeci Karaçam'da." };
   if (bosYer(s) <= 0) return { ok: false, hata: yerSayisi(s) === 0 ? "Henüz dövme yeri açılmadı." : "Boş yerin yok." };
+  const yerler = YERLER.slice(0, yerSayisi(s)); const secildi = !!o.yer;
+  const yer = o.yer ?? yerler.find(y => !dovmeler(s).some(d => d.yer === y.id))?.id;   // yer verilmezse ilk boş yer (eski çağrılar)
+  if (!yer || !yerler.some(y => y.id === yer)) return { ok: false, hata: "Önce vücutta bir yer seç." };
+  if (dovmeler(s).some(d => d.yer === yer)) return { ok: false, hata: "Bu yer dolu." };
+  if (kalip === "kendi" && secildi) {
+    if (!o.els?.length) return { ok: false, hata: "Önce rünü çiz." };
+    if (!o.els.every(e => s.knownElements.includes(e))) return { ok: false, hata: "Bilmediğin bir element çizdin." };
+  }
   if (s.money < FIYAT[kalip]) return { ok: false, hata: `${FIYAT[kalip]} bakır gerekir.` };
   if (kalip === "lonca" && gorevNo(s) >= 17 && gorevNo(s) <= 19) return { ok: false, hata: "Lonca yeni kalıp vermiyor." };
-  s.money -= FIYAT[kalip]; s.dovmeler ??= []; s.dovmeSeq = (s.dovmeSeq ?? 0) + 1; s.dovmeler.push({ id: s.dovmeSeq, kalip, gun: s.day }); return { ok: true };
+  s.money -= FIYAT[kalip]; s.dovmeler ??= []; s.dovmeSeq = (s.dovmeSeq ?? 0) + 1; s.dovmeler.push({ id: s.dovmeSeq, kalip, gun: s.day, yer, ...(kalip === "kendi" && o.els?.length ? { els: o.els, form: o.form } : {}) }); return { ok: true };
 }
 export function dovmeSil(s: GameState, id: number): { ok: true } | { ok: false; hata: string } {
   const d = dovmeler(s).find(x => x.id === id); if (!d) return { ok: false, hata: "Böyle bir dövme yok." };
@@ -46,6 +64,21 @@ export function dovmeGuc(s: GameState, d: Dovme): number {
 }
 export const toplamDovmeGuc = (s: GameState) => dovmeler(s).reduce((a, d) => a + dovmeGuc(s, d), 0);
 /** Büyü çarpanı (kaynakGuc ile çarpılır): tüm sahneler aynı. */
-export const dovmeCarpan = (s: GameState) => 1 + dovmeler(s).reduce((a, d) => a + (d.kalip === "lonca" ? BUYU_CARPAN_LONCA : BUYU_CARPAN_KENDI * (dovmeGuc(s, d) / KENDI_TAVAN * 2)), 0);
+export const dovmeCarpan = (s: GameState) => 1 + dovmeler(s).reduce((a, d) => a + (d.kalip === "lonca" ? BUYU_CARPAN_LONCA : d.els?.length ? 0 : BUYU_CARPAN_KENDI * (dovmeGuc(s, d) / KENDI_TAVAN * 2)), 0);
+/** Kendi rünün: yalnız element çizdiysan o elementin her büyüsü (+%10); element ve biçim çizdiysan tam o büyü (+%25 güç, iki kat gelişim puanı). Güç gün geçtikçe tavana yürür. */
+export const DOVME_ELEMENT = 0.10, DOVME_BUYU = 0.25;
+export function dovmeEslesme(s: GameState, spellId: string): { guc: number; tam: boolean } {
+  const q = spellSequence(spellId); if (!q) return { guc: 0, tam: false };
+  let guc = 0, tam = false;
+  for (const d of dovmeler(s)) {
+    if (d.kalip !== "kendi" || !d.els?.length) continue;
+    const f = 0.5 + 0.5 * Math.min(1, dovmeGuc(s, d) / KENDI_TAVAN);
+    const ayniEl = d.els.length === q.els.length && d.els.every(e => q.els.includes(e));
+    if (d.form && ayniEl && d.form === q.form) { guc += DOVME_BUYU * f; tam = true; }
+    else if (!d.form && d.els.every(e => q.els.includes(e))) guc += DOVME_ELEMENT * f;
+  }
+  return { guc, tam };
+}
+export const dovmeBuyu = (s: GameState, spellId: string) => 1 + dovmeEslesme(s, spellId).guc;
 /** Uykuda: Lonca dövmeleri dünyaya borç yazar. */
 export function dovmeGun(s: GameState) { const n = dovmeler(s).filter(d => d.kalip === "lonca").length; if (n) borcEkle(s, n * LONCA_BORC_GUN); }
