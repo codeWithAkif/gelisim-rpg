@@ -583,7 +583,7 @@ function seqHtml(els: string[], form: string): string {
 /** Vücut çizimi: açık yerler seçilebilir, dolu yerlerde dövme kendi renginde görünür. */
 function dovmeBody(s: GameState, ui: UiState): string {
   const acik = yerSayisi(s); const dol = dovmeler(s);
-  const svg = `<img class="dv-body" src="${artUrl("vucut_insan") ?? ""}" alt="İnsan vücudu" draggable="false">`;
+  const svg = `<img class="dv-body" src="${artUrl("vucut_deri") ?? ""}" alt="İnsan vücudu" draggable="false">`;
   const nokta = YERLER.map((y, i) => {
     const d = dol.find(x => x.yer === y.id); const kilit = i >= acik; const sec = ui.dovmeYer === y.id;
     const ic = d ? (d.kalip === "lonca" ? `<b style="color:${renkOf(d)}">L</b>` : [...(d.els ?? []), ...(d.form ? ["f_" + d.form] : [])].map(r => runeSvg(r, 16, r.startsWith("f_") ? renkOf(d) : ELEMENT_RENK[r])).join("")) : kilit ? "" : "+";

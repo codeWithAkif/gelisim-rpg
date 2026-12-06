@@ -13,9 +13,9 @@ export type Kalip = "lonca" | "kendi";
 export interface Dovme { id: number; kalip: Kalip; gun: number; yer?: string; els?: string[]; form?: string }
 /** Vücutta dövme yerleri; x, y vücut resminin yüzdesi (Vücut sayfasındaki resim). Yer sayısı kadarı sırayla açılır. */
 export const YERLER: { id: string; ad: string; x: number; y: number }[] = [
-  { id: "sag_kol", ad: "Sağ kol", x: 21, y: 33 }, { id: "sol_kol", ad: "Sol kol", x: 79, y: 33 }, { id: "gogus", ad: "Göğüs", x: 50, y: 25 },
-  { id: "karin", ad: "Karın", x: 50, y: 42 }, { id: "sag_el", ad: "Sağ el", x: 13, y: 51 }, { id: "sol_el", ad: "Sol el", x: 87, y: 51 },
-  { id: "sag_bacak", ad: "Sağ bacak", x: 40, y: 64 }, { id: "sol_bacak", ad: "Sol bacak", x: 60, y: 64 },
+  { id: "sag_kol", ad: "Sağ kol", x: 29, y: 31 }, { id: "sol_kol", ad: "Sol kol", x: 71, y: 31 }, { id: "gogus", ad: "Göğüs", x: 50, y: 24 },
+  { id: "karin", ad: "Karın", x: 50, y: 37 }, { id: "sag_el", ad: "Sağ el", x: 11, y: 52 }, { id: "sol_el", ad: "Sol el", x: 91, y: 52 },
+  { id: "sag_bacak", ad: "Sağ bacak", x: 41, y: 64 }, { id: "sol_bacak", ad: "Sol bacak", x: 59, y: 64 },
 ];
 /** Element renkleri: ateş turuncu, toprak kahve, su turkuaz, hava gri-mavi, ayaz açık mavi, şimşek sarı. */
 export const ELEMENT_RENK: Record<string, string> = { el_ates: "#E2701F", el_toprak: "#7A5230", el_su: "#1FA7B5", el_hava: "#8FA3B0", el_ayaz: "#7FC4E6", el_simsek: "#E5C21F" };
