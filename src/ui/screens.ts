@@ -583,12 +583,11 @@ function seqHtml(els: string[], form: string): string {
 /** Vücut çizimi: açık yerler seçilebilir, dolu yerlerde dövme kendi renginde görünür. */
 function dovmeBody(s: GameState, ui: UiState): string {
   const acik = yerSayisi(s); const dol = dovmeler(s);
-  const g = [roughEllipse(100, 40, 20, 25, 1.4, 3), roughPath([[92, 64], [92, 74], [70, 82], [56, 96], [50, 140], [44, 186], [42, 222]], 1.4, 4), roughPath([[108, 64], [108, 74], [130, 82], [144, 96], [150, 140], [156, 186], [158, 222]], 1.4, 5), roughPath([[70, 96], [74, 150], [76, 196], [72, 250], [76, 300], [76, 348], [94, 350], [96, 300], [98, 214]], 1.4, 6), roughPath([[130, 96], [126, 150], [124, 196], [128, 250], [124, 300], [124, 348], [106, 350], [104, 300], [102, 214]], 1.4, 7)];
-  const svg = `<svg viewBox="0 0 200 380" width="200" height="380" class="dv-body" aria-hidden="true">${g.map(d => `<path d="${d}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linecap="round"/>`).join("")}</svg>`;
+  const svg = `<img class="dv-body" src="${artUrl("vucut_insan") ?? ""}" alt="İnsan vücudu" draggable="false">`;
   const nokta = YERLER.map((y, i) => {
     const d = dol.find(x => x.yer === y.id); const kilit = i >= acik; const sec = ui.dovmeYer === y.id;
     const ic = d ? (d.kalip === "lonca" ? `<b style="color:${renkOf(d)}">L</b>` : [...(d.els ?? []), ...(d.form ? ["f_" + d.form] : [])].map(r => runeSvg(r, 16, r.startsWith("f_") ? renkOf(d) : ELEMENT_RENK[r])).join("")) : kilit ? "" : "+";
-    return `<button class="dv-slot ${d ? "full" : ""} ${kilit ? "lock" : ""} ${sec ? "sel" : ""}" style="left:${y.x / 2}%;top:${y.y / 380 * 100}%" ${kilit ? "disabled" : ""} data-act="dovme-yer" data-id="${y.id}" aria-label="${esc(y.ad)}${d ? " dolu" : kilit ? " kilitli" : " boş"}">${ic}</button>`;
+    return `<button class="dv-slot ${d ? "full" : ""} ${kilit ? "lock" : ""} ${sec ? "sel" : ""}" style="left:${y.x}%;top:${y.y}%" ${kilit ? "disabled" : ""} data-act="dovme-yer" data-id="${y.id}" aria-label="${esc(y.ad)}${d ? " dolu" : kilit ? " kilitli" : " boş"}">${ic}</button>`;
   }).join("");
   return `<div class="dv-wrap">${svg}${nokta}</div>`;
 }

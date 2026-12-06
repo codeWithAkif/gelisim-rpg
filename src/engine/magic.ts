@@ -196,3 +196,11 @@ export function failedCast(s: GameState, b: Battle, reason: string): string {
   p.acted = true; s.mana = Math.max(0, s.mana - 3); b.stats.casts++;
   const text = `Büyü söndü. ${reason}`; b.log.unshift(text); return text;
 }
+
+/** Bildiğin ama ustalığı yetmediği için savaşta kullanamayacağın büyüler ve sebebi (dört sahnede aynı uyarı). Mana yokluğu sayılmaz. */
+export function kilitliBuyular(cfg: Config, s: GameState): { id: string; name: string; reason: string }[] {
+  return spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => !o.ok && o.known && o.reason).map(o => ({ id: o.spell.id, name: o.spell.name, reason: o.reason! }));
+}
+export const kilitliHtml = (cfg: Config, s: GameState, esc: (t: string) => string): string => {
+  const k = kilitliBuyular(cfg, s); return k.length ? `<p class="tiny red" style="margin:4px 0 0"><b>Henüz kullanamazsın:</b> ${k.map(x => `${esc(x.name)} (${esc(x.reason)})`).join(", ")}. Çalışarak ustalığını artır.</p>` : "";
+};

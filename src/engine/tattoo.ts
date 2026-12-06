@@ -11,11 +11,11 @@ import { spellSequence } from "./synthesis";
 
 export type Kalip = "lonca" | "kendi";
 export interface Dovme { id: number; kalip: Kalip; gun: number; yer?: string; els?: string[]; form?: string }
-/** Vücutta dövme yerleri (ön görünüş; x, y 200×380 çizim kutusunda). Yer sayısı kadarı sırayla açılır. */
+/** Vücutta dövme yerleri; x, y vücut resminin yüzdesi (Vücut sayfasındaki resim). Yer sayısı kadarı sırayla açılır. */
 export const YERLER: { id: string; ad: string; x: number; y: number }[] = [
-  { id: "sag_kol", ad: "Sağ kol", x: 58, y: 130 }, { id: "sol_kol", ad: "Sol kol", x: 142, y: 130 }, { id: "gogus", ad: "Göğüs", x: 100, y: 108 },
-  { id: "karin", ad: "Karın", x: 100, y: 160 }, { id: "sag_el", ad: "Sağ el", x: 48, y: 196 }, { id: "sol_el", ad: "Sol el", x: 152, y: 196 },
-  { id: "sag_bacak", ad: "Sağ bacak", x: 86, y: 270 }, { id: "sol_bacak", ad: "Sol bacak", x: 114, y: 270 },
+  { id: "sag_kol", ad: "Sağ kol", x: 21, y: 33 }, { id: "sol_kol", ad: "Sol kol", x: 79, y: 33 }, { id: "gogus", ad: "Göğüs", x: 50, y: 25 },
+  { id: "karin", ad: "Karın", x: 50, y: 42 }, { id: "sag_el", ad: "Sağ el", x: 13, y: 51 }, { id: "sol_el", ad: "Sol el", x: 87, y: 51 },
+  { id: "sag_bacak", ad: "Sağ bacak", x: 40, y: 64 }, { id: "sol_bacak", ad: "Sol bacak", x: 60, y: 64 },
 ];
 /** Element renkleri: ateş turuncu, toprak kahve, su turkuaz, hava gri-mavi, ayaz açık mavi, şimşek sarı. */
 export const ELEMENT_RENK: Record<string, string> = { el_ates: "#E2701F", el_toprak: "#7A5230", el_su: "#1FA7B5", el_hava: "#8FA3B0", el_ayaz: "#7FC4E6", el_simsek: "#E5C21F" };
