@@ -6,6 +6,7 @@ import type { GameState } from "./state";
 import { GAME_ITEMS, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR } from "../content/world";
 import { GEAR, type GearMeta } from "../content/gear";
 import { bilemePay } from "./hazirlik";
+import { ustaPay } from "./usta";
 
 export type GearSlot = "head" | "armor" | "legs" | "hands" | "trinket1" | "trinket2" | "weapon" | "offhand" | "bow";
 export const WEAR_SLOTS: GearSlot[] = ["head", "armor", "legs", "hands", "trinket1", "trinket2"];
@@ -45,7 +46,7 @@ export interface WeaponSet { dmg: number; crit: number; name: string; dual: bool
 /** Elindekiler: tek silah, iki silah (sol el yarım vurur, isabet biraz düşer), iki elli ya da kalkanlı. */
 /** Demircilik bilen silahının ağzını bakımlı tutar: yakın dövüş silahı vuruşu seviye 100'de +%25. */
 /** Bileme: demircilik bilgisi ve Kemal'in bilediği silah (hazirlik.ts). Dört sahne silahı weaponSet'ten okur. */
-export const honeMul = (s: GameState) => 1 + (s.attrs.demircilik?.level ?? 0) / 400 + bilemePay(s);
+export const honeMul = (s: GameState) => 1 + (s.attrs.demircilik?.level ?? 0) / 400 + bilemePay(s) + ustaPay(s);
 export function weaponSet(cfg: Config, s: GameState): WeaponSet {
   const w = s.equipped.weapon, o = s.equipped.offhand;
   const nm = (id: string) => GAME_ITEMS[id]?.name ?? cfg.item.get(id)?.name ?? id;

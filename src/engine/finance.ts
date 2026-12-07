@@ -4,6 +4,7 @@ import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, repOf } from "./state";
 import { itemInfo, freeCount, removeItem } from "./inventory";
 import { Rng } from "./rng";
+import { dostluk } from "./dostluk";
 import { NPC_PLACE } from "../content/map";
 import { MARKETS, GAME_ITEMS, CONFIG_PRICES } from "../content/world";
 
@@ -72,24 +73,31 @@ export interface Partner {
 }
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 export const PARTNERS: Partner[] = [
-  { id: "suru", npc: "hasan", name: "Hasan'ın sürüsü", min: 10, max: 60, rate: 0.06, risk: 0.08, loss: 0.25,
+  { id: "suru", npc: "hasan", name: "Hasan'ın sürüsü", min: 10, max: 60, rate: 0.04, risk: 0.08, loss: 0.25,
     desc: "Sürüye ortak olursun: kuzu ve yün satışından pay. Az ama düzenli getirir; kurtlar dadanırsa kuzu gider.",
     goodNews: ["İki kuzu doğdu.", "Yün iyi fiyata gitti.", "Hasan peynir sattı."], badNews: ["Kurtlar bir kuzuyu kaptı.", "Bir koyun uçurumdan düştü."],
     unlock: s => done(s, "kurt") ? null : "Önce Hasan'ın kurt derdine yardım et", safer: s => done(s, "akyele") },
-  { id: "demirhane", npc: "kemal", name: "Kemal'in demirhanesi", min: 20, max: 100, rate: 0.065, risk: 0.05, loss: 0.2,
+  { id: "demirhane", npc: "kemal", name: "Kemal'in demirhanesi", min: 20, max: 100, rate: 0.0375, risk: 0.05, loss: 0.2,
     desc: "Ocağa kömür ve demir alırsın; Kemal'in sattığı her nal ve bıçaktan payın olur.",
     goodNews: ["Kemal köyün bütün atlarını nalladı.", "Bir kervan bıçak sipariş etti."], badNews: ["Körük yırtıldı, iş durdu.", "Bir parti demir çatladı."],
     unlock: s => repOf(s, "taspinar", "guven") >= 4 ? null : "Taşpınar'da güven 4 gerekir" },
-  { id: "han", npc: "yaren", name: "Yaren'in hanı", min: 20, max: 120, rate: 0.07, risk: 0.04, loss: 0.15,
+  { id: "han", npc: "yaren", name: "Yaren'in hanı", min: 20, max: 120, rate: 0.038, risk: 0.04, loss: 0.15,
     desc: "Hanın yeni odalarına ortak olursun. Kervan geldikçe kazanır; kış uzarsa yolcu azalır.",
     goodNews: ["Han tıklım tıklım doldu.", "Bir tüccar haftalığını peşin ödedi."], badNews: ["Kar yolları kapattı, oda boş kaldı.", "Bir yolcu parasını ödemeden kaçtı."],
     unlock: s => s.story.reached.includes("k_varis") ? null : "Karaçam'a git" },
-  { id: "kervan", npc: "selim", name: "Selim'in kervanı", min: 30, max: 250, rate: 0.12, risk: 0.14, loss: 0.4,
+  { id: "kervan", npc: "selim", name: "Selim'in kervanı", min: 30, max: 250, rate: 0.09, risk: 0.14, loss: 0.4,
     desc: "Kervana mal koyarsın; kârı büyük, ama yolda haydut var. Kervanı bir kez korumuş olman güven verir.",
     goodNews: ["Kervan baharatla döndü.", "Kumaş iki katına satıldı.", "Selim yeni bir müşteri buldu."], badNews: ["Haydutlar bir arabayı soydu.", "Yükün yarısı yolda ıslandı."],
     unlock: s => done(s, "kervan") ? null : "Önce Selim'in kervanını koru", safer: s => done(s, "lonca_defteri") },
 ];
 export const partner = (id: string) => PARTNERS.find(p => p.id === id);
+/** Ortaklık oyuncunun emeğiyle büyür: ortağınla dostluğun (onun işlerini yaptıkça artar, 0–10) getiriyi ×0,6 ile ×1,4 arasında ölçekler.
+ *  Oturup beklemek, oynayarak kazanmaktan az getirir (tests/ekonomi.test.ts). Beklenen günlük getiri dostluk 5'te %2–3,2. */
+export const ORTAK_DOST_TABAN = 0.6, ORTAK_DOST_ADIM = 0.08;
+export const ortakCarpan = (s: GameState, p: Partner) => ORTAK_DOST_TABAN + ORTAK_DOST_ADIM * Math.max(0, Math.min(10, dostluk(s, p.npc)));
+export const ortakOran = (s: GameState, p: Partner) => p.rate * ortakCarpan(s, p);
+/** Beklenen günlük getiri (anaparaya oran): kazanç − kötü gece kaybı. */
+export const ortakBeklenen = (s: GameState, p: Partner) => ortakOran(s, p) * (1 - p.risk * (p.safer?.(s) ? 0.5 : 1)) - p.risk * (p.safer?.(s) ? 0.5 : 1) * p.loss;
 export function partnerAt(placeId: string) { return PARTNERS.filter(p => NPC_PLACE[p.npc] === placeId); }
 export function stake(s: GameState, id: string) { return s.partners?.[id]?.amount ?? 0; }
 /** Ortaklık fikri tüccar şehri Karaçam'da gelir (Bölüm 2); daha önce kurulmuş paylar işlemeye devam eder. */
@@ -137,7 +145,7 @@ export function nightlyFinance(s: GameState): NightLine[] {
       if (st.amount <= 0) delete s.partners![id];
     } else {
       // küçük paylar kaybolmasın: bakırın kesirleri birikir, bütün bakır olunca eline geçer
-      st.acc = (st.acc ?? 0) + st.amount * p.rate * (0.5 + rng.next());
+      st.acc = (st.acc ?? 0) + st.amount * ortakOran(s, p) * (0.5 + rng.next());
       const gain = Math.floor(st.acc); st.acc -= gain;
       if (gain <= 0) { out.push({ partner: p.name, text: `İyi geçti; payın birikiyor (bir bakırın %${Math.round(st.acc * 100)}'i).`, amount: 0 }); continue; }
       s.money += gain; st.earned += gain;

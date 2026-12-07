@@ -33,13 +33,26 @@ export function rollFoes(s: GameState, ids: string[], key: string): string[] {
   return [...bosses, ...out];
 }
 
-/** Gece işinin ve fazladan düşmanın getirisi: daha çok para ve tanınırlık. */
-export interface Bonus { night: boolean; extraFoes: number }
-export function bonusOf(s: GameState, base: string[], actual: string[]): Bonus {
-  return { night: isNight(s), extraFoes: Math.max(0, actual.length - base.length) };
+/** Gece işinin, fazladan düşmanın ve savaşın temizliğinin getirisi: daha çok (ya da daha az) para ve tanınırlık. */
+export interface Bonus { night: boolean; extraFoes: number; kayip?: number }
+/** Savaşın temizliği para ödülünü ölçekler: kayıp = savaşta giden can / en yüksek can. Dört sahne (altıgen, barikat, gizlenme, harabe baskını)
+ *  aynı eşikleri kullanır; harabedeki "Temiz savunma" (scavenge.ts raidBonus) da %15 / %40'tır. İyi oynayan daha çok kazanır. */
+export const BASARI: readonly { en: number; carpan: number; ad: string }[] = [
+  { en: 0.15, carpan: 1.4, ad: "Temiz iş" }, { en: 0.4, carpan: 1.15, ad: "İyi iş" }, { en: 0.75, carpan: 1, ad: "" }, { en: Infinity, carpan: 0.7, ad: "Ucu ucuna" },
+];
+export const basari = (kayip?: number) => kayip === undefined ? null : BASARI.find(b => kayip <= b.en)!;
+/** Küçük ödüllerde de fark hissedilsin: başarı payı en az 5 bakırlık ödül üstünden hesaplanır. */
+export const BASARI_TABAN = 5;
+export function basariPayi(baseMoney: number, kayip?: number): number {
+  const b = basari(kayip); if (!b || b.carpan === 1 || baseMoney <= 0) return 0;
+  const v = Math.round(Math.max(BASARI_TABAN, baseMoney) * (b.carpan - 1));
+  return b.carpan > 1 ? Math.max(1, v) : Math.max(-(baseMoney - 1), Math.min(-1, v));   // ucu ucuna: ödülün en az 1 bakırı kalır
+}
+export function bonusOf(s: GameState, base: string[], actual: string[], kayip?: number): Bonus {
+  return { night: isNight(s), extraFoes: Math.max(0, actual.length - base.length), ...(kayip === undefined ? {} : { kayip }) };
 }
 export function bonusMoney(baseMoney: number, b: Bonus): number {
-  return (b.night ? Math.max(2, Math.ceil(baseMoney * 0.6)) : 0) + b.extraFoes * 2;
+  return (b.night ? Math.max(2, Math.ceil(baseMoney * 0.6)) : 0) + b.extraFoes * 2 + basariPayi(baseMoney, b.kayip);
 }
 
 /* ---------- savaş şekilleri ---------- */

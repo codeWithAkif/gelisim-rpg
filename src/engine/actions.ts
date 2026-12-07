@@ -1,4 +1,5 @@
 // Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+import { USTA_YER, USTA_KADEME, ustaSiradaki, ustaYapilir, ustaSeviye } from "./usta";
 import { barikatAcik, BARIKAT_KILIT } from "./encounter";
 import { isaretlerAt, okunabilir } from "./okuma";
 import type { Config } from "./config";
@@ -27,7 +28,7 @@ import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hu
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al";
+  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
 }
 /** Bulunduğun yerde yapılabilecekler, önem sırasıyla. */
@@ -56,6 +57,10 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   for (const i of isaretlerAt(s, placeId)) { const c = okunabilir({ ...s, location: placeId } as GameState, i.id); out.push({ act: "oku", id: i.id, label: `İşareti oku: ${i.ad}`, sub: c.ok ? "Bir rün işareti" : (placeId === s.location ? "Maddelerini henüz tanımıyorsun" : "Oraya git"), disabled: c.ok && placeId === s.location ? undefined : (placeId === s.location ? c.reason : "Oraya git"), primary: i.sahne !== undefined }); }
   for (const p of papersAt(s, placeId)) out.push({ act: "paper", id: p.id, label: `Satın al: ${p.name}`, sub: `${p.seller} · ${p.cost} bakır`, disabled: placeId === s.location ? (s.money >= p.cost ? undefined : `${p.cost} bakır gerekir; cebinde ${s.money} var`) : "Oraya git", primary: true });
   if (placeId === s.location) { const f = feastHere(s); if (f) out.push({ act: "feast", id: "", label: `Zengin sofra (${f.cost} bakır)`, sub: "Bu gece uykuda kasların %25 daha çok gelişir", disabled: s.feast === s.day ? "Bu akşam zaten doydun" : s.money < f.cost ? `${f.cost} bakır gerekir` : undefined }); }
+  // usta işi: Kemal silahını parayla yeniden döver (geç oyunda para güce dönüşür)
+  if (placeId === USTA_YER && (s.story?.reached ?? []).includes(USTA_KADEME[0].tas)) { const k = ustaSiradaki(s);
+    if (k) { const c = placeId === s.location ? ustaYapilir(s) : { ok: false as const, reason: "Oraya git" };
+      out.push({ act: "usta", id: "", label: `Usta işi: silahını dövdür (${k.fiyat} bakır)`, sub: `Silah hasarı kalıcı +%${Math.round(k.pay * 100)} · ${ustaSeviye(s)}/${USTA_KADEME.length} kademe`, disabled: c.ok ? undefined : c.reason }); } }
   for (const p of partnerAt(placeId)) { const lock = partnerLock(s, p); const st = stake(s, p.id);
     if (!lock || st) out.push({ act: "partner", id: p.id, label: `Ortaklık: ${p.name}`, sub: st ? `Payın: ${st} bakır` : `En az ${p.min} bakır` }); }
   for (const pt of Object.values(PET_TYPES)) if (pt.shop === placeId) { const c = canAdopt(s, pt.id, placeId); out.push({ act: "pet-adopt", id: pt.id, label: `Yavru al: ${pt.species}`, sub: `${pt.price} bakır · ${pt.role}`, disabled: c.ok ? undefined : c.reason }); }

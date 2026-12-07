@@ -362,3 +362,12 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 
 ## Kurallar yavaş açılır
 `engine/kaynak.ts` `KURAL_ACILIS`: VER (Annenin mektubu), TUT ve kelime çözücü (Su), BAĞLA (Annem), EĞER (O gece), DÖN (Kendi rünün). Kilitliyken kural dört sahnede de etkisizdir ve Büyüler sayfasında düğmesi görünmez; sayfada "yeni kural açılacak" notu çıkar. Açılışlar kilometre taşı metinlerinde söylenir.
+
+## Ekonomi (iyi oynayan daha çok kazanır)
+
+Kural: para oyuncunun becerisiyle ve emeğiyle gelsin; oturup beklemek oynamaktan az getirsin. Test `tests/ekonomi.test.ts`.
+
+- **Savaşın temizliği** (`encounter.ts` `BASARI`, `basariPayi`): görev savaşında giden can / en yüksek can ≤ %15 "Temiz iş" ×1,4; ≤ %40 "İyi iş" ×1,15; ≤ %75 ×1; fazlası "Ucu ucuna" ×0,7 (ödülün en az 1 bakırı kalır). Küçük ödüllerde fark en az 5 bakır üstünden hesaplanır. Altıgen savaş, barikat ve gizlenme aynı kuralı kullanır; harabe baskınındaki "Temiz savunma" aynı eşiklerdedir.
+- **Ortaklıklar** (`finance.ts`): beklenen getiri yaklaşık yarıya indi; getiri ortakla dostluğa göre ×0,6–1,4 (`ortakCarpan`). Pencerede günlük getiri ve pusu/kötü geceyi hesaba katan "Beklenen" görünür. Dostluk 5'te dördünün en çok parayla toplamı günde ~11 bakır.
+- **Kervan planı** (`trade.ts` `beklenenKar`): "Pususuz kâr" yanında pusuyu ve korumaların gücünü hesaba katan "Beklenen" kâr. Taşpınar → Karaçam tek araba deri: korumasız ~−2, iki muhafızla ~+12. Kâr etmeyecek seferde uyarı çıkar.
+- **Usta işi** (`usta.ts`): Kemal'in demirhanesinde silah dört kademe yeniden dövülür (60/120/200/300 bakır, her biri kalıcı +%5 hasar, Karaçam, Kar geçidi, Ardıç ve Defterin planından sonra açılır). Silah çarpanına (`gear.ts` `honeMul`) girer, dört sahne aynı.
