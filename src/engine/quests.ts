@@ -1,6 +1,6 @@
 // Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
 import type { Config } from "./config";
-import { type Bonus, bonusMoney } from "./encounter";
+import { type Bonus, bonusMoney, basari } from "./encounter";
 import { type GameState, addRep, log, repOf, DAY_MINUTES, NIGHT_START } from "./state";
 import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
@@ -97,7 +97,8 @@ function tesekkur(cfg: Config, s: GameState, def: QuestDef, count: number, bonus
   const extra = bonus ? bonusMoney(def.rewards.money ?? 0, bonus) : 0;
   const para = Math.round((def.rewards.money ?? 0) * (tepki(s, def.giverNpc) === "korku" ? 0.5 : 1));
   s.money += para + extra;
-  const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
+  const neden = [bonus?.night ? "Gece işi" : "", bonus?.extraFoes ? "beklenenden kalabalıktı" : "", basari(bonus?.kayip)?.ad ?? ""].filter(Boolean).join(", ");
+  const bonusText = extra && neden ? `${neden.charAt(0).toUpperCase()}${neden.slice(1)}: ${extra > 0 ? "+" : "−"}${Math.abs(extra)} bakır.` : undefined;
   if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
   const dostOnce = dostluk(s, def.giverNpc); const dostSon = dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);

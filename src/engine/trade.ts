@@ -89,7 +89,7 @@ export const routeNeed = (s: GameState, a: Region, b: Region) => { const r = rou
 export const muhafizUcret = (days: number, n: number) => Math.max(0, n) * MUHAFIZ.gunluk * days;
 
 export interface CaravanOpt { muhafiz?: number; eslik?: boolean }
-export interface CaravanPlan { ok: boolean; reason?: string; cost: number; fee: number; units: number; carts: number; days: number; danger: number; threat: string; ambush: number; power: number; need: number; estimate: number; doluluk: number }
+export interface CaravanPlan { ok: boolean; reason?: string; cost: number; fee: number; units: number; carts: number; days: number; danger: number; threat: string; ambush: number; power: number; need: number; estimate: number; doluluk: number; beklenen: number }
 export function planCaravan(s: GameState, to: Region, cargo: Record<string, number>, guards: string[], opt: CaravanOpt = {}): CaravanPlan {
   const from = postAt(s.location); const muh = Math.max(0, Math.min(MUHAFIZ.enCok, opt.muhafiz ?? 0));
   const units = Object.values(cargo).reduce((a, b) => a + Math.max(0, b), 0);
@@ -101,7 +101,8 @@ export function planCaravan(s: GameState, to: Region, cargo: Record<string, numb
   const estimate = Object.entries(cargo).reduce((n, [id, k]) => n + sellTotal(s, to, id, k), 0);
   const danger = from && r ? routeDanger(s, from, to) : 0;
   const doluluk = from && r ? yolDoluluk(s, from, to) : 0;
-  const base: CaravanPlan = { ok: false, cost, fee, units, carts: Math.ceil(units / CART_CAP), days: r?.days ?? 0, danger, threat: r?.threat ?? "", ambush: r && from ? routeAmbush(s, from, to, scout) : 0, power, need: r && from ? routeNeed(s, from, to) : 0, estimate, doluluk };
+  const base: CaravanPlan = { ok: false, cost, fee, units, carts: Math.ceil(units / CART_CAP), days: r?.days ?? 0, danger, threat: r?.threat ?? "", ambush: r && from ? routeAmbush(s, from, to, scout) : 0, power, need: r && from ? routeNeed(s, from, to) : 0, estimate, doluluk, beklenen: 0 };
+  base.beklenen = beklenenKar(base);
   if (!tradeOpen(s)) return { ...base, reason: "Ticareti Karaçam'ın tüccarlarından öğrenirsin" };
   if (!from) return { ...base, reason: "Kervan bir ticaret yerinden çıkar" };
   if (s.journey) return { ...base, reason: "Yoldasın" };
@@ -114,6 +115,15 @@ export function planCaravan(s: GameState, to: Region, cargo: Record<string, numb
   for (const id of guards) { const h = heroOf(s, id); if (!h) return { ...base, reason: "Böyle bir adamın yok" }; if (h.status !== "evde") return { ...base, reason: `${heroDef(id)!.name} şu an boşta değil` }; }
   if (opt.eslik && tradeOf(s).caravans.some(c => c.eslik)) return { ...base, reason: "Zaten bir kervana eşlik ediyorsun" };
   return { ...base, ok: true };
+}
+/** Pusuyu hesaba katan beklenen kâr: tahmini satış − maliyet − (pusu × püskürtülememe × yağma oranı × satış).
+ *  Kural nightlyTrade ile aynı: gereken güç ×0,7–1,3 oynar; püskürtülemeyen pusu yükün %35–85'ini götürür. Atla yetişip kurtarmak hesaba katılmaz. */
+export function beklenenKar(p: Pick<CaravanPlan, "estimate" | "cost" | "ambush" | "power" | "need">): number {
+  if (!p.need) return p.estimate - p.cost;
+  const oran = p.power / p.need;
+  const puskurt = Math.max(0, Math.min(1, (oran - 0.7) / 0.6));
+  const yagma = Math.max(0.35, Math.min(0.85, 0.35 + 0.5 * (1 - oran)));
+  return Math.round(p.estimate * (1 - p.ambush * (1 - puskurt) * yagma) - p.cost);
 }
 /** Oyuncu kervanla giderse korumaya kattığı güç (kılıç, yay, büyü ve savaş deneyimi). */
 export function oyuncuGucu(s: GameState): number {

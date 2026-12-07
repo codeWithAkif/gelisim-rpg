@@ -1,5 +1,5 @@
 // Dövme sistemi (Faz 5): rünleri derine yazarsın. Yer sayısı hikâyeyle açılır; iki kalıp vardır.
-//  · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19'da kilitlenir (silinemez).
+//  · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19'da kilitlenir (silinemez) ve söner (gücü düşer, loncaSonme).
 //  · Kendi rünün: yavaş başlar, gün geçtikçe güçlenir, borçsuz.
 // Saf kural dosyası (DOM yok). Güç, kaynak.ts'teki büyü çarpanına ve eğrideki oyuncu gücüne girer (dört sahne aynı değeri okur).
 import type { GameState } from "./state";
@@ -57,14 +57,21 @@ export function dovmeSil(s: GameState, id: number): { ok: true } | { ok: false; 
   if (s.money < SILME_FIYAT) return { ok: false, hata: `Silmek ${SILME_FIYAT} bakır.` };
   s.money -= SILME_FIYAT; s.dovmeler = dovmeler(s).filter(x => x.id !== id); return { ok: true };
 }
+/** Lonca kalıbı gücünü Büyük Ocak'tan çeker. Ayazkale'de (eski G17–19, yeni G34–36) Ocak zayıfladıkça kalıp söner:
+ *  hedef eğrideki güç kaybı (15 → 11 → 10 → 8) buradan gelir. Sönen kalıp bir daha tam yanmaz; yerine kendi rünün yazılır.
+ *  Kendi rününü seçen oyuncu bu kaybı yaşamaz (oyuncunun kendi seçimi). Dört sahne aynı değeri okur. */
+export const LONCA_SONME: readonly [number, number][] = [[17, 0.55], [18, 0.45], [19, 0.2]];
+export function loncaSonme(s: GameState): number {
+  const g = gorevNo(s); let k = 1; for (const [no, v] of LONCA_SONME) if (g >= no) k = v; return k;
+}
 /** Bir dövmenin güç puanı (eğri ölçeğinde). */
 export function dovmeGuc(s: GameState, d: Dovme): number {
   // DÖN dövmeye yazılır (G23): ilk dengeli DÖN atışından sonra kendi rünün tavanı 1,5 kat
-  return d.kalip === "lonca" ? LONCA_GUC : Math.min(KENDI_TAVAN * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1), KENDI_BASLA + KENDI_ARTIS_GUN * Math.max(0, s.day - d.gun) * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1));
+  return d.kalip === "lonca" ? LONCA_GUC * loncaSonme(s) : Math.min(KENDI_TAVAN * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1), KENDI_BASLA + KENDI_ARTIS_GUN * Math.max(0, s.day - d.gun) * (s.story?.flags.don_ilk !== undefined ? 1.5 : 1));
 }
 export const toplamDovmeGuc = (s: GameState) => dovmeler(s).reduce((a, d) => a + dovmeGuc(s, d), 0);
 /** Büyü çarpanı (kaynakGuc ile çarpılır): tüm sahneler aynı. */
-export const dovmeCarpan = (s: GameState) => 1 + dovmeler(s).reduce((a, d) => a + (d.kalip === "lonca" ? BUYU_CARPAN_LONCA : d.els?.length ? 0 : BUYU_CARPAN_KENDI * (dovmeGuc(s, d) / KENDI_TAVAN * 2)), 0);
+export const dovmeCarpan = (s: GameState) => 1 + dovmeler(s).reduce((a, d) => a + (d.kalip === "lonca" ? BUYU_CARPAN_LONCA * loncaSonme(s) : d.els?.length ? 0 : BUYU_CARPAN_KENDI * (dovmeGuc(s, d) / KENDI_TAVAN * 2)), 0);
 /** Kendi rünün: yalnız element çizdiysan o elementin her büyüsü (+%10); element ve biçim çizdiysan tam o büyü (+%25 güç, iki kat gelişim puanı). Güç gün geçtikçe tavana yürür. */
 export const DOVME_ELEMENT = 0.10, DOVME_BUYU = 0.25;
 export function dovmeEslesme(s: GameState, spellId: string): { guc: number; tam: boolean } {
