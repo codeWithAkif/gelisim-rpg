@@ -3,7 +3,7 @@
 Bu belge bir plandır; kodlama henüz başlamadı. Her faz ayrı bir sürüm olarak yayınlanır. Kararlar bu konuşmalarda alındı.
 
 ## Verilmiş kararlar
-1. **Lonca dövmeleri kilitlenir** (silinmez). Oyuncunun para ve malzeme verip yaptırdığı dövme boşa gitmez. Güç kaybı G17–19'da kilitlenmeyle olur; G22'den sonra borçsuz biçimde yeniden açılır.
+1. **Lonca dövmeleri kilitlenir** (silinmez). Oyuncunun para ve malzeme verip yaptırdığı dövme boşa gitmez. Güç kaybı G17–19'da kilitlenmeyle olur: kalıp gücünü Büyük Ocak'tan çektiği için Ayazkale'de söner (`tattoo.ts` `LONCA_SONME`: gücün %55'i, %45'i, %20'si kalır; büyü çarpanı da aynı oranda). Üç kalıplı oyuncunun gücü 15 → 11 → 10 → 8 iner (`tests/tattoo.test.ts`). Kendi rününü seçen bu kaybı yaşamaz. G22'den sonra borçsuz biçimde yeniden açılır.
 2. **Görev sayısı 32.** Dağılım: Bölüm 1 → 8, Bölüm 2 → 8, Bölüm 3 → 6, Bölüm 4 → 10. Mevcut kilometre taşları (varis … d_bahar, ~31) buna uydurulur; yan hikâye taşlarından bir kısmı birleşir.
 3. **AI en sonda ve isteğe bağlı.** Çekirdek sistem (rün dili, rün stüdyosu, dövmeler) AI olmadan tam çalışır.
 4. `docs/modlar.md` içindeki "kalıcı güçlenme eklenmez" kuralı **yalnız harabe için** geçerlidir; dövme sınırlı bir istisnadır (sınırlı yer, silmek bedelli).
