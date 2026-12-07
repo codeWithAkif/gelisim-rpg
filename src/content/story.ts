@@ -6,6 +6,7 @@
 // Ana cümle Barlas Yasası'dır (scenes.ts MOTTO); yalnız açılışta ve finalde duyulur.
 //
 // Bölümler tanınırlık basamaklarını izler: köy → tüccar şehri → lordun kalesi → başkent.
+import { YAN_MILESTONES } from "./yan-hikaye";
 import type { GameState } from "../engine/state";
 
 export interface IntroPage { art: "defter" | "yangin" | "kar" | "yol"; title: string; text: string }
@@ -206,6 +207,9 @@ export const CHAPTERS: Chapter[] = [
     ],
   },
 ];
+
+// Yan hikâye dizileri (Gece Kedileri, Sarnıç Okulu, Gülizar'ın kardeşi) ilgili bölümlerin sonuna eklenir.
+for (const ch of CHAPTERS) { const ek = YAN_MILESTONES[ch.id as keyof typeof YAN_MILESTONES]; if (ek) ch.milestones.push(...ek); }
 
 /** Element sayfaları: annenin defterinden açılan notlar. */
 export const ELEMENT_PAGES: Record<string, string> = {

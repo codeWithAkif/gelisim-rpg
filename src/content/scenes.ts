@@ -23,6 +23,7 @@ export interface Spot { x: number; y: number; label: string; text: string }   //
 export interface Scene { id: string; beats: Beat[] }
 
 import { TASPINAR_SCENES, TASPINAR_SPEAKERS } from "./taspinar-sahne";
+import { YAN_SCENES, YAN_SPEAKERS } from "./yan-hikaye";
 const m = (text: string, center = false): Beat => ({ t: "metin", text, center });
 const anne = (text: string): Beat => ({ t: "metin", text, voice: "anne", center: true });
 const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
@@ -1034,7 +1035,7 @@ export const SCENES: Record<string, Scene> = {
     soz("selim", "Ama sen onu tutmadın; yola çıkardın. Haydutlar artık bu kapının kimin olduğunu biliyor."),
   ] },
 };
-Object.assign(SCENES, TASPINAR_SCENES);
+Object.assign(SCENES, TASPINAR_SCENES, YAN_SCENES);
 
 /** Konuşanın görünen adı ve portresi: "sen" oyuncudur. */
 export const SPEAKERS: Record<string, { name: string; portrait?: string }> = {
@@ -1052,6 +1053,7 @@ export const SPEAKERS: Record<string, { name: string; portrait?: string }> = {
   sungur: { name: "Vezir Sungur" },
   tolga: { name: "Dövmeci Tolga" },
   ...TASPINAR_SPEAKERS,
+  ...YAN_SPEAKERS,
 };
 
 /** Sis oyunu: çan sesi hangi yandan gelir (0 sol, 1 sağ). Tohumdan, art arda aynı yan en çok iki kez. */

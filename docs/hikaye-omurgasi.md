@@ -80,3 +80,15 @@ Final Bölüm 4'te olur. Bugünkü Bölüm 5 (Eksik Rün) sahneleri Bölüm 4'ü
 - Bölüm 2: Kor taşı sandıklarında ve Lonca defterinin altında aynı mühür. Selim'in anlattığı annem-Sungur ortaklığı.
 - Bölüm 3: Kayhan'ın kalesine gelen bir yardım kervanı: Sungur'un ocağı bir köyü kıştan kurtarıyor. Okur Sungur'a hak verir.
 - Bölüm 4: Yüz yüze. "Senin yüzünü on iki yıldır arıyorum."
+
+## Yan hikâye dizileri (`src/content/yan-hikaye.ts`)
+
+Her dizi kendi içinde başlar, bir yerde kıvrılır, biter ve bir kadim eşya verir. Ana hikâyenin gizli gerçeğine bir tuğla koyar ama onu açık etmez.
+
+| Dizi | Nerede, ne zaman | Kıvrım | Ana hikâyeye bağı | Ödül |
+|---|---|---|---|---|
+| Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Çalınan kor taşları ısı vermez, çeker; ambarın kapısını Kedilere Lonca'nın kendisi açmış | Taşlar Ocak hesabının parçası: ısı yoksuldan çekilip yukarı gider; aracının defterinde Taşpınar'daki sayımcının payı | Kedi pençesi |
+| Sarnıç Okulu (büyücüler okulu) | Karaçam sarnıcı → Ardıç Kül mahallesi | Muhbir en sevilen öğrenci Toprak; ona para veren adam "en soğuk elleri" arıyor | Sungur açık hesabı (oyuncuyu) arıyor; Toprak oyuncuyu da söylemiş | Derya'nın tebeşiri |
+| Gülizar'ın kardeşi | Ayazkale, kule içinden sonra | Ilgaz donarak değil okla ölmüş; okçu Lonca'nın gümrükçüsü | Lonca annenin mektuplarını yıllarca durdurmuş; on bir mektup oyuncuya yazılmış | Annenin mektupları |
+
+Seçimler (`YAN_SECIM`): gk_durust/gk_casus, gk_derya/gk_selim, so_alev/so_birak, so_affet/so_kov. Kazanç ve dostluk verir, bir kez işlenir.

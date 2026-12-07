@@ -1,4 +1,5 @@
 import { TASPINAR_NPCS, TASPINAR_QUESTS, TASPINAR_OYUN, TASPINAR_KAZANC, type Oyun } from "./taspinar";
+import { YAN_QUESTS, YAN_NPCS } from "./yan-hikaye";
 import { CHAPTER_MAPS, CHAPTER_QUESTS, CHAPTER_NPCS, CHAPTER_ENEMIES } from "./chapters";
 // Oyun tarafı içerik: config editöründe henüz ekranı olmayan veriler.
 // İleride editöre "Dünya" sekmesi eklenince buradan taşınacak.
@@ -267,8 +268,8 @@ export const MAPS: Record<string, BattleMap> = {
 };
 export const MAP_CHARS: Record<string, Terrain> = { ".": "cayir", ",": "uzun_ot", "~": "camur", "^": "kaya", T: "tepe", "=": "su", "*": "agac", k: "kar" };
 Object.assign(MAPS, CHAPTER_MAPS);
-QUESTS.push(...TASPINAR_QUESTS, ...CHAPTER_QUESTS);
+QUESTS.push(...TASPINAR_QUESTS, ...CHAPTER_QUESTS, ...YAN_QUESTS);
 for (const q of QUESTS) { if (TASPINAR_OYUN[q.id]) q.oyun = TASPINAR_OYUN[q.id]; if (TASPINAR_KAZANC[q.id]) q.rewards.gains = { ...TASPINAR_KAZANC[q.id], ...q.rewards.gains }; }
-NPCS.push(...TASPINAR_NPCS, ...CHAPTER_NPCS);
+NPCS.push(...TASPINAR_NPCS, ...CHAPTER_NPCS, ...YAN_NPCS);
 Object.assign(ENEMIES, CHAPTER_ENEMIES);
 for (const id of ["kar_kurdu"]) ENEMIES[id].weakPoints = ENEMIES.kurt.weakPoints;
