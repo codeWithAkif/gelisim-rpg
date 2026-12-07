@@ -34,7 +34,8 @@ export interface Milestone {
 }
 export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean }
 
-const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
+// teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
+const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
 const has = (s: GameState, m: string) => s.story.reached.includes(m);
 
 export const CHAPTERS: Chapter[] = [

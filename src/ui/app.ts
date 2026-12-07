@@ -6,7 +6,7 @@ import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
-import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, type RewardReport } from "../engine/quests";
+import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport } from "../engine/quests";
 import { maxHp } from "../engine/combat";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
@@ -224,6 +224,10 @@ export function startApp(root: HTMLElement) {
   }
   /** Yeni kilometre taşlarını ve ilk kez açılan sistemleri sırayla "Yeni sayfa" olarak gösterir. */
   function storyTick(after?: () => void) {
+    // işi verenin yanına vardın: bekleyen ödülü verir (iş başka yerde bitmişti)
+    const tb = teslimBurada(s)[0];
+    if (tb) { const r = teslimEt(cfg, s, tb)!; const qd = QUESTS.find(q => q.id === tb)!; persist(); render(); sfx("coin");
+      modal(`<p class="hand muted" style="margin:0">Teslim</p><h2>${esc(qd.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: () => storyTick(after) }]); return; }
     // sahnesi olan sayfalar pencere yerine sahne olarak oynar; zaten oynandıysa (açılış gibi) atlanır
     const story = advanceStory(s);
     const scened = story.filter(m => m.scene && SCENES[m.scene]);
@@ -703,7 +707,7 @@ export function startApp(root: HTMLElement) {
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
       ${itemRows ? `<div class="reward-items">${itemRows}<p class="hand red" style="margin:2px 0 0">Çanta'ya bak: yeni eşyalarına dokunup ne işe yaradığını oku.</p></div>` : ""}
       ${r.puan !== undefined ? `<p class="hand" style="margin:0">Oyun puanın: <b>%${Math.round(r.puan * 100)}</b>${r.puan >= 0.7 ? " (kazanç arttı)" : ""}</p>` : ""}
-      <p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>
+      ${r.teslim ? `<p class="hand red" style="margin:0">Ödülü ${esc(r.teslim.kim)} verecek: ${esc(r.teslim.yer)} tarafına dön.</p>` : `<p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>`}
       ${r.dost && r.dost.n > 0 ? `<p class="hand" style="margin:0">Dostluk: ${esc(r.dost.ad)} <b>+${r.dost.n}</b> (toplam ${r.dost.toplam}/10)</p>` : ""}
       ${r.relics.map(x => `<div class="relic-card"><div class="relic-glow"></div><div><p class="hand red" style="margin:0">Kadim eşya</p><h3>${esc(x.name)}</h3><p class="tiny" style="margin:0">${esc(x.desc)}</p></div></div>`).join("")}
       ${Object.keys(r.gains).length ? `<h3>${r.relics.length ? "Güç sıçraması" : "Öğrendiklerin"}</h3>${gainList(cfg, r.gains, 8)}` : ""}`;

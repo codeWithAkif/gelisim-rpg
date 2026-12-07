@@ -130,6 +130,8 @@ export interface QuestDef {
   rewards: { items?: Record<string, number>; money?: number; note: string; gains?: Record<string, number>; relics?: string[]; pet?: string };
   /** Yol azığı: işi veren, işin yeri kendi yanı değilse, eline yola çıkarken verir (iş alınınca çantaya girer). */
   azik?: { items: Record<string, number>; note: string };
+  /** Ödülü veren işin yerinde değil: iş bitince ona dönülür, ödül ve teşekkür onun yanında verilir. */
+  teslim?: boolean;
   requires?: string[];
   repeatable?: boolean;
   after?: string;        // bu hikâye sayfasına ulaşılmadan görünmez (bölüm kilidi)
@@ -179,7 +181,7 @@ export const QUESTS: QuestDef[] = [
     rewards: { items: { deri: 1, peynir: 1 }, money: 3, note: "Sabah Hasan ağılı saydı: tek kuzu eksik değil. Bir deri, bir peynir ve üç bakır." },
   },
   {
-    id: "kurt_izi", title: "Kurtlar nereden geliyor?", giverNpc: "hasan", importance: "onemli", scene: "karaca", minutes: 60, requires: ["kurt"], after: "t_fisilti", at: "koru", doneText: "İzleri sür",
+    id: "kurt_izi", teslim: true, title: "Kurtlar nereden geliyor?", giverNpc: "hasan", importance: "onemli", scene: "karaca", minutes: 60, requires: ["kurt"], after: "t_fisilti", at: "koru", doneText: "İzleri sür",
     text: "\"Bu dağda otuz yıldır çobanım, hiç bu kadar kurt görmedim,\" diyor Hasan. İzler Meşe korusunun kuzeyine çıkıyor. Nereden geldiklerini bul.",
     rewards: { money: 3, gains: { iz_surme: 1.5, koku: 0.8 }, note: "İzleri sürmek sana iz okumayı öğretti. Hasan üç bakır verdi." },
     afterText: "İzler korunun kuzeyinde, eski bir kaya yarığında bitiyor. Yarığın ağzında, yazın ortasında donmuş bir karaca yatıyor; tüyleri kırağı tutmuş. Kurtlar avlarının peşinden aşağı inmiş.",
@@ -197,7 +199,7 @@ export const QUESTS: QuestDef[] = [
     afterText: "Zehra uzun süre sustu. \"Kuzeyde ısı çekiliyor. Önce otlar, sonra karacalar, sonra kurtlar iniyor. Sürüyü Akyele dediğimiz yaşlı bir dişi yönetiyor; boynunda beyaz yele var. O düşerse sürü dağılır, yoksa her gece yenisi gelir.\"",
   },
   {
-    id: "akyele", title: "Sürünün başı", giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], after: "t_hazirlik", at: "koru",
+    id: "akyele", title: "Sürünün başı", teslim: true, giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], after: "t_hazirlik", at: "koru",
     text: "Muhtar Ayşe köyü topladı: kurtlar artık köyün tavuklarına iniyor. Akyele'nin inine git ve sürüyü dağıt. Kolay olmayacak; hazırlanmadan gitme.",
     battle: { enemies: ["akyele", "kurt", "kurt"], map: "in" },
     rewards: { items: { kurt_postu: 1 }, money: 15, relics: ["akyele_disi"], note: "Köy on beş bakır topladı. Akyele'nin postu artık senin." },

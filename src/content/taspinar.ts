@@ -44,7 +44,7 @@ const Q = (id: string, after: string, o: Omit<QuestDef, "id" | "after" | "story"
   ({ importance: "basit", story: true, ...o, id, after });
 
 export const TASPINAR_QUESTS: QuestDef[] = [
-  Q("t_firin", "iz", { title: "Soğuyan fırın", giverNpc: "fadime", at: "koru", minutes: 60, doneText: "Dal topla",
+  Q("t_firin", "iz", { teslim: true, title: "Soğuyan fırın", giverNpc: "fadime", at: "koru", minutes: 60, doneText: "Dal topla",
     text: "Fırıncı Fadime'nin fırını bu hafta ısı tutmuyor; hamur kabarmıyor. Koruda kuru dal topla, fırına götür. Pazar günü Lonca'nın sayımcısı geliyor.",
     rewards: { items: { ekmek: 2 }, money: 2, note: "Fadime ekmeği uzattı: \"Bedava değil, emeğinin karşılığı.\"" },
     afterText: "Fadime'nin fırını kırk yıldır ilk kez soğudu. Sayımcı pazar günü gelecek; Fadime'nin gözü kolumda kaldı." }),
@@ -56,7 +56,7 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     text: "Demirci Kemal Lonca'nın siparişine yetişemiyor; körüğü tek başına çevirmek zor. Öğleden sonra körüğü çevir.",
     rewards: { items: { deri: 1 }, money: 4, note: "Kemal ellerini bir bezle sildi: \"Fena değilsin.\"" },
     afterText: "Kemal sayımcı için dövme iğnesi döküyor. Boş kolumu gördü: \"Pazar günü kolunu sar. Yanık de.\"" }),
-  Q("t_boya", "t_demir", { title: "Mor mürekkep", giverNpc: "nuri", at: "koru", minutes: 60, doneText: "Çiçek topla",
+  Q("t_boya", "t_demir", { teslim: true, title: "Mor mürekkep", giverNpc: "nuri", at: "koru", minutes: 60, doneText: "Çiçek topla",
     text: "Ressam Nuri mürekkep için mor çiçek istiyor. Koruda ve dere kenarında topla.",
     rewards: { items: { elma: 2 }, money: 3, note: "Nuri çiçeklere uzun uzun baktı: \"Tam aradığım renk.\"" },
     afterText: "Nuri Ardıç'ta Lonca'nın dövme kalıplarını çizermiş. Bir dövmeyi taklit edebilir; mürekkep üç gün durur." }),
@@ -64,7 +64,7 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     text: "Meydandaki çeşmenin oluğu çatlamış. Dülger Veli tek başına kaldıramıyor; tahtayı tutmana yardım et.",
     rewards: { items: { ip: 2 }, money: 3, note: "Veli çakılı kazığı gösterdi: \"Geceleri kurtlar iniyor. Hepsi bir şey çakıyor.\"" },
     afterText: "Veli kurtların ben geldim geleli indiğini söyledi, sonra sustu. Sayımcının yabancıları sorduğunu biliyor." }),
-  Q("t_keci", "t_dulger", { title: "Kaybolan keçi", giverNpc: "hasan", at: "koru", minutes: 60, doneText: "Keçiyi ara",
+  Q("t_keci", "t_dulger", { teslim: true, title: "Kaybolan keçi", giverNpc: "hasan", at: "koru", minutes: 60, doneText: "Keçiyi ara",
     text: "Elif'in keçisi Benek akşam dönmemiş. Koruda izlerini ara ve eve getir.",
     rewards: { items: { ekmek: 1 }, money: 2, note: "Elif keçiye sarıldı. Hasan başını salladı." },
     afterText: "Elif'in annesi hasta. Elif: \"Annem diyor ki sen geldin, ev soğudu.\" Hasan onu eve yolladı." }),
@@ -76,7 +76,7 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     text: "Pazar günü. Lonca'nın sayımcısı gelecek. Muhtar Ayşe tezgâhları dizdiriyor; kimin nerede duracağını o söylüyor, sen taşı.",
     rewards: { items: { ekmek: 1, peynir: 1 }, money: 4, note: "Ayşe kulağına eğildi: \"İyi dayandın.\"" },
     afterText: "Sayımcı Bedri kolumdaki sahte dövmeye parmağını sürdü. Fadime onu ekmekle uzaklaştırdı. Ama biri ona yabancıdan söz etmiş." }),
-  Q("t_un", "t_pazar", { title: "Sayımcının defteri", giverNpc: "omer", at: "koy_meydani", minutes: 60, doneText: "Çuvalları taşı",
+  Q("t_un", "t_pazar", { teslim: true, title: "Sayımcının defteri", giverNpc: "omer", at: "koy_meydani", minutes: 60, doneText: "Çuvalları taşı",
     text: "Sayımcının payı unla ödenecek. Ömer'in çuvallarını dereden meydana taşı.",
     rewards: { items: { ekmek: 2 }, money: 4, note: "Ömer ilk kez gülümsedi. \"Güvenilir adamsın.\"" },
     afterText: "Sayımcının defterinde: \"Yabancı bir genç, ağılda kalıyor. Söyleyen: V.\" Altında Vezir Sungur'un emri: \"Soğuk nerede başlarsa dövmesiz orada aranacak.\"" }),

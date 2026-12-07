@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
-import { questList, acceptQuest, completeQuest, walkQuest } from "../src/engine/quests";
+import { questList, acceptQuest, completeQuest, walkQuest, teslimBurada, teslimEt } from "../src/engine/quests";
 import { grantRelic, hasRelic } from "../src/engine/relics";
 import { createBattle, player, enemies, playerAttack, enemyTurn, dist } from "../src/engine/combat";
 import { QUESTS, MAPS, ENEMIES } from "../src/content/world";
@@ -28,6 +28,10 @@ test("kurt zinciri: izler → donmuş karaca → Akyele; sonunda devriye biter",
   expect(s.attrs.ates.level).toBeCloseTo(ates, 5);           // kor taşı hikâye sahnesinde verilir
   expect(s.journal.kurt).toEqual(expect.arrayContaining(["boyun", "burun", "arka_bacak"]));
   expect(status(s, "devriye")).toBe("bitti");                     // sürü dağıldı
+  // Akyele koruda yenildi; ödülü köy meydanında Ayşe verir (teslim)
+  expect(r.teslim?.kim).toBe("Muhtar Ayşe"); expect(s.inventory.kurt_postu ?? 0).toBe(0);
+  s.location = "koy_meydani"; expect(teslimBurada(s)).toEqual(["akyele"]);
+  const t = teslimEt(cfg, s, "akyele")!; expect(t.money).toBeGreaterThan(0); expect(teslimBurada(s)).toEqual([]);
   expect(s.inventory.kurt_postu).toBe(1);
 });
 

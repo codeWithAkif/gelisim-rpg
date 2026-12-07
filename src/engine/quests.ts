@@ -4,7 +4,8 @@ import { type Bonus, bonusMoney } from "./encounter";
 import { type GameState, addRep, log, repOf, DAY_MINUTES, NIGHT_START } from "./state";
 import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
-import { REGION_NAMES } from "../content/map";
+import { REGION_NAMES, NPC_PLACE } from "../content/map";
+import { place } from "./travel";
 import { applyGain, type GainReport } from "./progression";
 import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
@@ -45,11 +46,44 @@ export function acceptQuest(s: GameState, id: string): string | undefined {
   }
 }
 
-export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number }
+export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number; teslim?: { kim: string; yer: string } }
 export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bonus, puan?: number): RewardReport {
   const def = QUESTS.find(q => q.id === id)!;
   const count = (s.quests[id]?.count ?? 0) + 1;
   s.quests[id] = { status: "bitti", count };
+  // yaşadığın her şey (öğrendiklerin, bulduğun kadim eşya) hemen; teşekkür (itibar, eşya, para, dostluk) işi verenden gelir
+  const gains: GainReport = {};
+  for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n * (puan === undefined ? 1 : 0.6 + 0.8 * puan), gains);
+  const relics: Relic[] = [];
+  for (const r of def.rewards.relics ?? []) { const g = grantRelic(cfg, s, r, gains); if (g) relics.push(g); }
+  for (const n of [def.giverNpc, "ayse"]) if (!s.metNpcs.includes(n)) s.metNpcs.push(n);
+  if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");
+  if (def.afterText && count === 1) log(s, def.afterText, "quest");
+  const after = count === 1 ? def.afterText : undefined;
+  if (teslimGerek(s, def)) {
+    (s.teslim ??= []).push({ id, bonus, puan });
+    const yer = NPC_PLACE[def.giverNpc]; const giver = npc(def.giverNpc);
+    log(s, `İş bitti. ${giver.name} ${place(yer)?.name ?? ""} tarafında bekliyor; ödülünü oraya varınca alırsın.`, "quest");
+    return { puan, items: {}, money: 0, rep: 0, note: `${giver.name} burada değil. Ödülün onda: ${place(yer)?.name ?? ""} tarafına dönünce teslim edersin.`, dropped: {}, gains, relics, after, teslim: { kim: giver.name, yer: place(yer)?.name ?? "" } };
+  }
+  return { ...tesekkur(cfg, s, def, count, bonus), puan, gains, relics, after };
+}
+/** İşi veren, işin bittiği yerde değilse ödül ona dönünce verilir (görevde `teslim: true`). */
+export function teslimGerek(s: GameState, def: QuestDef): boolean {
+  const yer = NPC_PLACE[def.giverNpc]; return !!def.teslim && !!yer && yer !== s.location;
+}
+/** Teslim bekleyen işlerden, bu yerdeki kişinin verecekleri. */
+export function teslimBurada(s: GameState): string[] {
+  return (s.teslim ?? []).filter(t => { const d = QUESTS.find(q => q.id === t.id); return d && NPC_PLACE[d.giverNpc] === s.location; }).map(t => t.id);
+}
+/** İşi verenin yanına vardın: ödülü verir. */
+export function teslimEt(cfg: Config, s: GameState, id: string): RewardReport | null {
+  const i = (s.teslim ?? []).findIndex(t => t.id === id); if (i < 0) return null;
+  const t = s.teslim!.splice(i, 1)[0]; const def = QUESTS.find(q => q.id === id)!;
+  return { ...tesekkur(cfg, s, def, s.quests[id]?.count ?? 1, t.bonus), puan: t.puan, gains: {}, relics: [] };
+}
+/** İşi verenin teşekkürü: itibar, eşya, para, dostluk. */
+function tesekkur(cfg: Config, s: GameState, def: QuestDef, count: number, bonus?: Bonus) {
   const imp = cfg.importance(def.importance);
   // tekrarlanan iş aynı tanınırlığı her seferinde vermez
   const rep = (imp?.repGain ?? 1) / (def.repeatable ? Math.min(4, count) : 1) * (bonus?.night ? 1.3 : 1);
@@ -63,18 +97,11 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   const para = Math.round((def.rewards.money ?? 0) * (tepki(s, def.giverNpc) === "korku" ? 0.5 : 1));
   s.money += para + extra;
   const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
-  const gains: GainReport = {};
-  for (const [a, n] of Object.entries(def.rewards.gains ?? {})) applyGain(cfg, s, a, n * (puan === undefined ? 1 : 0.6 + 0.8 * puan), gains);
   if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
-  const relics: Relic[] = [];
-  for (const r of def.rewards.relics ?? []) { const g = grantRelic(cfg, s, r, gains); if (g) relics.push(g); }
   const dostOnce = dostluk(s, def.giverNpc); const dostSon = dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
-  for (const n of [def.giverNpc, "ayse"]) if (!s.metNpcs.includes(n)) s.metNpcs.push(n);
-  if (id === "annenin_izi" && !s.metNpcs.includes("zehra")) s.metNpcs.push("zehra");
   log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
-  if (def.afterText && count === 1) log(s, def.afterText, "quest");
-  return { puan, dost: { ad: npc(def.giverNpc).name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, gains, relics, after: count === 1 ? def.afterText : undefined, bonus: bonusText };
+  return { dost: { ad: giver.name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, bonus: bonusText };
 }
 
 /** Görevin enerji bedeli: iş uzadıkça yorar (60 dk ≈ 28, 90 dk ≈ 37); günde 2–3 iş sonrası uyku gerekir. */

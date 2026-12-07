@@ -44,8 +44,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:22, Scene:23, sahneSec:33, SCENES:37, SPEAKERS:1041, sisSides:1060, fill:1072
 - **spells.ts** (16 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:6, RELIC_SPELLS:15
-- **story.ts** (223 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
-  IntroPage:12, INTRO:13, Milestone:20, Chapter:35, CHAPTERS:40, ELEMENT_PAGES:215
+- **story.ts** (224 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
+  IntroPage:12, INTRO:13, Milestone:20, Chapter:35, CHAPTERS:41, ELEMENT_PAGES:216
 - **synthesis.ts** (158 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
   FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, BuyuTuru:56, Fx:57, MADDE_TURU:59, turFx:67, formMismatch:75, BOOK_CELLS:85, SIGNATURES:91, generateSpell:118, synthSpells:149
 - **taspinar-sahne.ts** (185 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
@@ -56,14 +56,14 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Region:5, Good:6, GOODS:8, good:20, TRADE_POSTS:23, REGION_NAMES:24, Route:27, ROUTES:28, route:36, CART_CAP:39, CART_COSTS:40, Paper:43, PAPERS:44, paper:54, FEAST_BONUS:58, FEAST_COST:59
 - **travel-events.ts** (32 satır) — Yolda karşına çıkabilecekler. Her olayın koşulu, ağırlığı ve seçenekleri var; sonuçları engine/journey.ts uygular.
   TravelEventDef:3, TRAVEL_EVENTS:8
-- **world.ts** (279 satır)
-  ItemKind:7, GameItem:8, GAME_ITEMS:21, Craft:49, CRAFTS:51, SHOP:57, MARKETS:59, CONFIG_PRICES:65, CONFIG_WEAPON_DAMAGE:68, CONFIG_ARMOR:69, Npc:71, NPCS:72, teacherOf:80, Terrain:82, TerrainInfo:83, TERRAIN:84, WeakPoint:95, FoeWords:96, WOLF_WORDS:97, EnemyDef:98, ENEMIES:105, AMBUSH_MAP:125, QuestDef:127, QUESTS:147, MapStart:209, BattleMap:210, MAPS:212, MAP_CHARS:272
-- **yan-hikaye.ts** (324 satır) — Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar. Gece Kedileri (Karaçam, hırsızlar loncası): yo
-  YAN_NPCS:17, YAN_NPC_PLACE:20, YAN_QUESTS:24, YAN_RELICS:84, YAN_SECIM:91, YAN_MILESTONES:103, YAN_SPEAKERS:143, YAN_SCENES:147
+- **world.ts** (281 satır)
+  ItemKind:7, GameItem:8, GAME_ITEMS:21, Craft:49, CRAFTS:51, SHOP:57, MARKETS:59, CONFIG_PRICES:65, CONFIG_WEAPON_DAMAGE:68, CONFIG_ARMOR:69, Npc:71, NPCS:72, teacherOf:80, Terrain:82, TerrainInfo:83, TERRAIN:84, WeakPoint:95, FoeWords:96, WOLF_WORDS:97, EnemyDef:98, ENEMIES:105, AMBUSH_MAP:125, QuestDef:127, QUESTS:149, MapStart:211, BattleMap:212, MAPS:214, MAP_CHARS:274
+- **yan-hikaye.ts** (325 satır) — Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar. Gece Kedileri (Karaçam, hırsızlar loncası): yo
+  YAN_NPCS:18, YAN_NPC_PLACE:21, YAN_QUESTS:25, YAN_RELICS:85, YAN_SECIM:92, YAN_MILESTONES:104, YAN_SPEAKERS:144, YAN_SCENES:148
 
 ## src/engine
 
-- **actions.ts** (148 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+- **actions.ts** (152 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
   PlaceAction:29, placeActions:34, nextHint:90, NextStep:100, nextStep:103
 - **at.ts** (42 satır) — At: pahalı alınır, her gece yem ister. Atla yolculuk kısa sürer ve az yorar; basılan kervana yalnız atlı yetişir. Yemsiz kalan at önce koşmaz, sonra kaçar. Saf 
   AtDurum:7, atVar:8, atHazir:10, atAlabilir:12, atAl:19, atSat:25, atGece:33, atHiz:41
@@ -133,8 +133,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Pet:8, petType:10, fill:13, companion:17, homePets:18, homeSlots:20, petMul:24, moodWord:28, perksOf:29, doing:31, tickPets:41, Act:56, feed:57, caress:68, play:75, rename:86, canAdopt:92, adopt:100, swapWithHome:108, sendHome:115, release:122
 - **progression.ts** (139 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
   DEFERRED_CATEGORIES:13, GainReport:16, applyGain:19, ActivityCheck:35, canDoActivity:37, ActivityResult:60, doActivity:63, realUse:81, summarize:89, SleepReport:95, sleep:99, lastNight:125, sinceStart:127, eat:132
-- **quests.ts** (103 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
-  npc:13, QuestView:15, questList:16, barikatYapildi:30, acceptQuest:32, RewardReport:48, completeQuest:49, isEnerji:81, walkQuest:83, itemName:97, QuestKind:100, questKind:101, KIND_ORDER:102
+- **quests.ts** (130 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
+  npc:14, QuestView:16, questList:17, barikatYapildi:31, acceptQuest:33, RewardReport:49, completeQuest:50, teslimGerek:72, teslimBurada:76, teslimEt:80, isEnerji:108, walkQuest:110, itemName:124, QuestKind:127, questKind:128, KIND_ORDER:129
 - **relics.ts** (22 satır) — Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
   hasRelic:7, grantRelic:9
 - **rest.ts** (112 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
@@ -159,8 +159,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbPlan:19, ambientPlan:25, playableLayers:46, MusicContext:49, musicCandidates:54, pickTrack:63
 - **spellfx.ts** (120 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
   BoltStyle:10, boltStyle:14, WET_SECS:30, ECHO_MUL:32, ECHO_DELAY:33, PATLAMA_R:34, BOUNCE_MUL:35, BOUNCE_RANGE:36, BOUNCE_HEX:37, FoeState:38, Combo:39, wets:40, bounces:41, combo:42, fxKind:49, ITME:57, ITME_HEX:58, KAYA_SERSEM:60, PERDE:62, TUR_HASAR:64, itilmis:66, Renk:72, MADDE_RENGI:74, buyuRenk:85, WALL_BOUNCE_MUL:91, MAX_WALL_BOUNCES:92, ROOM_CEIL:93, WPt:96, WSeg:97, HALKA_YARICAP:98, wallParcalari:100, KALICI_CARPAN:119
-- **state.ts** (157 satır) — Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
-  SAVE_VERSION:9, DAY_START_HOUR:10, DAY_MINUTES:11, NIGHT_START:12, AttrState:14, LogEntry:20, QuestState:21, GameState:23, newGame:88, migrate:105, level:131, repOf:133, addRep:134, clock:141, hourOf:146, minutesLeft:147, isNight:149, minutesToDark:151, log:153
+- **state.ts** (159 satır) — Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
+  SAVE_VERSION:9, DAY_START_HOUR:10, DAY_MINUTES:11, NIGHT_START:12, AttrState:14, LogEntry:20, QuestState:21, GameState:23, newGame:90, migrate:107, level:133, repOf:135, addRep:136, clock:143, hourOf:148, minutesLeft:149, isNight:151, minutesToDark:153, log:155
 - **stealth.ts** (206 satır) — Gizlenme (gerçek zamanlı): aşağıdan başlarsın, yukarıdaki hedefe görünmeden varmalısın. İnsanlar gözle görür (önlerinde bir görüş konisi; gece kısalır), kurtlar
   FIELD:14, PLAYER_R:15, Block:16, Watcher:17, StealthGoal:24, StealthFx:25, Stealth:26, stealthSkill:36, createStealth:43, lineOfSight:99, inBush:102, sight:104, canSee:109, canSmell:117, moveTo:125, stop:126, throwStone:128, stepStealth:138, suspicion:190, finishStealth:193
 - **story.ts** (43 satır) — Hikâye ilerleyişi: kilometre taşları koşulları sağlanınca açılır ve etkilerini uygular.
@@ -197,7 +197,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (917 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (921 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:89
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54

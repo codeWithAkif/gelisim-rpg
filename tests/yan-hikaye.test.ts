@@ -1,5 +1,8 @@
 // Yan hikâye dizileri: her dizi baştan sona oynanır, sayfaları açılır, sonunda kadim eşyasını verir; seçimlerin etkisi var.
 import { test, expect } from "vitest";
+import { QUESTS as QUESTS_T } from "../src/content/world";
+import { NPC_PLACE as NPC_PLACE_T } from "../src/content/map";
+import { teslimEt as teslimEt_T } from "../src/engine/quests";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
 import { questList, acceptQuest, completeQuest } from "../src/engine/quests";
@@ -12,7 +15,7 @@ import { CHAPTERS } from "../src/content/story";
 function finish(s: GameState, id: string) {
   const v = questList(s).find(q => q.def.id === id);
   expect(v?.status, id).toBe("yeni");
-  acceptQuest(s, id); completeQuest(cfg, s, id); advanceStory(s);
+  acceptQuest(s, id); completeQuest(cfg, s, id); teslimTamam(s); advanceStory(s);
 }
 const yanSayfalar = Object.values(YAN_MILESTONES).flat();
 
@@ -45,3 +48,8 @@ test("yan seçimler bir kez işlenir ve dostluğu değiştirir", () => {
   expect(s.dost?.sirma ?? 0).toBeGreaterThan(0);
   expect(secimUygula(cfg, s, "gk_durust")).toBeUndefined();
 });
+
+/** Oyuncu iş bitince işi verenin yanına döner ve ödülünü alır. */
+function teslimTamam(s: import("../src/engine/state").GameState) {
+  for (const t of [...(s.teslim ?? [])]) { const d = QUESTS_T.find(q => q.id === t.id)!; s.location = NPC_PLACE_T[d.giverNpc]; teslimEt_T(cfg, s, t.id); }
+}

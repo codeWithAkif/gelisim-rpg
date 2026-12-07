@@ -1,11 +1,14 @@
 // Taşpınar akışı: 25 görev, günde en çok 2, büyü 17. görevde ve en erken 11. günde.
 import { test, expect } from "vitest";
+import { QUESTS as QUESTS_T } from "../src/content/world";
+import { NPC_PLACE as NPC_PLACE_T } from "../src/content/map";
+import { teslimEt as teslimEt_T } from "../src/engine/quests";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { GOREVLER } from "../src/engine/curve";
 import { CHAPTERS } from "../src/content/story";
 import { SCENES } from "../src/content/scenes";
-import { questList } from "../src/engine/quests";
+import { questList, teslimBurada, teslimEt } from "../src/engine/quests";
 import { advanceStory } from "../src/engine/story";
 
 test("Bölüm 1 tam 25 ana görev; hepsinin sahnesi var", () => {
@@ -65,7 +68,7 @@ test("oyun baştan sona akar: görevler sırayla, tıkanma yok, Bölüm 1 biter"
       const q = questList(s).find(v => v.status === "yeni" && v.def.story);
       const ayrica = questList(s).find(v => v.status === "yeni" && !v.def.repeatable && ["kurt_izi", "donmus_av", "kopek", "akyele"].includes(v.def.id));
       const pick = q ?? ayrica; if (!pick) break;
-      acceptQuest(s, pick.def.id); completeQuest(cfg, s, pick.def.id); n++;
+      acceptQuest(s, pick.def.id); completeQuest(cfg, s, pick.def.id); n++; teslimTamam(s);
       if (s.knownElements.includes("el_ates")) { s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1; }
       advanceStory(s);
     }
@@ -96,7 +99,7 @@ test("Bölüm 1 görevleri sadece 'Yap' değil: mini oyun, savaş ya da kuşatma
   for (const k of ["kemal", "nuri", "fadime", "omer", "veli"]) expect(SPEAKERS[k].portrait, k).toBeTruthy();
 });
 test("oyun puanı kazancı ölçekler (%60–%140); dostluk raporlanır", () => {
-  const al = (puan?: number) => { const s = newGame(cfg, 1); const r = completeQuest(cfg, s, "t_firin", undefined, puan); return r; };
+  const al = (puan?: number) => { const s = newGame(cfg, 1); s.location = "koy_meydani"; const r = completeQuest(cfg, s, "t_firin", undefined, puan); return r; };   // Fadime yanında: ödül hemen
   const dusuk = al(0).gains.ust_govde, yuksek = al(1).gains.ust_govde, yok = al().gains.ust_govde;
   expect(yuksek / dusuk).toBeGreaterThan(2); expect(yok).toBeGreaterThan(dusuk); expect(yok).toBeLessThan(yuksek);
   const r = al(1); expect(r.dost).toMatchObject({ ad: "Fırıncı Fadime", n: 2 }); expect(r.puan).toBe(1);
@@ -135,3 +138,25 @@ test("İlk barikat: Veli malzeme verir, önce El işi'nden barikat yapılır, ku
   expect(createSiege(cfg, s, SIEGES.ogretici, 1).budget).toBe(1);                 // yaptığın kadar
   expect(placeActions(cfg, s, "yayla").find(a => a.id === "t_barikat")!.disabled).toBeUndefined();
 });
+
+test("teslim: iş, veren başka yerdeyken biterse ödül ona dönünce verilir; öğrendiklerin hemen", () => {
+  const s = newGame(cfg, 1); s.location = "koru"; const m0 = s.money, e0 = s.inventory.ekmek ?? 0;
+  const r = completeQuest(cfg, s, "t_firin", undefined, 1);
+  expect(r.teslim?.kim).toBe("Fırıncı Fadime"); expect(r.money).toBe(0); expect(Object.keys(r.gains).length).toBeGreaterThan(0);
+  expect(s.money).toBe(m0); expect(s.inventory.ekmek ?? 0).toBe(e0); expect(s.quests.t_firin.status).toBe("bitti");   // hikâye ilerler
+  expect(teslimBurada(s)).toEqual([]);                                                                                   // koruda Fadime yok
+  s.location = "koy_meydani"; expect(teslimBurada(s)).toEqual(["t_firin"]);
+  const t = teslimEt(cfg, s, "t_firin")!; expect(t.money).toBeGreaterThan(0); expect(s.inventory.ekmek).toBe(e0 + 2); expect(t.dost?.ad).toBe("Fırıncı Fadime");
+  expect(teslimEt(cfg, s, "t_firin")).toBeNull();                                                                        // bir kez
+});
+test("teslim: işin sahnesi koruda değil, işi verenin yanında (teslimden sonra) oynar", () => {
+  const ms = CHAPTERS.flatMap(c => c.milestones).find(m => m.id === "t_firin")!;
+  const s = newGame(cfg, 1); s.location = "koru"; completeQuest(cfg, s, "t_firin", undefined, 1);
+  expect(ms.reached(s)).toBe(false);
+  s.location = "koy_meydani"; teslimEt(cfg, s, "t_firin"); expect(ms.reached(s)).toBe(true);
+});
+
+/** Oyuncu iş bitince işi verenin yanına döner ve ödülünü alır. */
+function teslimTamam(s: import("../src/engine/state").GameState) {
+  for (const t of [...(s.teslim ?? [])]) { const d = QUESTS_T.find(q => q.id === t.id)!; s.location = NPC_PLACE_T[d.giverNpc]; teslimEt_T(cfg, s, t.id); }
+}
