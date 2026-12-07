@@ -13,6 +13,8 @@ export const HAZIRLIKLAR: readonly Hazirlik[] = [
   { id: "iz", gorev: "t_keci", kimden: "Hasan", ad: "İz okuma", etki: "Araziyi keşfetmek zaman ve enerji almaz." },
   { id: "merhem", gorev: "t_otlar", kimden: "Zehra", ad: "Zehra'nın merhemi", etki: "İki yara merhemi." },
 ];
+/** Kurt baskınları (content/taspinar.ts b_*): her biri hemen önceki işin hazırlığını sınar; görev kartı hangisinin sende olduğunu yazar. */
+export const BASKINLAR: Record<string, readonly HazirlikId[]> = { b_kapi: ["kor"], b_agil: ["bileme"], b_bahce: ["iz", "merhem"] };
 /** Sayılar yalnız burada. */
 export const BILEME_KAT = 0.15, TAHTA_KAZIK = 1;
 

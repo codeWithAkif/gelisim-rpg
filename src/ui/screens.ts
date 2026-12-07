@@ -31,7 +31,7 @@ import { itemInfo, stacks, capacity, bagOf, craftCheck, freeCount, pouchesOf, po
 import { canSell, dayFactor, PARTNERS, stake, ITEM_VALUES } from "../engine/finance";
 import { STRUCTURES, yapiOf, levelOf, canBuild, canUpgrade, upgradeNeed, engLevel, REFUND } from "../engine/engineering";
 import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, homeSlots, PET_TYPES, type Pet } from "../engine/pet";
-import { isinHazirligi } from "../engine/hazirlik";
+import { isinHazirligi, BASKINLAR, hazirlik, hazirlikVar } from "../engine/hazirlik";
 import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds, isTwoHanded, WEAR_SLOTS, SLOT_NAMES, type GearSlot } from "../engine/gear";
 import { CHAPTERS, ELEMENT_PAGES } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS } from "../content/world";
@@ -471,7 +471,7 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
       : `<button class="btn small blue" data-act="walk" data-id="${q.def.id}" ${left < q.def.minutes ? "disabled" : ""}>${esc(q.def.doneText ?? "Yap")} (${q.def.minutes} dk)</button>`;
     const reward = q.status === "bitti"
       ? `<div class="hand green" style="color:var(--green)">Ödül: ${esc(q.def.rewards.note)}</div>`
-      : `<div style="font-size:14px" class="muted">${esc(giver?.name ?? "")} · ${esc(imp?.name ?? "")} iş. Ödülü verenin imkânı kadar olur.</div>${(() => { const hz = isinHazirligi(q.def.id); return hz ? `<div class="hand green" style="color:var(--green);font-size:15px">Kurtlara hazırlık: ${esc(hz.etki)}</div>` : ""; })()}`;
+      : `<div style="font-size:14px" class="muted">${esc(giver?.name ?? "")} · ${esc(imp?.name ?? "")} iş. Ödülü verenin imkânı kadar olur.</div>${(() => { const hz = isinHazirligi(q.def.id); const sin = BASKINLAR[q.def.id]; return hz ? `<div class="hand green" style="color:var(--green);font-size:15px">Kurtlara hazırlık: ${esc(hz.etki)}</div>` : sin ? `<div class="hand" style="font-size:15px">Sınanan hazırlık: ${sin.map(id => `${esc(hazirlik(id).ad)} ${hazirlikVar(s, id) ? "✓" : "(sende yok)"}`).join(", ")}</div>` : ""; })()}`;
     return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(q.def.title)}</span><span class="entry-meta">${q.status === "bitti" ? "tamamlandı" : q.status === "aktif" ? "üstlendin" : q.status === "kilitli" ? "kilitli" : "yeni"}</span></div>
       <div class="chips" style="margin:0 0 2px">${kindChip(kind)}</div>
       <div class="person">${personPic(g, 40)}<div><div class="nm" style="font-size:19px">${esc(g.name)}</div><div class="rl">${esc(g.role)}</div></div></div>

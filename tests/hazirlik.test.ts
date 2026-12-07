@@ -81,3 +81,35 @@ test("ölçü savaşı: gece gezintisi hazırlıksız zor, köyün hazırlığı
   expect(hepsi).toBeGreaterThan(yok + 0.08);
   expect(hepsi).toBeLessThan(0.85);
 });
+
+import { questList } from "../src/engine/quests";
+import { nextStep } from "../src/engine/actions";
+import { BASKINLAR } from "../src/engine/hazirlik";
+test("kurt baskınları köy işlerinin arasına girer: sıradaki iş baskından sonra açılır", () => {
+  for (const [q, ids] of Object.entries(BASKINLAR)) { const d = QUESTS.find(x => x.id === q)!; expect(d.battle).toBeTruthy(); for (const id of ids) expect(HAZIRLIKLAR.some(h => h.id === id)).toBe(true); }
+  const s = newGame(cfg, 3); s.introDone = true; s.minute = 120; s.energy = 100;
+  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", "t_firin"]) s.quests[q] = { status: "bitti", count: 1 };
+  s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", "t_firin"];
+  const st = (id: string) => questList(s).find(v => v.def.id === id)!.status;
+  expect(st("b_kapi")).toBe("yeni"); expect(st("t_degirmen")).toBe("kilitli");
+  expect(nextStep(s)!.title).toBe("Fırının kapısı");
+  s.quests.b_kapi = { status: "bitti", count: 1 }; expect(st("t_degirmen")).toBe("yeni");
+});
+
+import { createSiege as cs, placeBarricade, startWave, step, restBetween, SIEGES as SG, ARENA, type Siege } from "../src/engine/siege";
+function barikatOrani(prep: (s: GameState) => void, n = 60): number {
+  const CX = ARENA.w / 2, CY = ARENA.h / 2; let w = 0;
+  for (let k = 1; k <= n; k++) {
+    const s = newGame(cfg, k); bicak(s); for (const g of GOREVLER) { s.story.reached.push(g.tas); if (g.tas === "t_un") break; } prep(s); s.yapi = { kazik_barikat: { n: 1, lv: 1 } };
+    const sg: Siege = cs(cfg, s, SG.ogretici, k * 7); const m = sg.budget;
+    for (let i = 0; i < m; i++) { const a = (i / m) * Math.PI * 2 - Math.PI / 2; placeBarricade(s, sg, CX + Math.cos(a) * 14, CY + Math.sin(a) * 14, CX + Math.cos(a + 0.9) * 14, CY + Math.sin(a + 0.9) * 14); }
+    for (let g = 0; g < 20 && sg.phase !== "won" && sg.phase !== "lost"; g++) { if (sg.phase === "rest") restBetween(s, sg); startWave(sg); for (let t = 0; t < 900 && sg.phase === "fight"; t++) step(cfg, s, sg, 0.1); }
+    if (sg.phase === "won") w++;
+  }
+  return w / n;
+}
+test("ölçü savaşı: ilk barikat hazırlıksız zor, Veli'nin kazığı ve bilenmiş silahla belirgin kolay", () => {
+  const yok = barikatOrani(() => {}), hepsi = barikatOrani(s => bitir(s, "t_dulger", "t_demir"));
+  expect(yok).toBeGreaterThan(0.3); expect(yok).toBeLessThan(0.7);
+  expect(hepsi).toBeGreaterThan(yok + 0.1);
+});

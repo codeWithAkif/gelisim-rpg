@@ -50,8 +50,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, BuyuTuru:56, Fx:57, MADDE_TURU:59, turFx:67, formMismatch:75, BOOK_CELLS:85, SIGNATURES:91, generateSpell:118, synthSpells:149
 - **taspinar-sahne.ts** (185 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
   TASPINAR_SPEAKERS:15, TASPINAR_SCENES:20
-- **taspinar.ts** (113 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüler tek hikâyede buluşur (Lonca'nın sayımcısı); büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; g
-  Oyun:7, TASPINAR_OYUN:8, TASPINAR_KAZANC:27, TASPINAR_NPCS:36, TASPINAR_NPC_PLACE:41, TASPINAR_QUESTS:46, SecimEtki:102, SECIM_ETKI:103
+- **taspinar.ts** (126 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüler tek hikâyede buluşur (Lonca'nın sayımcısı); büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; g
+  Oyun:7, TASPINAR_OYUN:8, TASPINAR_KAZANC:27, TASPINAR_NPCS:36, TASPINAR_NPC_PLACE:41, TASPINAR_QUESTS:46, SecimEtki:115, SECIM_ETKI:116
 - **trade.ts** (60 satır) — Kervan ticareti: mallar, ticaret yerleri, yollar ve belgeler (parayla alınan, hikâyenin kapısını açan kâğıtlar). Kurallar engine/trade.ts içinde. Editörde karşı
   Region:5, Good:6, GOODS:8, good:20, TRADE_POSTS:23, REGION_NAMES:24, Route:27, ROUTES:28, route:36, CART_CAP:39, CART_COSTS:40, Paper:43, PAPERS:44, paper:54, FEAST_BONUS:58, FEAST_COST:59
 - **travel-events.ts** (32 satır) — Yolda karşına çıkabilecekler. Her olayın koşulu, ağırlığı ve seçenekleri var; sonuçları engine/journey.ts uygular.
@@ -107,8 +107,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   P:5, pathLength:8, Swipe:13, swipeOf:15, angleDiff:21, dirScore:23, strokeHits:35, slashScore:44, RUNES:56, ELEMENT_RUNES:71, FORM_RUNES:72, runeScore:99, recognize:106, spellRunes:112, castQuality:123
 - **haydut.ts** (53 satır) — Haydut yatakları: dolu yatak yanından geçen kervan yollarına sık pusu kurar ve ağır basar. Basıp boşaltırsan KAMP_DOLMA gün sonra yeniden dolar. Saf kural dosya
   kampDolu:13, kampKalan:15, yolKamplari:17, yolDoluluk:19, pusuCarpan:24, gucCarpan:26, acikKamplar:29, kampAt:30, baskinYapilir:32, kampDusman:41, kampBosalt:45
-- **hazirlik.ts** (30 satır) — Köyün hazırlıkları (Bölüm 1, büyüsüz dönem): Taşpınar'daki ayak işleri kurtlara karşı kalıcı bir hazırlık bırakır. Güçsüz başlayan oyuncu büyü gelmeden önce eme
-  HazirlikId:7, Hazirlik:8, HAZIRLIKLAR:9, BILEME_KAT:17, isinHazirligi:22, hazirlik:23, hazirlikVar:24, hazirliklar:25, bilemePay:27, tahtaKazik:29
+- **hazirlik.ts** (32 satır) — Köyün hazırlıkları (Bölüm 1, büyüsüz dönem): Taşpınar'daki ayak işleri kurtlara karşı kalıcı bir hazırlık bırakır. Güçsüz başlayan oyuncu büyü gelmeden önce eme
+  HazirlikId:7, Hazirlik:8, HAZIRLIKLAR:9, BASKINLAR:17, BILEME_KAT:19, isinHazirligi:24, hazirlik:25, hazirlikVar:26, hazirliklar:27, bilemePay:29, tahtaKazik:31
 - **healing.ts** (28 satır) — Yara bakımı: sargı bezi, merhem gibi eşyalar canı doldurur (DOM yok).
   healOf:9, aidMul:11, HERBAL:13, herbMul:14, healPower:16, restHealBonus:18, useHeal:20
 - **inventory.ts** (147 satır) — Çanta: göz sayısı kuşanılan çantaya bağlı; eşyalar yığın hâlinde göz kaplar. Kuşanılan silah, giysi ve çanta göz kaplamaz.
@@ -155,7 +155,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   secimUygula:10
 - **session.ts** (157 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
   TIME_SCALE:15, SessionOption:17, SESSION_OPTIONS:18, Session:26, boostOf:28, roundsLeft:30, recordPlay:32, wounded:40, SessionPlan:42, planSession:43, startSession:77, startCraft:83, sessionProgress:94, SessionResult:118, finishSession:120, fmtDur:148
-- **siege.ts** (452 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
+- **siege.ts** (454 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
   ARENA:27, CX:28, PLAYER_R:29, SiegeWave:31, SiegeDef:32, Barricade:34, Foe:35, Zone:37, Arrow:38, SiegeFx:39, Siege:44, guardOf:62, weaponPower:63, barricadeBudget:65, createSiege:66, placeBarricade:86, removeBarricade:97, placePet:101, startWave:104, BOW_COOLDOWN:121, canShoot:122, shoot:130, SiegeSpell:143, siegeSpells:144, SiegeAim:154, spellAim:155, THROW_RANGE:161, wallLen:163, castThrow:174, castWall:180, cast:202, ignite:259, step:269, restBetween:383, finishSiege:394, SIEGE_LEADER:414, MAX_ESCALATION:415, escalate:416, SIEGES:429
 - **soundscape.ts** (67 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
   ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbPlan:19, ambientPlan:25, playableLayers:46, MusicContext:49, musicCandidates:54, pickTrack:63

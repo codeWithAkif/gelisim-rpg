@@ -43,7 +43,15 @@ Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri se
 | Kaybolan keçi | Hasan | İz okuma: keşif zaman ve enerji almaz | Altıgen savaşın hazırlığı |
 | El merhemi | Zehra | İki yara merhemi | Eşya; dört sahnede aynı iyileştirme kuralı |
 
-Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gece gezintisi (G16, gece) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez (%85 altı). İlk barikat (G15) saf oyuncuya hâlâ çok kolay; ayrıca dengelenecek.
+**Kurt baskınları** (`b_kapi`, `b_agil`, `b_bahce`; `hazirlik.ts` `BASKINLAR`): köy işlerinin arasına giren kısa savaşlar. Her biri hemen önceki işin hazırlığını sınar; sıradaki köy işi baskından sonra açılır (`requires`). Görev kartı "Sınanan hazırlık: … ✓ / (sende yok)" yazar. Ana görev sayısı (25) ve eğri numaraları değişmez; baskınlar kilometre taşı değildir.
+
+| Baskın | Ne zaman | Savaş | Sınanan |
+|---|---|---|---|
+| Fırının kapısı | Fırından sonra | Gece, iki kurt, patika | Fırının közü |
+| Gündüz baskını | Kemal'den sonra | Gündüz, iki kurt, mera | Bilenmiş silah |
+| Şifacının bahçesi | Zehra'dan sonra | Gece, iki kurt, patika | İz okuma, merhem |
+
+Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gündüz baskını bilemesiz ~%64, bilemeyle ~%72; **İlk barikat** (G15, artık üç dalga 4/5/6 kurt) tek kazıkla ~%53, Veli'nin kazığı ve bilemeyle ~%72; Gece gezintisi (G16) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez.
 
 ## Görev teslimi ve yol azığı
 - İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
