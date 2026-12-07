@@ -32,6 +32,27 @@ Her mod için üç soru:
 | Finans (ortaklık) | Ertelendi | Ortaklıklar Karaçam'a varınca açılır. Pazarda satış her zaman açık. |
 | Evcil hayvan | Tut, küçük | Köpek ve şahin yetenekleri kuşatmada işler. |
 
+## Köyün hazırlıkları (Bölüm 1, büyüsüz dönem)
+Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri seni kurtlara karşı **emekle** güçlendirir: her iş, teşekkürü alınınca kalıcı bir hazırlık bırakır (`engine/hazirlik.ts`, sayılar yalnız orada). Görev kartı işi almadan önce, ödül penceresi iş bitince hazırlığı yazar; savaş hazırlığı ekranı elindekileri sayar.
+
+| İş | Kimden | Hazırlık | Nerede işler |
+|---|---|---|---|
+| Soğuyan fırın | Fadime | Fırının közü: meşale bedava | Altıgen savaşın hazırlığı (meşale yalnız orada var) |
+| Lonca'nın iğneleri | Kemal | Bilenmiş silah: hasar +%15 | Dört sahne (`gear.ts` `honeMul` → `weaponSet`) |
+| Çeşme oluğu | Veli | Fazla kazık: +1 | İlk barikat, kuşatma, nöbet (`engineering.ts` `kazikSayisi`) |
+| Kaybolan keçi | Hasan | İz okuma: keşif zaman ve enerji almaz | Altıgen savaşın hazırlığı |
+| El merhemi | Zehra | İki yara merhemi | Eşya; dört sahnede aynı iyileştirme kuralı |
+
+**Kurt baskınları** (`b_kapi`, `b_agil`, `b_bahce`; `hazirlik.ts` `BASKINLAR`): köy işlerinin arasına giren kısa savaşlar. Her biri hemen önceki işin hazırlığını sınar; sıradaki köy işi baskından sonra açılır (`requires`). Görev kartı "Sınanan hazırlık: … ✓ / (sende yok)" yazar. Ana görev sayısı (25) ve eğri numaraları değişmez; baskınlar kilometre taşı değildir.
+
+| Baskın | Ne zaman | Savaş | Sınanan |
+|---|---|---|---|
+| Fırının kapısı | Fırından sonra | Gece, iki kurt, patika | Fırının közü |
+| Gündüz baskını | Kemal'den sonra | Gündüz, iki kurt, mera | Bilenmiş silah |
+| Şifacının bahçesi | Zehra'dan sonra | Gece, iki kurt, patika | İz okuma, merhem |
+
+Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gündüz baskını bilemesiz ~%64, bilemeyle ~%72; **İlk barikat** (G15, üç dalga 2/3/4 kurt) tek kazıkla ~%28, Veli'nin kazığı ve bilemeyle ~%52, kazananın canı ~%30 kalır (ucu ucuna); Gece gezintisi (G16) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez.
+
 ## Görev teslimi ve yol azığı
 - İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
 - Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.
@@ -64,6 +85,8 @@ Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_
 - 4 tekrarda tavan yapar.
 
 Oyuncunun gücü yalnızca karakterden gelir; tekrar yalnızca düşmanı artırır.
+
+**Kurt saldırısı (barikat):** yanına yapışan kurt 1,2 sn'de bir ısırır (insan düşman 1,9 sn). Yanında duran her başka kurt isabeti +8 artırır (sürü: biri oyalar, öbürü ısırır). Kurdun hasarı da canı gibi eğri zorluğuyla büyür. Sürü dalganın %80'i düşünce kaçar (önceden %60). Değerler `KURT_ISIRIK`, `SURU_ISABET`, `MORAL_ESIK`; test `tests/siege.test.ts` "kurt: yanına yapışınca ısırır". Bu yüzden Ağıl gecesi 3/3/4, Mutfak kapısındaki kar kurtları 2'şer.
 Nöbet kulesi görselleri (`kule_*.webp`) sonsuz nöbetin giriş penceresinde.
 
 ## Sonsuz nöbet (geri geldi)

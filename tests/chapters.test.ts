@@ -103,7 +103,7 @@ test("bölüm sonu savaşları: hazırlıksıza çok zor, bölüme göre gelişm
 test("sıradaki adım: Ateş çalışması bir göreve bağlı değil ama ana hikâye o; yan hikâye altta adıyla anılır", () => {
   const s = newGame(cfg, 5); s.introDone = true;
   const tan = ["t_firin","t_degirmen","t_demir","t_boya","t_dulger","t_keci","t_otlar","t_pazar","t_un","t_barikat","t_gece"];
-  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", ...tan]) s.quests[q] = { status: "bitti", count: 1 };
+  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", "b_kapi", "b_agil", "b_bahce", ...tan]) s.quests[q] = { status: "bitti", count: 1 };
   s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", ...tan]; s.knownElements = ["el_ates"]; s.day = 11;
   s.minute = 120; s.energy = 100;
   const n = nextStep(s)!;

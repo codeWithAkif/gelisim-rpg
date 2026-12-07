@@ -185,6 +185,7 @@ h3 { font-size: 22px; }
 .story-step.done .t { text-decoration: line-through; text-decoration-color: var(--pencil); color: var(--ink-soft); }
 .story-step.now .t { font-weight: 700; }
 .story-step .h { font-size: 14px; color: var(--blue); font-style: italic; }
+.perde { font-family: var(--f-hand); font-size: 22px; margin: 8px 0 0; }
 .page-sheet { border-left: 3px double var(--red); padding: 4px 0 4px 12px; }
 .page-sheet .ttl { font-family: var(--f-hand); font-size: 24px; font-weight: 700; }
 .spellbar { display: flex; gap: 6px; flex-wrap: wrap; }

@@ -32,7 +32,9 @@ export interface Milestone {
   /** Sahneden sonra "Defterin kenarında" penceresi: oyunun kuralı ve nereden yapılacağı. Kural sahnenin içinde anlatılmaz. */
   not?: string;
 }
-export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean }
+/** Perde: bölümün içindeki büyük adım. `ilk` perdenin ilk kilometre taşı; perde bir sonraki perdenin ilkine kadar sürer ve bir sahneyle kapanır. */
+export interface Perde { ad: string; ilk: string; ozet: string }
+export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean; perdeler?: Perde[] }
 
 // teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
 const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
@@ -41,6 +43,11 @@ const has = (s: GameState, m: string) => s.story.reached.includes(m);
 export const CHAPTERS: Chapter[] = [
   {
     id: "b1", title: "Bölüm 1: Kıvılcım", place: "Taşpınar",
+    perdeler: [
+      { ad: "Yayla", ilk: "varis", ozet: "Hasan'ın donan kuzuları ve annemin izi." },
+      { ad: "Sayım", ilk: "t_firin", ozet: "Lonca'nın sayımcısı geliyor; köy beni saklıyor, kurtlar köye iniyor." },
+      { ad: "Kıvılcım", ilk: "t_barikat", ozet: "Barikat, ilk ateş ve sürünün başı." },
+    ],
     milestones: [
       { id: "varis", title: "Taşpınar'a varış", hint: "", reached: s => s.introDone, scene: "varis",
         text: "Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor." },
@@ -81,7 +88,7 @@ export const CHAPTERS: Chapter[] = [
         effects: { borc: 3 },
         not: "BORÇ: Başka yerden ısı alırsan o yer soğur ve borcun artar. Borç arttıkça çevrene daha çok kurt gelir. Uyuyunca borç azalır; bir baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin.",
         text: "İlk alev avucumda yandı. O gece donan Elif'i ısıttım. Sabah ahırın duvarı buz kesmişti; üç kuzu ölmüştü. Defterde annemin eliyle bir satır belirdi: \"Borç: üç kuzu.\"" },
-      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
+      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Hasan seni meraya çağırıyor: ilk gecenin kayalıklarına bu kez ateşle dön (Görevler: Aynı gece). Büyüyle kazan.", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
         text: "Kurtlar ateşi görünce dağıldı; biri gitmeden önce ateşin öbür yanında oturup bana baktı. Hasan gördü ve sustu. Pınarda yeni bir ferman var." },
       { id: "t_fisilti", title: "Köyün konuşması", hint: "Muhtar Ayşe köyün büyü hakkındaki konuşmasını anlatmak istiyor.", reached: s => done(s, "t_fisilti"), scene: "t_fisilti",

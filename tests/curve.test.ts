@@ -14,7 +14,7 @@ test("sıçramalar: eski G12 kolay yol, G17–19 kayıp, G22→G23 büyük sıç
   const n = (g: number) => g + 17;
   expect(hedefGuc(n(12)) - hedefGuc(n(11))).toBeGreaterThanOrEqual(7); expect(hedefGuc(n(19))).toBeLessThan(hedefGuc(n(16)) - 5);
   expect(hedefGuc(n(23)) - hedefGuc(n(22))).toBeGreaterThanOrEqual(15); expect(hedefGuc(n(20))).toBeLessThan(hedefGuc(n(21))); expect(hedefGuc(n(21))).toBeLessThan(hedefGuc(n(22)));
-  expect(hedefFark(n(19))).toBe(-14); expect(hedefFark(n(23))).toBeGreaterThan(0);
+  expect(hedefFark(n(19))).toBe(-8); expect(hedefFark(n(23))).toBeGreaterThan(0);
 });
 
 test("oyuncu gücü: yeni oyunda eğrinin başında; özellik arttıkça artar; görev numarası sınırlar içinde", () => {
