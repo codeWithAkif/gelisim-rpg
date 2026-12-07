@@ -1,5 +1,6 @@
 // Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin;
 // çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, yağmur). Dinlenmek enerji verir ama acıktırır.
+import { yolUyku } from "./yol";
 import { restHealBonus } from "./healing";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, minutesLeft, log } from "./state";
@@ -87,6 +88,8 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
   }
   const hpBefore = s.hp;
   const report = sleep(cfg, s, quality);
+  // yolun bedeli: uyku yarayı kapatır; ıslak giysiyle konak dışında uyuyan üşür (engine/yol.ts)
+  const islak = yolUyku(s, kind === "lodging"); if (islak && !event) event = { id: "soguk", text: islak };
   // can: iyi uykuda çok, kötüsünde az toparlanır
   const m = maxHp(cfg, s); s.hp = Math.min(m, Math.round((s.hp || m) + m * (0.6 * Math.min(1, quality) + restHealBonus(s))));
   if (event) log(s, event.text, "warn");

@@ -51,11 +51,10 @@ test("çivili barikat: nöbette değen düşman can kaybeder (kule hasarsız)", 
 });
 
 import { zorlukOlcek, erkenCarpan } from "../src/engine/curve";
-test("erken kurtlar zayıf başlar, her görevde biraz güçlenir, büyü gelince (G17) tam olur", () => {
-  expect(erkenCarpan(1)).toBeCloseTo(0.85); expect(erkenCarpan(17)).toBe(1);
-  for (let g = 2; g <= 17; g++) expect(erkenCarpan(g)).toBeGreaterThan(erkenCarpan(g - 1));
-  const a = newGame(cfg, 1), b = newGame(cfg, 1); b.story.reached.push("t_gece");
-  expect(zorlukOlcek(a)).toBeLessThan(0.9); expect(zorlukOlcek(b)).toBeGreaterThan(zorlukOlcek(a));
+test("erken kurtlar baştan tam güçte; zorluk görevle artar (oyuncu geri bildirimi: baştaki savaşlar kolaydı)", () => {
+  for (let g = 1; g <= 17; g++) expect(erkenCarpan(g)).toBe(1);
+  const a = newGame(cfg, 1), b = newGame(cfg, 1); b.story.reached.push("mektup");
+  expect(zorlukOlcek(a)).toBeCloseTo(1, 5); expect(zorlukOlcek(b)).toBeGreaterThan(zorlukOlcek(a));
 });
 
 import { acceptQuest, completeQuest } from "../src/engine/quests";

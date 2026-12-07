@@ -1,6 +1,7 @@
 // Mini oyunlar: çalışma oturumunda "odak turu". Her iş kendine benzer bir oyunla oynanır (~20 sn), sonuç 0–1.
 // Kolaylık (ease) karakterin becerisinden gelir: pencere, tolerans ve süreler onunla genişler.
 import { type MiniKind, MINI_NAMES, grade, rhythmScore } from "../engine/timing";
+import { kutukUret, yarmaPuani, BUDAK_R, catallar, izPuani, type IzTur, type Catal, yaklasBasla, yaklasAdim, yaklasPuani, YAKLAS, dengeBasla, dengeAdim, dengePuani, DENGE } from "../engine/minioyun";
 import { dirScore, swipeOf, runeScore, RUNES, type P } from "../engine/gesture";
 import { quad, drawQuad, walkFrame } from "./anim";
 import { WOLF_OUTLINE } from "./sketch";
@@ -15,7 +16,15 @@ interface Game {
   score(): number;
 }
 interface Ink { ink: string; soft: string; pencil: string; red: string; green: string; blue: string; paper: string; paper2: string; wash: string }
-export interface MiniOpts { element?: string }
+export interface MiniOpts { element?: string; tema?: string }
+/** İşe göre görünüm: aynı kural, işe uyan söz ve açıklama (content'teki oyun.tema). */
+const TEMA_SOZ: Record<string, { nesne: string; vur: string }> = { dal: { nesne: "dal", vur: "Kırıldı" } };
+const TEMA_IPUCU: Record<string, Partial<Record<MiniKind, string>>> = {
+  dal: { odun: "Fadime'nin fırını için dal kesiyorsun. Dalın liflerine bak, lif yönünde baştan başa hızlı bir çizgi çek; budağa denk getirme. Büyük dal iki vuruş ister." },
+  buz: { ocak: "Oluk donmuş. Demir çubuğu ateşte kızdır (yukarı kaydır), kızgınken buza vur (dokun). Soğuk demir buzu kırmaz." },
+  yont: { cizgi: "Kazığın ucunu yontuyorsun. Kesik çizgiyi kırmızı noktadan başlayıp parmağını kaldırmadan izle; düzgün yontulan kazık sivri olur." },
+  otlar: { ayikla: "Zehra'nın merhemi için iki ot lazım (üstte). Ortaya gelen ot onlardan biriyse sağa (sepete), değilse sola kaydır. Benzerlerine dikkat: bazıları zehirli." },
+};
 const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 const TAU = Math.PI * 2;
 let seed = 1; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -157,45 +166,52 @@ function yuzme(S: number, c: Ink, ease: number): Game {
 }
 
 /* ---------- odun: baltayı çizgi boyunca savur ---------- */
-function odun(S: number, c: Ink, ease: number): Game {
-  const N = 6; const res: number[] = []; let ang = 0; const newLog = () => { ang = 90 + (rnd() - 0.5) * 60; }; newLog();
-  let trail: P[] = []; let split = -1e9, splitQ = 0; const parts: Part[] = []; const pops: Pop[] = []; let showAt = 0; let lastQ = 0;
+function odun(S: number, c: Ink, ease: number, o: MiniOpts = {}): Game {
+  // kütük yarma: lifin yönünü oku (rehber çizgi yalnız ilk iki kütükte), budaktan kaçın, büyük kütük iki vuruş ister, süre daralır
+  const N = 7; const res: number[] = []; const cx = S / 2, cy = S * 0.5, R = S * 0.21;
+  let sira = 0; let k = kutukUret(rnd, 0, R); let vurus: number[] = []; let basla = 0; let trail: P[] = [];
+  let split = -1e9, splitQ = 0; const parts: Part[] = []; const pops: Pop[] = []; let bitti = -1;
+  const sure = (i: number) => (3400 - i * 220) * Math.min(1.5, ease);
+  const kelime = TEMA_SOZ[o.tema ?? ""] ?? { nesne: "kütük", vur: "Yarıldı" };
+  const sonraki = (now: number) => { res.push(vurus.reduce((a, b) => a + b, 0) / Math.max(1, vurus.length)); vurus = []; sira++; if (sira < N) { k = kutukUret(rnd, sira, R); basla = now + 650; } else bitti = now; };
   return {
-    hint: "Kütüğün üstündeki kesik çizgi boyunca hızlıca kaydır. Açı ne kadar doğruysa o kadar temiz yarılır.",
+    hint: o.tema && TEMA_IPUCU[o.tema]?.odun ? TEMA_IPUCU[o.tema].odun! : "Kütüğün yüzündeki liflere bak ve lif yönünde, kütüğü baştan başa geçen hızlı bir çizgi çek. Budağa denk getirme; budak ortadaysa yanından yar. Büyük kütük iki vuruş ister. Rehber çizgi yalnız ilk iki kütükte var ve süre giderek kısalır.",
     frame(now, g) {
-      const cx = S / 2, cy = S * 0.5; const r = S * 0.2;
-      g.fillStyle = "#8A6A45"; g.strokeStyle = c.ink; g.lineWidth = 2; g.fillRect(cx - S * 0.3, cy + r * 0.9, S * 0.6, S * 0.14); g.strokeRect(cx - S * 0.3, cy + r * 0.9, S * 0.6, S * 0.14); // kütük altı
-      const sp = now - split < 600 ? (now - split) / 600 : -1;
-      const a = ang * Math.PI / 180;
-      const drawHalf = (side: number) => {
-        g.save(); if (sp >= 0 && splitQ > 0.3) { g.translate(side * Math.cos(a + Math.PI / 2) * sp * S * 0.3, side * Math.sin(a + Math.PI / 2) * sp * S * 0.3 + sp * sp * 40); g.rotate(side * sp * 0.6); }
-        g.beginPath(); g.ellipse(cx, cy, r, r * 0.95, 0, 0, TAU); g.save(); g.clip();
-        g.fillStyle = "#D9B98A"; g.fillRect(cx - r, cy - r, r * 2, r * 2);
-        if (sp >= 0 && splitQ > 0.3) { g.globalCompositeOperation = "destination-out"; g.beginPath(); const nx = Math.cos(a + Math.PI / 2) * side, ny = Math.sin(a + Math.PI / 2) * side; g.moveTo(cx - Math.cos(a) * r * 2 - nx * r * 2, cy - Math.sin(a) * r * 2 - ny * r * 2); g.lineTo(cx + Math.cos(a) * r * 2 - nx * r * 2, cy + Math.sin(a) * r * 2 - ny * r * 2); g.lineTo(cx + Math.cos(a) * r * 2, cy + Math.sin(a) * r * 2); g.lineTo(cx - Math.cos(a) * r * 2, cy - Math.sin(a) * r * 2); g.fill(); g.globalCompositeOperation = "source-over"; }
-        g.strokeStyle = "#A07A48"; g.lineWidth = 1.2; for (let i = 1; i < 5; i++) { g.beginPath(); g.arc(cx, cy, r * i / 5, 0, TAU); g.stroke(); }
-        g.restore(); g.strokeStyle = c.ink; g.lineWidth = 2.5; g.stroke(); g.restore();
-      };
-      if (sp >= 0 && splitQ > 0.3) { drawHalf(1); drawHalf(-1); } else drawHalf(0);
-      if (sp < 0 || splitQ <= 0.3) { g.setLineDash([7, 6]); g.strokeStyle = c.red; g.lineWidth = 3; g.beginPath(); g.moveTo(cx - Math.cos(a) * r * 1.4, cy - Math.sin(a) * r * 1.4); g.lineTo(cx + Math.cos(a) * r * 1.4, cy + Math.sin(a) * r * 1.4); g.stroke(); g.setLineDash([]); }
-      if (sp > 1 || (split > 0 && now - split > 600 && showAt < split)) { showAt = now; if (res.length < N) newLog(); }
+      const a = k.aci * Math.PI / 180; const ux = Math.cos(a), uy = Math.sin(a), px = -uy, py = ux;
+      g.fillStyle = "#8A6A45"; g.strokeStyle = c.ink; g.lineWidth = 2; g.fillRect(cx - S * 0.3, cy + R * 0.9, S * 0.6, S * 0.14); g.strokeRect(cx - S * 0.3, cy + R * 0.9, S * 0.6, S * 0.14);
+      const sp = now - split < 550 ? (now - split) / 550 : -1;
+      if (bitti < 0 && sira < N) {
+        g.save(); if (sp >= 0 && splitQ > 0.3) { g.translate(0, -sp * 6); }
+        g.beginPath(); g.ellipse(cx, cy, R, R * 0.95, 0, 0, TAU); g.fillStyle = k.buyuk ? "#CFAE7C" : "#D9B98A"; g.fill(); g.save(); g.clip();
+        // halkalar ve lifler (lif yönü okunur)
+        g.strokeStyle = "#A07A48"; g.lineWidth = 1; for (let i = 1; i < 5; i++) { g.beginPath(); g.arc(cx + px * 3, cy + py * 3, R * i / 5, 0, TAU); g.stroke(); }
+        g.strokeStyle = "rgba(110,74,40,.55)"; g.lineWidth = 1.4; for (let i = -6; i <= 6; i++) { const o2 = i * R / 6.5 + Math.sin(i * 7.3) * 3; g.beginPath(); g.moveTo(cx - ux * R * 1.2 + px * o2, cy - uy * R * 1.2 + py * o2); g.quadraticCurveTo(cx + px * (o2 + Math.sin(i) * 4), cy + py * (o2 + Math.sin(i) * 4), cx + ux * R * 1.2 + px * o2, cy + uy * R * 1.2 + py * o2); g.stroke(); }
+        for (const b of k.budaklar) { const bx = cx + (ux * b.boy + px * b.dik) * R, by = cy + (uy * b.boy + py * b.dik) * R; g.fillStyle = "#5A3A1E"; wob(g, bx, by, BUDAK_R * R, 1.2, bx); g.fill(); g.strokeStyle = "#3A2410"; g.stroke(); }
+        // önceki vuruşların izi (büyük kütük)
+        g.strokeStyle = c.ink; g.lineWidth = 3; for (let i = 0; i < vurus.length; i++) { g.beginPath(); g.moveTo(cx - ux * R, cy - uy * R); g.lineTo(cx + ux * R, cy + uy * R); g.stroke(); }
+        g.restore(); g.strokeStyle = c.ink; g.lineWidth = 2.5; g.beginPath(); g.ellipse(cx, cy, R, R * 0.95, 0, 0, TAU); g.stroke(); g.restore();
+        if (sira < 2) { g.setLineDash([7, 6]); g.strokeStyle = c.red; g.lineWidth = 2.5; g.globalAlpha = sira ? 0.4 : 0.8; g.beginPath(); g.moveTo(cx - ux * R * 1.35, cy - uy * R * 1.35); g.lineTo(cx + ux * R * 1.35, cy + uy * R * 1.35); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
+        // süre çubuğu
+        const kal = clamp01(1 - (now - basla) / sure(sira)); g.fillStyle = c.paper2; g.fillRect(S * 0.2, S * 0.08, S * 0.6, 8); g.fillStyle = kal > 0.3 ? c.green : c.red; g.fillRect(S * 0.2, S * 0.08, S * 0.6 * kal, 8); g.strokeStyle = c.ink; g.lineWidth = 1; g.strokeRect(S * 0.2, S * 0.08, S * 0.6, 8);
+        if (k.buyuk) { g.fillStyle = c.soft; g.font = "700 20px Caveat, cursive"; g.textAlign = "center"; g.fillText(`Büyük ${kelime.nesne}: ${vurus.length}/2 vuruş`, cx, S * 0.18); }
+        if (now > basla && kal <= 0) { vurus.push(0); pops.push({ text: "Vakit geçti", x: cx, y: S * 0.25, t: now, color: c.red }); sfx("bad"); sonraki(now); }
+      }
       if (trail.length > 1) { g.strokeStyle = c.ink; g.lineWidth = 4; g.globalAlpha = 0.6; g.beginPath(); trail.forEach((p, i) => i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.globalAlpha = 1; }
       drawParts(g, parts, now); drawPops(g, pops, now);
-      counter(g, c, S, `${res.length} / ${N} kütük`);
-      void lastQ;
-      return res.length >= N && now - split > 900;
+      counter(g, c, S, `${Math.min(sira, N)} / ${N} ${kelime.nesne}`);
+      return bitti >= 0 && now - bitti > 700;
     },
-    down(x, y, now) { trail = [{ x, y, t: now }]; },
-    move(x, y, now) { trail.push({ x, y, t: now }); },
+    down(x, y, now) { if (now >= basla) trail = [{ x, y, t: now }]; },
+    move(x, y, now) { if (trail.length) trail.push({ x, y, t: now }); },
     up(now) {
-      if (now - split < 600 || res.length >= N) { trail = []; return; }
-      const sw = swipeOf(trail); const cx = S / 2, cy = S * 0.5;
-      const through = trail.some(p => Math.hypot(p.x - cx, p.y - cy) < S * 0.08);
-      const d = Math.max(dirScore(sw, ang, 35 * ease, 60), dirScore(sw, ang + 180, 35 * ease, 60));
-      const fast = clamp01(sw.len / Math.max(1, sw.dur) / 1.2);
-      const q = through ? clamp01(d * (0.6 + fast * 0.5)) : 0; trail = [];
-      res.push(q); split = now; splitQ = q; lastQ = q;
-      if (q > 0.3) { sfx("thunk"); buzz(q > 0.85 ? "heavy" : "medium"); burst(parts, cx, cy, 14, "#C9A26A", now, 4, 3); } else { sfx("bad"); }
-      pops.push({ text: q > 0.85 ? "Tek vuruşta!" : q > 0.55 ? "Yarıldı" : q > 0.3 ? "Zorla yarıldı" : "Balta saplandı", x: cx, y: S * 0.15, t: now, color: qColor(c, q > 0.85 ? 1 : q > 0.55 ? 0.7 : 0.2) });
+      if (!trail.length || bitti >= 0 || now < basla) { trail = []; return; }
+      const a0 = trail[0], a1 = trail[trail.length - 1]; trail = [];
+      const r = yarmaPuani(k, { x: cx, y: cy }, a0, a1, a1.t - a0.t, ease);
+      if (r.neden === "kisa") return;   // dokunma sayılmaz
+      vurus.push(r.q); split = now; splitQ = r.q;
+      if (r.q > 0.3) { sfx("thunk"); buzz(r.q > 0.85 ? "heavy" : "medium"); burst(parts, cx, cy, 14, "#C9A26A", now, 4, 3); } else { sfx("bad"); buzz("light"); }
+      pops.push({ text: r.neden === "budak" ? "Budağa saplandı!" : r.neden === "aci" ? "Life ters vurdun" : r.neden === "kenar" ? "Kenardan sıyırdı" : r.q > 0.85 ? "Tek vuruşta!" : r.q > 0.55 ? kelime.vur : "Zorla", x: cx, y: S * 0.15, t: now, color: qColor(c, r.q > 0.85 ? 1 : r.q > 0.55 ? 0.7 : 0.2) });
+      if (!k.buyuk || vurus.length >= 2) sonraki(now + 350);
     },
     score: () => res.reduce((a, b) => a + b, 0) / N,
   };
@@ -732,8 +748,122 @@ function sequence(S: number, c: Ink, ease: number, strings: boolean): Game {
   };
 }
 
+/* ---------- iz sürme: çatalda aranan izi seç ---------- */
+const IZ_AD: Record<IzTur, string> = { keci: "keçi", kurt: "kurt", insan: "insan", karaca: "karaca", kopek: "köpek" };
+function izCiz(g: CanvasRenderingContext2D, tur: IzTur, x: number, y: number, s: number, c: Ink, soluk = 1) {
+  g.save(); g.translate(x, y); g.globalAlpha = soluk; g.fillStyle = c.ink; g.strokeStyle = c.ink; g.lineWidth = 1.5;
+  const el = (ex: number, ey: number, rx: number, ry: number, r = 0) => { g.beginPath(); g.ellipse(ex * s, ey * s, rx * s, ry * s, r, 0, TAU); g.fill(); };
+  if (tur === "keci" || tur === "karaca") { const w = tur === "keci" ? 0.32 : 0.22, h = tur === "keci" ? 0.62 : 0.8; el(-0.2, 0, w, h, -0.12); el(0.2, 0, w, h, 0.12); if (tur === "karaca") { el(-0.25, 0.85, 0.08, 0.1); el(0.25, 0.85, 0.08, 0.1); } }
+  else if (tur === "kurt" || tur === "kopek") { const big = tur === "kurt"; el(0, 0.25, big ? 0.38 : 0.42, big ? 0.32 : 0.34); for (const [dx, dy] of [[-0.42, -0.25], [-0.15, -0.55], [0.15, -0.55], [0.42, -0.25]]) el(dx * (big ? 1 : 1.1), dy * (big ? 1.08 : 0.9), 0.13, big ? 0.19 : 0.15); if (big) { g.beginPath(); g.moveTo(-0.15 * s, -0.75 * s); g.lineTo(-0.12 * s, -0.95 * s); g.moveTo(0.15 * s, -0.75 * s); g.lineTo(0.12 * s, -0.95 * s); g.stroke(); } }
+  else { g.beginPath(); g.ellipse(0, 0.1 * s, 0.3 * s, 0.75 * s, 0, 0, TAU); g.fill(); el(0, -0.85, 0.22, 0.18); }
+  g.restore();
+}
+function iz(S: number, c: Ink, ease: number, o: MiniOpts): Game {
+  const aranan: IzTur = (["keci", "kurt", "insan", "karaca", "kopek"] as IzTur[]).includes(o.tema as IzTur) ? o.tema as IzTur : "keci";
+  const N = 7; const list: Catal[] = catallar(rnd, aranan, N); let i = 0, dogru = 0; let acildi = 0; let bitti = -1; const pops: Pop[] = []; let yanlisT = -1e9;
+  const sure = (k: number) => (4200 - k * 300) * Math.min(1.6, ease); let kalanTop = 0;
+  const kolX = (j: number, n: number) => S * (n === 2 ? [0.3, 0.7][j] : [0.2, 0.5, 0.8][j]);
+  const sec = (j: number, now: number) => {
+    const cc = list[i]; const kal = clamp01(1 - (now - acildi) / sure(i)); kalanTop += kal;
+    if (j === cc.dogru) { dogru++; sfx("good"); buzz("light"); pops.push({ text: "Doğru iz", x: kolX(j, cc.kollar.length), y: S * 0.3, t: now, color: c.green }); }
+    else { sfx("bad"); buzz("medium"); yanlisT = now; pops.push({ text: j < 0 ? "İz soğudu" : `Bu ${IZ_AD[cc.kollar[j]]} izi`, x: j < 0 ? S / 2 : kolX(j, cc.kollar.length), y: S * 0.3, t: now, color: c.red }); }
+    i++; acildi = now + (j === cc.dogru ? 350 : 900); if (i >= N) bitti = now;
+  };
+  return {
+    hint: `Aradığın ${IZ_AD[aranan]} izi üstte. Yol çatallanınca o izin gittiği kola dokun. Benzer izler var (${IZ_BENZER_AD(aranan)}); eski izler soluk görünür. Yanlış kol vakit kaybettirir.`,
+    frame(now, g) {
+      if (!acildi) acildi = now + 300;
+      // aranan iz
+      g.fillStyle = c.soft; g.font = "700 20px Caveat, cursive"; g.textAlign = "left"; g.fillText("Aradığın:", 14, 30); izCiz(g, aranan, 120, 26, 14, c);
+      if (bitti < 0 && i < N) {
+        const cc = list[i]; const n = cc.kollar.length; const kal = clamp01(1 - (now - acildi) / sure(i));
+        // yol ve çatal
+        g.strokeStyle = "#B7A27A"; g.lineWidth = 34; g.lineCap = "round"; g.beginPath(); g.moveTo(S / 2, S); g.lineTo(S / 2, S * 0.72); g.stroke();
+        for (let j = 0; j < n; j++) { g.beginPath(); g.moveTo(S / 2, S * 0.74); g.quadraticCurveTo(S / 2, S * 0.55, kolX(j, n), S * 0.22); g.stroke(); }
+        g.lineCap = "butt";
+        for (let j = 0; j < n; j++) { const tur = cc.kollar[j]; const soluk = !cc.taze && j === cc.dogru ? 0.45 : 0.9;
+          for (let q = 0; q < 3; q++) { const f = 0.45 + q * 0.2; const x = S / 2 + (kolX(j, n) - S / 2) * Math.min(1, f * f * 1.3), y = S * 0.74 - (S * 0.52) * f; izCiz(g, tur, x + (q % 2 ? 7 : -7), y, 14, c, now < acildi ? 0.2 : soluk); } }
+        // yürüyen kendin
+        stickman(g, S / 2, S * 0.9, S * 0.14, c, Math.sin(now / 160) * 0.6, 0);
+        g.fillStyle = c.paper2; g.fillRect(S * 0.2, S * 0.1, S * 0.6, 8); g.fillStyle = kal > 0.3 ? c.green : c.red; g.fillRect(S * 0.2, S * 0.1, S * 0.6 * (now < acildi ? 1 : kal), 8); g.strokeStyle = c.ink; g.lineWidth = 1; g.strokeRect(S * 0.2, S * 0.1, S * 0.6, 8);
+        if (now >= acildi && kal <= 0) sec(-1, now);
+      }
+      if (now - yanlisT < 400) { g.fillStyle = "rgba(158,52,35,.12)"; g.fillRect(0, 0, S, S); }
+      drawPops(g, pops, now); counter(g, c, S, `${Math.min(i, N)} / ${N} çatal · ${dogru} doğru`);
+      return bitti >= 0 && now - bitti > 700;
+    },
+    down(x, y, now) { if (bitti >= 0 || now < acildi || y > S * 0.7) return; const n = list[i].kollar.length; let best = 0, bd = 1e9; for (let j = 0; j < n; j++) { const d = Math.abs(x - kolX(j, n)); if (d < bd) { bd = d; best = j; } } sec(best, now); },
+    score: () => izPuani(dogru, N, kalanTop / N),
+  };
+}
+const IZ_BENZER_AD = (t: IzTur) => ({ keci: "karaca, kurt", karaca: "keçi, köpek", kurt: "köpek, keçi", kopek: "kurt, karaca", insan: "kurt, keçi" } as Record<IzTur, string>)[t];
+
+/* ---------- yavaş yaklaş: hayvan bakarken kıpırdama ---------- */
+function yaklas(S: number, c: Ink, ease: number, o: MiniOpts): Game {
+  const D = 22000; let y = yaklasBasla(); let bas = false; let last = 0; let urkutme = 0; let korkuOnce = 0; const pops: Pop[] = []; let bitti = -1;
+  const ad = o.tema === "sahin" ? "Şahin" : "Yavru";
+  return {
+    hint: `Parmağını basılı tutunca ${ad.toLowerCase()}ya yaklaşırsın. Kulağı kıpırdayınca dur: başını çevirecek. Sana bakarken kıpırdarsan ürker ve geri kaçar. Süre bitmeden yanına var.`,
+    frame(now, g) {
+      const dt = last ? Math.min(50, now - last) : 16; last = now;
+      if (bitti < 0) { const k0 = y.korku; const yol0 = y.yol; y = yaklasAdim(y, dt, bas, rnd, ease); if (y.yol < yol0 - 0.05) { urkutme++; sfx("bad"); buzz("medium"); pops.push({ text: `${ad} ürktü!`, x: S / 2, y: S * 0.2, t: now, color: c.red }); } void k0; if (y.yol >= 1 || now >= D) bitti = now; }
+      // hayvan
+      const hx = S / 2, hy = S * 0.25; const bak = y.bakiyor; const kulak = y.uyari ? Math.sin(now / 40) * 4 : 0;
+      g.fillStyle = "#8A7258"; g.strokeStyle = c.ink; g.lineWidth = 2; wob(g, hx, hy + 18, 26, 1.2, 2); g.fill(); g.stroke();
+      g.beginPath(); g.arc(hx + (bak ? 0 : 22), hy - 8, 15, 0, TAU); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(hx + (bak ? -10 : 14), hy - 20); g.lineTo(hx + (bak ? -14 : 10) + kulak, hy - 36); g.lineTo(hx + (bak ? -2 : 22), hy - 22); g.closePath(); g.fill(); g.stroke();
+      g.beginPath(); g.moveTo(hx + (bak ? 10 : 30), hy - 20); g.lineTo(hx + (bak ? 14 : 34) - kulak, hy - 36); g.lineTo(hx + (bak ? 2 : 38), hy - 22); g.closePath(); g.fill(); g.stroke();
+      if (bak) { g.fillStyle = c.ink; g.beginPath(); g.arc(hx - 5, hy - 9, 2.5, 0, TAU); g.arc(hx + 5, hy - 9, 2.5, 0, TAU); g.fill(); }
+      // korku çubuğu ve yol
+      g.fillStyle = c.paper2; g.fillRect(S * 0.2, S * 0.06, S * 0.6, 8); g.fillStyle = c.red; g.fillRect(S * 0.2, S * 0.06, S * 0.6 * clamp01(y.korku / YAKLAS.korkuEsik), 8); g.strokeStyle = c.ink; g.lineWidth = 1; g.strokeRect(S * 0.2, S * 0.06, S * 0.6, 8);
+      g.strokeStyle = c.pencil; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(S / 2, S * 0.9); g.lineTo(S / 2, S * 0.38); g.stroke(); g.setLineDash([]);
+      const py = S * 0.9 - (S * 0.52) * y.yol; stickman(g, S / 2, py + 30, S * 0.15, c, bas ? Math.sin(now / 200) * 0.5 : 0, -0.4);
+      g.fillStyle = y.uyari ? c.red : bak ? c.red : c.soft; g.font = "700 22px Caveat, cursive"; g.textAlign = "center";
+      g.fillText(y.uyari ? "Kulağı kıpırdadı…" : bak ? "Bakıyor! Kıpırdama" : bas ? "Yavaşça…" : "Parmağını bas", S / 2, S * 0.5 + 40);
+      drawPops(g, pops, now); counter(g, c, S, `${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
+      return bitti >= 0 && now - bitti > 700;
+    },
+    down() { bas = true; }, up() { bas = false; },
+    score: () => yaklasPuani(y, urkutme),
+  };
+}
+
+/* ---------- denge: kayan yükü parmağınla düzelt ---------- */
+function denge(S: number, c: Ink, ease: number, o: MiniOpts): Game {
+  const D = 20000; let d = dengeBasla(); let el = 0; let bas = false; let last = 0; let itme = 0; let itmeT = 0; let dustu = 0; const pops: Pop[] = [];
+  const ad = o.tema === "terazi" ? "Terazi" : o.tema === "araba" ? "Araba" : "Çuval";
+  return {
+    hint: o.tema === "terazi" ? "Terazi kefelerine yük ekleniyor. Parmağını ekrana koy ve kayan tarafın tersine sürükle; kolu yeşil aralıkta tut. Yük arttıkça daha çabuk kayar." : o.tema === "araba" ? "Arabadan yük indiriyorsun; araba sallanıyor. Parmağını koy ve devrilen tarafın tersine sürükle; yeşil aralıkta tut." : "Çuvalı sırtlayıp yamaçtan çıkıyorsun. Parmağını koy ve çuvalın kaydığı tarafın tersine sürükle; yeşil aralıkta tut. Rüzgâr arada iter.",
+    frame(now, g) {
+      const dt = last ? Math.min(50, now - last) : 16; last = now;
+      if (now > itmeT) { itme = (rnd() - 0.5) * 2; itmeT = now + 1200 + rnd() * 1600; }
+      if (now < D) { d = dengeAdim(d, dt, bas ? el : 0, itme, ease); if (Math.abs(d.aci) >= DENGE.sinir) { dustu++; d = { ...d, aci: 0, hiz: 0 }; sfx("hurt"); buzz("long"); pops.push({ text: `${ad} devrildi!`, x: S / 2, y: S * 0.2, t: now, color: c.red }); } }
+      const cx = S / 2, cy = S * 0.55; const zon = DENGE.bolge * Math.min(1.5, ease);
+      // bölge yayı
+      g.lineWidth = 10; g.strokeStyle = "rgba(90,140,80,.35)"; g.beginPath(); g.arc(cx, cy, S * 0.43, (-90 - zon) * Math.PI / 180, (-90 + zon) * Math.PI / 180); g.stroke();
+      g.strokeStyle = "rgba(158,52,35,.25)"; g.beginPath(); g.arc(cx, cy, S * 0.43, (-90 - DENGE.sinir) * Math.PI / 180, (-90 - zon) * Math.PI / 180); g.stroke(); g.beginPath(); g.arc(cx, cy, S * 0.43, (-90 + zon) * Math.PI / 180, (-90 + DENGE.sinir) * Math.PI / 180); g.stroke();
+      // kol ve yük
+      g.save(); g.translate(cx, cy); g.rotate(d.aci * Math.PI / 180);
+      g.strokeStyle = c.ink; g.lineWidth = 4; g.beginPath(); g.moveTo(-S * 0.3, 0); g.lineTo(S * 0.3, 0); g.moveTo(0, 0); g.lineTo(0, -S * 0.3); g.stroke();
+      g.fillStyle = o.tema === "terazi" ? "#B8862E" : "#C9A26A"; wob(g, 0, -S * 0.3, 22 + d.yuk * 4, 1.4, 1); g.fill(); g.stroke();
+      g.strokeStyle = Math.abs(d.aci) <= DENGE.bolge * Math.min(1.5, ease) ? c.green : c.red; g.lineWidth = 3; g.beginPath(); g.moveTo(0, -S * 0.36); g.lineTo(0, -S * 0.46); g.stroke(); g.strokeStyle = c.ink; g.lineWidth = 4;
+      if (o.tema === "terazi") { for (const sx of [-1, 1]) { g.beginPath(); g.moveTo(sx * S * 0.3, 0); g.lineTo(sx * S * 0.3 - 18, 30); g.lineTo(sx * S * 0.3 + 18, 30); g.closePath(); g.stroke(); } }
+      g.restore();
+      g.fillStyle = c.ink; g.beginPath(); g.moveTo(cx - 16, cy + 30); g.lineTo(cx + 16, cy + 30); g.lineTo(cx, cy); g.closePath(); g.fill();
+      if (bas) { g.fillStyle = el < 0 ? c.blue : c.blue; g.globalAlpha = 0.4; g.fillRect(cx, S * 0.9, el * S * 0.4, 10); g.globalAlpha = 1; }
+      g.fillStyle = Math.abs(d.aci) <= zon ? c.green : c.red; g.font = "700 22px Caveat, cursive"; g.textAlign = "center"; g.fillText(!bas ? "Parmağını koy" : Math.abs(d.aci) <= zon ? "Dengede" : d.aci > 0 ? "Sağa kayıyor" : "Sola kayıyor", cx, S * 0.12);
+      drawPops(g, pops, now); counter(g, c, S, `${Math.max(0, Math.ceil((D - now) / 1000))} sn · yük ×${d.yuk.toFixed(1)}`);
+      return now >= D + 400;
+    },
+    down(x) { bas = true; el = Math.max(-1, Math.min(1, (x - S / 2) / (S * 0.4))); },
+    move(x) { if (bas) el = Math.max(-1, Math.min(1, (x - S / 2) / (S * 0.4))); },
+    up() { bas = false; },
+    score: () => dengePuani(d, dustu),
+  };
+}
+
 const MAKERS: Record<MiniKind, (S: number, c: Ink, ease: number, o: MiniOpts) => Game> = {
-  kosu, yuzme, odun, tirmanma, dans, ocak, mum, isaret, savustur, kesme, ayikla, yay, cizgi,
+  kosu, yuzme, odun, tirmanma, dans, ocak, mum, isaret, savustur, kesme, ayikla, yay, cizgi, iz, yaklas, denge,
   hafiza: (S, c, e) => sequence(S, c, e, false), ezgi: (S, c, e) => sequence(S, c, e, true),
 };
 
@@ -747,6 +877,7 @@ export function playMini(kind: MiniKind, ease: number, title: string, boostNote:
     const ink: Ink = { ink: v("--ink"), soft: v("--ink-soft"), pencil: v("--pencil"), red: v("--red"), green: v("--green"), blue: v("--blue"), paper: v("--paper"), paper2: v("--paper-2"), wash: v("--wash") || "rgba(158,52,35,.18)" };
     const S = Math.floor(Math.min(window.innerWidth - 32, 400, window.innerHeight - 200));
     const game = MAKERS[kind](S, ink, ease, opts);
+    const ti = opts.tema ? TEMA_IPUCU[opts.tema]?.[kind] : undefined; if (ti) game.hint = ti;
     let raf = 0;
     const finish = (score: number) => { cancelAnimationFrame(raf); el.remove(); resolve(score); };
     el.innerHTML = `<div class="mini-inner"><p class="hand muted" style="margin:0">Odak turu · ${MINI_NAMES[kind]}</p><h1>${title}</h1>

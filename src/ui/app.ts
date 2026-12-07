@@ -21,6 +21,7 @@ import { openSessionSheet, openSessionRun } from "./session-view";
 import { mountMap } from "./map-view";
 import { place, here } from "../engine/travel";
 import { startJourney, dueEvent, pauseJourney, resumeJourney, resolveEvent, finishJourney, turnBack, canUseChoice } from "../engine/journey";
+import { yolKaybi, secimRiski } from "../engine/yol";
 import { makeScenario, DEFAULT_PLAN, foeWords, cap } from "../engine/combat";
 import { AMBUSH_MAP, GAME_ITEMS } from "../content/world";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
@@ -722,7 +723,7 @@ export function startApp(root: HTMLElement) {
         // iş bir mini oyunla yapılır: puan kazancı ölçekler; vazgeçilirse zaman harcanmaz
         let puan: number | undefined;
         if (qd?.oyun) {
-          const sc = await playMini(qd.oyun.kind, skillEase(s, qd.oyun.beceri), qd.oyun.ad, v => v >= 0.7 ? "Eli yatkın: kazancın artar." : "Olsun, iş yine de biter.");
+          const sc = await playMini(qd.oyun.kind, skillEase(s, qd.oyun.beceri), qd.oyun.ad, v => v >= 0.7 ? "Eli yatkın: kazancın artar." : "Olsun, iş yine de biter.", { tema: qd.oyun.tema });
           if (sc < 0) return; puan = sc;
         }
         const r = walkQuest(cfg, s, id, puan);
@@ -838,7 +839,7 @@ export function startApp(root: HTMLElement) {
       const opts = due.def.choices.map(c => ({ ...c, ok: canUseChoice(s, c.need) }));
       const bg = document.createElement("div"); bg.className = "modal-bg";
       bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Yolda</p><h2>${esc(due.def.title)}</h2><p style="font-size:17px;line-height:1.5;margin:0">${esc(due.def.text)}</p>
-        <div class="choices">${opts.map(o => `<button class="choice" data-c="${o.id}" ${o.ok ? "" : "disabled"}><b>${esc(o.label)}</b>${o.ok ? "" : `<span class="tiny">${o.need === "ates" ? "Ateş sayfası ve 8 mana gerekir" : ""}</span>`}</button>`).join("")}</div></div>`;
+        <div class="choices">${opts.map(o => `<button class="choice" data-c="${o.id}" ${o.ok ? "" : "disabled"}><b>${esc(o.label)}</b>${o.ok ? (secimRiski(s, due.def.id, o.id) ? `<span class="tiny muted">${esc(secimRiski(s, due.def.id, o.id)!)}</span>` : "") : `<span class="tiny">${o.need === "ates" ? "Ateş sayfası ve 8 mana gerekir" : ""}</span>`}</button>`).join("")}</div></div>`;
       document.body.appendChild(bg);
       bg.addEventListener("click", e => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-c]"); if (!b || b.disabled) return;
@@ -851,7 +852,7 @@ export function startApp(root: HTMLElement) {
         if (out.battle) {
           const foes = rollFoes(s, out.foes ?? ["kurt"], "yol" + s.day + Math.floor(s.minute)); const night = isNight(s);
           const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : ` ${night ? "İki" : "Bir"} deri yüzdün.`) : "";
-          const endModal = (head: string, text: string, gains: Record<string, number>, won = false) => { if (kervanPusu) text += " " + eslikPusuSonuc(s, won ? "won" : "lost"); persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: "Yola devam", cls: "primary", fn: cont }]); };
+          const endModal = (head: string, text: string, gains: Record<string, number>, won = false) => { if (kervanPusu) text += " " + eslikPusuSonuc(s, won ? "won" : "lost"); if (!won && head !== "Sıyrıldın") text += " " + yolKaybi(cfg, s, s.seed * 7 + s.day * 131 + s.minute); persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: "Yola devam", cls: "primary", fn: cont }]); };
           const melee = (plan = { ...DEFAULT_PLAN, ambushed: true }) => {
             const sc = makeScenario(s, AMBUSH_MAP, foes, "pusu" + s.day + s.minute);
             openBattle(cfg, s, sc, plan, undefined, (o, bt) => { const hl = afterBattle(s, bt.units.filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries(bt.units.filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp])));
@@ -881,6 +882,7 @@ export function startApp(root: HTMLElement) {
       travelSteps(false); persist(); mapApi = undefined; mapState = { view: { cx: place(arrived.to)!.x, cy: place(arrived.to)!.y + 55, w: 230 }, sel: arrived.to };
       const ek = eslikVaris(s); if (ek) persist();
       render(); toast(`Vardın: ${place(arrived.to)!.name}.`); sfx("good");
+      if (arrived.hatira.length && !ek) { modal(`<p class="hand muted" style="margin:0">Köyde</p><h2>Yolun hatırası</h2>${arrived.hatira.map(h => `<p style="margin:0">${esc(h)}</p>`).join("")}`, [{ label: "Tamam", cls: "primary", fn: () => storyTick() }]); return; }
       if (ek) { sfx("coin"); modal(`<p class="hand muted" style="margin:0">Kervan</p><h2>${ek.sold ? "Yük satıldı" : "Kervan döndü"}</h2><p class="lede">${esc(ek.text)}</p>`, [{ label: "Tamam", cls: "primary", fn: () => storyTick() }]); return; }
       storyTick(); return;
     }

@@ -19,15 +19,16 @@ export function encounterSeed(s: GameState, key: string): number {
 
 /**
  * Bu sefer kaç düşman çıkıyor. Lider (büyük düşman) hep oradadır; sürü/devriye sayısı oynar:
- * ilk seferinde en çok yazılan kadar, sonrakilerde bir eksik ya da bir fazla. Gece bir fazla gelir.
+ * ilk seferinde tam yazılan kadar, sonrakilerde bir eksik ya da bir fazla; tekrarlarda gece bir fazla gelir.
  */
 export function rollFoes(s: GameState, ids: string[], key: string): string[] {
   const rng = new Rng(encounterSeed(s, key));
   const bosses = ids.filter(isBoss), regular = ids.filter(i => !isBoss(i));
   if (!regular.length) return [...ids];
   const first = (s.quests[key]?.count ?? 0) === 0;
-  let n = regular.length + rng.int(-1, first ? 0 : 1);
-  if (isNight(s)) n += 1;
+  // ilk sefer yazıldığı kadar gelir (eskiden bir eksik gelebiliyordu, ilk savaşlar bu yüzden kolaydı); gece fazlası tekrarlarda
+  let n = first ? regular.length : regular.length + rng.int(-1, 1);
+  if (isNight(s) && !first) n += 1;
   n = Math.max(1, Math.min(regular.length + 2, n));
   const out = Array.from({ length: n }, (_, i) => regular[i] ?? rng.pick(regular));
   return [...bosses, ...out];

@@ -58,7 +58,7 @@ test("dalgalar hızlanır ve sertleşir", () => {
 });
 
 test("her beş dalgada ödül; köyde köy kadar, nöbet bitince cebe girer", () => {
-  const s = fresh(); const money0 = s.money;
+  const s = fresh(); s.equipped.weapon = "el_yapimi_bicak"; s.inventory.el_yapimi_bicak = 1; const money0 = s.money;   // kurtlar baştan tam güçte: bıçakla
   const n = play(s, 2, "akilli");
   expect(n.wave).toBeGreaterThan(5);
   expect(n.loot.money).toBeGreaterThanOrEqual(3);

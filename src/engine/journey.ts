@@ -9,6 +9,7 @@ import { addItem } from "./inventory";
 import { Rng } from "./rng";
 import { ROADS } from "../content/map";
 import { TRAVEL_EVENTS, type TravelEventDef } from "../content/travel-events";
+import { yolOf, yolKurdu, yolAnahtar, KURT_AGIRLIK, geriKacisSans, tokezSans, koyeVaris } from "./yol";
 
 export interface JourneyEvent { id: string; at: number; done?: boolean; foes?: string[] }
 /** Oyundaki bir dakika yolun haritada kaç milisaniye sürdüğü (60 dk ≈ 10 sn). */
@@ -53,9 +54,11 @@ export function startJourney(cfg: Config, s: GameState, to: string, now: number)
   // iz sürme: izleri okuyan, pusuyu ve hayvanı önceden sezer (en çok %25 az sürpriz)
   const izCut = 1 - Math.min(0.25, Math.max(0, (s.attrs.iz_surme?.level ?? 10) - 10) / 200);
   const chance = Math.min(night ? 95 : 85, p.minutes / 60 * 70 * (night ? 1.6 : 1)) * petCut * izCut;
-  const wt = (d: TravelEventDef) => d.weight * (night && ["kurt", "iz", "suru"].includes(d.id) ? 3 : 1);
+  // geri çekildiğin kurt bu yolda kalır: aynı yolda yine çıkar (engine/yol.ts)
+  const kalanKurt = yolKurdu(s, s.location, to);
+  const wt = (d: TravelEventDef) => d.weight * (night && ["kurt", "iz", "suru"].includes(d.id) ? 3 : 1) * (kalanKurt && d.id === "kurt" ? KURT_AGIRLIK : 1);
   const pick = () => { const total = pool.reduce((a, d) => a + wt(d), 0); let r = rng.next() * total; for (const d of pool) { r -= wt(d); if (r <= 0) return d; } return pool[0]; };
-  if (pool.length && rng.chance(chance)) events.push({ id: pick().id, at: 0.2 + rng.next() * 0.3 });
+  if (pool.length && rng.chance(kalanKurt ? Math.max(chance, 80) : chance)) events.push({ id: pick().id, at: 0.2 + rng.next() * 0.3 });
   if (pool.length && events.length && rng.chance(chance * 0.4)) { const d = pick(); if (d.id !== events[0].id) events.push({ id: d.id, at: 0.55 + rng.next() * 0.3 }); }
   s.journey = { from: s.location, to, pts: p.pts, startMs: now, durMs: realMs(p.minutes), pausedMs: 0, minutes: p.minutes, energy: p.energy, spentMin: 0, events, seed: rng.seed };
   log(s, `Yola çıktın: ${place(to)!.name} (${p.minutes} dk).`, "info");
@@ -110,8 +113,8 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
   switch (`${due.def.id}:${choice}`) {
     case "kenevir:topla": extra(15); text = addItem(cfg, s, "ip", 1) ? "Lifleri büktün ama çantanda yer yoktu." : "Lifleri büküp bir ip yaptın."; applyGain(cfg, s, "el_becerisi", 0.1, gains); break;
     case "elma:topla": extra(10); { const d = addItem(cfg, s, "elma", 2); text = d === 2 ? "Elmaları taşıyacak yerin yoktu." : `${2 - d} yaban elması topladın.`; } break;
-    case "bakir:al": s.money += 3; text = "Üç bakırı cebine koydun."; break;
-    case "bakir:teslim": addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); text = "Bakırları ayırdın; muhtara bırakacaksın. Duyan güvenir."; break;
+    case "bakir:al": s.money += 3; yolOf(s).bakirAldi = s.day; text = "Üç bakırı cebine koydun."; break;
+    case "bakir:teslim": yolOf(s).emanet = (yolOf(s).emanet ?? 0) + 3; text = "Bakırları ayrı bir keseye koydun; köye varınca muhtara bırakacaksın."; break;
     case "kervan_pusu:savas": text = "Arabaların önüne geçtin; haydutlar sana döndü."; battle = true; foes = due.ev.foes ?? ["haydut", "haydut"]; break;
     case "kervan_pusu:birak": text = "Bir arabanın ipini kestin; haydutlar yüke saldırırken öbürlerini kaçırdınız."; break;
     case "kurt:savas": text = "Kurdun karşısına dikildin."; battle = true; break;
@@ -121,9 +124,9 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
       else { text = "Alev tutmadı; sürü üstüne geldi!"; battle = true; foes = [wolf, wolf, wolf]; }
       break;
     case "kurt:geri": {
-      const ok = rng.chance(Math.min(90, 40 + lv("irade") * 1.2 + lv("stres") * 0.8));
+      const ok = rng.chance(geriKacisSans(s));
       applyGain(cfg, s, "stres", 0.2, gains); applyGain(cfg, s, "irade", 0.15, gains);
-      if (ok) { extra(15); text = "Gözünü ayırmadan geri çekildin; kurt peşine düşmedi. Dolambaçlı yoldan devam ettin."; }
+      if (ok) { extra(15); const yk = (yolOf(s).kurt ??= {}); yk[yolAnahtar(j.from, j.to)] = s.day; text = "Gözünü ayırmadan geri çekildin; kurt peşine düşmedi. Dolambaçlı yoldan devam ettin. Kurt bu yolda kaldı."; }
       else { text = "Bir adım fazla hızlı attın; kurt üstüne atıldı!"; battle = true; }
       break;
     }
@@ -131,14 +134,14 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
       if (canUseChoice(s, "ates")) { s.mana -= 8; applyGain(cfg, s, "ates", 0.3, gains); text = "Avucunda alev büyüdü; kurt kuyruğunu kısıp kaçtı."; }
       else { text = "Alev tutmadı; kurt atıldı!"; battle = true; }
       break;
-    case "yasli:yardim": extra(20); s.energy = Math.max(0, s.energy - 6); applyGain(cfg, s, "ust_govde", 0.15, gains); addRep(s, "taspinar", "taninirlik", 0.5); addRep(s, "taspinar", "guven", 0.5); text = "Odunu evine kadar taşıdın. 'Allah razı olsun evladım' dedi; köyde anlatacak."; break;
+    case "yasli:yardim": extra(20); yolOf(s).yasli = s.day; s.energy = Math.max(0, s.energy - 6); applyGain(cfg, s, "ust_govde", 0.15, gains); addRep(s, "taspinar", "taninirlik", 0.5); addRep(s, "taspinar", "guven", 0.5); text = "Odunu evine kadar taşıdın. 'Allah razı olsun evladım' dedi; köyde anlatacak."; break;
     case "satici:ip": if (s.money >= 1) { s.money -= 1; text = addItem(cfg, s, "ip", 1) ? "Çantanda yer yoktu." : "Bir ip aldın."; } else text = "Paran yetmedi."; break;
     case "satici:deri": if (s.money >= 2) { s.money -= 2; text = addItem(cfg, s, "deri", 1) ? "Çantanda yer yoktu." : "Bir deri aldın."; } else text = "Paran yetmedi."; break;
     case "iz:incele": extra(10); applyGain(cfg, s, "iz_surme", 0.3, gains); applyGain(cfg, s, "analiz", 0.2, gains); applyGain(cfg, s, "koku", 0.1, gains); text = "İki kurt, biri topal. Yönleri yaylaya doğru."; break;
     case "saganak:sigin": extra(20); text = "Ağacın altında sağanağın dinmesini bekledin."; break;
-    case "saganak:devam": s.energy = Math.max(0, s.energy - 4); applyGain(cfg, s, "irade", 0.1, gains); text = "Sırılsıklam devam ettin; üşüdün ama vakit kaybetmedin."; break;
+    case "saganak:devam": s.energy = Math.max(0, s.energy - 4); yolOf(s).islak = s.day; applyGain(cfg, s, "irade", 0.1, gains); text = "Sırılsıklam devam ettin; vakit kaybetmedin ama giysilerin ıslak. Konaklamadan uyursan üşürsün."; break;
     case "tokez:devam":
-      if (rng.chance(Math.min(92, 50 + lv("refleks") * 1.5))) { applyGain(cfg, s, "refleks", 0.1, gains); text = "Son anda dengeni buldun."; }
+      if (rng.chance(tokezSans(s))) { applyGain(cfg, s, "refleks", 0.1, gains); text = "Son anda dengeni buldun."; }
       else { s.hp = Math.max(1, (s.hp || 1) - 3); applyGain(cfg, s, "agri", 0.1, gains); text = "Bileğin burkuldu. Canın 3 azaldı."; }
       break;
     default: text = "Yoluna devam ettin.";
@@ -149,16 +152,16 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
 }
 
 /** Varınca: süre, yorgunluk, yürüme kazancı ve konum. */
-export function finishJourney(cfg: Config, s: GameState, now: number): { to: string; minutes: number; gains: GainReport } | null {
+export function finishJourney(cfg: Config, s: GameState, now: number): { to: string; minutes: number; gains: GainReport; hatira: string[] } | null {
   const j = s.journey; if (!j || j.pausedAt !== undefined || journeyProgress(s, now) < 1 || dueEvent(s, now)) return null;
   const total = j.minutes + j.spentMin; const h = total / 60; const gains: GainReport = {};
   applyGain(cfg, s, "bacak", 0.15 * h, gains); applyGain(cfg, s, "kardiyo", 0.1 * h, gains); applyGain(cfg, s, "mekansal", 0.05 * h, gains);
   s.minute = Math.min(DAY_MINUTES, s.minute + total);
   s.energy = Math.max(0, s.energy - j.energy * (total / Math.max(1, j.minutes)) * (isNight(s) ? 1.25 : 1));
   s.satiety = Math.max(0, s.satiety - h * 4);
-  s.journey = undefined; arrive(s, j.to);
+  s.journey = undefined; arrive(s, j.to); const hatira = koyeVaris(cfg, s);
   log(s, `Vardın: ${place(j.to)!.name} (${Math.round(total)} dk yol).`, "info");
-  return { to: j.to, minutes: total, gains };
+  return { to: j.to, minutes: total, gains, hatira };
 }
 
 /** Geri dön: o ana kadar yürüdüğün yoldan, aynı sürede başladığın yere. */
