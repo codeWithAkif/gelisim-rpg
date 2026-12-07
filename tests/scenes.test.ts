@@ -50,7 +50,7 @@ test("işlere bağlı sahneler ve sahnede söz verilen işler var; bütün böl�
   const b2end = SCENES.k_defter.beats[SCENES.k_defter.beats.length - 1];
   expect(b2end.t).toBe("baslik");
   expect(SCENES.a_ocak.beats[SCENES.a_ocak.beats.length - 1].t).toBe("baslik");
-  const fin = SCENES.d_bahar.beats; expect(fin[fin.length - 1]).toMatchObject({ t: "baslik", text: "Bölüm 4 sonu" });
+  for (const id of ["e_sonra", "e_sonra_ertele", "e_sonra_hesap", "e_sonra_yay"]) { const fin = SCENES[id].beats; expect(fin[fin.length - 1], id).toMatchObject({ t: "baslik", text: "Bölüm 4 sonu" }); }
   expect(SCENES.k_derya.beats.some(b => b.t === "sis" && b.tur === "damla")).toBe(true);
   const last = SCENES.mektup.beats[SCENES.mektup.beats.length - 1];
   expect(last.t).toBe("baslik");
@@ -61,6 +61,6 @@ test("sahneler oyun kılavuzu değil: menü yolu ve kural açıklaması sahnede 
     if (b.t === "metin" || b.t === "soz") expect(b.text.includes("→"), `${sc.id}: ${b.text}`).toBe(false);
   }
   const b1 = CHAPTERS.find(c => c.id === "b1")!;
-  for (const m of b1.milestones) expect(m.text.includes("→"), `${m.id}: menü yolu text yerine not'ta olmalı`).toBe(false);
+  for (const m of CHAPTERS.flatMap(c => c.milestones).filter(m => m.scene)) expect(m.text.includes("→"), `${m.id}: menü yolu text yerine not'ta olmalı`).toBe(false);
   for (const id of ["t_gece", "kivilcim", "mektup"]) expect(b1.milestones.find(m => m.id === id)!.not, id).toBeTruthy();
 });

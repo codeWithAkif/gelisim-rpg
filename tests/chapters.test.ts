@@ -50,15 +50,15 @@ test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye b
 
   arrive(s, "karacam"); expect(s.region).toBe("karacam"); advanceStory(s);
   expect(currentChapter(s).id).toBe("b2");
-  for (const q of ["selim_dukkan", "isaretli_arabalar", "kervan", "sarnic", "lonca_defteri"]) finish(s, q);
+  for (const q of ["selim_dukkan", "yaren_saz", "isaretli_arabalar", "kervan", "sarnic", "derya_ders", "lonca_defteri"]) finish(s, q);
   expect(s.knownElements).toContain("el_su");
   expect(isOpen(ak, s)).toBe(true); expect(currentChapter(s).id).toBe("b3");
 
   arrive(s, "ayaz_gecit"); finish(s, "gecit");
-  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false); finish(s, "gizli_merdiven");
+  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false); finish(s, "yardim_kervani"); finish(s, "gizli_merdiven");
   expect(isOpen(place("ayaz_kule")!, s)).toBe(true);
   finish(s, "kule"); expect(s.knownElements).toContain("el_ayaz"); expect(s.relics).toContain("annenin_kalemi");
-  finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
+  finish(s, "anne_gece"); finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
 
   arrive(s, "ardic"); advanceStory(s);
   arrive(s, "ardic_kul"); finish(s, "kul_ana"); expect(s.knownElements).toContain("el_simsek");
@@ -66,7 +66,8 @@ test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye b
   finish(s, "saray_yolu"); expect(isOpen(place("ardic_dehliz")!, s)).toBe(true);
   finish(s, "buyuk_ocak");
   expect(s.story.reached).toContain("d_bahar");
-  expect(CHAPTERS.filter(c => c.id !== "b5").every(c => c.milestones.every(m => m.side || s.story.reached.includes(m.id)))).toBe(true);
+  expect(CHAPTERS.flatMap(c => c.milestones).filter(m => !m.side && !m.id.startsWith("e_")).every(m => s.story.reached.includes(m.id))).toBe(true);
+  expect(CHAPTERS.map(c => c.id)).toEqual(["b1", "b2", "b3", "b4"]);   // eski Bölüm 5, Bölüm 4'ün içinde
 });
 
 /** Basit oyuncu: yakındakine vurur. Gelişmiş karakter + iyi ekipmanla bölüm sonu savaşlarının kazanılabilirliği. */

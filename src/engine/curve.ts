@@ -53,9 +53,9 @@ export const GOREVLER: readonly Gorev[] = ([
   ...B1.map(([ad, tas]) => G(ad, tas, 1)),
   G("Karaçam", "k_varis", 2), G("Kar tanesi mührü", "k_muhur", 2), G("İşaretli arabalar", "k_tebesir", 2), G("Selim'in sözü", "k_selim", 2), G("Su", "k_derya", 2), G("Annem yaşıyor", "k_defter", 2),
   G("Kar geçidi", "a_gecit", 3), G("Kalenin içinde", "a_iceride", 3), G("Gizli merdiven", "a_merdiven", 3), G("Annem", "a_anne", 3), G("Soğuk Ocak", "a_ocak", 3),
-  G("Ardıç", "d_varis", 4), G("O gece", "d_kul", 4), G("Sazın sahibi", "d_yaren", 4), G("Dehlizin ağzı", "d_saray", 4), G("Bahar", "d_bahar", 4),
-  G("Kayıt defteri", "e_kayit", 4, true), G("Lonca'nın hesabı", "e_hesap", 4, true), G("Sungur'un izi", "e_sungur", 4, true), G("Kendi rünün", "e_kendi", 4, true),
-  G("Sungur'un planı", "e_plan", 4, true), G("Kanıt", "e_kanit", 4, true), G("Final seçimi", "e_final", 4, true), G("Sonrası", "e_sonra", 4, true),
+  G("Ardıç", "d_varis", 4), G("O gece", "d_kul", 4), G("Sazın sahibi", "d_yaren", 4), G("Dehlizin ağzı", "d_saray", 4), G("Ocak'ın kalbi", "d_bahar", 4),
+  G("Defterin planı", "e_kayit", 4, true), G("Kurtların sebebi", "e_hesap", 4, true), G("Derinin altındaki yazı", "e_sungur", 4, true), G("Kendi rünün", "e_kendi", 4, true),
+  G("Sungur'un planı", "e_plan", 4, true), G("Aramızda", "e_kanit", 4, true), G("Final seçimi", "e_final", 4, true), G("Sonrası", "e_sonra", 4, true),
 ] as Omit<Gorev, "no">[]).map((g, i) => ({ ...g, no: i + 1 }));
 /** Hikâyede şimdiki görev numarası (1..49): ulaşılmış en ileri görevin taşı. */
 export function gorevNo(s: GameState): number {

@@ -1,9 +1,8 @@
 // Bölüm 2–4 içeriği: yerler, yollar, kişiler, düşmanlar, savaş haritaları, görevler ve hikâye sayfaları.
-// Ana hikâye: Annem bir Ölçer'di. On iki yıl önce başkent Ardıç bir gecede yandı ve suç Ölçerlere yüklendi.
-// O günden beri kışlar uzuyor. Kurgunun tek kaynağı docs/hikaye-omurgasi.md.
-//  B2 Karaçam: kor taşları ticareti → taşlar Ayazkale'den geliyor → annem yaşıyor, Soğuk Ocak'ta tutsak.
-//  B3 Ayazkale: Kayhan Bey'in Soğuk Ocak'ı toprağın ısısını taşa çekiyor → annemi kurtar → asıl ocak Ardıç'ın altında.
-//  B4 Ardıç: Vezir Sungur'un Büyük Ocak'ı; Kül Yangını onun ilk denemesiydi → ocağı kır, ısı geri döner, bahar gelir.
+// Ana hikâye: kurgunun tek kaynağı docs/hikaye-omurgasi.md.
+//  B2 Karaçam: kor taşları, işaretli arabalar, Derya'nın hesabı → annem yaşıyor; hesabı Sungur'la birlikte yazmış.
+//  B3 Ayazkale: yardım kervanı, annemle kavuşma ve yarım cevap → Soğuk Ocak susar, annem kilidin başında kalır.
+//  B4 Ardıç: yangını söndüren çocuk bendim; Sungur ve defterin planı borcu bana yazmak → final seçimi.
 import type { Place, Road } from "./map";
 import type { Npc, QuestDef, BattleMap, EnemyDef, WeakPoint } from "./world";
 
@@ -40,7 +39,7 @@ export const CHAPTER_NPCS: Npc[] = [
   { id: "selim", name: "Tüccar Selim", role: "Kor taşı tüccarı", region: "karacam", giver: "tuccar", teaches: ["hitabet_ders"], fee: 6, minRep: 8, note: "Pazarlığı sever, soruyu sevmez. Dükkânı şehrin en sıcak yeri." },
   { id: "derya", name: "Usta Derya", role: "Saklanan Ölçer", region: "karacam", giver: "lonca", teaches: ["satranc"], fee: 5, minRep: 6, note: "Annenin eski yol arkadaşı. On iki yıldır sarnıçta, suyun sesini dinleyerek yaşıyor." },
   { id: "gulizar", name: "Aşçı Gülizar", role: "Kale aşçısı", region: "ayazkale", giver: "koylu", note: "Kayhan Bey'in mutfağını yirmi yıldır çeviriyor. Kardeşi geçitte donarak öldü." },
-  { id: "leyla", name: "Ölçer Leyla", role: "Annen", region: "ayazkale", giver: "lonca", note: "On iki yıl Soğuk Ocak'a zincirli kaldı. Defterinin kalan sayfaları onun aklında." },
+  { id: "leyla", name: "Ölçer Leyla", role: "Annen", region: "ayazkale", giver: "lonca", note: "On iki yıldır Soğuk Ocak'ın başında; Lonca onu tutsak sanıyor. Kilidi bırakmıyor. Defterinin kalan sayfaları onun aklında." },
   { id: "kulana", name: "Kül Ana", role: "Yıkıntıların sesi", region: "ardic", giver: "muhtar", teaches: ["anatomi"], fee: 3, minRep: 4, note: "Yangın gecesi üç torununu kaybetti. Ölçerleri suçlamayan tek kişi." },
 ];
 export const CHAPTER_NPC_PLACE: Record<string, string> = { yaren: "karacam_han", selim: "karacam", derya: "karacam_sarnic", gulizar: "ayaz_mutfak", leyla: "ayaz_kule", kulana: "ardic_kul" };
@@ -68,7 +67,7 @@ export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
     desc: "Ayazkale'nin beyi. Kılıcı buz gibi; elleri hiç ısınmıyor. Soğuk Ocak'ın taşlarıyla zenginleşti." },
   sungur: { id: "sungur", name: "Vezir Sungur", ...HUMAN, hp: 95, damage: [7, 12], move: 3, evasion: 18, accuracy: 74, armor: 3, scale: 1.15, tint: "hue-rotate(250deg) saturate(.6) brightness(.9)",
     words: { one: "Vezir Sungur", pl: "Sungur'un muhafızları", rest: "ocağın başında", hunt: "seni bekliyor", den: "ocağa" },
-    desc: "Kralın gölgesi. Kül Yangını'nı o başlattı, suçu Ölçerlere o yükledi. Isıyı toplayıp ölümsüz olmak istiyor." },
+    desc: "Kralın gölgesi. Büyük Ocak'ı annenle birlikte kurdu; yangından sonra suçu Ölçerlere yükledi. Bir kış daha kimse donmasın istiyor; bedelini kimin ödeyeceği umurunda değil." },
 };
 // kurt zayıf noktaları kar kurduna da geçer (aynı anatomi)
 
@@ -215,10 +214,10 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     rewards: { money: 12, relics: ["kul_ana_muskasi"], note: "Kül Ana'nın torunları muhafızların anahtarını getirdi; Kül Ana boynuna bir muska taktı." },
     afterText: "Avlunun dibinde, nöbetçilerin bile bakmadığı bir kapı: dehlizin ağzı. İçeriden uğultu geliyor; duvarlarda kırağı, ama hava sıcak. Isı buraya akıyor." },
   { id: "buyuk_ocak", after: "d_saray", title: "Büyük Ocak", giverNpc: "kulana", importance: "hayati", story: true, before: "buyuk_once", minutes: 120, at: "ardic_dehliz",
-    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Isı yok olmaz,\" diyor gülümseyerek. \"Benim ocağıma gelir.\"",
+    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Senin yüzünü on iki yıldır arıyorum,\" diyor.",
     battle: { enemies: ["sungur", "muhafiz", "muhafiz"], map: "dehliz" },
-    rewards: { money: 40, relics: ["buyuk_kor"], note: "Büyük Ocak kırıldı. Elinde, onun kalbinden kalan son kor." },
-    afterText: "Ocak çatladığında içindeki ısı patlamadı; dağıldı. Dehlizden çıktığında Ardıç'ın üstüne ılık bir yağmur yağıyordu. Kuzeyde Ayazkale'nin buzları çözülüyor, Taşpınar'da kayısılar yeniden çiçek açacak. Ateş sönmemişti; yalnız evinden uzaktaydı. Şimdi döndü." },
+    rewards: { money: 40, relics: ["buyuk_kor"], note: "Sungur yenildi. Ocak'ın kenarından kopan son kor avucunda; Ocak hâlâ yanıyor." },
+    afterText: "Sungur dizlerinin üstüne çöktü. Ocak'ı kırmak için elini kaldırdın; kolunun içinde bir şey Ocak'la birlikte kıpırdadı. Kırmadın." },
 ];
 
 /* ---------- kadim eşyalar (bölümler) ---------- */
