@@ -202,3 +202,19 @@ test("büyü taktiği (nöbet): ıslak hedefe şimşek daha çok vurur, ıslağa
   const a = wolf(n, cx, cy - 20), b2 = wolf(n, cx + 18, cy - 20); a.hp = b2.hp = 200; a.wet = b2.wet = 0; a.burn = b2.burn = 0;
   n.spells.ates_topu.cd = 0; useSpell(n, "ates_topu", cx, cy - 20); expect(b2.hp).toBeLessThan(200);                                      // sekme
 });
+
+test("sayfa dolunca köyden biri kuleye koşar; varınca getirdikleri seçilir (Hasan tomar, Ayşe kazık…)", async () => {
+  const { createNobet, stepNobet, nobetSite } = await import("../src/engine/nobet");
+  const { getiren } = await import("../src/content/nobet-yardim");
+  const s = newGame(cfg, 3); const n = createNobet(cfg, s, nobetSite("yayla")!, 7);
+  n.prep = false; n.waveLeft = 0; n.breakT = 999; n.page = n.pageNeed;
+  stepNobet(s, n, 0.05);
+  expect(n.ulak).toBeTruthy(); expect(n.phase).toBe("play");
+  for (let i = 0; i < 200 && n.phase === "play"; i++) stepNobet(s, n, 0.05);
+  expect(n.phase).toBe("card"); expect(n.ulak).toBeUndefined();
+  const kim = n.getiren!.kim; expect(kim).toMatch(/Hasan|Ayşe|Kemal|Zehra|Nuri/);
+  expect(getiren("yayla", n.offer[0]).kim).toBe(kim);            // koşarak gelen, ilk kartı getiren
+  for (const id of n.offer) expect(n.getiren!.ne[id]).toBeTruthy();
+  expect(getiren("yayla", "kazik")).toEqual({ kim: "Ayşe", ne: "bir araba sivri kazık" });
+  expect(getiren("yayla", "top_guc").kim).toBe("Hasan");
+});

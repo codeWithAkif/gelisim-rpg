@@ -6,6 +6,7 @@ import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat
 // Kırıntı, yükseltmeler ve kartlar YALNIZ O NÖBET içindir; kalıcı para ya da güçlenme yoktur (docs/modlar.md).
 // Kalan: en çok kaç dalga dayandığın (rekor), beşer dalgada kese ve karakterin gerçek kullanımla gelişimi.
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { getiren, ULAK_HIZ } from "../content/nobet-yardim";
 import { zorlukOlcek, gucCarpan } from "./curve";
 import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
@@ -99,6 +100,8 @@ export interface Nobet {
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
+  ulak?: { x: number; y: number; kim: string; offer: string[] };    // sayfa dolunca köyden biri yardımı kuleye koşarak getirir
+  getiren?: { kim: string; ne: Record<string, string> };   // ne: "demir uçlu oklar getirdim, Kemal yolladı"   // kart seçeneklerini kim getirdi, her biri ne
   echo?: { t: number; id: SpellId; x: number; y: number }[]; spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
   civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
@@ -143,11 +146,26 @@ export function buyUpgrade(n: Nobet, id: StatId): boolean {
   return true;
 }
 export function availableCards(s: GameState, n: Nobet): Card[] { return CARDS.filter(c => (n.cards[c.id] ?? 0) < c.max && (!c.need || c.need(s)) && (!c.bow || n.bow) && (!c.spell || Object.keys(n.spells).length > 0) && (!c.forSpell || !!n.spells[c.forSpell])); }
-function offerCards(s: GameState, n: Nobet) {
+function pickOffer(s: GameState, n: Nobet): string[] {
   const pool = availableCards(s, n).map(c => c.id); const out: string[] = [];
   while (out.length < 3 && pool.length) out.push(pool.splice(Math.floor(n.rng.next() * pool.length), 1)[0]);
+  return out;
+}
+function offerCards(s: GameState, n: Nobet, out = pickOffer(s, n)) {
   if (!out.length) return;
   n.offer = out; n.phase = "card"; n.fx.push({ k: "card" });
+  n.getiren = { kim: n.ulak?.kim ?? getiren(n.site.place, out[0]).kim, ne: {} }; neOf(n);
+}
+/** Kartların getiren ağzından satırı: başkası yolladıysa adı da söylenir. */
+function neOf(n: Nobet) {
+  const g = n.getiren; if (!g) return;
+  g.ne = Object.fromEntries(n.offer.map(id => { const x = getiren(n.site.place, id); return [id, `${x.ne} getirdim${x.kim !== g.kim ? `, ${x.kim} yolladı` : ""}`]; }));
+}
+/** Sayfa doldu: köyden biri sahanın kenarından kuleye koşar; varınca getirdiklerinden birini seçersin. */
+function sendUlak(s: GameState, n: Nobet) {
+  const out = pickOffer(s, n); if (!out.length) return;
+  const kim = getiren(n.site.place, out[0]).kim; const side = n.rng.next() < 0.5 ? 0 : 1;
+  n.ulak = { x: side ? NFIELD.w - 4 : 4, y: NFIELD.h - 4, kim, offer: out };
 }
 /** Sayfa tekrar çevir: seçenekleri yeniler (nöbet başına iki hak). */
 export function rerollCards(s: GameState, n: Nobet): boolean {
@@ -157,7 +175,7 @@ export function rerollCards(s: GameState, n: Nobet): boolean {
   const all = pool.length >= 3 ? pool : [...pool, ...rest];
   while (out.length < 3 && all.length) out.push(all.splice(Math.floor(n.rng.next() * all.length), 1)[0]);
   if (!out.length) return false;
-  n.rerolls--; n.offer = out; return true;
+  n.rerolls--; n.offer = out; neOf(n); return true;
 }
 /** Beklemeden sıradaki dalgayı çağır: kısa bir ödül verir. */
 export const canCallWave = (n: Nobet) => n.phase === "play" && !n.prep && n.waveLeft <= 0 && n.foes.length === 0 && n.wave > 0;
@@ -547,7 +565,10 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   }
   // defter sayfası doldu mu
   const need = n.pageNeed;
-  if (n.page >= need) { n.page -= need; n.pageNeed = Math.round(n.pageNeed * 1.35 + 2); offerCards(s, n); }
+  if (n.page >= need && !n.ulak) { n.page -= need; n.pageNeed = Math.round(n.pageNeed * 1.35 + 2); sendUlak(s, n); }
+  // ulak kuleye koşuyor; varınca getirdiklerini sayar
+  if (n.ulak) { const u = n.ulak; const dx = TOWER.x - u.x, dy = TOWER.y + TOWER.r - u.y, d = Math.hypot(dx, dy);
+    if (d <= ULAK_HIZ * dt + 1) { const av = availableCards(s, n).map(c => c.id); const o = u.offer.filter(id => av.includes(id)); offerCards(s, n, o.length ? o : undefined); n.ulak = undefined; } else { u.x += dx / d * ULAK_HIZ * dt; u.y += dy / d * ULAK_HIZ * dt; } }
 }
 
 /** Nöbet bitince: rekor, kese, gerçek kullanım gelişimi, zaman ve yorgunluk. */

@@ -28,6 +28,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Place:8, PLACES:16, Road:26, ROADS:32, NPC_PLACE:48, REGION_NAMES:49, ACTIVITY_PLACES:51, SHOP_PLACE:54, START_PLACE:55
 - **mother-pages.ts** (31 satır) — Annenin deney sayfaları: defterden kopup dünyaya dağılmış bilmeceler. Her biri bir imza büyüyü anlatır; cevabı oyuncu kendisi bulur (Defter → Büyüler → Deney ya
   MotherPage:3, MOTHER_PAGES:7, motherPage:30
+- **nobet-yardim.ts** (44 satır) — Nöbette köyden gelen yardım: defter sayfası dolunca biri koşarak kuleye gelir ve bir şey getirir (Hasan büyü tomarı, Ayşe kazık, Kemal ok…). Kartın kuralı engin
+  YardimRol:3, GETIRILEN:5, YARDIMCILAR:32, ULAK_HIZ:39, getiren:40
 - **notlar.ts** (53 satır) — Defterin kenar notları (Faz 8): oyuncunun seçimine ve keşfine göre defter kendi kendine not düşer. Düz cümleler, tek fikir.
   Not:5, NOTLAR:6
 - **okuma.ts** (12 satır) — Dünyayı okuma: yerlerde taşa, ağaca, duvara kazınmış rün işaretleri. Kaynağı okuyabilmek için işaretteki maddeleri bilmek gerekir. Okuyunca kısa bir not düşer v
@@ -115,8 +117,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   eslikKervan:16, eslikDusman:18, eslikPlan:24, kervanlaGit:35, eslikPusuSonuc:58, eslikVaris:69
 - **magic.ts** (207 satır)
   SPELL_FX:19, baseElements:38, hexRange:44, hexArea:45, SpellOption:48, spellOptions:50, areaHexes:75, SpellPreview:81, previewSpell:82, castSpell:101, failedCast:194, kilitliBuyular:201, kilitliHtml:204
-- **nobet.ts** (596 satır)
-  NFIELD:31, TOWER:32, NobetSite:36, NOBET_SITES:38, nobetSite:44, NobetSave:47, nobetSave:49, StatId:52, STAT_NAMES:53, upgradeCost:54, Card:57, CARDS:58, NFoe:87, Shot:88, NFx:89, Nobet:93, Bar:111, Trap:112, BAR_LEN:113, createNobet:115, statValue:134, buyUpgrade:135, availableCards:145, rerollCards:153, canCallWave:163, callWave:164, SUPPLIES:169, useSupply:170, pickCard:174, placePet:196, petGuard:201, SpellKind:203, SpellId:204, NSpell:205, NLine:207, SPELL_KIND:209, addNobetSpell:232, spellReady:240, NobetAim:246, nobetAim:247 … (+21)
+- **nobet.ts** (617 satır)
+  NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, STAT_NAMES:54, upgradeCost:55, Card:58, CARDS:59, NFoe:88, Shot:89, NFx:90, Nobet:94, Bar:114, Trap:115, BAR_LEN:116, createNobet:118, statValue:137, buyUpgrade:138, availableCards:148, rerollCards:171, canCallWave:181, callWave:182, SUPPLIES:187, useSupply:188, pickCard:192, placePet:214, petGuard:219, SpellKind:221, SpellId:222, NSpell:223, NLine:225, SPELL_KIND:227, addNobetSpell:250, spellReady:258, NobetAim:264, nobetAim:265 … (+21)
 - **notlar.ts** (13 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:7, notListesi:12
 - **okuma.ts** (23 satır) — Dünyayı okuma: bulunduğun yerdeki rün işaretini okursun. Maddeleri bilmiyorsan okuyamazsın. Saf TS.
@@ -223,8 +225,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MiniOpts:18, playMini:741
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (471 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:27, openNobet:59, openNobetHub:470
+- **nobet-view.ts** (479 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:27, openNobet:59, openNobetHub:478
 - **olcer-view.ts** (86 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:12, openOlcer:85
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
