@@ -218,3 +218,24 @@ test("sayfa dolunca köyden biri kuleye koşar; varınca getirdikleri seçilir (
   expect(getiren("yayla", "kazik")).toEqual({ kim: "Ayşe", ne: "bir araba sivri kazık" });
   expect(getiren("yayla", "top_guc").kim).toBe("Hasan");
 });
+
+test("atış hızının tavanı var: yükseltme ve kart onu aşamaz; hasar yükseltmesi büyüyü oktan çok güçlendirir", async () => {
+  const { ATIS_TAVAN, buyuHasar } = await import("../src/engine/nobet");
+  const s = fresh(); const n = createNobet(cfg, s, nobetSite("yayla")!, 3); n.coins = 99999;
+  while (buyUpgrade(n, "rate")) { /* tavana kadar */ }
+  expect(n.rate).toBeCloseTo(ATIS_TAVAN); expect(buyUpgrade(n, "rate")).toBe(false);
+  const d0 = n.dmg, b0 = buyuHasar(n); for (let i = 0; i < 5; i++) buyUpgrade(n, "dmg");
+  expect(buyuHasar(n) / b0).toBeGreaterThan(n.dmg / d0);
+});
+
+test("nöbette barikat çizilerek kurulur: yön ve boy çizgiden; kısa çizgi, kule üstü ve sayıyı aşan reddedilir", async () => {
+  const { placeBarLine, BAR_MAX, TOWER } = await import("../src/engine/nobet");
+  const s = fresh(); s.yapi = { kazik_barikat: { n: 2, lv: 1 } }; const n = createNobet(cfg, s, nobetSite("yayla")!, 3);
+  expect(placeBarLine(s, n, TOWER.x + 20, TOWER.y, TOWER.x + 21, TOWER.y).ok).toBe(false);                     // kısa: sürükleyerek çiz
+  expect(placeBarLine(s, n, TOWER.x - 10, TOWER.y, TOWER.x + 10, TOWER.y).ok).toBe(false);                     // kulenin üstünden geçer
+  expect(placeBarLine(s, n, TOWER.x + 20, TOWER.y - 10, TOWER.x + 20, TOWER.y + 10).ok).toBe(true);
+  const b = n.bars[0]; expect(Math.abs(Math.sin(b.a))).toBeCloseTo(1); expect(b.len).toBeCloseTo(20);         // dikey çizdin, dikey kuruldu
+  expect(placeBarLine(s, n, TOWER.x - 20, TOWER.y - 30, TOWER.x - 20, TOWER.y + 30).ok).toBe(true);
+  expect(n.bars[1].len).toBeCloseTo(BAR_MAX);                                                                   // çok uzun: kısaltılır
+  expect(placeBarLine(s, n, TOWER.x, TOWER.y + 20, TOWER.x + 10, TOWER.y + 20).reason).toBe("Barikatın kalmadı");
+});

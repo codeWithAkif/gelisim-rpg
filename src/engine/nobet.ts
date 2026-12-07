@@ -51,6 +51,13 @@ export function nobetSave(s: GameState): NobetSave { const n = (s.nobet ??= { be
 
 /* ---------- nöbet içi yükseltmeler (kırıntı ile) ---------- */
 export type StatId = "dmg" | "rate" | "hp" | "regen" | "range";
+/** Atış hızı tavanı (ok/sn) ve yükseltme başına artış: ok tek başına dalgaları taşımasın, büyüye gerek duyulsun. */
+export const ATIS_TAVAN = 1.5, ATIS_ADIM = 1.06, ATIS_KART = 1.1;
+const hizla = (n: Nobet, k: number) => { n.rate = Math.min(ATIS_TAVAN, n.rate * k); };
+/** Hasar yükseltmesi: ok ve kılıç ×HASAR_ADIM; büyü ayrıca ×BUYU_ADIM daha güçlenir (büyü geç dalgada da işe yarasın). */
+export const HASAR_ADIM = 1.09, BUYU_ADIM = 1.04;
+/** Büyünün ve yere çizilen şeridin taban gücü. */
+export const buyuHasar = (n: Nobet) => n.dmg * Math.pow(BUYU_ADIM, n.lv.dmg);
 export const STAT_NAMES: Record<StatId, string> = { dmg: "Hasar", rate: "Atış hızı", hp: "Can", regen: "Yenilenme", range: "Menzil" };
 export const upgradeCost = (lvl: number) => Math.round(3 * Math.pow(1.32, lvl) + lvl);
 
@@ -72,7 +79,7 @@ export const CARDS: Card[] = [
   { id: "sans", name: "Şans", desc: "Kritik şansı +%5.", max: 3 },
   { id: "gorus", name: "Görüş", desc: "Menzil +%8.", max: 3, bow: true },
   { id: "ofke", name: "Öfke", desc: "Hasar +%8.", max: 4 },
-  { id: "hiz_hasar", name: "Hasar için hız", desc: "Atış hızı +%15, hasar −%4.", max: 3 },
+  { id: "hiz_hasar", name: "Hasar için hız", desc: "Atış hızı +%10, hasar −%4.", max: 3 },
   { id: "hasar_hiz", name: "Hız için hasar", desc: "Hasar +%15, atış hızı −%4.", max: 3 },
   // büyüye özel: yalnız o büyü elindeyse çıkar
   { id: "top_guc", name: "Kızgın top", desc: "Ateş topu %25 daha çok vurur.", max: 3, forSpell: "ates_topu" },
@@ -136,10 +143,10 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
 /* ---------- oyuncu eylemleri ---------- */
 export function statValue(n: Nobet, id: StatId): number { return id === "dmg" ? n.dmg : id === "rate" ? n.rate : id === "hp" ? n.maxHp : id === "regen" ? n.regen : n.range; }
 export function buyUpgrade(n: Nobet, id: StatId): boolean {
-  const c = upgradeCost(n.lv[id]); if (n.coins < c || n.phase === "over") return false;
+  const c = upgradeCost(n.lv[id]); if (n.coins < c || n.phase === "over" || (id === "rate" && n.rate >= ATIS_TAVAN)) return false;
   n.coins -= c; n.lv[id]++;
-  if (id === "dmg") { n.dmg *= 1.12; n.melee *= 1.12; }
-  else if (id === "rate") n.rate *= 1.08;
+  if (id === "dmg") { n.dmg *= HASAR_ADIM; n.melee *= HASAR_ADIM; }
+  else if (id === "rate") hizla(n, ATIS_ADIM);
   else if (id === "hp") { const add = Math.round(n.maxHp * 0.12); n.maxHp += add; n.hp += add; }
   else if (id === "regen") n.regen += 0.25 + n.regen * 0.1;
   else n.range = Math.min(58, n.range + 2.2);
@@ -197,7 +204,7 @@ export function pickCard(s: GameState, n: Nobet, id: string): boolean {
   if (id === "sans") n.crit += 0.05;
   if (id === "gorus") n.range = Math.min(58, n.range * 1.08);
   if (id === "ofke") { n.dmg *= 1.08; n.melee *= 1.08; }
-  if (id === "hiz_hasar") { n.rate *= 1.15; n.dmg *= 0.96; n.melee *= 0.96; }
+  if (id === "hiz_hasar") { hizla(n, ATIS_KART); n.dmg *= 0.96; n.melee *= 0.96; }
   if (id === "hasar_hiz") { n.dmg *= 1.15; n.melee *= 1.15; n.rate *= 0.96; }
   if (id === "nefes") for (const sp of Object.values(n.spells)) sp!.max *= 0.8;
   const sp = (k: string) => n.spells[k];
@@ -291,28 +298,28 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
       const first = [...n.foes].filter(f => inR(f, R * 1.3)).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
       list = first ? [first, ...n.foes.filter(f => f !== first && Math.hypot(f.x - first.x, f.y - first.y) < 24).sort((a, b) => Math.hypot(a.x - first.x, a.y - first.y) - Math.hypot(b.x - first.x, b.y - first.y)).slice(0, 3 + zincirEk(yet))] : [];
     } else list = n.foes.filter(f => inR(f));
-    for (const f of list) { pts.push([f.x, f.y]); hits.push(f.id); f.slow = Math.max(f.slow, 1.5); spellHit(n, f, "simsek", n.dmg * sp.mul); }
+    for (const f of list) { pts.push([f.x, f.y]); hits.push(f.id); f.slow = Math.max(f.slow, 1.5); spellHit(n, f, "simsek", buyuHasar(n) * sp.mul); }
     if (!pts.length) pts.push([c.x, c.y]);
   } else if (sp.kind === "ates") {
-    for (const f of [...n.foes]) if (inR(f)) { hits.push(f.id); const wasWet = (f.wet ?? 0) > 0; spellHit(n, f, "ates", n.dmg * sp.mul); if (!wasWet) f.burn = Math.max(f.burn, 3.5); }
+    for (const f of [...n.foes]) if (inR(f)) { hits.push(f.id); const wasWet = (f.wet ?? 0) > 0; spellHit(n, f, "ates", buyuHasar(n) * sp.mul); if (!wasWet) f.burn = Math.max(f.burn, 3.5); }
   } else if (sp.kind === "buz") {
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, (f.boss ? 1.5 : 3.5) * etkiKat(yet)); f.slow = Math.max(f.slow, 4 * etkiKat(yet)); spellHit(n, f, "buz", n.dmg * sp.mul); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, (f.boss ? 1.5 : 3.5) * etkiKat(yet)); f.slow = Math.max(f.slow, 4 * etkiKat(yet)); spellHit(n, f, "buz", buyuHasar(n) * sp.mul); }
   } else if (sp.kind === "camur") {
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.slow = Math.max(f.slow, 5 * etkiKat(yet)); spellHit(n, f, "camur", n.dmg * sp.mul); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.slow = Math.max(f.slow, 5 * etkiKat(yet)); spellHit(n, f, "camur", buyuHasar(n) * sp.mul); }
   } else if (sp.kind === "sarmasik") {
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, f.boss ? 1.5 : 3.5); hurt(n, f, n.dmg * sp.mul, false); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, f.boss ? 1.5 : 3.5); hurt(n, f, buyuHasar(n) * sp.mul, false); }
   } else if (sp.kind === "su") {
     // su: ıslatır ve vurduğu yerden dışarı iter
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); spellHit(n, f, "su", n.dmg * sp.mul); itNobet(f, c.x, c.y, ITME * (f.boss ? 0.4 : 1)); f.slow = Math.max(f.slow, 1.5); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); spellHit(n, f, "su", buyuHasar(n) * sp.mul); itNobet(f, c.x, c.y, ITME * (f.boss ? 0.4 : 1)); f.slow = Math.max(f.slow, 1.5); }
   } else if (sp.kind === "kaya") {
     // kaya: ağır vurur, sersemletir
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.stun = Math.max(f.stun, KAYA_SERSEM * etkiKat(yet) * (f.boss ? 0.5 : 1)); spellHit(n, f, "kaya", n.dmg * sp.mul * (TUR_HASAR.kaya ?? 1)); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.stun = Math.max(f.stun, KAYA_SERSEM * etkiKat(yet) * (f.boss ? 0.5 : 1)); spellHit(n, f, "kaya", buyuHasar(n) * sp.mul * (TUR_HASAR.kaya ?? 1)); }
   } else if (sp.kind === "ruzgar") {
     // rüzgâr: kuleden uzağa savurur, az vurur
-    for (const f of n.foes) if (inR(f)) { hits.push(f.id); itNobet(f, TOWER.x, TOWER.y, ITME * 2 * (f.boss ? 0.4 : 1)); spellHit(n, f, "ruzgar", n.dmg * sp.mul * (TUR_HASAR.ruzgar ?? 1)); }
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); itNobet(f, TOWER.x, TOWER.y, ITME * 2 * (f.boss ? 0.4 : 1)); spellHit(n, f, "ruzgar", buyuHasar(n) * sp.mul * (TUR_HASAR.ruzgar ?? 1)); }
   } else if (sp.kind === "perde") {
     // perde: geniş bulut; içindekiler yavaşlar, şaşırır (saldıramaz), az yanar
-    for (const f of n.foes) if (inR(f, R * 1.2)) { hits.push(f.id); f.slow = Math.max(f.slow, PERDE.yavas * etkiKat(yet)); f.stun = Math.max(f.stun, PERDE.sasir * (f.boss ? 0.5 : 1)); spellHit(n, f, "perde", n.dmg * sp.mul * (TUR_HASAR.perde ?? 1)); }
+    for (const f of n.foes) if (inR(f, R * 1.2)) { hits.push(f.id); f.slow = Math.max(f.slow, PERDE.yavas * etkiKat(yet)); f.stun = Math.max(f.stun, PERDE.sasir * (f.boss ? 0.5 : 1)); spellHit(n, f, "perde", buyuHasar(n) * sp.mul * (TUR_HASAR.perde ?? 1)); }
   } else if (sp.kind === "karga") {
     // kargalar: en çok altı düşmana saldırır; gagalanan saldıramaz ve yavaş yavaş can kaybeder
     for (const f of n.foes.filter(q => inR(q)).slice(0, 6)) { hits.push(f.id); f.peck = Math.max(f.peck, 4); }
@@ -322,13 +329,13 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
     const x1 = TOWER.x + Math.cos(a) * 8, y1 = TOWER.y + Math.sin(a) * 8; x2 = TOWER.x + Math.cos(a) * L; y2 = TOWER.y + Math.sin(a) * L; fx0 = x1; fy0 = y1;
     for (const f of [...n.foes]) {
       const vx = x2 - x1, vy = y2 - y1; const u = Math.max(0, Math.min(1, ((f.x - x1) * vx + (f.y - y1) * vy) / (vx * vx + vy * vy)));
-      if (Math.hypot(f.x - (x1 + vx * u), f.y - (y1 + vy * u)) < 5 + f.r) { hits.push(f.id); f.stun = Math.max(f.stun, 1.4); hurt(n, f, n.dmg * sp.mul, true); }
+      if (Math.hypot(f.x - (x1 + vx * u), f.y - (y1 + vy * u)) < 5 + f.r) { hits.push(f.id); f.stun = Math.max(f.stun, 1.4); hurt(n, f, buyuHasar(n) * sp.mul, true); }
     }
   }
   // sekme: ateş ve buz topu çarptığı yerden bir kez sekip en yakın ikinci düşmana vurur
   if (bounces(sp.kind) && hits.length) {
     const nxt = n.foes.filter(f => !hits.includes(f.id) && Math.hypot(f.x - c.x, f.y - c.y) < R + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
-    if (nxt) { hits.push(nxt.id); n.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); if (sp.kind === "ates") nxt.burn = Math.max(nxt.burn, 2); else nxt.slow = Math.max(nxt.slow, 2.5); spellHit(n, nxt, sp.kind, n.dmg * sp.mul * BOUNCE_MUL); }
+    if (nxt) { hits.push(nxt.id); n.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); if (sp.kind === "ates") nxt.burn = Math.max(nxt.burn, 2); else nxt.slow = Math.max(nxt.slow, 2.5); spellHit(n, nxt, sp.kind, buyuHasar(n) * sp.mul * BOUNCE_MUL); }
   }
   n.fx.push({ k: "spell", id, kind: sp.kind, x: fx0, y: fy0, r: sp.kind === "kilic" ? 5 : R, x2, y2, hits, pts, from });
   if (!yanki) { sp.cd = sp.max; n.stats.skills++; }
@@ -364,7 +371,7 @@ function stepLines(n: Nobet, dt: number) {
     l.t -= dt;
     for (const f of n.foes) {
       if (f.hp <= 0 || segDistN(f.x, f.y, l) > f.r + 1.5) continue;
-      if (!l.hit.includes(f.id)) { l.hit.push(f.id); hurt(n, f, n.dmg * l.mul * (l.kind === "ates" ? 0.6 : 0.35), false); if (f.hp <= 0) continue; }
+      if (!l.hit.includes(f.id)) { l.hit.push(f.id); hurt(n, f, buyuHasar(n) * l.mul * (l.kind === "ates" ? 0.6 : 0.35), false); if (f.hp <= 0) continue; }
       if (l.kind === "ates") { f.burn = Math.max(f.burn, 3.5); f.burnMul = Math.max(f.burnMul ?? 1, 2.5 * l.mul); }
       else if (l.kind === "buz") { f.root = Math.max(f.root, f.boss ? 0.8 : 1.6); f.slow = Math.max(f.slow, 3); }
       else f.slow = Math.max(f.slow, 3.5);
@@ -385,6 +392,20 @@ export function placeBar(s: GameState, n: Nobet, x: number, y: number): boolean 
   if (!canPlaceNow(n) || structLeft(s, n).barikat <= 0) return false;
   const p = clampPos(x, y); const a = Math.atan2(p.y - TOWER.y, p.x - TOWER.x) + Math.PI / 2; const max = 45 * barricadeMul(s);
   n.bars.push({ id: n.nextId++, x: p.x, y: p.y, a, len: BAR_LEN, hp: max, max }); return true;
+}
+/** Barikatı çizerek kur (barikat savaşındaki gibi): iki uç arası, en kısa BAR_MIN, en uzun BAR_MAX; kule üstüne ya da menzil dışına kurulmaz. */
+export const BAR_MIN = 5, BAR_MAX = 20;
+export function placeBarLine(s: GameState, n: Nobet, x1: number, y1: number, x2: number, y2: number): { ok: boolean; reason?: string } {
+  if (!canPlaceNow(n)) return { ok: false, reason: "Dalga sürerken kurulamaz" };
+  if (structLeft(s, n).barikat <= 0) return { ok: false, reason: "Barikatın kalmadı" };
+  let L = Math.hypot(x2 - x1, y2 - y1); if (L < BAR_MIN) return { ok: false, reason: "Sürükleyerek çiz" };
+  if (L > BAR_MAX) { const k = BAR_MAX / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = BAR_MAX; }
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; const a = Math.atan2(y2 - y1, x2 - x1);
+  const b = { x: mx, y: my, a, len: L };
+  if (segDist(TOWER.x, TOWER.y, b as Bar) < TOWER.r + 3) return { ok: false, reason: "Kulenin üstüne kurulmaz" };
+  if (Math.hypot(mx - TOWER.x, my - TOWER.y) > 50) return { ok: false, reason: "Kuleden çok uzak" };
+  const max = 45 * barricadeMul(s) * (L / BAR_LEN) ** 0.5;
+  n.bars.push({ id: n.nextId++, ...b, hp: max, max }); return { ok: true };
 }
 export function placeTrap(s: GameState, n: Nobet, type: string, x: number, y: number): boolean {
   if (!canPlaceNow(n) || (structLeft(s, n).traps.find(t => t.id === type)?.n ?? 0) <= 0) return false;

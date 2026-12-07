@@ -5,10 +5,10 @@ import { PERDE, type Renk } from "../engine/spellfx";
 
 export interface Boya { tur: string; x: number; y: number; r: number; t0: number; renk: Renk; seed: number; yatay?: boolean; uc?: [number, number] }   // uc: kılıç sırasının bittiği yer (nöbet)
 /** Bu sahne çizimiyle gösterilen türler. */
-export const BOYALI = new Set(["buz", "su", "kaya", "ruzgar", "perde", "sarmasik", "karga", "kilic"]);
+export const BOYALI = new Set(["buz", "su", "kaya", "ruzgar", "perde", "camur", "sarmasik", "karga", "kilic"]);
 /** Kadim büyüler: atılmaz, hedefin yerinde belirir (sarmaşık ve kılıç yerden çıkar, karga sürüsü gökten iner). */
 export const YERINDE = new Set(["sarmasik", "karga", "kilic"]);
-export const boyaSure = (tur: string) => tur === "perde" ? PERDE.sure * 1000 : tur === "sarmasik" ? 1500 : tur === "karga" ? 1200 : tur === "kilic" ? 950 : tur === "ruzgar" ? 850 : tur === "kaya" ? 800 : 700;
+export const boyaSure = (tur: string) => tur === "perde" ? PERDE.sure * 1000 : tur === "sarmasik" ? 1500 : tur === "camur" ? 1300 : tur === "karga" ? 1200 : tur === "kilic" ? 950 : tur === "ruzgar" ? 850 : tur === "kaya" ? 800 : 700;
 const rnd = (seed: number, i: number) => { const j = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return j - Math.floor(j); };
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
@@ -22,6 +22,7 @@ export function boyaCiz(g: CanvasRenderingContext2D, list: Boya[], now: number) 
     g.save(); g.lineCap = "round"; g.lineJoin = "round";
     if (b.tur === "buz") buz(g, b, k); else if (b.tur === "su") su(g, b, k); else if (b.tur === "kaya") kaya(g, b, k);
     else if (b.tur === "ruzgar") ruzgar(g, b, k); else if (b.tur === "perde") perde(g, b, k, now);
+    else if (b.tur === "camur") camur(g, b, k, now);
     else if (b.tur === "sarmasik") sarmasik(g, b, k, now); else if (b.tur === "karga") karga(g, b, k, now); else if (b.tur === "kilic") kilic(g, b, k);
     g.restore();
   }
@@ -219,4 +220,34 @@ function kilic(g: CanvasRenderingContext2D, b: Boya, k: number) {
     if (kk < 0.35) { g.fillStyle = "rgba(90,66,40,.8)"; for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + (rnd(b.seed, i * 3 + j) - 0.5) * 2; const d = sz * kk * 3;
       g.beginPath(); g.arc(px + Math.cos(a) * d, py - w + Math.sin(a) * d + d * d / (sz * 2), 1.6, 0, Math.PI * 2); g.fill(); } }
   });
+}
+
+/** Sel ve çamur: yerden kabaran dalga dışa doğru yayılır (köpüklü, dalgalı kenar), arkasında bulanık su birikintisi kalır. */
+function camur(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
+  const { x, y, r, renk } = b; const sp = Math.min(1, k * 2.2), fade = k < 0.7 ? 1 : 1 - (k - 0.7) / 0.3;
+  // birikinti
+  g.globalAlpha = fade; g.fillStyle = rgba(renk.ana, 0.35); g.beginPath();
+  for (let i = 0; i <= 24; i++) { const a = (i / 24) * Math.PI * 2; const rr = r * sp * (0.92 + Math.sin(a * 5 + b.seed) * 0.06); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.42; i ? g.lineTo(px, py) : g.moveTo(px, py); }
+  g.closePath(); g.fill();
+  // yayılan dalga: kalın, dalgalı kenar ve köpük
+  if (k < 0.75) { const w = 1 - k / 0.75;
+    g.strokeStyle = rgba(renk.koyu, 0.85 * w); g.lineWidth = 3.5 * w + 1; g.beginPath();
+    for (let i = 0; i <= 36; i++) { const a = (i / 36) * Math.PI * 2; const rr = r * sp * (1 + Math.sin(a * 9 + now / 80) * 0.05); const px = x + Math.cos(a) * rr, py = y + Math.sin(a) * rr * 0.42 - r * 0.12 * w * (Math.sin(a) < 0 ? 1 : 0.4); i ? g.lineTo(px, py) : g.moveTo(px, py); }
+    g.stroke();
+    // dalga tepeleri: halkanın üstünde kabarıp kıvrılan su; arkadakiler önce, öndekiler sonra çizilir
+    const N = 14, h = r * 0.42 * Math.sin(Math.min(1, k / 0.75) * Math.PI) + 2;
+    const tepe = [...Array(N).keys()].map(i => (i / N) * Math.PI * 2 + rnd(b.seed, i + 90) * 0.2).sort((p, q) => Math.sin(p) - Math.sin(q));
+    for (const a of tepe) { const px = x + Math.cos(a) * r * sp, py = y + Math.sin(a) * r * sp * 0.42; const ww = r * 0.2, hh = h * (0.7 + rnd(b.seed, Math.round(a * 10)) * 0.5), dir = Math.cos(a) >= 0 ? 1 : -1;
+      g.fillStyle = rgba(renk.ana, 0.9); g.strokeStyle = renk.koyu; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(px - ww, py); g.quadraticCurveTo(px - ww * 0.6, py - hh, px + dir * ww * 0.35, py - hh); g.quadraticCurveTo(px + dir * ww * 0.7, py - hh * 0.95, px + dir * ww * 0.5, py - hh * 0.65);
+      g.quadraticCurveTo(px + ww * 0.6, py - hh * 0.3, px + ww, py); g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = rgba(renk.acik, 0.95); g.beginPath(); g.arc(px + dir * ww * 0.3, py - hh * 0.92, ww * 0.22, 0, Math.PI * 2); g.fill(); }
+    g.fillStyle = rgba(renk.acik, 0.95 * w);
+    for (let i = 0; i < 16; i++) { const a = (i / 16) * Math.PI * 2 + rnd(b.seed, i) * 0.3; const px = x + Math.cos(a) * r * sp, py = y + Math.sin(a) * r * sp * 0.42 - r * 0.14 * w;
+      g.beginPath(); g.arc(px, py, 1.6 + rnd(b.seed, i + 5) * 1.8, 0, Math.PI * 2); g.fill(); } }
+  // içte ikinci dalga ve kabarcık
+  g.strokeStyle = rgba(renk.ana, 0.7 * fade); g.lineWidth = 1.6; const k2 = Math.max(0, sp - 0.3);
+  if (k2 > 0) { g.beginPath(); g.ellipse(x, y, r * k2, r * k2 * 0.42, 0, 0, Math.PI * 2); g.stroke(); }
+  for (let i = 0; i < 6; i++) { const t = (k * 3 + rnd(b.seed, i + 30)) % 1; const a = rnd(b.seed, i + 40) * Math.PI * 2, d = r * sp * 0.7 * rnd(b.seed, i + 50);
+    g.strokeStyle = rgba(renk.koyu, 0.6 * (1 - t) * fade); g.lineWidth = 1; g.beginPath(); g.arc(x + Math.cos(a) * d, y + Math.sin(a) * d * 0.42, 1 + t * 3, 0, Math.PI * 2); g.stroke(); }
 }

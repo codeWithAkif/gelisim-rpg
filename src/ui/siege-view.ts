@@ -18,6 +18,7 @@ import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { kazikCiz } from "./kazik-ciz";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { SPELL_FX } from "../engine/magic";
 import { fxKind, buyuRenk } from "../engine/spellfx";
@@ -193,15 +194,10 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     // çamur lekesi; alev: kavrulmuş toprak, sıcak hale, titreşen alev dilleri (altıgen savaştaki mürekkep alevlerin kardeşi)
     for (const z of sg.zones) if (z.kind !== "ates") { const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * scale); gr.addColorStop(0, "rgba(110,85,50,.55)"); gr.addColorStop(1, "rgba(110,85,50,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * scale, 0, 7); g.fill(); }
     sg.zones.forEach((z, i) => { if (z.kind === "ates") drawFlames(g, embers, X(z.x), Y(z.y), z.r * scale * 1.05, i * 13 + Math.round(z.x * 7), now, Math.min(1, z.t)); });
-    for (const b of sg.barricades) {
-      const L = Math.hypot(b.x2 - b.x1, b.y2 - b.y1); const n = Math.max(2, Math.round(L / 2.2)); const f = b.hp / b.max;
-      g.strokeStyle = b.kind === "buz" ? "#9FD3E8" : "#6B4A2E"; g.lineWidth = scale * 1.1; g.lineCap = "round";
-      g.beginPath(); g.moveTo(X(b.x1), Y(b.y1)); g.lineTo(X(b.x2), Y(b.y2)); g.stroke();
-      g.strokeStyle = C("--ink"); g.lineWidth = 1.5;
-      for (let i = 0; i <= n; i++) { const t = i / n; const x = b.x1 + (b.x2 - b.x1) * t, y = b.y1 + (b.y2 - b.y1) * t; g.fillStyle = b.kind === "buz" ? "#E6F4FA" : "#8A6A45"; g.beginPath(); g.moveTo(X(x) - scale * 0.6, Y(y)); g.lineTo(X(x), Y(y) - scale * 2.4); g.lineTo(X(x) + scale * 0.6, Y(y)); g.closePath(); g.fill(); g.stroke(); }
-      if (f < 1) { g.fillStyle = f > 0.4 ? C("--green") : C("--red"); g.fillRect(X((b.x1 + b.x2) / 2) - 10, Y((b.y1 + b.y2) / 2) - scale * 3.5, 20 * f, 3); }
-    }
-    if (drag && !drag.bow) { g.setLineDash([5, 5]); g.strokeStyle = C("--ink"); g.lineWidth = 2; const L = Math.hypot(drag.cx - drag.x, drag.cy - drag.y); const k = L > BARRICADE_MAX_LEN ? BARRICADE_MAX_LEN / L : 1; g.beginPath(); g.moveTo(X(drag.x), Y(drag.y)); g.lineTo(X(drag.x + (drag.cx - drag.x) * k), Y(drag.y + (drag.cy - drag.y) * k)); g.stroke(); g.setLineDash([]); }
+    // barikatlar: kazıklar merkezden (senden) dışa eğik; çizim nöbetle ortak (ui/kazik-ciz.ts)
+    for (const b of [...sg.barricades].sort((p, q) => (p.y1 + p.y2) - (q.y1 + q.y2))) { const mx = (b.x1 + b.x2) / 2 - CX, my = (b.y1 + b.y2) / 2 - CY, od = Math.hypot(mx, my) || 1;
+      kazikCiz(g, X(b.x1), Y(b.y1), X(b.x2), Y(b.y2), mx / od, my / od, scale, b.hp / b.max, b.id, b.kind === "buz"); }
+    if (drag && !drag.bow) { { const L = Math.hypot(drag.cx - drag.x, drag.cy - drag.y); if (L >= 4) { const k = L > BARRICADE_MAX_LEN ? BARRICADE_MAX_LEN / L : 1; const ex = drag.x + (drag.cx - drag.x) * k, ey = drag.y + (drag.cy - drag.y) * k; const mx = (drag.x + ex) / 2 - CX, my = (drag.y + ey) / 2 - CY, od = Math.hypot(mx, my) || 1; g.save(); g.globalAlpha = 0.55; kazikCiz(g, X(drag.x), Y(drag.y), X(ex), Y(ey), mx / od, my / od, scale, 1, 7); g.restore(); } } g.setLineDash([5, 5]); g.strokeStyle = C("--ink"); g.lineWidth = 2; const L = Math.hypot(drag.cx - drag.x, drag.cy - drag.y); const k = L > BARRICADE_MAX_LEN ? BARRICADE_MAX_LEN / L : 1; g.beginPath(); g.moveTo(X(drag.x), Y(drag.y)); g.lineTo(X(drag.x + (drag.cx - drag.x) * k), Y(drag.y + (drag.cy - drag.y) * k)); g.stroke(); g.setLineDash([]); }
     // köpek
     if (sg.pet) {
       const p = sg.pet; if (sg.phase !== "fight") { g.strokeStyle = C("--blue"); g.setLineDash([3, 4]); g.beginPath(); g.arc(X(p.px), Y(p.py), 16 * scale, 0, 7); g.stroke(); g.setLineDash([]); }

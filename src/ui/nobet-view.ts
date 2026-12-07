@@ -5,6 +5,7 @@ import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { kazikCiz } from "./kazik-ciz";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
@@ -16,7 +17,7 @@ import type { FormId } from "../content/synthesis";
 import type { GameState } from "../engine/state";
 import {
   type Nobet, type StatId, type NobetResult, NFIELD, TOWER, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
-  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBar, placeTrap, pickUp, startWaves, canPlaceNow, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot,
+  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot,
 } from "../engine/nobet";
 import { ENEMIES } from "../content/world";
 import { hasBow } from "../engine/gear";
@@ -84,7 +85,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
   const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; let whiteFlash = 0;
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
-  const vines: { x: number; y: number; r: number; t: number }[] = []; const blasts: { x: number; y: number; r: number; t: number }[] = [];
+  const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
 
   const STATS: StatId[] = ["dmg", "rate", "hp", "regen", "range"];
@@ -223,7 +224,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   buildEl.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-bstart]")) { startWaves(n); buildSel = null; tip.hidden = true; sfx("beat"); renderBuild(); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-build]"); if (!b) return;
-    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = "Kurmak istediğin yere dokun"; renderBuild();
+    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? "Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur" : "Kurmak istediğin yere dokun"; renderBuild();
   });
   if (n.prep) { tip.hidden = false; tip.textContent = "Hazırlık: yapılarını kur, sonra dalgaları başlat"; }
   cv.addEventListener("pointerdown", e => {
@@ -232,13 +233,17 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (armed) { aim = p; aimStart = p; aimPts = [[p.x, p.y]]; cv.setPointerCapture(e.pointerId); return; }   // parmağı kaldırınca uygulanır; sürükleyerek nişan düzeltilir
     if (buildSel) {
       if (!canPlaceNow(n)) { sfx("bad"); return; }
+      if (buildSel === "bar") { barDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y }; cv.setPointerCapture(e.pointerId); return; }   // barikat sürükleyerek çizilir; kısa dokunuş kurulu olanı kaldırır
       if (pickUp(n, p.x, p.y)) { sfx("tap"); renderBuild(); return; }
-      const ok = buildSel === "bar" ? placeBar(s, n, p.x, p.y) : placeTrap(s, n, buildSel, p.x, p.y); sfx(ok ? "thunk" : "bad"); if (ok) buzz("light"); renderBuild(); return;
+      const ok = placeTrap(s, n, buildSel, p.x, p.y); sfx(ok ? "thunk" : "bad"); if (ok) buzz("light"); renderBuild(); return;
     }
     if (n.pet && placePet(n, p.x, p.y)) { sfx("tap"); petMark = performance.now(); }
   });
-  cv.addEventListener("pointermove", e => { if (armed && aim) { aim = at(e); const l = aimPts[aimPts.length - 1]; if (l && Math.hypot(aim.x - l[0], aim.y - l[1]) > 1.5 && aimPts.length < 200) aimPts.push([aim.x, aim.y]); } });
+  cv.addEventListener("pointermove", e => { if (barDrag) { const q = at(e); barDrag.cx = q.x; barDrag.cy = q.y; return; } if (armed && aim) { aim = at(e); const l = aimPts[aimPts.length - 1]; if (l && Math.hypot(aim.x - l[0], aim.y - l[1]) > 1.5 && aimPts.length < 200) aimPts.push([aim.x, aim.y]); } });
   cv.addEventListener("pointerup", e => {
+    if (barDrag) { const d = barDrag; barDrag = null; const L = Math.hypot(d.cx - d.x, d.cy - d.y);
+      if (L < BAR_MIN && pickUp(n, d.x, d.y)) { sfx("tap"); renderBuild(); return; }
+      const r = placeBarLine(s, n, d.x, d.y, d.cx, d.cy); if (r.ok) { sfx("thunk"); buzz("light"); } else { say(r.reason ?? "Olmadı"); sfx("bad"); } renderBuild(); return; }
     if (!armed || !aim) return;
     const p = at(e); const id = armed; const k = nobetAim(n, id);
     if (k === "wall") {
@@ -249,7 +254,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (k === "throw" && Math.hypot(p.x - TOWER.x, p.y - TOWER.y) < 5) { say("Kuleden ileri doğru sürükle."); sfx("bad"); aim = null; return; }
     castAt(p.x, p.y);
   });
-  cv.addEventListener("pointercancel", () => { aim = null; aimStart = null; });
+  cv.addEventListener("pointercancel", () => { aim = null; aimStart = null; barDrag = null; });
+  let barDrag: { x: number; y: number; cx: number; cy: number } | null = null;
   let petMark = 0;
 
   /* ---------- çizim ---------- */
@@ -294,12 +300,13 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       else { g.beginPath(); g.arc(x, y, r, 0, 7); g.stroke(); g.beginPath(); g.arc(x, y, r * .55, 0, 7); g.stroke(); for (let k = 0; k < 6; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); g.lineTo(x + Math.cos(a) * r * 1.5, y + Math.sin(a) * r * 1.5); g.stroke(); } }
       if (art) { /* çizim varsa üstüne basılır */ const im = img(art); if (im) { const w = r * 4, h = w * im.naturalHeight / im.naturalWidth; g.drawImage(im, x - w / 2, y - h / 2, w, h); } }
       g.globalAlpha = 1; }
-    for (const b of n.bars) { const dx = Math.cos(b.a) * b.len / 2, dy = Math.sin(b.a) * b.len / 2; const k = Math.max(0.25, b.hp / b.max);
-      const bim = artUrl("yapi_kazik_barikat") ? img("yapi_kazik_barikat") : null;
-      if (bim) { const w = b.len * scale * 1.35, h = w * bim.naturalHeight / bim.naturalWidth; g.save(); g.globalAlpha = 0.45 + 0.55 * k; g.translate(X(b.x), Y(b.y)); g.rotate(Math.cos(b.a) < 0 ? b.a + Math.PI : b.a); g.rotate(-0.3); g.drawImage(bim, -w / 2, -h / 2, w, h); g.restore(); continue; }
-      g.strokeStyle = "#6B4A2E"; g.lineWidth = 2.2; g.globalAlpha = 0.4 + 0.6 * k;
-      const m = Math.max(4, Math.round(b.len / 2.2)); for (let i = 0; i <= m; i++) { const u = i / m - 0.5; const x = b.x + u * b.len * Math.cos(b.a), y = b.y + u * b.len * Math.sin(b.a); g.beginPath(); g.moveTo(X(x), Y(y) + 1.5 * scale); g.lineTo(X(x) , Y(y) - 2.6 * scale); g.stroke(); }
-      g.beginPath(); g.moveTo(X(b.x - dx), Y(b.y - dy)); g.lineTo(X(b.x + dx), Y(b.y + dy)); g.stroke(); g.globalAlpha = 1; }
+    // barikatlar: çizilen çizgi boyunca kazıklar, düşmana (kuleden dışa) eğik; çizim barikat savaşıyla ortak (ui/kazik-ciz.ts)
+    for (const b of [...n.bars].sort((p, q) => p.y - q.y)) { const dx = Math.cos(b.a) * b.len / 2, dy = Math.sin(b.a) * b.len / 2; const od = Math.hypot(b.x - TOWER.x, b.y - TOWER.y) || 1;
+      kazikCiz(g, X(b.x - dx), Y(b.y - dy), X(b.x + dx), Y(b.y + dy), (b.x - TOWER.x) / od, (b.y - TOWER.y) / od, scale * 1.6, b.hp / b.max, b.id); }
+    if (barDrag) { const L = Math.hypot(barDrag.cx - barDrag.x, barDrag.cy - barDrag.y); const k = L > BAR_MAX ? BAR_MAX / L : 1; const ex = barDrag.x + (barDrag.cx - barDrag.x) * k, ey = barDrag.y + (barDrag.cy - barDrag.y) * k;
+      g.save(); g.globalAlpha = 0.55; const mx = (barDrag.x + ex) / 2, my = (barDrag.y + ey) / 2, od = Math.hypot(mx - TOWER.x, my - TOWER.y) || 1;
+      if (L >= BAR_MIN) kazikCiz(g, X(barDrag.x), Y(barDrag.y), X(ex), Y(ey), (mx - TOWER.x) / od, (my - TOWER.y) / od, scale * 1.6, 1, 7);
+      g.restore(); g.setLineDash([5, 5]); g.strokeStyle = C("--ink"); g.lineWidth = 2; g.beginPath(); g.moveTo(X(barDrag.x), Y(barDrag.y)); g.lineTo(X(ex), Y(ey)); g.stroke(); g.setLineDash([]); }
     if (n.cards.buz) { g.fillStyle = `rgba(159,211,232,${0.08 + n.cards.buz * 0.04})`; g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y), 22 * scale, 0, 7); g.fill(); }
     if (n.cards.kazik) { g.strokeStyle = "#6B4A2E"; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const x = TOWER.x + Math.cos(a) * (TOWER.r + 2.5), y = TOWER.y + Math.sin(a) * (TOWER.r + 2.5); g.beginPath(); g.moveTo(X(x), Y(y)); g.lineTo(X(x + Math.cos(a) * 2.2), Y(y + Math.sin(a) * 2.2) - scale); g.stroke(); } }
     // düşmanlar (arkadakiler önce)
@@ -381,7 +388,6 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
     boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now);
-    for (let i = vines.length - 1; i >= 0; i--) { const v = vines[i]; const k = (now - v.t) / 600; if (k > 1) { vines.splice(i, 1); continue; } if (k < 0) continue; g.strokeStyle = `rgba(63,107,42,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(X(v.x), Y(v.y), v.r * scale * (0.4 + k * 0.6), 0, 7); g.stroke(); }
     for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; const k = (now - b.t) / 500; if (k > 1) { blasts.splice(i, 1); continue; } if (k < 0) continue;
       g.fillStyle = `rgba(160,190,255,${0.5 * (1 - k)})`; g.beginPath(); g.arc(X(b.x), Y(b.y), b.r * scale * (0.6 + k * 0.5), 0, 7); g.fill();
       g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X(b.x), 0); g.lineTo(X(b.x + 2), Y(b.y) * 0.5); g.lineTo(X(b.x - 2), Y(b.y) * 0.7); g.lineTo(X(b.x), Y(b.y)); g.stroke(); }
@@ -449,7 +455,6 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
           }
         }
         else if (f.kind === "kilic") { boyaEkle(boyalar, "kilic", X(f.x), Y(f.y), scale * 5, buyuRenk(f.id, "kilic"), now, false, [X(f.x2 ?? f.x), Y(f.y2 ?? f.y)]); shake = Math.max(shake, 5); }
-        else if (f.kind === "camur") vines.push({ x: f.x, y: f.y, r: f.r, t: now });
         else if (BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.id, f.kind), now); shake = Math.max(shake, f.kind === "kaya" ? 7 : 3); }
         else { impacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), f.kind === "ates" ? { color: "255,150,60" } : {})); shake = Math.max(shake, 5); }
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });
