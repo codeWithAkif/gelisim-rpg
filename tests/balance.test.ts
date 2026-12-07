@@ -28,8 +28,8 @@ test("kurt dengesi", () => {
   const start = winRate(() => {});
   const geared = winRate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; });
   const trained = winRate(s => { for (const k of ["kilic", "refleks", "kardiyo", "ust_govde"]) s.attrs[k].level += 15; });
-  // çıplak elli başlangıç karakteri iki kurda karşı çoğu kez kaybeder (oyuncu geri bildirimi: erken savaşlar kolaydı)
-  expect(start).toBeGreaterThan(0.03); expect(start).toBeLessThan(0.3);
+  // çıplak elli başlangıç karakteri iki kurda karşı çoğu kez kaybeder (oyuncu geri bildirimi: erken savaşlar kolaydı; kaçan kurt sürüye döner)
+  expect(start).toBeGreaterThan(0.01); expect(start).toBeLessThan(0.3);
   expect(geared).toBeGreaterThan(start + 0.15);
   expect(trained).toBeGreaterThan(start + 0.2);
   // ilk kıvılcım (Ateş 6, tam mana): fark yaratmalı ama savaşı tek başına bitirmemeli

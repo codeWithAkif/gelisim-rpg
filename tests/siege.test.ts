@@ -142,7 +142,7 @@ function yapisik(kac: number, sure = 30): { isirik: number; tutan: number } {
   sg.phase = "fight"; sg.queue = []; sg.hp = sg.maxHp = 1e6;
   for (let i = 0; i < kac; i++) { const a = i / kac * Math.PI * 2;
     sg.foes.push({ id: sg.nextId++, def: "kurt", x: CX + Math.cos(a) * (PLAYER_R + 3), y: CY + Math.sin(a) * (PLAYER_R + 3), hp: 1e6, max: 1e6, speed: 0, dmg: [2, 3], atkCd: 0, slowT: 0, stunT: 0, burnT: 0, side: 1, r: 3.2, human: false }); }
-  let tutan = 0; for (let t = 0; t < sure * 10; t++) { sg.fx = []; step(cfg, s, sg, 0.1); tutan += sg.fx.filter(f => f.k === "hurt").length; }
+  let tutan = 0; for (let t = 0; t < sure * 10; t++) { sg.fx = []; step(cfg, s, sg, 0.1); tutan += sg.fx.filter(f => f.k === "hurt" && !f.kan).length; }
   return { isirik: sure / KURT_ISIRIK * kac, tutan };
 }
 test("kurt: yanına yapışınca ısırır, sürü birlikteyken daha çok tutturur", () => {

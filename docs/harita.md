@@ -77,12 +77,12 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Cevri:20, cevir:24
 - **coach.ts** (66 satır) — İlk savaşta Hasan'ın dersi: oyuncu bir şey yaptıkça bir sonraki adıma geçilir. DOM yok; balon ui/battle-view.ts içinde.
   CoachStep:2, CoachEvent:4, CoachLine:6, coachLine:8, coachNext:20, coachLearned:31, SpellStep:34, SpellEvent:35, spellCoachLine:36, spellCoachNext:45, caravanTip:57
-- **combat.ts** (812 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
-  Weather:24, XY:25, Unit:26, BattleEvent:34, Battle:49, key:74, inside:75, neighbors:76, dist:81, behind:86, planar:91, WIND_NAMES:92, Scenario:96, Plan:97, DEFAULT_PLAN:98, foeWords:101, cap:102, makeScenario:106, PrepOption:116, prepOptions:117, doPrep:131, prepDone:139, planCost:142, Advice:151, assessPlan:153, player:193, allies:194, enemies:195, unitAt:196, unitById:197, maxHp:199, enemySpots:209, createBattle:223, weatherEnv:286, ctxAt:293, moveRange:299, sightRange:304, visible:310, knownWeakPoints:317, discoverable:322 … (+33)
+- **combat.ts** (862 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
+  Weather:24, XY:25, Unit:26, BattleEvent:34, Battle:50, key:75, inside:76, neighbors:77, dist:82, behind:87, planar:92, WIND_NAMES:93, Scenario:97, Plan:98, DEFAULT_PLAN:99, foeWords:102, cap:103, makeScenario:107, PrepOption:117, prepOptions:118, doPrep:132, prepDone:140, planCost:143, Advice:152, assessPlan:154, player:194, allies:195, enemies:196, unitAt:197, unitById:198, maxHp:200, enemySpots:210, createBattle:224, weatherEnv:287, ctxAt:294, moveRange:300, sightRange:305, visible:311, knownWeakPoints:318, discoverable:323 … (+37)
 - **config.ts** (80 satır) — Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
   Link:7, Attribute:8, Activity:16, Derived:22, Environment:26, Item:30, Category:35, Giver:36, Importance:37, RepDim:38, Element:39, Combo:40, Spell:41, GameConfig:43, Config:50, config:79
-- **curve.ts** (83 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
-  EGRI:10, GOREV_SAYISI:15, egriNo:18, hedefZorluk:26, hedefGuc:27, hedefFark:29, GUC_OZELLIKLERI:32, GUC_OLCEK:33, MIKRO:35, DON_MIKRO:36, mikroGuc:37, oyuncuGucu:39, Gorev:44, GOREVLER:53, gorevNo:62, SURU_ISABET:69, suruIsabet:70, ZORLUK_ADIM:71, ERKEN_ZAYIF:73, erkenCarpan:74, zorlukOlcek:75, GUC_HISSI:81, gucCarpan:82
+- **curve.ts** (92 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
+  EGRI:10, GOREV_SAYISI:15, egriNo:18, hedefZorluk:26, hedefGuc:27, hedefFark:29, GUC_OZELLIKLERI:32, GUC_OLCEK:33, MIKRO:35, DON_MIKRO:36, mikroGuc:37, oyuncuGucu:39, Gorev:44, GOREVLER:53, gorevNo:62, SURU_ISABET:69, suruIsabet:70, KANAMA:72, kanamaPayi:74, ZIRH_TABAN:76, zirhliIsirik:77, ARKADAN:79, ZORLUK_ADIM:80, ERKEN_ZAYIF:82, erkenCarpan:83, zorlukOlcek:84, GUC_HISSI:90, gucCarpan:91
 - **derived.ts** (59 satır) — Türetilmiş değerler (kritik, kaçınma, isabet…) = taban + Σ katsayı × özellik, sonra ekipman bonusu, sonra ortam yüzdesi. Anatomi bilgisi hedefin türüne göre seç
   Context:7, envPct:16, effectiveAttr:28, DerivedBreakdown:33, derived:35, maxMana:56
 - **don.ts** (8 satır) — DÖN: Lonca'nın yasakladığı döngü rünü. Çevre kaynağıyla ve e_kendi sonrası açılır. Dengeli DÖN (iki VER ile borç sıfır) güçlü ve geniştir; dengesiz DÖN borcu ka
@@ -157,8 +157,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   secimUygula:10
 - **session.ts** (157 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
   TIME_SCALE:15, SessionOption:17, SESSION_OPTIONS:18, Session:26, boostOf:28, roundsLeft:30, recordPlay:32, wounded:40, SessionPlan:42, planSession:43, startSession:77, startCraft:83, sessionProgress:94, SessionResult:118, finishSession:120, fmtDur:148
-- **siege.ts** (459 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
-  ARENA:27, CX:28, PLAYER_R:29, KURT_ISIRIK:31, SiegeWave:34, SiegeDef:35, Barricade:37, Foe:38, Zone:40, Arrow:41, SiegeFx:42, Siege:47, guardOf:65, weaponPower:66, barricadeBudget:68, createSiege:69, placeBarricade:89, removeBarricade:100, placePet:104, startWave:107, BOW_COOLDOWN:124, canShoot:125, shoot:133, SiegeSpell:146, siegeSpells:147, SiegeAim:157, spellAim:158, THROW_RANGE:164, wallLen:166, castThrow:177, castWall:183, cast:205, ignite:262, step:272, restBetween:388, finishSiege:399, SIEGE_LEADER:419, MAX_ESCALATION:420, escalate:421, SIEGES:434
+- **siege.ts** (462 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
+  ARENA:27, CX:28, PLAYER_R:29, KURT_ISIRIK:31, SiegeWave:34, SiegeDef:35, Barricade:37, Foe:38, Zone:40, Arrow:41, SiegeFx:42, Siege:47, guardOf:65, weaponPower:66, barricadeBudget:68, createSiege:69, placeBarricade:89, removeBarricade:100, placePet:104, startWave:107, BOW_COOLDOWN:124, canShoot:125, shoot:133, SiegeSpell:146, siegeSpells:147, SiegeAim:157, spellAim:158, THROW_RANGE:164, wallLen:166, castThrow:177, castWall:183, cast:205, ignite:262, step:272, restBetween:391, finishSiege:402, SIEGE_LEADER:422, MAX_ESCALATION:423, escalate:424, SIEGES:437
 - **soundscape.ts** (67 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
   ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbPlan:19, ambientPlan:25, playableLayers:46, MusicContext:49, musicCandidates:54, pickTrack:63
 - **spellfx.ts** (120 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
@@ -209,9 +209,9 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   startApp:92
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54
-- **battle-render.ts** (546 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+- **battle-render.ts** (551 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
   MapView:19, Overlay:27, MapRenderer:38
-- **battle-view.ts** (394 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
+- **battle-view.ts** (395 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
   openBattle:31
 - **daylight.ts** (59 satır) — Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir. Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
   darkness:15, phase:22, PHASE_ICONS:31, applyDaylight:40

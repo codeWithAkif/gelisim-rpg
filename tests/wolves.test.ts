@@ -5,7 +5,7 @@ import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
 import { questList, acceptQuest, completeQuest, walkQuest, teslimBurada, teslimEt } from "../src/engine/quests";
 import { grantRelic, hasRelic } from "../src/engine/relics";
-import { createBattle, player, enemies, playerAttack, enemyTurn, dist } from "../src/engine/combat";
+import { createBattle, player, enemies, playerAttack, enemyTurn, dist, moraleCheck, KACIS, DONUS_TUR } from "../src/engine/combat";
 import { QUESTS, MAPS, ENEMIES } from "../src/content/world";
 import { RELICS } from "../src/content/relics";
 
@@ -53,15 +53,15 @@ test("kadim eşya bir kez verilir; etkisi seviyeye doğrudan eklenir", () => {
 
 test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş karakter için yenilebilir", () => {
   expect(MAPS.in.enemies.length).toBeGreaterThanOrEqual(3);
-  const rate = (prep: (s: GameState) => void) => {
+  const rate = (prep: (s: GameState) => void, q = 0) => {   // q: küçük oyunların (kesik ve kaçış) ortalama sonucu
     let w = 0; const n = 150;
     for (let seed = 1; seed <= n; seed++) {
       const s = newGame(cfg, seed); for (const g of GOREVLER) { s.story.reached.push(g.tas); if (g.tas === "kopek") break; } prep(s);   // Akyele'nin gerçek yeri: Bölüm 1 sonu
       const b = createBattle(cfg, s, "in", ["akyele", "kurt", "kurt"], seed * 17);
       for (let g = 0; b.phase === "player" && g < 120; g++) {
         const p = player(b); const e = enemies(b).sort((a, c) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, c.x, c.y))[0];
-        if (dist(p.x, p.y, e.x, e.y) === 1) playerAttack(cfg, s, b, e);
-        if (b.phase === "player") enemyTurn(cfg, s, b);
+        if (dist(p.x, p.y, e.x, e.y) === 1) playerAttack(cfg, s, b, e, undefined, "normal", q || undefined);
+        if (b.phase === "player") { b.dodgeQ = q || undefined; enemyTurn(cfg, s, b); }
       }
       if (b.phase === "won") w++;
     }
@@ -69,7 +69,57 @@ test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş ka
   };
   const novice = rate(() => {});
   const veteran = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; });
-  const kopekli = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }); expect(novice).toBeLessThan(0.15);
-  // kurtlar kolay kaçmaz ve sürü baskısı var (oyuncu geri bildirimi): gelişmiş karakter köpeğiyle ucu ucuna yener
-  expect(veteran).toBeGreaterThan(novice); expect(kopekli).toBeGreaterThan(0.1); expect(kopekli).toBeLessThan(0.5);
+  const kopekli = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }, 0.75); expect(novice).toBeLessThan(0.15);
+  // gerçekçi kurt (oyuncu isteği): üç kurda karşı yalnız bıçakla durulmaz; gelişmiş karakter köpeği ve orta iyi küçük oyunlarla ucu ucuna yener
+  expect(veteran).toBeGreaterThanOrEqual(novice); expect(kopekli).toBeGreaterThan(0.08); expect(kopekli).toBeLessThan(0.5);
+});
+
+test("kaçan kurt sürü dövüşürken bir kez döner, bu kez kaçmaz", () => {
+  const s = newGame(cfg, 5); s.minute = 22 * 60;
+  const b = createBattle(cfg, s, "mera", ["kurt", "kurt"], 11);
+  const [k1, k2] = enemies(b);
+  k1.hp = Math.floor(k1.maxHp * 0.3); k1.scared = true; moraleCheck(b, k1);
+  expect(k1.fled).toBe(true); expect(k1.donus).toBe(b.turn + DONUS_TUR);
+  for (let i = 0; i <= DONUS_TUR && b.phase === "player"; i++) { player(b).hp = 99; enemyTurn(cfg, s, b); }
+  expect(k1.fled).toBe(false); expect(k1.dondu).toBe(true); expect(b.log.join(" ")).toMatch(/sürüsüne döndü/);
+  k1.hp = 1; expect(moraleCheck(b, k1)).toBe(""); expect(k1.fled).toBe(false);   // ikinci kez kaçmaz
+  // sürüden kimse kalmadıysa dönüş yok: savaş biter
+  const b2 = createBattle(cfg, s, "mera", ["kurt"], 12); const t = enemies(b2)[0];
+  t.hp = 2; moraleCheck(b2, t); enemyTurn(cfg, s, b2); expect(b2.phase).toBe("won");
+  void k2;
+});
+
+test("ateşten ürken kurt altıgen savaşta ve barikatta aynı eşikte kaçar", () => {
+  expect(KACIS.urkmus).toBeLessThanOrEqual(0.5); expect(KACIS.olagan).toBeLessThan(KACIS.urkmus); expect(KACIS.kesik).toBeLessThanOrEqual(0.15);
+});
+
+import { KANAMA, ARKADAN, kanamaPayi, zirhliIsirik } from "../src/engine/curve";
+import { arkadanMi, yaslandi } from "../src/engine/combat";
+test("gerçekçi kurt: ısırık kanatır, zırh kanamayı keser ve ısırığı en çok yarıya indirir", () => {
+  expect(kanamaPayi(0)).toBe(KANAMA.isirik); expect(kanamaPayi(6)).toBe(0);
+  expect(zirhliIsirik(6, 0)).toBe(6); expect(zirhliIsirik(6, 11)).toBe(3); expect(zirhliIsirik(5, 1)).toBe(4);
+  const s = newGame(cfg, 4); s.minute = 22 * 60;
+  const b = createBattle(cfg, s, "mera", ["kurt"], 3); const p = player(b); const k = enemies(b)[0];
+  p.kanama = 3; const hp = p.hp; k.x = 0; k.y = 0; k.stunned = 5;   // kurt uzakta ve sersem: yalnız kanama işler
+  enemyTurn(cfg, s, b); expect(p.hp).toBe(hp - 1); expect(p.kanama).toBe(2);
+});
+test("gerçekçi kurt: iki yandan saran kurt arkadan dalar, ağaca yaslanan oyuncuya dalamaz", () => {
+  const s = newGame(cfg, 4); s.minute = 22 * 60;
+  const b = createBattle(cfg, s, "mera", ["kurt", "kurt"], 3); const p = player(b); const [a, c] = enemies(b);
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) b.tiles[y][x] = "cayir";
+  p.x = 4; p.y = 4; a.x = 3; a.y = 4; c.x = 5; c.y = 4;            // sol ve sağ: yan yana değiller
+  expect(yaslandi(b)).toBe(false); expect(arkadanMi(b, a)).toBe(true);
+  c.x = 3; c.y = 3; expect(dist(a.x, a.y, c.x, c.y)).toBe(1); expect(arkadanMi(b, a)).toBe(false);   // yan yana: biri önden
+  c.x = 5; c.y = 4; b.tiles[5][4] = "agac"; expect(yaslandi(b)).toBe(true); expect(arkadanMi(b, a)).toBe(false);
+  expect(ARKADAN.isabet).toBeGreaterThan(0); expect(ARKADAN.hasar).toBeGreaterThan(1);
+});
+test("küçük oyun payı: kusursuz kesik kurdu sindirir, zayıf noktadan geçen kesik sersemletir", () => {
+  const s = newGame(cfg, 4); s.minute = 22 * 60;
+  for (let seed = 1; seed < 40; seed++) {
+    const b = createBattle(cfg, s, "mera", ["kurt"], seed); const p = player(b); const k = enemies(b)[0]; k.hp = k.maxHp = 200;
+    const [nx, ny] = [p.x + 1 < b.w ? p.x + 1 : p.x - 1, p.y]; k.x = nx; k.y = ny;
+    const r = playerAttack(cfg, s, b, k, undefined, "normal", 1.25);
+    if (r?.hit) { expect(k.sindi).toBe(true); expect(k.stunned).toBe(1); expect(r.text).toMatch(/Sersemledi/); return; }
+  }
+  throw new Error("hiç isabet olmadı");
 });
