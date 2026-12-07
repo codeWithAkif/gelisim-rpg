@@ -108,10 +108,10 @@ function barikatOrani(prep: (s: GameState) => void, n = 60): number {
   }
   return w / n;
 }
-test("ölçü savaşı: ilk barikat hazırlıksız zor, Veli'nin kazığı ve bilenmiş silahla belirgin kolay", () => {
+test("ölçü savaşı: ilk barikat hazırlıksız çoğu kez kaybedilir, hazırlıkla ucu ucuna kazanılır", () => {
   const yok = barikatOrani(() => {}), hepsi = barikatOrani(s => bitir(s, "t_dulger", "t_demir"));
-  expect(yok).toBeGreaterThan(0.3); expect(yok).toBeLessThan(0.7);
-  expect(hepsi).toBeGreaterThan(yok + 0.1);
+  expect(yok).toBeGreaterThan(0.15); expect(yok).toBeLessThan(0.5);
+  expect(hepsi).toBeGreaterThan(yok + 0.15); expect(hepsi).toBeLessThan(0.8);
 });
 
 import { finishBattle, ILK_GECE, AYNI_GECE } from "../src/engine/combat";

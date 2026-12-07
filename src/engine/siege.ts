@@ -27,6 +27,8 @@ import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
 export const PLAYER_R = 4, MELEE_R = 8.5, BARRICADE_MAX_LEN = 22;
+/** Kurt saldırısı (oyuncu geri bildirimi: yanına yapışan kurt doğru dürüst ısırmıyordu): ısırık aralığı, yanındaki her kurdun isabet katkısı, sürünün kaçtığı kayıp oranı. */
+export const KURT_ISIRIK = 1.2, SURU_ISABET = 8, MORAL_ESIK = 0.8;
 
 export interface SiegeWave { foes: { def: string; count: number }[]; interval: number }
 export interface SiegeDef { id: string; name: string; waves: SiegeWave[]; ground: "cayir" | "kar" | "tas" }
@@ -310,9 +312,11 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     const pet = sg.pet && !sg.pet.down && Math.hypot(sg.pet.x - f.x, sg.pet.y - f.y) < f.r + 3.5 ? sg.pet : null;
     if (L <= PLAYER_R + f.r) {
       if (f.atkCd <= 0) {
+        // sürü: yanındaki her kurt isabeti artırır (biri oyalar, öbürü ısırır); kurdun hasarı da can gibi zorlukla büyür
         const d = ENEMIES[f.def]; const dodge = 8 + ((s.attrs.refleks?.level ?? 10) - 10) * 1.2;
-        if (rng.chance(Math.max(15, d.accuracy - dodge))) { const dmg = Math.max(1, rng.int(f.dmg[0], f.dmg[1]) - armor(s)); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); }
-        f.atkCd = 1.9;
+        const yanda = f.human ? 0 : sg.foes.filter(o => o !== f && o.hp > 0 && !o.human && Math.hypot(o.x - CX, o.y - CY) <= PLAYER_R + o.r + 1).length;
+        if (rng.chance(Math.max(15, d.accuracy - dodge + SURU_ISABET * yanda))) { const dmg = Math.max(1, Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)) - armor(s)); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); }
+        f.atkCd = f.human ? 1.9 : KURT_ISIRIK;
       }
       continue;
     }
@@ -370,7 +374,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   sg.foes = sg.foes.filter(f => f.hp > 0);
   // sürü morali: dalganın çoğu düşünce kalan hayvanlar kaçar
   const total = sg.def.waves[sg.wave]?.foes.reduce((a, f) => a + f.count, 0) ?? 0;
-  if (!sg.queue.length && sg.waveKills >= total * 0.6) for (const f of sg.foes) if (!f.human && !f.flee) f.flee = true;
+  if (!sg.queue.length && sg.waveKills >= total * MORAL_ESIK) for (const f of sg.foes) if (!f.human && !f.flee) f.flee = true;
   if (sg.hp <= 0) { sg.hp = 0; sg.phase = "lost"; return; }
   if (!sg.queue.length && !sg.foes.length) {
     sg.wave++;
@@ -427,17 +431,17 @@ export function escalate(def: SiegeDef, times: number): SiegeDef {
 
 /* ---------- kuşatmalar ---------- */
 export const SIEGES: Record<string, SiegeDef> = {
-  /** Öğretici: Veli'nin gösterdiği ilk barikat; iki küçük dalga, kazıklar yetmeli. */
-  // İlk barikat bir ölçü savaşıdır (tests/hazirlik.test.ts): hazırlıksız yarı yarıya, Veli'nin kazığı ve bilenmiş silahla belirgin kolay.
+  /** Öğretici: Veli'nin gösterdiği ilk barikat; üç küçük dalga. Kurtlar yapışınca gerçekten ısırır. */
+  // İlk barikat bir ölçü savaşıdır (tests/hazirlik.test.ts): hazırlıksız çoğu kez kaybedilir, Veli'nin kazığı ve bilenmiş silahla ucu ucuna kazanılır.
   ogretici: { id: "ogretici", name: "İlk barikat", ground: "cayir", waves: [
-    { foes: [{ def: "kurt", count: 4 }], interval: 3 },
-    { foes: [{ def: "kurt", count: 5 }], interval: 2.5 },
-    { foes: [{ def: "kurt", count: 6 }], interval: 2 },
+    { foes: [{ def: "kurt", count: 2 }], interval: 3 },
+    { foes: [{ def: "kurt", count: 3 }], interval: 2.5 },
+    { foes: [{ def: "kurt", count: 4 }], interval: 2 },
   ] },
   agil: { id: "agil", name: "Ağıl gecesi", ground: "cayir", waves: [
     { foes: [{ def: "kurt", count: 3 }], interval: 3 },
-    { foes: [{ def: "kurt", count: 4 }], interval: 2.4 },
-    { foes: [{ def: "kurt", count: 6 }], interval: 1.8 },
+    { foes: [{ def: "kurt", count: 3 }], interval: 2.4 },
+    { foes: [{ def: "kurt", count: 4 }], interval: 1.8 },
   ] },
   han: { id: "han", name: "Hanın gecesi", ground: "tas", waves: [
     { foes: [{ def: "haydut", count: 3 }], interval: 3 },
@@ -446,8 +450,8 @@ export const SIEGES: Record<string, SiegeDef> = {
     { foes: [{ def: "haydut", count: 5 }, { def: "muhafiz", count: 2 }], interval: 1.8 },
   ] },
   mutfak: { id: "mutfak", name: "Mutfak kapısı", ground: "kar", waves: [
-    { foes: [{ def: "kar_kurdu", count: 3 }], interval: 2.4 },
+    { foes: [{ def: "kar_kurdu", count: 2 }], interval: 2.4 },
     { foes: [{ def: "muhafiz", count: 3 }], interval: 2.6 },
-    { foes: [{ def: "kar_kurdu", count: 3 }, { def: "muhafiz", count: 3 }], interval: 1.8 },
+    { foes: [{ def: "kar_kurdu", count: 2 }, { def: "muhafiz", count: 3 }], interval: 1.8 },
   ] },
 };

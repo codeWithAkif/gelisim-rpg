@@ -51,7 +51,7 @@ Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri se
 | Gündüz baskını | Kemal'den sonra | Gündüz, iki kurt, mera | Bilenmiş silah |
 | Şifacının bahçesi | Zehra'dan sonra | Gece, iki kurt, patika | İz okuma, merhem |
 
-Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gündüz baskını bilemesiz ~%64, bilemeyle ~%72; **İlk barikat** (G15, artık üç dalga 4/5/6 kurt) tek kazıkla ~%53, Veli'nin kazığı ve bilemeyle ~%72; Gece gezintisi (G16) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez.
+Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gündüz baskını bilemesiz ~%64, bilemeyle ~%72; **İlk barikat** (G15, üç dalga 2/3/4 kurt) tek kazıkla ~%28, Veli'nin kazığı ve bilemeyle ~%52, kazananın canı ~%30 kalır (ucu ucuna); Gece gezintisi (G16) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez.
 
 ## Görev teslimi ve yol azığı
 - İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
@@ -85,6 +85,8 @@ Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_
 - 4 tekrarda tavan yapar.
 
 Oyuncunun gücü yalnızca karakterden gelir; tekrar yalnızca düşmanı artırır.
+
+**Kurt saldırısı (barikat):** yanına yapışan kurt 1,2 sn'de bir ısırır (insan düşman 1,9 sn). Yanında duran her başka kurt isabeti +8 artırır (sürü: biri oyalar, öbürü ısırır). Kurdun hasarı da canı gibi eğri zorluğuyla büyür. Sürü dalganın %80'i düşünce kaçar (önceden %60). Değerler `KURT_ISIRIK`, `SURU_ISABET`, `MORAL_ESIK`; test `tests/siege.test.ts` "kurt: yanına yapışınca ısırır". Bu yüzden Ağıl gecesi 3/3/4, Mutfak kapısındaki kar kurtları 2'şer.
 Nöbet kulesi görselleri (`kule_*.webp`) sonsuz nöbetin giriş penceresinde.
 
 ## Sonsuz nöbet (geri geldi)
