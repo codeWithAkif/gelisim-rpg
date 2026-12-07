@@ -128,6 +128,8 @@ export interface QuestDef {
   id: string; title: string; giverNpc: string; importance: "basit" | "onemli" | "hayati";
   text: string; minutes: number; battle?: { enemies: string[]; map: string }; siege?: string;
   rewards: { items?: Record<string, number>; money?: number; note: string; gains?: Record<string, number>; relics?: string[]; pet?: string };
+  /** Yol azığı: işi veren, işin yeri kendi yanı değilse, eline yola çıkarken verir (iş alınınca çantaya girer). */
+  azik?: { items: Record<string, number>; note: string };
   requires?: string[];
   repeatable?: boolean;
   after?: string;        // bu hikâye sayfasına ulaşılmadan görünmez (bölüm kilidi)
@@ -146,7 +148,8 @@ export const QUESTS: QuestDef[] = [
   {
     id: "mesaj", title: "Muhtara haber", giverNpc: "hasan", importance: "basit", story: true, minutes: 15, at: "koy_meydani", doneText: "Ayşe'ye anlat",
     text: "Hasan sürüyü bırakamıyor. Her gece eksilen kuzuları köydeki muhtar Ayşe'ye anlatmanı istiyor. Yayladan köy meydanına inmen gerek.",
-    rewards: { items: { ekmek: 1, peynir: 1 }, note: "Ekmek ve peynir. Hasan'ın verebileceği bu kadar." },
+    azik: { items: { ekmek: 1, peynir: 1 }, note: "Hasan heybesinden bir ekmekle bir parça peynir çıkarıp eline tutuşturdu: \"Yolda yersin. Verebileceğim bu kadar.\"" },
+    rewards: { note: "Muhtar Ayşe seni sonuna kadar dinledi. Köy artık seni tanıyor." },
   },
   {
     id: "agil_nobet", title: "Ağılda nöbet", giverNpc: "hasan", importance: "onemli", story: true, night: true, minutes: 120, requires: ["mesaj"], at: "yayla", doneText: "Nöbet tut",

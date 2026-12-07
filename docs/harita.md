@@ -56,8 +56,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Region:5, Good:6, GOODS:8, good:20, TRADE_POSTS:23, REGION_NAMES:24, Route:27, ROUTES:28, route:36, CART_CAP:39, CART_COSTS:40, Paper:43, PAPERS:44, paper:54, FEAST_BONUS:58, FEAST_COST:59
 - **travel-events.ts** (32 satır) — Yolda karşına çıkabilecekler. Her olayın koşulu, ağırlığı ve seçenekleri var; sonuçları engine/journey.ts uygular.
   TravelEventDef:3, TRAVEL_EVENTS:8
-- **world.ts** (276 satır)
-  ItemKind:7, GameItem:8, GAME_ITEMS:21, Craft:49, CRAFTS:51, SHOP:57, MARKETS:59, CONFIG_PRICES:65, CONFIG_WEAPON_DAMAGE:68, CONFIG_ARMOR:69, Npc:71, NPCS:72, teacherOf:80, Terrain:82, TerrainInfo:83, TERRAIN:84, WeakPoint:95, FoeWords:96, WOLF_WORDS:97, EnemyDef:98, ENEMIES:105, AMBUSH_MAP:125, QuestDef:127, QUESTS:145, MapStart:206, BattleMap:207, MAPS:209, MAP_CHARS:269
+- **world.ts** (279 satır)
+  ItemKind:7, GameItem:8, GAME_ITEMS:21, Craft:49, CRAFTS:51, SHOP:57, MARKETS:59, CONFIG_PRICES:65, CONFIG_WEAPON_DAMAGE:68, CONFIG_ARMOR:69, Npc:71, NPCS:72, teacherOf:80, Terrain:82, TerrainInfo:83, TERRAIN:84, WeakPoint:95, FoeWords:96, WOLF_WORDS:97, EnemyDef:98, ENEMIES:105, AMBUSH_MAP:125, QuestDef:127, QUESTS:147, MapStart:209, BattleMap:210, MAPS:212, MAP_CHARS:272
 - **yan-hikaye.ts** (324 satır) — Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar. Gece Kedileri (Karaçam, hırsızlar loncası): yo
   YAN_NPCS:17, YAN_NPC_PLACE:20, YAN_QUESTS:24, YAN_RELICS:84, YAN_SECIM:91, YAN_MILESTONES:103, YAN_SPEAKERS:143, YAN_SCENES:147
 
@@ -133,8 +133,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Pet:8, petType:10, fill:13, companion:17, homePets:18, homeSlots:20, petMul:24, moodWord:28, perksOf:29, doing:31, tickPets:41, Act:56, feed:57, caress:68, play:75, rename:86, canAdopt:92, adopt:100, swapWithHome:108, sendHome:115, release:122
 - **progression.ts** (139 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
   DEFERRED_CATEGORIES:13, GainReport:16, applyGain:19, ActivityCheck:35, canDoActivity:37, ActivityResult:60, doActivity:63, realUse:81, summarize:89, SleepReport:95, sleep:99, lastNight:125, sinceStart:127, eat:132
-- **quests.ts** (97 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
-  npc:13, QuestView:15, questList:16, barikatYapildi:30, acceptQuest:31, RewardReport:42, completeQuest:43, isEnerji:75, walkQuest:77, itemName:91, QuestKind:94, questKind:95, KIND_ORDER:96
+- **quests.ts** (103 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
+  npc:13, QuestView:15, questList:16, barikatYapildi:30, acceptQuest:32, RewardReport:48, completeQuest:49, isEnerji:81, walkQuest:83, itemName:97, QuestKind:100, questKind:101, KIND_ORDER:102
 - **relics.ts** (22 satır) — Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
   hasRelic:7, grantRelic:9
 - **rest.ts** (112 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
@@ -197,7 +197,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (916 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (917 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:89
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54

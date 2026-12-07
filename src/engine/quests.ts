@@ -28,7 +28,8 @@ export function questList(s: GameState): QuestView[] {
 
 /** İlk barikat: kuşatmaya, El işi'nden yaptığın barikat sayısı kadar kazıkla girilir; hiç yapmadıysan girilmez. */
 export const barikatYapildi = (s: GameState) => (s.yapi?.kazik_barikat?.n ?? 0) > 0;
-export function acceptQuest(s: GameState, id: string) {
+/** İşi üstlenir. Yol azığı verildiyse onun notunu döndürür (ekranda gösterilsin). */
+export function acceptQuest(s: GameState, id: string): string | undefined {
   const def = QUESTS.find(q => q.id === id)!;
   s.quests[id] = { ...s.quests[id], status: "aktif" };
   if (id === "t_barikat" && !s.quests[id]?.count && !s.story.flags.barikat_malzeme) {   // Veli ilk barikatın malzemesini verir; kazığı sen yaparsın
@@ -37,6 +38,11 @@ export function acceptQuest(s: GameState, id: string) {
   }
   if (!s.metNpcs.includes(def.giverNpc)) s.metNpcs.push(def.giverNpc);
   log(s, `${npc(def.giverNpc).name}: "${def.title}" işini üstlendin.`, "quest");
+  // yol azığı: iş başka yerde bitiyorsa veren eline yola çıkarken verir; bir kez
+  if (def.azik && !s.quests[id]?.count && !s.story.flags["azik_" + id]) {
+    s.story.flags["azik_" + id] = s.day; for (const [k, n] of Object.entries(def.azik.items)) s.inventory[k] = (s.inventory[k] ?? 0) + n;
+    log(s, def.azik.note, "quest"); return def.azik.note;
+  }
 }
 
 export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number }

@@ -721,9 +721,10 @@ export function startApp(root: HTMLElement) {
         persist(); render();
         sfx(r.relics.length ? "perfect" : "page");
         // kazanç kartı: ne kazandın, neyin gelişti, kimle dostluğun arttı; sonra (varsa) sahne
-        const sonra = () => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick()); return; } storyTick(); };
-        modal(`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: sonra },
-          ...(Object.keys(r.items).length ? [{ label: "Çantaya bak", fn: () => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast("Yeni eşyaların çantanda."); } }] : [])]);
+        // sahne ve hikâye her düğmeden sonra oynar ("Çantaya bak" da dahil): yoksa sonraki yolculukta yanlış yerde çıkar
+        const sonra = (after?: () => void) => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick(after)); return; } storyTick(after); };
+        modal(`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: "Tamam", cls: "primary", fn: () => sonra() },
+          ...(Object.keys(r.items).length ? [{ label: "Çantaya bak", fn: () => sonra(() => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast("Yeni eşyaların çantanda."); }) }] : [])]);
   }
   /** Nasıl savaşacaksın: göğüs göğüse, barikat, gizlenme. Her karşılaşmada sorulur. */
   const heroLinesHtml = (l: string[]) => l.length ? `<p class="hand blue" style="margin:0">${l.map(esc).join(" ")}</p>` : "";
@@ -885,8 +886,8 @@ export function startApp(root: HTMLElement) {
     playScene(SCENES.acilis, { seed: s.seed }, () => {
       playScene(SCENES.varis, { onName: n => { s.name = n; } }, () => {
         s.introDone = true; s.story.flags.sahne_varis = s.day;
-        if (s.quests.mesaj?.status !== "aktif") acceptQuest(s, "mesaj");
-        persist(); render(false); storyTick();
+        const azik = s.quests.mesaj?.status !== "aktif" ? acceptQuest(s, "mesaj") : undefined;
+        persist(); render(false); storyTick(azik ? () => { sfx("coin"); toast(azik); } : undefined);
       });
     });
   }

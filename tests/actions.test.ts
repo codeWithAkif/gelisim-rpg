@@ -19,3 +19,13 @@ test("yaylada: Hasan'ın işi üstlenilir, arama yapılır, tırmanma çalışı
   expect(m[0]).toMatchObject({ act: "walk", id: "mesaj", primary: true });
   expect(m.some(x => x.act === "market")).toBe(true);
 });
+
+test("yol azığı: Hasan ekmekle peyniri iş alınırken verir, Ayşe'ye varınca değil; bir kez", async () => {
+  const { acceptQuest, completeQuest } = await import("../src/engine/quests");
+  const { newGame } = await import("../src/engine/state"); const { config } = await import("../src/engine/config");
+  const s = newGame(config, 7); const e0 = s.inventory.ekmek ?? 0, p0 = s.inventory.peynir ?? 0;
+  expect(acceptQuest(s, "mesaj")).toMatch(/Hasan/);
+  expect(s.inventory.ekmek).toBe(e0 + 1); expect(s.inventory.peynir).toBe(p0 + 1);
+  expect(acceptQuest(s, "mesaj")).toBeUndefined(); expect(s.inventory.ekmek).toBe(e0 + 1);   // ikinci kez vermez
+  const r = completeQuest(config, s, "mesaj"); expect(Object.keys(r.items)).toHaveLength(0); expect(s.inventory.ekmek).toBe(e0 + 1);
+});
