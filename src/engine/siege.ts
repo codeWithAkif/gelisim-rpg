@@ -2,7 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
-import { zorlukOlcek } from "./curve";
+import { zorlukOlcek, SURU_ISABET, suruIsabet } from "./curve";
 import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
@@ -28,7 +28,8 @@ export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
 export const PLAYER_R = 4, MELEE_R = 8.5, BARRICADE_MAX_LEN = 22;
 /** Kurt saldırısı (oyuncu geri bildirimi: yanına yapışan kurt doğru dürüst ısırmıyordu): ısırık aralığı, yanındaki her kurdun isabet katkısı, sürünün kaçtığı kayıp oranı. */
-export const KURT_ISIRIK = 1.2, SURU_ISABET = 8, MORAL_ESIK = 0.8;
+export const KURT_ISIRIK = 1.2, MORAL_ESIK = 0.8;
+export { SURU_ISABET };
 
 export interface SiegeWave { foes: { def: string; count: number }[]; interval: number }
 export interface SiegeDef { id: string; name: string; waves: SiegeWave[]; ground: "cayir" | "kar" | "tas" }
@@ -315,7 +316,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
         // sürü: yanındaki her kurt isabeti artırır (biri oyalar, öbürü ısırır); kurdun hasarı da can gibi zorlukla büyür
         const d = ENEMIES[f.def]; const dodge = 8 + ((s.attrs.refleks?.level ?? 10) - 10) * 1.2;
         const yanda = f.human ? 0 : sg.foes.filter(o => o !== f && o.hp > 0 && !o.human && Math.hypot(o.x - CX, o.y - CY) <= PLAYER_R + o.r + 1).length;
-        if (rng.chance(Math.max(15, d.accuracy - dodge + SURU_ISABET * yanda))) { const dmg = Math.max(1, Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)) - armor(s)); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); }
+        if (rng.chance(Math.max(15, d.accuracy - dodge + suruIsabet(yanda)))) { const dmg = Math.max(1, Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)) - armor(s)); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); }
         f.atkCd = f.human ? 1.9 : KURT_ISIRIK;
       }
       continue;

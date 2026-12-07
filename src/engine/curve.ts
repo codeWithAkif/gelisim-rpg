@@ -64,9 +64,13 @@ export function gorevNo(s: GameState): number {
 }
 
 /** Düşman canına çarpan (dört sahne aynı): zorluk hedefi her görevde biraz artar (4 → 1.0). G23'ten sonra eski, düşük kademeli yerler belirgin kolaylaşır (kolaylaşma hissi). */
+/** Sürü baskısı (dört sahne aynı): oyuncunun yanında başka bir kurt varken ısıran kurdun isabeti bu kadar artar (biri oyalar, öbürü ısırır).
+ *  Yalnız bir yandaş sayılır: üç kurt sarınca etki katlanmaz (Akyele savaşı yenilebilir kalsın). */
+export const SURU_ISABET = 8;
+export const suruIsabet = (yanda: number) => SURU_ISABET * Math.min(1, yanda);
 export const ZORLUK_ADIM = 0.015, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
-/** Taşpınar'ın ilk 16 görevinde kurtlar zayıftır (canı %60); büyü gelene (G17) dek görev görev güçlenip tam değere varır. */
-export const ERKEN_ZAYIF = 0.85, ERKEN_SON = 17;
+/** Erken zayıflık kaldırıldı (oyuncu geri bildirimi: baştaki kurt savaşları çok kolaydı): ERKEN_ZAYIF = 1, kurtlar baştan tam güçte. Kanca, ileride yeniden ayar için duruyor. */
+export const ERKEN_ZAYIF = 1, ERKEN_SON = 17;
 export const erkenCarpan = (g: number) => g >= ERKEN_SON ? 1 : ERKEN_ZAYIF + (1 - ERKEN_ZAYIF) * (g - 1) / (ERKEN_SON - 1);
 export function zorlukOlcek(s: GameState, tier = 3): number {
   const g = gorevNo(s); const z = (1 + ZORLUK_ADIM * (hedefZorluk(g) - hedefZorluk(1))) * erkenCarpan(g);

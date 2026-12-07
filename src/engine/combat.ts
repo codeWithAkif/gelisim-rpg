@@ -3,7 +3,7 @@
 // Kritik vuruş: silah ustalığı + alışkınlık + türe özel anatomi + gözlem + pozisyon + pusu.
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
-import { zorlukOlcek, gucCarpan } from "./curve";
+import { zorlukOlcek, gucCarpan, suruIsabet } from "./curve";
 import { alanCarpan } from "./kaynak";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
@@ -543,11 +543,14 @@ export function tryFlee(b: Battle): boolean {
 }
 
 /** Moral: sürüden biri düşünce, kaçınca ya da ateşle karşılaşınca kurtlar daha erken kaçar. */
+/** Kaçış eşikleri: düşmanın canı en yüksek canın bu oranına inince kaçar. */
+export const KACIS = { olagan: 0.25, suruBozuk: 0.4, urkmus: 0.5 };
 export function moraleCheck(b: Battle, target: Unit): string {
   if (target.hp === 0) { b.events.push({ k: "down", uid: target.uid }); return ` ${target.name} yere serildi.`; }
   if (target.side !== "enemy" || target.fled) return "";
   const packBroken = b.units.some(u => u.side === "enemy" && u !== target && (u.hp <= 0 || u.fled));
-  const limit = target.scared ? 0.7 : packBroken ? 0.6 : 0.4;
+  // kurt kolay kaçmaz (oyuncu geri bildirimi): canının çoğu gitmeden kuyruğunu kısmaz; ateşten ürken daha erken kaçar
+  const limit = target.scared ? KACIS.urkmus : packBroken ? KACIS.suruBozuk : KACIS.olagan;
   if (target.hp <= target.maxHp * limit) { target.fled = true; b.events.push({ k: "flee", uid: target.uid }); return ` ${target.name} kuyruğunu kısıp kaçtı.`; }
   return "";
 }
@@ -658,11 +661,14 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       const ctx = ctxAt(cfg, s, b, p, d.species);
       const dodge = derived(cfg, s, "kacinma", ctx).value + totalDodge(s);
       const dm = dodgeMods(b.dodgeQ);   // kaçınma oyunu: isabet ve hasar düşer
-      const hitChance = Math.max(5, Math.min(90, d.accuracy - dodge + (s.energy < 20 ? 10 : 0) - (blind ? 30 : 0) - (p.defending ? 22 : 0) - dm.hit));
+      // sürü baskısı ve zorlukla büyüyen ısırık: barikattaki kuralın aynısı (siege.ts), insan düşmanda yok
+      const hayvan = d.species !== "insan";
+      const yanda = hayvan ? enemies(b).filter(o => o !== e && o.alert && !o.fled && o.hp > 0 && ENEMIES[o.def!]?.species !== "insan" && dist(o.x, o.y, p.x, p.y) === 1).length : 0;
+      const hitChance = Math.max(5, Math.min(90, d.accuracy - dodge + suruIsabet(yanda) + (s.energy < 20 ? 10 : 0) - (blind ? 30 : 0) - (p.defending ? 22 : 0) - dm.hit));
       const hit = rng.chance(hitChance);
       let dmg = 0;
       if (hit) {
-        const full = Math.max(1, rng.int(d.damage[0], d.damage[1]) - playerArmor(s) - (p.defending ? 1 : 0));
+        const full = Math.max(1, Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1)) - playerArmor(s) - (p.defending ? 1 : 0));
         dmg = Math.max(1, Math.round(full * dm.dmg));
         p.hp = Math.max(0, p.hp - dmg); b.stats.dmgTaken += dmg;
         out.push(`${e.name} ısırdı: ${dmg} hasar.${dmg < full ? ` (yana kaçtın, ${full - dmg} az)` : ""}`);

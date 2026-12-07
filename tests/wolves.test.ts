@@ -1,4 +1,5 @@
 // Kurtların hikâyesi: zincir açılır, sonu vardır, kadim eşyalar güçte sıçrama yapar.
+import { GOREVLER } from "../src/engine/curve";
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
@@ -55,7 +56,7 @@ test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş ka
   const rate = (prep: (s: GameState) => void) => {
     let w = 0; const n = 150;
     for (let seed = 1; seed <= n; seed++) {
-      const s = newGame(cfg, seed); prep(s);
+      const s = newGame(cfg, seed); for (const g of GOREVLER) { s.story.reached.push(g.tas); if (g.tas === "kopek") break; } prep(s);   // Akyele'nin gerçek yeri: Bölüm 1 sonu
       const b = createBattle(cfg, s, "in", ["akyele", "kurt", "kurt"], seed * 17);
       for (let g = 0; b.phase === "player" && g < 120; g++) {
         const p = player(b); const e = enemies(b).sort((a, c) => dist(p.x, p.y, a.x, a.y) - dist(p.x, p.y, c.x, c.y))[0];
@@ -68,6 +69,7 @@ test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş ka
   };
   const novice = rate(() => {});
   const veteran = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; });
-  expect(novice).toBeLessThan(0.15);
-  expect(veteran).toBeGreaterThan(0.3);
+  const kopekli = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }); expect(novice).toBeLessThan(0.15);
+  // kurtlar kolay kaçmaz ve sürü baskısı var (oyuncu geri bildirimi): gelişmiş karakter köpeğiyle ucu ucuna yener
+  expect(veteran).toBeGreaterThan(novice); expect(kopekli).toBeGreaterThan(0.1); expect(kopekli).toBeLessThan(0.5);
 });
