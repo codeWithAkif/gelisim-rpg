@@ -9,7 +9,7 @@ import {
   playerDefend, canThrowTorch, throwTorch, key, WIND_NAMES, incomingAttack, hasBow, previewShot, playerShoot,
 } from "../engine/combat";
 import { slashPrompt, dodgePrompt, runePrompt, pushPrompt, bowPrompt, castDrawPrompt } from "./gesture-view";
-import { synthesize, discover } from "../engine/synthesis";
+import { synthesize, cizimDeneyi } from "../engine/synthesis";
 import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
 import type { FormId } from "../content/synthesis";
 import { skillEase } from "../engine/timing";
@@ -337,7 +337,9 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         const r = synthesize(s, els, form);
         if (!r.ok) { failedCast(s, b, r.reason ?? ""); spellEv("sondu"); sfx("bad"); after(); return; }
         const sp = cfg.spell.get(r.spellId!)!;
-        if (r.spellId!.startsWith("sy_") && discover(s, r.spellId!)) { sfx("perfect"); buzz("heavy"); b.log.unshift(`Yeni büyü: ${sp.name}! Deftere yazdın.`); persist(); }
+        const dk = cizimDeneyi(s, r.spellId!);
+        if (dk.tutmadi) { failedCast(s, b, dk.tutmadi); spellEv("sondu"); sfx("bad"); persist(); after(); return; }
+        if (dk.yeni) { sfx("perfect"); buzz("heavy"); b.log.unshift(`Yeni büyü: ${sp.name}! Deftere yazdın.`); persist(); }
         const opt = spellOptions(cfg, s).find(o => o.spell.id === r.spellId);
         if (!opt?.ok) { failedCast(s, b, `${sp.name}: ${opt?.reason ?? "yapamadın"}.`); spellEv("sondu"); sfx("bad"); after(); return; }
         spellEv("cizildi");

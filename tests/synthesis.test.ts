@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { matterOf, synthesize, cellCount, spellSequence, discover, experiment, cellSpellId } from "../src/engine/synthesis";
+import { matterOf, synthesize, cellCount, spellSequence, discover, experiment, cellSpellId, deneyBedeli, deneyKazanc, isaretOkundu, EXPERIMENT } from "../src/engine/synthesis";
 import { spellOptions, baseElements } from "../src/engine/magic";
 import { MATTERS, FORMS, BOOK_CELLS, SIGNATURES, formMismatch, matter } from "../src/content/synthesis";
 
@@ -61,14 +61,29 @@ test("sentez büyüsü keşfedilmeden bilinmez; keşfedilince ustalık ve manayl
   expect(spellOptions(cfg, s).some(o => o.spell.id === "magma_akintisi")).toBe(true);
 });
 
-test("deney: yeni büyü deftere yazılır, bilinen söylenir, uymayan söner, birbirini iten patlar", () => {
-  const s = newGame(cfg, 6); s.knownElements = ["el_ates", "el_ayaz", "el_toprak"]; s.mana = 50; s.hp = 30; s.minute = 60;
-  const a = experiment(cfg, s, ["el_toprak"], "duvar"); expect(a).toMatchObject({ kind: "yeni", spellId: "sy_el_toprak_duvar" });
-  expect(experiment(cfg, s, ["el_toprak"], "duvar")).toMatchObject({ kind: "bilinen" });
+test("deney: doğru dizi birkaç denemede açılır, bilinen söylenir, uymayan söner, birbirini iten patlar", () => {
+  const s = newGame(cfg, 6); s.knownElements = ["el_ates", "el_ayaz", "el_toprak"]; s.mana = 200; s.hp = 30; s.minute = 60;
+  const bedel = deneyBedeli(s, "sy_el_toprak_duvar"); let tries = 0, r;
+  do { r = experiment(cfg, s, ["el_toprak"], "duvar"); tries++; } while (r && "kind" in r && r.kind === "ilerledi" && tries < 20);
+  expect(r).toMatchObject({ kind: "yeni", spellId: "sy_el_toprak_duvar" }); expect(tries).toBeGreaterThan(1);
+  expect(tries).toBe(Math.ceil(bedel / deneyKazanc(s)));
+  const mana = s.mana; expect(experiment(cfg, s, ["el_toprak"], "duvar")).toMatchObject({ kind: "bilinen" }); expect(s.mana).toBe(mana);
   expect(experiment(cfg, s, ["el_ates"], "zincir")).toMatchObject({ kind: "soner" });
   const p = experiment(cfg, s, ["el_ates", "el_ayaz"], "top"); expect(p).toMatchObject({ kind: "patladi" }); expect(s.hp).toBeLessThan(30);
-  expect(s.mana).toBe(50 - 4 * 6); expect(s.minute).toBe(100);
+  expect(s.mana).toBe(200 - (tries + 2) * EXPERIMENT.mana); expect(s.minute).toBe(60 + (tries + 2) * EXPERIMENT.minutes);
   s.mana = 2; expect(experiment(cfg, s, ["el_ates"], "top")).toHaveProperty("error");
+});
+
+test("rün işaretini okumak deneyin bedelini düşürür; yarım kavrayış kalır", () => {
+  const s = newGame(cfg, 6); s.knownElements = ["el_su"]; s.mana = 200; s.minute = 60;
+  const once = deneyBedeli(s, "sy_el_su_akinti");
+  const r = experiment(cfg, s, ["el_su"], "akinti"); expect(r).toMatchObject({ kind: "ilerledi" });
+  expect(s.deney!.sy_el_su_akinti).toBe(deneyKazanc(s));
+  s.story.flags.okuma_is_meydan = 1;                  // çeşme kitabesi: su akıntısı
+  expect(isaretOkundu(s, "sy_el_su_akinti")).toBe(true);
+  expect(deneyBedeli(s, "sy_el_su_akinti")).toBeLessThan(once / 2);
+  expect(experiment(cfg, s, ["el_su"], "akinti")).toMatchObject({ kind: "yeni" });
+  expect(s.deney!.sy_el_su_akinti).toBeUndefined();
 });
 
 test("annenin deney sayfaları: yeri ve zamanı gelince alınır; bilmecenin cevabı geçerli bir imza büyü", async () => {
@@ -92,7 +107,8 @@ test("annenin deney sayfaları: yeri ve zamanı gelince alınır; bilmecenin cev
   // bilmeceyi çözmek: alev + yatay çizgi
   s.knownElements = ["el_ates"]; s.mana = 20; s.minute = 60;
   expect(pageSolved(s, pg)).toBe(false);
-  expect(experiment(cfg, s, ["el_ates"], "duvar")).toMatchObject({ kind: "yeni", spellId: "sy_el_ates_duvar" });
+  s.mana = 200; let r; for (let i = 0; i < 10 && !pageSolved(s, pg); i++) r = experiment(cfg, s, ["el_ates"], "duvar");
+  expect(r).toMatchObject({ kind: "yeni", spellId: "sy_el_ates_duvar" });
   expect(pageSolved(s, pg)).toBe(true);
 });
 
@@ -162,4 +178,12 @@ test("büyü taktiği: iletken, buhar, çatlama; ıslatan ve sekenler", () => {
   expect(combo("buz", { wet: false, burn: true })?.tag).toBe("Çatlama!");
   expect(wets("buz")).toBe(true); expect(wets("ates")).toBe(false); expect(bounces("ates")).toBe(true); expect(bounces("simsek")).toBe(false);
   expect(fxKind({ chain: true })).toBe("simsek"); expect(fxKind({ ignite: true })).toBe("ates"); expect(fxKind(undefined)).toBe("other");
+});
+
+test("savaşta bilinmeyen diziyi çizmek de deneydir: kavrayış dolmadan tutmaz", async () => {
+  const { cizimDeneyi } = await import("../src/engine/synthesis");
+  const s = newGame(cfg, 9); s.knownElements = ["el_toprak"];
+  const first = cizimDeneyi(s, "sy_el_toprak_duvar"); expect(first.yeni).toBe(false); expect(first.tutmadi).toMatch(/kavramadın/);
+  let n = 1; while (!cizimDeneyi(s, "sy_el_toprak_duvar").yeni && n < 20) n++;
+  expect(s.spellbook).toContain("sy_el_toprak_duvar"); expect(cizimDeneyi(s, "sy_el_toprak_duvar")).toEqual({ yeni: false });
 });

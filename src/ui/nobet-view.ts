@@ -8,7 +8,7 @@ import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
-import { synthesize, discover } from "../engine/synthesis";
+import { synthesize, cizimDeneyi } from "../engine/synthesis";
 import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
 import type { FormId } from "../content/synthesis";
 import type { GameState } from "../engine/state";
@@ -60,6 +60,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const site = nobetSite(place)!;
   const n: Nobet = createNobet(cfg, s, site, (s.seed * 31 + s.day * 977 + Math.floor(s.minute)) | 0);
   s.energy = Math.max(0, s.energy - 10); persist();
+  if (import.meta.env.DEV) (window as unknown as { __nobet?: Nobet }).__nobet = n;   // yalnız geliştirmede: tarayıcı denemeleri için
   const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Nöbet");
   el.innerHTML = `<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="nbTip"></div><div class="nb-supply" id="nbSupply"></div></div><div class="nb-spells" id="nbSpells"></div>
@@ -99,17 +100,20 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   function showCards() {
     cardEl.hidden = false; sfx("perfect"); buzz("medium");
     const owned = Object.entries(n.cards).filter(([, v]) => v > 0);
-    cardEl.innerHTML = `<p class="hand" style="margin:0;font-size:26px">Defterden bir sayfa</p><p class="tiny muted" style="margin:0">Birini seç; nöbet boyunca seninle.</p>
+    const gt = n.getiren;
+    cardEl.innerHTML = `<p class="hand" style="margin:0;font-size:26px">${gt ? `${esc(gt.kim)} yetişti` : "Defterden bir sayfa"}</p><p class="tiny muted" style="margin:0">${gt ? `"Köyden yolladılar, yalnız değilsin." Getirdiklerinden birini seç; nöbet boyunca seninle.` : "Birini seç; nöbet boyunca seninle."}</p>
       ${owned.length ? `<div class="nb-owned">${owned.map(([id, v]) => `<span class="nb-own" title="${esc(CARDS.find(c => c.id === id)?.name ?? id)}"><b>${esc((CARDS.find(c => c.id === id)?.name ?? id).slice(0, 10))}</b><i>${v}</i></span>`).join("")}</div>` : ""}
       ${n.offer.map(id => { const c = CARDS.find(x => x.id === id)!; const lv = n.cards[id] ?? 0;
         const stars = Array.from({ length: c.max }, (_, k) => `<i class="${k <= lv ? "on" : ""}">★</i>`).join("");
-        return `<button class="choice" data-card="${id}"><b>${esc(c.name)}${lv ? ` ${"I".repeat(lv + 1)}` : ""}</b><span>${esc(c.desc)}</span><em class="nb-stars">${stars}</em></button>`; }).join("")}
+        const ne = gt?.ne[id];
+        return `<button class="choice" data-card="${id}"><b>${esc(c.name)}${lv ? ` ${"I".repeat(lv + 1)}` : ""}</b>${ne ? `<span class="hand blue">${esc(gt!.kim)}: "${esc(ne)}."</span>` : ""}<span>${esc(c.desc)}</span><em class="nb-stars">${stars}</em></button>`; }).join("")}
       <button class="btn small" data-reroll ${n.rerolls > 0 ? "" : "disabled"}>Sayfayı çevir (${n.rerolls}/2)</button>`;
   }
   cardEl.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-reroll]")) { if (rerollCards(s, n)) { sfx("page"); showCards(); } else sfx("bad"); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-card]"); if (!b) return;
-    if (pickCard(s, n, b.dataset.card!)) { cardEl.hidden = true; sfx("page"); if (n.phase === "card") showCards(); }
+    const ne = n.getiren?.ne[b.dataset.card!]; const kim = n.getiren?.kim;
+    if (pickCard(s, n, b.dataset.card!)) { cardEl.hidden = true; sfx("page"); if (ne && kim) pops.push({ text: `${kim}: ${ne.split(" getirdim")[0]}`, x: TOWER.x, y: TOWER.y - 10, t: performance.now(), color: C("--blue"), dur: 1800 }); if (n.phase === "card") showCards(); }
   });
   el.querySelector(".nb-top")!.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-c]"); if (!b) return;
@@ -172,7 +176,9 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (!res) { frozen = false; return; }
     if (!r?.ok) { frozen = false; say(`Söndü. ${r?.reason ?? "Biçimsiz büyü dağıldı."}`); sfx("bad"); return; }
     const id = r.spellId!;
-    if (id.startsWith("sy_") && discover(s, id)) { sfx("perfect"); buzz("heavy"); persist(); say(`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
+    const dk = cizimDeneyi(s, id);
+    if (dk.tutmadi) { frozen = false; persist(); say(dk.tutmadi); sfx("bad"); return; }
+    if (dk.yeni) { sfx("perfect"); buzz("heavy"); persist(); say(`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
     if (!addNobetSpell(cfg, s, n, id)) { frozen = false; say(`${cfg.spell.get(id)?.name ?? "Bu büyü"} nöbette olmaz ya da ustalığın yetmiyor.`); sfx("bad"); return; }
     renderSpells();
     if (!spellReady(n, id)) { frozen = false; say(`${n.spells[id].name} henüz dolmadı.`); sfx("bad"); return; }
@@ -345,6 +351,10 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     drawEmbers(g, embers, now);
     // adamlar kulenin çevresinde
     for (const h of n.helpers) { const hx = TOWER.x + Math.cos(h.a) * 11, hy = TOWER.y + Math.sin(h.a) * 8 + 4; artUrl("dusman_h_" + h.role) ? figure("dusman_h_" + h.role, hx, hy, 9, Math.cos(h.a) < 0) : figure("poz_kahraman_durus", hx, hy, 9, Math.cos(h.a) < 0, ENEMIES["h_" + h.role]?.tint ?? "none"); }
+    // köyden yardım getiren ulak kuleye koşuyor
+    if (n.ulak) { const u = n.ulak; const bob = Math.sin(now / 90) * 0.6; const right = u.x < TOWER.x;
+      if (!figure("poz_kahraman_durus", u.x, u.y + bob, 9, right, "sepia(.6) saturate(.8) brightness(1.05)")) { g.fillStyle = C("--ink"); g.beginPath(); g.arc(X(u.x), Y(u.y - 4), scale * 2, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
     // kule ve sen
     tower();
     const tgt = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0]; const target = !!tgt; const faceR = tgt ? tgt.x > TOWER.x : false; const bq = quad("anim_kahraman_yay", bowFrame(Math.max(0, Math.min(1, 1 - n.fireCd * n.rate)), target));

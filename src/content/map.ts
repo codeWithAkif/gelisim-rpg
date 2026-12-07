@@ -3,6 +3,7 @@
 
 import { TASPINAR_NPC_PLACE } from "./taspinar";
 import { CHAPTER_PLACES, CHAPTER_ROADS, CHAPTER_NPC_PLACE } from "./chapters";
+import { KAMP_YERLERI, kampYollari } from "./kervan";
 
 export interface Place {
   id: string; name: string; x: number; y: number; desc: string;
@@ -23,7 +24,7 @@ export const PLACES: Place[] = [
 ];
 
 export interface Road { a: string; b: string; pts: [number, number][]; kind?: "patika" | "yol" }
-PLACES.push(...CHAPTER_PLACES);
+PLACES.push(...CHAPTER_PLACES, ...KAMP_YERLERI);
 // Yerler harita görsellerine göre konumlandı (harita_ulke 1400 boy, harita_vadi 384..604 × 497..827 kutusunda).
 const P = (id: string): [number, number] => { const p = PLACES.find(q => q.id === id)!; return [p.x, p.y]; };
 /** Kısa köy patikası: iki yer arası hafif kıvrımlı. */
@@ -40,6 +41,7 @@ export const ROADS: Road[] = [
   { a: "dere", b: "ardic", kind: "yol", pts: [P("dere"), [538, 875], [404, 987], P("ardic")] },
   { a: "yayla", b: "ayaz_gecit", kind: "patika", pts: [P("yayla"), [505, 505], P("ayaz_gecit")] },
   ...CHAPTER_ROADS,
+  ...kampYollari(P),
 ];
 
 /** Kimin nerede olduğu. */

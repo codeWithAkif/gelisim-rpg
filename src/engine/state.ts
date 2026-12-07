@@ -76,6 +76,9 @@ export interface GameState {
   ledger?: { day: number; text: string; amount: number }[];         // hesap defteri
   trade?: import("./trade").TradeState;           // kervan ticareti: arabalar, yoldaki kervanlar (engine/trade.ts)
   feast?: number;
+  at?: import("./at").AtDurum;                   // at: adı, alındığı gün, kaç gece yemsiz (engine/at.ts)
+  deney?: Record<string, number>;               // yarım kalan deneyler: büyü → biriken kavrayış (engine/synthesis.ts)
+  haydut?: Record<string, number>;              // haydut yatağı → boşaltıldığı gün (engine/haydut.ts)
   spellbook?: string[];
   buyuPuan?: Record<string, number>; buyuKart?: string[];   // büyü gelişimi (engine/buyugelisim.ts)
   nobet?: { best: Record<string, number>; runs: number; fame?: Record<string, number> };   // sonsuz nöbet: yalnız rekorlar (geçici güçlenmeler nöbette kalır)                           // keşfedilen büyüler (sentez; engine/synthesis.ts)                                 // zengin sofranın kurulduğu gün: o gece uykuda gelişim fazla

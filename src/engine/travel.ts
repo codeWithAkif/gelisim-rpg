@@ -5,6 +5,7 @@ import { applyGain, type GainReport } from "./progression";
 import { PLACES, ROADS, NPC_PLACE, ACTIVITY_PLACES, type Place } from "../content/map";
 import { teacherOf } from "../content/world";
 import { markSeen, isSeen } from "./explore";
+import { atHiz } from "./at";
 
 export const place = (id: string) => PLACES.find(p => p.id === id);
 export const here = (s: GameState): Place => place(s.location) ?? PLACES[0];
@@ -53,8 +54,9 @@ export function planTravel(cfg: Config, s: GameState, to: string): TravelPlan {
   if (!isSeen(s, to)) return { ok: false, reason: "Henüz bilmediğin bir yer", minutes: 0, energy: 0, pts: [] };
   const r = route(s.location, to, s); if (!r) return { ok: false, reason: "Oraya yol yok", minutes: 0, energy: 0, pts: [] };
   const speed = 1 + ((s.attrs.bacak?.level ?? 10) - 10) / 80 + ((s.attrs.kardiyo?.level ?? 10) - 10) / 160;
-  const minutes = Math.max(5, Math.round(r.length * MIN_PER_UNIT / speed));
-  const energy = Math.round(minutes / 60 * 5 * 10) / 10;
+  const at = atHiz(s);   // atla daha kısa ve daha az yorucu
+  const minutes = Math.max(5, Math.round(r.length * MIN_PER_UNIT / speed * at.sure));
+  const energy = Math.round(minutes / 60 * 5 * 10 * at.enerji) / 10;
   if (s.session) return { ok: false, reason: "Çalışırken yola çıkamazsın", minutes, energy, pts: r.pts };
   if (s.journey) return { ok: false, reason: "Zaten yoldasın", minutes, energy, pts: r.pts };
   if (minutes > minutesLeft(s)) return { ok: false, reason: "Bu saatte oraya varamazsın; önce uyu", minutes, energy, pts: r.pts };

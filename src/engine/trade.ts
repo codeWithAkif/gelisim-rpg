@@ -7,9 +7,18 @@ import { est, heroOf, heroDef, heroStats, gainXp, heroSkill, practice, type Hero
 import { place, isOpen } from "./travel";
 import { GOODS, good, TRADE_POSTS, REGION_NAMES, route, CART_CAP, CART_COSTS, PAPERS, paper, FEAST_BONUS, FEAST_COST, type Region } from "../content/trade";
 import { lodgingAt } from "./rest";
+import { yolDoluluk, pusuCarpan, gucCarpan } from "./haydut";
+import { MUHAFIZ, KURTARMA } from "../content/kervan";
+import { atHazir } from "./at";
+import { minutesLeft } from "./state";
 import { homeBed } from "./estate";
 
-export interface Caravan { id: number; from: Region; to: Region; cargo: Record<string, number>; paid: number; guards: string[]; depart: number; arrive: number }
+/** durum: yolda; pusu püskürtüldü; basıldı (bugün yetişilirse kurtarılır); kurtarıldı; yağmalandı. */
+export type CaravanDurum = "yolda" | "puskurttu" | "baskin" | "kurtarildi" | "yagmalandi";
+export interface Caravan { id: number; from: Region; to: Region; cargo: Record<string, number>; paid: number; guards: string[]; depart: number; arrive: number;
+  muhafiz?: number; ucret?: number; eslik?: boolean;            // kiralık muhafız sayısı ve ücreti; oyuncu kervanla mı gidiyor
+  durum?: CaravanDurum; gun?: number; pusuOldu?: boolean;         // gun: en son işlenen gün
+  baskinGun?: number; kayipOran?: number; kayip?: number; not?: string; yarali?: string[]; haber?: boolean }
 export interface TradeState { carts: number; caravans: Caravan[]; seq: number; history?: { day: number; text: string; profit: number }[];
   stats?: { trips: number; profitTrips: number; robbed: number; profit: number } }
 export function tradeOf(s: GameState): TradeState { s.trade ??= { carts: 0, caravans: [], seq: 1 }; return s.trade; }
@@ -61,9 +70,9 @@ export const cartsFree = (s: GameState) => Math.max(0, tradeOf(s).carts - cartsB
 
 /* ---------- korumalar ve tehlike ---------- */
 const ROLE_FIGHT: Record<string, number> = { savasci: 1.2, okcu: 1.1, izci: 0.8, sifaci: 0.5, isci: 0.5, usta: 0.5 };
-/** Korumaların gücü ve izci olup olmadığı. */
-export function guardPower(s: GameState, ids: string[]): { power: number; scout: boolean } {
-  let power = 0, scout = false;
+/** Korumaların gücü ve izci olup olmadığı. Kiralık muhafızlar sabit güç katar. */
+export function guardPower(s: GameState, ids: string[], muhafiz = 0): { power: number; scout: boolean } {
+  let power = muhafiz * MUHAFIZ.guc, scout = false;
   for (const id of ids) { const h = heroOf(s, id); if (!h) continue; const d = heroDef(h.id)!; power += heroStats(h).power * (ROLE_FIGHT[d.role] ?? 0.5) * (1 + 0.1 * heroSkill(h, "kervan")); if (d.role === "izci") scout = true; }
   return { power, scout };
 }
@@ -71,17 +80,28 @@ export function guardPower(s: GameState, ids: string[]): { power: number; scout:
 export const ambushChance = (danger: number, scout: boolean) => Math.max(0.05, Math.min(0.7, danger / 100 * (scout ? 0.5 : 1)));
 /** Pusuyu püskürtmek için gereken güç (ortalama). */
 export const repelNeed = (danger: number) => danger / 2.4;
+/** Bu sefer için pusu olasılığı: yolun tehlikesi × yoldaki haydut yataklarının doluluğu. */
+export const routeAmbush = (s: GameState, a: Region, b: Region, scout: boolean) =>
+  Math.max(0.03, Math.min(0.85, ambushChance(routeDanger(s, a, b), scout) * pusuCarpan(yolDoluluk(s, a, b))));
+/** Pusuyu püskürtmek için gereken güç: dolu yataktan daha çok adam iner. */
+export const routeNeed = (s: GameState, a: Region, b: Region) => { const r = route(a, b); return r ? repelNeed(r.danger) * gucCarpan(yolDoluluk(s, a, b)) : 0; };
+/** Kiralık muhafız: kişi başı, yolun her günü için ücret. */
+export const muhafizUcret = (days: number, n: number) => Math.max(0, n) * MUHAFIZ.gunluk * days;
 
-export interface CaravanPlan { ok: boolean; reason?: string; cost: number; units: number; carts: number; days: number; danger: number; threat: string; ambush: number; power: number; need: number; estimate: number }
-export function planCaravan(s: GameState, to: Region, cargo: Record<string, number>, guards: string[]): CaravanPlan {
-  const from = postAt(s.location);
+export interface CaravanOpt { muhafiz?: number; eslik?: boolean }
+export interface CaravanPlan { ok: boolean; reason?: string; cost: number; fee: number; units: number; carts: number; days: number; danger: number; threat: string; ambush: number; power: number; need: number; estimate: number; doluluk: number }
+export function planCaravan(s: GameState, to: Region, cargo: Record<string, number>, guards: string[], opt: CaravanOpt = {}): CaravanPlan {
+  const from = postAt(s.location); const muh = Math.max(0, Math.min(MUHAFIZ.enCok, opt.muhafiz ?? 0));
   const units = Object.values(cargo).reduce((a, b) => a + Math.max(0, b), 0);
   const r = from ? route(from, to) : undefined;
-  const { power, scout } = guardPower(s, guards);
-  const cost = from ? Object.entries(cargo).reduce((n, [id, k]) => n + buyPrice(s, from, id) * Math.max(0, k), 0) : 0;
+  const { power: gp, scout } = guardPower(s, guards, muh);
+  const power = gp + (opt.eslik ? oyuncuGucu(s) : 0);
+  const goods = from ? Object.entries(cargo).reduce((n, [id, k]) => n + buyPrice(s, from, id) * Math.max(0, k), 0) : 0;
+  const fee = muhafizUcret(r?.days ?? 0, muh); const cost = goods + fee;
   const estimate = Object.entries(cargo).reduce((n, [id, k]) => n + sellTotal(s, to, id, k), 0);
   const danger = from && r ? routeDanger(s, from, to) : 0;
-  const base: CaravanPlan = { ok: false, cost, units, carts: Math.ceil(units / CART_CAP), days: r?.days ?? 0, danger, threat: r?.threat ?? "", ambush: r ? ambushChance(danger, scout) : 0, power, need: r ? repelNeed(r.danger) : 0, estimate };
+  const doluluk = from && r ? yolDoluluk(s, from, to) : 0;
+  const base: CaravanPlan = { ok: false, cost, fee, units, carts: Math.ceil(units / CART_CAP), days: r?.days ?? 0, danger, threat: r?.threat ?? "", ambush: r && from ? routeAmbush(s, from, to, scout) : 0, power, need: r && from ? routeNeed(s, from, to) : 0, estimate, doluluk };
   if (!tradeOpen(s)) return { ...base, reason: "Ticareti Karaçam'ın tüccarlarından öğrenirsin" };
   if (!from) return { ...base, reason: "Kervan bir ticaret yerinden çıkar" };
   if (s.journey) return { ...base, reason: "Yoldasın" };
@@ -90,54 +110,130 @@ export function planCaravan(s: GameState, to: Region, cargo: Record<string, numb
   if (Object.keys(cargo).some(id => !good(id))) return { ...base, reason: "Bilinmeyen mal" };
   if (units <= 0) return { ...base, reason: "Yük yok" };
   if (units > cartsFree(s) * CART_CAP) return { ...base, reason: cartsFree(s) ? `Boştaki arabaların ${cartsFree(s) * CART_CAP} yük alır` : "Boşta araban yok" };
-  if (cost > s.money) return { ...base, reason: `Yük ${cost} bakır tutuyor; cebinde ${s.money} var` };
+  if (cost > s.money) return { ...base, reason: `Yük${fee ? " ve muhafız" : ""} ${cost} bakır tutuyor; cebinde ${s.money} var` };
   for (const id of guards) { const h = heroOf(s, id); if (!h) return { ...base, reason: "Böyle bir adamın yok" }; if (h.status !== "evde") return { ...base, reason: `${heroDef(id)!.name} şu an boşta değil` }; }
+  if (opt.eslik && tradeOf(s).caravans.some(c => c.eslik)) return { ...base, reason: "Zaten bir kervana eşlik ediyorsun" };
   return { ...base, ok: true };
 }
-export function sendCaravan(s: GameState, to: Region, cargo: Record<string, number>, guards: string[]): CaravanPlan {
-  const p = planCaravan(s, to, cargo, guards); if (!p.ok) return p;
+/** Oyuncu kervanla giderse korumaya kattığı güç (kılıç, yay, büyü ve savaş deneyimi). */
+export function oyuncuGucu(s: GameState): number {
+  const lv = (a: string) => s.attrs[a]?.level ?? 10;
+  return Math.max(6, (lv("kilic") + lv("refleks") + lv("ust_govde") + lv("ates")) / 4);
+}
+export function sendCaravan(s: GameState, to: Region, cargo: Record<string, number>, guards: string[], opt: CaravanOpt = {}): CaravanPlan & { id?: number } {
+  const p = planCaravan(s, to, cargo, guards, opt); if (!p.ok) return p;
   const t = tradeOf(s); const from = postAt(s.location)!;
   const clean = Object.fromEntries(Object.entries(cargo).filter(([, k]) => k > 0));
   s.money -= p.cost;
   for (const id of guards) { const h = heroOf(s, id)!; h.status = "gorevde"; }
-  t.caravans.push({ id: t.seq++, from, to, cargo: clean, paid: p.cost, guards, depart: s.day, arrive: s.day + p.days });
-  ledger(s, `Kervan yola çıktı: ${REGION_NAMES[from]} → ${REGION_NAMES[to]}`, -p.cost);
-  return p;
+  const id = t.seq++; const muh = Math.max(0, Math.min(MUHAFIZ.enCok, opt.muhafiz ?? 0));
+  t.caravans.push({ id, from, to, cargo: clean, paid: p.cost - p.fee, guards, depart: s.day, arrive: s.day + p.days, muhafiz: muh || undefined, ucret: p.fee || undefined, eslik: opt.eslik || undefined, durum: "yolda", gun: s.day });
+  ledger(s, `Kervan yola çıktı: ${REGION_NAMES[from]} → ${REGION_NAMES[to]}${muh ? ` (${muh} muhafız)` : ""}`, -p.cost);
+  return { ...p, id };
 }
 
-/* ---------- her gece: varan kervanlar ---------- */
-export interface CaravanReport { id: number; text: string; profit: number; lost: number; sold: number }
+/* ---------- her gece: yoldaki kervanlar gün gün ilerler ---------- */
+export interface CaravanReport { id: number; kind: "varis" | "baskin" | "puskurttu"; text: string; profit: number; lost: number; sold: number }
+const caravanRng = (s: GameState, c: Caravan, day: number) => new Rng((s.seed * 31337 + c.id * 7919 + day * 131) | 0);
+/** Kervanın yükünü yağmala: oran kadar mal gider. Giden birim sayısı döner. */
+function yagmala(c: Caravan, frac: number): number {
+  let lost = 0; for (const [id, k] of Object.entries(c.cargo)) { const l = Math.round(k * frac); c.cargo[id] = k - l; lost += l; } return lost;
+}
+/** Bu günün pusu olasılığı: seferin toplam olasılığı yolun ara günlerine bölünür. */
+const dayAmbush = (total: number, days: number) => 1 - Math.pow(1 - total, 1 / Math.max(1, days - 1));
+/** Basılan kervanı haydutlara bırak: kayıp yazılır. */
+function baskinBitti(s: GameState, c: Caravan, frac: number, how: string) {
+  const lost = yagmala(c, frac); c.durum = "yagmalandi"; c.kayip = (c.kayip ?? 0) + lost;
+  c.not = `${how} Yükün ${lost} denki gitti.`; c.yarali = [...c.guards];
+  return lost;
+}
+/** Kervan vardı: yük satılır, araba ve korumalar döner. */
+export function satVaris(s: GameState, c: Caravan): CaravanReport {
+  const t = tradeOf(s); t.caravans = t.caravans.filter(x => x !== c);
+  const r = route(c.from, c.to)!; const rng = caravanRng(s, c, s.day + 7);
+  const guards = c.guards.map(id => heroOf(s, id)).filter((h): h is Hero => !!h);
+  const story = c.not ?? "Yol sakin geçti.";
+  const lostUnits = c.kayip ?? 0;
+  const sold = Object.entries(c.cargo).reduce((n, [id, k]) => n + sellTotal(s, c.to, id, k), 0);
+  s.money += sold; const profit = sold - c.paid - (c.ucret ?? 0);
+  const st = (t.stats ??= { trips: 0, profitTrips: 0, robbed: 0, profit: 0 }); st.trips++; st.profit += profit; if (profit > 0) st.profitTrips++; if (lostUnits) st.robbed++;
+  let extra = "";
+  for (const h of guards) {
+    const hurt = c.yarali?.includes(h.id) && (c.durum === "yagmalandi" || rng.chance(20));
+    if (hurt) { h.status = "yarali"; h.until = s.day + (c.durum === "yagmalandi" ? 2 : 1); h.hp = Math.max(1, Math.round(heroStats(h).maxHp * (c.durum === "yagmalandi" ? 0.3 : 0.5))); if (c.durum === "yagmalandi") h.loyalty -= 2; else extra += ` ${heroDef(h.id)!.name} yaralandı.`; }
+    else if (h.status === "gorevde") h.status = "evde";
+    gainXp(s, h, 3 + Math.floor(r.danger / 10)); h.loyalty = Math.min(100, h.loyalty + 1); practice(h, "kervan");
+  }
+  const text = `${REGION_NAMES[c.from]} → ${REGION_NAMES[c.to]}: ${story}${extra} ${sold ? `Yük ${sold} bakıra satıldı` : "Satacak bir şey kalmadı"} (${profit >= 0 ? "+" : ""}${profit}).`;
+  ledger(s, text, sold); (t.history ??= []).unshift({ day: s.day, text, profit }); t.history.length = Math.min(t.history.length, 12);
+  return { id: c.id, kind: "varis", text, profit, lost: lostUnits, sold };
+}
+/** Her gece (uyuyunca): kervanlar kaçırılan günler dahil gün gün işlenir. Pusu yolun ara günlerinde kurulur;
+ *  korumalar püskürtemezse kervan "basılır" ve o gün atla yetişilirse kurtarılır, yetişilmezse yağmalanır. */
 export function nightlyTrade(s: GameState): CaravanReport[] {
   const t = tradeOf(s); const out: CaravanReport[] = [];
   for (const c of [...t.caravans]) {
-    if (c.arrive > s.day) continue;
-    t.caravans = t.caravans.filter(x => x !== c);
-    const rng = new Rng((s.seed * 31337 + c.id * 7919 + s.day * 131) | 0);
-    const r = route(c.from, c.to)!; const guards = c.guards.map(id => heroOf(s, id)).filter((h): h is Hero => !!h);
-    const { power, scout } = guardPower(s, guards.map(h => h.id));
-    const cargo = { ...c.cargo }; let story = ""; let lostUnits = 0;
-    if (rng.chance(ambushChance(routeDanger(s, c.from, c.to), scout) * 100)) {
-      const need = repelNeed(r.danger) * (0.7 + rng.next() * 0.6);
-      if (power >= need) {
-        story = `${r.threat.split(",")[0]} yolu kesti; korumalar püskürttü.`;
-        for (const h of guards) { if (rng.chance(20)) { h.status = "yarali"; h.until = s.day + 1; h.hp = Math.max(1, Math.round(heroStats(h).maxHp * 0.5)); story += ` ${heroDef(h.id)!.name} yaralandı.`; } }
-      } else {
-        // korumasız kervan yükün çoğunu kaybeder ama her şeyini değil; korumalar zayıfsa kayıp azalır
-        const frac = Math.max(0.35, Math.min(0.85, 0.35 + 0.5 * (1 - power / need)));
-        for (const [id, k] of Object.entries(cargo)) { const l = Math.round(k * frac); cargo[id] = k - l; lostUnits += l; }
-        story = `${r.threat.split(",")[0]} kervanı bastı; yükün ${lostUnits} denki gitti.`;
-        for (const h of guards) { h.status = "yarali"; h.until = s.day + 2; h.hp = Math.max(1, Math.round(heroStats(h).maxHp * 0.3)); h.loyalty -= 2; }
+    if (c.eslik) continue;                       // oyuncu yanında: yolculuk bitince satılır (engine/kervan-eslik.ts)
+    c.durum ??= "yolda"; c.gun ??= c.depart;
+    const r = route(c.from, c.to)!;
+    for (let x = c.gun + 1; x <= s.day; x++) {
+      c.gun = x; const rng = caravanRng(s, c, x);
+      if (c.durum === "baskin" && (c.baskinGun ?? x) < x) baskinBitti(s, c, c.kayipOran ?? 0.5, `${r.threat.split(",")[0]} kervanı bastı; yetişen olmadı.`);
+      if (x >= c.arrive && c.durum !== "baskin") { out.push(satVaris(s, c)); break; }
+      if (x < c.arrive && x > c.depart && !c.pusuOldu && c.durum === "yolda") {
+        const { power, scout } = guardPower(s, c.guards, c.muhafiz ?? 0);
+        if (!rng.chance(dayAmbush(routeAmbush(s, c.from, c.to, scout), r.days) * 100)) continue;
+        c.pusuOldu = true;
+        const need = routeNeed(s, c.from, c.to) * (0.7 + rng.next() * 0.6);
+        if (power >= need) { c.durum = "puskurttu"; c.not = `${r.threat.split(",")[0]} yolu kesti; korumalar püskürttü.`; c.yarali = [...c.guards]; }
+        else {
+          // korumasız kervan yükün çoğunu kaybeder ama her şeyini değil; korumalar zayıfsa kayıp azalır
+          c.durum = "baskin"; c.baskinGun = x;
+          c.kayipOran = Math.max(0.35, Math.min(0.85, 0.35 + 0.5 * (1 - power / need)));
+        }
       }
-    } else story = "Yol sakin geçti.";
-    const sold = Object.entries(cargo).reduce((n, [id, k]) => n + sellTotal(s, c.to, id, k), 0);
-    s.money += sold; const profit = sold - c.paid;
-    const st = (t.stats ??= { trips: 0, profitTrips: 0, robbed: 0, profit: 0 }); st.trips++; st.profit += profit; if (profit > 0) st.profitTrips++; if (lostUnits) st.robbed++;
-    for (const h of guards) { if (h.status === "gorevde") h.status = "evde"; gainXp(s, h, 3 + Math.floor(r.danger / 10)); h.loyalty = Math.min(100, h.loyalty + 1); practice(h, "kervan"); }
-    const text = `${REGION_NAMES[c.from]} → ${REGION_NAMES[c.to]}: ${story} ${sold ? `Yük ${sold} bakıra satıldı` : "Satacak bir şey kalmadı"} (${profit >= 0 ? "+" : ""}${profit}).`;
-    ledger(s, text, sold); (t.history ??= []).unshift({ day: s.day, text, profit }); t.history.length = Math.min(t.history.length, 12);
-    out.push({ id: c.id, text, profit, lost: lostUnits, sold });
+    }
+    if (t.caravans.includes(c) && c.durum === "baskin" && c.baskinGun === s.day)
+      out.push({ id: c.id, kind: "baskin", text: `${REGION_NAMES[c.from]} → ${REGION_NAMES[c.to]} kervanın basıldı! ${atHazir(s) ? "Atına binip bugün yetişirsen kurtarırsın (Diyar → Ticaret)." : "Atın olsaydı yetişebilirdin; bu gece yağmalanacak."}`, profit: 0, lost: 0, sold: 0 });
+    else if (t.caravans.includes(c) && c.durum === "puskurttu" && c.gun === s.day && c.not && !c.haber) {
+      out.push({ id: c.id, kind: "puskurttu", text: `${REGION_NAMES[c.from]} → ${REGION_NAMES[c.to]}: ${c.not}`, profit: 0, lost: 0, sold: 0 }); c.haber = true;
+    }
   }
   return out;
+}
+
+/* ---------- atla yetişip kurtarmak ---------- */
+/** Basılan kervana yetişmek: kaç dakika, ne kadar yorar; olur mu. */
+export function kurtarmaPlan(s: GameState, id: number): { ok: boolean; reason?: string; dakika: number; foes: string[] } {
+  const c = tradeOf(s).caravans.find(x => x.id === id);
+  const r = c ? route(c.from, c.to) : undefined;
+  const dakika = r ? KURTARMA.dakika + KURTARMA.gunBasi * Math.max(0, r.days - 2) : 0;
+  const n = r && c ? 2 + (yolDoluluk(s, c.from, c.to) >= 0.5 ? 1 : 0) + (r.danger >= 40 ? 1 : 0) : 0;
+  const foes = Array.from({ length: n }, (_, i) => r && r.danger >= 30 && i === n - 1 ? "muhafiz" : "haydut");
+  const no = (reason: string) => ({ ok: false, reason, dakika, foes });
+  if (!c || c.durum !== "baskin") return no("Basılan bir kervan yok");
+  if (!s.at) return no("Yaya yetişemezsin; at gerekir");
+  if (!atHazir(s)) return no(`${s.at.ad} aç; önce yem parası öde`);
+  if (s.journey) return no("Yoldasın");
+  if (s.energy < KURTARMA.enAzEnerji) return no("Ata binecek hâlin yok; dinlen");
+  if (minutesLeft(s) < dakika) return no("Gün bitiyor; yetişemezsin");
+  return { ok: true, dakika, foes };
+}
+/** Yetişme yolu: zaman ve enerji gider (savaştan önce). */
+export function kurtarmayaGit(s: GameState, id: number): boolean {
+  const p = kurtarmaPlan(s, id); if (!p.ok) return false;
+  s.minute += p.dakika; s.energy = Math.max(0, s.energy - KURTARMA.enerji); return true;
+}
+/** Kurtarma savaşının sonucu: kazanırsan yük kurtulur, kaybedersen kervan yağmalanır. */
+export function kurtarmaSonuc(s: GameState, id: number, won: boolean): string {
+  const c = tradeOf(s).caravans.find(x => x.id === id); if (!c || c.durum !== "baskin") return "";
+  if (won) {
+    c.durum = "kurtarildi"; c.not = "Haydutlar kervanı bastı; atınla yetişip dağıttın."; c.yarali = [...c.guards];
+    for (const h of c.guards.map(g => heroOf(s, g)).filter((h): h is Hero => !!h)) h.loyalty = Math.min(100, h.loyalty + 3);
+    return "Arabalar kurtuldu; kervan yoluna devam ediyor. Korumaların sana minnettar.";
+  }
+  const lost = baskinBitti(s, c, Math.min(0.9, (c.kayipOran ?? 0.5) + 0.1), "Yetiştin ama haydutlar ağır bastı.");
+  return `Haydutlar ${lost} denk yükle kaçtı; kalanını kervan götürüyor.`;
 }
 
 /* ---------- belgeler ---------- */

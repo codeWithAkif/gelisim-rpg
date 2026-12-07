@@ -11,15 +11,18 @@ import { place } from "../engine/travel";
 import { esc, ICONS } from "./sketch";
 import { personPic, itemPic } from "./art";
 import type { UiState } from "./screens";
-import { tradeOpen, tradeOf, cartsFree, nextCartCost, openPosts } from "../engine/trade";
-import { TRADE_POSTS, REGION_NAMES, CART_CAP, good } from "../content/trade";
+import { tradeOpen, tradeOf, cartsFree, nextCartCost, openPosts, postAt, goodValue, kurtarmaPlan, type Caravan } from "../engine/trade";
+import { TRADE_POSTS, REGION_NAMES, CART_CAP, GOODS, good } from "../content/trade";
+import { acikKamplar, kampDolu, kampKalan } from "../engine/haydut";
+import { atHazir } from "../engine/at";
+import { AT, KAMP_DOLMA } from "../content/kervan";
 
-const TABS: [string, string][] = [["genel", "Genel"], ["kervan", "Kervan"], ["ev", "Ev"], ["isletme", "İşletme"], ["adamlar", "Adamlar"], ["pano", "Pano"]];
+const TABS: [string, string][] = [["genel", "Genel"], ["kervan", "Ticaret"], ["ev", "Ev"], ["isletme", "İşletme"], ["adamlar", "Adamlar"], ["pano", "Pano"]];
 const STATUS: Record<string, string> = { evde: "evde", yolda: "seninle", gorevde: "görevde", yarali: "yaralı" };
 
 export function diyarScreen(cfg: Config, s: GameState, ui: UiState): string {
   const open = venturesOpen(s); const tabs = TABS.filter(([id]) => (open || (id !== "isletme" && id !== "pano")) && (id !== "kervan" || tradeOpen(s)));
-  const tab = tabs.some(([id]) => id === ui.diyarTab) ? ui.diyarTab! : "genel";
+  const tab = tabs.some(([id]) => id === ui.diyarTab) ? ui.diyarTab! : tabs.some(([id]) => id === "kervan") && tradeOf(s).caravans.some(c => c.durum === "baskin") ? "kervan" : "genel";
   const seg = `<div class="seg" role="tablist">${tabs.map(([id, n]) => `<button role="tab" class="${tab === id ? "on" : ""}" data-act="diyartab" data-id="${id}" aria-selected="${tab === id}">${n}</button>`).join("")}</div>`;
   const body = tab === "kervan" ? kervanTab(s) : tab === "ev" ? evTab(cfg, s) : tab === "isletme" ? isletmeTab(cfg, s) : tab === "adamlar" ? adamlarTab(cfg, s) : tab === "pano" ? panoTab(cfg, s) : genelTab(cfg, s);
   return `<div class="page">${seg}${body}</div>`;
@@ -41,21 +44,47 @@ function genelTab(_cfg: Config, s: GameState): string {
     ${e.reports!.length ? `<section class="sec"><h2>Dün gece</h2>${e.reports!.map(x => `<div class="note">${esc(x)}</div>`).join("")}</section>` : ""}
     <section class="sec"><h3>Nereden başlamalı?</h3><p class="tiny muted" style="margin:0">${venturesOpen(s) ? `1) Köy meydanında <b>ev kur</b>. 2) Bir <b>adam tut</b>. 3) Rütbe 2'de <b>işletme</b> kur, adama işletmeyi ver. 4) Tekrarlı işleri <b>Pano</b>'dan adamlarına ata.` : `1) Köy meydanında <b>ev kur</b>: kendi yatağında daha iyi dinlenirsin. 2) Bir <b>adam tut</b>: yanında gezen adam savaşta yardım eder. İşletme ve görev panosu ileride, adın şehre ulaşınca açılır.`}</p></section>`;
 }
+const DURUM: Record<string, [string, string]> = { yolda: ["yolda", ""], puskurttu: ["pusu püskürtüldü", "green"], baskin: ["BASILDI", "red"], kurtarildi: ["kurtarıldı", "green"], yagmalandi: ["yağmalandı", "red"] };
+function kervanKart(s: GameState, c: Caravan): string {
+  const load = Object.entries(c.cargo).map(([id, n]) => `${n} ${good(id)?.name ?? id}`).join(", ");
+  const g = c.guards.map(id => heroDef(id)?.name.split(" ")[0] ?? id);
+  const korum = [...g, ...(c.muhafiz ? [`${c.muhafiz} kiralık muhafız`] : []), ...(c.eslik ? ["sen"] : [])].join(", ");
+  const total = Math.max(1, c.arrive - c.depart); const frac = c.eslik ? 0.5 : Math.min(1, (s.day - c.depart) / total);
+  const [dn, dc] = DURUM[c.durum ?? "yolda"];
+  const kp = c.durum === "baskin" ? kurtarmaPlan(s, c.id) : null;
+  return `<div class="card${c.durum === "baskin" ? " alert" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(REGION_NAMES[c.from])} → ${esc(REGION_NAMES[c.to])}</span>
+      <span class="entry-meta ${dc}">${esc(dn)} · ${c.eslik ? "seninle" : c.arrive - s.day <= 0 ? "bu gece varır" : `${c.arrive - s.day} gün kaldı`}</span></div>
+    <div class="gb"><div class="gf" style="width:${Math.round(frac * 100)}%;background:var(${c.durum === "baskin" ? "--red" : "--blue"})"></div></div>
+    <div class="tiny">${esc(load)} · ${c.paid} bakırlık yük</div><div class="tiny muted">${korum ? `Koruyan: ${esc(korum)}` : "Korumasız"}${c.not ? ` · ${esc(c.not)}` : ""}</div>
+    ${kp ? `<div class="row" style="margin-top:6px"><button class="btn small primary" data-act="kurtar" data-id="${c.id}" ${kp.ok ? "" : "disabled"}>Ata bin, yetiş (${kp.dakika} dk, ${kp.foes.length} haydut)</button></div>
+      ${kp.ok ? `<div class="tiny muted">Bu gece yetişen olmazsa yük yağmalanır.</div>` : `<div class="tiny red">${esc(kp.reason ?? "")}</div>`}` : ""}</div>`;
+}
 function kervanTab(s: GameState): string {
-  const t = tradeOf(s); const cc = nextCartCost(s);
-  const road = t.caravans.map(c => {
-    const load = Object.entries(c.cargo).map(([id, n]) => `${n} ${good(id)?.name ?? id}`).join(", ");
-    const g = c.guards.map(id => heroDef(id)?.name.split(" ")[0] ?? id).join(", ");
-    return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(REGION_NAMES[c.from])} → ${esc(REGION_NAMES[c.to])}</span><span class="entry-meta">${c.arrive - s.day <= 0 ? "bu gece varır" : `${c.arrive - s.day} gün sonra`}</span></div>
-      <div class="tiny">${esc(load)} · ${c.paid} bakırlık yük</div><div class="tiny muted">${g ? `Korumalar: ${esc(g)}` : "Korumasız"}</div></div>`;
-  }).join("");
+  const t = tradeOf(s); const cc = nextCartCost(s); const post = postAt(s.location);
+  const baskin = t.caravans.filter(c => c.durum === "baskin"); const road = t.caravans.filter(c => c.durum !== "baskin");
   const hist = (t.history ?? []).map(h => `<div class="ledger-row"><small>gün ${h.day}</small><span>${esc(h.text)}</span><b class="${h.profit >= 0 ? "green" : "red"}">${h.profit > 0 ? "+" : ""}${h.profit}</b></div>`).join("");
-  const posts = openPosts(s).map(r => esc(place(TRADE_POSTS[r])?.name ?? r)).join(", ");
-  return `<section class="sec"><h1>Kervan</h1><p class="lede">Bir bölgede ucuz al, başkasında pahalı sat. Kervan günlerce yol alır; sen bu arada işine bakarsın.</p>
-    <div class="odds"><span>Araba <b>${t.carts}</b> (${t.carts * CART_CAP} yük)</span><span>Boşta <b>${cartsFree(s)}</b></span><span>Yolda <b>${t.caravans.length}</b></span></div>
-    <p class="tiny muted" style="margin:4px 0 0">Kervan kurmak için bir ticaret yerine git (${posts}) ve haritadaki kartından <b>Kervan kur</b>'u seç.${cc !== null ? ` Sıradaki araba ${cc} bakır.` : ""}
-    İzci pusuyu önceden görür; savaşçı ve okçu saldırıyı karşılar. Korumasız kervan ucuzdur ama soyulur.</p></section>
-    ${road ? `<section class="sec"><h2>Yolda</h2>${road}</section>` : ""}
+  const posts = openPosts(s);
+  const at = s.at ? `<div class="card"><div class="entry-head"><span class="entry-title">${esc(s.at.ad)}</span><span class="entry-meta ${atHazir(s) ? "" : "red"}">${atHazir(s) ? "koşmaya hazır" : "aç, koşmaz"}</span></div>
+      <p class="tiny" style="margin:0">Yem ve ahır her gece ${AT.bakim} bakır. Atla yol ${AT.hiz} kat kısa ve daha az yorucu; basılan kervana yetişirsin.</p>
+      <div class="row" style="margin-top:6px"><button class="btn small" data-act="at-sat">Sat (${s.at.ac ? Math.round(AT.satis / 2) : AT.satis} bakır)</button></div></div>`
+    : `<p class="tiny muted" style="margin:0">Atın yok. Karaçam çarşısındaki ahırda ${AT.fiyat} bakıra at alınır (her gece ${AT.bakim} bakır yem). Atsız, basılan kervana yetişemezsin.</p>`;
+  const kamplar = acikKamplar(s).map(k => `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:18px">${esc(k.ad)}</span>
+      <span class="entry-meta ${kampDolu(s, k.id) ? "red" : "green"}">${kampDolu(s, k.id) ? "dolu" : `boş · ${kampKalan(s, k.id)} gün sonra dolar`}</span></div>
+    <div class="tiny muted">${esc(k.yollar.map(([a, b]) => `${REGION_NAMES[a]}–${REGION_NAMES[b]}`).join(", "))}</div>
+    <div class="row"><button class="btn small" data-act="show-place" data-id="${k.yer}">Haritada göster</button></div></div>`).join("");
+  const fiyat = posts.length > 1 ? `<section class="sec"><h2>Bugünkü fiyatlar</h2><p class="tiny muted" style="margin:0">Her pazarda bir denkin değeri. Ucuz yerde al, pahalı yere götür.</p>
+    <div class="cv-table"><table><tr><th></th>${posts.map(r => `<th>${esc(REGION_NAMES[r])}</th>`).join("")}</tr>
+    ${GOODS.map(g => { const v = posts.map(r => Math.round(goodValue(s, r, g.id))); const lo = Math.min(...v), hi = Math.max(...v);
+      return `<tr><td>${esc(g.name)}</td>${v.map(x => `<td class="${x === lo ? "green" : x === hi ? "red" : ""}">${x}</td>`).join("")}</tr>`; }).join("")}</table></div></section>` : "";
+  return `<section class="sec"><h1>Ticaret</h1><p class="lede">Bir bölgede ucuz al, başkasında pahalı sat. Bir kervana sen eşlik edersin; ötekilerine adam ya da muhafız tutarsın.</p>
+    <div class="odds"><span>Araba <b>${t.carts}</b> (${t.carts * CART_CAP} yük)</span><span>Boşta <b>${cartsFree(s)}</b></span><span>Yolda <b>${t.caravans.length}</b></span><span>Cebin <b>${s.money}</b></span></div>
+    ${post ? `<div class="row" style="margin-top:6px"><button class="btn primary" data-act="caravan" data-id="${s.location}">Kervan kur: ${esc(REGION_NAMES[post])}</button></div>`
+      : `<p class="tiny muted" style="margin:4px 0 0">Kervan bir ticaret yerinden çıkar: ${posts.map(r => esc(place(TRADE_POSTS[r])?.name ?? r)).join(", ")}.${cc !== null ? ` Sıradaki araba ${cc} bakır.` : ""}</p>`}</section>
+    ${baskin.length ? `<section class="sec"><h2 class="red">Baskında</h2>${baskin.map(c => kervanKart(s, c)).join("")}</section>` : ""}
+    ${road.length ? `<section class="sec"><h2>Yolda</h2>${road.map(c => kervanKart(s, c)).join("")}</section>` : ""}
+    <section class="sec"><h2>At</h2>${at}</section>
+    ${kamplar ? `<section class="sec"><h2>Haydut yatakları</h2><p class="tiny muted" style="margin:0">Dolu yatak yanındaki yollara sık pusu kurar ve ağır basar. Basıp boşaltırsan ${KAMP_DOLMA} gün sonra yeniden dolar.</p>${kamplar}</section>` : ""}
+    ${fiyat}
     ${hist ? `<section class="sec"><h2>Son seferler</h2>${hist}</section>` : ""}`;
 }
 function evTab(cfg: Config, s: GameState): string {
