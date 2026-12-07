@@ -896,9 +896,11 @@ export function startApp(root: HTMLElement) {
   window.setInterval(journeyTick, 1000);
   document.addEventListener("visibilitychange", () => { if (!document.hidden) journeyTick(); });
 
-  /** Açılış: soğuk açılış sahnesi, sonra sisin içinde Hasan (ad orada sorulur). Hasan'ın işi üstlenilir. */
+  /** Açılış: dağ yolunda kurtlarla kavga (oynanır, kazanılmaz), motto ve kısa geçmiş; sonra Hasan (ad orada sorulur). Hasan'ın işi üstlenilir. */
   function beginIntro() {
-    playScene(SCENES.acilis, { seed: s.seed }, () => {
+    const kavga = { kac: skillEase(s, "refleks") * 0.7 + skillEase(s, "esneklik") * 0.3, vur: skillEase(s, "refleks") * 0.5 + skillEase(s, "kilic") * 0.5,
+      bitti: (iz: Record<string, number>) => { Object.assign(s.story.flags, iz); persist(); } };
+    playScene(SCENES.acilis, { seed: s.seed, kavga }, () => {
       playScene(SCENES.varis, { onName: n => { s.name = n; } }, () => {
         s.introDone = true; s.story.flags.sahne_varis = s.day;
         const azik = s.quests.mesaj?.status !== "aktif" ? acceptQuest(s, "mesaj") : undefined;

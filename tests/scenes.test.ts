@@ -1,4 +1,4 @@
-// Sahneler: her görsel, ses ve konuşan tanımlı; açılış mottoyla başlar, sis ve ad sorusu yerinde.
+// Sahneler: her görsel, ses ve konuşan tanımlı; açılış kavgayla başlar, motto ardından gelir, ad sorusu yerinde.
 import { test, expect } from "vitest";
 import { readdirSync } from "node:fs";
 import { SCENES, SPEAKERS, MOTTO, sisSides, fill } from "../src/content/scenes";
@@ -17,10 +17,16 @@ test("her sahnenin görseli, sesi ve konuşanı var; metinler boş değil", () =
   }
 });
 
-test("açılış karanlıkta mottoyla başlar ve sisle biter; Hasan adı sorar", () => {
-  const a = SCENES.acilis.beats; const firstText = a.find(b => b.t === "metin");
-  expect(firstText && firstText.t === "metin" && firstText.text).toBe(MOTTO);
-  expect(a[a.length - 1].t).toBe("sis");
+test("açılış kavgayla başlar, ardından ilk annenin yazısı motto olur; açılış kısa; Hasan adı sorar", () => {
+  const a = SCENES.acilis.beats; const kavga = a.findIndex(b => b.t === "kavga");
+  expect(kavga).toBeGreaterThanOrEqual(0); expect(kavga).toBeLessThan(6);           // ilk dakika: kavgadan önce en çok birkaç satır
+  const anneSatir = a.filter(b => b.t === "metin" && b.voice === "anne");
+  expect(anneSatir).toHaveLength(1); expect(anneSatir[0].t === "metin" && anneSatir[0].text).toBe(MOTTO);
+  expect(a.findIndex(b => b.t === "metin" && b.voice === "anne")).toBeGreaterThan(kavga);
+  expect(a.some(b => b.t === "sis")).toBe(false);
+  // kontrol oyuncuya geçmeden okunan satır: açılış ve Hasan birlikte en çok 40
+  const satir = [...a, ...SCENES.varis.beats].filter(b => b.t === "metin" || b.t === "soz").length;
+  expect(satir).toBeLessThanOrEqual(40);
   expect(SCENES.varis.beats.some(b => b.t === "ad")).toBe(true);
   const ad = SCENES.varis.beats.findIndex(b => b.t === "ad"); const after = SCENES.varis.beats[ad + 1];
   expect(after.t === "soz" && after.text.includes("{ad}")).toBe(true);

@@ -1,13 +1,16 @@
 // Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit,
 // yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnenin kendi sesi. Dokun: satırı tamamla / sonraki.
-// "Geç" sahneyi atlar (ad sorusu ve sis oyunu atlanmaz, onlara gelir). Veri: content/scenes.ts.
+// "Geç" sahneyi atlar (ad sorusu, sis oyunu ve açılış kavgası atlanmaz, onlara gelir). Veri: content/scenes.ts.
 import { type Scene, type Beat, type Spot, SPEAKERS, sisSides, fill } from "../content/scenes";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
 import { sfx, sceneAmbience, bellCue, stepsBurst, oneShot } from "./feel";
-import { animScale } from "./settings";
+import { animScale, settings } from "./settings";
+import { playKavga } from "./ilk-kavga-view";
 
-export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void; onChoice?: (flag: string) => void; bayrak?: (flag: string) => boolean; buyu?: string }
+export interface SceneOpts { name?: string; seed?: number; onName?: (name: string) => void; onChoice?: (flag: string) => void; bayrak?: (flag: string) => boolean; buyu?: string;
+  /** açılış kavgası: kaçma/kesme kolaylığı ve bitince kayda giden iz */
+  kavga?: { kac: number; vur: number; bitti: (iz: Record<string, number>) => void } }
 
 export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   const scene: Scene = { ...scene0, beats: [...scene0.beats] };   // seçimler araya beat ekler; özgün sahne bozulmasın
@@ -134,6 +137,14 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
     });
   };
 
+  /* ---------- kavga: açılışta kurtlarla, savaşın parmak hareketleriyle ---------- */
+  const kavga = () => {
+    busy = true; tapHint.classList.remove("on"); el.classList.add("kavga");
+    const say = (t: string) => { stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text"></p></div>`; stage.querySelector<HTMLElement>(".sc-text")!.textContent = t; };
+    const k = opts.kavga ?? { kac: 1, vur: 1, bitti: () => undefined };
+    void playKavga(el, { ease: k, oyna: settings().timing, say, speed }).then(iz => { k.bitti(iz); el.classList.remove("kavga"); stage.innerHTML = ""; busy = false; next(); });
+  };
+
   function next() {
     if (busy || ended) return;
     if (typing) { clearInterval(typing.timer); typing.node.textContent = typing.full; typing = null; tapHint.classList.add("on"); return; }
@@ -150,6 +161,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
       if (b.t === "ad") { askName(); return; }
       if (b.t === "sec") { choose(b); return; }
       if (b.t === "sis") { fog(b.tur ?? "can"); return; }
+      if (b.t === "kavga") { kavga(); return; }
       show(b); return;
     }
     finish();
@@ -163,6 +175,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
         const b = scene.beats[i];
         if (b.t === "ses") sceneAmbience(b.layers); else if (b.t === "gorsel") setArt(b.art, !!b.gece);
         else if (b.t === "ad") { askName(); return; } else if (b.t === "sec") { choose(b); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
+        else if (b.t === "kavga") { kavga(); return; }
       }
       finish(); return;
     }

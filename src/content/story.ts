@@ -50,7 +50,7 @@ export const CHAPTERS: Chapter[] = [
     ],
     milestones: [
       { id: "varis", title: "Taşpınar'a varış", hint: "", reached: s => s.introDone, scene: "varis",
-        text: "Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor." },
+        text: "Dağ yolunda sisin içinde kurtlar beni yere serdi; ısırmadılar, başımda beklediler. Yaşlı bir çoban fenerini sallayınca dağıldılar. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor." },
       { id: "ilk_is", title: "İlk iş", hint: "Köy meydanına in, muhtar Ayşe'ye olanları anlat.", reached: s => done(s, "mesaj"), scene: "ayse",
         text: "Pınarda Lonca'nın fermanı asılıydı: dövmesiz olanlar bildirilecek. Muhtar Ayşe yüzüme uzun uzun baktı, \"Seni bir yerden tanıyorum,\" dedi. Sonra fermanı söküp koynuna koydu." },
       { id: "donmus_kuzu", title: "Donmuş kuzu", hint: "Yaylaya dön; Hasan'la gece ağılda nöbet tut.", reached: s => done(s, "agil_nobet"), scene: "donmus_kuzu", accept: "kurt",
