@@ -765,6 +765,15 @@ export function incomingAttack(cfg: Config, s: GameState, b: Battle): { from: XY
   return null;
 }
 
+/** Sürünün bekçisi (ilk kurt savaşı) kaydedilir; kıvılcımdan sonraki "Aynı gece" bitince fark yazılır: aynı kurtlar, değişen sen. */
+export const ILK_GECE = "kurt", AYNI_GECE = "ates_gece";
+function ilkGeceKiyas(s: GameState, b: Battle): string {
+  if (b.phase !== "won") return "";
+  const f = s.story.flags;
+  if (b.questId === ILK_GECE && f.ilkGeceTur === undefined) { f.ilkGeceTur = b.turn; f.ilkGeceCan = b.stats.dmgTaken; return ""; }
+  if (b.questId !== AYNI_GECE || f.ilkGeceTur === undefined) return "";
+  return ` İlk gece: ${f.ilkGeceTur} tur, ${Math.round(f.ilkGeceCan ?? 0)} can kaybı. Bu gece: ${b.turn} tur, ${Math.round(b.stats.dmgTaken)} can kaybı.`;
+}
 export interface BattleOutcome { result: Battle["phase"]; gains: GainReport; minutes: number; text: string }
 /** Savaş bitince: gerçek kullanım gelişimi, yorgunluk, zaman, can. */
 export function finishBattle(cfg: Config, s: GameState, b: Battle): BattleOutcome {
@@ -789,7 +798,7 @@ export function finishBattle(cfg: Config, s: GameState, b: Battle): BattleOutcom
   s.hp = b.phase === "lost" ? 1 : p.hp;
   const W = battleWords(b); const boss = b.units.find(u => u.side === "enemy" && ENEMIES[u.def!]?.scale && u.def !== "kopek");
   const head = b.phase === "won" ? (boss ? `${boss.name} düştü.` : `${cap(W.pl)} dağıldı.`) : b.phase === "fled" ? `Geri çekildin; ${W.pl} hâlâ orada.` : "Yaralı hâlde kendini güvenli bir yere zor attın.";
-  const text = `${head} ${summarize(cfg, gains, 4)}`;
+  const text = `${head} ${summarize(cfg, gains, 4)}${ilkGeceKiyas(s, b)}`;
   log(s, text, "battle");
   return { result: b.phase, gains, minutes, text };
 }

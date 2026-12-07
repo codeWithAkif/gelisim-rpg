@@ -88,7 +88,7 @@ export const CHAPTERS: Chapter[] = [
         effects: { borc: 3 },
         not: "BORÇ: Başka yerden ısı alırsan o yer soğur ve borcun artar. Borç arttıkça çevrene daha çok kurt gelir. Uyuyunca borç azalır; bir baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin.",
         text: "İlk alev avucumda yandı. O gece donan Elif'i ısıttım. Sabah ahırın duvarı buz kesmişti; üç kuzu ölmüştü. Defterde annemin eliyle bir satır belirdi: \"Borç: üç kuzu.\"" },
-      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
+      { id: "ates_kurt", title: "Ateş ve kurt", hint: "Hasan seni meraya çağırıyor: ilk gecenin kayalıklarına bu kez ateşle dön (Görevler: Aynı gece). Büyüyle kazan.", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
         text: "Kurtlar ateşi görünce dağıldı; biri gitmeden önce ateşin öbür yanında oturup bana baktı. Hasan gördü ve sustu. Pınarda yeni bir ferman var." },
       { id: "t_fisilti", title: "Köyün konuşması", hint: "Muhtar Ayşe köyün büyü hakkındaki konuşmasını anlatmak istiyor.", reached: s => done(s, "t_fisilti"), scene: "t_fisilti",

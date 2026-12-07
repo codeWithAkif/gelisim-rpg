@@ -48,10 +48,10 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   IntroPage:12, INTRO:13, Milestone:20, Perde:36, Chapter:37, CHAPTERS:43, ELEMENT_PAGES:223
 - **synthesis.ts** (158 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
   FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, BuyuTuru:56, Fx:57, MADDE_TURU:59, turFx:67, formMismatch:75, BOOK_CELLS:85, SIGNATURES:91, generateSpell:118, synthSpells:149
-- **taspinar-sahne.ts** (185 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
+- **taspinar-sahne.ts** (190 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
   TASPINAR_SPEAKERS:15, TASPINAR_SCENES:20
-- **taspinar.ts** (126 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüler tek hikâyede buluşur (Lonca'nın sayımcısı); büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; g
-  Oyun:7, TASPINAR_OYUN:8, TASPINAR_KAZANC:27, TASPINAR_NPCS:36, TASPINAR_NPC_PLACE:41, TASPINAR_QUESTS:46, SecimEtki:115, SECIM_ETKI:116
+- **taspinar.ts** (131 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüler tek hikâyede buluşur (Lonca'nın sayımcısı); büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; g
+  Oyun:7, TASPINAR_OYUN:8, TASPINAR_KAZANC:27, TASPINAR_NPCS:36, TASPINAR_NPC_PLACE:41, TASPINAR_QUESTS:46, SecimEtki:120, SECIM_ETKI:121
 - **trade.ts** (60 satır) — Kervan ticareti: mallar, ticaret yerleri, yollar ve belgeler (parayla alınan, hikâyenin kapısını açan kâğıtlar). Kurallar engine/trade.ts içinde. Editörde karşı
   Region:5, Good:6, GOODS:8, good:20, TRADE_POSTS:23, REGION_NAMES:24, Route:27, ROUTES:28, route:36, CART_CAP:39, CART_COSTS:40, Paper:43, PAPERS:44, paper:54, FEAST_BONUS:58, FEAST_COST:59
 - **travel-events.ts** (32 satır) — Yolda karşına çıkabilecekler. Her olayın koşulu, ağırlığı ve seçenekleri var; sonuçları engine/journey.ts uygular.
@@ -77,8 +77,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Cevri:20, cevir:24
 - **coach.ts** (66 satır) — İlk savaşta Hasan'ın dersi: oyuncu bir şey yaptıkça bir sonraki adıma geçilir. DOM yok; balon ui/battle-view.ts içinde.
   CoachStep:2, CoachEvent:4, CoachLine:6, coachLine:8, coachNext:20, coachLearned:31, SpellStep:34, SpellEvent:35, spellCoachLine:36, spellCoachNext:45, caravanTip:57
-- **combat.ts** (796 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
-  Weather:23, XY:24, Unit:25, BattleEvent:33, Battle:48, key:73, inside:74, neighbors:75, dist:80, behind:85, planar:90, WIND_NAMES:91, Scenario:95, Plan:96, DEFAULT_PLAN:97, foeWords:100, cap:101, makeScenario:105, PrepOption:115, prepOptions:116, doPrep:130, prepDone:138, planCost:141, Advice:150, assessPlan:152, player:192, allies:193, enemies:194, unitAt:195, unitById:196, maxHp:198, enemySpots:208, createBattle:222, weatherEnv:285, ctxAt:292, moveRange:298, sightRange:303, visible:309, knownWeakPoints:316, discoverable:321 … (+31)
+- **combat.ts** (805 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
+  Weather:23, XY:24, Unit:25, BattleEvent:33, Battle:48, key:73, inside:74, neighbors:75, dist:80, behind:85, planar:90, WIND_NAMES:91, Scenario:95, Plan:96, DEFAULT_PLAN:97, foeWords:100, cap:101, makeScenario:105, PrepOption:115, prepOptions:116, doPrep:130, prepDone:138, planCost:141, Advice:150, assessPlan:152, player:192, allies:193, enemies:194, unitAt:195, unitById:196, maxHp:198, enemySpots:208, createBattle:222, weatherEnv:285, ctxAt:292, moveRange:298, sightRange:303, visible:309, knownWeakPoints:316, discoverable:321 … (+32)
 - **config.ts** (80 satır) — Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
   Link:7, Attribute:8, Activity:16, Derived:22, Environment:26, Item:30, Category:35, Giver:36, Importance:37, RepDim:38, Element:39, Combo:40, Spell:41, GameConfig:43, Config:50, config:79
 - **curve.ts** (78 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu

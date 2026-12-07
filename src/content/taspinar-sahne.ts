@@ -43,7 +43,9 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
   t_demir: S("t_demir", [
     m("Demirhanenin içi sıcak, duvarlar siyahtı. Örsün üstünde ince, sivri iğneler."),
     soz("kemal", "Körüğü çevir. Soru sorma."),
-    m("Bir öğleden sonra körüğü çevirdim. Kollarım yandı. Sonra yine de sordum."),
+    m("Bir öğleden sonra körüğü çevirdim. Kollarım yandı."),
+    m("Bir kıvılcım örsten sıçrayıp avucuma kondu. Yakmadı. Bir an orada durdu, sonra söndü."),
+    m("Kemal görmedi. Ben gördüm. Sonra yine de sordum."),
     soz("sen", "Bu iğneler ne için?"),
     soz("kemal", "Lonca otuz tane istedi. Sayımcıyla gidecek. Dövme iğnesi."),
     m("Kolumu farkında olmadan arkama çektim. Kemal gördü."),
@@ -84,6 +86,8 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     soz("zehra", "Papatya buraya. Adaçayı şuraya. Karıştırma."),
     m("Masanın ucunda ayrı bir demet. Bağında bir kâğıt: benim adım."),
     soz("zehra", "Ellerin için merhem. Isıyı içeride tutar. Bir süre."),
+    m("Merhemi sürerken ellerimi avucuna aldı. Parmaklarımın ucu bir an ısındı, sonra yine buz kesti."),
+    soz("zehra", "Demek öyle."),
     soz("sen", "Annemi tanıyor muydun?"),
     m("Elleri bir an durdu."),
     soz("zehra", "Nuri'nin mürekkebine kına karıştır. Terle akmasın. Pazar uzun sürer."),
@@ -117,6 +121,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     soz("omer", "Gördün."),
     soz("omer", "Veli korkudan yaptı. Söyleme. Köy kendi yarasını kendi sarar."),
     m("Sungur neden soğuğun peşindeydi? Bu soru o gece uykumu kaçırdı."),
+    m("Gece defterin boş sayfasında soluk bir çizgi belirdi. Alev gibi kıvrık. Sabah yoktu."),
   ]),
   t_barikat: S("t_barikat", [
     m("Veli meydanda kazıkları yere dizmişti. Uçları sivri, kenarları iplerle bağlı."),

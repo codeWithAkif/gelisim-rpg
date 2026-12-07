@@ -113,3 +113,13 @@ test("ölçü savaşı: ilk barikat hazırlıksız zor, Veli'nin kazığı ve bi
   expect(yok).toBeGreaterThan(0.3); expect(yok).toBeLessThan(0.7);
   expect(hepsi).toBeGreaterThan(yok + 0.1);
 });
+
+import { finishBattle, ILK_GECE, AYNI_GECE } from "../src/engine/combat";
+test("aynı gece: ilk kurt savaşı kaydedilir, kıvılcımdan sonraki savaş onunla kıyaslanır", () => {
+  expect(QUESTS.find(q => q.id === AYNI_GECE)!.after).toBe("kivilcim");
+  const s = newGame(cfg, 4); const b1 = createBattle(cfg, s, "mera", ["kurt", "kurt"], 9, ILK_GECE);
+  b1.phase = "won"; b1.turn = 14; b1.stats.dmgTaken = 21; finishBattle(cfg, s, b1);
+  expect(s.story.flags.ilkGeceTur).toBe(14);
+  const b2 = createBattle(cfg, s, "mera", ["kurt", "kurt"], 9, AYNI_GECE); b2.phase = "won"; b2.turn = 6; b2.stats.dmgTaken = 4;
+  const r = finishBattle(cfg, s, b2); expect(r.text).toMatch(/İlk gece: 14 tur, 21 can kaybı\. Bu gece: 6 tur, 4 can kaybı\./);
+});

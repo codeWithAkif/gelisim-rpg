@@ -105,6 +105,11 @@ export const TASPINAR_QUESTS: QuestDef[] = [
     text: "Kurtlar bu kez güpegündüz ağıla daldı. Hasan sürüyü topluyor; Kemal'in bilediği silahla öne çık.",
     rewards: { items: { peynir: 1 }, money: 3, note: "Hasan soluk soluğa: \"Gündüz gelmeye başladılar. Bu iyiye işaret değil.\"" },
     afterText: "Kurtlar artık gün ışığından korkmuyor. Hasan: \"Bir şey onları buraya çekiyor.\"" }),
+  // Kıvılcımdan sonra aynı gece: ilk kurt savaşının (Sürünün bekçisi) yeri ve kurtları, bu kez avuçta ateşle. Sonuç ilk geceyle kıyaslanır (combat.ts finishBattle).
+  Q("ates_gece", "kivilcim", { title: "Aynı gece", giverNpc: "hasan", at: "yayla", minutes: 90, night: true, battle: { enemies: ["kurt", "kurt"], map: "mera" },
+    text: "Hasan meradaki kayalıkları gösterdi: \"İlk geldiğin gece burada iki kurtla boğuşmuştun. Yine iki tane indi. Bu kez avucunda ateş var.\"",
+    rewards: { items: { ekmek: 1 }, money: 3, note: "Hasan uzun süre ateşe baktı: \"Aynı kurtlar, aynı kayalar. Değişen sensin.\"" },
+    afterText: "Aynı kayalık, aynı iki kurt. İlk gece canımı zor kurtarmıştım; bu gece kurtlar ateşi görünce geri çekildi." }),
   Q("b_bahce", "t_otlar", { title: "Şifacının bahçesi", giverNpc: "zehra", at: "zehra_evi", minutes: 60, night: true, battle: { enemies: ["kurt", "kurt"], map: "patika" },
     text: "Gece Zehra'nın çitine kurtlar dayandı; kurutulmuş otlar talan oluyor. İzlerini oku, merhemini yanına al.",
     rewards: { items: { kekik: 1 }, money: 3, note: "Zehra kolumu sardı: \"Merhemi boşa harcamadın, iyi.\"" },
