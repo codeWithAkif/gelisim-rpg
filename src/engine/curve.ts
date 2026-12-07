@@ -5,10 +5,11 @@ import type { Config } from "./config";
 import type { GameState } from "./state";
 import { effectiveAttr } from "./derived";
 
-/** Hedef eğri: [zorluk, güç], görev 1..32. G12 kolay yol, G17–19 güç kaybı, G20–22 mikro ilerleme, G23 gerçek güç. */
+/** Hedef eğri: [zorluk, güç], görev 1..32. G12 kolay yol, G17–19 güç kaybı, G20–22 mikro ilerleme, G23 gerçek güç.
+ *  Kayıp sırasında dünya bekler: zorluk G16'daki 16'da durur, güç 8'e iner (fark en çok −8; eski tabloda −14, bot 12 koşudan 0–2 çıkıyordu). */
 export const EGRI: readonly (readonly [number, number])[] = [
   [4, 1], [4, 1], [4, 1], [4, 5], [4, 5], [5, 5], [6, 5], [7, 5], [8, 6], [9, 7], [10, 7], [11, 14],
-  [12, 14], [13, 15], [15, 15], [16, 15], [17, 10], [18, 9], [19, 5], [20, 6], [20, 8], [20, 14], [21, 30], [22, 30],
+  [12, 14], [13, 15], [15, 15], [16, 15], [16, 11], [16, 10], [16, 8], [16, 9], [17, 10], [18, 14], [21, 30], [22, 30],
   [23, 30], [24, 30], [25, 30], [26, 30], [27, 31], [28, 31], [29, 32], [31, 32],
 ];
 export const GOREV_SAYISI = EGRI.length;
