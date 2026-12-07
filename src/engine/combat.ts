@@ -15,6 +15,7 @@ import { attackTimingMods, dodgeMods } from "./timing";
 import { weaponSet, totalArmor, totalDodge, wornIds, hasBow } from "./gear";
 import { trapEffect, trapsOwned } from "./engineering";
 import { petMul } from "./pet";
+import { hazirlikVar, hazirliklar } from "./hazirlik";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 import "../content/estate";
 import { ENEMIES, GAME_ITEMS, MAPS, MAP_CHARS, TERRAIN, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR, WOLF_WORDS, type Terrain, type WeakPoint, type FoeWords } from "../content/world";
@@ -115,20 +116,23 @@ export interface PrepOption { id: "scout" | "readWind" | "trap" | "torch"; name:
 export function prepOptions(cfg: Config, s: GameState): PrepOption[] {
   const lv = (a: string) => s.attrs[a]?.level ?? 0;
   return [
-    { id: "scout", name: "Araziyi keşfet", minutes: 30, energy: 4, money: 0, ok: true, desc: "Düşmanın nerede durduğunu ve kaç kişi olduğunu görürsün." },
+    { id: "scout", name: "Araziyi keşfet", minutes: hazirlikVar(s, "iz") ? 0 : 30, energy: hazirlikVar(s, "iz") ? 0 : 4, money: 0, ok: true, desc: "Düşmanın nerede durduğunu ve kaç kişi olduğunu görürsün." + (hazirlikVar(s, "iz") ? " İz okumayı biliyorsun: zaman almaz." : "") },
     { id: "readWind", name: "Rüzgârı oku", minutes: s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30 ? 0 : 10, energy: 0, money: 0, ok: lv("koku") >= 8 || lv("analiz") >= 12 || (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30), reason: "Koku 8 ya da gözlem 12 gerekir", desc: "Rüzgârın yönünü bilirsen kokunu ve sesini saklayabilirsin." },
     { id: "trap", name: "Tuzak kur", minutes: 30, energy: 6, money: 0, ok: trapsOwned(s).length > 0, reason: "Atölyede tuzak yapmadın (Çanta → El işi)", desc: "Atölyende yaptığın tuzakları haritaya yerleştirirsin; savaştan sonra yine senindir." },
-    { id: "torch", name: "Meşale hazırla", minutes: 10, energy: 0, money: 2, ok: s.money >= 2, reason: "2 bakır gerekir", desc: "Gece görüşün artar; bir kez fırlatıp otu tutuşturabilirsin." },
+    { id: "torch", name: "Meşale hazırla", minutes: 10, energy: 0, money: torchMoney(s), ok: s.money >= torchMoney(s), reason: "2 bakır gerekir", desc: "Gece görüşün artar; bir kez fırlatıp otu tutuşturabilirsin." + (hazirlikVar(s, "kor") ? " Fadime'nin közüyle: bedava." : "") },
   ];
 }
 const paid = (p: Plan, k: "scout" | "readWind") => p.paid?.includes(k) ?? false;
+/** Meşale bakırla alınır; Fadime'nin közü varsa bedava (hazirlik.ts). Keşif iz okumayı bilene zaman almaz. */
+const torchMoney = (s: GameState) => hazirlikVar(s, "kor") ? 0 : 2;
+const scoutFree = (s: GameState) => hazirlikVar(s, "iz");
 /** Keşif ve rüzgârı okumayı hemen yapar (bilgi bedava görülmesin diye zaman/enerji o an harcanır). */
 export function doPrep(cfg: Config, s: GameState, questId: string, what: "scout" | "readWind") {
   s.prep ??= {};
   const today = s.prep[questId]?.day === s.day ? s.prep[questId] : { day: s.day };
   if (today[what]) return;
   today[what] = true; s.prep[questId] = today;
-  if (what === "scout") { if (s.pet?.id !== "sahin") { s.minute = Math.min(DAY_MINUTES, s.minute + 30); s.energy = Math.max(0, s.energy - 4); } applyGain(cfg, s, "analiz", 0.3, {}); applyGain(cfg, s, "mekansal", 0.2, {}); }
+  if (what === "scout") { if (s.pet?.id !== "sahin" && !scoutFree(s)) { s.minute = Math.min(DAY_MINUTES, s.minute + 30); s.energy = Math.max(0, s.energy - 4); } applyGain(cfg, s, "analiz", 0.3, {}); applyGain(cfg, s, "mekansal", 0.2, {}); }
   else { if (!(s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30)) s.minute = Math.min(DAY_MINUTES, s.minute + 10); applyGain(cfg, s, "koku", 0.2, {}); }
 }
 export function prepDone(s: GameState, questId: string): { scout: boolean; readWind: boolean } {
@@ -137,9 +141,9 @@ export function prepDone(s: GameState, questId: string): { scout: boolean; readW
 export function planCost(s: GameState, p: Plan): { minutes: number; energy: number; money: number } {
   const wait = p.timing === "aksam" ? Math.max(0, (20 - 6) * 60 - s.minute) : 0;
   return {
-    minutes: wait + (p.scout && !paid(p, "scout") ? 30 : 0) + (p.readWind && !paid(p, "readWind") && !(s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30) ? 10 : 0) + p.traps.length * 30 + (p.torch ? 10 : 0),
-    energy: (p.scout && !paid(p, "scout") ? 4 : 0) + p.traps.length * 6,
-    money: p.torch ? 2 : 0,
+    minutes: wait + (p.scout && !paid(p, "scout") && !scoutFree(s) ? 30 : 0) + (p.readWind && !paid(p, "readWind") && !(s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30) ? 10 : 0) + p.traps.length * 30 + (p.torch ? 10 : 0),
+    energy: (p.scout && !paid(p, "scout") && !scoutFree(s) ? 4 : 0) + p.traps.length * 6,
+    money: p.torch ? torchMoney(s) : 0,
   };
 }
 
@@ -153,6 +157,7 @@ export function assessPlan(cfg: Config, s: GameState, sc: Scenario, p: Plan): Ad
   const knowsFire = s.knownElements.includes("el_ates");
   const t = tiles[st.at[1]][st.at[0]];
   const W = foeWords(sc.enemies), P = cap(W.pl);
+  for (const h of hazirliklar(s)) if (h.id !== "merhem") out.push({ good: true, text: `${h.ad} (${h.kimden}): ${h.etki}` });
   if (t === "tepe") out.push({ good: true, text: "Yüksek zemin: aşağıdakilere vuruşun +8 isabetli." });
   if (st.name.startsWith("Dere")) out.push({ good: true, text: `Dere arkanda: ${W.pl} seni kuşatamaz.` });
   if (t === "cayir" && !st.name.startsWith("Dere")) out.push({ good: false, text: `Açık arazi: ${W.pl} iki yandan gelebilir.` });

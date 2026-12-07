@@ -6,6 +6,7 @@ import { type GameState, DAY_MINUTES, log } from "./state";
 import { applyGain, type GainReport } from "./progression";
 import { freeCount, removeItem, addItem } from "./inventory";
 import { STRUCTURES, structure, type StructureDef } from "../content/engineering";
+import { tahtaKazik } from "./hazirlik";
 
 export { STRUCTURES, structure };
 export const REFUND = 0.8;
@@ -88,9 +89,11 @@ export const barricadeMul = (s: GameState) => 1 + 0.3 * (levelOf(s, "kazik_barik
 /** Çivili barikat: barikata değen düşman, her temasta bir miktar can kaybeder (kuşatma ve nöbette aynı kural). Seviye arttıkça çiviler sertleşir. */
 export const CIVI_ARALIK = 0.8;
 export const civiHasar = (s: GameState) => 1.5 + 0.5 * (levelOf(s, "kazik_barikat") - 1);
-/** Kuşatmada kurulabilecek barikat sayısı: ücretsiz iki geçici kazık + yaptıkların. */
+/** Kuşatmada kurulabilecek barikat sayısı: ücretsiz iki geçici kazık + yaptıkların + Veli'nin fazla kazığı (hazirlik.ts). */
 export const FREE_STAKES = 2;
-export const barricadeCount = (s: GameState) => FREE_STAKES + owned(s, "kazik_barikat");
+/** Kendi kazıkların: yaptığın barikatlar + Veli'nin fazla kazığı. İlk barikat ve nöbet bunu, kuşatma buna ek iki geçici kazığı okur. */
+export const kazikSayisi = (s: GameState) => owned(s, "kazik_barikat") + tahtaKazik(s);
+export const barricadeCount = (s: GameState) => FREE_STAKES + kazikSayisi(s);
 export interface TrapEffect { dmg: number; slow: number; fire: boolean }
 export function trapEffect(s: GameState, id: string): TrapEffect {
   const lv = levelOf(s, id);

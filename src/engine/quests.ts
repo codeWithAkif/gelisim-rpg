@@ -10,6 +10,7 @@ import { applyGain, type GainReport } from "./progression";
 import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
+import { isinHazirligi } from "./hazirlik";
 
 export function npc(id: string) { return NPCS.find(n => n.id === id)!; }
 
@@ -46,7 +47,7 @@ export function acceptQuest(s: GameState, id: string): string | undefined {
   }
 }
 
-export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number; teslim?: { kim: string; yer: string } }
+export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number; teslim?: { kim: string; yer: string }; hazirlik?: { ad: string; etki: string } }
 export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bonus, puan?: number): RewardReport {
   const def = QUESTS.find(q => q.id === id)!;
   const count = (s.quests[id]?.count ?? 0) + 1;
@@ -101,7 +102,8 @@ function tesekkur(cfg: Config, s: GameState, def: QuestDef, count: number, bonus
   const dostOnce = dostluk(s, def.giverNpc); const dostSon = dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
   log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
-  return { dost: { ad: giver.name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, bonus: bonusText };
+  const hz = count === 1 ? isinHazirligi(def.id) : undefined;
+  return { dost: { ad: giver.name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, bonus: bonusText, ...(hz ? { hazirlik: { ad: hz.ad, etki: hz.etki } } : {}) };
 }
 
 /** Görevin enerji bedeli: iş uzadıkça yorar (60 dk ≈ 28, 90 dk ≈ 37); günde 2–3 iş sonrası uyku gerekir. */

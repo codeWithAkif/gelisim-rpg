@@ -32,6 +32,19 @@ Her mod için üç soru:
 | Finans (ortaklık) | Ertelendi | Ortaklıklar Karaçam'a varınca açılır. Pazarda satış her zaman açık. |
 | Evcil hayvan | Tut, küçük | Köpek ve şahin yetenekleri kuşatmada işler. |
 
+## Köyün hazırlıkları (Bölüm 1, büyüsüz dönem)
+Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri seni kurtlara karşı **emekle** güçlendirir: her iş, teşekkürü alınınca kalıcı bir hazırlık bırakır (`engine/hazirlik.ts`, sayılar yalnız orada). Görev kartı işi almadan önce, ödül penceresi iş bitince hazırlığı yazar; savaş hazırlığı ekranı elindekileri sayar.
+
+| İş | Kimden | Hazırlık | Nerede işler |
+|---|---|---|---|
+| Soğuyan fırın | Fadime | Fırının közü: meşale bedava | Altıgen savaşın hazırlığı (meşale yalnız orada var) |
+| Lonca'nın iğneleri | Kemal | Bilenmiş silah: hasar +%15 | Dört sahne (`gear.ts` `honeMul` → `weaponSet`) |
+| Çeşme oluğu | Veli | Fazla kazık: +1 | İlk barikat, kuşatma, nöbet (`engineering.ts` `kazikSayisi`) |
+| Kaybolan keçi | Hasan | İz okuma: keşif zaman ve enerji almaz | Altıgen savaşın hazırlığı |
+| El merhemi | Zehra | İki yara merhemi | Eşya; dört sahnede aynı iyileştirme kuralı |
+
+Ölçü savaşları (`tests/hazirlik.test.ts`, saf oyuncu): Sürünün bekçisi (G4) ~%46; Gece gezintisi (G16, gece) hazırlıksız ~%57, köz + bileme + iz okumayla ~%70. Hazırlık belirgin fark yaratır ama savaşı kesinleştirmez (%85 altı). İlk barikat (G15) saf oyuncuya hâlâ çok kolay; ayrıca dengelenecek.
+
 ## Görev teslimi ve yol azığı
 - İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
 - Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.

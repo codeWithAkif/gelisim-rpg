@@ -705,6 +705,7 @@ export function startApp(root: HTMLElement) {
     return `${r.after && !sahneGelecek ? `<p class="story-after">${esc(r.after)}</p>` : ""}
       <p style="margin:0">${esc(r.note)}</p>
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
+      ${r.hazirlik ? `<p class="hand green" style="margin:0;color:var(--green)">Kurtlara hazırlık · ${esc(r.hazirlik.ad)}: ${esc(r.hazirlik.etki)}</p>` : ""}
       ${itemRows ? `<div class="reward-items">${itemRows}<p class="hand red" style="margin:2px 0 0">Çanta'ya bak: yeni eşyalarına dokunup ne işe yaradığını oku.</p></div>` : ""}
       ${r.puan !== undefined ? `<p class="hand" style="margin:0">Oyun puanın: <b>%${Math.round(r.puan * 100)}</b>${r.puan >= 0.7 ? " (kazanç arttı)" : ""}</p>` : ""}
       ${r.teslim ? `<p class="hand red" style="margin:0">Ödülü ${esc(r.teslim.kim)} verecek: ${esc(r.teslim.yer)} tarafına dön.</p>` : `<p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>`}
