@@ -32,7 +32,9 @@ export interface Milestone {
   /** Sahneden sonra "Defterin kenarında" penceresi: oyunun kuralı ve nereden yapılacağı. Kural sahnenin içinde anlatılmaz. */
   not?: string;
 }
-export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean }
+/** Perde: bölümün içindeki büyük adım. `ilk` perdenin ilk kilometre taşı; perde bir sonraki perdenin ilkine kadar sürer ve bir sahneyle kapanır. */
+export interface Perde { ad: string; ilk: string; ozet: string }
+export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean; perdeler?: Perde[] }
 
 // teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
 const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
@@ -41,6 +43,11 @@ const has = (s: GameState, m: string) => s.story.reached.includes(m);
 export const CHAPTERS: Chapter[] = [
   {
     id: "b1", title: "Bölüm 1: Kıvılcım", place: "Taşpınar",
+    perdeler: [
+      { ad: "Yayla", ilk: "varis", ozet: "Hasan'ın donan kuzuları ve annemin izi." },
+      { ad: "Sayım", ilk: "t_firin", ozet: "Lonca'nın sayımcısı geliyor; köy beni saklıyor, kurtlar köye iniyor." },
+      { ad: "Kıvılcım", ilk: "t_barikat", ozet: "Barikat, ilk ateş ve sürünün başı." },
+    ],
     milestones: [
       { id: "varis", title: "Taşpınar'a varış", hint: "", reached: s => s.introDone, scene: "varis",
         text: "Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor." },

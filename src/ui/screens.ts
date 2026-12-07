@@ -33,7 +33,7 @@ import { STRUCTURES, yapiOf, levelOf, canBuild, canUpgrade, upgradeNeed, engLeve
 import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, homeSlots, PET_TYPES, type Pet } from "../engine/pet";
 import { isinHazirligi, BASKINLAR, hazirlik, hazirlikVar } from "../engine/hazirlik";
 import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds, isTwoHanded, WEAR_SLOTS, SLOT_NAMES, type GearSlot } from "../engine/gear";
-import { CHAPTERS, ELEMENT_PAGES } from "../content/story";
+import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS } from "../content/world";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
@@ -213,20 +213,43 @@ function collectionSection(s: GameState): string {
   return `<section class="sec"><h2>Koleksiyon</h2><p class="muted tiny" style="margin:0">Vadide ${sc.seen}/${sc.total} yer keşfettin. Gittiğin yerde etrafı Harita'daki yer kartından ararsın.</p>${groups}</section>`;
 }
 
+/** Hikâye sekmesi şimdiki adımdan sonra kaç adımı adıyla gösterir. */
+const SIRADAKI = 2;
 function storySection(_cfg: Config, s: GameState): string {
   const ch = CHAPTERS.find(c => !c.soon && c.milestones.some(m => !m.side && !s.story.reached.includes(m.id)));
   const finished = CHAPTERS.filter(c => !c.soon && c !== ch && c.milestones.every(m => m.side || s.story.reached.includes(m.id)));
   const past = finished.length ? `<div class="muted tiny" style="margin-bottom:6px">${finished.map(c => `✓ ${esc(c.title)}`).join(" · ")}</div>` : "";
   if (!ch) return `<section class="sec"><h2>${esc(s.name)}'in yolu</h2>${past}<p class="hand blue">Hikâye tamamlandı. Isı geri döndü. Defterin açık: dolaşmaya, öğrenmeye devam edebilirsin.</p></section>`;
-  let nowShown = false;
-  const steps = ch.milestones.map(m => {
-    const done = s.story.reached.includes(m.id);
-    if (done) return `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${esc(m.title)}</span></div>`;
-    if (m.side && m.after) return "";   // bölümler boyu süren yan hikâyeler aşağıda ayrı
-    if (m.side) return `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>`;
-    if (!nowShown) { nowShown = true; return `<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">ana hikâye</span><div class="h">${esc(m.hint)}</div>${m.go ? `<button class="btn small primary" style="margin-top:4px" data-act="${m.go.act}" data-id="${esc(m.go.id)}">${esc(m.go.button)}</button>` : ""}</span></div>`; }
-    return `<div class="story-step"><span class="mk muted">·</span><span class="t muted">…</span></div>`;
-  }).join("");
+  // Perdeli bölüm: geçen perdeler tek satır, şimdiki perdede biten adımlar, şimdiki adım ve sıradaki iki adım; gelecek perdeler yalnız adıyla.
+  const step = (m: Milestone) => s.story.reached.includes(m.id)
+    ? `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${esc(m.title)}</span></div>`
+    : m.side ? `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>` : "";
+  const nowStep = (m: Milestone) => `<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">ana hikâye</span><div class="h">${esc(m.hint)}</div>${m.go ? `<button class="btn small primary" style="margin-top:4px" data-act="${m.go.act}" data-id="${esc(m.go.id)}">${esc(m.go.button)}</button>` : ""}</span></div>`;
+  const ana = ch.milestones.filter(m => !m.side);
+  // açık bir kurt baskını varsa sıradaki sayfadan önce o gelir (sıradaki iş baskından sonra açılır)
+  const baskin = questList(s).find(v => BASKINLAR[v.def.id] && (v.status === "yeni" || v.status === "aktif"));
+  const baskinSatir = baskin ? `<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(baskin.def.title)}</span> <span class="muted tiny">kurt baskını</span><div class="h">${esc(baskin.def.text)}</div></span></div>` : "";
+  const sira = ana.findIndex(m => !s.story.reached.includes(m.id));
+  const liste = (ms: Milestone[]) => {
+    const i = ms.findIndex(m => !s.story.reached.includes(m.id)); if (i < 0) return ms.map(step).join("");
+    const once = ms.slice(0, i), sonra = ms.slice(i + 1), yakin = sonra.slice(0, SIRADAKI), kalan = sonra.length - yakin.length;
+    const gecmis = once.length > 3 ? `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${once.length - 2} adım</span></div>${once.slice(-2).map(step).join("")}` : once.map(step).join("");
+    return gecmis + (baskinSatir ? baskinSatir + `<div class="story-step"><span class="mk muted">·</span><span class="t muted">${esc(ms[i].title)}</span></div>` : nowStep(ms[i])) + yakin.map(m => `<div class="story-step"><span class="mk muted">·</span><span class="t muted">${esc(m.title)}</span></div>`).join("")
+      + (kalan > 0 ? `<div class="story-step"><span class="mk muted">·</span><span class="t muted tiny">${kalan} adım daha</span></div>` : "");
+  };
+  const yanlar = ch.milestones.filter(m => m.side && !m.after && !s.story.reached.includes(m.id)).map(step).join("");
+  let steps: string;
+  if (ch.perdeler?.length) {
+    const basla = ch.perdeler.map(p => Math.max(0, ana.findIndex(m => m.id === p.ilk)));
+    const perdeNo = (i: number) => basla.reduce((a, b0, k) => i >= b0 ? k : a, 0);
+    const simdi = perdeNo(Math.max(0, sira));
+    steps = ch.perdeler.map((p, k) => {
+      const ms = ana.slice(basla[k], basla[k + 1] ?? ana.length); const baslik = `Perde ${k + 1} · ${esc(p.ad)}`;
+      if (k < simdi) return `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${baslik}</span></div>`;
+      if (k > simdi) return `<div class="story-step"><span class="mk muted">○</span><span class="t muted">${baslik}</span></div>`;
+      return `<h3 class="perde">${baslik}</h3><p class="muted tiny" style="margin:0 0 4px">${esc(p.ozet)}</p>${liste(ms)}`;
+    }).join("") + yanlar;
+  } else steps = liste(ana) + yanlar;
   const sides = openSideStories(s).map(m => `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>`).join("");
   const pw = pagesWaiting(s);
   const pagesLine = pw.length ? `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">Annenin deney sayfaları</span> <span class="muted tiny">yan hikâye</span><div class="h">${pw.map(p => `${esc(p.giver)}: ${esc(place(p.place)?.name ?? p.place)}`).join(" · ")}</div></span></div>` : "";

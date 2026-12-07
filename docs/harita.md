@@ -44,8 +44,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:22, Scene:23, sahneSec:33, SCENES:37, SPEAKERS:1041, sisSides:1060, fill:1072
 - **spells.ts** (16 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:6, RELIC_SPELLS:15
-- **story.ts** (224 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
-  IntroPage:12, INTRO:13, Milestone:20, Chapter:35, CHAPTERS:41, ELEMENT_PAGES:216
+- **story.ts** (231 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
+  IntroPage:12, INTRO:13, Milestone:20, Perde:36, Chapter:37, CHAPTERS:43, ELEMENT_PAGES:223
 - **synthesis.ts** (158 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
   FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, BuyuTuru:56, Fx:57, MADDE_TURU:59, turFx:67, formMismatch:75, BOOK_CELLS:85, SIGNATURES:91, generateSpell:118, synthSpells:149
 - **taspinar-sahne.ts** (185 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
@@ -245,8 +245,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:124, openScavHub:643
 - **scene-view.ts** (173 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:10, playScene:12
-- **screens.ts** (681 satır)
-  UiState:49, gainList:56, Vital:66, vitals:67, Alert:78, alerts:79, DARK_WARN_MIN:92, timeNote:94, statusBar:103, nextCard:129, defterScreen:137, vucutScreen:237, cantaScreen:270, calisScreen:352, sessionSheet:398, KIND_NAMES:448, gorevlerPage:452, pazarSection:505, runeSvg:576
+- **screens.ts** (704 satır)
+  UiState:49, gainList:56, Vital:66, vitals:67, Alert:78, alerts:79, DARK_WARN_MIN:92, timeNote:94, statusBar:103, nextCard:129, defterScreen:137, vucutScreen:260, cantaScreen:293, calisScreen:375, sessionSheet:421, KIND_NAMES:471, gorevlerPage:475, pazarSection:528, runeSvg:599
 - **seek-view.ts** (113 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:20
 - **session-view.ts** (94 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).
