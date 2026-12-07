@@ -3,15 +3,17 @@
 // renk maddeden gelir (engine/spellfx.ts buyuRenk), yani ayaz topu ile tipi aynı türde ama ayrı renktedir.
 import { PERDE, type Renk } from "../engine/spellfx";
 
-export interface Boya { tur: string; x: number; y: number; r: number; t0: number; renk: Renk; seed: number; yatay?: boolean }
+export interface Boya { tur: string; x: number; y: number; r: number; t0: number; renk: Renk; seed: number; yatay?: boolean; uc?: [number, number] }   // uc: kılıç sırasının bittiği yer (nöbet)
 /** Bu sahne çizimiyle gösterilen türler. */
-export const BOYALI = new Set(["buz", "su", "kaya", "ruzgar", "perde"]);
-export const boyaSure = (tur: string) => tur === "perde" ? PERDE.sure * 1000 : tur === "ruzgar" ? 850 : tur === "kaya" ? 800 : 700;
+export const BOYALI = new Set(["buz", "su", "kaya", "ruzgar", "perde", "sarmasik", "karga", "kilic"]);
+/** Kadim büyüler: atılmaz, hedefin yerinde belirir (sarmaşık ve kılıç yerden çıkar, karga sürüsü gökten iner). */
+export const YERINDE = new Set(["sarmasik", "karga", "kilic"]);
+export const boyaSure = (tur: string) => tur === "perde" ? PERDE.sure * 1000 : tur === "sarmasik" ? 1500 : tur === "karga" ? 1200 : tur === "kilic" ? 950 : tur === "ruzgar" ? 850 : tur === "kaya" ? 800 : 700;
 const rnd = (seed: number, i: number) => { const j = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return j - Math.floor(j); };
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 
-export function boyaEkle(list: Boya[], tur: string, x: number, y: number, r: number, renk: Renk, now: number, yatay = false) {
-  list.push({ tur, x, y, r: Math.max(8, r), t0: now, renk, seed: (now | 0) % 9973 + list.length, yatay });
+export function boyaEkle(list: Boya[], tur: string, x: number, y: number, r: number, renk: Renk, now: number, yatay = false, uc?: [number, number]) {
+  list.push({ tur, x, y, r: Math.max(8, r), t0: now, renk, seed: (now | 0) % 9973 + list.length, yatay, uc });
 }
 /** Hepsini çizer; süresi dolanları siler. */
 export function boyaCiz(g: CanvasRenderingContext2D, list: Boya[], now: number) {
@@ -20,6 +22,7 @@ export function boyaCiz(g: CanvasRenderingContext2D, list: Boya[], now: number) 
     g.save(); g.lineCap = "round"; g.lineJoin = "round";
     if (b.tur === "buz") buz(g, b, k); else if (b.tur === "su") su(g, b, k); else if (b.tur === "kaya") kaya(g, b, k);
     else if (b.tur === "ruzgar") ruzgar(g, b, k); else if (b.tur === "perde") perde(g, b, k, now);
+    else if (b.tur === "sarmasik") sarmasik(g, b, k, now); else if (b.tur === "karga") karga(g, b, k, now); else if (b.tur === "kilic") kilic(g, b, k);
     g.restore();
   }
 }
@@ -112,4 +115,108 @@ function perde(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
   // mürekkep kenar: bulutun dış çizgisi titrek
   g.strokeStyle = rgba(renk.koyu, 0.35 * a); g.lineWidth = 1; g.setLineDash([3, 4]);
   g.beginPath(); g.ellipse(x, y - r * 0.1, r * 1.05, r * 0.5, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
+}
+
+/* ---------- atılan büyünün uçuşu: ok gibi dümdüz değil, top gibi kavis çizerek gider (nöbet ve barikat; altıgen savaşta battle-render) ---------- */
+export interface Ucus { x1: number; y1: number; x2: number; y2: number; t0: number; dur: number; renk: Renk; ates: boolean; r: number }
+/** Süre uzaklığa göre (ms/px), kavis yüksekliği uzaklığın bu kadarı. */
+export const UCUS = { msPx: 1.1, en: 240, cok: 520, kavis: 0.3 };
+export const ucusSure = (d: number) => Math.max(UCUS.en, Math.min(UCUS.cok, d * UCUS.msPx));
+/** Uçuşu ekler; topun yere ne kadar sonra düşeceğini (ms) döndürür: düşüş görüntüsü o kadar gecikir. */
+export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number): number {
+  const dur = ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) }); return dur;
+}
+/** Kavisteki konum: u 0..1. */
+export function ucusNokta(u: Ucus, k: number): [number, number] {
+  const h = Math.hypot(u.x2 - u.x1, u.y2 - u.y1) * UCUS.kavis;
+  return [u.x1 + (u.x2 - u.x1) * k, u.y1 + (u.y2 - u.y1) * k - Math.sin(k * Math.PI) * h];
+}
+export function ucusCiz(g: CanvasRenderingContext2D, list: Ucus[], now: number) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const u = list[i]; const k = (now - u.t0) / u.dur; if (k >= 1) { list.splice(i, 1); continue; } if (k < 0) continue;
+    const { ana, koyu, acik } = u.ates ? { ana: "#D66220", koyu: "#9E3423", acik: "#FFD27A" } : u.renk;
+    g.save();
+    // yerdeki gölge: topun havada olduğunu gösterir
+    const gx = u.x1 + (u.x2 - u.x1) * k, gy = u.y1 + (u.y2 - u.y1) * k;
+    g.fillStyle = "rgba(40,30,20,.18)"; g.beginPath(); g.ellipse(gx, gy, u.r * 0.9, u.r * 0.35, 0, 0, Math.PI * 2); g.fill();
+    // kuyruk
+    for (let j = 6; j >= 1; j--) { const [tx, ty] = ucusNokta(u, Math.max(0, k - j * 0.035)); g.globalAlpha = 0.5 * (1 - j / 7);
+      g.fillStyle = u.ates ? (j > 3 ? "rgba(90,80,75,.8)" : ana) : ana; g.beginPath(); g.arc(tx, ty, u.r * (1 - j * 0.1), 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1; const [x, y] = ucusNokta(u, k);
+    const gr = g.createRadialGradient(x - u.r * 0.3, y - u.r * 0.3, 1, x, y, u.r); gr.addColorStop(0, acik); gr.addColorStop(1, ana);
+    g.fillStyle = gr; g.strokeStyle = koyu; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, u.r * (1 + Math.sin(now / 50) * 0.06), 0, Math.PI * 2); g.fill(); g.stroke();
+    if (u.ates) { const [px, py] = ucusNokta(u, Math.max(0, k - 0.05)); const a = Math.atan2(y - py, x - px) + Math.PI;
+      g.fillStyle = "rgba(255,170,60,.85)"; g.beginPath(); g.moveTo(x + Math.cos(a + 1.2) * u.r * 0.8, y + Math.sin(a + 1.2) * u.r * 0.8);
+      g.quadraticCurveTo(x + Math.cos(a) * u.r * 2.6, y + Math.sin(a) * u.r * 2.6, x + Math.cos(a - 1.2) * u.r * 0.8, y + Math.sin(a - 1.2) * u.r * 0.8); g.fill(); }
+    g.restore();
+  }
+}
+
+/* ---------- kadim büyüler ---------- */
+/** Sarmaşık: yerden kıvrılarak fışkıran filizler, yapraklar; hedefin çevresine dolanır, bir süre tutar, sonra solar. */
+function sarmasik(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
+  const { x, y, r, renk } = b; const grow = Math.min(1, k * 3), fade = k < 0.75 ? 1 : 1 - (k - 0.75) / 0.25;
+  g.globalAlpha = fade;
+  // yerde kök izi
+  g.strokeStyle = rgba(renk.koyu, 0.5); g.lineWidth = 1.4;
+  for (let i = 0; i < 5; i++) { const a = rnd(b.seed, i) * Math.PI * 2, L = r * grow * (0.5 + rnd(b.seed, i + 5) * 0.5);
+    g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.5) * L * 0.6, y + Math.sin(a + 0.5) * L * 0.25, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.42); g.stroke(); }
+  // dolanan halka
+  g.strokeStyle = renk.ana; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y - r * 0.15, r * 0.45 * grow, r * 0.18 * grow, 0, Math.PI * 0.1, Math.PI * (0.1 + 1.9 * grow)); g.stroke();
+  const N = 6;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + rnd(b.seed, i + 9) * 0.5; const bx = x + Math.cos(a) * r * 0.55, by = y + Math.sin(a) * r * 0.25;
+    const h = r * (0.7 + rnd(b.seed, i + 3) * 0.5) * grow; const sway = Math.sin(now / 260 + i) * r * 0.06; const lean = (x - bx) * 0.45;
+    const tx = bx + lean + sway, ty = by - h;
+    g.strokeStyle = renk.koyu; g.lineWidth = 3.2; g.beginPath(); g.moveTo(bx, by); g.bezierCurveTo(bx - r * 0.2, by - h * 0.35, bx + lean + r * 0.25, by - h * 0.7, tx, ty); g.stroke();
+    g.strokeStyle = renk.ana; g.lineWidth = 1.8; g.stroke();
+    // uçta kıvrım
+    g.beginPath(); g.arc(tx + r * 0.06, ty, r * 0.07 * grow, Math.PI, Math.PI * 2.6); g.stroke();
+    // yapraklar
+    for (let j = 1; j <= 2; j++) { const u = j / 3; const lx = bx + (tx - bx) * u + (j % 2 ? -1 : 1) * r * 0.08, ly = by + (ty - by) * u;
+      g.save(); g.translate(lx, ly); g.rotate((j % 2 ? -0.7 : 0.7)); g.fillStyle = renk.acik; g.strokeStyle = renk.koyu; g.lineWidth = 0.9;
+      g.beginPath(); g.ellipse(0, 0, r * 0.1 * grow, r * 0.045 * grow, 0, 0, Math.PI * 2); g.fill(); g.stroke(); g.restore(); }
+  }
+}
+/** Karga sürüsü: gökten dalıp hedefin üstünde dönen kara kuşlar, kanat çırpar; düşen tüyler. */
+function karga(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
+  const { x, y, r, renk } = b; const inA = Math.min(1, k * 5), outA = k < 0.8 ? 1 : 1 - (k - 0.8) / 0.2;
+  const dive = Math.max(0, 1 - k * 3);   // ilk anda yukarıdan iner
+  g.fillStyle = rgba(renk.koyu, 0.15 * outA); g.beginPath(); g.ellipse(x, y, r * 0.8, r * 0.3, 0, 0, Math.PI * 2); g.fill();
+  const N = 11;
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2 + k * 7 * (i % 2 ? 1 : -0.8) + rnd(b.seed, i);
+    const rr = r * (0.35 + rnd(b.seed, i + 20) * 0.5); const hgt = r * (0.5 + rnd(b.seed, i + 40) * 0.5) + dive * r * 3;
+    const bx = x + Math.cos(a) * rr, by = y - hgt + Math.sin(a) * rr * 0.45;
+    const flap = Math.sin(now / 55 + i * 1.7); const w = r * 0.16, dir = Math.cos(a + Math.PI / 2) > 0 ? 1 : -1;
+    g.globalAlpha = inA * outA; g.strokeStyle = renk.koyu; g.lineWidth = 2.2;
+    g.beginPath(); g.moveTo(bx - w, by - w * 0.6 * flap); g.quadraticCurveTo(bx - w * 0.4, by - w * 0.2, bx, by); g.quadraticCurveTo(bx + w * 0.4, by - w * 0.2, bx + w, by - w * 0.6 * flap); g.stroke();
+    g.fillStyle = renk.koyu; g.beginPath(); g.ellipse(bx + dir * w * 0.15, by + 1, w * 0.3, w * 0.18, 0, 0, Math.PI * 2); g.fill();
+  }
+  // düşen tüyler
+  for (let i = 0; i < 5; i++) { const t = (k * 1.4 + rnd(b.seed, i + 60)) % 1; const fx = x + (rnd(b.seed, i + 70) - 0.5) * r * 1.4 + Math.sin(t * 9 + i) * r * 0.08, fy = y - r * 1.1 + t * r * 1.1;
+    g.globalAlpha = 0.8 * outA * (1 - t); g.save(); g.translate(fx, fy); g.rotate(Math.sin(t * 7 + i) * 0.8); g.fillStyle = renk.ana; g.beginPath(); g.ellipse(0, 0, 3.2, 1.1, 0, 0, Math.PI * 2); g.fill(); g.restore(); }
+}
+/** Yer kılıçları: toprak yarılır, sıra sıra kılıç ağzı yükselir (uç verilmişse o çizgi boyunca), sonra geri gömülür. */
+function kilic(g: CanvasRenderingContext2D, b: Boya, k: number) {
+  const { x, y, r, renk } = b; const pts: [number, number][] = [];
+  if (b.uc) { const n = 9; for (let i = 0; i < n; i++) { const u = (i + 0.5) / n; pts.push([x + (b.uc[0] - x) * u, y + (b.uc[1] - y) * u]); } }
+  else if (b.yatay) { for (let i = 0; i < 5; i++) pts.push([x + (i - 2) * r * 0.32, y]); }
+  else { pts.push([x, y]); for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2 + rnd(b.seed, i) * 0.4; pts.push([x + Math.cos(a) * r * 0.55, y + Math.sin(a) * r * 0.25]); } }
+  const sz = b.uc ? Math.max(8, r * 0.6) : r * 0.55;
+  pts.sort((p, q) => p[1] - q[1]);
+  pts.forEach(([px, py], i) => {
+    const kk = k - (b.uc ? i * 0.03 : rnd(b.seed, i + 30) * 0.12); if (kk <= 0) return;
+    const up = kk < 0.2 ? kk / 0.2 : kk < 0.7 ? 1 : Math.max(0, 1 - (kk - 0.7) / 0.3); const h = sz * (1.6 + rnd(b.seed, i + 50) * 0.5) * up, w = sz * 0.2;
+    // yarık toprak
+    g.fillStyle = "rgba(60,44,28,.55)"; g.beginPath(); g.ellipse(px, py, w * 2.2, w * 0.7, 0, 0, Math.PI * 2); g.fill();
+    if (h < 1) return;
+    g.fillStyle = renk.acik; g.strokeStyle = renk.koyu; g.lineWidth = 1.2;
+    g.beginPath(); g.moveTo(px - w, py); g.lineTo(px - w, py - h * 0.82); g.lineTo(px, py - h); g.lineTo(px + w, py - h * 0.82); g.lineTo(px + w, py); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px - w * 0.3, py - 1); g.lineTo(px - w * 0.3, py - h * 0.8); g.stroke();
+    g.strokeStyle = renk.koyu; g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - h * 0.85); g.stroke();
+    // savrulan toprak parçaları
+    if (kk < 0.35) { g.fillStyle = "rgba(90,66,40,.8)"; for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + (rnd(b.seed, i * 3 + j) - 0.5) * 2; const d = sz * kk * 3;
+      g.beginPath(); g.arc(px + Math.cos(a) * d, py - w + Math.sin(a) * d + d * d / (sz * 2), 1.6, 0, Math.PI * 2); g.fill(); } }
+  });
 }

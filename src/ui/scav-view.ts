@@ -26,7 +26,7 @@ import { esc, roughPath } from "./sketch";
 import { quadG } from "./anim";
 import { DURMA_SEKANSLARI, sekansKaresi, rastgeleTekrar, SEKANS_OLCEK } from "./animseq";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
-import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import { BOYALI, YERINDE, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { OBJ_INFO } from "../engine/roomobj";
 import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit } from "./feel";
@@ -396,7 +396,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       { const w = 44, hx = X(x) - w / 2, hy = gy(fl) - 20 * sc() - 14; g.fillStyle = "rgba(20,16,10,.85)"; g.fillRect(hx - 1, hy - 1, w + 2, 8); g.fillStyle = n.hp / n.maxHp < 0.3 ? "#E0483A" : "#D9503A"; g.fillRect(hx, hy, w * Math.max(0, n.hp / n.maxHp), 6);
         g.fillStyle = "#F2E7C9"; g.font = "700 11px sans-serif"; g.textAlign = "center"; g.fillText(`${Math.round(n.hp)}`, X(x), hy - 3); }
       if (n.searchId) { g.fillStyle = "#F1C14A"; g.font = `700 ${Math.max(14, sc() * 2)}px Caveat, cursive`; g.textAlign = "center"; g.fillText("aranıyor…", X(x), gy(fl) - 20 * sc() - 28); } }
-    for (const pj of n.proj) { if (pj.bolt) continue; const x = X(pj.x), y = gy(pj.y ?? pj.floor) - 11 * sc(); const rk = BOYALI.has(pj.kind) ? buyuRenk(pj.sid ?? "", pj.kind) : null; const col = rk ? [rk.acik, rk.ana] : pj.kind === "buz" ? ["#BFE6FA", "#6BB6E0"] : pj.kind === "ates" ? ["#FFE08A", "#E8602A"] : pj.kind === "simsek" ? ["#FFFFFF", "#7FA8FF"] : ["#E4D3FF", "#8A6BE0"];
+    for (const pj of n.proj) { if (pj.bolt || YERINDE.has(pj.kind)) continue;   /* kadim büyü uçmaz: vurduğu yerde belirir */ const x = X(pj.x), y = gy(pj.y ?? pj.floor) - 11 * sc(); const rk = BOYALI.has(pj.kind) ? buyuRenk(pj.sid ?? "", pj.kind) : null; const col = rk ? [rk.acik, rk.ana] : pj.kind === "buz" ? ["#BFE6FA", "#6BB6E0"] : pj.kind === "ates" ? ["#FFE08A", "#E8602A"] : pj.kind === "simsek" ? ["#FFFFFF", "#7FA8FF"] : ["#E4D3FF", "#8A6BE0"];
       for (let k = 4; k >= 1; k--) { g.globalAlpha = 0.14 * (5 - k); g.fillStyle = col[1]; g.beginPath(); g.arc(x - pj.dir * k * 6, y, 6 + (5 - k), 0, 7); g.fill(); }
       g.globalAlpha = 1; const gr = g.createRadialGradient(x, y, 1, x, y, 11); gr.addColorStop(0, col[0]); gr.addColorStop(1, col[1]); g.fillStyle = gr; g.beginPath(); g.arc(x, y, 10 + Math.sin(now / 60) * 1.5, 0, 7); g.fill(); }
     for (const sh of [...shots]) { const a = Math.max(0, (now - sh.t) / 160); if (a > 1) { shots.splice(shots.indexOf(sh), 1); continue; } g.strokeStyle = `rgba(255,245,210,${1 - a})`; g.lineWidth = 2; g.beginPath(); g.moveTo(X(sh.a), gy(sh.floor) - 12 * sc()); g.lineTo(X(sh.b), gy(sh.toFloor ?? sh.floor) - 8 * sc()); g.stroke(); }

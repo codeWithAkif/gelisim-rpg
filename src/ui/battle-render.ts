@@ -162,6 +162,12 @@ export class MapRenderer {
     this.whiteFlash = 1; this.shake(7, 300);
   }
   splat(x: number, y: number, r: number, color: string) { this.splats.push({ x, y, r, t0: performance.now(), color, seed: Math.random() * 1000 }); if (this.splats.length > 30) this.splats.shift(); }
+  /** Kadim büyü (sarmaşık, karga, kılıç): atılmaz, hedefin yerinde belirir. */
+  async animYerinde(to: XY, tur: string, renk: Renk, alan = 1) {
+    const b = this.center(...to); if (reducedMotion()) return;
+    boyaEkle(this.boyalar, tur, b.cx, b.cy, this.size * (0.8 + alan * 0.7), renk, performance.now()); if (tur === "kilic") this.shake(6, 260);
+    await this.wait(380 * animScale());
+  }
   /** tur ve renk verilirse (buz, su, kaya, rüzgâr, perde) top o maddenin renginde uçar, düştüğü yerde türünün çizimi açılır (ui/spell-paint.ts). */
   async animProjectile(from: XY, to: XY, kind: Projectile["kind"], tur?: string, renk?: Renk, alan = 1) {
     const a = this.center(...from), b = this.center(...to);

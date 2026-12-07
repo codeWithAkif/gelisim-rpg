@@ -5,7 +5,7 @@ import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
-import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
@@ -82,9 +82,9 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
   const cs = getComputedStyle(document.documentElement); const C = (v: string) => cs.getPropertyValue(v).trim();
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
-  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; let whiteFlash = 0; const blades: { x: number; y: number; x2: number; y2: number; t: number }[] = [];
+  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; let whiteFlash = 0;
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
-  const vines: { x: number; y: number; r: number; t: number }[] = []; const flocks: { x: number; y: number; r: number; t: number }[] = []; const blasts: { x: number; y: number; r: number; t: number }[] = [];
+  const vines: { x: number; y: number; r: number; t: number }[] = []; const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
 
   const STATS: StatId[] = ["dmg", "rate", "hp", "regen", "range"];
@@ -380,19 +380,12 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // şimşek ve patlamalar
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
-    boyaCiz(g, boyalar, now);
-    for (let i = blades.length - 1; i >= 0; i--) { const bl = blades[i]; const k = (now - bl.t) / 700; if (k > 1) { blades.splice(i, 1); continue; }
-      const up = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75; const n2 = 9;
-      for (let j = 0; j < n2; j++) { const u = (j + 0.5) / n2; const x = bl.x + (bl.x2 - bl.x) * u, y = bl.y + (bl.y2 - bl.y) * u; const hgt = (4 + (j % 3)) * scale * up;
-        g.fillStyle = "#B8BCC2"; g.strokeStyle = C("--ink"); g.lineWidth = 1.2; g.beginPath(); g.moveTo(X(x) - scale * 0.9, Y(y)); g.lineTo(X(x), Y(y) - hgt); g.lineTo(X(x) + scale * 0.9, Y(y)); g.closePath(); g.fill(); g.stroke(); } }
-    for (let i = vines.length - 1; i >= 0; i--) { const v = vines[i]; const k = (now - v.t) / 600; if (k > 1) { vines.splice(i, 1); continue; } g.strokeStyle = `rgba(63,107,42,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(X(v.x), Y(v.y), v.r * scale * (0.4 + k * 0.6), 0, 7); g.stroke(); }
-    for (let i = flocks.length - 1; i >= 0; i--) { const fl = flocks[i]; const k = (now - fl.t) / 900; if (k > 1) { flocks.splice(i, 1); continue; }
-      g.strokeStyle = `rgba(30,28,26,${1 - k * 0.6})`; g.lineWidth = 2;
-      for (let j = 0; j < 14; j++) { const a = j * 0.45 + k * 4; const rr = fl.r * (1.4 - k) * (0.4 + (j % 4) * 0.2); const cx = X(fl.x + Math.cos(a) * rr), cy = Y(fl.y + Math.sin(a) * rr * 0.7) - (1 - k) * 60; g.beginPath(); g.moveTo(cx - 6, cy - 4); g.lineTo(cx, cy); g.lineTo(cx + 6, cy - 4); g.stroke(); } }
-    for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; const k = (now - b.t) / 500; if (k > 1) { blasts.splice(i, 1); continue; }
+    boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now);
+    for (let i = vines.length - 1; i >= 0; i--) { const v = vines[i]; const k = (now - v.t) / 600; if (k > 1) { vines.splice(i, 1); continue; } if (k < 0) continue; g.strokeStyle = `rgba(63,107,42,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(X(v.x), Y(v.y), v.r * scale * (0.4 + k * 0.6), 0, 7); g.stroke(); }
+    for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; const k = (now - b.t) / 500; if (k > 1) { blasts.splice(i, 1); continue; } if (k < 0) continue;
       g.fillStyle = `rgba(160,190,255,${0.5 * (1 - k)})`; g.beginPath(); g.arc(X(b.x), Y(b.y), b.r * scale * (0.6 + k * 0.5), 0, 7); g.fill();
       g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X(b.x), 0); g.lineTo(X(b.x + 2), Y(b.y) * 0.5); g.lineTo(X(b.x - 2), Y(b.y) * 0.7); g.lineTo(X(b.x), Y(b.y)); g.stroke(); }
-    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const k = Math.max(0, (now - p.t) / (p.dur ?? 800)); if (k > 1) { pops.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.fillStyle = p.color; g.font = `700 ${p.big ? 26 : 16}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - k * 22); g.globalAlpha = 1; }
+    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const k = (now - p.t) / (p.dur ?? 800); if (k > 1) { pops.splice(i, 1); continue; } if (k < 0) continue; g.globalAlpha = 1 - k; g.fillStyle = p.color; g.font = `700 ${p.big ? 26 : 16}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - k * 22); g.globalAlpha = 1; }
     g.restore();
     if (flash > 0) { g.fillStyle = `rgba(158,52,35,${flash * 0.25})`; g.fillRect(0, 0, r.width, r.height); }
     if (whiteFlash > 0) { g.fillStyle = `rgba(210,225,255,${whiteFlash * 0.45})`; g.fillRect(0, 0, r.width, r.height); whiteFlash = Math.max(0, whiteFlash - 0.06); }
@@ -424,11 +417,15 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   supplyEl.addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-sup]"); if (!b) return; if (useSupply(s, n, b.dataset.sup!)) { sfx("good"); buzz("light"); supplyKey = ""; } else sfx("bad"); });
 
   /* ---------- döngü ---------- */
+  const GECIKEN = new Set(["spell", "hit", "combo", "die", "cast"]);
   let last = performance.now(); let raf = 0; let ended = false; let tick = 0;
   const loop = (now: number) => {
     const real = Math.min(0.1, (now - last) / 1000); last = now;
     if (!paused && !frozen && n.phase === "play") { const steps = speed; for (let i = 0; i < steps; i++) stepNobet(s, n, real); }
-    for (const f of n.fx.splice(0)) {
+    // atılan top kavis çizerek uçar; düştüğü yerdeki görüntü, sayılar ve tepkiler top yere inince çıkar
+    const batch = n.fx.splice(0); const t0 = now; let gec = 0;
+    for (const f of batch) if (f.k === "spell" && f.from && !f.wall && f.kind !== "simsek" && !YERINDE.has(f.kind)) gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", t0, scale * 1.8));
+    for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? "Kritik " : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
       if (f.k === "hurt") { shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
@@ -438,7 +435,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         pts.slice(1).forEach(([x, y], i) => impacts.push(Object.assign(impact(x, y, scale * 4, seed + i, now), { t0: now + i * 70 })));
         sfx("spark"); if (speed === 1) sfx("thunder");
       }
-      if (f.k === "spell" && f.from) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
+      if (f.k === "spell" && f.from && (f.kind === "simsek" || f.kind === "kilic")) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
       if (f.k === "spell" && f.wall) { pops.push({ x: f.x, y: f.y - 8, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 }); }
       else if (f.k === "spell") {
         if (f.kind === "simsek") {
@@ -451,11 +448,10 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
             const fx = skyFx(pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt), -10, seed, now, scale * 6); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 1; sfx("thunder");
           }
         }
-        else if (f.kind === "kilic") blades.push({ x: f.x, y: f.y, x2: f.x2!, y2: f.y2!, t: now });
-        else if (f.kind === "sarmasik" || f.kind === "camur") vines.push({ x: f.x, y: f.y, r: f.r, t: now });
-        else if (f.kind === "karga") flocks.push({ x: f.x, y: f.y, r: f.r, t: now });
+        else if (f.kind === "kilic") { boyaEkle(boyalar, "kilic", X(f.x), Y(f.y), scale * 5, buyuRenk(f.id, "kilic"), now, false, [X(f.x2 ?? f.x), Y(f.y2 ?? f.y)]); shake = Math.max(shake, 5); }
+        else if (f.kind === "camur") vines.push({ x: f.x, y: f.y, r: f.r, t: now });
         else if (BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.id, f.kind), now); shake = Math.max(shake, f.kind === "kaya" ? 7 : 3); }
-        else { impacts.push(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now)); shake = Math.max(shake, 5); }
+        else { impacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), f.kind === "ates" ? { color: "255,150,60" } : {})); shake = Math.max(shake, 5); }
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });
       }
       if (f.k === "bite" && speed === 1) sfx("hit");

@@ -18,7 +18,7 @@ import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
-import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { SPELL_FX } from "../engine/magic";
 import { fxKind, buyuRenk } from "../engine/spellfx";
 import { settings } from "./settings";
@@ -49,7 +49,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   const toArena = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale }; };
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
 
-  const lbolts: BoltFx[] = []; const limpacts: Impact[] = []; const boyalar: Boya[] = []; let wflash = 0;
+  const lbolts: BoltFx[] = []; const limpacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; let wflash = 0;
   let bowSwing = 0; let lastShotRight = false;
   const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   let armed: string | null = null; let petMode = false;
@@ -262,29 +262,33 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     for (let i = streaks.length - 1; i >= 0; i--) { const t = (now - streaks[i].t) / 260; if (t > 1) { streaks.splice(i, 1); continue; } const st = streaks[i];
       g.strokeStyle = `rgba(240,140,50,${1 - t})`; g.lineWidth = scale * 1.4 * (1 - t * 0.5); g.beginPath(); g.moveTo(X(st.x1), Y(st.y1)); g.lineTo(X(st.x1 + (st.x2 - st.x1) * Math.min(1, t * 2)), Y(st.y1 + (st.y2 - st.y1) * Math.min(1, t * 2))); g.stroke(); }
     drawEmbers(g, embers, now);
-    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const k = (now - p.t) / 800; if (k > 1) { pops.splice(i, 1); continue; } g.globalAlpha = 1 - k; g.fillStyle = p.color; g.font = `700 ${p.big ? 24 : 18}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - k * 26); g.globalAlpha = 1; }
+    for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const k = (now - p.t) / 800; if (k > 1) { pops.splice(i, 1); continue; } if (k < 0) continue; g.globalAlpha = 1 - k; g.fillStyle = p.color; g.font = `700 ${p.big ? 24 : 18}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - k * 26); g.globalAlpha = 1; }
     g.restore();
     if (flash > 0) { g.fillStyle = `rgba(158,52,35,${flash * 0.3})`; g.fillRect(0, 0, r.width, r.height); }
     for (let i = lbolts.length - 1; i >= 0; i--) if (!drawBolt(g, lbolts[i], now, Math.max(0.8, scale / 4.5))) lbolts.splice(i, 1);
     for (let i = limpacts.length - 1; i >= 0; i--) if (!drawImpact(g, limpacts[i], now)) limpacts.splice(i, 1);
-    boyaCiz(g, boyalar, now);
+    boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now);
     if (wflash > 0) { g.fillStyle = `rgba(210,225,255,${wflash * 0.4})`; g.fillRect(0, 0, r.width, r.height); wflash = Math.max(0, wflash - 0.07); }
     (el.querySelector("#sgHp") as HTMLElement).style.width = `${(sg.hp / sg.maxHp) * 100}%`;
     (el.querySelector("#sgMana") as HTMLElement).style.width = `${(sg.mana / Math.max(1, sg.maxMana)) * 100}%`;
   }
 
   /* ---------- döngü ---------- */
+  const GECIKEN = new Set(["spell", "hit", "combo", "die", "cast"]);
   let last = performance.now(); let raf = 0; let cdTick = 0; let ended = false; let frozen = false;   // frozen: büyü çizilirken zaman durur
   const loop = (now: number) => {
     const dt = (now - last) / 1000; last = now;
     const before = sg.phase; if (!frozen) step(cfg, s, sg, dt);
-    for (const f of sg.fx.splice(0)) {
+    // atılan top kavis çizerek uçar; düştüğü yerdeki görüntü, sayılar ve tepkiler top yere inince çıkar
+    const batch = sg.fx.splice(0); const t0 = now; let gec = 0;
+    for (const f of batch) if (f.k === "cast" && f.from && !f.chain && !f.line && !YERINDE.has(fxKind(SPELL_FX[f.spell]))) { const tur = fxKind(SPELL_FX[f.spell]); gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), !!f.fire || tur === "ates", t0, scale * 1.8)); }
+    for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
       if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? "Kritik! " : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === "Buhar" ? "#7A8A94" : f.tag === "Sekti!" ? "#B07A1E" : C("--blue"), big: true });
       if (f.k === "die") sfx("thunk");
       if (f.k === "bar" && f.broken) { sfx("clang"); buzz("light"); }
-      if (f.k === "cast" && f.from) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
+      if (f.k === "cast" && f.from && f.chain) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
       if (f.k === "cast") {
         if (f.chain && f.bolt === "sky") {
           // yıldırım: üstten aşağı, her vurulana ayrı
@@ -297,8 +301,8 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
           const fx = chainFx(pts, seed, now, scale * 5); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); sfx("thunder"); wflash = 0.7; }
         else if (f.fire) { limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), { color: "255,150,60" })); sfx("fire"); }
         else { const tur = fxKind(SPELL_FX[f.spell]);
-          if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya") shake = Math.max(shake, 6); }
-          else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: "150,200,150" })); }
+          if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya" || tur === "kilic") shake = Math.max(shake, 6); }
+          else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: tur === "ates" ? "255,150,60" : "150,200,150" })); }
       }
       if (f.k === "wave") pops.push({ x: CX, y: CY - 22, t: now, text: `Dalga ${f.n}!`, color: C("--red"), big: true });
     }

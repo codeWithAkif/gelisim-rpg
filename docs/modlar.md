@@ -109,6 +109,9 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
   - Sayılar `spellfx.ts` `ITME`, `KAYA_SERSEM`, `PERDE`, `TUR_HASAR`.
 - **Görünüş:** buz kristal ve kırağı, su dalga halkası ve damla, kaya çatlak ve uçan taş, rüzgâr girdap ve yaprak, perde yere çöken bulut;
   çizim ortak `ui/spell-paint.ts`, renk maddeden (`buyuRenk`: el_su mavi, sağanak gri mavi, obsidyen kara mor…). Ateş (`fire-fx.ts`) ve şimşek (`lightning.ts`) kendi dosyalarında.
+- **Kadim büyüler** (kadim eşyayla öğrenilir; `SPELL_FX` içinde `tur` taşır): atılmaz, hedefin yerinde belirir (`YERINDE`).
+  Sarmaşık bağı yerden kıvrılan filizler ve dolanan halka; Karga sürüsü gökten dalıp dönen kara kuşlar, düşen tüyler; Yer kılıçları yarılan topraktan
+  yükselen kılıç ağızları (nöbette çizgi boyunca sıra, öbür sahnelerde öbek, harabede yan yana). Çizim `ui/spell-paint.ts`, dört sahnede aynı.
 - Yeni büyü ya da sahne eklerken bu fonksiyonları (`combo`, `wets`, `bounces`, `fxKind`, `buyuRenk`) çağır; sayıları yalnız orada değiştir.
 
 ## Harabe: derinleşme seviyeleri ve eşsiz ödüller
@@ -275,6 +278,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Nasıl uygulanır | `engine/siege.ts` `spellAim` | duvar yere çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi hedefe dokunarak |
 | Şimşek | `engine/spellfx.ts` `boltStyle` | **zincir** kahramanın elinden çıkar, hedeften hedefe atlar; **yıldırım** üstten aşağı düşer; duvar biçimi şerit olarak kalır |
 | Ateş | `ui/fire-fx.ts` | alev çizimi ortak; yanma: tutuşur, birkaç saniye belirli hasar yer |
+| Atılan top | `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider; düştüğü yerdeki görüntü, sayılar ve tepkiler top inince çıkar (harabe yandan görünüşte, kendi uçuşu var) |
 | Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
 | Nişan önizlemesi | her sahnede | atılan büyüde ok ve düşeceği yer; duvarda çizgi |
