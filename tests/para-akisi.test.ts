@@ -12,7 +12,8 @@ import { MARKETS } from "../src/content/world";
 import { PARTNERS, ortakBeklenen } from "../src/engine/finance";
 
 const r = {} as Record<Beceri, Satir[]>;
-beforeAll(() => { for (const b of ["zayif", "orta", "iyi"] as Beceri[]) r[b] = paraAkisi(b); });
+// üç oyuncuyla bütün oyunu oynatmak tek başına ~9 sn sürer; kancanın varsayılan 10 sn sınırı tam koşuda aşılıyordu (yayın 206)
+beforeAll(() => { for (const b of ["zayif", "orta", "iyi"] as Beceri[]) r[b] = paraAkisi(b); }, 60_000);
 const harcama = (x: Satir) => Object.entries(x.gider).filter(([k]) => !["yaşam", "eğitim (sofra)", "ortaklık (yatırım)"].includes(k)).reduce((a, [, v]) => a + v, 0);
 const aktif = (x: Satir) => ["görev", "harabe", "nöbet", "haydut", "tekrar işi", "kervan"].reduce((a, k) => a + (x.gelir[k] ?? 0), 0);
 
