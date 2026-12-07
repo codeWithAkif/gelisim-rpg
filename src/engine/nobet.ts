@@ -96,7 +96,7 @@ export interface NFoe { civiT?: number; wet?: number; id: number; def: string; x
 export interface Shot { x: number; y: number; tx: number; ty: number; target: number; dmg: number; crit: boolean; pierce: number; burn: boolean; hit: number[] }
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
-  | { k: "hurt"; dmg: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
+  | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
 export interface Nobet {
   eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
@@ -533,7 +533,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
     if (f.peck > 0) continue; // kargalar gözünü oyarken saldıramaz
     if (stake) { hurt(n, f, n.dmg * 0.35 * stake * dt, false, true); if (f.hp <= 0) continue; }
     if ((f.cd -= dt) <= 0) {
-      f.cd = f.human ? 1.4 : 1.1; n.hp -= f.dmg; n.stats.dmgTaken += f.dmg; n.fx.push({ k: "hurt", dmg: Math.round(f.dmg) });
+      f.cd = f.human ? 1.4 : 1.1; n.hp -= f.dmg; n.stats.dmgTaken += f.dmg; n.fx.push({ k: "hurt", dmg: Math.round(f.dmg), x: TOWER.x + (f.x - TOWER.x) * TOWER.r / Math.max(1, Math.hypot(f.x - TOWER.x, f.y - TOWER.y)), y: TOWER.y + (f.y - TOWER.y) * TOWER.r / Math.max(1, Math.hypot(f.x - TOWER.x, f.y - TOWER.y)) });   // x, y: kulenin dibinde vurulan yer
       if (n.cards.diken) hurt(n, f, f.dmg * 0.5 * n.cards.diken, false);
       if (n.hp <= 0) { n.hp = 0; n.phase = "over"; return; }
     }
