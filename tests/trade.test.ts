@@ -108,7 +108,7 @@ test("Selim'in defteri: ders araba verir, kârlı sefer ve üç sefer sonraki ad
   advanceStory(s); expect(s.story.reached).not.toContain("f_ders");          // ertesi gün, Karaçam'da
   s.day++; arrive(s, "karacam"); advanceStory(s);
   expect(s.story.reached).toContain("f_ders"); expect(tradeOf(s).carts).toBe(1);
-  expect(openSideStories(s).map(m => m.id)).toEqual(["f_ilk_yuk"]);
+  expect(openSideStories(s).map(m => m.id).filter(id => id.startsWith("f_"))).toEqual(["f_ilk_yuk"]);
   tradeOf(s).stats = { trips: 1, profitTrips: 1, robbed: 0, profit: 30 }; advanceStory(s); expect(s.story.reached).toContain("f_ilk_yuk");
   tradeOf(s).stats!.trips = 3; advanceStory(s); expect(s.story.reached).toContain("f_kayip");
   const before = buyPrice(s, "karacam", "kumas");

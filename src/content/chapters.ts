@@ -1,9 +1,8 @@
 // Bölüm 2–4 içeriği: yerler, yollar, kişiler, düşmanlar, savaş haritaları, görevler ve hikâye sayfaları.
-// Ana hikâye: Annem bir Ölçer'di. On iki yıl önce başkent Ardıç bir gecede yandı ve suç Ölçerlere yüklendi.
-// O günden beri kışlar uzuyor. "Sönen her ateş, başka bir ocakta yanar." Kimin ocağında?
-//  B2 Karaçam: kor taşları ticareti → taşlar Ayazkale'den geliyor → annem yaşıyor, Soğuk Ocak'ta tutsak.
-//  B3 Ayazkale: Kayhan Bey'in Soğuk Ocak'ı toprağın ısısını taşa çekiyor → annemi kurtar → asıl ocak Ardıç'ın altında.
-//  B4 Ardıç: Vezir Sungur'un Büyük Ocak'ı; Kül Yangını onun ilk denemesiydi → ocağı kır, ısı geri döner, bahar gelir.
+// Ana hikâye: kurgunun tek kaynağı docs/hikaye-omurgasi.md.
+//  B2 Karaçam: kor taşları, işaretli arabalar, Derya'nın hesabı → annem yaşıyor; hesabı Sungur'la birlikte yazmış.
+//  B3 Ayazkale: yardım kervanı, annemle kavuşma ve yarım cevap → Soğuk Ocak susar, annem kilidin başında kalır.
+//  B4 Ardıç: yangını söndüren çocuk bendim; Sungur ve defterin planı borcu bana yazmak → final seçimi.
 import type { Place, Road } from "./map";
 import type { Npc, QuestDef, BattleMap, EnemyDef, WeakPoint } from "./world";
 
@@ -40,7 +39,7 @@ export const CHAPTER_NPCS: Npc[] = [
   { id: "selim", name: "Tüccar Selim", role: "Kor taşı tüccarı", region: "karacam", giver: "tuccar", teaches: ["hitabet_ders"], fee: 6, minRep: 8, note: "Pazarlığı sever, soruyu sevmez. Dükkânı şehrin en sıcak yeri." },
   { id: "derya", name: "Usta Derya", role: "Saklanan Ölçer", region: "karacam", giver: "lonca", teaches: ["satranc"], fee: 5, minRep: 6, note: "Annenin eski yol arkadaşı. On iki yıldır sarnıçta, suyun sesini dinleyerek yaşıyor." },
   { id: "gulizar", name: "Aşçı Gülizar", role: "Kale aşçısı", region: "ayazkale", giver: "koylu", note: "Kayhan Bey'in mutfağını yirmi yıldır çeviriyor. Kardeşi geçitte donarak öldü." },
-  { id: "leyla", name: "Ölçer Leyla", role: "Annen", region: "ayazkale", giver: "lonca", note: "On iki yıl Soğuk Ocak'a zincirli kaldı. Defterinin kalan sayfaları onun aklında." },
+  { id: "leyla", name: "Ölçer Leyla", role: "Annen", region: "ayazkale", giver: "lonca", note: "On iki yıldır Soğuk Ocak'ın başında; Lonca onu tutsak sanıyor. Kilidi bırakmıyor. Defterinin kalan sayfaları onun aklında." },
   { id: "kulana", name: "Kül Ana", role: "Yıkıntıların sesi", region: "ardic", giver: "muhtar", teaches: ["anatomi"], fee: 3, minRep: 4, note: "Yangın gecesi üç torununu kaybetti. Ölçerleri suçlamayan tek kişi." },
 ];
 export const CHAPTER_NPC_PLACE: Record<string, string> = { yaren: "karacam_han", selim: "karacam", derya: "karacam_sarnic", gulizar: "ayaz_mutfak", leyla: "ayaz_kule", kulana: "ardic_kul" };
@@ -68,7 +67,7 @@ export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
     desc: "Ayazkale'nin beyi. Kılıcı buz gibi; elleri hiç ısınmıyor. Soğuk Ocak'ın taşlarıyla zenginleşti." },
   sungur: { id: "sungur", name: "Vezir Sungur", ...HUMAN, hp: 95, damage: [7, 12], move: 3, evasion: 18, accuracy: 74, armor: 3, scale: 1.15, tint: "hue-rotate(250deg) saturate(.6) brightness(.9)",
     words: { one: "Vezir Sungur", pl: "Sungur'un muhafızları", rest: "ocağın başında", hunt: "seni bekliyor", den: "ocağa" },
-    desc: "Kralın gölgesi. Kül Yangını'nı o başlattı, suçu Ölçerlere o yükledi. Isıyı toplayıp ölümsüz olmak istiyor." },
+    desc: "Kralın gölgesi. Büyük Ocak'ı annenle birlikte kurdu; yangından sonra suçu Ölçerlere yükledi. Bir kış daha kimse donmasın istiyor; bedelini kimin ödeyeceği umurunda değil." },
 };
 // kurt zayıf noktaları kar kurduna da geçer (aynı anatomi)
 
@@ -138,7 +137,11 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     text: "Hancı Yaren güldü: \"Selim'i mi arıyorsun? Çarşıdaki en sıcak dükkân onunki. Ama dikkat et, sorulardan hoşlanmaz.\"",
     rewards: { money: 2, gains: { insan_okuma: 1, hitabet: 0.6 }, note: "Selim sana bir şey söylemedi, ama yüzü çok şey söyledi." },
     afterText: "Selim annenin adını duyunca durdu, sonra güldü: \"Tanımam.\" Tezgâhta kehribar renginde taşlar duruyor; ellerin onlara yaklaşınca ısınıyor. Her birinin altında aynı mühür: bir kar tanesi. Ayazkale'nin mührü." },
-  { id: "isaretli_arabalar", after: "k_muhur", title: "İşaretli arabalar", giverNpc: "selim", importance: "onemli", story: true, night: true, minutes: 90, at: "karacam_han", doneText: "Avluyu kolla",
+  { id: "yaren_saz", after: "k_muhur", title: "Hanın sazı", giverNpc: "yaren", importance: "onemli", story: true, minutes: 45, at: "karacam_han", doneText: "Sazı dinle", scene: "k_saz",
+    oyun: { kind: "ezgi", ad: "Ezgiyi izle", beceri: "hafiza" },
+    text: "Selim: \"Hanın sazına kulak ver. Yaren her kervanın ne taşıdığını bilir.\" Akşam hana git, Yaren'i dinle.",
+    rewards: { money: 2, gains: { isitme: 0.8, insan_okuma: 0.8 }, note: "Yaren sana bir tas çorba koydu; parasını almadı." } },
+  { id: "isaretli_arabalar", after: "k_muhur", requires: ["yaren_saz"], title: "İşaretli arabalar", giverNpc: "selim", importance: "onemli", story: true, night: true, minutes: 90, at: "karacam_han", doneText: "Avluyu kolla",
     text: "Selim: \"Haydutlar hangi arabanın dolu olduğunu nereden biliyor?\" Gece hanın avlusunda, yola çıkacak arabaların arasında bekle.",
     rewards: { gains: { gorus: 0.6, isitme: 0.6 }, note: "Gece boyunca avluyu kolladın; gözün karanlığa alıştı." } },
   { id: "kervan", after: "k_tebesir", title: "Kervan yolu", giverNpc: "selim", importance: "onemli", story: true, before: "kervan_once", minutes: 120, at: "karacam_han",
@@ -153,7 +156,11 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     text: "Şehrin altındaki eski sarnıca in. Selim, \"Suyun sesini takip et,\" dedi.",
     rewards: { money: 3, gains: { isitme: 1, odak: 0.8 }, note: "Karanlıkta suyun sesini takip etmek kulağını açtı." },
     afterText: "Sarnıcın dibinde, mumla aydınlanmış bir köşede yaşlı bir kadın: Usta Derya. Annenin defterini görünce ağladı. \"Su ısıyı emer, taşır ve geri verir. Annen bunu bana öğretti.\" Defterine yeni bir sayfa ekledi: SU." },
-  { id: "lonca_defteri", after: "k_derya", title: "Loncanın defteri", giverNpc: "derya", importance: "hayati", story: true, minutes: 90, at: "karacam_lonca",
+  { id: "derya_ders", after: "k_derya", title: "Derya'nın hesabı", giverNpc: "derya", importance: "onemli", story: true, minutes: 60, at: "karacam_sarnic", doneText: "Dersi dinle", scene: "k_hesap",
+    oyun: { kind: "cizgi", ad: "Teraziyi çiz", beceri: "analiz" },
+    text: "Derya: \"Yarın gel. Sana annenin hesabını anlatacağım. Bir kısmını.\" Sarnıca in.",
+    rewards: { money: 3, gains: { analiz: 1, su_buyu: 0.6 }, note: "Derya tebeşirini sana verdi: \"Hesabı kendin tut.\"" } },
+  { id: "lonca_defteri", after: "k_derya", requires: ["derya_ders"], title: "Loncanın defteri", giverNpc: "derya", importance: "hayati", story: true, minutes: 90, at: "karacam_lonca",
     text: "\"Isı Loncası her ay kuzeye boş taş yollar, dolu taş geri alır,\" diyor Derya. \"Kayıtlar depoda. Gece gir, defteri al. Muhafızlar var; hazırlanmadan gitme.\"",
     battle: { enemies: ["muhafiz", "muhafiz"], map: "depo" },
     rewards: { money: 10, items: { deri_zirh: 1 }, relics: ["olcer_muhuru"], note: "Depoda bir deri zırh ve annenin eski Ölçer mühürü." },
@@ -172,15 +179,22 @@ export const CHAPTER_QUESTS: QuestDef[] = [
   { id: "mutfak_kapisi", after: "a_iceride", title: "Mutfak kapısı", giverNpc: "gulizar", importance: "onemli", minutes: 150, repeatable: true, at: "ayaz_mutfak", siege: "mutfak",
     text: "\"Muhafızlar mutfakta yabancı olduğunu sezdi,\" diyor Gülizar. \"Kar kurtları da kokuya geliyor. Kapıları tut; dalga dalga gelecekler.\"",
     rewards: { money: 10, items: { ekmek: 2 }, gains: { stres: 1 }, note: "Gülizar sıcak ekmek ve on bakır verdi." } },
-  { id: "gizli_merdiven", after: "a_iceride", title: "Gizli merdiven", giverNpc: "gulizar", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_mutfak", doneText: "Merdivene in",
+  { id: "yardim_kervani", after: "a_iceride", title: "Yardım kervanı", giverNpc: "gulizar", importance: "onemli", story: true, minutes: 90, at: "ayazkale", doneText: "Taşları dağıt", scene: "a_kervan",
+    oyun: { kind: "odun", ad: "Arabaları boşalt", beceri: "ust_govde" },
+    text: "Gülizar: \"Kuleye çıkmadan önce bir şey gör.\" Sabah kale kapısına Sungur'un yardım kervanı geliyor; köylülere taş dağıtmaya yardım et.",
+    rewards: { money: 4, items: { ekmek: 1 }, gains: { ust_govde: 0.8, insan_okuma: 0.8 }, note: "Kervancı sana da bir taş uzattı. Almadın." } },
+  { id: "gizli_merdiven", after: "a_iceride", requires: ["yardim_kervani"], title: "Gizli merdiven", giverNpc: "gulizar", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_mutfak", doneText: "Merdivene in",
     text: "Gülizar: \"Gece yarısı kilerin arkasına gel. Sessiz ol; kulenin dibine kadar ineceğiz.\"",
     rewards: { gains: { isitme: 0.5, mekansal: 0.5 }, note: "Karanlık merdivende her basamağı saydın." } },
   { id: "kule", after: "a_merdiven", title: "Kuledeki kadın", giverNpc: "gulizar", importance: "hayati", story: true, before: "kule_once", minutes: 90, at: "ayaz_kule",
     text: "Gizli kapı mutfaktan kuleye çıkıyor. Kulede üç muhafız var. Annen orada.",
     battle: { enemies: ["muhafiz", "muhafiz", "muhafiz"], map: "kule" },
     rewards: { money: 6, relics: ["annenin_kalemi"], note: "Annen zincirlerinden kurtuldu. Elindeki kalemi sana uzattı." },
-    afterText: "Annen seni görünce önce tanımadı. Sonra defteri gördü. \"Ateşi buldun. Suyu da. Şimdi ayazı öğren: ayaz bir madde değil, ısının yokluğu. Isıyı bir yerden çekersen başka yere gider.\" Sonra fısıldadı: \"Kayhan sadece taşıyıcı. Asıl ocak Ardıç'ın altında.\"" },
-  { id: "soguk_ocak", after: "a_anne", title: "Soğuk Ocak", giverNpc: "leyla", importance: "hayati", story: true, before: "ocak_once", minutes: 120, at: "ayaz_kule",
+    afterText: "Annen seni görünce önce tanımadı. Sonra defteri gördü. \"Neden?\" diye sordun. \"Çünkü kolunda dövme yoktu,\" dedi. \"Bunu herkesten saklamam gerekiyordu. Senden de.\"" },
+  { id: "anne_gece", after: "a_anne", title: "Annemle bir gece", giverNpc: "leyla", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_kule", doneText: "Annenle kal", scene: "a_gece",
+    text: "Annen: \"Bu gece burada kal. Sana anlatabildiğim kadarını anlatayım.\"",
+    rewards: { gains: { ayaz_buyu: 1, analiz: 0.6 }, note: "Annen pencerenin buzuna bir terazi çizdi. Sabah hâlâ duruyordu." } },
+  { id: "soguk_ocak", after: "a_anne", requires: ["anne_gece"], title: "Soğuk Ocak", giverNpc: "leyla", importance: "hayati", story: true, before: "ocak_once", minutes: 120, at: "ayaz_kule",
     text: "\"Ocağı kapatmazsak kaçtığımızı anlarlar,\" diyor annen. \"Kayhan ocağın başında. Ben formülü bozarım; sen onu oyala.\"",
     battle: { enemies: ["kayhan", "muhafiz"], map: "kule" },
     rewards: { money: 25, items: { zincir_zirh: 1 }, relics: ["ayaz_cekirdegi"], note: "Kayhan'ın zincir zırhı ve ocağın donmuş çekirdeği." },
@@ -200,10 +214,10 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     rewards: { money: 12, relics: ["kul_ana_muskasi"], note: "Kül Ana'nın torunları muhafızların anahtarını getirdi; Kül Ana boynuna bir muska taktı." },
     afterText: "Avlunun dibinde, nöbetçilerin bile bakmadığı bir kapı: dehlizin ağzı. İçeriden uğultu geliyor; duvarlarda kırağı, ama hava sıcak. Isı buraya akıyor." },
   { id: "buyuk_ocak", after: "d_saray", title: "Büyük Ocak", giverNpc: "kulana", importance: "hayati", story: true, before: "buyuk_once", minutes: 120, at: "ardic_dehliz",
-    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Isı yok olmaz,\" diyor gülümseyerek. \"Benim ocağıma gelir.\"",
+    text: "Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. \"Senin yüzünü on iki yıldır arıyorum,\" diyor.",
     battle: { enemies: ["sungur", "muhafiz", "muhafiz"], map: "dehliz" },
-    rewards: { money: 40, relics: ["buyuk_kor"], note: "Büyük Ocak kırıldı. Elinde, onun kalbinden kalan son kor." },
-    afterText: "Ocak çatladığında içindeki ısı patlamadı; dağıldı. Dehlizden çıktığında Ardıç'ın üstüne ılık bir yağmur yağıyordu. Kuzeyde Ayazkale'nin buzları çözülüyor, Taşpınar'da kayısılar yeniden çiçek açacak. Ateş sönmemişti; yalnız evinden uzaktaydı. Şimdi döndü." },
+    rewards: { money: 40, relics: ["buyuk_kor"], note: "Sungur yenildi. Ocak'ın kenarından kopan son kor avucunda; Ocak hâlâ yanıyor." },
+    afterText: "Sungur dizlerinin üstüne çöktü. Ocak'ı kırmak için elini kaldırdın; kolunun içinde bir şey Ocak'la birlikte kıpırdadı. Kırmadın." },
 ];
 
 /* ---------- kadim eşyalar (bölümler) ---------- */

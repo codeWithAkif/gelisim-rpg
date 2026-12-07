@@ -9,23 +9,28 @@ Sahne sahne, görev görev. Bu dosya `tools/diyalog-dok.ts` ile üretilir (elle 
 #### Hikâye sahnesi (`varis`)
 
 ### ▌Bölüm 1 — Kıvılcım
-Sisin içinden bir fener çıkıyor. Arkasında yaşlı bir yüz.  
+Sisin içinden bir fener çıkıyor. Arkasında yaşlı, uykusuz bir yüz.  
 **Hasan:** Kim var orada? Yolcu musun, eşkıya mı?  
 **Ben:** Yolcuyum. Taşpınar'a iniyorum.  
-**Hasan:** Bu sisle mi? Bu dağ, gece yolcuyu yutar. Gel, ağılın yanında yer var.  
+**Hasan:** Bu sisle mi? Bu dağ gece yolcuyu yutar. Gel, ağılın yanında yer var.  
 **Hasan:** Adın ne senin?  
 > *(Oyuncu adını yazar)*
 **Hasan:** {ad}… Buralı bir ad değil.  
-Bir süre yüzüme baktı. Bir şey hatırlamaya çalışır gibiydi. Sonra vazgeçti.  
+Feneri yüzüme kaldırdı. Bir şey hatırlamaya çalışır gibiydi. Sonra feneri indirdi.  
 **Hasan:** Ben Hasan. Kusura bakma, üç gecedir gözüme uyku girmiyor.  
 **Hasan:** Her gece sürüden bir kuzu eksiliyor. Köydekiler kurt diyor.  
 **Hasan:** Otuz yıldır çobanım. Kurt böyle avlanmaz.  
-Gece boyu ağılın çevresinde bir şey dolaştı. Hasan sabaha kadar fenerini söndürmedi.  
-Sabah, ağılın kapısında kırağı vardı. Mevsimlerden yazdı.  
+**Ben:** Nasıl avlanmaz?  
+**Hasan:** Kurt yer, evlat. Benimkiler yenmiyor. Sabah buluyorum; bütün, kaskatı.  
+Ağılın duvarına sırtımı verip uyudum. Rüyamda yine annemin elleri vardı.  
+Hasan sabaha kadar fenerini söndürmedi.  
+Sabah ağılın kapısında kırağı vardı. Mevsimlerden yazdı.  
 > *Oyuncu bakınır: Ağılın çevresine bakıyorum.*
 > - **Çit:** Çitin bir direği kırık. Kırık yer dışarıdan değil, içeriden bükülmüş.
 > - **İz:** Toprakta bir iz var. Ne kurt ne köpek; basılan yer donmuş.
-> - **Kapı:** Kapının tahtasında ince bir kırağı. Güneş çıktı ama erimiyor.
+> - **Kapı:** Kapının tahtasında kırağı. Gece sırtımı verdiğim taşların hemen yanında.
+**Hasan:** Bunu bir kez görmüştüm. On iki yıl önce, bir kış.  
+Devamını bekledim. Gelmedi.  
 **Hasan:** Ben sürüyü bırakamam. Köye in, muhtar Ayşe'ye anlat. Belki seni dinler.  
 
 *Defter sayfası:* Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor.
@@ -38,10 +43,13 @@ Sabah, ağılın kapısında kırağı vardı. Mevsimlerden yazdı.
 #### Hikâye sahnesi (`ayse`)
 
 Köy meydanında taştan bir pınar. Başında su dolduran kadınlar beni görünce sustu.  
+Pınarın taşına yeni bir kâğıt çakılmış. Altında Vezir Sungur'un mührü.  
+"On iki yaşını geçmiş, dövmesi olmayan kim varsa Lonca'ya bildirilecek."  
+Kolumu farkında olmadan yenime çektim.  
 **Muhtar Ayşe:** Yabancısın. Hasan mı gönderdi seni?  
 **Ben:** Her gece sürüden bir kuzu eksiliyor. Hasan, kurt böyle avlanmaz diyor.  
 **Muhtar Ayşe:** Hasan yaşlandı. Kurt kurttur.  
-Sonra yüzüme baktı. Uzun uzun.  
+Sonra yüzüme baktı. Fermana baktı. Yine yüzüme.  
 **Muhtar Ayşe:** Seni bir yerden tanıyor gibiyim.  
 > **SEÇİM: Ayşe'ye ne dersin?**
 > - *Annemin izini arıyorum.*
@@ -53,10 +61,11 @@ Sonra yüzüme baktı. Uzun uzun.
 > - *Yardım edebilirim, ne gerekiyorsa söyle.*
 >   **Ben:** Köyün neye ihtiyacı varsa söyle, yaparım.
 >   **Muhtar Ayşe:** Bunu çok kişi söyler. Bakalım yaparsın da.
-Bir şey diyecekti. Vazgeçti.  
+Bir şey diyecekti. Vazgeçti. Fermanı pınarın taşından söktü, katlayıp koynuna koydu.  
+**Muhtar Ayşe:** Rüzgâr düşürmüş. Olur böyle şeyler.  
 **Muhtar Ayşe:** Madem merak ettin, bu gece Hasan'la ağılda bekle. Kendi gözünle gör, sonra gel bana anlat.  
 
-*Defter sayfası:* Muhtar Ayşe haberi dinledi, sonra uzun uzun yüzüne baktı. "Seni bir yerden tanıyorum," dedi. Sonra konuyu değiştirdi.
+*Defter sayfası:* Pınarda Lonca'nın fermanı asılıydı: dövmesiz olanlar bildirilecek. Muhtar Ayşe yüzüme uzun uzun baktı, "Seni bir yerden tanıyorum," dedi. Sonra fermanı söküp koynuna koydu.
 
 ### Donmuş kuzu
 
@@ -66,17 +75,17 @@ Bir şey diyecekti. Vazgeçti.
 #### Hikâye sahnesi (`donmus_kuzu`)
 
 Gece yarısı. Hasan'la ağılın taş duvarının dibinde bekliyoruz.  
-Fener söndü. Ay bulutların arkasında.  
+Fener söndü. Ay bulutların arkasında. Soğuk sırtımdan içeri işliyor.  
 **Hasan:** Duydun mu? Geldiler.  
 Ağılın öbür ucunda koyunlar birden sustu. Sonra bir kuzu meledi. Bir kez.  
 Koştuğumuzda gölgeler kayalıklara doğru çoktan kaybolmuştu.  
 > *Oyuncu bakınır: Feneri yaktım. Ağılın içine bakıyorum.*
-> - **Kuzu:** Kuzu yerde. Üstünde ne diş izi var ne kan. Tüyleri kırağı tutmuş; buz gibi.
-> - **İzler:** Pençe izleri. Ama basılan yerlerde toprak donmuş; sanki ayaklarının altı soğumuş.
-> - **Duvar:** Duvarın taşlarında ince bir kırağı. Mevsimlerden yaz.
-**Hasan:** Otuz yıldır çobanım. Kurt kuzuyu yer. Dondurmaz.  
-Kuzuyu elime aldım. Soğuğu avucuma işledi. Annemin defterindeki cümle aklımdan çıkmadı.  
-Isı yok olmaz. Bir yere gider.  
+> - **Kuzu:** Kuzu yerde. Ne diş izi var ne kan. Tüyleri kırağı tutmuş; buz gibi.
+> - **İzler:** Pençe izleri ağıla girmemiş. Duvarın dibine kadar gelip dönmüşler.
+> - **Duvar:** Duvarda kırağı. Kuzunun yattığı yerin öbür yüzünde biz oturuyorduk.
+**Hasan:** Kurt kuzuyu yer. Dondurmaz.  
+Kuzuyu kucağıma aldım. Soğuğu avuçlarıma geçti ve bir süre çıkmadı.  
+**Hasan:** İçeri de girmemişler. Bir şeyi bekleyip gitmişler.  
 **Hasan:** İzler meradaki kayalıklara gidiyor. Yarın gece orada bekleyelim.  
 
 *Defter sayfası:* Kuzu ısırılmamıştı. Donmuştu. Basılan toprak donmuş, yazın ortasında ağılın duvarında kırağı vardı. Kurt kuzuyu yer, dondurmaz.
@@ -97,14 +106,18 @@ Nereden gireceğim, ne zaman bekleyeceğim, ne kuracağım: gerisi bana kaldı.
 #### Hikâye sahnesi (`suru`)
 
 Kurtlardan biri yere serildi. Öbürü yaralı, kayalıklara kaçtı.  
-Peşinden gitmedim. Dağın arkasından, kuzeyden bir uluma cevap verdi.  
-**Hasan:** Bu kurtlar aç değil, evlat. Kovalanıyorlar.  
-**Hasan:** Kuzeyde bir şey onları aşağı itiyor. Soğuk gibi bir şey.  
+Kayanın tepesinde durdu. Dönüp baktı. Hasan'a değil, bana.  
+Sonra dağın arkasından, kuzeyden bir uluma ona cevap verdi.  
+**Hasan:** Bu kurtlar aç değil, evlat. Bir şeyin peşindeler.  
+**Ben:** Neyin?  
+**Hasan:** Bilsem uyurdum.  
 Ertesi sabah köyde adım anılmaya başlamıştı. Muhtar Ayşe beni çağırttı.  
 **Muhtar Ayşe:** On iki yıl önce buraya bir kadın geldi. Bir defteri vardı; seninkine benziyordu.  
 **Muhtar Ayşe:** Gitmeden önce Şifacı Zehra'ya bir şey bıraktı. Git, ona sor.  
+**Ben:** Kimdi o kadın?  
+**Muhtar Ayşe:** Bir kış kaldı, gitti. Köy onu unuttu. Sen de onu başkasına sorma.  
 
-*Defter sayfası:* Köyde adın anılmaya başladı. Muhtar Ayşe seni çağırttı: "On iki yıl önce buraya bir kadın geldi. Bir defteri vardı; seninkine benziyordu. Şifacı Zehra'ya bir şey bıraktı."
+*Defter sayfası:* Kaçan kurt kayanın tepesinde durup bana baktı. Hasan: "Bu kurtlar aç değil. Bir şeyin peşindeler." Muhtar Ayşe: "On iki yıl önce buraya bir kadın geldi. Zehra'ya bir şey bıraktı."
 
 ### Annenin izi
 
@@ -116,155 +129,171 @@ Ertesi sabah köyde adım anılmaya başlamıştı. Muhtar Ayşe beni çağırtt
 Zehra'nın evi yaylaya çıkan patikanın en ucunda. Kapıda kurumaya asılmış otlar.  
 **Şifacı Zehra:** Ayşe gönderdi seni. Biliyorum.  
 **Şifacı Zehra:** Yüzün ona benziyor. Gözlerin değil; bakışın.  
-İçeride eski bir sandık. Zehra kilidi açmadan önce elini bir süre kapağın üstünde tuttu.  
+Ellerimi tuttu, avuçlarımı çevirdi. Bir şifacı gibi değil, bir şey arar gibi.  
+**Şifacı Zehra:** Hep böyle soğuk mudur ellerin?  
+**Ben:** Dağda büyüdüm.  
+Cevap vermedi. İçeriden eski bir sandık çıkardı.  
 **Şifacı Zehra:** On iki yıl önce bir kış gecesi geldi. Yanında bu heybe vardı, bir de defter.  
-**Şifacı Zehra:** Defteri götürdü. Bir yaprağı bıraktı. "Çocuğum gelirse ona ver," dedi.  
-Annemin el yazısı. Ama mürekkep soluk, harfler seçilmiyor. Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş.  
+**Şifacı Zehra:** Bir yaprağı bıraktı. "Çocuğum gelirse ona ver," dedi.  
+Annemin el yazısı. Ama mürekkep soluk, harfler seçilmiyor.  
+Kenarında küçük bir çizim: ortası parlayan, yuvarlak bir taş.  
 **Şifacı Zehra:** Yazıyı şimdi okuyamazsın. Isı görmeden açılmıyor.  
 **Şifacı Zehra:** Önce köyü tanı, köy seni tanısın. Zamanı gelince okursun.  
-Yaprağı defterime koydum. Bir şey saklıyordu; ama beklemeyi bildim.  
+Bir şey saklıyordu. On iki yıldır bekliyordum; birkaç gün daha bekleyebilirdim.  
 
-*Defter sayfası:* Zehra eski bir sandığı açtı. İçinde annenin elinden çıkmış tek bir yaprak vardı: ATEŞ. Yaprakta şunu yazıyor: ateş ısıyı tek yerde toplamaktır. Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki "Ateş çalış" ya da haritada bir yere dokunup Çalış.
+*Defter sayfası:* Zehra eski bir sandığı açtı. İçinde annenin elinden çıkmış tek bir yaprak vardı. Mürekkebi soluk; ısı görmeden okunmuyor. Zehra ellerimin neden soğuk olduğunu sordu.
 
-### Fırının odunu
+### Soğuyan fırın
 
-**Görev: Fırının odunu** — Fırıncı Fadime
-> Fırıncı Fadime'nin odunu bitti, sabah ekmeği pişmeyecek. Koruda kuru dal topla, fırına götür.
+**Görev: Soğuyan fırın** — Fırıncı Fadime
+> Fırıncı Fadime'nin fırını bu hafta ısı tutmuyor; hamur kabarmıyor. Koruda kuru dal topla, fırına götür. Pazar günü Lonca'nın sayımcısı geliyor.
 
-*Bittiğinde:* Fadime sert biri ama adil. Fırının ilk ekmeğini sana ayırdı.
+*Bittiğinde:* Fadime'nin fırını kırk yıldır ilk kez soğudu. Sayımcı pazar günü gelecek; Fadime'nin gözü kolumda kaldı.
 
 #### Hikâye sahnesi (`t_firin`)
 
-Fırının kapısı açıktı ama içeride kimse konuşmadı. Fadime hamuru yoğuruyordu.  
+Fırının kapısı açıktı. Fadime hamurun başında, yüzü unlu, kaşları çatık.  
 **Fırıncı Fadime:** Dal getirdin mi? Islak olmasın.  
 **Ben:** Kuru. Koruda topladım.  
-**Fırıncı Fadime:** Bir kere kontrol edeceğim. Herkes kuru diyor, sonra ekmek yanmıyor.  
-Dalı kırdı, kokladı, ocağa attı. Sonra ilk ekmeği bana uzattı.  
-**Fırıncı Fadime:** Bedava değil. Emeğinin karşılığı. Yarın da gel, çıraklar yetişmiyor.  
-Sert biri. Ama ekmeği sıcaktı.  
+Dalı kırdı, kokladı, ocağa attı. Alev yükseldi, sonra yarıya indi.  
+**Fırıncı Fadime:** Kırk yıldır bu fırın böyle soğumadı. Bu hafta oldu. Hamur kabarmıyor.  
+**Fırıncı Fadime:** Pazar günü Lonca'nın sayımcısı gelecek. Ekmeğin yarısını o yer, yarısını atı.  
+İlk ekmeği bana uzattı. Uzatırken gözü kolumda kaldı. Yenim sıyrılmıştı.  
+**Fırıncı Fadime:** Bedava değil. Emeğinin karşılığı. Yarın da gel.  
 
-*Defter sayfası:* Fadime sert biri ama adil. Fırının ilk ekmeğini sana ayırdı.
+*Defter sayfası:* Fadime'nin fırını kırk yıldır ilk kez soğudu. Pazar günü Lonca'nın sayımcısı gelecek; Fadime'nin gözü boş kolumda kaldı.
 
-### Takılan çark
+### Donan oluk
 
-**Görev: Takılan çark** — Değirmenci Ömer
-> Değirmenci Ömer'in çarkına dallar sıkışmış, un öğütemiyor. Dere kenarında çarkı temizle.
+**Görev: Donan oluk** — Değirmenci Ömer
+> Değirmenci Ömer'in çarkı üç gündür dönmüyor. Dere kenarında oluğu tıkayanı bul ve temizle.
 
-*Bittiğinde:* Ömer az konuşuyor. Çarkın sesi köyün kalp atışı gibi.
+*Bittiğinde:* Oluğu tıkayan dal değil, yazın ortasında buzdu. Ömer: "Yukarıdan donuyor. Yaylanın oradan."
 
 #### Hikâye sahnesi (`t_degirmen`)
 
-Değirmenin sesi dereden geliyordu. Ömer çarkın başında durmuş, dallara bakıyordu.  
+Değirmenin sesi kesilmişti. Ömer çarkın başında durmuş, oluğa bakıyordu.  
 **Değirmenci Ömer:** Üç gündür dönmüyor.  
-**Ben:** Dalları ben çıkarırım.  
-Ömer başını salladı. Soğuk suya girdim, dalları tek tek çektim. Çark ağır ağır döndü.  
-**Değirmenci Ömer:** Teşekkür ederim.  
-Başka bir şey demedi. Ama bir dilim peynir uzattı. Köyde böyle teşekkür ediyorlar.  
+Soğuk suya girdim. Oluğu tıkayan dal değildi. İnce, bulanık bir buzdu.  
+Yazın ortasında. Elimle kırdım; parçaları avucumda erimedi.  
+**Değirmenci Ömer:** Yukarıdan donuyor. Yaylanın oradan.  
+**Ben:** Ağılın orası.  
+Ömer cevap vermedi. Çark ağır ağır döndü. Bir dilim peynir uzattı.  
+Köyde böyle teşekkür ediyorlar. Bir şeyi de böyle sormuyorlar.  
 
-*Defter sayfası:* Ömer az konuşuyor. Çarkın sesi köyün kalp atışı gibi.
+*Defter sayfası:* Değirmenin oluğunu yazın ortasında buz tıkamıştı. Ömer: "Yukarıdan donuyor. Yaylanın oradan."
 
-### Körük
+### Lonca'nın iğneleri
 
-**Görev: Körük** — Demirci Kemal
-> Demirci Kemal çırağını kovdu, körüğü tek başına çevirmek zor. Öğleden sonra körüğü çevir.
+**Görev: Lonca'nın iğneleri** — Demirci Kemal
+> Demirci Kemal Lonca'nın siparişine yetişemiyor; körüğü tek başına çevirmek zor. Öğleden sonra körüğü çevir.
 
-*Bittiğinde:* Kemal çırak arıyor ama kimseye güvenmiyor. Bir gün güvenir belki.
+*Bittiğinde:* Kemal sayımcı için dövme iğnesi döküyor. Boş kolumu gördü: "Pazar günü kolunu sar. Yanık de."
 
 #### Hikâye sahnesi (`t_demir`)
 
-Demirhanenin içi sıcak, duvarlar siyahtı. Kemal örsün başında bana bakmadı.  
-**Demirci Kemal:** Çırağım gitti. Körüğü çevirebilir misin?  
-**Ben:** Denerim.  
-Bir öğleden sonra körüğü çevirdim. Kollarım yandı. Kemal bir kere bile teşekkür etmedi.  
-**Demirci Kemal:** Fena değilsin.  
-Köylüler Kemal'in kimseye güvenmediğini söylüyor. Belki zamanla güvenir.  
+Demirhanenin içi sıcak, duvarlar siyahtı. Örsün üstünde ince, sivri iğneler.  
+**Demirci Kemal:** Körüğü çevir. Soru sorma.  
+Bir öğleden sonra körüğü çevirdim. Kollarım yandı. Sonra yine de sordum.  
+**Ben:** Bu iğneler ne için?  
+**Demirci Kemal:** Lonca otuz tane istedi. Sayımcıyla gidecek. Dövme iğnesi.  
+Kolumu farkında olmadan arkama çektim. Kemal gördü.  
+**Demirci Kemal:** Pazar günü kolunu sar. Biri sorarsa yanık de. Demirhanede yandı de.  
+**Demirci Kemal:** Fena değilsin. Körükte de, yalanda da öğrenirsin.  
 
-*Defter sayfası:* Kemal çırak arıyor ama kimseye güvenmiyor.
+*Defter sayfası:* Kemal sayımcı için dövme iğnesi döküyor. Boş kolumu gördü: "Pazar günü kolunu sar. Yanık de."
 
-### Boya çiçeği
+### Mor mürekkep
 
-**Görev: Boya çiçeği** — Ressam Nuri
-> Ressam Nuri boyası için mor çiçekler istiyor. Koruda ve dere kenarında topla.
+**Görev: Mor mürekkep** — Ressam Nuri
+> Ressam Nuri mürekkep için mor çiçek istiyor. Koruda ve dere kenarında topla.
 
-*Bittiğinde:* Nuri şehirden kaçmış. Neden kaçtığını söylemedi.
+*Bittiğinde:* Nuri Ardıç'ta Lonca'nın dövme kalıplarını çizermiş. Bir dövmeyi taklit edebilir; mürekkep üç gün durur.
 
 #### Hikâye sahnesi (`t_boya`)
 
-Nuri'nin evinin duvarları tablolarla doluydu. Hepsi aynı vadiyi gösteriyordu ama hiçbirinde insan yoktu.  
-**Ressam Nuri:** Mor çiçek lazım. Kış gelmeden yetişmeli.  
-**Ben:** Neden hiç insan çizmiyorsun?  
+Nuri'nin duvarları tablolarla dolu. Hepsi aynı vadi. Hiçbirinde insan yok.  
+**Ressam Nuri:** Mor çiçek getirdin mi? Mürekkep yapacağım.  
+Çiçekleri ezdi, havanda kaynattı. Sonra bir kâğıda kendiliğinden çizmeye başladı.  
+Bir dövme kalıbı. Lonca'nınki. Çizgiler kusursuz, el hiç duraksamadan.  
+**Ben:** Bunu nereden biliyorsun?  
 Fırçası havada kaldı.  
-**Ressam Nuri:** Şehirde çok çizdim. Onlar da beni çizdi, bir tablo gibi sattılar.  
-Başka bir şey söylemedi. Çiçekleri aldı, uzun uzun baktı.  
+**Ressam Nuri:** Ardıç'ta Lonca'nın kalıplarını ben çizerdim. Yangından sonra kaçtım.  
+**Ressam Nuri:** Bir dövmeyi taklit edebilirim. Mürekkep tutarsa üç gün durur. Sorma kimin için.  
 
-*Defter sayfası:* Nuri şehirden kaçmış. Neden kaçtığını söylemedi.
+*Defter sayfası:* Nuri Ardıç'ta Lonca'nın dövme kalıplarını çizermiş. Yangından sonra kaçmış. Bir dövmeyi taklit edebilir.
 
 ### Çeşme oluğu
 
 **Görev: Çeşme oluğu** — Dülger Veli
 > Meydandaki çeşmenin oluğu çatlamış. Dülger Veli tek başına kaldıramıyor; tahtayı tutmana yardım et.
 
-*Bittiğinde:* Veli kurtlardan korkuyor. Meydan sessizleşince kapısını iki kez kilitliyor.
+*Bittiğinde:* Veli kurtların ben geldim geleli indiğini söyledi, sonra sustu. Sayımcının yabancıları sorduğunu biliyor.
 
 #### Hikâye sahnesi (`t_dulger`)
 
 Çeşmenin oluğu çatlamıştı. Veli tahtayı tutarken ellerinin titrediğini gördüm.  
 **Dülger Veli:** Gece sesler geliyor. Kapıma bir kazık daha çaktım.  
 **Ben:** Kurt mu?  
-**Dülger Veli:** Kurttan fazlası. Sürü geliyor.  
-Oluğu sabitledik. Veli kazıkları iki kere sayıp bana döndü.  
-**Dülger Veli:** Bir gün sana barikat kurmayı gösteririm. Köyü korumak için.  
+**Dülger Veli:** Sen geldin geleli her gece.  
+Söyler söylemez sustu. Oluğu birlikte sabitledik.  
+**Dülger Veli:** Sayımcı yabancıları da soruyormuş. Nereden geldiğini, kimin nesi olduğunu.  
+**Dülger Veli:** Ben bir şey bilmem tabii. Ben dülgerim.  
+Kazıkları iki kez saydı. Bana bakmadan.  
 
-*Defter sayfası:* Veli kurtlardan korkuyor. Meydan sessizleşince kapısını iki kez kilitliyor.
+*Defter sayfası:* Veli: "Sen geldin geleli her gece kurt." Sayımcının yabancıları sorduğunu biliyor.
 
 ### Kaybolan keçi
 
 **Görev: Kaybolan keçi** — Hasan
-> Elif'in keçisi akşam dönmemiş. Koruda izlerini ara ve eve getir.
+> Elif'in keçisi Benek akşam dönmemiş. Koruda izlerini ara ve eve getir.
 
-*Bittiğinde:* Elif köyün en küçüğü. Annesi hastaymış. Keçi onun tek arkadaşı.
+*Bittiğinde:* Elif'in annesi hasta. Elif: "Annem diyor ki sen geldin, ev soğudu." Hasan onu eve yolladı.
 
 #### Hikâye sahnesi (`t_keci`)
 
 Hasan'ın yanında küçük bir kız ağlıyordu: Elif. Keçisi akşam dönmemişti.  
 **Elif:** Adı Benek. Hiç uzaklaşmaz.  
-Koruda izlerini buldum. Keçi dikenli bir çalıya dolanmıştı.  
-**Elif:** Teşekkür ederim! Annem hasta. Benek benimle uyuyor.  
-Elif keçiye sarıldı. Hasan başını salladı. Küçük bir köyde küçük şeyler büyük.  
+Koruda izlerini buldum. Benek dikenli bir çalıya dolanmış, titriyordu.  
+**Elif:** Teşekkür ederim! Annem hasta. Benek benimle uyuyor, beni ısıtıyor.  
+**Elif:** Annem diyor ki sen geldin, ev soğudu. Doğru mu?  
+**Hasan:** Elif. Keçini al, eve git.  
+Hasan bana bakmadı. Keçinin ipini tutan elim, ipten soğuktu.  
 
-*Defter sayfası:* Elif köyün en küçüğü. Annesi hastaymış. Keçi onun tek arkadaşı.
+*Defter sayfası:* Elif'in annesi hasta. Elif: "Annem diyor ki sen geldin, ev soğudu. Doğru mu?"
 
-### Kış otları
+### El merhemi
 
-**Görev: Kış otları** — Şifacı Zehra
+**Görev: El merhemi** — Şifacı Zehra
 > Şifacı Zehra kış için otları kurutuyor. Hangisinin ne işe yaradığını anlatıyor; sen ayıkla.
 
-*Bittiğinde:* Zehra annenin adını anınca duruyor. Bir şey biliyor ama söylemiyor.
+*Bittiğinde:* Zehra soğuk ellerim için merhem hazırlamış. Nuri'nin mürekkebine kına karıştırmamı söyledi: köy beni saklamaya karar vermiş.
 
 #### Hikâye sahnesi (`t_otlar`)
 
-Zehra'nın evinin her yeri kurumuş otlarla doluydu. Kokulardan başım döndü.  
+Zehra'nın evinin her yeri kurumuş otlarla dolu. Kokulardan başım döndü.  
 **Şifacı Zehra:** Papatya buraya. Adaçayı şuraya. Karıştırma.  
+Masanın ucunda ayrı bir demet. Bağında bir kâğıt: benim adım.  
+**Şifacı Zehra:** Ellerin için merhem. Isıyı içeride tutar. Bir süre.  
 **Ben:** Annemi tanıyor muydun?  
 Elleri bir an durdu.  
-**Şifacı Zehra:** Bazı şeyleri zamanı gelince anlatırım.  
-Bir şey biliyordu. Ama kapıyı henüz açmadı.  
+**Şifacı Zehra:** Nuri'nin mürekkebine kına karıştır. Terle akmasın. Pazar uzun sürer.  
+Sorduğuma cevap vermemişti. Ama köyde benden habersiz bir plan kurulmuştu.  
 
-*Defter sayfası:* Zehra annenin adını anınca duruyor. Bir şey biliyor ama söylemiyor.
+*Defter sayfası:* Zehra soğuk ellerim için merhem hazırlamış. Köy beni sayımcıdan saklamaya karar vermiş.
 
-### Pazar yeri
+### Sayım günü
 
-**Görev: Pazar yeri** — Muhtar Ayşe
-> Muhtar Ayşe pazar için tezgâhları dizdiriyor. Kimin nerede duracağını o söylüyor; sen taşı.
+**Görev: Sayım günü** — Muhtar Ayşe
+> Pazar günü. Lonca'nın sayımcısı gelecek. Muhtar Ayşe tezgâhları dizdiriyor; kimin nerede duracağını o söylüyor, sen taşı.
 
-*Bittiğinde:* Ayşe herkesi tanıyor. Seni de artık adınla çağırıyor.
+*Bittiğinde:* Sayımcı Bedri kolumdaki sahte dövmeye parmağını sürdü. Fadime onu ekmekle uzaklaştırdı. Ama biri ona yabancıdan söz etmiş.
 
 #### Hikâye sahnesi (`t_pazar`)
 
-Meydan tezgâhla doldu. Ayşe herkese yer gösteriyordu: kimin nerede duracağını, kime kimin komşu olacağını.  
-**Muhtar Ayşe:** Fadime Ömer'in yanına konmaz; kavga ederler. Veli de ortaya.  
-**Ben:** Hepsini nereden biliyorsun?  
-**Muhtar Ayşe:** Bu köyü kırk yıldır ben çeviriyorum.  
+Pazar sabahı. Kolumda Nuri'nin mürekkebi, kınası kurumuş. Lonca'nın kalıbı.  
+Ayşe herkese yer gösteriyordu: kimin nerede duracağını, kime kimin komşu olacağını.  
+**Muhtar Ayşe:** Fadime Ömer'in yanına konmaz; kavga ederler. Sen de en uca, Nuri'nin yanına.  
 > **SEÇİM: Fadime ile Ömer'in tezgâhını nereye koyarsın?**
 > - *Ayrı uçlara koyarım.*
 >   **Ben:** Kavga etmesinler diye ayrı uçlara koyuyorum.
@@ -273,44 +302,56 @@ Meydan tezgâhla doldu. Ayşe herkese yer gösteriyordu: kimin nerede duracağı
 >   **Ben:** Yan yana duracaklar. Konuşmadan barışılmaz.
 >   **Fırıncı Fadime:** Yan yana mı? Bana mı sordun?
 >   **Değirmenci Ömer:** Olur.
-Pazar günü ilk kez köylülerle birlikte güldüm. Ayşe beni artık adımla çağırıyor.  
+Öğleye doğru bir atlı geldi. Kalın kürk, deri çanta, kolunda parlak bir dövme.  
+**Sayımcı Bedri:** Lonca adına sayım. On iki yaşını geçenler kollarını açsın.  
+Sıra sıra geçti. Kolları tek tek çevirdi. Sıra bana geldi.  
+Kolumu tuttu. Parmağını Nuri'nin çizgisinde gezdirdi. Kına tuttu.  
+**Sayımcı Bedri:** Yabancısın. Bir yabancı var dediler. Sen misin?  
+**Fırıncı Fadime:** Sayımcı efendi! Ekmek soğuyor. Atınızın yemi de hazır.  
+Bedri kolumu bıraktı. Fadime'nin tezgâhına yürüdü. Fadime bana dönüp bakmadı bile.  
 
-*Defter sayfası:* Ayşe herkesi tanıyor. Seni de artık adınla çağırıyor.
+*Defter sayfası:* Sayımcı Bedri kolumdaki sahte dövmeye parmağını sürdü. Fadime onu ekmekle uzaklaştırdı. Biri ona bir yabancıdan söz etmiş.
 
-### Un çuvalları
+### Sayımcının defteri
 
-**Görev: Un çuvalları** — Değirmenci Ömer
-> Ömer'in unu fırına ve pazara gidecek. Çuvalları dereden meydana taşı.
+**Görev: Sayımcının defteri** — Değirmenci Ömer
+> Sayımcının payı unla ödenecek. Ömer'in çuvallarını dereden meydana taşı.
 
-*Bittiğinde:* Ömer artık seninle konuşuyor. Dost bildiği çok az kişi var.
+*Bittiğinde:* Sayımcının defterinde: "Yabancı bir genç, ağılda kalıyor. Söyleyen: V." Altında Vezir Sungur'un emri: "Soğuk nerede başlarsa dövmesiz orada aranacak."
 
 #### Hikâye sahnesi (`t_un`)
 
-Ömer'in un çuvalları ağırdı. Dereden meydana beş sefer yaptım.  
-**Değirmenci Ömer:** Güvenilir adamsın.  
-**Ben:** Neden bu kadar az konuşuyorsun?  
-**Değirmenci Ömer:** Çarkın sesi konuşuyor. Ben dinliyorum.  
-İlk kez gülümsedi. Dost bildiği çok az kişi varmış. Artık ben de onlardan biriyim.  
+Sayımcının payı un çuvallarıyla ödeniyordu. Ömer'le dereden meydana taşıdık.  
+Son seferde Bedri değirmende uyuyakalmıştı. Defteri açık, masanın üstünde.  
+> *Oyuncu bakınır: Defterin açık sayfası.*
+> - **Satır:** "Taşpınar. Yabancı bir genç. Ağılda kalıyor. Söyleyen: V."
+> - **Not:** "Ağılın oradan soğuk geliyormuş. Dere yazın donmuş. Kayda geçti."
+> - **Mühür:** Sayfanın altında bir emir ve Vezir Sungur'un mührü: "Soğuk nerede başlarsa dövmesiz orada aranacak."
+Defteri kapattım. Ömer kapının eşiğinde durmuş, bakıyordu.  
+**Değirmenci Ömer:** Gördün.  
+**Değirmenci Ömer:** Veli korkudan yaptı. Söyleme. Köy kendi yarasını kendi sarar.  
+Sungur neden soğuğun peşindeydi? Bu soru o gece uykumu kaçırdı.  
 
-*Defter sayfası:* Ömer artık seninle konuşuyor. Dost bildiği çok az kişi var.
+*Defter sayfası:* Sayımcının defterinde: "Yabancı bir genç, ağılda kalıyor. Söyleyen: V." Altında Sungur'un emri: "Soğuk nerede başlarsa dövmesiz orada aranacak."
 
-### İlk barikat
+### Veli'nin barikatı
 
-**Görev: İlk barikat** — Dülger Veli
-> Veli kurtlara karşı ağıla barikat kuruyor. Kazıkları nasıl dikeceğini gösterecek; sonra gelen kurtlara karşı sen savun.
+**Görev: Veli'nin barikatı** — Dülger Veli
+> Veli sayımcıya seni söylediğini itiraf etti. Şimdi ağıla barikat kuruyor; kazıkları nasıl dikeceğini gösterecek, sonra gelen kurtlara karşı birlikte savunacaksınız.
 
-*Bittiğinde:* Barikat kurmayı öğrendin: kazıklar kurtları durdurur. Artık barikat savaşları senin için açık.
+*Bittiğinde:* Barikat kurmayı öğrendin: kazıklar kurtları durdurur. Artık barikat savaşları senin için açık. Veli artık kapısını sana kapatmıyor.
 
 #### Hikâye sahnesi (`t_barikat`)
 
 Veli meydanda kazıkları yere dizmişti. Uçları sivri, kenarları iplerle bağlı.  
 **Dülger Veli:** Barikat üç şeyden olur: kazık, ip, sabır. Kazığı eğik dik, kurt üstüne atlamasın.  
-Birlikte bir sıra kurduk. Kazıkları eğik diktim, ipi çaprazladım.  
-**Dülger Veli:** Sivri uç kurda değerse can kaybeder. Ama onu ancak yanına gelirse yer.  
-Defterime yeni bir sayfa ekledim: BARİKAT. Artık kurtlara karşı barikat kurabilirim.  
-Veli ilk kez rahat nefes aldı.  
+Birlikte bir sıra kurduk. Bir süre ikimiz de konuşmadık.  
+**Dülger Veli:** Sayımcıya ben söyledim. Kurtlar seninle aynı hafta geldi. Korktum.  
+**Ben:** Biliyorum.  
+**Dülger Veli:** Bu gece kurtlar ağıla iner. Ben de oradayım. Borcumu böyle öderim.  
+Defterime yeni bir sayfa ekledim: BARİKAT.  
 
-*Defter sayfası:* Barikat kurmayı öğrendin: kazıklar kurtları durdurur.
+*Defter sayfası:* Veli sayımcıya beni söylediğini itiraf etti; kurtlar benimle aynı hafta gelmiş. Barikatı birlikte kurduk.
 
 ### Gece gezintisi
 
@@ -322,7 +363,7 @@ Veli ilk kez rahat nefes aldı.
 #### Hikâye sahnesi (`t_gece`)
 
 Gece yaylada rüzgâr sertti. Hasan lambayı yüksek tuttu.  
-**Hasan:** Dinle.  
+**Hasan:** Sayımcı gitti. Defterini de götürdü.  
 Uzaktan bir uluma geldi. Sonra bir tane daha. Sürüyü dolaştık, kimse kaybolmamıştı.  
 **Hasan:** Bu sefer kuzuları almadılar. Ama yaklaşıyorlar.  
 Ağılda ateş yaktık. Hasan çorba ısıttı. Ayın altında kurtlar uzaktan bakıyordu.  
@@ -330,10 +371,10 @@ Defterimdeki yaprağı ateşe yaklaştırdım. Isındıkça harfler belirdi.
 *(Annenin yazısı)* ATEŞ. Isıyı tek yerde topla. Nefesin ona yakıt olur.  
 **Hasan:** O ne?  
 **Ben:** Annemin yaprağı. Isı görünce açılıyormuş.  
-**Hasan:** Köylüler bundan korkar. Kimseye anlatma, sürüden önce.  
-Yaprağı defterime koydum. Ateşi çalışmam gerek; avucumda tutabilene kadar.  
+**Hasan:** Köylüler bundan korkar. Sayımcı da korkar. Kimseye gösterme.  
+Yaprağı defterime koydum. Ateşi avucumda tutabilene kadar çalışacaktım.  
 
-*Defter sayfası:* Ağılın ateşinde annenin yaprağı ısındı; harfler belirdi: ATEŞ. Isıyı tek yerde topla. Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki "Ateş çalış" ya da haritada bir yere dokunup Çalış.
+*Defter sayfası:* Ağılın ateşinde annenin yaprağı ısındı; harfler belirdi: ATEŞ. Isıyı tek yerde topla.
 
 ### İlk kıvılcım
 
@@ -344,65 +385,72 @@ Yaprağı defterime koydum. Ateşi çalışmam gerek; avucumda tutabilene kadar.
 
 #### Hikâye sahnesi (`kivilcim`)
 
-Günlerdir avuçlarıma bakıyorum. Isıyı tek noktada toplamaya çalışıyorum.  
+Günlerdir avuçlarıma bakıyorum.  
+Yapraktaki tek satırı ezberledim: ısıyı tek yerde topla.  
+Annem bunu kaç yaşında öğrendi? Bana neden öğretmedi?  
 Nefes al. Topla. Bırakma.  
-Avucumda bir an için gerçek bir alev durdu.  
-Nefesim titredi; alev de titredi. Söndüğünde avucum hâlâ sıcaktı.  
-Sönen ateş bir yere gider. Bu sefer benim avucuma geldi.  
-O gece kapıma biri vurdu. Hasan'ın torunu Elif. Altı yaşında.  
-Dudakları mor. Ahırda uyuyakalmış, saçına kırağı işlemiş. Zehra'nın evi çok uzaktı.  
-Avucumdaki ısıyı ona verdim. Elif'in yanakları pembeleşti, titremesi geçti.  
-O ısı bir yerden gelmişti. Ahırın duvarına elimi koydum. Duvar buz kesmişti.  
-İçeride keçiler ve kuzular titriyordu. Sabaha kadar üç kuzu dayanamadı.  
-Bir çocuğu ısıttım. Üç kuzu donarak öldü. Aynı ısı, başka yerde.  
-Defterin kenarında yeni bir sayı belirdi: BORÇ 3.  
-Başka yerden ısı alırsam, o yer soğuyor ve borcum artıyor.  
-Borç artınca çevreme daha çok kurt geliyor.  
-Uyuyunca borç biraz azalıyor. Bir baskını hiç yaralanmadan savunursam daha çok azalıyor.  
+Hiçbir şey olmadı. Sonra parmaklarımın arasında, ateş böceği kadar bir ışık.  
+Güldüm. Sesim kulübede çınladı. Işık titredi, söndü. Avucum yanıyordu.  
+Kapıya vuran el o kadar hafifti ki önce rüzgâr sandım.  
+Elif'ti. Hasan'ın torunu. Ayakları çıplak, dudakları mor.  
+**Elif:** Keçiyle uyumuşum. Uyandım, saçım buz olmuş.  
+Zehra'nın evi yaylanın öbür ucunda. Elif o yolu yürüyemezdi.  
+Ellerimi yanaklarına koydum. Ne yaptığımı bilmiyordum. Yalnızca topladım.  
+Isı geldi. Kolayca, kovadan dökülen su gibi. Elif avuçlarımın arasında uyudu.  
+Sabah ahırın kapısını Hasan açtı. Bir şey demedi.  
+Kulübeyle ahırın arasındaki duvara bakıyordu. Taşlar buz kesmişti.  
+Duvarın dibinde üç kuzu. Birbirine sokulmuş, kıpırdamıyorlardı.  
+**Hasan:** Bu gece ahır niye soğudu, evlat?  
+Cevap veremedim. Hasan da cevap beklemedi.  
+Defterimi açtım. Son sayfanın kenarında, benim yazmadığım bir satır:  
+*(Annenin yazısı)* Borç: üç kuzu.  
+Annemin el yazısı. Mürekkebi tazeydi.  
 
-*Defter sayfası:* Donan çocuk Elif'i ilk alevinle ısıttın. Isı ahırın duvarından geldi: duvar soğudu, üç kuzu öldü. Defterde BORÇ yazdı: başka yerden ısı alırsan borcun artar ve çevrene daha çok kurt gelir. Uyuyunca borç azalır; baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin.
+*Defter sayfası:* İlk alev avucumda yandı. O gece donan Elif'i ısıttım. Sabah ahırın duvarı buz kesmişti; üç kuzu ölmüştü. Defterde annemin eliyle bir satır belirdi: "Borç: üç kuzu."
 
 ### Ateş ve kurt
 
 #### Hikâye sahnesi (`ates_kurt`)
 
 Kurtlar ateşi görünce dağıldı.  
-Ama meranın kenarında Hasan duruyordu. Her şeyi görmüştü.  
+Biri gitmedi. Ateşin öbür yanına oturdu, bana baktı. Sonra o da gitti.  
+Meranın kenarında Hasan duruyordu. Her şeyi görmüştü.  
 **Hasan:** O {buyu} dediğin şeyi kimseye gösterme, evlat.  
 **Hasan:** On iki yıl önce bunun için insan astılar.  
+**Hasan:** Ahırı da kimseye anlatmadım. Anlatmam da.  
 Ertesi gün meydandan geçerken konuşmalar kesiliyordu.  
-Biri, yasak bir şey gördüğünü fısıldıyordu.  
+Pınarın taşında yeni bir ferman vardı. Aynı mühür.  
 **Muhtar Ayşe:** Dikkat et. Herkes Hasan kadar dilini tutmaz.  
 
-*Defter sayfası:* Kurtlar ateşi görünce dağıldı. Hasan uzaktan bakıp bir dua mırıldandı. Köyde biri yasak bir şey gördüğünü fısıldıyor.
+*Defter sayfası:* Kurtlar ateşi görünce dağıldı; biri gitmeden önce ateşin öbür yanında oturup bana baktı. Hasan gördü ve sustu. Pınarda yeni bir ferman var.
 
 ### Köyün konuşması
 
 **Görev: Köyün konuşması** — Muhtar Ayşe
-> Köy avucundaki alevi konuşuyor. Kimi korkuyor, kimi merak ediyor. Muhtar Ayşe senden açıklama bekliyor.
+> Köy avucundaki alevi konuşuyor. Üstelik sayımcı muhafızlarla geri dönüyor. Muhtar Ayşe senden açıklama bekliyor.
 
-*Bittiğinde:* Bazıları artık sana farklı bakıyor. Büyü hem kapı açıyor hem kapı kapatıyor.
+*Bittiğinde:* Sayımcı muhafızlarla geri dönüyor. Ayşe: "Kurtları dağıt, sonra bu köyden git."
 
 #### Hikâye sahnesi (`t_fisilti`)
 
-Meydanda herkes sustu. Ayşe yanıma geldi.  
+Meydanda herkes sustu. Ayşe yanıma geldi. Elinde mühürlü bir kâğıt.  
 **Muhtar Ayşe:** Ellerinde bir alev gördüler. Köy konuşuyor.  
-**Ben:** Ben kimseye zarar vermem.  
-**Muhtar Ayşe:** Biliyorum. Ama köy korkunun akıl yürütmesini sevmez.  
-Biraz uzakta Fadime kolunu bağlamış, bakıyordu. Veli kapısına çekilmişti. Nuri ise merakla gülümsedi.  
+**Muhtar Ayşe:** Bu da sabah geldi. Sayımcı geri dönüyor. Bu kez muhafızlarla.  
+Biraz uzakta Fadime kolunu bağlamış, bakıyordu. Veli kapısının önündeydi; kapatmadı.  
 > **SEÇİM: Köye ne anlatırsın?**
 > - *Her şeyi açıkça anlatırım.*
 >   **Ben:** Defterimi ve alevi anlatacağım. Saklayacak bir şeyim yok.
 >   **Muhtar Ayşe:** Cesursun. Herkes dinleyecek mi bilmem.
 > - *Korkulacak bir şey olmadığını söylerim.*
 >   **Ben:** Zarar vermem. Kimsenin kapısına gelmem.
->   **Dülger Veli:** Kapıma gelme yeter.
+>   **Dülger Veli:** Kapıma gel. Bu sefer açarım.
 > - *Yarın meydanda küçük bir alev gösteririm.*
 >   **Ben:** Yarın meydanda küçük bir alev yakacağım. Kendi gözünüzle görün.
->   **Ressam Nuri:** Ben geleceğim. Yakından çizmek isterim.
-**Muhtar Ayşe:** Zaman geçer. Bazıları alışır, bazıları alışmaz.  
+>   **Ressam Nuri:** Ben geleceğim. Bu kez bir insan çizeceğim.
+**Muhtar Ayşe:** Sayımcı dönmeden işini bitir. Kurtları dağıt, sonra bu köyden git.  
+**Muhtar Ayşe:** Seni saklarız. Ama sonsuza kadar saklayamayız.  
 
-*Defter sayfası:* Bazıları artık sana farklı bakıyor. Büyü hem kapı açıyor hem kapı kapatıyor.
+*Defter sayfası:* Sayımcı muhafızlarla geri dönüyor. Ayşe: "Seni saklarız. Ama sonsuza kadar saklayamayız."
 
 ### Kurtlar nereden geliyor?
 
@@ -416,8 +464,8 @@ Biraz uzakta Fadime kolunu bağlamış, bakıyordu. Veli kapısına çekilmişti
 > - **Karaca:** Bir karaca. Yazın ortasında donmuş; tüyleri kırağı tutmuş.
 > - **Yarık:** Yarıktan soğuk bir hava esiyor. İçeriden derin bir uğultu geliyor.
 > - **İzler:** Kurt izleri karacanın izlerinin üstüne basıyor. Avlarının peşinden inmişler.
-Kurtlar aç değil. Avları kaçıyor; onlar da peşinden aşağı iniyor.  
-Avlarını donduran ise başka bir şey.  
+Karacanın yanına çöktüm. Kırağı, gölgemin düştüğü yerde daha kalındı.  
+Onu sırtıma aldım. Zehra bir şey bilirdi.  
 
 *Bittiğinde:* İzler korunun kuzeyinde, eski bir kaya yarığında bitiyor. Yarığın ağzında, yazın ortasında donmuş bir karaca yatıyor; tüyleri kırağı tutmuş. Kurtlar avlarının peşinden aşağı inmiş.
 
@@ -437,8 +485,8 @@ Hasan izleri koruda gösterdi. Hepsi kuzeye gidiyordu, hepsi aynı yönde.
 #### Görev sahnesi (`akyele_haber`)
 
 **Şifacı Zehra:** Yazın donmuş bir karaca, öyle mi?  
-Uzun süre sustu.  
-**Şifacı Zehra:** Kuzeyde ısı çekiliyor. Önce otlar gider, sonra karacalar, sonra kurtlar iner.  
+Uzun süre sustu. Gözü bir an ellerime kaydı.  
+**Şifacı Zehra:** Kurtlar soğuğun peşinden iner. Soğuk nereye giderse onlar da oraya.  
 **Şifacı Zehra:** Sürüyü Akyele dediğimiz yaşlı bir dişi yönetiyor. Boynunda beyaz bir yele var.  
 **Şifacı Zehra:** O düşerse sürü dağılır. Yoksa her gece yenisi gelir.  
 
@@ -450,7 +498,7 @@ Zehra donmuş karacayı inceledi. Eli bir an titredi.
 **Şifacı Zehra:** Soğuk dışarıdan gelmemiş. İçeriden gelmiş.  
 **Ben:** Ne demek bu?  
 **Şifacı Zehra:** Birisi ısıyı çekmiş. Yavaş yavaş, canlıdan.  
-Annemin defterindeki çizim aklıma geldi.  
+Merhemin kokusu hâlâ ellerimdeydi. Zehra ellerime bakmamaya çalışıyordu.  
 
 *Defter sayfası:* Zehra karacayı inceledi. Soğuk yerden değil, içeriden gelmiş.
 
@@ -465,7 +513,8 @@ Annemin defterindeki çizim aklıma geldi.
 
 Hasan yavruyu bana uzattı. Kulakları kara, gözleri hâlâ yarı kapalı.  
 **Hasan:** Adı Karabaş. Sana güvenecek.  
-Yavru kolumda uyudu. İlk kez bu köyde biri bana sadece güvendi.  
+Yavru kolumda uyudu. Kıvrıldı, sokuldu. Hiç titremedi.  
+İlk kez bu köyde biri benden hiçbir şey istemeden yanımda durdu.  
 
 *Defter sayfası:* Karabaş artık seninle.
 
@@ -474,18 +523,19 @@ Yavru kolumda uyudu. İlk kez bu köyde biri bana sadece güvendi.
 **Görev: Kazık yontmak** — Demirci Kemal
 > Akyele'nin inine gitmeden önce Kemal'in yonttuğu kazıkları al ve ucunu sivrilt.
 
-*Bittiğinde:* Kemal sana ilk kez dedi ki: "Çırak olabilirsin. Önce dön."
+*Bittiğinde:* Kemal sana deri bir kolluk verdi: "Mürekkep üç gün durur. Deri ömür boyu. Çırak olabilirsin. Önce dön."
 
 #### Hikâye sahnesi (`t_hazirlik`)
 
 Kemal kazıkları bir demete bağlamıştı. Ucunu elimle yontmamı istedi.  
 **Demirci Kemal:** Akyele'nin inine mi gidiyorsun?  
-**Ben:** Evet.  
-**Demirci Kemal:** Akyele zeki. Kazığı sağa değil, ayak izine koy. Dönersen anlatırsın.  
-Sonra eliyle omzuma dokundu. İlk kez.  
+**Ben:** Evet. Sonra da köyden.  
+**Demirci Kemal:** Akyele zeki. Kazığı sağa değil, ayak izine koy.  
+Sonra örsün altından bir deri kolluk çıkardı. Kalın, işlenmiş.  
+**Demirci Kemal:** Kolunu bununla sar. Mürekkep üç gün durur. Deri ömür boyu.  
 **Demirci Kemal:** Çırak olabilirsin. Önce dön.  
 
-*Defter sayfası:* Kemal sana ilk kez dedi ki: Çırak olabilirsin. Önce dön.
+*Defter sayfası:* Kemal sana deri bir kolluk verdi: "Mürekkep üç gün durur. Deri ömür boyu. Çırak olabilirsin. Önce dön."
 
 ### Sürünün başı
 
@@ -502,9 +552,10 @@ Sürü kuzeye kaçtı. Bir süre uzaktan ulumaları geldi; sonra sustular.
 > *Oyuncu bakınır: İnin dibinde bir şey parlıyor.*
 > - **Kor:** Karın içinde sönmemiş bir kor. Avucuma aldım: sıcak, ama yakmıyor.
 Annemin yaprağındaki çizimin aynısı. Ortası parlayan, yuvarlak bir taş.  
-Kuzeyde bir şey ısıyı çekiyor. Bu taş da bir zamanlar oradaydı.  
+Avucumda bir süre ısındı. Sonra soğudu. Isısı bir yere gitmişti.  
+Elim ilk kez sıcaktı.  
 
-*Defter sayfası:* Akyele düştü, sürü dağıldı. Ama donmuş karacayı unutamıyorsun: kuzeyde bir şey ısıyı çekiyor, ve annenin defterindeki çizimin aynısı olan kor taşı şimdi senin cebinde.
+*Defter sayfası:* Akyele düştü, sürü dağıldı. İninin dibindeki kor taşı annenin yaprağındaki çizimin aynısı. Avucumda ısındı, sonra soğudu; elim ilk kez sıcaktı.
 
 ### Annenin mektubu
 
@@ -512,15 +563,20 @@ Kuzeyde bir şey ısıyı çekiyor. Bu taş da bir zamanlar oradaydı.
 
 Sabah kapımda Zehra vardı. Elinde mühürlü bir mektup.  
 **Şifacı Zehra:** Bunu da annen bıraktı. "Ateşi öğrendiğinde ver," dedi.  
+**Şifacı Zehra:** Bir şey daha var. Ayşe söylemememi istedi. Ama senin hakkın.  
+**Şifacı Zehra:** Annen buraya yalnız gelmemişti. Kucağında bir çocuk vardı. Yedi yaşında, hasta.  
+**Şifacı Zehra:** O kış yaylada kuzular dondu. Hasan unutmadı.  
+Hiçbir şey hatırlamıyordum. Ne bu köyü, ne Zehra'yı. Yalnız buz gibi elleri.  
 Mühürde küçük bir terazi vardı. Ölçerlerin işareti. Kırdım.  
 *(Annenin yazısı)* Isıyı çeken biri var. Kuzeyde değil, aramızda.  
 *(Annenin yazısı)* Karaçam'daki tüccar Selim'e git. Kimin için çalıştığını o bilir.  
 Kâğıt sararmıştı. Ama son satırın mürekkebi tazeydi.  
-Sanki biri onu, geçen kış eklemişti.  
-**Şifacı Zehra:** Yolun açık olsun. Taşpınar seni unutmaz.  
+Biri onu geçen kış eklemişti. Annemin eliyle.  
+**Şifacı Zehra:** Sayımcı yarın sabah burada. Ayşe yolu açık tutacak. Git.  
+**Şifacı Zehra:** Yolun açık olsun. Taşpınar seni bir kez unuttu. İkinci kez unutmaz.  
 ### ▌Bölüm 1 sona erdi — Sırada: Karaçam
 
-*Defter sayfası:* Zehra annenin bıraktığı mühürlü mektubu sana verdi: "Isıyı çeken biri var. Kuzeyde değil, aramızda. Karaçam'daki tüccar Selim'e git; kimin için çalıştığını o bilir." Bölüm 1 burada bitiyor. Yeni kural: VER (Defter → Büyüler → Büyü kaynağı).
+*Defter sayfası:* Zehra sırrını açtı: annem on iki yıl önce buraya kucağında bir çocukla gelmiş, o kış kuzular donmuş. Mektupta: "Isıyı çeken biri var. Kuzeyde değil, aramızda. Karaçam'daki tüccar Selim'e git." Son satırın mürekkebi taze.
 
 ## Bölüm 2: Karaçam
 
@@ -537,13 +593,14 @@ Yazın ortası. Ama yolun kenarında kar var.
 > - **Kar:** Kar, şehrin içine doğru kalınlaşıyor. Soğuk dışarıdan değil, içeriden geliyor.
 Çarşıda kehribar renginde taşlar satılıyor. Yanlarından geçince elim ısınıyor.  
 Bir sepet taş, bir yük odundan pahalı. Yine de herkes alıyor.  
-Han kapısında bir kadın sazını akort ediyordu.  
+Han kapısında bir kadın sazını akort ediyordu. Parmak uçları beyaz bir tozla kaplı.  
+Kapının pervazına Taşpınar'daki fermanın aynısı çakılmış. Aynı mühür.  
 **Hancı Yaren:** Yolcu, kuzeyden mi geldin? Yok… kuzeyden gelen kalmadı zaten.  
 **Ben:** Selim adında bir tüccar arıyorum.  
 **Hancı Yaren:** Selim mi? Çarşının en sıcak dükkânı onunki.  
 **Hancı Yaren:** Ama sorulardan hoşlanmaz. Ben de sormam; o yüzden iyi anlaşırız.  
 
-*Defter sayfası:* Yazın ortasında Karaçam'ın sokaklarında kar var; herkes kürk giymiş. Çarşıda kehribar renginde taşlar satılıyor, yanlarından geçince elin ısınıyor. Hancı Yaren seni Selim'in dükkânına yolladı.
+*Defter sayfası:* Yazın ortasında Karaçam'ın sokaklarında kar var; herkes kürk giymiş. Çarşıda ısı çeken kehribar taşlar satılıyor. Han kapısında saz akort eden Yaren'in parmak uçları beyaz bir tozla kaplı.
 
 ### Kar tanesi mührü
 
@@ -563,13 +620,15 @@ Arkadaki sandığa bir sepet taş taşıdı. Bir taş yere düştü; eğilip ald
 > - **Taş:** Sıcak. Ama avucumu ısıtmıyor; avucumdan bir şey çekiyor.
 > - **Mum:** Mumun alevi dik yanmıyor. Taşlara doğru eğiliyor.
 > - **Mühür:** Sandığın üstünde lacivert bir mühür: bir kar tanesi. Ayazkale'nin mührü.
-Bu taşlar ısı tutmuyor. Isı çekiyor.  
+Taşı sandığa bıraktım. Avucum bıraktıktan sonra da üşüdü.  
+Mektuptaki satır aklıma geldi. Annemin eliyle, taze mürekkeple:  
 *(Annenin yazısı)* Isıyı çeken biri var. Kuzeyde değil, aramızda.  
 **Tüccar Selim:** Bir şey diyeceğim. Sonra hiç konuşmadık.  
 **Tüccar Selim:** Her gece bir arabamı soyuyorlar. Hep dolu olanı.  
 **Tüccar Selim:** Haydutlar hangisinin dolu olduğunu nereden biliyor? Bunu bulursan, sorularını konuşuruz.  
+**Tüccar Selim:** Hanın sazına kulak ver. Yaren her kervanın ne taşıdığını bilir. Bildiğini de söylemez.  
 
-*Defter sayfası:* Kor taşları ısıyı tutmuyor, çekiyor; mumun alevi bile onlara eğiliyor. Sandıklarda Ayazkale'nin kar tanesi mührü. Selim annenin adını duyunca sustu; bir şey biliyor. Önce haydutların dolu arabaları nasıl bildiğini bulmanı istiyor.
+*Defter sayfası:* Kor taşları avucumdan ısı çekiyor; mumun alevi bile onlara eğiliyor. Sandıklarda Ayazkale'nin kar tanesi mührü. Selim annemin adını duyunca sustu. Önce haydutların dolu arabaları nasıl bildiğini bulmamı istiyor.
 
 ### İşaretli arabalar
 
@@ -583,14 +642,13 @@ Develer uyuyor. Bekçi kapının dibinde horluyor.
 > *Oyuncu bakınır: Yarın yola çıkacak arabalar burada.*
 > - **Araba:** Bu araba dolu. Tekerleğin iç yüzünde tebeşirle çizilmiş küçük bir çarpı.
 > - **Kapı:** Ahır kapısının dibinde tebeşir tozu. Ayak izleri hanın içine gidiyor.
-> - **Balkon:** Han balkonunda bir mum hâlâ yanıyor. Biri avluyu seyrediyor.
-Dolu arabalar işaretli. İşareti koyan handan çıkmış, hana geri girmiş.  
-Balkondaki mum söndü.  
+> - **Balkon:** Han balkonunda bir mum hâlâ yanıyor. Biri avluyu seyrediyor. Yanında bir sazın sapı.
+Balkondaki mum söndü. Kapanan kapının arkasından tek bir tel tınladı.  
 **Tüccar Selim:** Tebeşir mi? Hanın içinden?  
 **Tüccar Selim:** İşaretleri silmeyeceğiz. Bırak gelsinler. Kervan yarın gece çıkıyor.  
 **Tüccar Selim:** Sen de işaretli arabada ol.  
 
-*Defter sayfası:* Dolu arabaların tekerleğinde tebeşirle çizilmiş bir çarpı. İşareti koyan handan çıkıp hana geri girmiş; balkonda biri avluyu seyrediyordu. Selim işaretleri silmedi: kervan çıkacak, sen işaretli arabada olacaksın.
+*Defter sayfası:* Dolu arabaların tekerleğinde tebeşirle çizilmiş bir çarpı. Balkonda biri avluyu seyrediyordu; kapanan kapının ardından bir saz teli tınladı. Selim işaretleri silmedi: kervan çıkacak, ben işaretli arabada olacağım.
 
 ### Selim'in sözü
 
@@ -617,10 +675,12 @@ Haydutlardan biri kaçarken heybesini düşürdü.
 Uzun süre sustu. Sonra sesini alçalttı.  
 **Tüccar Selim:** Annen on iki yıl önce tezgâhıma bir taş koydu. Mumu yanına tuttu.  
 **Tüccar Selim:** "Bunlar ısıyı yerden çalıyor," dedi. Bir hafta sonra kayboldu.  
+**Tüccar Selim:** Yalnız değildi. Yanında saraydan biri vardı. Uzun kaftanlı. Konuşan hep oydu.  
+Sormak istedim. Selim tezgâhın örtüsünü çekti; dükkân kapanmıştı.  
 **Tüccar Selim:** Şehrin altında eski bir sarnıç var. Ölçerlerden biri hâlâ orada saklanıyor.  
 **Tüccar Selim:** Suyun sesini takip et.  
 
-*Defter sayfası:* Haydudun heybesinde bir not: "Kuzeye, Kayhan Bey'in adamlarına." Selim sözünü tuttu: annen on iki yıl önce buradaydı, taşların ısıyı yerden çaldığını ilk o anladı. Şehrin altındaki sarnıçta bir Ölçer saklanıyor.
+*Defter sayfası:* Haydudun heybesinde bir not: "Kuzeye, Kayhan Bey'in adamlarına." Selim sözünü tuttu: annem on iki yıl önce buradaymış, yanında saraydan uzun kaftanlı biriyle. Şehrin altındaki sarnıçta bir Ölçer saklanıyor.
 
 ### Su
 
@@ -644,11 +704,11 @@ Ağladı. Sonra defterin boş bir sayfasına yazmaya başladı.
 Defterime yeni bir sayfa eklendi: SU.  
 **Usta Derya:** Isı Loncası çocuklara on iki yaşında bir kalıp dövmesi yapar. Kalıp güç verir; gücü Büyük Ocak'tan çeker.  
 **Usta Derya:** Sen dövmesizsin. Annen seni bu yüzden sakladı. Lonca dövmesizi hesapta tutamaz.  
-**Usta Derya:** Dövmeci Karaçam'da. Kendi rününü yazabilirsen ona kendi dövmeni yaptırırsın. Lonca kalıbı hızlıdır ama her gün dünyaya borç yazar.  
-**Usta Derya:** Isı Loncası her ay kuzeye boş taş yollar, dolu taş geri alır.  
-**Usta Derya:** Kayıtları depoda tutarlar. O defteri getir; ne olduğunu orada göreceğiz.  
+**Usta Derya:** Ellerin. Ver bakayım.  
+Ellerimi tuttu. Zehra gibi; bir şey arar gibi. Sonra bıraktı.  
+**Usta Derya:** Yarın gel. Sana annenin hesabını anlatacağım. Bir kısmını.  
 
-*Defter sayfası:* Usta Derya, annenin defterine SU sayfasını ekledi: "Su ısıyı emer, taşır ve geri verir." Artık Su çalışabilirsin; ateşle birleşince buhar olur. Yeni kural: TUT ve büyüyü yazıyla çevirme (Büyüler → Deney).
+*Defter sayfası:* Usta Derya annemin el yazısını tanıdı ve ağladı. Defterime SU sayfasını ekledi. Ellerimi tuttu, bir şey arar gibi.
 
 ### Annem yaşıyor
 
@@ -668,14 +728,19 @@ Kaç sepet boş gitti, kaç sepet dolu döndü.
 Bu kayıtları annem tutmuş. Geçen aya kadar.  
 En altta başka bir el, başka bir mürekkep:  
 "Ölçer L. Soğuk Ocak'ta çalıştırılıyor. Kaçarsa taş akışı durur."  
+Altında bir mühür. Terazinin üstünde bir alev. Taşpınar'ın pınarındaki mühür.  
+Annemin satırlarıyla Vezir Sungur'un mührü aynı sayfada. Yan yana. On iki yıldır.  
 On iki yıl öldüğünü sandım.  
 Annem yaşıyor. Kuzeyde, Ayazkale'de.  
+**Usta Derya:** Sana söylediğim gibi. Hesabı iki kişi yazdı.  
+**Ben:** Neden dönmedi? On iki yıl. Bir mektup bile.  
+**Usta Derya:** Bunu ona sor. Ben yalnız suyun sesini bilirim.  
 **Usta Derya:** Geçit karla kapalı. Ama kar kurtlarından korkmuyorsan yol var.  
 **Usta Derya:** Bir de geçidin ağzında Kayhan'ın gümrükçüsü var. Loncanın beratı olmadan geçeni geri çevirmez; donmaya bırakır.  
 **Usta Derya:** Berat ucuz değil. Selim'e git; parayı nasıl çoğaltacağını o bilir.  
 ### ▌Bölüm 2 sona erdi — Sırada: Ayazkale
 
-*Defter sayfası:* Loncanın kayıtlarını geçen aya kadar annen tutmuş. En altta başka bir el: "Ölçer L. Soğuk Ocak'ta çalıştırılıyor." On iki yıl boyunca öldüğünü sandığın annen kuzeyde, Ayazkale'de. Kar geçidinin yolu açıldı (yayladan kuzeye), ama geçidin gümrüğü loncanın beratını ister (150 bakır, lonca kâtibi). Bölüm 2 burada bitiyor.
+*Defter sayfası:* Loncanın kayıtlarını geçen aya kadar annem tutmuş. En altta: "Ölçer L. Soğuk Ocak'ta çalıştırılıyor." Yanında Vezir Sungur'un mührü. Büyük Ocak'ın hesabını iki kişi yazmış; biri annem. Annem yaşıyor, Ayazkale'de.
 
 ### İlk dövme (yan hikâye)
 
@@ -750,6 +815,189 @@ Arabalarım avluda dinleniyor. Korumalarım sıcak çorba içiyor.
 
 *Defter sayfası:* Karaçam'da kendi kervansarayın var. Karaçam'dan çıkan ve Karaçam'a giden kervanlara pusu daha az kurulur.
 
+### Gece Kedileri (yan hikâye)
+
+**Görev: Kesilen kese** — Tüccar Selim
+> Çarşıda bir çocuk keseni kesip damlara kaçtı. Selim güldü: "Gece Kedileri. Peşinden gidersen ya keseni bulursun ya da onları."
+
+#### Hikâye sahnesi (`gk_kese`)
+
+Kesemi kesen el o kadar hızlıydı ki önce rüzgâr sandım. Sonra belim hafifledi.  
+Bir çocuk. Tezgâhların arasından, bir çardaktan, bir damdan. Peşinden gittim.  
+Damların üstünde bir başka şehir var. Çamaşır ipleri, kiremitler, sessiz ayaklar.  
+**Kedi yavrusu:** Abla! Peşimden geldi, bırakmadı!  
+Bacanın gölgesinden bir kadın çıktı. Saçı kısa, gözleri sarı, elinde benim kesem.  
+**Kedi Sırma:** Kedileri izleyen kediyi görür. Keseni al. Bir bakır fazlası var; yorulmuşsundur.  
+**Kedi Sırma:** Biz Lonca'dan çalarız, Aşağı mahalleye veririz. Kışın orada çocuklar donar.  
+**Kedi Sırma:** Ayakların iyi. Elin de iyiyse yarın gece gel.  
+
+*Defter sayfası:* Keseni kesen çocuk beni damlara, Gece Kedileri'ne götürdü. Başları Sırma, Lonca'dan çaldığını yoksula dağıttığını söylüyor.
+
+### Kedinin sınavı (yan hikâye)
+
+**Görev: Kedinin sınavı** — Kedi Sırma
+> Sırma: "Kedilere girmek istiyorsan Lonca kâtibinin mührünü getir. Uyurken, belinden. Kimse uyanmayacak."
+
+#### Hikâye sahnesi (`gk_sinav`)
+
+Kâtibin odası deponun üstünde. Kapısı kilitsizdi. Bunu o gece garip bulmadım.  
+Mührü belinden aldım. Kâtip bir kez döndü, bir şey mırıldandı, uyumaya devam etti.  
+**Kedi Sırma:** Gördünüz mü? Elinde mühür, nefesi düzgün. Kedi bu.  
+Damdaki çocuklar güldü. Biri bana bir kedi tüyü uzattı.  
+> **SEÇİM: Kedilere neden katılıyorsun?**
+> - *Aşağı mahalle için.*
+>   **Ben:** Donan çocukları gördüm. Taşpınar'da da donuyorlardı.
+>   **Kedi Sırma:** O zaman bizdensin.
+> - *Lonca'yı içeriden görmek için.*
+>   **Ben:** Lonca'nın ne sakladığını görmek istiyorum.
+>   **Kedi Sırma:** Dürüst bir yalancı. Bunu da severiz.
+**Kedi Sırma:** Üç gün sonra ambar. Hazırlan.  
+
+*Defter sayfası:* Kâtibin mührünü aldım. Sırma beni Kedilere kabul etti. Kâtibin kapısı kilitsizdi; bunu kimse garip bulmadı.
+
+### Ambar gecesi (yan hikâye)
+
+**Görev: Ambar gecesi** — Kedi Sırma
+> Kediler bu gece Lonca'nın ambarından kor taşı çalacak, Aşağı mahallenin üşüyen evlerine dağıtacak. Kapıdaki muhafızlar senin işin.
+
+#### Hikâye sahnesi (`gk_ambar`)
+
+Muhafızlar düştü. Kediler sandıkları açtı; torbalar doldu.  
+Ambarın arka kapısı aralıktı. Sırma, "Şans," dedi. Ben de öyle sandım.  
+Aşağı mahalle. Yamuk evler, isli pencereler, kapıda bekleyen çocuklar.  
+Her eve bir taş bıraktık. Kadınlar taşı ocağın yanına koydu, ellerini üstüne tuttu.  
+Bir kız taşı yanağına bastırdı ve güldü. Sırma arkasını döndü; ağladığını görmeyeyim diye.  
+**Kedi Sırma:** Lonca bunu bir yılda yapmadı. Biz bir gecede yaptık.  
+
+*Defter sayfası:* Lonca ambarından taş çaldık, Aşağı mahallenin evlerine dağıttık. Ocaklar ilk gece ısındı.
+
+### Soğuyan mahalle (yan hikâye)
+
+**Görev: Soğuyan mahalle** — Kedi Sırma
+> Bir hafta geçti. Sırma'nın sesi titriyor: "Aşağı mahallede çocuklar hastalanıyor. Gel, bak."
+
+#### Hikâye sahnesi (`gk_soguk`)
+
+Bir hafta sonra Aşağı mahallenin kapıları kapalıydı. Pencerelerde kırağı.  
+> *Oyuncu bakınır: Bir evin içi.*
+> - **Ocak:** Ocağın yanındaki taş parlıyor. Ocak sönmüş. Taşın çevresinde bir halka kırağı.
+> - **Çocuk:** O kız. Yanağında taşın bıraktığı soluk bir iz. Öksürüyor.
+> - **Kiriş:** Kirişte bir kâğıt: "Fazla taşları Perşembe alırım. İyi para. — Aracı."
+Taşlar ısı vermiyordu. Çekiyordu. Selim'in tezgâhındaki mum gibi, her şey onlara eğiliyordu.  
+**Kedi Sırma:** Ben bunu bilmiyordum. Yemin ederim, bilmiyordum.  
+Taşları evlerden tek tek topladık. Torbalar ağırdı.  
+**Kedi Sırma:** Fazla taşlarımızı her ay bir aracı alırdı. İyi para verirdi. Kime sattığını hiç sormadım.  
+**Kedi Sırma:** Perşembe gecesi hanın avlusunda. Bu sefer soracağım.  
+
+*Defter sayfası:* Bir hafta sonra Aşağı mahalle her zamankinden soğuktu. Taşlar ısı vermiyor, çekiyordu. Kedilerin fazla taşını alan aracı da Lonca'ya çalışıyormuş.
+
+### Kedinin hesabı (yan hikâye)
+
+**Görev: Kedinin hesabı** — Kedi Sırma
+> Kedilerin fazla taşlarını alan aracı bu gece hanın avlusunda taşları teslim alacak. Sırma onun kim olduğunu görmek istiyor. Yanında adamları var.
+
+#### Hikâye sahnesi (`gk_son`)
+
+Aracının adamları kaçtı. Aracı kaçamadı. Kürkünün altında Lonca kâtiplerinin cüppesi.  
+**Aracı:** Bana dokunursanız ambarın kapısı bir daha açılmaz.  
+**Kedi Sırma:** Açık bırakan sizdiniz.  
+**Aracı:** Tabii ki biz. Taşlar evleri boşaltır, dolar. Dolu taşları biz geri alırız. Kuzeye gider.  
+**Aracı:** Siz çalarsınız, Lonca dolu taş toplar. Herkes kazanır. Aşağı mahalle hariç.  
+> *Oyuncu bakınır: Aracının defteri.*
+> - **Mühür:** Her sayfada aynı mühür: terazinin üstünde bir alev. Sungur'un mührü.
+> - **Han:** "Ayda üç araba, Yaren'in hanından. İşaretler tamam."
+> - **Pay:** "Taşpınar sayımcısı Bedri: on sepet. Soğuk bildirimleri için."
+Taşpınar'dan buraya kadar aynı defter. Aynı mühür. Aynı hesap.  
+> **SEÇİM: Defteri kime verirsin?**
+> - *Derya'ya, hesabı çözsün.*
+>   **Ben:** Derya bu hesabı okur.
+>   **Kedi Sırma:** Okusun. Kediler de okumayı öğrenir.
+> - *Selim'e, kervanlarını korusun.*
+>   **Ben:** Selim'in arabalarını bunlar seçiyor.
+>   **Kedi Sırma:** Tüccar bize borçlu kalsın. İyi.
+**Kedi Sırma:** Kediler bir daha Lonca'nın kapısından girmeyecek. Kendi kapımızı açacağız.  
+
+*Defter sayfası:* Aracının defterinde Lonca'nın mührü, Yaren'in hanından giden arabalar ve Taşpınar'daki sayımcının payı vardı. Ambarın kapısını Kedilere Lonca'nın kendisi açmış.
+
+### Sarnıç Okulu (yan hikâye)
+
+**Görev: Sarnıçtaki ders** — Usta Derya
+> Derya: "Sarnıçta yalnız değilim. Kolu boş çocuklar var. Bugün onlara sen ders ver; ateşi nasıl topladığını göster."
+
+#### Hikâye sahnesi (`so_ders`)
+
+Sarnıcın en kuru kemerinin altında beş çocuk. Kolları boş. Ellerinde tebeşir.  
+**Usta Derya:** Bu çocuklar Lonca'nın sayımından kaçtı. Burada sayı yok. Ders var.  
+Avucumu açtım. Nefes al, topla, bırakma. Bir ateş böceği kadar ışık.  
+Çocuklar sustu. Biri, en küçüğü, elini ışığa uzattı ve geri çekmedi.  
+**Melek:** Lonca'nın dövmesi bundan büyük alev verir. Benim kuzenim bir ahırı yakar.  
+**Usta Derya:** Verir. Sonra her gün bir yerden alır. Kimden aldığını söylemez.  
+Kenarda bir oğlan, Toprak, çizdiğim rünü tebeşirle duvara kopyaladı. Bir kerede, kusursuz.  
+**Usta Derya:** Toprak benim en iyi öğrencim. Konuşmaz; bakar.  
+
+*Defter sayfası:* Derya sarnıçta kolu boş çocuklara gizlice rün öğretiyor. Ateşi nasıl topladığımı gösterdim. Toprak çizdiğim rünü bir kerede kopyaladı.
+
+### Kayıp öğrenci (yan hikâye)
+
+**Görev: Kayıp öğrenci** — Usta Derya
+> Okulun en hırslısı Melek sabah derse gelmedi. Derya'nın yüzü bembeyaz: "Lonca bugün dövme kapısını açtı."
+
+#### Hikâye sahnesi (`so_melek`)
+
+Lonca'nın kapısında uzun bir kuyruk. On iki yaşında çocuklar, yanlarında anneleri.  
+Melek kuyruğun ortasındaydı. Yalnız. Kolunu şimdiden sıvamıştı.  
+**Melek:** Gitme deme. Sen kolay söylersin. Senin ateşin var.  
+> **SEÇİM: Melek'e ne dersin?**
+> - *Avucunda alevi göster.*
+>   Avucumu açtım. Alev küçüktü ama benimdi.
+>   **Ben:** Bu kimseden almıyor. Yavaş gelir. Gidince geri gelmez.
+> - *Kararı ona bırak.*
+>   **Ben:** Karar senin. Ama dövmeden sonra bir daha dövmesiz olamazsın.
+>   Melek kuyruğa baktı. Kuyruk ona bakmadı.
+Melek kuyruktan çıktı. Elimi tuttu. Sarnıca kadar bırakmadı.  
+**Melek:** Yarın belki. Bugün değil.  
+
+*Defter sayfası:* Melek dövme kuyruğundaydı. Güç istiyordu; Lonca hızlı veriyordu.
+
+### Sarnıç baskını (yan hikâye)
+
+**Görev: Sarnıç baskını** — Usta Derya
+> Muhafızlar sarnıcın gizli kapısından iniyor. Kapıyı bilen yalnız okul. Çocuklar arkada; muhafızları sen karşıla.
+
+#### Hikâye sahnesi (`so_baskin`)
+
+Muhafızlar çekildi. Biri giderken gizli kapının taşına bastı; nerede olduğunu biliyordu.  
+O kapıyı okul dışında kimse bilmiyordu.  
+**Usta Derya:** Biri söyledi.  
+Çocuklar Derya'nın eteğine sarılmış ağlıyordu. Melek bile.  
+Toprak kenarda duruyordu. Gözü kurdu. Elleri cebindeydi.  
+
+*Defter sayfası:* Muhafızlar sarnıcın gizli kapısını biliyordu. Biri onlara söylemişti. O gece ağlamayan tek çocuk Toprak'tı.
+
+### Muhbir (yan hikâye)
+
+**Görev: Muhbir** — Usta Derya
+> Baskın gecesi ağlamayan tek çocuk Toprak'tı. Derya'nın en sevdiği öğrenci. Akşam hanın arka kapısına gittiğini gördüler.
+
+#### Hikâye sahnesi (`so_toprak`)
+
+Hanın arka kapısında Toprak. Cebinden üç kor taşı çıkardı, bana uzattı.  
+**Toprak:** Ninem için. Her baskından sonra üç taş.  
+Katlanmış bir kâğıt da çıkardı. Yazı iri, emir gibi.  
+"Dövmesiz çocukların ellerini yokla. En soğuk eller kimin? Bildir. Vezir'in emri."  
+**Toprak:** En soğuk eller seninkiydi. Seni de söyledim.  
+Taşpınar'daki sayımcının defteri. Soğuk nerede başlarsa. Bu da aynı arama.  
+> **SEÇİM: Toprak'a ne yaparsın?**
+> - *Affederim, okula dönsün.*
+>   **Ben:** Ninene taşı ben bulurum. Isı vermeyen taşı değil.
+>   Toprak ilk kez ağladı.
+> - *Derya'ya bırakırım.*
+>   **Ben:** Kararı Derya verir.
+>   Derya onu kovmadı. Ama bir daha en öne oturtmadı.
+**Usta Derya:** Okul burada kalamaz. Karaçam artık bizi biliyor.  
+
+*Defter sayfası:* Muhbir Toprak'tı. Ona taş veren adam dövmesiz çocukların ellerini yoklatıyordu: en soğuk eller kimin? Toprak beni de söylemiş.
+
 ## Bölüm 3: Ayazkale
 
 ### Kar geçidi
@@ -804,9 +1052,9 @@ Saz. Han kapısında akort edilen o saz.
 **Aşçı Gülizar:** Kulede bir kadın var. On iki yıldır.  
 **Aşçı Gülizar:** Geceleri duvarlara formül yazıyor. Muhafızlar siliyor; o yine yazıyor.  
 **Aşçı Gülizar:** Kardeşim geçitte dondu. Kayhan'ın ocağı yüzünden.  
-**Aşçı Gülizar:** Bu gece sana kulenin merdivenini göstereceğim. Sessiz ol.  
+**Aşçı Gülizar:** Kuleye çıkmadan önce bir şey gör. Yarın sabah kapıya yardım kervanı geliyor.  
 
-*Defter sayfası:* Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: "Karaçam hanından. Bu ay üç dolu araba." Altında bir saz çizimi. Gülizar'ın kardeşi geçitte Kayhan'ın soğuğuyla öldü; sana kulenin gizli merdivenini gösterecek.
+*Defter sayfası:* Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: "Karaçam hanından. Bu ay üç dolu araba." Altında bir saz çizimi. Gülizar'ın kardeşi geçitte öldü. Kuleye çıkmadan önce Sungur'un yardım kervanını görmemi istiyor.
 
 ### Gizli merdiven
 
@@ -825,7 +1073,7 @@ Dar bir merdiven. Her basamakta biraz daha soğuk.
 Yukarıdan ayak sesleri. Gülizar kolumu çekti.  
 **Aşçı Gülizar:** Üç muhafız var. Yarın gece. Hazırlan.  
 
-*Defter sayfası:* Kulenin dibindeki duvarlar annenin el yazısıyla dolu. Bir cümle sürekli yazılıp silinmiş: "Çekilen ısı bir yere toplanır. Bu ocağı kim besliyor?" Yukarıda üç muhafız var.
+*Defter sayfası:* Kulenin dibindeki duvarlar annemin el yazısıyla dolu: "Çekilen ısı bir yere toplanır. Bu ocağı kim besliyor?" Yukarıda üç muhafız var.
 
 ### Annem
 
@@ -840,27 +1088,28 @@ Bu ezgiyi bilirim. Çocukken, uyumadan önce…
 Merdivenin başında üç muhafız. Biri döndü.  
 **Ben:** Şimdi.  
 
-*Bittiğinde:* Annen seni görünce önce tanımadı. Sonra defteri gördü. "Ateşi buldun. Suyu da. Şimdi ayazı öğren: ayaz bir madde değil, ısının yokluğu. Isıyı bir yerden çekersen başka yere gider." Sonra fısıldadı: "Kayhan sadece taşıyıcı. Asıl ocak Ardıç'ın altında."
+*Bittiğinde:* Annen seni görünce önce tanımadı. Sonra defteri gördü. "Neden?" diye sordun. "Çünkü kolunda dövme yoktu," dedi. "Bunu herkesten saklamam gerekiyordu. Senden de."
 
 #### Hikâye sahnesi (`a_anne`)
 
 Kapının ardında, pencerenin önünde bir kadın duruyordu.  
-Arkası dönüktü. Omuzları hatırladığımdan dar.  
+Arkası dönüktü. Saçında ak vardı. Benim hatırladığım kadında yoktu.  
 **Ben:** Anne?  
-Döndü. Bana baktı. Tanımadı.  
-Defteri uzattım. Kendi el yazısını görünce elleri durdu.  
-**Annem:** Ateşi buldun. Suyu da.  
-**Annem:** {ad}…  
-On iki yıl sonra annemin elini tuttum. Soğuktu.  
-**Annem:** Şimdi ayazı öğren. Ayaz bir madde değil; ısının yokluğu.  
-*(Annenin yazısı)* Isıyı bir yerden çekersen, başka bir yere gider.  
-Defterime yeni bir sayfa eklendi: AYAZ.  
-**Annem:** Beni kimse kaçırmadı. Kendimi buraya kilitledim.  
-**Annem:** Büyük Ocak ısıyı gelecek yazlardan ödünç alıyor. Bu borcun faturası uzayan kış.  
-**Annem:** Borcun bir kısmını kendi bedenime yazdım. Böylece fatura herkese bir anda gelmedi.  
-**Annem:** Beni buradan çıkarırsan o borç bir anda ödenir. Önce ocağı kapatmanın bir yolunu bulmalıyız.  
+Döndü. Yüzüme baktı; kapıdaki muhafıza bakar gibi.  
+Bu anı on iki yıl boyunca yüz kez kurdum. Hiçbirinde bana yabancı gibi bakmıyordu.  
+Defteri uzattım. Elim titremedi. Buna ben de şaştım.  
+Parmakları sayfanın yırtık köşesine gitti. Onu ben yırtmıştım, yedi yaşımda.  
+**Annem:** {ad}.  
+Adımı soru gibi söylemedi. Özür gibi söyledi.  
+Elimi tuttu. Elleri buz gibiydi. Yangın gecesindeki gibi.  
+**Ben:** Neden?  
+On iki yılın bütün soruları o tek kelimeye sığdı.  
+**Annem:** Çünkü kolunda dövme yoktu. Bunu herkesten saklamam gerekiyordu.  
+**Annem:** Senden de.  
+Defterime bir sayfa sıkıştırdı. Okumadım. Ona bakıyordum.  
+**Annem:** Bu gece burada kal. Sana anlatabildiğim kadarını anlatayım.  
 
-*Defter sayfası:* On iki yıl sonra annenin elini tuttun. Soğuktu. "Ayaz bir madde değil," dedi, "ısının yokluğu." Defterine AYAZ sayfası eklendi. Kaçtığını anlamasınlar diye önce Soğuk Ocak kapanmalı. Yeni kural: BAĞLA (Büyüler → Büyü kaynağı).
+*Defter sayfası:* On iki yıl sonra annemin elini tuttum. Buz gibiydi. "Neden?" diye sordum. "Çünkü kolunda dövme yoktu. Bunu herkesten saklamam gerekiyordu. Senden de."
 
 ### Soğuk Ocak
 
@@ -872,9 +1121,10 @@ Defterime yeni bir sayfa eklendi: AYAZ.
 Soğuk Ocak bir ocak değil. Taşlarla çevrili, mavi bir ışık.  
 Yaklaştıkça avuçlarımdaki sıcaklık çekiliyor. Nefesim donup yere düşüyor.  
 **Kayhan Bey:** Demek mutfaktaki yamak sendin.  
-**Kayhan Bey:** Bu ocak dört şehri ısıtıyor, çocuk. Kapatırsan kim donar, biliyor musun?  
-**Annem:** Kimse donmayacak. Isı geldiği yere dönecek.  
-**Annem:** Ben formülü bozarım. Sen onu oyala.  
+**Kayhan Bey:** Bu ocak taşları doldurur, taşlar dört şehri ısıtır. Kapatırsan kim donar, biliyor musun?  
+**Annem:** Kimse donmayacak. Taşları dolduran yanını bozacağım. Kilit yerinde kalır.  
+**Kayhan Bey:** Kilit mi? On iki yıldır benim ocağımın başında oturan bir tutsaktın, Ölçer.  
+**Annem:** Öyle sandın. Sen onu oyala.  
 
 *Bittiğinde:* Kayhan dizlerinin üstüne çöktü; Soğuk Ocak çatlayarak sustu. Kalenin buzları ilk kez damladı. Kayhan'ın son sözleri: "Ben sadece taşıyıcıyım. Taşları Vezir Sungur alır. On iki yıl önce Ardıç'ı yakan da onun ocağıydı."
 
@@ -884,14 +1134,68 @@ Mavi ışık titredi. Çatladı. Sustu.
 Bir ses duydum. Tıp. Sonra bir tane daha.  
 Kalenin buzları damlıyor. On iki yıldır ilk kez.  
 **Kayhan Bey:** Ben yalnızca taşıyıcıyım. Taşları Vezir Sungur alır.  
-**Kayhan Bey:** On iki yıl önce Ardıç'ı yakan da onun ocağıydı.  
-**Annem:** Ben burada kalacağım. Bu kalenin insanları bir kışı daha ocaksız geçiremez.  
+**Kayhan Bey:** On iki yıl önce Ardıç'ı yakan da onun ocağıydı. Sor annene; hesabını kim yazdı?  
+Annem gözlerini kaçırdı. Bunu ilk kez gördüm.  
+**Annem:** Ben burada kalacağım. Kilidi bırakamam. Nedenini Ardıç'ta anlayacaksın.  
 **Annem:** Sana toprağı vereyim. Toprak sabırlıdır; ısıyı derinde saklar.  
 Defterime yeni bir sayfa eklendi: TOPRAK.  
 **Annem:** Bir şey daha. Karaçam hanındaki kadın… Ona sırtını dönme.  
 ### ▌Bölüm 3 sona erdi — Sırada: Ardıç
 
-*Defter sayfası:* Soğuk Ocak sustu; Ayazkale'nin buzları ilk kez damladı. Kayhan: "Taşları Vezir Sungur alır. Ardıç'ı yakan da onun ocağıydı." Annen kalıp kalenin insanlarına bakacak; sana TOPRAK sayfasını verdi ve Karaçam hanındaki kadına karşı uyardı. Bölüm 3 burada bitiyor.
+*Defter sayfası:* Soğuk Ocak sustu; Ayazkale'nin buzları ilk kez damladı. Kayhan: "Ardıç'ı yakan Sungur'un ocağıydı. Sor annene; hesabını kim yazdı?" Annem gözlerini kaçırdı ve kilidin başında kaldı. Bana TOPRAK sayfasını verdi, Karaçam hanındaki kadına karşı uyardı.
+
+### Gülizar'ın kardeşi (yan hikâye)
+
+**Görev: Geçitteki araba** — Aşçı Gülizar
+> Gülizar: "Kardeşim Ilgaz geçen kış geçitte dondu. Arabası hâlâ orada; kurtlar başında. Onu göremedim. Sen git."
+
+#### Hikâye sahnesi (`gz_gecit`)
+
+Kurtlar dağıldı. Karın altında bir araba. Brandası yırtık, tekerleği kırık.  
+> *Oyuncu bakınır: Ilgaz'ın arabası.*
+> - **Ilgaz:** Sürücü yerinde bir adam. Gülizar'ın gözleri. Kırağı tutmuş.
+> - **Ok:** Sırtında bir ok. Tüyü kırmızı. Soğuk onu öldürmemiş.
+> - **Çanta:** Koltuğun altında deri bir çanta. Ağzı mühürlü. Mühürde küçük bir terazi.
+Ölçerlerin terazisi. Çantayı açmadım. Gülizar'a götürecektim.  
+Ilgaz'ın gözlerini kapattım. Karı yüzünden sildim.  
+
+*Defter sayfası:* Ilgaz'ın arabası geçitte, karın altında. Sırtında kırmızı tüylü bir ok vardı. Soğuk onu öldürmemişti.
+
+### Okun sahibi (yan hikâye)
+
+**Görev: Okun sahibi** — Aşçı Gülizar
+> Ilgaz'ın sırtında bir ok vardı. Tüyü kırmızı. Kalede kimin oku kırmızı tüylü, bul.
+
+#### Hikâye sahnesi (`gz_ok`)
+
+Gülizar oku uzun uzun tuttu. Ağlamadı. Ocağın ateşini harladı.  
+**Aşçı Gülizar:** Kırmızı tüy gümrükçünün. Geçidin ağzında beratı soran adam.  
+**Aşçı Gülizar:** Kardeşim kervan sürmüyordu sadece. Bir şey kaçırıyordu. Hep gülerdi.  
+Kilerdeki muhafızın lafını Gülizar dinlemişti: Lonca, Ölçer L.'nin mektuplarını durdurtuyormuş.  
+**Aşçı Gülizar:** On bir yıl. Kulenin kadını her yıl bir mektup yazdı. Kardeşim her yıl birini kaçırdı.  
+**Aşçı Gülizar:** Sonuncusunda yakalandı.  
+Gülizar bıçağı bileylemeye başladı. Elini tuttum. Bıçağı bıraktı.  
+
+*Defter sayfası:* Ok geçidin gümrükçüsünündü. Lonca ona Ölçer L.'nin mektuplarını durdurmasını emretmiş. Ilgaz onları kaçırıyormuş.
+
+### On bir mektup (yan hikâye)
+
+**Görev: On bir mektup** — Aşçı Gülizar
+> Ilgaz'ın arabasındaki deri çantada mühürlü mektuplar var. Gülizar açmadı: "Hepsinin üstünde senin adın var."
+
+#### Hikâye sahnesi (`gz_mektup`)
+
+Çantada on bir mektup. Her birinin üstünde benim adım. Bir yıl, bir yıl.  
+*(Annenin yazısı)* Sekiz yaşındasın. Dişin düştü mü? Ben burada bir pencereyi ısıtmayı öğrendim.  
+*(Annenin yazısı)* On yaşındasın. Çoban sana keçi sağmayı öğretti mi? Ben her gün kilidi sayıyorum.  
+*(Annenin yazısı)* On iki yaşındasın. Lonca geldiyse ahıra saklan. Çoban bilir.  
+Biliyordu. Çoban biliyordu. Hiç söylemedi.  
+*(Annenin yazısı)* On beş yaşındasın. Ellerin hâlâ soğuk mu? Özür dilerim. Bunu sana ben yaptım.  
+*(Annenin yazısı)* On sekiz yaşındasın. Geliyorsan, Zehra'ya uğra. Ona bir not yolladım.  
+On iki yıl "Bir mektup bile yazmadı" demiştim. Her yıl yazmış.  
+Mektupları defterimin arasına koydum. Defter ilk kez ağırlaştı.  
+
+*Defter sayfası:* On bir mektup, her yıl bir tane. Hepsi bana yazılmış. Annem her yıl yazmış.
 
 ## Bölüm 4: Ardıç
 
@@ -929,13 +1233,16 @@ Yıkıntıların arasında yaşlı bir kadın ateş yakmış.
 > - **Ağaç:** Şehre adını veren ardıç. Kökünden yanıyor; ateş yukarıdan değil, aşağıdan gelmiş.
 > - **Koşanlar:** Ellerinde kovalar, yangına doğru koşanlar. Ölçerler. Kaçmıyorlar; söndürmeye gidiyorlar.
 **Kül Ana:** Ölçerler yangını söndürmeye koştu. Sungur onları kundakçı diye astırdı.  
+**Kül Ana:** Ama yangını onlar söndürmedi. Bir kadın kucağında bir çocukla ateşin ortasına yürüdü.  
+**Kül Ana:** Yangın söndü. Çocuk buz gibiydi. Kadın onu kürküne sardı, kaçtı.  
+Yangının ortasında buz gibi eller. Annemin değil. Benimkiler.  
 **Kül Ana:** Annen bu sayfayı bana bıraktı. "Çocuğum gelirse ver," dedi.  
 *(Annenin yazısı)* Şimşek en kolay yolu seçer: suyu, metali, ıslak teni.  
 Defterime yeni bir sayfa eklendi: ŞİMŞEK.  
 O gece Kül mahallesinde bir saz çaldı.  
 Bu ezgiyi Karaçam'da, bir han kapısında duymuştum.  
 
-*Defter sayfası:* Kül Yangını gökten gelmedi; sarayın altından, Sungur'un ilk ocağından çıktı. Ölçerler yangını söndürmeye koştu ve kundakçı diye asıldı. Kül Ana sana annenin son sayfasını verdi: ŞİMŞEK. Gece mahallede tanıdık bir saz çaldı. Yeni kural: EĞER (Büyüler → Büyü kaynağı).
+*Defter sayfası:* Kül Yangını sarayın altından, Sungur'un ilk ocağından çıktı. Yangını Ölçerler söndürmedi: bir kadın kucağında bir çocukla ateşin ortasına yürüdü, yangın söndü, çocuk buz gibiydi. Kül Ana bana annemin son sayfasını verdi: ŞİMŞEK.
 
 ### Sazın sahibi
 
@@ -959,7 +1266,7 @@ Avucunu açtı. İçinde saç telleri, iple bağlanmış. Ay ay.
 **Hancı Yaren:** Kızımı bulursan…  
 Cümlesini bitirmedi. Ben de sormadım.  
 
-*Defter sayfası:* Arabaları Yaren işaretlemiş, mektupları o yazmış: kızı yedi yaşından beri saray mutfağında, Sungur'un elinde. Her ay bir tutam saç; bu ay gelmedi. Yaren avludan dehlize inen yolu gösterdi; muhafızların nöbet çizelgesini saray kâtibinin yeğeni satıyor (250 bakır).
+*Defter sayfası:* Arabaları Yaren işaretlemiş: kızı yedi yaşından beri saray mutfağında, Sungur'un elinde. Her ay bir tutam saç; bu ay gelmedi. Yaren dehlize inen yolu gösterdi.
 
 ### Dehlizin ağzı
 
@@ -989,159 +1296,169 @@ Avlunun dibinde, nöbetçilerin bile bakmadığı bir kapı.
 Taşpınar'ın kırağısı, Karaçam'ın karı, Ayazkale'nin buzu.  
 Hepsinin ısısı buraya gelmiş.  
 
-*Defter sayfası:* Yaren'in kızını mutfakta buldun; Kül Ana'nın torunları onu annesine götürdü. Avlunun dibinde dehlizin kapısı: taşlarda kırağı, ama hava sıcak. Bütün ülkenin ısısı buraya akıyor.
+*Defter sayfası:* Yaren'in kızını mutfakta buldum; Kül Ana'nın torunları onu annesine götürdü. Dehlizin kapısında taşlar kırağılı ama hava sıcak. Bütün ülkenin ısısı buraya akıyor.
 
-### Bahar
+### Ocak'ın kalbi
 
 **Görev: Büyük Ocak** — Kül Ana
-> Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. "Isı yok olmaz," diyor gülümseyerek. "Benim ocağıma gelir."
+> Dehlizin dibinde Büyük Ocak: bütün ülkenin ısısını içine çeken mavi bir girdap. Başında Vezir Sungur. "Senin yüzünü on iki yıldır arıyorum," diyor.
 
 #### Savaştan önce (`buyuk_once`)
 
 Dehlizin dibinde Büyük Ocak. Mavi bir girdap; ortası kor gibi yanıyor.  
 Başında uzun kaftanlı bir adam. Avuçları ocağa uzanmış, buz mavisi.  
-**Vezir Sungur:** Ölçerin çocuğu. Annen de bir zamanlar buraya kadar gelmişti.  
+**Vezir Sungur:** Ölçerin çocuğu. Senin yüzünü on iki yıldır arıyorum.  
+**Vezir Sungur:** Annen de bir zamanlar buraya kadar gelmişti. Seni kucağında taşıyarak.  
 **Vezir Sungur:** Isı yok olmaz. Benim ocağıma gelir.  
 **Vezir Sungur:** Bedelini başkaları öder.  
 **Ben:** O ısı senin değil.  
 **Vezir Sungur:** Isı kimin ki? Toplayanın olur.  
 
-*Bittiğinde:* Ocak çatladığında içindeki ısı patlamadı; dağıldı. Dehlizden çıktığında Ardıç'ın üstüne ılık bir yağmur yağıyordu. Kuzeyde Ayazkale'nin buzları çözülüyor, Taşpınar'da kayısılar yeniden çiçek açacak. Ateş sönmemişti; yalnız evinden uzaktaydı. Şimdi döndü.
+*Bittiğinde:* Sungur dizlerinin üstüne çöktü. Ocak'ı kırmak için elini kaldırdın; kolunun içinde bir şey Ocak'la birlikte kıpırdadı. Kırmadın.
 
 #### Hikâye sahnesi (`d_bahar`)
 
-Ocak çatladı.  
-Isı patlamadı. Dağıldı. Bir nefes gibi, dehlizden yukarı.  
-Dışarı çıktığımda Ardıç'ın üstüne ılık bir yağmur yağıyordu.  
-Kuzeyde Ayazkale'nin buzları akıyor. Annem pencereyi açmıştır.  
-Karaçam'da, bir han kapısında, bir kız annesinin sazını akort ediyor.  
-Taşpınar'da kayısılar çiçek açtı. Hasan sürüyü yaylaya çıkardı; kuzu eksilmedi.  
-> *Oyuncu bakınır: Yolun kenarında.*
-> - **Çiçek:** Kayaların arasında bir çiçek. Karın içinden çıkmış.
-Kış gitti. Ama defterdeki borç satırı silinmedi.  
-Annemin defterinin son sayfasına bir hesap yazılmıştı. Yeni bir sayfa açıldı.  
-Hikâye burada bitmiyor. Her büyünün hesabını artık ben tutacağım.  
-### ▌Bölüm 4 sonu — Defterin yeni bir sayfası açıldı
+Sungur dizlerinin üstüne çöktü. Muhafızları dehlizden kaçtı.  
+Ocak'a yürüdüm. Mavi girdap yüzüme vurdu. Kırmak için elimi kaldırdım.  
+**Vezir Sungur:** Kır. Kırarsan on iki yılın borcu bir anda gelir.  
+**Vezir Sungur:** Nereye geleceğini biliyor musun? Ocak hesabı en yakındaki açık hesaba yazar.  
+Elim havada kaldı. Kolumun içinde bir şey kıpırdadı. Ocak'ın uğultusuyla aynı anda.  
+**Vezir Sungur:** Gördün mü? Seni tanıyor.  
+Elimi indirdim. Ocak'ı kırmadım. Sungur'u Kül Ana'nın torunlarına bıraktım.  
+Dehlizden çıktığımda Ardıç'ın üstünde hava titriyordu. Kış bitmemişti.  
+Defterimi açmam gerekiyordu. Annemin bana söyleyemediği her şey orada yazılıydı.  
 
-*Defter sayfası:* Büyük Ocak kırıldı. Isı patlamadı, dağıldı. Ardıç'a ılık bir yağmur yağdı, Ayazkale'nin buzları çözüldü, Taşpınar'da kayısılar çiçek açtı. Ama defterin yeni bir sayfası açıldı: her büyünün hesabı orada yazılı. Hikâye burada bitmiyor.
+*Defter sayfası:* Sungur yenildi ama Ocak'ı kırmadım. "Kırarsan borç bir anda gelir," dedi, "en yakındaki açık hesaba." Elimi kaldırdığımda kolumun içinde bir şey Ocak'la birlikte kıpırdadı.
 
-## Bölüm 5: Eksik Rün
-
-### Kayıt defteri
+### Defterin planı
 
 #### Hikâye sahnesi (`e_kayit`)
 
-Ocak kırıldı. Isı bir yerden gelmişti.  
-Defterimi açtım. Son sayfada bir hesap vardı: alınan ısı, verilen ısı.  
-*(Annenin yazısı)* Ödenmeyen şeyin adı borçtur. Dünya hesabı unutmaz.  
-Aradaki fark kırmızı yazılmıştı. Bunu kimin ödeyeceğini bilmiyordum.  
+Kül mahallesinde, ateşin başında defterimi açtım. Bir sayfa kendiliğinden ısınmıştı.  
+Alınan ısı, verilen ısı. Yıllara bölünmüş bir hesap. Annemin el yazısı.  
+En altta, mürekkebi yeni bir satır:  
+*(Annenin yazısı)* Ocak kırılamazsa ve ben düşersem: borcun tamamı {ad}'ın hesabına.  
+Defteri kapattım. Ateş harlıydı. Ellerim yine de ısınmadı.  
+Defterdeki ses beni Taşpınar'dan buraya adım adım getirmişti. Şimdi neden olduğunu biliyordum.  
 
-*Defter sayfası:* Ocak kırıldı ama ısı bir yerden gelmişti. Annenin defterinin son sayfasında bir hesap belirdi: alınan ısı, verilen ısı. Aradaki fark BORÇ.
+*Defter sayfası:* Defterin son sayfasında annemin eliyle bir hesap ve yeni bir satır: "Ocak kırılamazsa ve ben düşersem: borcun tamamı benim hesabıma." Defterdeki ses beni buraya bu yüzden getirmiş.
 
-### Lonca'nın hesabı
+### Kurtların sebebi
 
 #### Hikâye sahnesi (`e_hesap`)
 
-Lonca yıllardır çevreden ısı çekiyordu. Hiç geri vermiyordu.  
-Her çekilen avuç dolusu ısı bir yere yazılıyordu. O yer ben değildim, başkalarıydı.  
+Büyü yaptım. Çevreden çektim. Bir ağaç kurudu, bir kuyunun suyu buz tuttu.  
+Her çekişte defterin kenarına bir satır düştü. Annemin eliyle. Hiç şaşmadan.  
+**Usta Derya:** Karaçam'dan geldim. Okulun çocuklarıyla. Sungur yenildi diye duyduk.  
 **Usta Derya:** Soğuk bir yere yığılır. Yığılan yer önce kar tutar, sonra kurt çağırır.  
-Kurtların neden çoğaldığını şimdi biliyorum.  
+**Ben:** Taşpınar'a ben geldiğimde kurtlar da geldi.  
+Derya cevap vermedi. Vermemesi yetti.  
 
-*Defter sayfası:* Lonca yıllardır çevreden ısı çekiyordu ve hiç geri vermiyordu. Borç büyüdükçe soğuk şimdi bir yere yığılmıştı. Hesabı kimse ödememişti.
+*Defter sayfası:* Her çekişimi defter annemin eliyle yazıyor. Derya okulun çocuklarıyla Ardıç'a geldi. Soğuk yığıldığı yere kurt çağırır; Taşpınar'a ben geldiğimde kurtlar da gelmişti.
 
-### Sungur'un izi
+### Derinin altındaki yazı
 
 #### Hikâye sahnesi (`e_sungur`)
 
 Dövmeci kolumu sildi, sonra mürekkebi bastı. Deri kızardı.  
-Lonca kalıbında küçük bir işaret vardı. Sungur'un işareti.  
-Güç hemen geldi. Borç da hemen yazıldı.  
-Bu işaret borcu hep başkasına yazıyor. Benim kalıbım bunu yapmayacak.  
+Mürekkep tenime değince kolumun içinde bir şey kıpırdadı. Dövmenin altında, eski bir çizgi.  
+**Dövmeci Tolga:** Bu ne? Senin kolunda zaten bir yazı var. Mürekkepsiz. Derinin altında.  
+Lonca kalıbında küçük bir işaret vardı: Sungur'un mührü. Altımdaki çizgide de aynısı.  
+Biri bana çok önce bir hesap açmıştı. Kalıp onu tanıdı.  
 
-*Defter sayfası:* Dövme ışıldadı. Lonca kalıbında Sungur'un işareti var: borcu hep başkasına yazan bir imza.
+*Defter sayfası:* Dövmeci kolumda mürekkepsiz, derinin altında bir yazı buldu. Lonca kalıbındaki Sungur mührü onu tanıdı: biri bana çok önce bir hesap açmış.
 
 ### Kendi rünün
 
 #### Hikâye sahnesi (`e_kendi`)
 
-Bir büyüye kendi adımı verdim. Defter onu kabul etti.  
-*(Annenin yazısı)* Adını koyduğun şey senindir. Başkasının kalıbını giymene gerek yok.  
+Bir büyüye kendi adımı verdim. Defter durdu. İlk kez bir şey yazmadı.  
+Sonra benim el yazımla bir satır belirdi. Benim. Annemin değil.  
 Lonca'nın yasakladığı rün açıldı: DÖN. Aldığını geri verir, sonra yine alır.  
-Borç yok. Güç yavaş geliyor ama kalıyor.  
+Defterdeki ses bir hesap tutuyordu. Ben bir cümle yazabiliyordum.  
 
-*Defter sayfası:* Kendi adını verdiğin büyü artık senin. Lonca'nın yasakladığı döngü rünü, DÖN, sana açıldı.
+*Defter sayfası:* Bir büyüye kendi adımı verdim. Defterde ilk kez benim el yazımla bir satır belirdi. DÖN açıldı.
 
 ### Sungur'un planı
 
 #### Hikâye sahnesi (`e_plan`)
 
-Borcumu ödedim. Sayfa temizdi.  
-**Usta Derya:** Sungur son Ocak'ı kıracak. Bütün soğuğu tek bir kente yığacak.  
-O kentin halkı borcun bedelini ödeyecek. Sungur hiçbir şey ödemeyecek.  
-Planın açığını gördüm: o da ödemeyi başkasına yazıyor.  
+Borcumu ödedim. Sayfa temizdi. Sungur'u Kül Ana'nın torunları bir mahzende tutuyordu.  
+**Vezir Sungur:** Hesabın temiz. Ben de tam bunu istiyordum.  
+**Vezir Sungur:** On iki yıl önce annenle bu Ocak'ı birlikte kurduk. Ülke açtı. Biz ısı bulduk.  
+**Vezir Sungur:** Ocak taştı, şehir yandı. Annen taşan borcu en yakındaki açık hesaba yazdı.  
+**Vezir Sungur:** Sana. Yedi yaşındaydın. Yangın o gece senin sayende söndü.  
+**Vezir Sungur:** Bütün borcu sana yazarsam dört şehir bir daha donmaz. Bir kişi, bir ülkeye karşı.  
+**Vezir Sungur:** Annenin planı da buydu. Defterine sor.  
+Sormama gerek yoktu. Defter bunu bana bir hafta önce söylemişti.  
 
-*Defter sayfası:* Borcunu ödeyince Sungur'un planı açıldı: son Ocak'ı kıracak, bütün soğuğu bir kente yığacaktı. Ödemeyi sana bırakacaktı.
+*Defter sayfası:* Sungur anlattı: Ocak'ı annemle birlikte kurmuşlar. Yangın gecesi annem taşan borcu bana yazmış; yangın benim sayemde sönmüş. Sungur bütün borcu bana yazmak istiyor. Annemin eski planı da buymuş.
 
-### Kanıt
+### Aramızda
 
 #### Hikâye sahnesi (`e_kanit`)
 
-Üç kanıtım var.  
-Birincisi: borç kayıtları. İkincisi: annemin sayfaları. Üçüncüsü: kendi rünüm.  
-Hepsi aynı şeyi söylüyor: ısıyı çekersen geri vermelisin.  
-Sungur bunu inkâr ederse rünlerle gösteririm.  
+Kolumdaki kendi rünüm ısındı. Borçsuz. Aldığını geri veriyor.  
+Sabah Kül mahallesine bir kervan girdi. Başında Yaren. Yanında kızı.  
+**Hancı Yaren:** Zehra yolladı. Annen geçen kış ona bir not yazmış. Mektubu ben taşıdım.  
+Notu açtım. Annemin eliyle, mektuptaki son satırla aynı mürekkep:  
+*(Annenin yazısı)* Çocuğum geliyor. Isıyı çeken o. Ona ateşi öğret ki geri vermeyi de öğrensin.  
+Kuzeyde değil, aramızda. Üç bölge boyunca bir hain aramıştım.  
+Annem Zehra'yı benden korumamıştı. Beni kendimden korumaya çalışmıştı.  
+Üç şeyim var: borç kayıtları, annemin sayfaları ve kendi rünüm. Sungur'un karşısına çıkacağım.  
 
-*Defter sayfası:* Üç kanıtın var: borç kayıtları, annenin sayfaları, kendi yazdığın rün. Hepsi aynı şeyi söylüyor.
+*Defter sayfası:* Yaren, annemin Zehra'ya yazdığı notu getirdi: "Çocuğum geliyor. Isıyı çeken o. Ona ateşi öğret ki geri vermeyi de öğrensin." Kuzeyde değil, aramızda: bendim.
 
 ### Final seçimi
 
 #### Hikâye sahnesi (`e_final`)
 
-Sungur'un karşısına kanıtlarla çıktım. Elimde kayıtlar, kolumda kendi rünüm vardı.  
-**Vezir Sungur:** Soğuk doğal bir şey. Ben kimseden bir şey çalmadım.  
-> **SEÇİM: Hangi kanıtı gösteriyorsun?**
+Ocak'ın başına döndük. Kül Ana, Derya, Yaren, okulun çocukları. Sungur ellerinden bağlı.  
+**Vezir Sungur:** Soğuk doğal bir şey. Ben kimseden bir şey çalmadım. Ödünç aldım.  
+> **SEÇİM: Ne gösteriyorsun?**
 > - *Borç kayıtları*
->   **Ben:** Lonca her yıl ısı çekti, hiç geri vermedi. İşte kayıtlar.
->   Ölçerler kayıtları okudu. Sungur sustu.
+>   **Ben:** Ödünç aldınız ama hiç geri vermediniz. İşte Lonca'nın on iki yılı.
+>   Derya kayıtları okudu. Sungur sustu.
 > - *Annemin sayfaları*
->   **Vezir Sungur:** Bir kadının defteri. Ölçülmemiş sözler.
->   Haklıydı: sayfalar hesabı göstermiyordu. Kayıtları göstermeliydim.
+>   **Vezir Sungur:** Annenin sayfaları mı? O sayfaları ikimiz yazdık.
+>   Haklıydı. Sayfalar onun da hesabıydı.
 > - *Kendi rünüm*
 >   **Vezir Sungur:** Bir dövme neyi kanıtlar?
->   Rünüm borçsuz olduğunu gösterir, Lonca'nın borcunu değil.
-**Vezir Sungur:** Peki, ısıyı geri vermek mümkün olsaydı neden kimse yapmadı?  
-> **SEÇİM: Hangi kanıtı gösteriyorsun?**
+>   Rünüm benim borçsuz olduğumu gösterir, Lonca'nın borcunu değil.
+**Vezir Sungur:** Isıyı geri vermek mümkün olsaydı neden kimse yapmadı?  
+> **SEÇİM: Ne gösteriyorsun?**
 > - *Kendi rünüm*
 >   **Ben:** Yaptım. Rünüm aldığını geri veriyor. İşte borçsuz bir büyü.
->   Sungur rünün çalıştığını gözleriyle gördü.
+>   Çocuklar rünün parladığını gördü. Sungur da gördü.
 > - *Borç kayıtları*
 >   **Vezir Sungur:** Kayıtlar yapılmadığını gösterir, yapılamayacağını değil.
 > - *Annemin sayfaları*
 >   **Vezir Sungur:** Sayfa yazmakla iş bitmez.
-**Vezir Sungur:** Ya senin annen? Kendini kilitledi. Bunu neden yaptı?  
-> **SEÇİM: Hangi kanıtı gösteriyorsun?**
+**Vezir Sungur:** Ya annen? Seni bıraktı, kendini kilitledi. Bir planın parçası olduğunu bilmiyor muydun?  
+> **SEÇİM: Ne gösteriyorsun?**
 > - *Annemin sayfaları*
->   **Ben:** Ocağı sizin elinize vermemek için. Sayfalarında planınız yazılı.
->   Ölçerler sayfaları okudu ve başlarını salladı.
+>   **Ben:** Kilit, borcun bana akmasını kesiyordu. On iki yıl. Sayfalarında yazıyor.
+>   Kül Ana sayfaları aldı, uzun uzun okudu, başını salladı.
 > - *Borç kayıtları*
 >   **Vezir Sungur:** Annenin kararını kayıtlar açıklamaz.
 > - *Kendi rünüm*
 >   **Vezir Sungur:** Bunun annenle ne ilgisi var?
 **Ben:** Aldığını geri ver. Ödemeyi başkasına yazma.  
-Sungur susmadı. Ama Ocak'ın başındaki Ölçerler önce ona değil, bana baktı.  
+**Vezir Sungur:** Peki sen? Bütün borç zaten sende duruyor. Ne yapacaksın?  
+Ocak'ın uğultusu bir an kesildi. Kimse konuşmadı. Hepsi bana bakıyordu.  
 *(Annenin yazısı)* Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır.  
 > **SEÇİM: Seçim benimdi.**
 > - *Ertele*
->   Borcu ertelemeyi seçtim. Annem kilitli kalacak, Ocak yanmaya devam edecek.
+>   Borcu erteledim. Annem kilidi taşımaya devam edecek. Ocak yanacak.
 >   *(Annenin yazısı)* Biraz zaman kazandın. Bu zaman bir gün biter.
 > - *Borcu kendi hesabıma yaz*
->   Borcu kendi hesabıma yazdım. Annem kilitten çıktı. Bedelini bundan sonra ben taşıyacağım.
+>   Borcu kendi hesabıma yazdım. Herkesin planladığını, bu kez kendim seçerek.
 >   *(Annenin yazısı)* Bunu sana yaptırmak istemezdim. Ama yalnız değilsin.
 > - *Borcu herkese yay (DÖN)* (şart: don_ilk)
->   DÖN rününü Ocak'ın üstüne yazdım. Borç herkese eşit paylaştı; kimseyi ezmedi.
+>   DÖN rününü Ocak'ın üstüne yazdım. Borcun taşıyıcısı, borcun yazarı oldu.
 >   *(Annenin yazısı)* Yasaklı rün. Lonca bunu hiç unutmayacak.
 
-*Defter sayfası:* Sungur'un karşısına kanıtlarla çıktın. Seçim senindi: ocağı kapatmak ya da dengeyi yeniden kurmak.
+*Defter sayfası:* Ocak'ın başında Sungur'un karşısına kanıtlarla çıktım. Bütün borç zaten bendeydi. Seçim benimdi.
 
 ### Sonrası
 
@@ -1151,54 +1468,133 @@ Ertesi gün kar yağmadı, yağmur da yağmadı.
 Hava olması gerektiği gibiydi. Kayısılar çiçek tuttu, kurtlar dağa döndü.  
 Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım."  
 *(Annenin yazısı)* Bu defterin yeni sayfaları artık senin elinde. Yaz.  
+### ▌Bölüm 4 sonu — Defterin açık kalıyor
 
 #### Sonuç (seçime göre) (`e_sonra_ertele`)
 
 Bir hafta hava düzgündü. Sonra sabahları yine kırağı düşmeye başladı.  
-Ocak yanmaya devam ediyor. Annem hâlâ Ayazkale'de, kilitli.  
-Borcu erteledim. Fatura bir gün yine gelecek.  
+Ocak yanmaya devam ediyor. Annem hâlâ Ayazkale'de, kilidin başında.  
+Her ay ona bir mektup yazıyorum. Yaren taşıyor. Bu kez cevap geliyor.  
 Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım."  
 *(Annenin yazısı)* Zaman kazandın. Onu boşa harcama. Yaz.  
+### ▌Bölüm 4 sonu — Defterin açık kalıyor
 
 #### Sonuç (seçime göre) (`e_sonra_hesap`)
 
 Annem kilitten çıktı. Taşpınar'a birlikte döndük.  
-Her sabah avucum buz gibi uyanıyorum. Borç artık benim hesabımda.  
+Her sabah avucum buz gibi uyanıyorum. Borç artık bilerek benim hesabımda.  
 Ama kış geri çekildi. Kayısılar çiçek tuttu, kurtlar dağa döndü.  
 Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım."  
 *(Annenin yazısı)* Bunu yalnız taşımayacaksın. Defterin yeni sayfalarına birlikte yazarız.  
+### ▌Bölüm 4 sonu — Defterin açık kalıyor
 
 #### Sonuç (seçime göre) (`e_sonra_yay`)
 
 Isı herkese eşit paylaştı. O yıl herkes biraz üşüdü, kimse ölmedi.  
-Lonca DÖN rününü yasakladığı için peşime ajan saldı. Kayısılar yine de çiçek tuttu.  
+Lonca DÖN rününü yasakladığı için peşime adam saldı. Kayısılar yine de çiçek tuttu.  
 Annem kilitten çıktı. Hâlâ bana bakıyor; sanki ilk kez görüyor.  
 Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım."  
 *(Annenin yazısı)* Yasak bir rün yazdın. Şimdi onun bedelini birlikte öğreneceğiz.  
+### ▌Bölüm 4 sonu — Defterin açık kalıyor
 
-*Defter sayfası:* Ertesi gün kar yağmadı, yağmur da yağmadı. Hava olması gerektiği gibiydi.
+*Defter sayfası:* Ertesi gün kar yağmadı, yağmur da yağmadı. Defterin yeni sayfaları artık benim elimde.
+
+### Okulu taşımak (yan hikâye)
+
+**Görev: Okulu taşımak** — Kül Ana
+> Derya okulun çocuklarıyla Ardıç'a gelmek istiyor; Karaçam artık güvenli değil. Kül Ana yıkıntıların arasında bir yer gösterdi: "Çatısı yok ama ateşi var."
+
+#### Hikâye sahnesi (`so_tasima`)
+
+Kül mahallesinde çatısız bir ev. Yıkıntıyı temizledik, ateşi Kül Ana yaktı.  
+Derya beş çocukla geldi. Melek'in kolu hâlâ boştu.  
+**Kül Ana:** Yangından beri bu duvarların arasında kimse bir şey öğrenmedi. İyi ki geldiniz.  
+Toprak duvara ilk rünü çizdi. Bu kez kimseye söylemeden değil; herkesin önünde.  
+**Usta Derya:** Tebeşirimi al. Yarısı kırık. Bundan sonra yarısını sen taşı.  
+Okulun ilk dersini ben verdim. Konusu: aldığını geri vermek.  
+
+*Defter sayfası:* Okul Kül mahallesine taşındı. Derya tebeşirini bana verdi. Toprak, ilk dersi en önde dinledi.
 
 ## Diğer sahneler
 
 #### acilis (`acilis`)
 
 *(Annenin yazısı)* Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır.  
-Bu cümleyi annem yazdı. Defterinin son dolu sayfasına.  
+Bu cümle annemin defterinin son dolu sayfasında. Altı boş, devamı gelecekmiş gibi.  
 Annem bir Ölçer'di. Ateşin neden yandığını, suyun neden donduğunu ölçerdi.  
-Ona göre büyü dua değildi. Hesaptı.  
-On iki yıl önce başkent Ardıç bir gecede yandı.  
+Ona göre büyü dua değildi. Hesaptı. Her hesabın bir ödeyeni vardı.  
+Yedi yaşındaydım. Başkent Ardıç bir gecede yandı.  
+O geceden aklımda yalnız annemin elleri kaldı. Yangının ortasında buz gibiydiler.  
 Sabah olunca Ölçerlere kundakçı dediler. Defterlerini meydanlarda yaktılar.  
-Bu ülkede çocuklar on iki yaşına gelince Isı Loncası'na götürülür. Koluna hazır bir rün dövmesi yaparlar. Dövme güç verir.  
-Bana yapmadılar. Annem beni Lonca'dan sakladı. Nedenini hiç söylemedi.  
-Dövmem yok. Büyüm yok. Gücüm yok.  
-Annem o gece kayboldu. Geriye bu defter kaldı.  
-O günden beri her kış bir öncekinden uzun sürüyor.  
-İnsanlar ocaklarını harlıyor, ama evler ısınmıyor.  
-Sanki sıcaklık bir yere çekiliyor.  
-Annemin son mektubu Taşpınar diye bir dağ köyünden gelmişti. On iki yıl önce.  
-Elimde bir çoban değneği, kesemde altı bakır var. Dağdan iniyorum.  
+Annem beni dağda yaşlı bir keçi çobanına bıraktı. "Kışı geçirince dönerim," dedi.  
+O kış bitmedi. Annem de dönmedi.  
+Bu ülkede çocuklar on iki yaşında Isı Loncası'na götürülür.  
+Kollarına hazır bir rün dövmesi yapılır. Dövme güç verir.  
+Lonca'nın adamları dağa çıktığında çoban beni ahıra, keçilerin arasına sakladı.  
+Kolum bu yüzden boş. Ne dövmem var ne büyüm.  
+Dağın kışları hep uzundu. Çoban "Sen geldin geleli böyle," der, gülerdi.  
+Şimdi bütün ülkede kışlar uzuyor. İnsanlar ocaklarını harlıyor, evler ısınmıyor.  
+Çoban bu bahar öldü. Eşyalarının arasından annemin bir mektubu çıktı.  
+On iki yıl önce, Taşpınar diye bir dağ köyünden yazılmış.  
+Defteri, çobanın değneğini ve altı bakırı aldım. Üç gündür dağdan iniyorum.  
 Akşam oluyor. Sis çöküyor.  
 > *(Ses oyunu: sisin içinde yönünü bul)*
+
+#### k_saz (`k_saz`)
+
+Akşam han doldu. Yaren ocağın yanında çaldı; kervancılar sustu.  
+Kuzeyin türküsüydü. Karın, donan bir gölün, dönmeyen birinin türküsü.  
+**Hancı Yaren:** Beğendin mi? Kuzeyden öğrendim. Oraya mektup taşırım; kimin olduğunu sormam.  
+**Ben:** Ayazkale'ye mi?  
+**Hancı Yaren:** Kar geçidinin bu yanına kadar. Ötesine kimse geçmez. Adın neydi senin?  
+**Ben:** {ad}.  
+Tel koptu. Ses bütün hana çınladı.  
+**Hancı Yaren:** Eski tel. Olur böyle.  
+Yeni teli takarken parmakları titriyordu. Parmak uçları yine beyazdı.  
+Gece avluda arabaları kollayacaktım. Selim öyle istemişti. Artık ben de istiyordum.  
+
+#### k_hesap (`k_hesap`)
+
+Derya sarnıcın duvarına tebeşirle bir terazi çizdi. Bir kefeye kış, bir kefeye yaz.  
+**Usta Derya:** Lonca'nın Büyük Ocak'ı yoktan ısı üretmez. Bir yerden alır.  
+**Usta Derya:** Nereden aldığını bilen iki kişi vardı. Hesabı onlar yazdı.  
+**Ben:** Kimler?  
+**Usta Derya:** Biri annendi.  
+Suyun sesi bir an kesildi sandım. Kesilen benim nefesimdi.  
+**Ben:** Öbürü?  
+**Usta Derya:** Lonca'nın deposunda kayıt defteri var. Getir. Kendin gör. Benden duyarsan inanmazsın.  
+Tebeşir terazinin ortasında kırıldı. Derya parçaları toplamadı.  
+
+#### a_kervan (`a_kervan`)
+
+Sabah kale kapısına on araba geldi. Brandaların altından turuncu bir ışık.  
+Arabaların yanında bir bayrak. Terazinin üstünde bir alev. Sungur'un mührü.  
+Kalenin altındaki köyden insanlar geldi. Kucaklarında çocuklar, sırtlarında battaniyeler.  
+> *Oyuncu bakınır: Kervanın başı kalabalık.*
+> - **Çocuk:** Mavi dudaklı bir çocuk. Annesi avucuna bir taş koydu. Bir süre sonra çocuk ağladı. Ağlayabildi.
+> - **Kervancı:** Kervancı taşları tek tek dağıtıyor: "Vezir'in hediyesi. Büyük Ocak'tan. Para istemez."
+> - **Kule:** Kulenin tepesinden mavi soğuk akmaya devam ediyor. Kervana doğru, aşağı.
+O çocuk bu kışı çıkaracaktı. Sungur'un ocağı sayesinde.  
+Ve o taşın ısısı bir yerden gelmişti. Taşpınar'ın kırağısı, Karaçam'ın karı.  
+**Aşçı Gülizar:** Kardeşim bu kervanlardan birini sürerdi. İyi bir iş sanırdı.  
+**Aşçı Gülizar:** Belki iyi bir iştir. Bilmiyorum. Bu gece sana kulenin merdivenini göstereceğim.  
+
+#### a_gece (`a_gece`)
+
+Gece kule sustu. Annem pencerenin buzuna parmağıyla bir terazi çizdi.  
+**Annem:** Ayaz bir madde değil. Isının yokluğu. Isıyı bir yerden çekersen başka yere gider.  
+**Ben:** Biliyorum. Üç kuzu öğretti.  
+Parmağı buzda durdu.  
+**Annem:** Defter sana yazıyor mu? Benim elimle?  
+**Ben:** "Borç: üç kuzu." Sen yazmadın mı?  
+**Annem:** Ben yazdım. On iki yıl önce. O defter, o zamanki ben.  
+**Annem:** Defterdeki sesi dinleme. O kadın bir planın peşinde. Ben artık değilim.  
+**Ben:** Ne planı?  
+Cevap vermedi. Kapıya, ocağın uğultusuna baktı.  
+**Annem:** Büyük Ocak ısıyı gelecek yazlardan ödünç alıyor. Bu borcun faturası uzayan kış.  
+**Annem:** Kimse beni kaçırmadı. Kendimi buraya kilitledim. Kilit benim.  
+**Annem:** Önce Kayhan'ın ocağını susturalım. Kalanı Ardıç'ta. Söz.  
+On iki yıl beklemiştim. Bir söz daha bekleyebilirdim. Ama bu kez saydım.  
 
 #### isaret_is_yayla (`isaret_is_yayla`)
 
@@ -1208,5 +1604,5 @@ Parmağımı izin üstünde gezdirdim. İki işaretten oluşuyor.
 Sonra Hilal: ısıyı tek bir hedefe gönderir.  
 Alev, sonra Hilal. Ateş topu.  
 **Hasan:** Eski çobanlar kurdu böyle korkutmuş. Taşa bakıp öğrenmişler.  
-Diziyi Defter → Büyüler sayfasına da yazdım. Savaşta kimse hatırlatmaz; aklımda tutacağım.  
+Diziyi defterimin büyüler sayfasına da yazdım. Savaşta kimse hatırlatmaz; aklımda tutacağım.  
 

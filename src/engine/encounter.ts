@@ -56,7 +56,7 @@ export function stealthGoal(ids: string[], ctx: Context): "sizma" | "pusu" | "ka
 }
 /** Barikat savaş modu, Dülger Veli'den "İlk barikat" öğrenilene dek kapalı (dört sahne: kuşatma, nöbet, harabe kapısı, devriye). */
 export const barikatAcik = (s: GameState) => s.story.reached.includes("t_barikat");
-export const BARIKAT_KILIT = "Önce Dülger Veli'den barikat kurmayı öğren (İlk barikat işi).";
+export const BARIKAT_KILIT = "Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).";
 export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOption[] {
   const human = ids.some(isHuman); const goal = stealthGoal(ids, ctx);
   const tired = s.energy < 15 ? "Bu yorgunlukla olmaz; dinlen." : undefined;

@@ -1,6 +1,6 @@
 # Dünya kitabı (taslak)
 
-Bu belge, 4 ciltlik seri boyunca hikâyenin ve dünyanın tutarlı kalması için tek kaynaktır. Yeni bir bölüm yazmadan önce buraya bakılır; çelişen bir şey eklenecekse önce bu belge güncellenir. "Kesin" yazılanlar karardır; "taslak" yazılanlar onay bekler.
+Bu belge, 4 ciltlik seri boyunca hikâyenin ve dünyanın tutarlı kalması için tek kaynaktır. Cilt 1'in kurgusu (gizli gerçek, bölüm bölüm açılan sorular, karakter kartları) `docs/hikaye-omurgasi.md` içindedir. Yeni bir bölüm yazmadan önce buraya bakılır; çelişen bir şey eklenecekse önce bu belge güncellenir. "Kesin" yazılanlar karardır; "taslak" yazılanlar onay bekler.
 
 ## 1. Dünyanın kuralı
 **Barlas Yasası (kesin):** "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır." İlk Ölçer Barlas söylemiş, Isı Loncası'nın her kapısında yazar. Oyunda yalnız açılışta ve finalde, açık cümleyle duyulur; aradaki bölümlerde söylenmez, sonuçları gösterilir.
@@ -19,7 +19,7 @@ Bu belge, 4 ciltlik seri boyunca hikâyenin ve dünyanın tutarlı kalması içi
 | Yazar (taslak) | ilk rünlerin tamamı | 4 |
 
 ## 2. Cilt 1 ve serinin kapısı (kesin)
-Cilt 1 kendi içinde kapanır. Bölüm 4'te büyük gerçek açıklanır: Büyük Ocak yoktan ısı üretmiyor, geleceğin yazlarının ısısını ödünç alıyor ve uzayan kış bu borcun faturası. Final seçimleri: (1) borcu ertele, (2) borcu kendi hesabına yaz, (3) borcu herkese yay (yalnız DÖN rünüyle). Defterin son sayfasına oyuncunun kendi çizdiği rün yazılır.
+Cilt 1 kendi içinde kapanır; final Bölüm 4'tedir (bugünkü Bölüm 5 sahneleri Bölüm 4'e erir). Bölüm 4'te büyük gerçek açıklanır: Büyük Ocak yoktan ısı üretmiyor, geleceğin yazlarının ısısını ödünç alıyor ve uzayan kış bu borcun faturası. Final seçimleri: (1) borcu ertele, (2) borcu kendi hesabına yaz, (3) borcu herkese yay (yalnız DÖN rünüyle). Defterin son sayfasına oyuncunun kendi çizdiği rün yazılır.
 
 **Kayda geçenler (sonraki ciltlerde sonuç verir):**
 - Final seçimi: `borc_ertele`, `borc_kendine`, `borc_yay`.
@@ -77,8 +77,8 @@ Oyuncu seri boyunca dünyadaki en güçlü büyücülerden biri olur, ama bu bü
 ## 5. Karakterler (Cilt 1: kesin; sonrası: taslak)
 | Kişi | Rol | Cilt 1 sonunda |
 |---|---|---|
-| Oyuncu | Dövmesiz doğmuş, annesini arayan genç | Kendi rününü yazan biri |
-| Leyla (anne) | Ölçer; Soğuk Ocak'a kendini kilitledi | Final seçimine göre kurtulur ya da borç onun yerine yazılır |
+| Oyuncu | Dövmesiz büyümüş, annesini arayan genç; yangın gecesinden beri farkında olmadan ısı çeken "açık hesap" | Borcun taşıyıcısıyken yazarı olur |
+| Leyla (anne) | Ölçer; Ocak'ın hesabını Sungur'la yazdı, yangında borcu çocuğuna yazdı, sonra Soğuk Ocak'a kendini kilitledi | Final seçimine göre kurtulur ya da borç onun yerine yazılır |
 | Hasan | Sürü sahibi, oyuncunun ilk yol göstericisi (kurt avı) | Köyde kalır |
 | Muhtar Ayşe | Köy muhtarı; annenin izini bilir, yabancıya mesafeli | Taşpınar'da |
 | Şifacı Zehra | Şifacı; annenin defterindeki ilk rünü (ateş) gösteren, anatomi ve botanik öğretir | Taşpınar'da |
@@ -94,11 +94,12 @@ Oyuncu seri boyunca dünyadaki en güçlü büyücülerden biri olur, ama bu bü
 ## 6. Zaman çizelgesi (taslak)
 - **~230 yıl önce:** Barlas Yasası söylenir. Ölçerler ve Lonca kurulur.
 - **~200 yıl önce:** Büyük Ocak kurulur; Lonca dövme kalıplarını ve borçlanmayı başlatır.
-- **~12 yıl önce:** Ardıç yangını, Ölçerler suçlanır. Annen Ayazkale'ye gider ve Soğuk Ocak'a kendini kilitler.
+- **~13 yıl önce:** Annen ve Sungur Büyük Ocak'ın hesabını yazar.
+- **~12 yıl önce:** Ardıç yangını (Ocak'ın ilk denemesi). Annen taşan hesabı yedi yaşındaki çocuğuna yazar, yangın söner; Ölçerler suçlanır. Annen çocukla Taşpınar'dan geçer (o kış kuzular donar), çocuğu dağda bir keçi çobanına bırakır, Ayazkale'ye gider ve Soğuk Ocak'a kendini kilitler.
 - **Oyunun başı:** Taşpınar'da uzayan kış ve kurtlar. Cilt 1 yaklaşık bir yıl sürer.
 
 ## 7. Üslup ve tutarlılık kuralları (kesin)
-- Kısa, düz, açık cümle. Bilmece, şiirsel kalıp ve söz oyunu yok. Bir cümle tek şeyi söyler.
+- Kısa ve açık cümle, ama ritim değişir; anlatıcının iç sesi vardır. Bilmece ve söz oyunu yok. Ayrıntı `docs/anlatim-rehberi.md`.
 - Ana cümle (Barlas Yasası) yalnız açılışta ve finalde, tek kişinin ağzından.
 - Mektuplar ve defter notları aynı dilde.
 - Kimse tek taraflı kötü değildir; herkes bir şeyi kurtarmaya çalışırken bir başkasına zarar verir.

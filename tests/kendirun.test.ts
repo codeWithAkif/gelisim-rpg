@@ -25,9 +25,9 @@ describe("rün stüdyosu: büyüye kendi adını ver", () => {
 
 import { CHAPTERS } from "../src/content/story";
 import { advanceStory } from "../src/engine/story";
-describe("Bölüm 5: Eksik Rün zinciri", () => {
-  it("8 görev sırayla, oyuncunun yaptıklarına bağlı açılır", () => {
-    const b5 = CHAPTERS.find(c => c.id === "b5")!; expect(b5.milestones.map(m => m.id)).toEqual(["e_kayit", "e_hesap", "e_sungur", "e_kendi", "e_plan", "e_kanit", "e_final", "e_sonra"]);
+describe("Bölüm 4'ün ikinci yarısı (eski Eksik Rün zinciri)", () => {
+  it("8 görev Ocak'ın kalbinden sonra sırayla, oyuncunun yaptıklarına bağlı açılır", () => {
+    const b4 = CHAPTERS.find(c => c.id === "b4")!; expect(b4.milestones.filter(m => !m.side).map(m => m.id).slice(-8)).toEqual(["e_kayit", "e_hesap", "e_sungur", "e_kendi", "e_plan", "e_kanit", "e_final", "e_sonra"]);
     const s = newGame(cfg, 4); s.story.reached.push("d_bahar"); advanceStory(s); expect(s.story.reached).toContain("e_kayit"); expect(s.story.reached).not.toContain("e_hesap");
     s.story.flags.borcEn = 3; advanceStory(s); expect(s.story.reached).toContain("e_hesap");
     s.dovmeler = [{ id: 1, kalip: "kendi", gun: 1 }]; advanceStory(s); expect(s.story.reached).toContain("e_sungur");

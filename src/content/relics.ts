@@ -1,6 +1,7 @@
 // Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar.
 // Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
 import { CHAPTER_RELICS } from "./chapters";
+import { YAN_RELICS } from "./yan-hikaye";
 
 export interface Relic { id: string; name: string; desc: string; boosts: Record<string, number>; source: string; journal?: string[] }
 export const RELICS: Record<string, Relic> = {
@@ -35,4 +36,4 @@ export const RELICS: Record<string, Relic> = {
     boosts: { toprak_buyu: 2, kilic: 1, ust_govde: 1 },
   },
 };
-Object.assign(RELICS, CHAPTER_RELICS);
+Object.assign(RELICS, CHAPTER_RELICS, YAN_RELICS);
