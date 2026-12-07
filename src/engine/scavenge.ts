@@ -254,7 +254,7 @@ export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
     .sort((a, b) => weaponSet(cfg, { ...s, equipped: { weapon: b } } as GameState).dmg - weaponSet(cfg, { ...s, equipped: { weapon: a } } as GameState).dmg);
   if (one.length) { const a = one[0]; const b = one.length > 1 ? one[1] : (s.inventory[a] ?? 0) >= 2 ? a : undefined;
     if (b) { const d = weaponSet(cfg, { ...s, equipped: { weapon: a, offhand: b } } as GameState); out.push({ kind: "melee", id: a, off: b, label: d.name, note: _t`çift elli · vuruş ${+d.dmg.toFixed(1)} · biraz daha yavaş` }); } }
-  if (hasBowItem(s)) { const ok = Math.min(12, s.inventory.ok ?? 0); out.push({ kind: "bow", label: "Yay", note: ok ? _t`uzaktan · ${ok} ok` : _t("okun yok; kutulardan ok bulursan atarsın") }); }
+  if (hasBowItem(s)) { const ok = Math.min(12, s.inventory.ok ?? 0); out.push({ kind: "bow", label: _t("Yay"), note: ok ? _t`uzaktan · ${ok} ok` : _t("okun yok; kutulardan ok bulursan atarsın") }); }
   if (s.pet) out.push({ kind: "dog", label: s.pet.name, note: _t("arada koşup düşmanla dövüşür") });
   for (const tp of trapsOwned(s)) out.push({ kind: "trap", id: tp.id, label: _t`Tuzak: ${STRUCTURES.find(d => d.id === tp.id)?.name ?? tp.id.replace(/_/g, " ")}`, note: _t`${Math.min(3, tp.n)} tane taşırsın; tetiklenince dolana kadar bekler` });
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) if (o.ok && scavSpellInfo(cfg, o.spell.id)) out.push({ kind: "spell", id: o.spell.id, label: o.spell.name, note: _t("büyü; her kullanımdan sonra dolması gerekir") });
@@ -324,7 +324,8 @@ export const bagUsed = (n: Scav) => Object.values(n.bag).reduce((a, c) => a + Ma
 export const canStore = (n: Scav, id: string) => (n.bag[id] ?? 0) % STACK !== 0 || bagUsed(n) < n.bagCap;
 export const bagItemCount = bagCount;
 /** Elde ne var: yay (bulunan ya da götürülen) ve yakın dövüş silahı birlikte yazılır. */
-export const weaponLabel = (n: Scav) => [n.bow ? (n.bowName || "Yay") : "", n.bow && n.weaponName === "Yumruk" ? "" : n.weaponName === "Yay" ? "" : n.weaponName].filter(Boolean).join(" + ") || "Yumruk";
+const silahAdi = (ad: string) => ad === "Yumruk" ? _t("Yumruk") : ad === "Yay" ? _t("Yay") : ad;
+export const weaponLabel = (n: Scav) => [n.bow ? silahAdi(n.bowName || "Yay") : "", n.bow && n.weaponName === "Yumruk" ? "" : n.weaponName === "Yay" ? "" : silahAdi(n.weaponName)].filter(Boolean).join(" + ") || _t("Yumruk");
 /** Bir katta şu an girilebilen aralık (kilitli oda kapalıyken dışarıda kalır). */
 export function freeRange(n: { locks: Lock[]; w: number }, floor: number): [number, number] {
   let lo = 0, hi = n.w; const lk = n.locks.find(l => l.floor === floor && !l.open);

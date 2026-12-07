@@ -315,10 +315,13 @@ export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: 
 
 /* ---------- itme: kurdu sürükle ---------- */
 /** dir: itme yönü (derece, ekran: oyuncudan kurda). */
+/** pushTarget kodundan görünen yön (kod Türkçe kimliktir, ekranda çevrilir). */
+const ITME_YONU: Record<string, string> = { ateş: _t("ateşe doğru"), dere: _t("dereye doğru"), çamur: _t("çamura doğru") };
 export function pushPrompt(host: HTMLElement, o: { dir: number; ease: number; into?: string }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 0.7);
-    const L = layer(host, "push", _t`İt! Kurdu ${o.into ? esc(o.into) + _t(" doğru") : "geriye"} sürükle`, W, H);
+    const yon = o.into ? (ITME_YONU[o.into] ?? _t`${o.into} yönüne`) : _t("geriye");
+    const L = layer(host, "push", _t`İt! Kurdu ${esc(yon)} sürükle`, W, H);
     const a = o.dir * Math.PI / 180; const cx = W / 2 - Math.cos(a) * W * 0.18, cy = H / 2 - Math.sin(a) * H * 0.18;
     let trail: P[] = []; let done = false; const t0 = performance.now(); const LIMIT = 2600;
     const draw = () => {

@@ -29,7 +29,7 @@ export function allThresholds(cfg: Config): Threshold[] {
     const who = e.species === "insan" ? "insan" : e.anatomyOf ?? e.id; const key = `${who}:${w.id}`;
     if (seen.has(key)) continue; seen.add(key);
     out.push({ id: `zayif_${who}_${w.id}`, need: w.need, visible: always,
-      text: _t`${who === "insan" ? _t("bir insanın") : `bir ${who === "kurt" ? "kurdun" : e.name.toLowerCase()}`} zayıf noktasını savaşta fark edebilirsin: ${w.name.toLowerCase()}` });
+      text: _t`${who === "insan" ? _t("bir insanın") : who === "kurt" ? _t("bir kurdun") : _t`bir ${e.name.toLowerCase()}`} zayıf noktasını savaşta fark edebilirsin: ${w.name.toLowerCase()}` });
   }
   for (const c of CRAFTS) if (Object.keys(c.skill).length)
     out.push({ id: `elisi_${c.id}`, need: c.skill, visible: always, text: _t`kendin yapabilirsin: ${itemInfo(cfg, c.product).name}` });

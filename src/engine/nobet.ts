@@ -170,7 +170,7 @@ function offerCards(s: GameState, n: Nobet, out = pickOffer(s, n)) {
 /** Kartların getiren ağzından satırı: başkası yolladıysa adı da söylenir. */
 function neOf(n: Nobet) {
   const g = n.getiren; if (!g) return;
-  g.ne = Object.fromEntries(n.offer.map(id => { const x = getiren(n.site.place, id); return [id, `${x.ne} getirdim${x.kim !== g.kim ? _t`, ${x.kim} yolladı` : ""}`]; }));
+  g.ne = Object.fromEntries(n.offer.map(id => { const x = getiren(n.site.place, id); return [id, _t`${x.ne} getirdim${x.kim !== g.kim ? _t`, ${x.kim} yolladı` : ""}`]; }));
 }
 /** Sayfa doldu: köyden biri sahanın kenarından kuleye koşar; varınca getirdiklerinden birini seçersin. */
 function sendUlak(s: GameState, n: Nobet) {

@@ -35,7 +35,7 @@ const img = (key: string) => { if (!imgCache.has(key)) { const u = artUrl(key); 
 
 function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, onEnd: (won: boolean, gains: GainReport, heroes: string[]) => void, persist: () => void, called: string[] = []) {
   const sg: Siege = createSiege(cfg, s, def, seed, called);
-  const el = document.createElement("div"); el.className = "siege"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Kuşatma");
+  const el = document.createElement("div"); el.className = "siege"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kuşatma"));
   el.innerHTML = `<div class="siege-top"><div class="siege-title hand"></div><div class="siege-bars"><div class="gb"><div class="gf" id="sgHp" style="background:var(--red)"></div></div><div class="gb"><div class="gf" id="sgMana" style="background:var(--blue)"></div></div></div></div>
     <div class="siege-stage"><canvas></canvas></div><div class="siege-panel"></div>`;
   document.body.appendChild(el);
@@ -80,11 +80,11 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       if (drawMode) {
         panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
           ${armed ? _t`<p class="tiny" style="margin:0"><b>${spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz: parmağını sürükle, bırak.") : spellAim(armed) === "throw" ? _t("Kahramandan gitmesini istediğin yere doğru ileri sürükle, bırak.") : _t("Hedefe dokun.")}</b> Zaman durdu.</p>` : ""}
-          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : `${x.mana} mana`}</small></span>`).join("")}</div>
+          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : _t`${x.mana} mana`}</small></span>`).join("")}</div>
           <p class="tiny" style="margin:0">${bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun.") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok).`} Büyü çizerken zaman durur.</p>`;
         return;
       }
-      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : `${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
+      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : _t`${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
         <p class="tiny" style="margin:0">${armed ? (spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz. Zaman durdu.") : spellAim(armed) === "throw" ? _t("Kahramandan ileri sürükle, bırak. Zaman durdu.") : _t("Hedefe dokun. Zaman durdu.")) : bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun. (Yay pazarda satılır.)") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok). Yanına geleni kılıçla kendin vurursun.`}</p>`;
       return;
     }

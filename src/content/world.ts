@@ -31,7 +31,7 @@ export const GAME_ITEMS: Record<string, GameItem> = {
   bez_torba: { id: "bez_torba", name: _t("Bez torba"), slot: "Çanta", capacity: 8, desc: _t("Omza asılan kaba bir torba. 8 göz.") },
   deri_canta: { id: "deri_canta", name: _t("Deri çanta"), slot: "Çanta", capacity: 12, desc: _t("Kendi diktiğin, iki bölmeli deri çanta. 12 göz.") },
   cadir: { id: "cadir", name: _t("Yol çadırı"), slot: "Eşya", price: 12, desc: _t("Keçe ve iki sırık. Açıkta uyumaktan iyidir: yağmuru, rüzgârı keser.") },
-  ok: { id: "ok", name: "Ok", slot: "Malzeme", stack: 20, price: 1, desc: _t("Kaz tüylü, demir uçlu av oku. Atınca çoğu zaman kaybolur.") },
+  ok: { id: "ok", name: _t("Ok"), slot: "Malzeme", stack: 20, price: 1, desc: _t("Kaz tüylü, demir uçlu av oku. Atınca çoğu zaman kaybolur.") },
   kurt_postu: { id: "kurt_postu", name: _t("Akyele'nin postu"), slot: "Zırh", armor: 2, desc: _t("Kalın, beyaz yeleli bir post. Soğuğu ve dişleri tutar.") },
   // keşifle toplananlar (content/explore.ts)
   kekik: { id: "kekik", name: _t("Kekik"), slot: "Malzeme", stack: 10, desc: _t("Yaylanın taşlarında biter. Zehra çayına katar.") },
@@ -95,7 +95,7 @@ export const TERRAIN: Record<Terrain, TerrainInfo> = {
 
 export interface WeakPoint { id: string; name: string; need: Record<string, number>; critBonus: number; effect?: "slow" | "bleed"; at: [number, number]; artAt?: [number, number] /* dusman_kurt görselinde (0–1) */ }
 export interface FoeWords { one: string; pl: string; rest: string; hunt: string; den: string }
-export const WOLF_WORDS: FoeWords = { one: "kurt", pl: "kurtlar", rest: _t("inde dinleniyor"), hunt: _t("avda ve uyanık"), den: "ine" };
+export const WOLF_WORDS: FoeWords = { one: _t("bir kurt"), pl: _t("kurtlar"), rest: _t("inde dinleniyor"), hunt: _t("avda ve uyanık"), den: _t("ine") };
 export interface EnemyDef {
   id: string; name: string; species: "hayvan" | "insan"; hp: number; damage: [number, number];
   move: number; evasion: number; accuracy: number; armor: number; weakPoints: WeakPoint[]; desc: string;

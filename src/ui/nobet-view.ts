@@ -66,7 +66,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const n: Nobet = createNobet(cfg, s, site, (s.seed * 31 + s.day * 977 + Math.floor(s.minute)) | 0);
   s.energy = Math.max(0, s.energy - 10); persist();
   if (import.meta.env.DEV) (window as unknown as { __nobet?: Nobet }).__nobet = n;   // yalnız geliştirmede: tarayıcı denemeleri için
-  const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Nöbet");
+  const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Nöbet"));
   el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="nbTip"></div><div class="nb-supply" id="nbSupply"></div></div><div class="nb-spells" id="nbSpells"></div>
     <div class="nb-hp"><div class="gb"><div class="gf" id="nbHp" style="background:var(--red)"></div></div><span id="nbHpT"></span></div>
@@ -386,7 +386,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // köyden yardım getiren ulak kuleye koşuyor
     if (n.ulak) { const u = n.ulak; const bob = Math.sin(now / 90) * 0.6; const right = u.x < TOWER.x;
       if (!figure("poz_kahraman_durus", u.x, u.y + bob, 9, right, "sepia(.6) saturate(.8) brightness(1.05)")) { g.fillStyle = C("--ink"); g.beginPath(); g.arc(X(u.x), Y(u.y - 4), scale * 2, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
+      g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(_t`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
     // kule ve sen
     tower();
     const tgt = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0]; const target = !!tgt; const faceR = tgt ? tgt.x > TOWER.x : false; const bq = quad("anim_kahraman_yay", bowFrame(Math.max(0, Math.min(1, 1 - n.fireCd * n.rate)), target));

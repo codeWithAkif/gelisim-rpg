@@ -12,7 +12,7 @@ import { ustaPay } from "./usta";
 export type GearSlot = "head" | "armor" | "legs" | "hands" | "trinket1" | "trinket2" | "weapon" | "offhand" | "bow";
 export const WEAR_SLOTS: GearSlot[] = ["head", "armor", "legs", "hands", "trinket1", "trinket2"];
 export const HAND_SLOTS: GearSlot[] = ["weapon", "offhand", "bow"];
-export const SLOT_NAMES: Record<GearSlot, string> = { head: _t("Baş"), armor: _t("Üst"), legs: "Alt", hands: _t("Eller"), trinket1: "Takı", trinket2: "Takı", weapon: _t("Sağ el"), offhand: _t("Sol el"), bow: "Yay" };
+export const SLOT_NAMES: Record<GearSlot, string> = { head: _t("Baş"), armor: _t("Üst"), legs: _t("Alt"), hands: _t("Eller"), trinket1: _t("Takı"), trinket2: _t("Takı"), weapon: _t("Sağ el"), offhand: _t("Sol el"), bow: _t("Yay") };
 const PART_SLOT = { bas: "head", govde: "armor", alt: "legs", el: "hands" } as const;
 
 /** Eşyanın kuşam bilgisi (tanımlı değilse türünden çıkarılır). */

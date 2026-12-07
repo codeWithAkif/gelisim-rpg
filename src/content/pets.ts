@@ -16,10 +16,10 @@ export const PET_TYPES: Record<string, PetType> = {
   kedi: { id: "kedi", species: _t("Han kedisi"), defaultName: _t("Pamuk"), role: _t("Gölge"), price: 25, shop: "karacam_han",
     desc: _t("Sessiz ve dikkatli. Gizlenirken seni ele vermez, etrafı ararken küçük şeyleri fark eder."), likes: ["peynir"],
     perks: [{ bond: 0, text: _t("Gizlenirken kuşku daha yavaş dolar") }, { bond: 10, text: _t("Etrafı ararken bulma şansı artar") }, { bond: 30, text: _t("Gece pusuları önceden sezer") }, { bond: 50, text: _t("Fareleri kovar: işletmelerin üretimi %10 artar") }, { bond: 75, text: _t("Gizlenmede kuşku iyice yavaşlar") }] },
-  sahin: { id: "sahin", species: _t("Dağ şahini"), defaultName: _t("Ayaz"), role: _t("Gözcü"), price: 60, shop: "ayaz_gecit",
+  sahin: { id: "sahin", species: _t("Dağ şahini"), defaultName: "Ayaz", role: _t("Gözcü"), price: 60, shop: "ayaz_gecit", // dil:yok (ad; "Ayaz" öğesiyle karışmasın)
     desc: _t("Yukarıdan görür. Araziyi senin yerine tarar, kuşatmada okunun menzilini uzatır."), likes: ["et"],
     perks: [{ bond: 0, text: _t("Arazi keşfi vakit almaz") }, { bond: 10, text: _t("Kuşatmada ok menzili uzar") }, { bond: 30, text: _t("Rüzgârı senin yerine okur") }, { bond: 50, text: _t("Yolculukta pusuları önceden haber verir") }, { bond: 75, text: _t("Uzak bir hedefe oku kılavuzlar: kritik şansı artar") }] },
 };
 // savaş birimleri
 ENEMIES.kedi = { ...ENEMIES.kopek, id: "kedi", name: _t("Pamuk"), hp: 10, damage: [1, 3], accuracy: 60, evasion: 30, scale: 0.6, tint: "sepia(.5) saturate(1.2) brightness(1.2)", desc: _t("Han kedisi.") };
-ENEMIES.sahin = { ...ENEMIES.kopek, id: "sahin", name: _t("Ayaz"), hp: 8, damage: [2, 4], accuracy: 65, evasion: 40, scale: 0.55, tint: "sepia(.3) saturate(.9) brightness(.9)", desc: _t("Dağ şahini.") };
+ENEMIES.sahin = { ...ENEMIES.kopek, id: "sahin", name: "Ayaz", hp: 8, damage: [2, 4], accuracy: 65, evasion: 40, scale: 0.55, tint: "sepia(.3) saturate(.9) brightness(.9)", desc: _t("Dağ şahini.") }; // dil:yok

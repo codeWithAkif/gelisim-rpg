@@ -48,11 +48,14 @@ export function detachPouch(cfg: Config, s: GameState, index: number): { ok: boo
 export type InvTab = "hepsi" | "yiyecek" | "malzeme" | "kusanilir" | "diger";
 export const INV_TABS: { id: InvTab; name: string; kinds: ItemKind[] }[] = [
   { id: "hepsi", name: _t("Hepsi"), kinds: [] },
-  { id: "yiyecek", name: "Yiyecek", kinds: ["Yiyecek"] },
-  { id: "malzeme", name: "Malzeme", kinds: ["Malzeme"] },
+  { id: "yiyecek", name: _t("Yiyecek"), kinds: ["Yiyecek"] },
+  { id: "malzeme", name: _t("Malzeme"), kinds: ["Malzeme"] },
   { id: "kusanilir", name: _t("Kuşanılır"), kinds: ["Silah", "Zırh", "Takı", "Çanta"] },
   { id: "diger", name: _t("Diğer"), kinds: ["Eşya"] },
 ];
+/** Eşya türünün görünen adı (tür kimliği Türkçe kalır, ekranda çevrilir). */
+const TUR_ADLARI: Record<ItemKind, string> = { Silah: _t("Silah"), Zırh: _t("Zırh"), Takı: _t("Takı"), Yiyecek: _t("Yiyecek"), Malzeme: _t("Malzeme"), Çanta: _t("Çanta"), Eşya: _t("Eşya") };
+export const turAdi = (k: string) => TUR_ADLARI[k as ItemKind] ?? k;
 export const inTab = (cfg: Config, id: string, tab: InvTab) => tab === "hepsi" || INV_TABS.find(t => t.id === tab)!.kinds.includes(itemInfo(cfg, id).kind);
 
 /** Çantadaki gözler: kuşanılanlar hariç, her yığın bir göz. */

@@ -18,7 +18,7 @@ import { acikKamplar, kampDolu, kampKalan } from "../engine/haydut";
 import { atHazir } from "../engine/at";
 import { AT, KAMP_DOLMA } from "../content/kervan";
 
-const TABS: [string, string][] = [["genel", _t("Genel")], ["kervan", _t("Ticaret")], ["ev", "Ev"], ["isletme", _t("İşletme")], ["adamlar", _t("Adamlar")], ["pano", _t("Pano")]];
+const TABS: [string, string][] = [["genel", _t("Genel")], ["kervan", _t("Ticaret")], ["ev", _t("Ev")], ["isletme", _t("İşletme")], ["adamlar", _t("Adamlar")], ["pano", _t("Pano")]];
 const STATUS: Record<string, string> = { evde: "evde", yolda: "seninle", gorevde: _t("görevde"), yarali: _t("yaralı") };
 
 export function diyarScreen(cfg: Config, s: GameState, ui: UiState): string {

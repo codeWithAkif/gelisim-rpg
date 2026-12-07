@@ -16,7 +16,7 @@ export interface SceneOpts { name?: string; seed?: number; onName?: (name: strin
 export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   const scene: Scene = { ...scene0, beats: [...scene0.beats] };   // seçimler araya beat ekler; özgün sahne bozulmasın
   let name = opts.name ?? "";
-  const el = document.createElement("div"); el.className = "scene"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Sahne");
+  const el = document.createElement("div"); el.className = "scene"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Sahne"));
   el.innerHTML = _t`<div class="sc-art"><img class="a" alt=""><img class="b" alt=""></div><div class="sc-shade"></div>
     <div class="sc-bar top"></div><div class="sc-bar bot"></div>
     <button class="sc-skip" data-s="skip">Geç ›</button>

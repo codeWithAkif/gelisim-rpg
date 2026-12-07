@@ -40,7 +40,7 @@ export function openSessionRun(cfg: Config, s: GameState, onDone: (r: SessionRes
   const ss = s.session; if (!ss) return;
   const title = ss.kind === "craft" ? _t`${itemInfo(cfg, CRAFTS.find(c => c.id === ss.id)!.product).name} yapıyorsun` : ss.label;
   const el = document.createElement("div");
-  el.className = "session-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Çalışma");
+  el.className = "session-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Çalışma"));
   document.body.appendChild(el);
   let confirm = false; let timer = 0; let playing = false;
   const mini = ss.kind === "act" ? miniFor(ss.id) : undefined;

@@ -29,6 +29,13 @@ describe("dil", () => {
     const bozuk = Object.entries(en).filter(([k, v]) => typeof v !== "string" || yerler(k) !== yerler(v)).map(([k]) => k);
     expect(bozuk).toEqual([]);
   });
+  it("İngilizce çeviri eksiksiz; {ad} gibi adlı yer tutucular da korunur", () => {
+    const eksik = JSON.parse(execFileSync("node", ["tools/ceviri.mjs", "--eksik", "en"], { encoding: "utf8" })) as string[];
+    expect(eksik).toEqual([]);
+    const en = JSON.parse(readFileSync("src/i18n/en.json", "utf8")) as Record<string, string>;
+    const adli = (s: string) => [...s.matchAll(/\{([a-z]+)\}/g)].map(m => m[1]).sort().join(",");
+    expect(Object.keys(en).filter(k => adli(k) !== adli(en[k]))).toEqual([]);
+  }, 60000);
   it("kaynakta sarılmamış oyuncu metni yok (tools/ceviri.mjs --denetle)", () => {
     const out = execFileSync("node", ["tools/ceviri.mjs", "--denetle"], { encoding: "utf8" });
     expect(out).toContain("bütün metinler sarılı");

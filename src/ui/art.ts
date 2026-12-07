@@ -1,6 +1,7 @@
 // Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur.
 // portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp
 // Görseli olmayanlar sketch.ts'teki eskizlerle gösterilir.
+import { _t } from "../i18n";
 import { esc, itemIcon, portrait } from "./sketch";
 
 const files = import.meta.glob("../assets/art/*.webp", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
@@ -33,7 +34,7 @@ export function structPic(id: string, size = 56): string {
 /** Annenin portresi: "Annemin sayfaları" bölümünün başında, bir anı gibi soluk. */
 export function motherPic(): string {
   const url = ART["portre_anne"];
-  return url ? `<div class="art-mother"><img src="${url}" alt="Annem" loading="lazy"></div>` : "";
+  return url ? _t`<div class="art-mother"><img src="${url}" alt="Annem" loading="lazy"></div>` : "";
 }
 
 /** Yer görseli (yoksa boş). */

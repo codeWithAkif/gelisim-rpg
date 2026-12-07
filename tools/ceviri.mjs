@@ -4,7 +4,7 @@
 //   node tools/ceviri.mjs --denetle        sarılmamış metin varsa listeler, çıkış kodu 1 (testte de koşar)
 //   node tools/ceviri.mjs --sar            sarılmamış metinleri _t(...) ile sarar (dosyaya yazar)
 //   node tools/ceviri.mjs --cikar          bütün anahtarları src/i18n/anahtarlar.json'a yazar, eksik çevirileri sayar
-//   node tools/ceviri.mjs --eksik en       İngilizcesi olmayan anahtarları basar (JSON)
+//   node tools/ceviri.mjs --eksik en       İngilizcesi olmayan anahtarları basar (JSON; --dosyali: dosyaya göre gruplar)
 // Bir satırı bilerek dışarıda bırakmak için satıra `// dil:yok` yaz (ör. oyuncunun yazdığı Türkçe kelimeleri okuyan kod).
 import ts from "typescript";
 import { readdirSync, readFileSync, writeFileSync, statSync, existsSync } from "node:fs";
@@ -13,7 +13,7 @@ import { join, relative } from "node:path";
 const kok = new URL("..", import.meta.url).pathname;
 const SRC = join(kok, "src");
 /** Sarılmayan dosyalar: dil altyapısının kendisi, oyuncu girdisini Türkçe kelimelerle okuyan çözücü. */
-const ATLA = new Set(["src/i18n/index.ts", "src/vite-env.d.ts", "src/engine/cevirmen.ts"]);
+const ATLA = new Set(["src/i18n/index.ts", "src/vite-env.d.ts"]);
 /** Metin gibi görünen ama kod olan dizgiler. */
 const KOD_METIN = new Set(["rune cast full", "eski paketleri temizleme"]);
 /** Bu çağrıların argümanları metin değil, kod (seçici, sınıf, anahtar…). */
@@ -42,8 +42,11 @@ const KOD_SET = new Set();
 const KOD_IZ = process.argv.includes("--kodlu") ? new Set() : null;
 /** İnsan dili mi? Etiketler, yer tutucular ve varlıklar atılınca kalan metne bakar. */
 export function metinMi(s) {
-  const yalin = s.replace(/<[^>]*>/g, " ").replace(/[\w-]+="[^"]*"/g, " ").replace(/\{\d+\}/g, " ").replace(/&[a-z#0-9]+;/gi, " ").trim();
+  const nitelik = [...s.matchAll(/(?:aria-label|title|placeholder|alt)="([^"]*)"/g)].map(m => m[1]).join(" "); // görünen nitelikler de metindir
+  const yalin = (s.replace(/<[^>]*>/g, " ") + " " + nitelik).replace(/[\w-]+="[^"]*"/g, " ").replace(/\{\d+\}/g, " ").replace(/&[a-z#0-9]+;/gi, " ").trim();
   if (!/\p{L}/u.test(yalin) || KOD_METIN.has(s)) return false;
+  // "hasar {0}", "{0} göz" gibi yer tutuculu kısa şablonlar: yer tutucuya boşlukla bitişen sınıf adı olmayan kelime metindir
+  if (/\{\d+\}/.test(s) && !/[<>="]/.test(s) && s.split(/(\{\d+\})/).some(p => !/^\{\d+\}$/.test(p) && p.trim().split(/\s+/).some(w => /^\p{Ll}{3,}$/u.test(w) && !SINIF.has(w))) && /\s\{\d+\}|\{\d+\}\s/.test(s)) return true;
   if (/^[MLCQAZHVmlcqahvzst0-9 ,.\-]+$/.test(yalin)) return false;                       // svg yolu
   if (/^([a-z-]+\([^)]*\)\s*)+$/.test(yalin)) return false;                               // css işlevleri
   if (/^[A-Z][a-z]+[A-Z]\w*$/.test(yalin)) return false;                                    // PascalCase ad
@@ -78,6 +81,7 @@ function kodKonumu(n, sf) {
   if ((ts.isCallExpression(p) || ts.isNewExpression(p)) && p.arguments?.includes(n)) {
     const e = p.expression; const ad = ts.isPropertyAccessExpression(e) ? e.name.text : ts.isIdentifier(e) ? e.text : "";
     if (ad === "_t") return true;
+    if (ad === "setAttribute" && p.arguments[1] === n && ts.isStringLiteral(p.arguments[0]) && /^(aria-label|title|placeholder|alt)$/.test(p.arguments[0].text)) return false; // görünen nitelik
     if (ts.isPropertyAccessExpression(e) ? KOD_CAGRI.has(ad) : KOD_ISLEV.has(ad)) return true;
   }
   if (ts.isPropertyAssignment(p) && p.initializer === n && ts.isIdentifier(p.name) && KOD_OZELLIK.has(p.name.text)) return true;
@@ -162,7 +166,7 @@ if (arg.includes("--sar")) {
   for (const f of hepsi) {
     if (!f.sarilmamis.length) continue;
     let yeni = sar(f.kaynak, f.sarilmamis, f.sf);
-    if (!/^import \{ _t \} from /m.test(yeni)) {
+    if (!/^import \{[^}]*\b_t\b[^}]*\} from /m.test(yeni)) {
       const yol = relative(join(kok, f.rel, ".."), join(SRC, "i18n")).replace(/\\/g, "/");
       const imp = `import { _t } from "${yol.startsWith(".") ? yol : "./" + yol}";\n`;
       // ilk yorum bloğundan sonra, ilk import'tan önce
@@ -197,6 +201,12 @@ if (arg.includes("--sar")) {
   const di = arg.indexOf("--eksik"); const dil = di >= 0 ? arg[di + 1] : "en";
   const yol = join(SRC, `i18n/${dil}.json`); const soz = existsSync(yol) ? JSON.parse(readFileSync(yol, "utf8")) : {};
   const eksik = tum.filter(k => !(k in soz));
-  if (di >= 0) console.log(JSON.stringify(eksik, null, 1));
+  if (di >= 0 && arg.includes("--dosyali")) {
+    // eksikleri ilk geçtikleri dosyaya göre grupla (çevirirken bağlam için); config metinleri "config" altında
+    const es = new Set(eksik), out = {};
+    for (const f of hepsi) for (const k of f.sarili) if (es.has(k)) { (out[f.rel] ??= []).push(k); es.delete(k); }
+    if (es.size) out.config = [...es];
+    console.log(JSON.stringify(out, null, 1));
+  } else if (di >= 0) console.log(JSON.stringify(eksik, null, 1));
   else console.log(`${dil}: ${tum.length - eksik.length}/${tum.length} çevrildi, ${eksik.length} eksik`);
 }

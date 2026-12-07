@@ -152,6 +152,6 @@ export function fmtDur(ms: number): string {
   const m = Math.floor(s / 60), r = s % 60;
   if (m < 60) return r ? _t`${m} dk ${r} sn` : `${m} dk`;
   const h = Math.floor(m / 60), mm = m % 60;
-  return mm ? _t`${h} sa ${mm} dk` : `${h} saat`;
+  return mm ? _t`${h} sa ${mm} dk` : _t`${h} saat`;
 }
 export { CRAFTS };

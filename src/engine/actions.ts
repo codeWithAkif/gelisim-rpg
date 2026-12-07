@@ -48,7 +48,7 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (MARKETS[placeId]) out.push({ act: "market", id: placeId, label: MARKETS[placeId].name, sub: "Al, sat" });
   // kervan ticareti: ticaret yerinde yük alıp kervan yollarsın
   const post = postAt(placeId);
-  if (post && tradeOpen(s)) { const t = tradeOf(s); out.push({ act: "caravan", id: placeId, label: _t`Kervan kur: ${REGION_NAMES[post]}`, sub: t.carts ? `${cartsFree(s)}/${t.carts} araba boşta · ${t.caravans.length} kervan yolda` : _t("Önce bir araba al"), disabled: placeId === s.location ? undefined : _t("Oraya git") }); }
+  if (post && tradeOpen(s)) { const t = tradeOf(s); out.push({ act: "caravan", id: placeId, label: _t`Kervan kur: ${REGION_NAMES[post]}`, sub: t.carts ? _t`${cartsFree(s)}/${t.carts} araba boşta · ${t.caravans.length} kervan yolda` : _t("Önce bir araba al"), disabled: placeId === s.location ? undefined : _t("Oraya git") }); }
   // haydut yatağı: basıp boşaltırsan yanındaki kervan yolları bir hafta sakin
   const kp = kampAt(placeId);
   if (kp) { const c = placeId === s.location ? baskinYapilir(s, kp.id) : { ok: false, reason: _t("Oraya git") };

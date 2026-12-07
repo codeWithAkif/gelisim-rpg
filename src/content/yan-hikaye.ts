@@ -143,7 +143,8 @@ const anne = (text: string): Beat => ({ t: "metin", text, voice: "anne", center:
 const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
 
 export const YAN_SPEAKERS: Record<string, { name: string; portrait?: string }> = {
-  sirma: { name: _t("Kedi Sırma") }, cocuk: { name: _t("Kedi yavrusu") }, melek: { name: _t("Melek") }, toprak: { name: _t("Toprak") }, arac: { name: _t("Aracı") },
+  toprak: { name: "Toprak" }, // dil:yok (kişi adı; "toprak" öğesiyle karışmasın)
+  sirma: { name: _t("Kedi Sırma") }, cocuk: { name: _t("Kedi yavrusu") }, melek: { name: _t("Melek") }, arac: { name: _t("Aracı") },
 };
 
 export const YAN_SCENES: Record<string, Scene> = {
@@ -292,7 +293,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     { t: "incele", prompt: _t("Ilgaz'ın arabası."), spots: [
       { x: 0.35, y: 0.6, label: _t("Ilgaz"), text: _t("Sürücü yerinde bir adam. Gülizar'ın gözleri. Kırağı tutmuş.") },
       { x: 0.6, y: 0.5, label: "Ok", text: _t("Sırtında bir ok. Tüyü kırmızı. Soğuk onu öldürmemiş.") },
-      { x: 0.78, y: 0.7, label: "Çanta", text: _t("Koltuğun altında deri bir çanta. Ağzı mühürlü. Mühürde küçük bir terazi.") },
+      { x: 0.78, y: 0.7, label: _t("Çanta"), text: _t("Koltuğun altında deri bir çanta. Ağzı mühürlü. Mühürde küçük bir terazi.") },
     ] },
     m(_t("Ölçerlerin terazisi. Çantayı açmadım. Gülizar'a götürecektim.")),
     m(_t("Ilgaz'ın gözlerini kapattım. Karı yüzünden sildim.")),

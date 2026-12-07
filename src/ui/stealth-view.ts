@@ -28,7 +28,7 @@ const GOAL_TEXT: Record<StealthGoal, { exit: string; hint: string }> = {
 function openStealthInner(cfg: Config, s: GameState, title: string, foes: string[], goal: StealthGoal, seed: number, night: boolean,
   onEnd: (won: boolean, gains: GainReport) => void, persist: () => void) {
   const st: Stealth = createStealth(s, foes, goal, seed, night);
-  const el = document.createElement("div"); el.className = "siege stealth"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Gizlenme");
+  const el = document.createElement("div"); el.className = "siege stealth"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Gizlenme"));
   el.innerHTML = _t`<div class="siege-top"><div class="siege-title hand">${esc(title)}</div>
       <div class="sus-row"><span class="tiny">Kuşku</span><div class="gb"><div class="gf" id="stSus" style="background:var(--red);width:0"></div></div></div></div>
     <div class="siege-stage"><canvas></canvas></div>

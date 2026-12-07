@@ -30,7 +30,7 @@ export function openSeek(cfg: Config, s: GameState, placeId: string, placeName: 
   }
   const decoys: Decoy[] = Array.from({ length: 16 }, () => ({ x: 0.05 + rng.next() * 0.9, y: 0.08 + rng.next() * 0.86, r: 5 + rng.next() * 6, k: rng.int(0, 2) }));
 
-  const el = document.createElement("div"); el.className = "siege seek"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Etrafa bak");
+  const el = document.createElement("div"); el.className = "siege seek"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Etrafa bak"));
   el.innerHTML = _t`<div class="siege-top"><div class="siege-title hand">${esc(placeName)}: etrafa bak</div><div class="hand seek-count" id="skCount">0/${hidden.length}</div></div>
     <div class="siege-stage"><canvas></canvas></div>
     <div class="siege-panel"><p class="tiny" style="margin:0" id="skHint">Merceği parmağınla gezdir; saklı şeyler büyüyünce parmağını kaldır.</p>

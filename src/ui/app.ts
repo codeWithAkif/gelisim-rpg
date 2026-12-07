@@ -88,7 +88,7 @@ import { crossedThresholds } from "../engine/thresholds";
 // "calis" alt çubukta yok: Harita'daki yer kartından açılır, geri düğmesiyle haritaya döner.
 type Tab = "defter" | "vucut" | "canta" | "harita" | "calis" | "diyar";
 // bilgi sayfaları solda, karar sayfaları sağda; görevler Defter'de
-const TABS: [Tab, string][] = [["defter", _t("Defter")], ["vucut", _t("Vücut")], ["canta", "Çanta"], ["harita", _t("Harita")], ["diyar", _t("Diyar")]];
+const TABS: [Tab, string][] = [["defter", _t("Defter")], ["vucut", _t("Vücut")], ["canta", _t("Çanta")], ["harita", _t("Harita")], ["diyar", _t("Diyar")]];
 
 export function startApp(root: HTMLElement) {
   let s: GameState = load(cfg);
@@ -99,7 +99,7 @@ export function startApp(root: HTMLElement) {
   if (!s.hp) s.hp = maxHp(cfg, s);
   uygulaAdlar(cfg, s);
 
-  root.innerHTML = `<div id="statusSlot"></div><main id="main" tabindex="-1"></main>
+  root.innerHTML = _t`<div id="statusSlot"></div><main id="main" tabindex="-1"></main>
     <nav class="tabs" aria-label="Bölümler">${TABS.map(([id, label]) => `<button data-tab="${id}">${ICONS[id]}<span>${label}</span></button>`).join("")}</nav>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>`;
   const main = root.querySelector<HTMLElement>("#main")!;
@@ -637,7 +637,7 @@ export function startApp(root: HTMLElement) {
     const pct = (r: number) => r <= 0 ? _t("güvenli") : r < 0.12 ? _t("az tehlikeli") : r < 0.25 ? "tehlikeli" : _t("çok tehlikeli");
     const btns: { label: string; cls?: string; fn: () => void }[] = [];
     for (const o of opts) if (o.ok) btns.push({ label: o.kind === "lodging" ? _t`Burada uyu${o.cost ? _t` (${o.cost} bakır)` : ""}` : o.name, cls: o.kind === "lodging" ? "primary" : "", fn: () => doSleep(o.kind) });
-    for (const m of [30, 60, 120]) if (left >= m) btns.push({ label: `${m < 60 ? m + " dk" : m / 60 + " saat"} dinlen`, fn: () => doRest(m) });
+    for (const m of [30, 60, 120]) if (left >= m) btns.push({ label: m < 60 ? _t`${m} dk dinlen` : _t`${m / 60} saat dinlen`, fn: () => doRest(m) });
     btns.push({ label: _t("Vazgeç"), fn: () => {} });
     modal(_t`<p class="hand muted" style="margin:0">${isNight(s) ? (left < 120 ? _t("Gecenin sonu") : _t("Gece")) : _t("Daha erken")} · ${clockStr()}</p><h2>Uyu ya da dinlen</h2>
       ${opts.map(o => _t`<div class="here-act${o.kind === "lodging" && o.ok ? " main" : ""}"><div><b>${esc(o.name)}</b><div class="tiny muted">${esc(o.note)}</div>

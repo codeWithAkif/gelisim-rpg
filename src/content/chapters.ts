@@ -55,13 +55,13 @@ const HUMAN_WEAK: WeakPoint[] = [
 const HUMAN = { species: "insan" as const, weakPoints: HUMAN_WEAK, anatomyOf: "insan" };
 export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
   haydut: { id: "haydut", name: _t("Haydut"), ...HUMAN, hp: 18, damage: [3, 6], move: 3, evasion: 14, accuracy: 58, armor: 1, tint: "hue-rotate(160deg) saturate(.7) brightness(.85)",
-    words: { one: "haydut", pl: "haydutlar", rest: _t("kampta uyukluyor"), hunt: _t("nöbette, tetikte"), den: "kampa" },
+    words: { one: _t("bir haydut"), pl: _t("haydutlar"), rest: _t("kampta uyukluyor"), hunt: _t("nöbette, tetikte"), den: _t("kampa") },
     desc: _t("Kervan yolunun soyguncuları. Kor taşı taşıyan arabaları seçiyorlar; biri onlara hangisinin dolu olduğunu söylüyor.") },
   muhafiz: { id: "muhafiz", name: _t("Muhafız"), ...HUMAN, hp: 24, damage: [3, 7], move: 3, evasion: 12, accuracy: 62, armor: 3, tint: "hue-rotate(200deg) saturate(.5) brightness(.75)",
-    words: { one: _t("muhafız"), pl: _t("muhafızlar"), rest: _t("nöbet yerinde uyukluyor"), hunt: _t("meşalelerle dolaşıyor"), den: _t("nöbet yerine") },
+    words: { one: _t("bir muhafız"), pl: _t("muhafızlar"), rest: _t("nöbet yerinde uyukluyor"), hunt: _t("meşalelerle dolaşıyor"), den: _t("nöbet yerine") },
     desc: _t("Zırhlı, düzenli, yorgun. Para için çalışıyorlar; kaybedecekleri bir şey görürlerse kaçarlar.") },
   kar_kurdu: { id: "kar_kurdu", name: _t("Kar kurdu"), species: "hayvan", hp: 26, damage: [4, 7], move: 4, evasion: 18, accuracy: 76, armor: 1, anatomyOf: "kurt", weakPoints: [], tint: "brightness(1.5) saturate(.15)",
-    words: { one: _t("kar kurdu"), pl: _t("kar kurtları"), rest: _t("karın içinde yatıyor"), hunt: _t("açlıktan çıldırmış"), den: "ine" },
+    words: { one: _t("bir kar kurdu"), pl: _t("kar kurtları"), rest: _t("karın içinde yatıyor"), hunt: _t("açlıktan çıldırmış"), den: _t("ine") },
     desc: _t("Kuzeyin beyaz kurdu. Soğuk onları da aşağı itiyor; geçitte donan her şeyi yiyorlar.") },
   kayhan: { id: "kayhan", name: _t("Kayhan Bey"), ...HUMAN, hp: 80, damage: [6, 11], move: 3, evasion: 16, accuracy: 72, armor: 4, scale: 1.15, tint: "hue-rotate(190deg) saturate(.4) brightness(1.2)",
     words: { one: _t("Kayhan Bey"), pl: _t("Kayhan Bey'in adamları"), rest: _t("ocağın başında"), hunt: _t("seni bekliyor"), den: _t("ocağa") },

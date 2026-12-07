@@ -26,7 +26,7 @@ export function petMul(s: GameState): number {
   const p = s.pet; if (!p) return 1; const f = fill(p);
   return Math.max(0.5, Math.min(1.1, 0.5 + f.satiety / 250 + f.mood / 250 + Math.min(0.1, f.bond / 1000)));
 }
-export const moodWord = (p: Pet) => { const f = fill(p); return f.satiety < 20 ? _t("aç") : f.mood < 30 ? "kederli" : f.mood < 55 ? "durgun" : f.mood < 80 ? "keyifli" : _t("neşeli"); };
+export const moodWord = (p: Pet) => { const f = fill(p); return f.satiety < 20 ? _t("aç") : f.mood < 30 ? _t("kederli") : f.mood < 55 ? _t("durgun") : f.mood < 80 ? _t("keyifli") : _t("neşeli"); };
 export function perksOf(p: Pet) { const t = petType(p.id); return t.perks.map(x => ({ ...x, on: p.bond >= x.bond })); }
 /** Şu an ne yapıyor: saat, tokluk, keyfe göre. */
 export function doing(s: GameState, p: Pet): string {
@@ -58,7 +58,7 @@ export interface Act { ok: boolean; reason?: string; text?: string }
 export function feed(cfg: Config, s: GameState, itemId: string): Act {
   const p = s.pet; if (!p) return { ok: false, reason: _t("Yanında evcil hayvan yok") };
   const it = itemInfo(cfg, itemId); if (it.kind !== "Yiyecek" || !(s.inventory[itemId] > 0)) return { ok: false, reason: _t("Bunu yiyemez") };
-  const f = fill(p); if (f.satiety >= 95) return { ok: false, reason: `${p.name} tok` };
+  const f = fill(p); if (f.satiety >= 95) return { ok: false, reason: _t`${p.name} tok` };
   removeItem(s, itemId, 1);
   const loved = petType(p.id).likes.includes(itemId);
   f.satiety = Math.min(100, f.satiety + (it.satiety ?? 20) * 0.8 + (loved ? 8 : 0)); f.mood = Math.min(100, f.mood + (loved ? 8 : 3));

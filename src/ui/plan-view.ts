@@ -28,7 +28,7 @@ export function openPlan(cfg: Config, s: GameState, questId: string, title: stri
   const spots = enemySpots(mapId, enemyIds.length, sc.seed);
 
   const el = document.createElement("div");
-  el.className = "battle plan"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Hazırlık");
+  el.className = "battle plan"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Hazırlık"));
   el.innerHTML = _t`<div class="battle-top"><h2>Hazırlık</h2><span class="hand">${esc(title)}</span></div>
     <div class="battle-canvas plan-canvas"><canvas aria-label="Arazi"></canvas><div class="map-note" id="pNote"></div></div>
     <div class="plan-panel" id="pPanel"></div>`;

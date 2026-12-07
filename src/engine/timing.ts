@@ -23,7 +23,7 @@ const EASE_ATTR: Record<MiniKind, string> = {
 };
 export const MINI_NAMES: Record<MiniKind, string> = {
   kosu: _t("Patika koşusu"), yuzme: _t("Kulaç"), odun: _t("Balta"), tirmanma: _t("Tutamak"), dans: _t("Adım"), ezgi: _t("Ezgi"), ocak: _t("Örs"),
-  mum: _t("Mum"), isaret: _t("İşaret"), savustur: _t("Savuştur"), kesme: _t("Havada kes"), ayikla: _t("Ot ayıklama"), yay: "Yay", cizgi: _t("Çizgi"), hafiza: _t("Hafıza"), iz: _t("İz sürme"), yaklas: _t("Yavaş yaklaş"), denge: _t("Denge"),
+  mum: _t("Mum"), isaret: _t("İşaret"), savustur: _t("Savuştur"), kesme: _t("Havada kes"), ayikla: _t("Ot ayıklama"), yay: _t("Yay"), cizgi: _t("Çizgi"), hafiza: _t("Hafıza"), iz: _t("İz sürme"), yaklas: _t("Yavaş yaklaş"), denge: _t("Denge"),
 };
 export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[actId]; }
 

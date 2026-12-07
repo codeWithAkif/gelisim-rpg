@@ -45,4 +45,10 @@ describe("anahtar kelime çözücü", () => {
     const acik = cevir(s, "çevreden ateş topu bağla"); expect(acik.derleme!.borc).toBeGreaterThan(0); expect(acik.derleme!.olcek).toBe(2);
     expect(acik.derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top", "BAGLA"]));
   });
+  it("İngilizce kelimeleri de tanır (büyük harf I dahil)", () => {
+    const c = cevir(mk(), "Cast a FIRE BOLT!"); expect(c.ok).toBe(true); expect(c.els).toEqual(["el_ates"]); expect(c.bicim).toBe("top");
+    expect(cevir(mk(), "a wall of ICE and water").els.sort()).toEqual(["el_ayaz", "el_su"]);
+    const s = mk(); s.story.reached.push("kivilcim", "mektup", "k_derya", "a_anne", "d_kul");
+    expect(cevir(s, "fire bolt from the surroundings, bind").derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top", "BAGLA"]));
+  });
 });

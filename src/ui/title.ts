@@ -13,7 +13,7 @@ export interface TitleOpts { hasSave: boolean; summary: string; onContinue: () =
 
 export function showTitle(o: TitleOpts) {
   const el = document.createElement("div");
-  el.className = "intro title-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Ana menü");
+  el.className = "intro title-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Ana menü"));
   document.body.appendChild(el);
   let view: "menu" | "ayarlar" | "sil" | "yedek" | "geri" = "menu";
   let pending: BackupInfo | null = null; let restoreErr = ""; let copied = false;

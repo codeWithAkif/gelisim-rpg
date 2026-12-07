@@ -1,5 +1,6 @@
 // Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi.
 // Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
+import { _t } from "../i18n";
 
 /** Tohuma bağlı küçük rastgelelik: aynı çizim her açılışta aynı titrer. */
 function jitter(seed: number) {
@@ -82,7 +83,7 @@ export function wolfSketch(opts: { detail: number; marks: { name: string; at: [n
       <text x="${lx}" y="${ly}" font-family="var(--f-hand)" font-size="13" fill="var(--red)">${esc(m.name)}</text>` : ""}`;
   }).join("");
   const h = Math.round(width * 0.65);
-  return `<svg width="${width}" height="${h}" viewBox="0 0 200 130" aria-label="Kurt eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
+  return _t`<svg width="${width}" height="${h}" viewBox="0 0 200 130" aria-label="Kurt eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
 }
 
 /** İnsan eskizi (savaş paneli ve gözlemler): zayıf noktalar 200 × 130 kutuda işaretlenir. */
@@ -97,7 +98,7 @@ export function humanSketch(opts: { marks: { name: string; at: [number, number] 
     return `<g stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M${x - 5},${y - 5} L${x + 5},${y + 5} M${x + 5},${y - 5} L${x - 5},${y + 5}"/></g>
       ${labels ? `<text x="${lx}" y="${ly}" font-family="var(--f-hand)" font-size="13" fill="var(--red)">${esc(m.name)}</text>` : ""}`;
   }).join("");
-  return `<svg width="${width}" height="${Math.round(width * 0.65)}" viewBox="0 0 200 130" aria-label="İnsan eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
+  return _t`<svg width="${width}" height="${Math.round(width * 0.65)}" viewBox="0 0 200 130" aria-label="İnsan eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
 }
 
 /** Vücut çizimi: kas grupları seviyesine göre koyulaşır, uykuda işlenecek kazanç kesikli yeşil çizilir. */
@@ -154,7 +155,7 @@ export function bodySketch(lv: (id: string) => number, pend: (id: string) => num
     <path d="M214,94 L106,120" stroke="var(--pencil)" stroke-width=".7" fill="none"/><path d="M214,134 L117,118" stroke="var(--pencil)" stroke-width=".7" fill="none"/>`;
   parts += labelAt(266, 92, "r", names("kardiyo"), `${kv.toFixed(1)}${kp > 0.01 ? ` <tspan fill="var(--green)">+${kp.toFixed(1)}</tspan>` : ""}`);
   parts += labelAt(266, 132, "r", names("nefes"), `${nv.toFixed(1)}${np > 0.01 ? ` <tspan fill="var(--green)">+${np.toFixed(1)}</tspan>` : ""}`, "var(--blue)");
-  return `<svg viewBox="-70 0 340 360" role="img" aria-label="Vücut çizimi">${imageUrl ? `<image href="${imageUrl}" x="10" y="0" width="180" height="360" preserveAspectRatio="xMidYMid meet"/>` : ""}<g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">${imageUrl ? "" : fig.map(d => `<path d="${d}"/>`).join("")}</g>${parts}${dovmeIsaretleri(dovme)}</svg>`;
+  return _t`<svg viewBox="-70 0 340 360" role="img" aria-label="Vücut çizimi">${imageUrl ? `<image href="${imageUrl}" x="10" y="0" width="180" height="360" preserveAspectRatio="xMidYMid meet"/>` : ""}<g fill="none" stroke="var(--ink)" stroke-width="1.5" stroke-linecap="round">${imageUrl ? "" : fig.map(d => `<path d="${d}"/>`).join("")}</g>${parts}${dovmeIsaretleri(dovme)}</svg>`;
 }
 
 export const ICONS = {

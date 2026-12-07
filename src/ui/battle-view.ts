@@ -40,8 +40,8 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
   let busy = false;
 
   const el = document.createElement("div");
-  el.className = "battle"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Savaş");
-  el.innerHTML = `<div class="battle-top"><h2>${esc(MAPS[sc.mapId]?.name ?? _t("Savaş"))}</h2><span class="hand" id="bInfo"></span></div>
+  el.className = "battle"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Savaş"));
+  el.innerHTML = _t`<div class="battle-top"><h2>${esc(MAPS[sc.mapId]?.name ?? _t("Savaş"))}</h2><span class="hand" id="bInfo"></span></div>
     <div class="battle-canvas"><canvas aria-label="Savaş haritası"></canvas><button class="map-help" id="bHelp" aria-label="Harita işaretleri">?</button></div>
     <div class="battle-panel" id="bPanel"></div>`;
   document.body.appendChild(el);
@@ -164,7 +164,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         case "donus": { const u = b.units.find(x => x.uid === e.uid); if (u) { sfx("hurt"); await R.animAppear(u); R.floatAt(e.uid, _t("döndü!"), "#9E3423"); await R.wait(300); } break; }
         case "push":
           await R.animPush(e.uid, e.to, e.ok);
-          R.floatAt(e.uid, !e.ok ? "direndi" : e.into === "ateş" ? _t("ateşe!") : e.into === "dere" ? _t("dereye!") : e.into === "çamur" ? _t("çamura!") : _t("geri!"), e.ok ? "#2E4C7A" : "#8B8270");
+          R.floatAt(e.uid, !e.ok ? _t("direndi") : e.into === "ateş" ? _t("ateşe!") : e.into === "dere" ? _t("dereye!") : e.into === "çamur" ? _t("çamura!") : _t("geri!"), e.ok ? "#2E4C7A" : "#8B8270");
           await R.wait(200); break;
         case "trap": R.flash(e.uid); R.floatAt(e.uid, _t`tuzak! −${e.dmg}`, "#9E3423"); await R.wait(350); break;
         case "alert": R.floatAt(e.uid, "!", "#9E3423"); await R.wait(250); break;
@@ -313,7 +313,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       case "stance": stance = stance === "guclu" ? "normal" : "guclu"; renderPanel(); break;
       case "push": if (tgt) void (async () => {
         let q: number | undefined; const p = player(b);
-        if (settings().timing) { busy = true; const pt = pushTarget(b, tgt); q = await pushPrompt(stage(), { dir: screenAngle([p.x, p.y], [tgt.x, tgt.y]), ease: skillEase(s, "ust_govde"), into: pt.into && pt.into !== "çayır" ? pt.into : undefined }); busy = false; }
+        if (settings().timing) { busy = true; const pt = pushTarget(b, tgt); q = await pushPrompt(stage(), { dir: screenAngle([p.x, p.y], [tgt.x, tgt.y]), ease: skillEase(s, "ust_govde"), into: pt.into && pt.into !== TERRAIN.cayir.name.toLowerCase() ? pt.into : undefined }); busy = false; }
         playerPush(cfg, s, b, tgt, q); after();
       })(); break;
       case "shoot": if (tgt) void (async () => {

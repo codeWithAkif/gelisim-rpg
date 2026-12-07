@@ -107,7 +107,7 @@ function kosu(S: number, c: Ink, ease: number): Game {
       if (kq) drawQuad(g, kq, px, py + S * 0.03, S * 0.3, true); else stickman(g, px, py, S * 0.2, c, yOf(now) > 0 ? 0.8 : stepPhase, stepPhase);
       g.restore();
       drawParts(g, parts, now); drawPops(g, pops, now);
-      counter(g, c, S, `${cleared} / ${total} engel · ${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
+      counter(g, c, S, _t`${cleared} / ${total} engel · ${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
       return now >= D;
     },
     down(_x, _y, now) { if (yOf(now) === 0) { jumpT = now; sfx("whoosh"); } },
@@ -243,7 +243,7 @@ function tirmanma(S: number, c: Ink, ease: number): Game {
       // kavrama çubuğu
       g.fillStyle = c.paper2; g.fillRect(12, 20, 12, S - 60); g.fillStyle = grip > 0.3 ? c.green : c.red; g.fillRect(12, 20 + (S - 60) * (1 - Math.max(0, grip)), 12, (S - 60) * Math.max(0, grip)); g.strokeStyle = c.ink; g.strokeRect(12, 20, 12, S - 60);
       drawParts(g, parts, now); drawPops(g, pops, now);
-      counter(g, c, S, fall >= 0 ? _t("Düştün") : `${idx - 1} / ${holds.length - 1} tutamak`);
+      counter(g, c, S, fall >= 0 ? _t("Düştün") : _t`${idx - 1} / ${holds.length - 1} tutamak`);
       return (fall >= 0 && now - fall > 900) || idx >= holds.length;
     },
     down(x, y, now) {
@@ -293,7 +293,7 @@ function savustur(S: number, c: Ink, ease: number): Game {
   // hoca kılıcı kaldırır (sol/sağ/üst); darbe gelirken kılıcın geldiği yöne kaydır. Bazıları aldatmaca: taraf değişir.
   const N = 9; interface St { at: number; wind: number; side: number; feint: boolean; q?: number }
   const st: St[] = []; let t = 1000; for (let i = 0; i < N; i++) { const wind = 700 - i * 25; st.push({ at: t, wind, side: Math.floor(rnd() * 3), feint: i > 2 && rnd() < 0.3 }); t += wind + 1100 + rnd() * 500; }
-  const sideAngle = [180, 0, -90]; const sideName = ["sol", _t("sağ"), _t("üst")]; let sw: P[] = []; const pops: Pop[] = []; let clash = -1e9; const parts: Part[] = [];
+  const sideAngle = [180, 0, -90]; const sideName = [_t("sol"), _t("sağ"), _t("üst")]; let sw: P[] = []; const pops: Pop[] = []; let clash = -1e9; const parts: Part[] = [];
   const realSide = (s: St, now: number) => s.feint && now > s.at + s.wind * 0.55 ? (s.side + 1) % 3 : s.side;
   const cur = (now: number) => st.find(s => s.q === undefined && now >= s.at && now <= s.at + s.wind + 380);
   return {
@@ -563,7 +563,7 @@ function ocak(S: number, c: Ink, ease: number): Game {
       g.fillStyle = c.paper2; g.fillRect(14, S * 0.3, 12, S * 0.5); g.fillStyle = col; g.fillRect(14, S * 0.3 + S * 0.5 * (1 - heat), 12, S * 0.5 * heat); g.strokeStyle = c.ink; g.strokeRect(14, S * 0.3, 12, S * 0.5);
       g.strokeStyle = c.green; g.beginPath(); g.moveTo(10, S * 0.3 + S * 0.5 * 0.55); g.lineTo(30, S * 0.3 + S * 0.5 * 0.55); g.stroke();
       drawParts(g, parts, now); drawPops(g, pops, now);
-      counter(g, c, S, `${hits} / ${TARGET} vuruş · ${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
+      counter(g, c, S, _t`${hits} / ${TARGET} vuruş · ${Math.max(0, Math.ceil((D - now) / 1000))} sn`);
       return now >= D || hits >= TARGET;
     },
     down(x, y, now) { sw = [{ x, y, t: now }]; },
@@ -642,7 +642,7 @@ function isaret(S: number, c: Ink, ease: number, o: MiniOpts): Game {
       // başarılı çizimde element canlanır
       const k = (now - fx) / 800; if (k < 1 && fxQ > 0.3) { g.globalAlpha = 1 - k; const gr = g.createRadialGradient(S / 2, S / 2, 0, S / 2, S / 2, S * 0.5 * (0.4 + k)); gr.addColorStop(0, col); gr.addColorStop(1, "rgba(0,0,0,0)"); g.fillStyle = gr; g.fillRect(0, 0, S, S); g.globalAlpha = 1; }
       drawParts(g, parts, now); drawPops(g, pops, now);
-      counter(g, c, S, `${Math.min(res.length + 1, N)} / ${N} · rehber %${Math.round(guide / 0.8 * 100)}`);
+      counter(g, c, S, _t`${Math.min(res.length + 1, N)} / ${N} · rehber %${Math.round(guide / 0.8 * 100)}`);
       return res.length >= N && pops.length === 0;
     },
     down(x, y, now) { trail = [{ x, y, t: now }]; }, move(x, y, now) { trail.push({ x, y, t: now }); if (trail.length % 6 === 0) sfx("draw"); },
@@ -750,7 +750,7 @@ function sequence(S: number, c: Ink, ease: number, strings: boolean): Game {
 }
 
 /* ---------- iz sürme: çatalda aranan izi seç ---------- */
-const IZ_AD: Record<IzTur, string> = { keci: _t("keçi"), kurt: "kurt", insan: "insan", karaca: "karaca", kopek: _t("köpek") };
+const IZ_AD: Record<IzTur, string> = { keci: _t("keçi"), kurt: _t("kurt"), insan: _t("insan"), karaca: _t("karaca"), kopek: _t("köpek") };
 function izCiz(g: CanvasRenderingContext2D, tur: IzTur, x: number, y: number, s: number, c: Ink, soluk = 1) {
   g.save(); g.translate(x, y); g.globalAlpha = soluk; g.fillStyle = c.ink; g.strokeStyle = c.ink; g.lineWidth = 1.5;
   const el = (ex: number, ey: number, rx: number, ry: number, r = 0) => { g.beginPath(); g.ellipse(ex * s, ey * s, rx * s, ry * s, r, 0, TAU); g.fill(); };
@@ -790,7 +790,7 @@ function iz(S: number, c: Ink, ease: number, o: MiniOpts): Game {
         if (now >= acildi && kal <= 0) sec(-1, now);
       }
       if (now - yanlisT < 400) { g.fillStyle = "rgba(158,52,35,.12)"; g.fillRect(0, 0, S, S); }
-      drawPops(g, pops, now); counter(g, c, S, `${Math.min(i, N)} / ${N} çatal · ${dogru} doğru`);
+      drawPops(g, pops, now); counter(g, c, S, _t`${Math.min(i, N)} / ${N} çatal · ${dogru} doğru`);
       return bitti >= 0 && now - bitti > 700;
     },
     down(x, y, now) { if (bitti >= 0 || now < acildi || y > S * 0.7) return; const n = list[i].kollar.length; let best = 0, bd = 1e9; for (let j = 0; j < n; j++) { const d = Math.abs(x - kolX(j, n)); if (d < bd) { bd = d; best = j; } } sec(best, now); },
@@ -872,7 +872,7 @@ const MAKERS: Record<MiniKind, (S: number, c: Ink, ease: number, o: MiniOpts) =>
 export function playMini(kind: MiniKind, ease: number, title: string, boostNote: (score: number) => string, opts: MiniOpts = {}): Promise<number> {
   return new Promise(resolve => {
     seed = (Date.now() % 100000) + 7;
-    const el = document.createElement("div"); el.className = "minigame"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Odak turu");
+    const el = document.createElement("div"); el.className = "minigame"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Odak turu"));
     document.body.appendChild(el);
     const cs = getComputedStyle(document.documentElement); const v = (n: string) => cs.getPropertyValue(n).trim();
     const ink: Ink = { ink: v("--ink"), soft: v("--ink-soft"), pencil: v("--pencil"), red: v("--red"), green: v("--green"), blue: v("--blue"), paper: v("--paper"), paper2: v("--paper-2"), wash: v("--wash") || "rgba(158,52,35,.18)" };

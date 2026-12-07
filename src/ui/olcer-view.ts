@@ -12,14 +12,14 @@ import { sfx, buzz } from "./feel";
 
 export interface OlcerEnd { won: boolean; title: string; gains: GainReport; first: boolean }
 
-const goalText = (n: HNode) => n.atLeast !== undefined && n.atMost !== undefined ? (n.atLeast === n.atMost ? `tam ${n.atLeast}` : `${n.atLeast}–${n.atMost}`)
+const goalText = (n: HNode) => n.atLeast !== undefined && n.atMost !== undefined ? (n.atLeast === n.atMost ? _t`tam ${n.atLeast}` : `${n.atLeast}–${n.atMost}`)
   : n.atLeast !== undefined ? _t`en az ${n.atLeast}` : n.atMost !== undefined ? (n.atMost === 0 ? _t("boşalt") : _t`en çok ${n.atMost}`) : "";
 
 function openOlcerInner(cfg: Config, s: GameState, levelId: string, persist: () => void, onEnd: (r: OlcerEnd) => void) {
   const level = olcerLevel(levelId)!;
   let st: HState = createPuzzle(s, level);
   let sel: string | null = null; let mode: "tasi" | "olc" = "tasi"; let flash: { id: string; t: number } | null = null;
-  const el = document.createElement("div"); el.className = "olcer"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Ölçer işi");
+  const el = document.createElement("div"); el.className = "olcer"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Ölçer işi"));
   document.body.appendChild(el);
 
   const nodeSvg = (n: HNode, i: number) => {

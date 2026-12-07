@@ -74,7 +74,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       ${spOpts.length ? sec(_t("Büyü"), _t`en çok ${MAX_SPELLS}`, spOpts.map((o, i) => tile(`data-sp="${i}"`, !!sel.spells?.includes(o.id!), spellIc(o.id!, o.label), o.label, _t("çizerek hazırlanır"))).join("")) : ""}
       ${kilitliHtml(cfg, s, esc)}
       ${trOpts.length ? sec(_t("Tuzak"), _t("birini seç"), trOpts.map((o, i) => tile(`data-tr="${i}"`, sel.trap === o.id, structPic(o.id!, 54) || itemPic(o.id!, 54), o.label.replace(/^Tuzak: /, ""), o.note.split(";")[0])).join("")) : ""}
-      ${healOpts.length ? sec(_t("İyileştirme"), _t`en çok ${MAX_HEALS}`, healOpts.map(h => tile(`data-h="${h.id}"`, (sel.heals?.[h.id] ?? 0) > 0, itemPic(h.id, 54) + ((sel.heals?.[h.id] ?? 0) > 0 ? `<em class="lo-n">×${sel.heals![h.id]}</em>` : ""), h.name, `elinde ${h.owned}`)).join("")) : ""}
+      ${healOpts.length ? sec(_t("İyileştirme"), _t`en çok ${MAX_HEALS}`, healOpts.map(h => tile(`data-h="${h.id}"`, (sel.heals?.[h.id] ?? 0) > 0, itemPic(h.id, 54) + ((sel.heals?.[h.id] ?? 0) > 0 ? `<em class="lo-n">×${sel.heals![h.id]}</em>` : ""), h.name, _t`elinde ${h.owned}`)).join("")) : ""}
       ${dogOpt ? sec(_t("Yoldaş"), _t("açık ya da kapalı"), tile(`data-t="dog"`, !!sel.dog, artUrl("dusman_" + (s.pet?.id ?? "kopek")) ? `<img class="art-item" src="${artUrl("dusman_" + (s.pet?.id ?? "kopek"))}" height="54" alt="">` : `<i class="lo-fist">🐕</i>`, dogOpt.label, _t("arada koşup dövüşür"))) : ""}
       <details class="tiny"><summary>Vücudun burada ne yapar?</summary><p class="muted" style="margin:2px 0">Harabede ayrıca güçlenmezsin; ne kadar hızlı, dayanıklı ve becerikliysen o kadarsın.</p>
         <div class="trait-list">${traitLines(cfg, s, !!sel.spells?.length, !!sel.bow).map(l => `<span><b>${esc(l.name)}</b> ${esc(l.value)} <i class="muted">· ${esc(l.from)}</i></span>`).join("")}</div></details>
@@ -124,7 +124,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
 
 export function openScav(cfg: Config, s: GameState, siteId: string, persist: () => void, onEnd: (r: ScavResult) => void, load: Loadout = defaultLoadout(cfg, s)) {
   const site = scavSite(siteId)!; const n: Scav = createScav(cfg, s, site, (s.seed * 29 + s.day * 811 + Math.floor(s.minute)) | 0, load);
-  const el = document.createElement("div"); el.className = "siege nobet scav"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Harabe araması");
+  const el = document.createElement("div"); el.className = "siege nobet scav"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Harabe araması"));
   el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="sc-hud"><span id="scMoney"></span><span class="raid-pill" id="scRaid"></span><span id="scDanger"></span></div></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="scTip"></div>
       <div class="sc-heal" id="scHeal"></div><div class="sc-stick" id="scStick"><i id="scKnob"></i></div>
@@ -459,7 +459,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const gnear = nearGround(n); const pk = q("#scPick") as HTMLButtonElement; pk.hidden = !gnear; if (gnear) { pk.textContent = _t`Al: ${itemInfo(cfg, gnear.item).name}`; pk.classList.toggle("busy", !canStore(n, gnear.item)); }
     updateWheel();
     const hl = healItemsAvailable(s, n); const hk = hl.map(x => x.id + x.n).join() + (n.hp < n.maxHp) + "y" + (n.yem ?? 0); const he = q("#scHeal");
-    if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = hl.map(x => `<button class="sc-sup" data-heal="${x.id}" ${n.hp >= n.maxHp ? "disabled" : ""} aria-label="${esc(itemInfo(cfg, x.id).name)}">${itemPic(x.id, 30)}<i>${x.n}</i></button>`).join("") + ((n.yem ?? 0) > 0 ? `<button class="sc-sup" data-yem="1" aria-label="Yem bırak (kurtlar yemeğe gider)">${itemPic("peynir", 30)}<i>${n.yem}</i></button>` : ""); }
+    if (he.dataset.k !== hk) { he.dataset.k = hk; he.innerHTML = hl.map(x => `<button class="sc-sup" data-heal="${x.id}" ${n.hp >= n.maxHp ? "disabled" : ""} aria-label="${esc(itemInfo(cfg, x.id).name)}">${itemPic(x.id, 30)}<i>${x.n}</i></button>`).join("") + ((n.yem ?? 0) > 0 ? _t`<button class="sc-sup" data-yem="1" aria-label="Yem bırak (kurtlar yemeğe gider)">${itemPic("peynir", 30)}<i>${n.yem}</i></button>` : ""); }
   }
   /** Dönen menü: hangi seçenekler var, yelpaze konumları ve süre/ok sayıları. */
   const wheelItems = () => [q("#scSpell"), q("#scSpell2"), q("#scShoot"), q("#scTrap")] as HTMLButtonElement[];
@@ -481,7 +481,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     let woodN = 0, woodLv = 1;
     for (const f of n.fx.splice(0)) {
       const now = performance.now();
-      if (f.k === "loot") { const nm = f.text.replace(/^\+(\d+) ([a-z_]+)$/, (_m, c, id) => `+${c} ${itemInfo(cfg, id).name}`); pops.push({ x: f.x, floor: f.floor, t: now, text: nm, color: "#F4E3A1" }); sfx(f.text === "boş" ? "page" : "coin"); }
+      if (f.k === "loot") { const nm = f.text.replace(/^\+(\d+) ([a-z_]+)$/, (_m, c, id) => `+${c} ${itemInfo(cfg, id).name}`); pops.push({ x: f.x, floor: f.floor, t: now, text: f.text === "boş" ? _t("boş") : nm, color: "#F4E3A1" }); sfx(f.text === "boş" ? "page" : "coin"); }
       if (f.k === "weapon") { pops.push({ x: f.x, floor: f.floor, t: now, text: _t`${f.name} buldun!`, color: "#9BD36B" }); sfx("perfect"); buzz("medium"); }
       if (f.k === "full") { pops.push({ x: f.x, floor: f.floor, t: now, text: _t("Çanta dolu: yere düştü"), color: "#E36A55" }); sfx("bad"); }
       if (f.k === "hit") pops.push({ x: f.x, floor: f.floor, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? "#E36A55" : "#F2E7C9" });

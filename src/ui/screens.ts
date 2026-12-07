@@ -28,7 +28,7 @@ import { isUnlocked, acik } from "../engine/unlocks";
 import { nextStep } from "../engine/actions";
 import { nextThreshold, attrShown } from "../engine/thresholds";
 import { planSession, SESSION_OPTIONS, wounded, TIME_SCALE, fmtDur } from "../engine/session";
-import { itemInfo, stacks, capacity, bagOf, craftCheck, freeCount, pouchesOf, pouchSlots, inTab, INV_TABS, MAX_POUCHES, POUCH_SHARE, type InvTab } from "../engine/inventory";
+import { itemInfo, stacks, capacity, bagOf, craftCheck, freeCount, pouchesOf, pouchSlots, inTab, turAdi, INV_TABS, MAX_POUCHES, POUCH_SHARE, type InvTab } from "../engine/inventory";
 import { canSell, dayFactor, PARTNERS, stake, ITEM_VALUES } from "../engine/finance";
 import { STRUCTURES, yapiOf, levelOf, canBuild, canUpgrade, upgradeNeed, engLevel, REFUND } from "../engine/engineering";
 import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, homeSlots, PET_TYPES, type Pet } from "../engine/pet";
@@ -97,7 +97,7 @@ export function timeNote(s: GameState): { text: string; level: "" | "warn" | "re
   const hm = (m: number) => m >= 60 ? _t`${Math.floor(m / 60)} sa ${Math.round(m % 60)} dk` : `${Math.round(m)} dk`;
   if (lf <= 0) return { text: _t("gün bitti"), level: "red" };
   if (dark <= 0) return { text: _t`gece · uyku sınırına ${hm(lf)}`, level: "red" };
-  if (dark <= DARK_WARN_MIN) return { text: `kararmaya ${hm(dark)}`, level: "warn" };
+  if (dark <= DARK_WARN_MIN) return { text: _t`kararmaya ${hm(dark)}`, level: "warn" };
   return null;
 }
 
@@ -140,12 +140,12 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const region = s.region ?? "taspinar";
   const people = NPCS.filter(n => (n.region ?? "taspinar") === region || s.metNpcs.includes(n.id)).map(n => {
     const known = s.metNpcs.includes(n.id) || rep >= (n.minRep ?? 0);
-    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
+    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? _t` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;
   const wolfMarks = (s.journal.kurt ?? []).map(id => ENEMIES.kurt.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const analiz = s.attrs.analiz?.level ?? 0;
-  const notes = s.log.slice(0, 8).map(l => `<div class="note${l.kind ? " note-" + l.kind : ""}"><small>G${l.day}</small>${esc(l.text)}</div>`).join("");
+  const notes = s.log.slice(0, 8).map(l => `<div class="note${l.kind ? " note-" + l.kind : ""}"><small>${_t`G${l.day}`}</small>${esc(l.text)}</div>`).join("");
   const relics = (s.relics ?? []).map(id => RELICS[id]).filter(Boolean);
   const pages: { title: string; html: string }[] = [
     { title: _t("Hikâye"), html: _t`${storySection(cfg, s)}
@@ -184,7 +184,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
     <hr class="rule">
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="menu">Ana menü ve ayarlar</button><span class="muted" style="font-size:13px">Sürüm ${esc(APP_VERSION)}</span></div>` });
   const cur = Math.max(0, Math.min(pages.length - 1, page));
-  return `<div class="book">${nextCard(s)}
+  return _t`<div class="book">${nextCard(s)}
     <nav class="book-tabs" aria-label="Defter sayfaları">${pages.map((p, i) => `<button class="${i === cur ? "on" : ""}" data-page="${i}">${esc(p.title)}</button>`).join("")}</nav>
     <div class="book-track">${pages.map((p, i) => `<article class="leaf" aria-label="${esc(p.title)}"><div class="page">${p.html}</div><div class="leaf-num">${i + 1}</div></article>`).join("")}</div>
   </div>`;
@@ -327,7 +327,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     const val = ITEM_VALUES[selId] ?? it.price; const gm = gearOf(selId);
     const where = gm.bow ? "yay" : gm.shield ? _t("kalkan · sol el") : gm.hands === 2 ? _t("iki elli") : gm.hands === 1 ? _t("tek elli") : gm.part ? ({ bas: _t("baş"), govde: _t("üst"), alt: "alt", el: "eller", taki: _t("takı") } as const)[gm.part] : "";
     const bon = Object.entries(gm.bonus ?? {}).map(([a, v]) => `${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`).join(", ");
-    const stats = [where, it.damage ? `hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? `koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? _t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? _t`değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? _t`ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? `koruma ${it.armor}` : "", it.capacity ? _t`${it.capacity} göz` : "", it.satiety ? _t`tokluk +${it.satiety}` : "",
+    const stats = [where, it.damage ? _t`hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? _t`koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? _t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? _t`değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? _t`ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? _t`koruma ${it.armor}` : "", it.capacity ? _t`${it.capacity} göz` : "", it.satiety ? _t`tokluk +${it.satiety}` : "",
       it.kind === "Silah" && s.familiarity[selId] !== undefined ? _t`alışkınlık ${Math.round(s.familiarity[selId] ?? 0)}/100` : ""].filter(Boolean).join(" · ");
     // ne sağladığı: düz cümle; giyilmemişse şu an takılıyla fark
     const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
@@ -338,7 +338,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     let fark = ""; const yer = !equippedKey && gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
     if (yer && s.equipped[yer] && s.equipped[yer] !== selId) { const o = s.equipped[yer]!; const d = kor - (gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0); fark = _t` Şu an takılı ${itemInfo(cfg, o).name} yerine koruma ${d === 0 ? _t("aynı") : d > 0 ? "+" + d : d}.`; }
     const saglar = sag.length ? _t`<p class="hand blue" style="margin:2px 0">Sağladığı: ${esc(sag.join(", "))}.${esc(fark)}</p>` : "";
-    detail = `<div class="item-detail">${itemPic(selId, 64)}<div><div class="entry-title">${esc(it.name)}</div><div class="muted tiny">${esc(it.kind)}${stats ? " · " + stats : ""}</div>${saglar}
+    detail = `<div class="item-detail">${itemPic(selId, 64)}<div><div class="entry-title">${esc(it.name)}</div><div class="muted tiny">${esc(turAdi(it.kind))}${stats ? " · " + stats : ""}</div>${saglar}
       <p style="margin:4px 0 8px;font-size:15px">${esc(it.desc)}</p><div class="row">${acts.join("")}</div></div></div>`;
   }
   const crafts = CRAFTS.map(c => {
@@ -358,13 +358,13 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
         return _t`<div class="gear-sum"><span>Vuruş <b>${+ws.dmg.toFixed(1)}</b>${ws.dual ? _t(" (çift)") : ws.twoHanded ? _t(" (iki el)") : ""}</span><span>Koruma <b>${totalArmor(s)}</b></span><span>Kaçınma <b>${totalDodge(s) >= 0 ? "+" : ""}${totalDodge(s)}</b></span>${bonus ? `<span>${esc(bonus)}</span>` : ""}</div>`; })()}
       <h3 class="eq-h">Giyim</h3><div class="eq-row">${WEAR_SLOTS.map(k => slot(SLOT_NAMES[k], s.equipped[k], k)).join("")}</div>
       <h3 class="eq-h">Eller</h3><div class="eq-row">${slot(_t("Sağ el"), s.equipped.weapon, "weapon")}${isTwoHanded(s.equipped.weapon) ? _t`<div class="eq-slot two"><span class="muted tiny">iki elli</span><span class="eq-l">Sol el</span></div>` : slot(_t("Sol el"), s.equipped.offhand, "offhand")}${slot("Yay", s.equipped.bow, "bow")}</div>
-      <h3 class="eq-h">Çanta</h3><div class="eq-row">${slot("Çanta", bagOf(s), "bag")}${Array.from({ length: MAX_POUCHES }, (_, i) => slot(_t`Ek ${i + 1}`, pouchesOf(s)[i], "pouch" + i)).join("")}</div>
+      <h3 class="eq-h">Çanta</h3><div class="eq-row">${slot(_t("Çanta"), bagOf(s), "bag")}${Array.from({ length: MAX_POUCHES }, (_, i) => slot(_t`Ek ${i + 1}`, pouchesOf(s)[i], "pouch" + i)).join("")}</div>
       <p class="muted tiny" style="margin:0">${esc(itemInfo(cfg, bagOf(s)).name)} ${itemInfo(cfg, bagOf(s)).capacity} göz${pouchesOf(s).map(p => ` + ${esc(itemInfo(cfg, p).name)} ${pouchSlots(cfg, p)}`).join("")} = <b>${cap} göz</b>. Boştaki bir çantayı ana çantaya dikersen kendi gözünün ancak %${Math.round(POUCH_SHARE * 100)}'ını katar.</p></section>
     <section class="sec inv-detail">${detail}</section></div>`;
   if (bp === "pazar") return `<div class="page">${seg}${pazarSection(cfg, s)}</div>`;
   if (bp === "elisi") return `<div class="page">${seg}${header(_t("El işi"), "")}
     ${craftingSection(cfg, s, crafts)}</div>`;
-  return `<div class="page">${seg}${header(_t("Envanter"), `${st.length}/${cap} göz`)}
+  return `<div class="page">${seg}${header(_t("Envanter"), _t`${st.length}/${cap} göz`)}
     <div class="inv-tabs" role="tablist">${INV_TABS.map(x => { const n = x.id === "hepsi" ? st.length : st.filter(v => inTab(cfg, v.id, x.id)).length;
       return `<button role="tab" class="inv-tab ${tab === x.id ? "on" : ""}" data-act="invtab" data-id="${x.id}" aria-selected="${tab === x.id}">${x.name}<small>${n}</small></button>`; }).join("")}</div>
     <div class="grid">${cells || _t`<p class="muted tiny" style="grid-column:1/-1;margin:6px 0">Bu bölmede bir şey yok.</p>`}</div>
@@ -608,7 +608,7 @@ function seqHtml(els: string[], form: string): string {
 /** Vücut çizimi: açık yerler seçilebilir, dolu yerlerde dövme kendi renginde görünür. */
 function dovmeBody(s: GameState, ui: UiState): string {
   const acik = yerSayisi(s); const dol = dovmeler(s);
-  const svg = `<img class="dv-body" src="${artUrl("vucut_deri") ?? ""}" alt="İnsan vücudu" draggable="false">`;
+  const svg = _t`<img class="dv-body" src="${artUrl("vucut_deri") ?? ""}" alt="İnsan vücudu" draggable="false">`;
   const nokta = YERLER.map((y, i) => {
     const d = dol.find(x => x.yer === y.id); const kilit = i >= acik; const sec = ui.dovmeYer === y.id;
     const ic = d ? (d.kalip === "lonca" ? `<b style="color:${renkOf(d)}">L</b>` : [...(d.els ?? []), ...(d.form ? ["f_" + d.form] : [])].map(r => runeSvg(r, 16, r.startsWith("f_") ? renkOf(d) : ELEMENT_RENK[r])).join("")) : kilit ? "" : "+";
