@@ -4,24 +4,24 @@ import type { QuestDef, Npc } from "./world";
 import type { MiniKind } from "../engine/timing";
 
 /** Görev → mini oyun (oynanınca puan 0–1 gelir; kazanç %60–%140 arası ölçeklenir). beceri: oyunun zorluğunu belirleyen özellik. */
-export interface Oyun { kind: MiniKind; ad: string; beceri: string }
+export interface Oyun { kind: MiniKind; ad: string; beceri: string; tema?: string }   // tema: aynı kural, işe uyan görünüm (ui/minigame.ts)
 export const TASPINAR_OYUN: Record<string, Oyun> = {
   mesaj: { kind: "kosu", ad: "Köye iniş", beceri: "kardiyo" },
   agil_nobet: { kind: "mum", ad: "Nöbet sabrı", beceri: "odak" },
   annenin_izi: { kind: "hafiza", ad: "Sandığın deseni", beceri: "hafiza" },
-  t_firin: { kind: "odun", ad: "Dal kes", beceri: "ust_govde" },
-  t_degirmen: { kind: "yuzme", ad: "Çarkı aç", beceri: "kardiyo" },
+  t_firin: { kind: "odun", ad: "Dal kes", beceri: "ust_govde", tema: "dal" },
+  t_degirmen: { kind: "ocak", ad: "Oluğun buzunu kır", beceri: "ust_govde", tema: "buz" },
   t_demir: { kind: "ocak", ad: "Körüğü çevir", beceri: "demircilik" },
   t_boya: { kind: "ayikla", ad: "Mor çiçeği bul", beceri: "simya" },
   t_dulger: { kind: "cizgi", ad: "Tahtayı ölç", beceri: "el_becerisi" },
-  t_keci: { kind: "kosu", ad: "İzi sür", beceri: "iz_surme" },
-  t_otlar: { kind: "hafiza", ad: "Otları eşle", beceri: "hafiza" },
+  t_keci: { kind: "iz", ad: "Keçinin izini sür", beceri: "iz_surme", tema: "keci" },
+  t_otlar: { kind: "ayikla", ad: "Otları ayıkla", beceri: "hafiza", tema: "otlar" },
   t_pazar: { kind: "hafiza", ad: "Tezgâhları diz", beceri: "hafiza" },
-  t_un: { kind: "tirmanma", ad: "Çuvalla yamaç", beceri: "ust_govde" },
-  kurt_izi: { kind: "kosu", ad: "Kar izi", beceri: "iz_surme" },
+  t_un: { kind: "denge", ad: "Çuvalla yamaç", beceri: "ust_govde", tema: "cuval" },
+  kurt_izi: { kind: "iz", ad: "Kardaki kurt izi", beceri: "iz_surme", tema: "kurt" },
   donmus_av: { kind: "cizgi", ad: "Yarayı çiz", beceri: "anatomi_hayvan" },
-  kopek: { kind: "mum", ad: "Yavruyu sakinleştir", beceri: "irade" },
-  t_hazirlik: { kind: "kesme", ad: "Kazığı sivrilt", beceri: "el_becerisi" },
+  kopek: { kind: "yaklas", ad: "Yavruya yaklaş", beceri: "irade", tema: "yavru" },
+  t_hazirlik: { kind: "cizgi", ad: "Kazığı yont", beceri: "el_becerisi", tema: "yont" },
 };
 /** Görev → kazanılan özellikler (ham puan; oyun puanıyla ölçeklenir). */
 export const TASPINAR_KAZANC: Record<string, Record<string, number>> = {

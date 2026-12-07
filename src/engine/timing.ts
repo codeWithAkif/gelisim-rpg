@@ -3,7 +3,7 @@
 // refleksi yüksek karakterde savuşturma penceresi geniştir, ressamın çizgi toleransı büyüktür.
 import type { GameState } from "./state";
 
-export type MiniKind = "kosu" | "yuzme" | "odun" | "tirmanma" | "dans" | "ezgi" | "ocak" | "mum" | "isaret" | "savustur" | "kesme" | "ayikla" | "yay" | "cizgi" | "hafiza";
+export type MiniKind = "kosu" | "yuzme" | "odun" | "tirmanma" | "dans" | "ezgi" | "ocak" | "mum" | "isaret" | "savustur" | "kesme" | "ayikla" | "yay" | "cizgi" | "hafiza" | "iz" | "yaklas" | "denge";
 
 /** Hangi çalışma hangi mini oyunla oynanır: her iş kendine benzer. */
 const MINI_OF: Record<string, MiniKind> = {
@@ -18,11 +18,11 @@ const MINI_OF: Record<string, MiniKind> = {
 /** Mini oyunu kolaylaştıran özellik. */
 const EASE_ATTR: Record<MiniKind, string> = {
   kosu: "kardiyo", yuzme: "nefes", odun: "ust_govde", tirmanma: "kavrama", dans: "esneklik", ezgi: "hafiza", ocak: "refleks",
-  mum: "odak", isaret: "odak", savustur: "refleks", kesme: "kilic", ayikla: "hafiza", yay: "gorus", cizgi: "el_becerisi", hafiza: "hafiza",
+  mum: "odak", isaret: "odak", savustur: "refleks", kesme: "kilic", ayikla: "hafiza", yay: "gorus", cizgi: "el_becerisi", hafiza: "hafiza", iz: "iz_surme", yaklas: "irade", denge: "core",
 };
 export const MINI_NAMES: Record<MiniKind, string> = {
   kosu: "Patika koşusu", yuzme: "Kulaç", odun: "Balta", tirmanma: "Tutamak", dans: "Adım", ezgi: "Ezgi", ocak: "Örs",
-  mum: "Mum", isaret: "İşaret", savustur: "Savuştur", kesme: "Havada kes", ayikla: "Ot ayıklama", yay: "Yay", cizgi: "Çizgi", hafiza: "Hafıza",
+  mum: "Mum", isaret: "İşaret", savustur: "Savuştur", kesme: "Havada kes", ayikla: "Ot ayıklama", yay: "Yay", cizgi: "Çizgi", hafiza: "Hafıza", iz: "İz sürme", yaklas: "Yavaş yaklaş", denge: "Denge",
 };
 export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[actId]; }
 

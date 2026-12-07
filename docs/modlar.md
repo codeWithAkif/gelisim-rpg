@@ -373,3 +373,19 @@ Kural: para oyuncunun becerisiyle ve emeğiyle gelsin; oturup beklemek oynamakta
 - **Ortaklıklar** (`finance.ts`): beklenen getiri yaklaşık yarıya indi; getiri ortakla dostluğa göre ×0,6–1,4 (`ortakCarpan`). Pencerede günlük getiri ve pusu/kötü geceyi hesaba katan "Beklenen" görünür. Dostluk 5'te dördünün en çok parayla toplamı günde ~11 bakır.
 - **Kervan planı** (`trade.ts` `beklenenKar`): "Pususuz kâr" yanında pusuyu ve korumaların gücünü hesaba katan "Beklenen" kâr. Taşpınar → Karaçam tek araba deri: korumasız ~−2, iki muhafızla ~+12. Kâr etmeyecek seferde uyarı çıkar.
 - **Usta işi** (`usta.ts`): Kemal'in demirhanesinde silah dört kademe yeniden dövülür (60/120/200/300 bakır, her biri kalıcı +%5 hasar, Karaçam, Kar geçidi, Ardıç ve Defterin planından sonra açılır). Silah çarpanına (`gear.ts` `honeMul`) girer, dört sahne aynı.
+
+## Görev içi küçük oyunlar (alakalı oyun)
+Kural ve puan `engine/minioyun.ts` (DOM yok), çizim `ui/minigame.ts`. Görev oyunu `tema` taşıyabilir (`dal`, `buz`, `yont`, `otlar`, `keci`, `kurt`, `insan`, `yavru`, `cuval`, `terazi`, `araba`); tema yalnız söz ve ipucunu değiştirir, kural aynı.
+- **Kütük yarma (derinleşti):** 7 kütük, lif yönü, budak (budağa vuran puan kaybeder), kenara vurma cezası, kısa vuruş cezası; büyük kütük iki vuruş ister; yol gösterici çizgi yalnız ilk iki kütükte; zaman çubuğu. Yeni eşlemelerde kullanılmaz.
+- **İz sürme (`iz`):** çatallarda doğru izi seç (keçi, kurt, insan, karaca, köpek birbirine benzer, `IZ_BENZER`). Keçi kaçtı, kurt izi, okçunun izi, toprak izi.
+- **Yaklaşma (`yaklas`):** ürkek hayvana sessizce yaklaş, bakınca dur (`YAKLAS`). Köpek yavrusu.
+- **Denge (`denge`):** iğneyi bölgede tut, parmak kaymanın tersine (`DENGE`). Un çuvalı, terazi, arabalar.
+- Eşlemeler: fırın odunu dal toplama, değirmen oluğu buz kırma, hazırlık kazık yontma, otlar ayıklama.
+
+## Yolun yaptırımları (`engine/yol.ts`)
+Yolda verilen kararlar iz bırakır (`s.yol`):
+- **Kaybedilen yol savaşı:** eşyalardan biri düşer, yara kalır (azami can ×0.8, uyuyunca geçer), +60 dk (`KAYIP`). "Sıyrıldın" sonu hariç.
+- **Islanma:** sağanakta devam edersen ilk uykuda enerji −15, soğuk geceyse ayaz (`ISLAK`).
+- **Köye varış:** emaneti teslim eden güven +1 / onur +0.5; bakırı alanın %50 ihtimalle 6 gün içinde güveni −0.5; yaşlıya yardım eden ekmek ve tanınırlık alır. "Yolun hatırası" penceresi gösterir.
+- **Geri kaçılan kurt:** aynı yolda 3 sefer kalır, karşılaşma ağırlığı 4 (`KURT_KALIR`, `KURT_AGIRLIK`).
+- Seçimden önce risk yazılır (`secimRiski`, ör. "%35 geri kaçış").

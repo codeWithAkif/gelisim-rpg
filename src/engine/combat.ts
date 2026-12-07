@@ -4,6 +4,7 @@
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
 import { zorlukOlcek, gucCarpan, suruIsabet } from "./curve";
+import { yaraCarpan } from "./yol";
 import { alanCarpan } from "./kaynak";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
@@ -196,7 +197,7 @@ export function unitAt(b: Battle, x: number, y: number) { return b.units.find(u 
 export function unitById(b: Battle, uid: string) { return b.units.find(u => u.uid === uid); }
 
 export function maxHp(cfg: Config, s: GameState): number {
-  return Math.round((28 + effectiveAttr(cfg, s, "kardiyo") * 0.3 + effectiveAttr(cfg, s, "core") * 0.2 + effectiveAttr(cfg, s, "agri") * 0.15) * gucCarpan(cfg, s));
+  return Math.round((28 + effectiveAttr(cfg, s, "kardiyo") * 0.3 + effectiveAttr(cfg, s, "core") * 0.2 + effectiveAttr(cfg, s, "agri") * 0.15) * gucCarpan(cfg, s) * yaraCarpan(s));   // yolda yenilince yara (engine/yol.ts): dört sahne aynı
 }
 
 /** Planı uygular (zaman, yorgunluk, para) ve savaşı kurar. */
