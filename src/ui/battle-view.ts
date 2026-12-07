@@ -157,7 +157,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           await R.wait(250); break;
         }
         case "ignite": R.showFire(key(...e.at)); await R.wait(120); break;
-        case "burn": R.flash(e.uid); R.floatAt(e.uid, `yanıyor −${e.dmg}`, "#C2571E"); await R.wait(300); break;
+        case "burn": R.flash(e.uid); R.floatAt(e.uid, `${e.kan ? "kanıyor" : "yanıyor"} −${e.dmg}`, e.kan ? "#9E3423" : "#C2571E"); await R.wait(300); break;
         case "flee": R.floatAt(e.uid, "kaçıyor!", "#2E4C7A"); await R.animFlee(e.uid, pPos()); break;
         case "down": await R.animDown(e.uid); break;
         case "donus": { const u = b.units.find(x => x.uid === e.uid); if (u) { sfx("hurt"); await R.animAppear(u); R.floatAt(e.uid, "döndü!", "#9E3423"); await R.wait(300); } break; }

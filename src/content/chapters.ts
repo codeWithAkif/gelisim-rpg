@@ -59,7 +59,7 @@ export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
   muhafiz: { id: "muhafiz", name: "Muhafız", ...HUMAN, hp: 24, damage: [3, 7], move: 3, evasion: 12, accuracy: 62, armor: 3, tint: "hue-rotate(200deg) saturate(.5) brightness(.75)",
     words: { one: "muhafız", pl: "muhafızlar", rest: "nöbet yerinde uyukluyor", hunt: "meşalelerle dolaşıyor", den: "nöbet yerine" },
     desc: "Zırhlı, düzenli, yorgun. Para için çalışıyorlar; kaybedecekleri bir şey görürlerse kaçarlar." },
-  kar_kurdu: { id: "kar_kurdu", name: "Kar kurdu", species: "hayvan", hp: 26, damage: [4, 7], move: 4, evasion: 18, accuracy: 62, armor: 1, anatomyOf: "kurt", weakPoints: [], tint: "brightness(1.5) saturate(.15)",
+  kar_kurdu: { id: "kar_kurdu", name: "Kar kurdu", species: "hayvan", hp: 26, damage: [4, 7], move: 4, evasion: 18, accuracy: 76, armor: 1, anatomyOf: "kurt", weakPoints: [], tint: "brightness(1.5) saturate(.15)",
     words: { one: "kar kurdu", pl: "kar kurtları", rest: "karın içinde yatıyor", hunt: "açlıktan çıldırmış", den: "ine" },
     desc: "Kuzeyin beyaz kurdu. Soğuk onları da aşağı itiyor; geçitte donan her şeyi yiyorlar." },
   kayhan: { id: "kayhan", name: "Kayhan Bey", ...HUMAN, hp: 80, damage: [6, 11], move: 3, evasion: 16, accuracy: 72, armor: 4, scale: 1.15, tint: "hue-rotate(190deg) saturate(.4) brightness(1.2)",

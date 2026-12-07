@@ -3,7 +3,7 @@
 // Kritik vuruş: silah ustalığı + alışkınlık + türe özel anatomi + gözlem + pozisyon + pusu.
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
-import { zorlukOlcek, gucCarpan, suruIsabet } from "./curve";
+import { zorlukOlcek, gucCarpan, suruIsabet, KANAMA, ARKADAN, kanamaPayi, zirhliIsirik } from "./curve";
 import { yaraCarpan } from "./yol";
 import { alanCarpan } from "./kaynak";
 import { borcKurtVar } from "./borc";
@@ -27,7 +27,7 @@ export interface Unit {
   uid: string; side: "player" | "enemy" | "ally"; def?: string; name: string;
   x: number; y: number; hp: number; maxHp: number;
   moveLeft: number; acted: boolean; slowed: number; fled?: boolean;
-  wet?: number; blind?: number; scared?: boolean; donus?: number; dondu?: boolean; rooted?: number; stunned?: number; // rooted: sarmaşıkla yere bağlı; stunned: sersem, turunu kaçırır
+  wet?: number; blind?: number; scared?: boolean; donus?: number; dondu?: boolean; kanama?: number; sindi?: boolean; rooted?: number; stunned?: number; // rooted: sarmaşıkla yere bağlı; stunned: sersem, turunu kaçırır
   alert?: boolean;      // düşman: seni fark etti mi
   defending?: boolean;  // oyuncu: savunmada
 }
@@ -37,7 +37,7 @@ export type BattleEvent =
   | { k: "attack"; uid: string; target: string; hit: boolean; crit: boolean; dmg: number; power?: boolean; ambush?: boolean }
   | { k: "cast"; spell: string; from: XY; to: XY; fizzle: boolean; hits: { uid: string; dmg: number }[] }
   | { k: "ignite"; at: XY }
-  | { k: "burn"; uid: string; dmg: number }
+  | { k: "burn"; uid: string; dmg: number; kan?: boolean }
   | { k: "flee"; uid: string }
   | { k: "down"; uid: string }
   | { k: "push"; uid: string; from: XY; to: XY; ok: boolean; into?: string }
@@ -162,7 +162,7 @@ export function assessPlan(cfg: Config, s: GameState, sc: Scenario, p: Plan): Ad
   for (const h of hazirliklar(s)) if (h.id !== "merhem") out.push({ good: true, text: `${h.ad} (${h.kimden}): ${h.etki}` });
   if (t === "tepe") out.push({ good: true, text: "Yüksek zemin: aşağıdakilere vuruşun +8 isabetli." });
   if (st.name.startsWith("Dere")) out.push({ good: true, text: `Dere arkanda: ${W.pl} seni kuşatamaz.` });
-  if (t === "cayir" && !st.name.startsWith("Dere")) out.push({ good: false, text: `Açık arazi: ${W.pl} iki yandan gelebilir.` });
+  if (t === "cayir" && !st.name.startsWith("Dere")) out.push({ good: false, text: `Açık arazi: ${W.pl} iki yandan sarıp arkandan dalar (+${ARKADAN.isabet} isabet). Ağaca, kayaya ya da dereye yaslan.` });
   if (weather === "yagmur") out.push({ good: false, text: knowsFire ? "Yağmur: ateş %40 zayıf, ot tutuşmaz; ateş kimseyi korkutmaz." : "Yağmur: zemin kaygan, ses örtülü." });
   if (weather === "yagmur") out.push({ good: true, text: `Yağmur kokunu ve sesini bastırır: ${W.pl} seni daha geç fark eder.` });
   if (weather === "sis") out.push({ good: false, text: "Sis: görüşün kısa; düşmanı geç görürsün." });
@@ -441,8 +441,13 @@ export function playerAttack(cfg: Config, s: GameState, b: Battle, target: Unit,
     // saldırı oyunu: iyi kesik hasarı artırır
     const plain = dmg; dmg = Math.max(1, Math.round(dmg * tm.dmg)); const extra = dmg - plain;
     target.hp = Math.max(0, target.hp - dmg);
+    // kusursuz kesik (saldırı oyunu ≥ 0.95) kurdu sindirir, daha erken kaçar; burna ya da zayıf noktadan geçen kesik bir tur sersemletir
+    const hayvan = d.species === "hayvan";
+    if (hayvan && (timing ?? 0) >= 0.95) target.sindi = true;
+    const sersem = hayvan && target.hp > 0 && (aim === "burun" || (timing ?? 0) > 1);
     const first = pv.ambush && b.firstStrike;
-    res = { hit: true, crit, dmg, text: `${first ? "Sinsi vuruş! Çift hasar. " : pv.ambush ? "Pusu! " : ""}${crit ? `Kritik! ${wp ? wp.name + " hedefine " : ""}${dmg} hasar.` : `${target.name} ${dmg} hasar aldı.`}${extra > 0 ? ` (kesik +${extra})` : ""}` };
+    if (sersem) target.stunned = Math.max(target.stunned ?? 0, 1);
+    res = { hit: true, crit, dmg, text: `${first ? "Sinsi vuruş! Çift hasar. " : pv.ambush ? "Pusu! " : ""}${crit ? `Kritik! ${wp ? wp.name + " hedefine " : ""}${dmg} hasar.` : `${target.name} ${dmg} hasar aldı.`}${extra > 0 ? ` (kesik +${extra})` : ""}${sersem ? " Sersemledi." : ""}` };
   }
   b.events.push({ k: "attack", uid: p.uid, target: target.uid, hit: res.hit, crit: res.crit, dmg: res.dmg, power: stance === "guclu", ambush: pv.ambush });
   b.firstStrike = false;
@@ -546,7 +551,9 @@ export function tryFlee(b: Battle): boolean {
 
 /** Moral: sürüden biri düşünce, kaçınca ya da ateşle karşılaşınca kurtlar daha erken kaçar. */
 /** Kaçış eşikleri: düşmanın canı en yüksek canın bu oranına inince kaçar. */
-export const KACIS = { olagan: 0.25, suruBozuk: 0.3, urkmus: 0.3 };
+/** Gerçekçi kurt (oyuncu isteği): canı yarıya inince kaçar, ama oraya varmak pahalıdır (yüksek isabet, kanama, arkadan dalma).
+ *  kesik: kusursuz bir kesik (saldırı oyunu ≥ 0.95) yiyen kurt bu kadar erken kaçar ("bu av pahalı"). */
+export const KACIS = { olagan: 0.4, suruBozuk: 0.5, urkmus: 0.5, kesik: 0.1 };
 /** Kaçan kurt sürüye döner (oyuncu geri bildirimi: "kaçtı = kazandım" kısayolu): sürüden biri hâlâ dövüşüyorsa DONUS_TUR tur sonra bir kez geri gelir, bu kez ölene dek dövüşür. */
 export const DONUS_TUR = 2;
 export function moraleCheck(b: Battle, target: Unit): string {
@@ -555,7 +562,7 @@ export function moraleCheck(b: Battle, target: Unit): string {
   const packBroken = b.units.some(u => u.side === "enemy" && u !== target && (u.hp <= 0 || u.fled));
   // kurt kolay kaçmaz (oyuncu geri bildirimi): canının çoğu gitmeden kuyruğunu kısmaz; ateşten ürken daha erken kaçar
   if (target.dondu) return "";   // sürüye dönen kurt bir daha kaçmaz
-  const limit = target.scared ? KACIS.urkmus : packBroken ? KACIS.suruBozuk : KACIS.olagan;
+  const limit = (target.scared ? KACIS.urkmus : packBroken ? KACIS.suruBozuk : KACIS.olagan) + (target.sindi ? KACIS.kesik : 0);
   if (target.hp <= target.maxHp * limit) {
     target.fled = true; b.events.push({ k: "flee", uid: target.uid });
     if (ENEMIES[target.def!]?.species === "hayvan" && !isBossDef(target.def!)) target.donus = b.turn + DONUS_TUR;
@@ -565,6 +572,13 @@ export function moraleCheck(b: Battle, target: Unit): string {
 }
 
 const isBossDef = (id: string) => !!ENEMIES[id]?.scale;
+/** Ağaç ya da kayaya yaslanmış mı (arkadan dalınamaz). */
+export function yaslandi(b: Battle): boolean { const p = player(b); return neighbors(b, p.x, p.y).some(([x, y]) => b.tiles[y][x] === "agac" || b.tiles[y][x] === "kaya" || TERRAIN[b.tiles[y][x]].blocks); }
+/** Bu kurt arkadan mı dalıyor: oyuncunun yanında başka bir kurt var ve ikisi yan yana değil (oyuncuyu iki yandan sarmışlar). */
+export function arkadanMi(b: Battle, e: Unit): boolean {
+  const p = player(b); if (yaslandi(b)) return false;
+  return enemies(b).some(o => o !== e && o.alert && ENEMIES[o.def!]?.species !== "insan" && dist(o.x, o.y, p.x, p.y) === 1 && dist(o.x, o.y, e.x, e.y) >= 2);
+}
 /** Kaçan kurtlar sürü hâlâ dövüşüyorsa haritanın kenarından geri gelir (bir kez). */
 export function suruyeDonus(b: Battle): string[] {
   const out: string[] = [];
@@ -650,6 +664,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
   b.phase = "enemy"; const rng = new Rng(b.seed); const p = player(b);
   const out: string[] = tickEnvironment(b, rng);
   out.push(...suruyeDonus(b));
+  if ((p.kanama ?? 0) > 0 && p.hp > 0) { p.kanama!--; p.hp = Math.max(0, p.hp - 1); b.stats.dmgTaken += 1; b.events.push({ k: "burn", uid: p.uid, dmg: 1, kan: true }); out.push("Yaran kanıyor: 1 can."); }
   checkEnd(b);
   if (b.phase === "enemy") { allyTurn(cfg, s, b, rng, out); checkEnd(b); if ((b.phase as Battle["phase"]) === "won") { b.seed = rng.seed; out.forEach(t => b.log.unshift(t)); return out; } }
   for (const e of b.phase === "enemy" ? enemies(b) : []) {
@@ -697,14 +712,17 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       // sürü baskısı ve zorlukla büyüyen ısırık: barikattaki kuralın aynısı (siege.ts), insan düşmanda yok
       const hayvan = d.species !== "insan";
       const yanda = hayvan ? enemies(b).filter(o => o !== e && o.alert && !o.fled && o.hp > 0 && ENEMIES[o.def!]?.species !== "insan" && dist(o.x, o.y, p.x, p.y) === 1).length : 0;
-      const hitChance = Math.max(5, Math.min(90, d.accuracy - dodge + suruIsabet(yanda) + (s.energy < 20 ? 10 : 0) - (blind ? 30 : 0) - (p.defending ? 22 : 0) - dm.hit));
+      const arka = hayvan && arkadanMi(b, e);
+      const hitChance = Math.max(5, Math.min(92, d.accuracy - dodge + suruIsabet(yanda) + (arka ? ARKADAN.isabet : 0) + (s.energy < 20 ? 10 : 0) - (blind ? 30 : 0) - (p.defending ? 22 : 0) - dm.hit));
       const hit = rng.chance(hitChance);
       let dmg = 0;
       if (hit) {
-        const full = Math.max(1, Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1)) - playerArmor(s) - (p.defending ? 1 : 0));
+        const ham = Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1) * (arka ? ARKADAN.hasar : 1));
+        const full = Math.max(1, hayvan ? zirhliIsirik(ham, playerArmor(s)) : ham - playerArmor(s)) - (p.defending ? 1 : 0);
         dmg = Math.max(1, Math.round(full * dm.dmg));
         p.hp = Math.max(0, p.hp - dmg); b.stats.dmgTaken += dmg;
-        out.push(`${e.name} ısırdı: ${dmg} hasar.${dmg < full ? ` (yana kaçtın, ${full - dmg} az)` : ""}`);
+        const kan = hayvan ? kanamaPayi(playerArmor(s)) : 0; if (kan) p.kanama = Math.min(KANAMA.tavan, (p.kanama ?? 0) + kan);
+        out.push(`${arka ? `${e.name} arkandan daldı` : `${e.name} ısırdı`}: ${dmg} hasar${kan ? ", kanıyorsun" : ""}.${dmg < full ? ` (yana kaçtın, ${full - dmg} az)` : ""}`);
       } else out.push(p.defending ? `${e.name} atıldı; değneğe çarpıp geri sekti.` : `${e.name} atıldı, son anda kaçtın.`);
       b.events.push({ k: "attack", uid: e.uid, target: p.uid, hit, crit: false, dmg });
       if (p.hp <= 0) break;

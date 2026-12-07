@@ -2,7 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
-import { zorlukOlcek, SURU_ISABET, suruIsabet } from "./curve";
+import { zorlukOlcek, SURU_ISABET, suruIsabet, KANAMA, kanamaPayi, zirhliIsirik } from "./curve";
 import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
@@ -28,7 +28,7 @@ export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
 export const PLAYER_R = 4, MELEE_R = 8.5, BARRICADE_MAX_LEN = 22;
 /** Kurt saldırısı (oyuncu geri bildirimi: yanına yapışan kurt doğru dürüst ısırmıyordu): ısırık aralığı, yanındaki her kurdun isabet katkısı, sürünün kaçtığı kayıp oranı. */
-export const KURT_ISIRIK = 1.2, MORAL_ESIK = 0.8;
+export const KURT_ISIRIK = 1.8, MORAL_ESIK = 0.8;
 export { SURU_ISABET };
 
 export interface SiegeWave { foes: { def: string; count: number }[]; interval: number }
@@ -41,7 +41,7 @@ export interface Zone { x: number; y: number; r: number; kind: "ates" | "camur";
 export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: number; crit: boolean; life: number }
 export type SiegeFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
-  | { k: "hurt"; dmg: number } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
+  | { k: "hurt"; dmg: number; kan?: boolean } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
 export interface Siege {
@@ -50,7 +50,7 @@ export interface Siege {
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
   echo: { t: number; id: string; x: number; y: number; mul: number; thrown: boolean }[];
-  hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number;
+  hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number; kanama?: number; kanT?: number;
   budget: number; civi: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
   pet?: { x: number; y: number; px: number; py: number; hp: number; max: number; cd: number; down?: boolean };
   helpers: { id: string; name: string; role: string; x: number; y: number; cd: number; dmg: [number, number]; range: number }[];
@@ -297,6 +297,8 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     }
   }
   sg.zones = sg.zones.filter(z => z.t > 0);
+  // kanama: altıgen savaşla aynı birikim (curve.ts KANAMA), her KANAMA.saniye'de 1 can
+  if ((sg.kanama ?? 0) > 0) { sg.kanT = (sg.kanT ?? 0) + dt; if (sg.kanT >= KANAMA.saniye) { sg.kanT -= KANAMA.saniye; sg.kanama!--; sg.hp -= 1; sg.stats.dmgTaken += 1; sg.fx.push({ k: "hurt", dmg: 1, kan: true }); } }
   // düşmanlar
   for (const f of sg.foes) {
     if (f.hp <= 0) continue;
@@ -316,7 +318,8 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
         // sürü: yanındaki her kurt isabeti artırır (biri oyalar, öbürü ısırır); kurdun hasarı da can gibi zorlukla büyür
         const d = ENEMIES[f.def]; const dodge = 8 + ((s.attrs.refleks?.level ?? 10) - 10) * 1.2;
         const yanda = f.human ? 0 : sg.foes.filter(o => o !== f && o.hp > 0 && !o.human && Math.hypot(o.x - CX, o.y - CY) <= PLAYER_R + o.r + 1).length;
-        if (rng.chance(Math.max(15, d.accuracy - dodge + suruIsabet(yanda)))) { const dmg = Math.max(1, Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)) - armor(s)); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); }
+        // arkadan dalma yok: barikatın kazıkları arkanı korur (altıgen savaşta ağaca ya da kayaya yaslanmak gibi, curve.ts ARKADAN)
+        if (rng.chance(Math.max(15, Math.min(92, d.accuracy - dodge + suruIsabet(yanda))))) { const ham = Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)); const dmg = Math.max(1, f.human ? ham - armor(s) : zirhliIsirik(ham, armor(s))); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); if (!f.human) sg.kanama = Math.min(KANAMA.tavan, (sg.kanama ?? 0) + kanamaPayi(armor(s))); }
         f.atkCd = f.human ? 1.9 : KURT_ISIRIK;
       }
       continue;

@@ -68,6 +68,15 @@ export function gorevNo(s: GameState): number {
  *  Yalnız bir yandaş sayılır: üç kurt sarınca etki katlanmaz (Akyele savaşı yenilebilir kalsın). */
 export const SURU_ISABET = 8;
 export const suruIsabet = (yanda: number) => SURU_ISABET * Math.min(1, yanda);
+/** Kurt ısırığı kanatır (gerçekçilik: tek ısırık öldürmez ama kan kaybettirir): her ısırık `isirik` kadar kanama biriktirir (en çok `tavan`); altıgen savaşta her tur, barikatta her `saniye`de 1 can gider. Dört sahne bu sayıları okur. */
+export const KANAMA = { isirik: 2, tavan: 6, saniye: 3 };
+/** Zırh kanamayı keser: her 3 koruma bir kanama payını tutar (deri takım ~1, zincir zırh hiç kanatmaz). */
+export const kanamaPayi = (zirh: number) => Math.max(0, KANAMA.isirik - Math.floor(zirh / 3));
+/** Kurt kol ve bacağa saldırır: zırh ısırığı en çok yarıya indirir (yoksa deri takımla kurt 1 vurur). */
+export const ZIRH_TABAN = 0.5;
+export const zirhliIsirik = (ham: number, zirh: number) => Math.max(Math.ceil(ham * ZIRH_TABAN), ham - zirh);
+/** Arkadan dalma: iki kurt oyuncunun iki ayrı yanındaysa (biri önden oyalar) arkadaki ısırığın isabeti ve hasarı artar. Ağaca ya da kayaya yaslanan oyuncuya arkadan dalınmaz (yalnız altıgen savaş). */
+export const ARKADAN = { isabet: 12, hasar: 1.3 };
 export const ZORLUK_ADIM = 0.015, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
 /** Erken zayıflık kaldırıldı (oyuncu geri bildirimi: baştaki kurt savaşları çok kolaydı): ERKEN_ZAYIF = 1, kurtlar baştan tam güçte. Kanca, ileride yeniden ayar için duruyor. */
 export const ERKEN_ZAYIF = 1, ERKEN_SON = 17;
