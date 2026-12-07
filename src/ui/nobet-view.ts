@@ -84,7 +84,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
   const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; let whiteFlash = 0;
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
-  const vines: { x: number; y: number; r: number; t: number }[] = []; const blasts: { x: number; y: number; r: number; t: number }[] = [];
+  const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
 
   const STATS: StatId[] = ["dmg", "rate", "hp", "regen", "range"];
@@ -381,7 +381,6 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
     boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now);
-    for (let i = vines.length - 1; i >= 0; i--) { const v = vines[i]; const k = (now - v.t) / 600; if (k > 1) { vines.splice(i, 1); continue; } if (k < 0) continue; g.strokeStyle = `rgba(63,107,42,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.arc(X(v.x), Y(v.y), v.r * scale * (0.4 + k * 0.6), 0, 7); g.stroke(); }
     for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; const k = (now - b.t) / 500; if (k > 1) { blasts.splice(i, 1); continue; } if (k < 0) continue;
       g.fillStyle = `rgba(160,190,255,${0.5 * (1 - k)})`; g.beginPath(); g.arc(X(b.x), Y(b.y), b.r * scale * (0.6 + k * 0.5), 0, 7); g.fill();
       g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X(b.x), 0); g.lineTo(X(b.x + 2), Y(b.y) * 0.5); g.lineTo(X(b.x - 2), Y(b.y) * 0.7); g.lineTo(X(b.x), Y(b.y)); g.stroke(); }
@@ -449,7 +448,6 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
           }
         }
         else if (f.kind === "kilic") { boyaEkle(boyalar, "kilic", X(f.x), Y(f.y), scale * 5, buyuRenk(f.id, "kilic"), now, false, [X(f.x2 ?? f.x), Y(f.y2 ?? f.y)]); shake = Math.max(shake, 5); }
-        else if (f.kind === "camur") vines.push({ x: f.x, y: f.y, r: f.r, t: now });
         else if (BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.id, f.kind), now); shake = Math.max(shake, f.kind === "kaya" ? 7 : 3); }
         else { impacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), f.kind === "ates" ? { color: "255,150,60" } : {})); shake = Math.max(shake, 5); }
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });

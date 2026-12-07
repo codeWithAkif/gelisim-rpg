@@ -218,3 +218,12 @@ test("sayfa dolunca köyden biri kuleye koşar; varınca getirdikleri seçilir (
   expect(getiren("yayla", "kazik")).toEqual({ kim: "Ayşe", ne: "bir araba sivri kazık" });
   expect(getiren("yayla", "top_guc").kim).toBe("Hasan");
 });
+
+test("atış hızının tavanı var: yükseltme ve kart onu aşamaz; hasar yükseltmesi büyüyü oktan çok güçlendirir", async () => {
+  const { ATIS_TAVAN, buyuHasar } = await import("../src/engine/nobet");
+  const s = fresh(); const n = createNobet(cfg, s, nobetSite("yayla")!, 3); n.coins = 99999;
+  while (buyUpgrade(n, "rate")) { /* tavana kadar */ }
+  expect(n.rate).toBeCloseTo(ATIS_TAVAN); expect(buyUpgrade(n, "rate")).toBe(false);
+  const d0 = n.dmg, b0 = buyuHasar(n); for (let i = 0; i < 5; i++) buyUpgrade(n, "dmg");
+  expect(buyuHasar(n) / b0).toBeGreaterThan(n.dmg / d0);
+});
