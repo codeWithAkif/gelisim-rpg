@@ -1,5 +1,6 @@
 // Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu.
 // Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu değiştirmez. Testler ve bot, gerçek oyunun eğriye uyup uymadığını buradan denetler.
+import { _t } from "../i18n";
 import { toplamDovmeGuc } from "./tattoo";
 import type { Config } from "./config";
 import type { GameState } from "./state";
@@ -44,19 +45,19 @@ export function oyuncuGucu(cfg: Config, s: GameState): number {
 export interface Gorev { no: number; ad: string; tas: string; bolum: 1 | 2 | 3 | 4; yeni?: boolean }
 const G = (ad: string, tas: string, bolum: 1 | 2 | 3 | 4, yeni = false): Omit<Gorev, "no"> => ({ ad, tas, bolum, ...(yeni ? { yeni } : {}) });
 const B1 = [
-  ["Taşpınar'a varış", "varis"], ["İlk iş", "ilk_is"], ["Donmuş kuzu", "donmus_kuzu"], ["Sürünün bekçisi", "suru"], ["Annenin izi", "iz"],
-  ["Soğuyan fırın", "t_firin"], ["Donan oluk", "t_degirmen"], ["Lonca'nın iğneleri", "t_demir"], ["Mor mürekkep", "t_boya"], ["Çeşme oluğu", "t_dulger"], ["Kaybolan keçi", "t_keci"],
-  ["El merhemi", "t_otlar"], ["Sayım günü", "t_pazar"], ["Sayımcının defteri", "t_un"], ["Veli'nin barikatı", "t_barikat"], ["Gece gezintisi", "t_gece"],
-  ["İlk kıvılcım", "kivilcim"], ["Ateş ve kurt", "ates_kurt"], ["Köyün konuşması", "t_fisilti"], ["Kurtlar nereden geliyor?", "kurt_izi"], ["Donmuş karaca", "donmus_av"],
-  ["Öksüz yavru", "kopek"], ["Kazık yontmak", "t_hazirlik"], ["Sürünün başı", "suru_basi"], ["Annenin mektubu", "mektup"],
+  [_t("Taşpınar'a varış"), "varis"], [_t("İlk iş"), "ilk_is"], [_t("Donmuş kuzu"), "donmus_kuzu"], [_t("Sürünün bekçisi"), "suru"], [_t("Annenin izi"), "iz"],
+  [_t("Soğuyan fırın"), "t_firin"], [_t("Donan oluk"), "t_degirmen"], [_t("Lonca'nın iğneleri"), "t_demir"], [_t("Mor mürekkep"), "t_boya"], [_t("Çeşme oluğu"), "t_dulger"], [_t("Kaybolan keçi"), "t_keci"],
+  [_t("El merhemi"), "t_otlar"], [_t("Sayım günü"), "t_pazar"], [_t("Sayımcının defteri"), "t_un"], [_t("Veli'nin barikatı"), "t_barikat"], [_t("Gece gezintisi"), "t_gece"],
+  [_t("İlk kıvılcım"), "kivilcim"], [_t("Ateş ve kurt"), "ates_kurt"], [_t("Köyün konuşması"), "t_fisilti"], [_t("Kurtlar nereden geliyor?"), "kurt_izi"], [_t("Donmuş karaca"), "donmus_av"],
+  [_t("Öksüz yavru"), "kopek"], [_t("Kazık yontmak"), "t_hazirlik"], [_t("Sürünün başı"), "suru_basi"], [_t("Annenin mektubu"), "mektup"],
 ] as const;
 export const GOREVLER: readonly Gorev[] = ([
   ...B1.map(([ad, tas]) => G(ad, tas, 1)),
-  G("Karaçam", "k_varis", 2), G("Kar tanesi mührü", "k_muhur", 2), G("İşaretli arabalar", "k_tebesir", 2), G("Selim'in sözü", "k_selim", 2), G("Su", "k_derya", 2), G("Annem yaşıyor", "k_defter", 2),
-  G("Kar geçidi", "a_gecit", 3), G("Kalenin içinde", "a_iceride", 3), G("Gizli merdiven", "a_merdiven", 3), G("Annem", "a_anne", 3), G("Soğuk Ocak", "a_ocak", 3),
-  G("Ardıç", "d_varis", 4), G("O gece", "d_kul", 4), G("Sazın sahibi", "d_yaren", 4), G("Dehlizin ağzı", "d_saray", 4), G("Ocak'ın kalbi", "d_bahar", 4),
-  G("Defterin planı", "e_kayit", 4, true), G("Kurtların sebebi", "e_hesap", 4, true), G("Derinin altındaki yazı", "e_sungur", 4, true), G("Kendi rünün", "e_kendi", 4, true),
-  G("Sungur'un planı", "e_plan", 4, true), G("Aramızda", "e_kanit", 4, true), G("Final seçimi", "e_final", 4, true), G("Sonrası", "e_sonra", 4, true),
+  G(_t("Karaçam"), "k_varis", 2), G(_t("Kar tanesi mührü"), "k_muhur", 2), G(_t("İşaretli arabalar"), "k_tebesir", 2), G(_t("Selim'in sözü"), "k_selim", 2), G("Su", "k_derya", 2), G(_t("Annem yaşıyor"), "k_defter", 2),
+  G(_t("Kar geçidi"), "a_gecit", 3), G(_t("Kalenin içinde"), "a_iceride", 3), G(_t("Gizli merdiven"), "a_merdiven", 3), G(_t("Annem"), "a_anne", 3), G(_t("Soğuk Ocak"), "a_ocak", 3),
+  G(_t("Ardıç"), "d_varis", 4), G(_t("O gece"), "d_kul", 4), G(_t("Sazın sahibi"), "d_yaren", 4), G(_t("Dehlizin ağzı"), "d_saray", 4), G(_t("Ocak'ın kalbi"), "d_bahar", 4),
+  G(_t("Defterin planı"), "e_kayit", 4, true), G(_t("Kurtların sebebi"), "e_hesap", 4, true), G(_t("Derinin altındaki yazı"), "e_sungur", 4, true), G(_t("Kendi rünün"), "e_kendi", 4, true),
+  G(_t("Sungur'un planı"), "e_plan", 4, true), G(_t("Aramızda"), "e_kanit", 4, true), G(_t("Final seçimi"), "e_final", 4, true), G(_t("Sonrası"), "e_sonra", 4, true),
 ] as Omit<Gorev, "no">[]).map((g, i) => ({ ...g, no: i + 1 }));
 /** Hikâyede şimdiki görev numarası (1..49): ulaşılmış en ileri görevin taşı. */
 export function gorevNo(s: GameState): number {

@@ -1,5 +1,6 @@
 // Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar.
 // Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+import { _t } from "../i18n";
 import { TERRAIN, ENEMIES, type Terrain } from "../content/world";
 import type { Unit, Weather, XY } from "../engine/combat";
 import { animScale } from "./settings";
@@ -137,8 +138,8 @@ export class MapRenderer {
       if (!beast) { const nx = -dy / L, ny = dx / L; this.slashes.push({ x1: hx - nx * this.size * 0.7 - dx / L * this.size * 0.3, y1: hy - ny * this.size * 0.7, x2: hx + nx * this.size * 0.7 + dx / L * this.size * 0.3, y2: hy + ny * this.size * 0.7, t0: performance.now(), color: res.crit ? "#9E3423" : "#2A2722" }); }
       if (res.crit) this.zoom = { x: hx, y: hy, t0: performance.now(), k: 0.28 };
     }
-    const txt = !res.hit ? "ıska" : `${res.crit ? "Kritik! " : ""}−${res.dmg}`;
-    this.float(b.x, b.y - this.size * 0.9, (res.ambush && res.hit ? "Pusu! " : "") + txt, !res.hit ? "#8B8270" : res.crit || wolf ? "#9E3423" : "#2A2722", res.crit ? 1.7 : res.hit ? 1.2 : 1);
+    const txt = !res.hit ? _t("ıska") : `${res.crit ? _t("Kritik! ") : ""}−${res.dmg}`;
+    this.float(b.x, b.y - this.size * 0.9, (res.ambush && res.hit ? _t("Pusu! ") : "") + txt, !res.hit ? "#8B8270" : res.crit || wolf ? "#9E3423" : "#2A2722", res.crit ? 1.7 : res.hit ? 1.2 : 1);
     if (res.crit) await this.wait(170); // vuruş anı kısa bir duraksama
     // 3) geri çekilme
     const ox = a.offX, oy = a.offY;
@@ -443,7 +444,7 @@ export class MapRenderer {
     c.beginPath(); c.moveTo(L, 0); c.lineTo(L - 6, -5); c.lineTo(L - 6, 5); c.closePath(); c.fillStyle = "#2E4C7A"; c.fill();
     for (let i = 0; i < strength; i++) { c.beginPath(); c.moveTo(-L + 3 + i * 5, 0); c.lineTo(-L + i * 5, -6); c.stroke(); }
     c.restore();
-    c.font = "600 11px Alegreya, serif"; c.fillStyle = "#2E4C7A"; c.textAlign = "center"; c.fillText("rüzgâr", x, y + 32);
+    c.font = "600 11px Alegreya, serif"; c.fillStyle = "#2E4C7A"; c.textAlign = "center"; c.fillText(_t("rüzgâr"), x, y + 32);
   }
 
   private unit(u: Unit) {
@@ -539,7 +540,7 @@ export class MapRenderer {
     c.strokeStyle = "#2A2722"; c.lineWidth = 0.8; c.strokeRect(x - w / 2 - 1, top - 1, w + 2, 5);
     if (u.side === "enemy") {
       const def = ENEMIES[u.def!]; void def;
-      const tag = !u.alert ? "z" : u.scared ? "korkmuş" : "";
+      const tag = !u.alert ? "z" : u.scared ? _t("korkmuş") : "";
       const extra = u.slowed > 0 ? " topal" : "";
       if (tag || extra) { c.font = `700 ${Math.round(12 * k)}px Caveat, cursive`; c.textAlign = "center"; c.fillStyle = !u.alert ? "#2E4C7A" : "#9E3423"; c.fillText((tag + extra).trim(), x, top - 4); }
     } else if (u.defending) { c.font = `700 ${Math.round(12 * k)}px Caveat, cursive`; c.textAlign = "center"; c.fillStyle = "#2E4C7A"; c.fillText("savunmada", x, top - 4); }

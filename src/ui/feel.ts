@@ -1,5 +1,6 @@
 // His: ses efektleri, ortam sesi ve titreşim.
 // Sesler dosya değil, WebAudio ile anında üretilir (tamamen offline, paket büyümez).
+import { _t } from "../i18n";
 import { settings } from "./settings";
 import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
 
@@ -89,7 +90,7 @@ function loadHaptics(): Promise<void> {
   loading ??= (async () => {
     try {
       const { Capacitor } = await import("@capacitor/core");
-      if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable("Haptics")) {
+      if (Capacitor.isNativePlatform() && Capacitor.isPluginAvailable(_t("Haptics"))) {
         const mod = await import("@capacitor/haptics");
         hap = { api: mod.Haptics as unknown as HapticsApi }; return;
       }

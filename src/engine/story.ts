@@ -1,4 +1,5 @@
 // Hikâye ilerleyişi: kilometre taşları koşulları sağlanınca açılır ve etkilerini uygular.
+import { _t } from "../i18n";
 import { notlariIsle } from "./notlar";
 import { borcEkle } from "./borc";
 import type { GameState } from "./state";
@@ -21,7 +22,7 @@ function advanceStory0(s: GameState, out: Milestone[]): Milestone[] {
       if (e?.borc) borcEkle(s, e.borc);
       if (e?.flag) s.story.flags[e.flag] = s.day;
       if (e?.cart) { s.trade ??= { carts: 0, caravans: [], seq: 1 }; s.trade.carts += e.cart; }
-      log(s, `Yeni sayfa: ${m.title}`, "quest");
+      log(s, _t`Yeni sayfa: ${m.title}`, "quest");
       out.push(m); changed = true;
     }
   }

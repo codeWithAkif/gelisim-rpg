@@ -1,5 +1,6 @@
 // Dünya haritası: yerler, yollar ve kim nerede. Koordinatlar ülke haritası birimidir (1000 × 1400).
 // Taşpınar vadisi haritanın ortasında; uzak yerler sonraki bölümlerde açılır.
+import { _t } from "../i18n";
 
 import { TASPINAR_NPC_PLACE } from "./taspinar";
 import { YAN_NPC_PLACE } from "./yan-hikaye";
@@ -15,13 +16,13 @@ export interface Place {
   icon: "dag" | "ev" | "meydan" | "ocak" | "dere" | "koru" | "sehir" | "kale";
 }
 export const PLACES: Place[] = [
-  { id: "yayla", name: "Hasan'ın yaylası", x: 440, y: 563, region: "taspinar", icon: "dag", desc: "Köyün üstünde, rüzgârlı bir yayla. Hasan'ın sürüsü burada otluyor; kurtlar kuzeydeki ağaçlıktan iniyor." },
-  { id: "zehra_evi", name: "Zehra'nın evi", x: 434, y: 621, region: "taspinar", icon: "ev", desc: "Yamaçta, otların arasında tek başına bir ev. Kapıda kuruyan şifalı bitkiler asılı." },
-  { id: "koy_meydani", name: "Taşpınar meydanı", x: 516, y: 709, region: "taspinar", icon: "meydan", desc: "Çeşmenin başı. Muhtar Ayşe'nin evi, fırın ve küçük pazar burada." },
-  { id: "demirhane", name: "Kemal'in demirhanesi", x: 564, y: 693, region: "taspinar", icon: "ocak", desc: "Ocağın isi duvarlara sinmiş. Örsün sesi meydana kadar gelir." },
-  { id: "nuri_evi", name: "Nuri'nin evi", x: 463, y: 727, region: "taspinar", icon: "ev", desc: "Derenin yanında, pencereleri büyük bir ev. İçeriden yağlı boya kokusu gelir." },
-  { id: "dere", name: "Dere kenarı", x: 463, y: 772, region: "taspinar", icon: "dere", desc: "Soğuk, berrak bir dere. Yüzmek için derin bir göl yeri var." },
-  { id: "koru", name: "Meşe korusu", x: 543, y: 597, region: "taspinar", icon: "koru", desc: "Sık meşeler, devrik kütükler. Odun kesmek ve avlanmak için." },
+  { id: "yayla", name: _t("Hasan'ın yaylası"), x: 440, y: 563, region: "taspinar", icon: "dag", desc: _t("Köyün üstünde, rüzgârlı bir yayla. Hasan'ın sürüsü burada otluyor; kurtlar kuzeydeki ağaçlıktan iniyor.") },
+  { id: "zehra_evi", name: _t("Zehra'nın evi"), x: 434, y: 621, region: "taspinar", icon: "ev", desc: _t("Yamaçta, otların arasında tek başına bir ev. Kapıda kuruyan şifalı bitkiler asılı.") },
+  { id: "koy_meydani", name: _t("Taşpınar meydanı"), x: 516, y: 709, region: "taspinar", icon: "meydan", desc: _t("Çeşmenin başı. Muhtar Ayşe'nin evi, fırın ve küçük pazar burada.") },
+  { id: "demirhane", name: _t("Kemal'in demirhanesi"), x: 564, y: 693, region: "taspinar", icon: "ocak", desc: _t("Ocağın isi duvarlara sinmiş. Örsün sesi meydana kadar gelir.") },
+  { id: "nuri_evi", name: _t("Nuri'nin evi"), x: 463, y: 727, region: "taspinar", icon: "ev", desc: _t("Derenin yanında, pencereleri büyük bir ev. İçeriden yağlı boya kokusu gelir.") },
+  { id: "dere", name: _t("Dere kenarı"), x: 463, y: 772, region: "taspinar", icon: "dere", desc: _t("Soğuk, berrak bir dere. Yüzmek için derin bir göl yeri var.") },
+  { id: "koru", name: _t("Meşe korusu"), x: 543, y: 597, region: "taspinar", icon: "koru", desc: _t("Sık meşeler, devrik kütükler. Odun kesmek ve avlanmak için.") },
 ];
 
 export interface Road { a: string; b: string; pts: [number, number][]; kind?: "patika" | "yol" }
@@ -47,7 +48,7 @@ export const ROADS: Road[] = [
 
 /** Kimin nerede olduğu. */
 export const NPC_PLACE: Record<string, string> = { hasan: "yayla", ayse: "koy_meydani", nuri: "nuri_evi", kemal: "demirhane", zehra: "zehra_evi", ...TASPINAR_NPC_PLACE, ...CHAPTER_NPC_PLACE, ...YAN_NPC_PLACE };
-export const REGION_NAMES: Record<Place["region"], string> = { taspinar: "Taşpınar", karacam: "Karaçam", ayazkale: "Ayazkale", ardic: "Ardıç" };
+export const REGION_NAMES: Record<Place["region"], string> = { taspinar: _t("Taşpınar"), karacam: _t("Karaçam"), ayazkale: _t("Ayazkale"), ardic: _t("Ardıç") };
 /** Belli yerlerde yapılabilen çalışmalar (yoksa her yerde). Dersler öğretmenin yerinde. */
 export const ACTIVITY_PLACES: Record<string, string[]> = {
   yuzme: ["dere"], tirmanma: ["yayla"], odun: ["koru"], avcilik: ["koru"],

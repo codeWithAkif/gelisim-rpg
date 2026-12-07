@@ -1,6 +1,7 @@
 // Kuşam: baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), yay.
 // İki elli silah sol eli de kaplar. Yay ayrı yuvadadır: kılıçla birlikte taşınır.
 // Korumalar toplanır; takılar ve bazı giysiler özelliklere düz ek verir. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { GAME_ITEMS, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR } from "../content/world";
@@ -11,7 +12,7 @@ import { ustaPay } from "./usta";
 export type GearSlot = "head" | "armor" | "legs" | "hands" | "trinket1" | "trinket2" | "weapon" | "offhand" | "bow";
 export const WEAR_SLOTS: GearSlot[] = ["head", "armor", "legs", "hands", "trinket1", "trinket2"];
 export const HAND_SLOTS: GearSlot[] = ["weapon", "offhand", "bow"];
-export const SLOT_NAMES: Record<GearSlot, string> = { head: "Baş", armor: "Üst", legs: "Alt", hands: "Eller", trinket1: "Takı", trinket2: "Takı", weapon: "Sağ el", offhand: "Sol el", bow: "Yay" };
+export const SLOT_NAMES: Record<GearSlot, string> = { head: _t("Baş"), armor: _t("Üst"), legs: "Alt", hands: _t("Eller"), trinket1: "Takı", trinket2: "Takı", weapon: _t("Sağ el"), offhand: _t("Sol el"), bow: "Yay" };
 const PART_SLOT = { bas: "head", govde: "armor", alt: "legs", el: "hands" } as const;
 
 /** Eşyanın kuşam bilgisi (tanımlı değilse türünden çıkarılır). */
@@ -76,10 +77,10 @@ export function slotsFor(id: string): GearSlot[] {
 }
 /** Kuşan: yuva verilmezse en uygun boş yuva. İki elli silah sol eli boşaltır; sol ele bir şey alınca iki elli bırakılır. */
 export function equipGear(s: GameState, id: string, slot?: GearSlot): { ok: boolean; reason?: string; slot?: GearSlot } {
-  const can = slotsFor(id); if (!can.length) return { ok: false, reason: "Bu kuşanılmaz" };
+  const can = slotsFor(id); if (!can.length) return { ok: false, reason: _t("Bu kuşanılmaz") };
   const free = (k: GearSlot) => !s.equipped[k];
   const have = (s.inventory[id] ?? 0) - wornIds(s).filter(x => x === id).length;
-  if (have <= 0) return { ok: false, reason: "Takılı olmayan bir tane yok" };
+  if (have <= 0) return { ok: false, reason: _t("Takılı olmayan bir tane yok") };
   let k = slot && can.includes(slot) ? slot : can.find(free) ?? can[0];
   if (k === "offhand" && isTwoHanded(s.equipped.weapon)) s.equipped.weapon = undefined;
   if (k === "weapon" && isTwoHanded(id)) s.equipped.offhand = undefined;

@@ -1,4 +1,5 @@
 // Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { type GameState, migrate, newGame, SAVE_VERSION } from "./state";
 import { acilimGoc } from "./unlocks";
@@ -34,7 +35,7 @@ export function decodeBackup(code: string): BackupInfo | null {
     const o = JSON.parse(b64d(c.slice(PREFIX.length))) as { save: string; settings: string | null };
     const s = JSON.parse(o.save) as Partial<GameState>;
     if (s.version !== SAVE_VERSION || typeof s.day !== "number") return null;
-    return { save: o.save, settings: o.settings ?? null, name: s.name ?? "Yolcu", day: s.day };
+    return { save: o.save, settings: o.settings ?? null, name: s.name ?? _t("Yolcu"), day: s.day };
   } catch { return null; }
 }
 export function currentBackup(): string | null {

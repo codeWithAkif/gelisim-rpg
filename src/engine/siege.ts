@@ -2,6 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { _t } from "../i18n";
 import { zorlukOlcek, SURU_ISABET, suruIsabet, KANAMA, kanamaPayi, zirhliIsirik } from "./curve";
 import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
 import { borcEkle } from "./borc";
@@ -87,11 +88,11 @@ const segDist = (px: number, py: number, b: { x1: number; y1: number; x2: number
   return Math.hypot(px - (b.x1 + vx * t), py - (b.y1 + vy * t));
 };
 export function placeBarricade(s: GameState, sg: Siege, x1: number, y1: number, x2: number, y2: number, kind: Barricade["kind"] = "kazik"): { ok: boolean; reason?: string } {
-  if (kind === "kazik" && sg.budget <= 0) return { ok: false, reason: "Kazığın kalmadı" };
-  let L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return { ok: false, reason: "Daha uzun çek" };
+  if (kind === "kazik" && sg.budget <= 0) return { ok: false, reason: _t("Kazığın kalmadı") };
+  let L = Math.hypot(x2 - x1, y2 - y1); if (L < 4) return { ok: false, reason: _t("Daha uzun çek") };
   if (L > BARRICADE_MAX_LEN) { const k = BARRICADE_MAX_LEN / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = BARRICADE_MAX_LEN; }
   const b = { x1, y1, x2, y2 };
-  if (segDist(CX, CY, b) < PLAYER_R + 3) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+  if (segDist(CX, CY, b) < PLAYER_R + 3) return { ok: false, reason: _t("Kendi üstüne kuramazsın") };
   const max = kind === "buz" ? 40 : (26 + ((s.attrs.ust_govde?.level ?? 10) - 10) * 0.8 + ((s.attrs.el_becerisi?.level ?? 10) - 10) * 0.6) * barricadeMul(s);
   sg.barricades.push({ id: sg.nextId++, ...b, hp: max, max, kind });
   if (kind === "kazik") { sg.budget--; sg.stats.built++; }
@@ -123,10 +124,10 @@ function spawn(sg: Siege, def: string, side: number, rng: Rng) {
 /* ---------- oyuncu eylemleri ---------- */
 export const BOW_COOLDOWN = 0.7;
 export function canShoot(s: GameState, sg: Siege): string | null {
-  if (sg.phase !== "fight") return "Savaş başlamadı";
-  if (!hasBow(s)) return "Yayın yok";
-  if (!(s.inventory.ok ?? 0)) return "Okun kalmadı";
-  if (sg.bowCd > 0) return "Yay geriliyor";
+  if (sg.phase !== "fight") return _t("Savaş başlamadı");
+  if (!hasBow(s)) return _t("Yayın yok");
+  if (!(s.inventory.ok ?? 0)) return _t("Okun kalmadı");
+  if (sg.bowCd > 0) return _t("Yay geriliyor");
   return null;
 }
 /** angle: atış yönü (radyan), power 0–1: ne kadar gerildi. */
@@ -149,7 +150,7 @@ export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] 
     const sp = o.spell; const m = sp.mastery ? s.attrs[sp.mastery]?.level ?? 0 : 0;
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id); const mana = sp.manaCost ?? 0;
     const left = sg.spellCd[sp.id] ?? 0;
-    const reason = !o.ok ? o.reason : left > 0 ? "Doluyor" : sg.mana < mana ? "Mana yok" : undefined;
+    const reason = !o.ok ? o.reason : left > 0 ? _t("Doluyor") : sg.mana < mana ? _t("Mana yok") : undefined;
     return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
@@ -182,10 +183,10 @@ export function castThrow(cfg: Config, s: GameState, sg: Siege, id: string, tx: 
 /** Haritaya çizilen duvar: ateş duvarı yanan bir şerittir (geçen tutuşur, hayvan kaçar); buz ve taş engel kurar. */
 export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
   const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], wallLen(id), yetenekVar(s, id, "serbest"), yetenekVar(s, id, "halka"));
-  const total = segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0); if (total < 4) return { ok: false, reason: "Daha uzun çiz" };
-  if (!ring && segs.some(g => segDist(CX, CY, { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }) < PLAYER_R + 2)) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+  const total = segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0); if (total < 4) return { ok: false, reason: _t("Daha uzun çiz") };
+  if (!ring && segs.some(g => segDist(CX, CY, { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }) < PLAYER_R + 2)) return { ok: false, reason: _t("Kendi üstüne kuramazsın") };
   const fx = SPELL_FX[id] ?? {}; const kalici = yetenekVar(s, id, "kalici") ? KALICI_CARPAN : 1;
-  const sp = pay(cfg, s, sg, id); if (!sp) return { ok: false, reason: "Büyü hazır değil" };
+  const sp = pay(cfg, s, sg, id); if (!sp) return { ok: false, reason: _t("Büyü hazır değil") };
   for (const [ax, ay, bx, by] of segs) {
     const L = Math.hypot(bx - ax, by - ay); const mx = (ax + bx) / 2, my = (ay + by) / 2;
     sg.fx.push({ k: "cast", spell: id, x: mx, y: my, r: L / 2, fire: !!fx.ignite, line: [ax, ay, bx, by] });
@@ -239,7 +240,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
   };
   if (bounces(kind) && hits.length) {
     const nxt = sg.foes.filter(f => !hits.includes(f) && Math.hypot(f.x - x, f.y - y) <= sp.r + f.r + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
-    if (nxt) { sg.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); strikeFoe(nxt, sp.dmg * dmgMul * BOUNCE_MUL); if (fx.ignite) ignite(nxt, Math.max(2, Math.round(sp.dmg * 0.1))); if (fx.slow) nxt.slowT = Math.max(nxt.slowT, fx.slow * 0.8); }
+    if (nxt) { sg.fx.push({ k: "combo", tag: _t("Sekti!"), x: nxt.x, y: nxt.y }); strikeFoe(nxt, sp.dmg * dmgMul * BOUNCE_MUL); if (fx.ignite) ignite(nxt, Math.max(2, Math.round(sp.dmg * 0.1))); if (fx.slow) nxt.slowT = Math.max(nxt.slowT, fx.slow * 0.8); }
   }
   for (const f of hits) {
     strikeFoe(f, sp.dmg * dmgMul);
@@ -430,30 +431,30 @@ export function escalate(def: SiegeDef, times: number): SiegeDef {
   if (t >= 2) { const lastW = waves[waves.length - 1]; waves.push({ interval: Math.max(1.2, lastW.interval * 0.9), foes: lastW.foes.map(f => ({ def: f.def, count: f.count + 1 })) }); }
   const leader = SIEGE_LEADER[def.id];
   if (t >= 3 && leader) waves[waves.length - 1].foes.push({ def: leader, count: 1 });
-  return { ...def, name: `${def.name} · ${t + 1}. gece`, waves };
+  return { ...def, name: _t`${def.name} · ${t + 1}. gece`, waves };
 }
 
 /* ---------- kuşatmalar ---------- */
 export const SIEGES: Record<string, SiegeDef> = {
   /** Öğretici: Veli'nin gösterdiği ilk barikat; üç küçük dalga. Kurtlar yapışınca gerçekten ısırır. */
   // İlk barikat bir ölçü savaşıdır (tests/hazirlik.test.ts): hazırlıksız çoğu kez kaybedilir, Veli'nin kazığı ve bilenmiş silahla ucu ucuna kazanılır.
-  ogretici: { id: "ogretici", name: "İlk barikat", ground: "cayir", waves: [
+  ogretici: { id: "ogretici", name: _t("İlk barikat"), ground: "cayir", waves: [
     { foes: [{ def: "kurt", count: 2 }], interval: 3 },
     { foes: [{ def: "kurt", count: 3 }], interval: 2.5 },
     { foes: [{ def: "kurt", count: 4 }], interval: 2 },
   ] },
-  agil: { id: "agil", name: "Ağıl gecesi", ground: "cayir", waves: [
+  agil: { id: "agil", name: _t("Ağıl gecesi"), ground: "cayir", waves: [
     { foes: [{ def: "kurt", count: 3 }], interval: 3 },
     { foes: [{ def: "kurt", count: 3 }], interval: 2.4 },
     { foes: [{ def: "kurt", count: 4 }], interval: 1.8 },
   ] },
-  han: { id: "han", name: "Hanın gecesi", ground: "tas", waves: [
+  han: { id: "han", name: _t("Hanın gecesi"), ground: "tas", waves: [
     { foes: [{ def: "haydut", count: 3 }], interval: 3 },
     { foes: [{ def: "haydut", count: 4 }], interval: 2.4 },
     { foes: [{ def: "haydut", count: 3 }, { def: "muhafiz", count: 1 }], interval: 2.2 },
     { foes: [{ def: "haydut", count: 5 }, { def: "muhafiz", count: 2 }], interval: 1.8 },
   ] },
-  mutfak: { id: "mutfak", name: "Mutfak kapısı", ground: "kar", waves: [
+  mutfak: { id: "mutfak", name: _t("Mutfak kapısı"), ground: "kar", waves: [
     { foes: [{ def: "kar_kurdu", count: 2 }], interval: 2.4 },
     { foes: [{ def: "muhafiz", count: 3 }], interval: 2.6 },
     { foes: [{ def: "kar_kurdu", count: 2 }, { def: "muhafiz", count: 3 }], interval: 1.8 },

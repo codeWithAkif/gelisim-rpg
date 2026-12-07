@@ -1,5 +1,6 @@
 // Rün stüdyosu (Faz 4): bildiğin bir büyüye kendi adını verirsin (makro rün). Ad her yerde görünür: savaş listesi, defter, anlatım.
 // Saf kural dosyası (DOM yok). Adlar kayıtta (s.adlar: büyü kimliği → ad) tutulur; uygulaAdlar() çalışma anında config'e yazar.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 
@@ -9,14 +10,14 @@ export const adHakki = (s: GameState) => 2 + Math.floor((s.spellbook?.length ?? 
 export function adTemizle(ad: string): string { return ad.replace(/\s+/g, " ").replace(/[<>&"]/g, "").trim().slice(0, AD_EN_COK); }
 
 export function adVer(cfg: Config, s: GameState, spellId: string, ad: string): { ok: true; ad: string } | { ok: false; hata: string } {
-  const sp = cfg.spell.get(spellId); if (!sp) return { ok: false, hata: "Böyle bir büyü yok." };
-  if (!(s.spellbook ?? []).includes(spellId) && !cfg.spell.has(spellId)) return { ok: false, hata: "Bu büyüyü henüz bilmiyorsun." };
+  const sp = cfg.spell.get(spellId); if (!sp) return { ok: false, hata: _t("Böyle bir büyü yok.") };
+  if (!(s.spellbook ?? []).includes(spellId) && !cfg.spell.has(spellId)) return { ok: false, hata: _t("Bu büyüyü henüz bilmiyorsun.") };
   const t = adTemizle(ad);
-  if (t.length < AD_EN_AZ) return { ok: false, hata: `Ad en az ${AD_EN_AZ} harf olmalı.` };
+  if (t.length < AD_EN_AZ) return { ok: false, hata: _t`Ad en az ${AD_EN_AZ} harf olmalı.` };
   s.adlar ??= {};
   const baskasi = Object.entries(s.adlar).find(([id, a]) => id !== spellId && a.toLocaleLowerCase("tr") === t.toLocaleLowerCase("tr"));
-  if (baskasi) return { ok: false, hata: "Bu adı başka bir büyüne verdin." };
-  if (!(spellId in s.adlar) && Object.keys(s.adlar).length >= adHakki(s)) return { ok: false, hata: `Şimdilik ${adHakki(s)} büyüye ad verebilirsin; yeni büyü öğrendikçe artar.` };
+  if (baskasi) return { ok: false, hata: _t("Bu adı başka bir büyüne verdin.") };
+  if (!(spellId in s.adlar) && Object.keys(s.adlar).length >= adHakki(s)) return { ok: false, hata: _t`Şimdilik ${adHakki(s)} büyüye ad verebilirsin; yeni büyü öğrendikçe artar.` };
   s.adlar[spellId] = t; uygulaAdlar(cfg, s); return { ok: true, ad: t };
 }
 export function adSil(cfg: Config, s: GameState, spellId: string, orijinal: string) { if (s.adlar) delete s.adlar[spellId]; const sp = cfg.spell.get(spellId); if (sp) sp.name = orijinal; }

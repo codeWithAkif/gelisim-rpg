@@ -1,6 +1,7 @@
 // Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe).
 // Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILDIRIM üstten aşağı düşer.
 // Tek kural burada; sahneler yalnız bu kurala göre çizer. Yeni büyü eklerken önce buraya bak.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { baseElements } from "./magic";
 import { spellSequence, matterOf } from "./synthesis";
@@ -40,9 +41,9 @@ export interface Combo { mul: number; tag: string; quench?: boolean }
 export const wets = (kind: string) => kind === "buz" || kind === "camur" || kind === "su";
 export const bounces = (kind: string) => kind === "ates" || kind === "buz";
 export function combo(kind: string, st: FoeState): Combo | null {
-  if (kind === "simsek" && st.wet) return { mul: 1.7, tag: "İletken!" };
-  if (kind === "ates" && st.wet) return { mul: 0.6, tag: "Buhar", quench: true };
-  if (kind === "buz" && st.burn) return { mul: 1.5, tag: "Çatlama!" };
+  if (kind === "simsek" && st.wet) return { mul: 1.7, tag: _t("İletken!") };
+  if (kind === "ates" && st.wet) return { mul: 0.6, tag: _t("Buhar"), quench: true };
+  if (kind === "buz" && st.burn) return { mul: 1.5, tag: _t("Çatlama!") };
   return null;
 }
 /** Etki bayraklarından büyü türü (altıgen savaş ve barikatta SPELL_FX bayrakları var, tür yok). */

@@ -1,6 +1,7 @@
 // Büyü gelişimi: her büyü kullandıkça kendi seviyesini atlar (Sv1–4); seviye atlayınca yeni bir yetenek açılır.
 // Kural tek yerde: dört savaş sahnesi (altıgen, barikat, nöbet, harabe) yalnız bu dosyadaki işlevleri çağırır.
 // Ayrıntı: docs/buyu-gelisimi.md
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { spellSequence } from "./synthesis";
 import { dovmeBuyu, dovmeEslesme } from "./tattoo";
@@ -12,18 +13,18 @@ export const SV_DOLMA = 0.05;                   // her seviye -%5 dolma süresi
 export type Yetenek = "cift" | "iki_hedef" | "patlama" | "serbest" | "halka" | "kalici" | "zincir1" | "zincir2" | "catal" | "genis" | "uzun" | "yavas";
 export interface YetenekBilgi { id: Yetenek; ad: string; not: string }
 const Y: Record<Yetenek, YetenekBilgi> = {
-  cift: { id: "cift", ad: "Peş peşe iki", not: "Büyü art arda iki kez çıkar; ikincisi %60 güçte." },
-  iki_hedef: { id: "iki_hedef", ad: "İki hedef", not: "İkinci büyü en yakın başka düşmana gider." },
-  patlama: { id: "patlama", ad: "Patlama", not: "Çarptığı yerde alan hasarı verir, çevreyi tutuşturur." },
-  serbest: { id: "serbest", ad: "Serbest çizim", not: "Duvarı düz değil, eğri ve kıvrık çizebilirsin." },
-  halka: { id: "halka", ad: "Halka", not: "Kapalı bir daire çizersen çevrende halka olur." },
-  kalici: { id: "kalici", ad: "Kalıcı", not: "Süresi iki katına çıkar; geçen düşman etkilenir." },
-  zincir1: { id: "zincir1", ad: "+1 sıçrama", not: "Zincir bir düşman daha atlar." },
-  zincir2: { id: "zincir2", ad: "+2 sıçrama", not: "Zincir iki düşman daha atlar." },
-  catal: { id: "catal", ad: "Çatallanma", not: "Her sıçramada iki kola ayrılır." },
-  genis: { id: "genis", ad: "Geniş", not: "Etki alanı %35 büyür." },
-  uzun: { id: "uzun", ad: "Uzun süre", not: "Etki süresi %50 uzar." },
-  yavas: { id: "yavas", ad: "Ağır etki", not: "Yavaşlatma ve sersemletme iki kat sürer." },
+  cift: { id: "cift", ad: _t("Peş peşe iki"), not: _t("Büyü art arda iki kez çıkar; ikincisi %60 güçte.") },
+  iki_hedef: { id: "iki_hedef", ad: _t("İki hedef"), not: _t("İkinci büyü en yakın başka düşmana gider.") },
+  patlama: { id: "patlama", ad: _t("Patlama"), not: _t("Çarptığı yerde alan hasarı verir, çevreyi tutuşturur.") },
+  serbest: { id: "serbest", ad: _t("Serbest çizim"), not: _t("Duvarı düz değil, eğri ve kıvrık çizebilirsin.") },
+  halka: { id: "halka", ad: _t("Halka"), not: _t("Kapalı bir daire çizersen çevrende halka olur.") },
+  kalici: { id: "kalici", ad: _t("Kalıcı"), not: _t("Süresi iki katına çıkar; geçen düşman etkilenir.") },
+  zincir1: { id: "zincir1", ad: _t("+1 sıçrama"), not: _t("Zincir bir düşman daha atlar.") },
+  zincir2: { id: "zincir2", ad: _t("+2 sıçrama"), not: _t("Zincir iki düşman daha atlar.") },
+  catal: { id: "catal", ad: _t("Çatallanma"), not: _t("Her sıçramada iki kola ayrılır.") },
+  genis: { id: "genis", ad: _t("Geniş"), not: _t("Etki alanı %35 büyür.") },
+  uzun: { id: "uzun", ad: _t("Uzun süre"), not: _t("Etki süresi %50 uzar.") },
+  yavas: { id: "yavas", ad: _t("Ağır etki"), not: _t("Yavaşlatma ve sersemletme iki kat sürer.") },
 };
 /** Büyünün Sv2, Sv3, Sv4 yetenekleri: imza büyülerde özel, gerisinde biçime göre. */
 export function yetenekler(id: string): YetenekBilgi[] {

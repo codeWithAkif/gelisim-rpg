@@ -1,6 +1,7 @@
 // Eşikler: bir özellik belli bir seviyeye gelince açılan somut şey. Yeni kural yok; oyunda zaten var
 // olan kapılar (zayıf noktalar, el işi, yapılar, büyüler, harabede üst üste büyü) tek listede toplanır,
 // böylece oyuncuya "Artık …" diye söylenebilir ve Vücut sayfasında sıradaki eşik gösterilebilir. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { ENEMIES, CRAFTS } from "../content/world";
@@ -28,17 +29,17 @@ export function allThresholds(cfg: Config): Threshold[] {
     const who = e.species === "insan" ? "insan" : e.anatomyOf ?? e.id; const key = `${who}:${w.id}`;
     if (seen.has(key)) continue; seen.add(key);
     out.push({ id: `zayif_${who}_${w.id}`, need: w.need, visible: always,
-      text: `${who === "insan" ? "bir insanın" : `bir ${who === "kurt" ? "kurdun" : e.name.toLowerCase()}`} zayıf noktasını savaşta fark edebilirsin: ${w.name.toLowerCase()}` });
+      text: _t`${who === "insan" ? _t("bir insanın") : `bir ${who === "kurt" ? "kurdun" : e.name.toLowerCase()}`} zayıf noktasını savaşta fark edebilirsin: ${w.name.toLowerCase()}` });
   }
   for (const c of CRAFTS) if (Object.keys(c.skill).length)
-    out.push({ id: `elisi_${c.id}`, need: c.skill, visible: always, text: `kendin yapabilirsin: ${itemInfo(cfg, c.product).name}` });
+    out.push({ id: `elisi_${c.id}`, need: c.skill, visible: always, text: _t`kendin yapabilirsin: ${itemInfo(cfg, c.product).name}` });
   for (const d of STRUCTURES) if (Object.keys(d.skill).length)
     out.push({ id: `yapi_${d.id}`, need: d.skill, visible: s => !d.needsElement || s.knownElements.includes(d.needsElement), text: `kurabilirsin: ${d.name}` });
   for (const sp of cfg.data.spells) if (sp.mastery && (sp.minMastery ?? 0) > 0)
-    out.push({ id: `buyu_${sp.id}`, need: { [sp.mastery]: sp.minMastery! }, text: `${sp.name} büyüsünü yapabilirsin`,
+    out.push({ id: `buyu_${sp.id}`, need: { [sp.mastery]: sp.minMastery! }, text: _t`${sp.name} büyüsünü yapabilirsin`,
       visible: s => spellOptions(cfg, { ...s, mana: 999 } as GameState).some(o => o.spell.id === sp.id) });
   SCAV_SHOTS_AT.forEach((lv, i) => out.push({ id: `harabe_buyu_${i + 2}`, need: { odak: lv }, visible: s => s.knownElements.length > 0,
-    text: `harabede büyüyü üst üste ${i + 2} kez salarsın` }));
+    text: _t`harabede büyüyü üst üste ${i + 2} kez salarsın` }));
   return (cache = out);
 }
 

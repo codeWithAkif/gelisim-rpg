@@ -1,6 +1,7 @@
 // Zamanlama ve mini oyun hesapları (DOM yok).
 // Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler:
 // refleksi yüksek karakterde savuşturma penceresi geniştir, ressamın çizgi toleransı büyüktür.
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 
 export type MiniKind = "kosu" | "yuzme" | "odun" | "tirmanma" | "dans" | "ezgi" | "ocak" | "mum" | "isaret" | "savustur" | "kesme" | "ayikla" | "yay" | "cizgi" | "hafiza" | "iz" | "yaklas" | "denge";
@@ -21,8 +22,8 @@ const EASE_ATTR: Record<MiniKind, string> = {
   mum: "odak", isaret: "odak", savustur: "refleks", kesme: "kilic", ayikla: "hafiza", yay: "gorus", cizgi: "el_becerisi", hafiza: "hafiza", iz: "iz_surme", yaklas: "irade", denge: "core",
 };
 export const MINI_NAMES: Record<MiniKind, string> = {
-  kosu: "Patika koşusu", yuzme: "Kulaç", odun: "Balta", tirmanma: "Tutamak", dans: "Adım", ezgi: "Ezgi", ocak: "Örs",
-  mum: "Mum", isaret: "İşaret", savustur: "Savuştur", kesme: "Havada kes", ayikla: "Ot ayıklama", yay: "Yay", cizgi: "Çizgi", hafiza: "Hafıza", iz: "İz sürme", yaklas: "Yavaş yaklaş", denge: "Denge",
+  kosu: _t("Patika koşusu"), yuzme: _t("Kulaç"), odun: _t("Balta"), tirmanma: _t("Tutamak"), dans: _t("Adım"), ezgi: _t("Ezgi"), ocak: _t("Örs"),
+  mum: _t("Mum"), isaret: _t("İşaret"), savustur: _t("Savuştur"), kesme: _t("Havada kes"), ayikla: _t("Ot ayıklama"), yay: "Yay", cizgi: _t("Çizgi"), hafiza: _t("Hafıza"), iz: _t("İz sürme"), yaklas: _t("Yavaş yaklaş"), denge: _t("Denge"),
 };
 export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[actId]; }
 
@@ -34,17 +35,17 @@ export function skillEase(s: GameState, attr: string): number {
 export function miniEase(s: GameState, kind: MiniKind): number { return skillEase(s, EASE_ATTR[kind]); }
 
 /* ---------- tek dokunuşluk zamanlama ---------- */
-export interface Grade { q: number; label: "Tam an!" | "İyi" | "Geç kaldın" | "Erken" | "Kaçırdın" }
+export interface Grade { q: number; label: string }   // Tam an!, İyi, Geç kaldın, Erken, Kaçırdın (çevrilmiş)
 /**
  * offset: hedef andan sapma (pencerenin dışında 1'e yaklaşan oransal değer, işaretli: eksi = erken).
  * win: "iyi" sayılan yarı genişlik (aynı birimde).
  */
 export function grade(offset: number, win: number): Grade {
   const a = Math.abs(offset);
-  if (a <= win * 0.35) return { q: 1, label: "Tam an!" };
-  if (a <= win) return { q: 0.9 - 0.3 * (a - win * 0.35) / (win * 0.65), label: "İyi" };
-  if (a <= win * 2) return { q: 0.3, label: offset < 0 ? "Erken" : "Geç kaldın" };
-  return { q: 0, label: "Kaçırdın" };
+  if (a <= win * 0.35) return { q: 1, label: _t("Tam an!") };
+  if (a <= win) return { q: 0.9 - 0.3 * (a - win * 0.35) / (win * 0.65), label: _t("İyi") };
+  if (a <= win * 2) return { q: 0.3, label: offset < 0 ? _t("Erken") : _t("Geç kaldın") };
+  return { q: 0, label: _t("Kaçırdın") };
 }
 
 /** Hedef noktaların taban büyüklük payı (yeni oyuncuya biraz daha geniş başlar; refleksle gelen büyüme üstüne biner). */

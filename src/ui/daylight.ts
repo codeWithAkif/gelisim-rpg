@@ -1,5 +1,6 @@
 // Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir.
 // Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
+import { _t } from "../i18n";
 type RGB = [number, number, number];
 const hex = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const css = (c: RGB) => `rgb(${c.map(v => Math.round(v)).join(",")})`;
@@ -21,12 +22,12 @@ export function darkness(minute: number): number {
 }
 export function phase(minute: number): { name: string; icon: "gunes" | "ay" | "safak" | "aksam" } {
   const h = 6 + minute / 60;
-  if (h < 7.5) return { name: "Şafak", icon: "safak" };
-  if (h < 11.5) return { name: "Sabah", icon: "gunes" };
-  if (h < 15) return { name: "Öğle", icon: "gunes" };
-  if (h < 18) return { name: "İkindi", icon: "gunes" };
-  if (h < 20.5) return { name: "Akşam", icon: "aksam" };
-  return { name: "Gece", icon: "ay" };
+  if (h < 7.5) return { name: _t("Şafak"), icon: "safak" };
+  if (h < 11.5) return { name: _t("Sabah"), icon: "gunes" };
+  if (h < 15) return { name: _t("Öğle"), icon: "gunes" };
+  if (h < 18) return { name: _t("İkindi"), icon: "gunes" };
+  if (h < 20.5) return { name: _t("Akşam"), icon: "aksam" };
+  return { name: _t("Gece"), icon: "ay" };
 }
 export const PHASE_ICONS = {
   gunes: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="5" fill="#E8B84A" stroke="var(--ink)" stroke-width="1.2"/><g stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round"><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/></g></svg>`,

@@ -3,6 +3,7 @@
 // bir komşuya taşır; toplam ısı hiç değişmez. Bazı düğümlerin ısısı ölçülmeden bilinmez. Soğuk çeken
 // taş ("çekici") her iki hamlede bir en sıcak komşusundan bir birim ısıyı kendine alır.
 // Karakterin odağı hamle, analizi ölçüm sayısını artırır: gelişim bulmacayı kolaylaştırır. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES, addRep, log } from "./state";
@@ -18,30 +19,30 @@ export interface HNode {
 export interface HLevel { id: string; title: string; text: string; nodes: HNode[]; links: [string, string][]; moves: number; measures: number }
 
 export const OLCER_LEVELS: HLevel[] = [
-  { id: "pinar", title: "Donmuş pınar", moves: 5, measures: 1,
-    text: "Taşpınar'ın pınarı donmuş. Ocağın ısısını taş yoldan pınara taşı; ama köylülerin yemeği için ocakta ısı kalsın.",
+  { id: "pinar", title: _t("Donmuş pınar"), moves: 5, measures: 1,
+    text: _t("Taşpınar'ın pınarı donmuş. Ocağın ısısını taş yoldan pınara taşı; ama köylülerin yemeği için ocakta ısı kalsın."),
     nodes: [
-      { id: "ocak", name: "Ocak", heat: 5, atLeast: 2, x: 18, y: 30 },
-      { id: "yol", name: "Taş yol", heat: 1, hidden: true, x: 50, y: 55 },
-      { id: "pinar", name: "Pınar", heat: 0, atLeast: 3, x: 82, y: 30 },
+      { id: "ocak", name: _t("Ocak"), heat: 5, atLeast: 2, x: 18, y: 30 },
+      { id: "yol", name: _t("Taş yol"), heat: 1, hidden: true, x: 50, y: 55 },
+      { id: "pinar", name: _t("Pınar"), heat: 0, atLeast: 3, x: 82, y: 30 },
     ],
     links: [["ocak", "yol"], ["yol", "pinar"]] },
-  { id: "agil", title: "Ağılın gecesi", moves: 6, measures: 1,
-    text: "Gece ayaz bastırdı. Kuzular üşüyor, pınar yine donmak üzere. Isıyı bir yerden almak zorundasın; neresi fazla, önce ölç.",
+  { id: "agil", title: _t("Ağılın gecesi"), moves: 6, measures: 1,
+    text: _t("Gece ayaz bastırdı. Kuzular üşüyor, pınar yine donmak üzere. Isıyı bir yerden almak zorundasın; neresi fazla, önce ölç."),
     nodes: [
-      { id: "ocak", name: "Ocak", heat: 3, atLeast: 2, x: 15, y: 25 },
-      { id: "agil", name: "Ağıl", heat: 0, atLeast: 3, x: 50, y: 15 },
-      { id: "kaya", name: "Güneşli kaya", heat: 5, hidden: true, x: 50, y: 72 },
-      { id: "pinar", name: "Pınar", heat: 1, atLeast: 2, atMost: 3, x: 85, y: 30 },
+      { id: "ocak", name: _t("Ocak"), heat: 3, atLeast: 2, x: 15, y: 25 },
+      { id: "agil", name: _t("Ağıl"), heat: 0, atLeast: 3, x: 50, y: 15 },
+      { id: "kaya", name: _t("Güneşli kaya"), heat: 5, hidden: true, x: 50, y: 72 },
+      { id: "pinar", name: _t("Pınar"), heat: 1, atLeast: 2, atMost: 3, x: 85, y: 30 },
     ],
     links: [["ocak", "agil"], ["agil", "pinar"], ["ocak", "kaya"], ["kaya", "pinar"]] },
-  { id: "kor", title: "Soğuk çeken taş", moves: 9, measures: 2,
-    text: "Meydanın dibinde mavi bir taş var. Dokunduğu her şeyi soğutuyor. Sönen ateş bir yerde yanar: taş ısıyı kendine topluyor. Ölç ve geri al.",
+  { id: "kor", title: _t("Soğuk çeken taş"), moves: 9, measures: 2,
+    text: _t("Meydanın dibinde mavi bir taş var. Dokunduğu her şeyi soğutuyor. Sönen ateş bir yerde yanar: taş ısıyı kendine topluyor. Ölç ve geri al."),
     nodes: [
-      { id: "ev", name: "Muhtarın evi", heat: 3, atLeast: 3, x: 15, y: 30 },
-      { id: "tas", name: "Mavi taş", heat: 3, hidden: true, drain: true, atMost: 0, x: 50, y: 70 },
-      { id: "ahir", name: "Ahır", heat: 1, atLeast: 2, x: 85, y: 30 },
-      { id: "pinar", name: "Pınar", heat: 1, atLeast: 3, x: 50, y: 12 },
+      { id: "ev", name: _t("Muhtarın evi"), heat: 3, atLeast: 3, x: 15, y: 30 },
+      { id: "tas", name: _t("Mavi taş"), heat: 3, hidden: true, drain: true, atMost: 0, x: 50, y: 70 },
+      { id: "ahir", name: _t("Ahır"), heat: 1, atLeast: 2, x: 85, y: 30 },
+      { id: "pinar", name: _t("Pınar"), heat: 1, atLeast: 3, x: 50, y: 12 },
     ],
     links: [["ev", "tas"], ["tas", "ahir"], ["ev", "pinar"], ["pinar", "ahir"]] },
 ];
@@ -71,7 +72,7 @@ export const allOk = (st: HState) => st.level.nodes.every(n => nodeOk(n, st.heat
 /** Ölç: gizli düğümün ısısını açar. */
 export function measure(st: HState, id: string): boolean {
   if (st.done || st.known.includes(id) || st.measures <= 0) return false;
-  st.measures--; st.known.push(id); st.log.push(`${node(st.level, id).name} ölçüldü: ${st.heat[id]}`);
+  st.measures--; st.known.push(id); st.log.push(_t`${node(st.level, id).name} ölçüldü: ${st.heat[id]}`);
   return true;
 }
 
@@ -80,7 +81,7 @@ function drainStep(st: HState) {
   for (const d of st.level.nodes.filter(n => n.drain)) {
     const ns = st.level.links.filter(([a, b]) => a === d.id || b === d.id).map(([a, b]) => (a === d.id ? b : a));
     const rich = ns.filter(id => st.heat[id] > 0).sort((a, b) => st.heat[b] - st.heat[a] || a.localeCompare(b))[0];
-    if (rich) { st.heat[rich]--; st.heat[d.id]++; st.log.push(`${d.name}, ${node(st.level, rich).name}'dan ısı çekti`); }
+    if (rich) { st.heat[rich]--; st.heat[d.id]++; st.log.push(_t`${d.name}, ${node(st.level, rich).name}'dan ısı çekti`); }
   }
 }
 
@@ -90,7 +91,7 @@ export function transfer(st: HState, from: string, to: string): MoveResult {
   if (st.done || st.moves <= 0 || from === to || !linked(st.level, from, to)) return "yasak";
   st.moves--; st.turn++;
   let r: MoveResult = "ok";
-  if (st.heat[from] <= 0) { r = "bos"; if (!st.known.includes(from)) st.known.push(from); st.log.push(`${node(st.level, from).name} boş çıktı`); }
+  if (st.heat[from] <= 0) { r = "bos"; if (!st.known.includes(from)) st.known.push(from); st.log.push(_t`${node(st.level, from).name} boş çıktı`); }
   else { st.heat[from]--; st.heat[to]++; }
   if (st.turn % 2 === 0) drainStep(st);
   if (allOk(st)) st.done = "won"; else if (st.moves <= 0) st.done = "lost";
@@ -127,10 +128,10 @@ export const solvedLevels = (s: GameState) => s.olcer?.solved ?? [];
 /** Sıradaki çözülmemiş iş; hepsi çözüldüyse son iş (alıştırma). */
 export const nextLevel = (s: GameState) => OLCER_LEVELS.find(l => !solvedLevels(s).includes(l.id)) ?? OLCER_LEVELS[OLCER_LEVELS.length - 1];
 export function canStartOlcer(s: GameState): { ok: boolean; reason?: string } {
-  if (!olcerOpen(s)) return { ok: false, reason: "Önce annenin defterinden bir sayfa öğren" };
-  if (s.location !== OLCER_PLACE) return { ok: false, reason: "Köy meydanına git" };
-  if (s.energy < 5) return { ok: false, reason: "Çok yorgunsun" };
-  if (DAY_MINUTES - s.minute < OLCER_MINUTES) return { ok: false, reason: "Bugün buna vakit kalmadı" };
+  if (!olcerOpen(s)) return { ok: false, reason: _t("Önce annenin defterinden bir sayfa öğren") };
+  if (s.location !== OLCER_PLACE) return { ok: false, reason: _t("Köy meydanına git") };
+  if (s.energy < 5) return { ok: false, reason: _t("Çok yorgunsun") };
+  if (DAY_MINUTES - s.minute < OLCER_MINUTES) return { ok: false, reason: _t("Bugün buna vakit kalmadı") };
   return { ok: true };
 }
 /** Bitiş: süre ve enerji harcanır; kafa çalışır. İlk çözümde köyün güveni artar. */
@@ -142,6 +143,6 @@ export function finishOlcer(cfg: Config, s: GameState, st: HState): { gains: Gai
   applyGain(cfg, s, "mana", 0.2 * k, gains);
   for (const el of s.knownElements.includes("el_ates") ? ["ates"] : []) applyGain(cfg, s, el, 0.25 * k, gains);
   const first = won && !solvedLevels(s).includes(st.level.id);
-  if (first) { (s.olcer ??= { solved: [] }).solved.push(st.level.id); addRep(s, "taspinar", "guven", 1); log(s, `Ölçer işi: ${st.level.title} çözüldü.`, "quest"); }
+  if (first) { (s.olcer ??= { solved: [] }).solved.push(st.level.id); addRep(s, "taspinar", "guven", 1); log(s, _t`Ölçer işi: ${st.level.title} çözüldü.`, "quest"); }
   return { gains, first };
 }

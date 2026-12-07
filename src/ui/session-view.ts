@@ -1,4 +1,5 @@
 // Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).
+import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { finishSession, sessionProgress, fmtDur, boostOf, roundsLeft, recordPlay, type SessionResult } from "../engine/session";
@@ -12,7 +13,7 @@ import { esc, roughPath } from "./sketch";
 
 export function openSessionSheet(cfg: Config, s: GameState, actId: string, onStart: (ms: number) => void) {
   const bg = document.createElement("div"); bg.className = "modal-bg";
-  bg.innerHTML = `<div class="modal" role="dialog" aria-modal="true">${sessionSheet(cfg, s, actId)}<div class="row"><button class="btn" data-x="close">Vazgeç</button></div></div>`;
+  bg.innerHTML = _t`<div class="modal" role="dialog" aria-modal="true">${sessionSheet(cfg, s, actId)}<div class="row"><button class="btn" data-x="close">Vazgeç</button></div></div>`;
   document.body.appendChild(bg);
   bg.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
@@ -37,7 +38,7 @@ function hourglass(p: number): string {
 /** onHide verilirse ekran "Arka plana al" ile kapanır; oturum işlemeye devam eder (bitince onDone yine çağrılır, çağıran izler). */
 export function openSessionRun(cfg: Config, s: GameState, onDone: (r: SessionResult) => void, persist: () => void, onShift?: () => void, onHide?: () => void) {
   const ss = s.session; if (!ss) return;
-  const title = ss.kind === "craft" ? `${itemInfo(cfg, CRAFTS.find(c => c.id === ss.id)!.product).name} yapıyorsun` : ss.label;
+  const title = ss.kind === "craft" ? _t`${itemInfo(cfg, CRAFTS.find(c => c.id === ss.id)!.product).name} yapıyorsun` : ss.label;
   const el = document.createElement("div");
   el.className = "session-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Çalışma");
   document.body.appendChild(el);
@@ -52,21 +53,21 @@ export function openSessionRun(cfg: Config, s: GameState, onDone: (r: SessionRes
     const left = s.session.durMs - (now - s.session.startMs);
     let soFar = "";
     if (ss.kind === "act") { const c = structuredClone(s); const r = finishSession(cfg, c, now, true); soFar = r ? gainList(cfg, r.gains, 4) : ""; }
-    el.innerHTML = `<div class="session-inner">
-      <p class="hand muted" style="margin:0">${ss.kind === "craft" ? "El işi" : "Çalışıyorsun"}</p><h1>${esc(title)}</h1>
+    el.innerHTML = _t`<div class="session-inner">
+      <p class="hand muted" style="margin:0">${ss.kind === "craft" ? _t("El işi") : _t("Çalışıyorsun")}</p><h1>${esc(title)}</h1>
       <div class="hg">${hourglass(p)}</div>
       <div class="sess-time">${fmtDur(left)}<span class="muted tiny"> kaldı · oyunda ${fmtDur(ss.gameMs ?? ss.durMs)}</span></div>
       <div class="gb big"><div class="gf" style="width:${(p * 100).toFixed(2)}%;background:var(--green)"></div></div>
       ${mini ? (() => { const n = roundsLeft(s.session!); const b = boostOf(s.session!);
-        return `<div class="card focus-card"><div class="entry-head"><span class="entry-title">Odak turu · ${MINI_NAMES[mini]}</span><span class="entry-meta">verim ×${b.toFixed(1)}</span></div>
-        <p class="tiny" style="margin:0">${n > 0 ? `Beklemek yerine çalışmaya katıl: iyi oynarsan bu çalışmadan ${n > 1 ? "her turda" : ""} daha çok kazanırsın (en çok ×1,5). Oynarken süre durur.` : "Bu çalışmanın odak turlarını oynadın."}</p>
-        ${n > 0 ? `<div class="row"><button class="btn primary" data-x="mini">Oyna${n > 1 ? ` (${n} tur kaldı)` : ""}</button></div>` : ""}</div>`; })() : ""}
-      ${soFar ? `<h3>Şimdiye kadar</h3>${soFar}` : ""}
+        return _t`<div class="card focus-card"><div class="entry-head"><span class="entry-title">Odak turu · ${MINI_NAMES[mini]}</span><span class="entry-meta">verim ×${b.toFixed(1)}</span></div>
+        <p class="tiny" style="margin:0">${n > 0 ? _t`Beklemek yerine çalışmaya katıl: iyi oynarsan bu çalışmadan ${n > 1 ? _t("her turda") : ""} daha çok kazanırsın (en çok ×1,5). Oynarken süre durur.` : _t("Bu çalışmanın odak turlarını oynadın.")}</p>
+        ${n > 0 ? _t`<div class="row"><button class="btn primary" data-x="mini">Oyna${n > 1 ? _t` (${n} tur kaldı)` : ""}</button></div>` : ""}</div>`; })() : ""}
+      ${soFar ? _t`<h3>Şimdiye kadar</h3>${soFar}` : ""}
       <p class="muted tiny">Uygulamayı kapatabilirsin; bitince haber veririm. Bu arada defterine, vücuduna ve haritana bakabilirsin.</p>
-      ${onHide ? `<div class="row" style="justify-content:center"><button class="btn primary" data-x="hide">Arka plana al</button></div>` : ""}
+      ${onHide ? _t`<div class="row" style="justify-content:center"><button class="btn primary" data-x="hide">Arka plana al</button></div>` : ""}
       <div class="row" style="justify-content:center">${confirm
-        ? `<span class="red">Yarıda bırakırsan geçen süre kadar kazanırsın.</span><button class="btn red" data-x="stop">Evet, bırak</button><button class="btn" data-x="no">Devam et</button>`
-        : `<button class="btn" data-x="ask">Yarıda bırak</button>`}</div></div>`;
+        ? _t`<span class="red">Yarıda bırakırsan geçen süre kadar kazanırsın.</span><button class="btn red" data-x="stop">Evet, bırak</button><button class="btn" data-x="no">Devam et</button>`
+        : _t`<button class="btn" data-x="ask">Yarıda bırak</button>`}</div></div>`;
   };
   el.addEventListener("click", e => {
     const x = (e.target as HTMLElement).closest<HTMLElement>("[data-x]")?.dataset.x;
@@ -78,7 +79,7 @@ export function openSessionRun(cfg: Config, s: GameState, onDone: (r: SessionRes
       sfx("tap"); clearInterval(timer); playing = true; const paused = Date.now();
       void playMini(mini, miniEase(s, mini), esc(ss.label), sc => {
         const c = structuredClone(s.session!); (c.scores ??= []).push(sc);
-        return `Bu çalışmanın verimi <b>×${boostOf(c).toFixed(1)}</b> oldu.`;
+        return _t`Bu çalışmanın verimi <b>×${boostOf(c).toFixed(1)}</b> oldu.`;
       }, { element: (() => { const e = cfg.act.get(ss.id)?.params?.element; return typeof e === "string" ? e : undefined; })() }).then(sc => {
         playing = false;
         if (s.session) { s.session.startMs += Date.now() - paused; if (sc >= 0) recordPlay(s, sc); persist(); onShift?.(); }

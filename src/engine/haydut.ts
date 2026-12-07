@@ -1,5 +1,6 @@
 // Haydut yatakları: dolu yatak yanından geçen kervan yollarına sık pusu kurar ve ağır basar. Basıp boşaltırsan
 // KAMP_DOLMA gün sonra yeniden dolar. Saf kural dosyası (DOM yok); baskın savaşı ui/app.ts içinde.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { KAMPLAR, KAMP_DOLMA, kamp, BASKIN_EN_AZ_ENERJI, type Kamp } from "../content/kervan";
@@ -31,11 +32,11 @@ export const acikKamplar = (s: GameState) => KAMPLAR.filter(k => { const p = pla
 export const kampAt = (placeId: string) => KAMPLAR.find(k => k.yer === placeId);
 
 export function baskinYapilir(s: GameState, id: string): { ok: boolean; reason?: string } {
-  const k = kamp(id); if (!k) return { ok: false, reason: "Böyle bir yatak yok" };
-  if (s.location !== k.yer) return { ok: false, reason: "Oraya git" };
-  if (s.journey) return { ok: false, reason: "Yoldayken olmaz" };
-  if (!kampDolu(s, id)) return { ok: false, reason: `Yatak boş; ${kampKalan(s, id)} gün sonra yeniden dolar` };
-  if (s.energy < BASKIN_EN_AZ_ENERJI) return { ok: false, reason: "Dinç değilsin; önce dinlen" };
+  const k = kamp(id); if (!k) return { ok: false, reason: _t("Böyle bir yatak yok") };
+  if (s.location !== k.yer) return { ok: false, reason: _t("Oraya git") };
+  if (s.journey) return { ok: false, reason: _t("Yoldayken olmaz") };
+  if (!kampDolu(s, id)) return { ok: false, reason: _t`Yatak boş; ${kampKalan(s, id)} gün sonra yeniden dolar` };
+  if (s.energy < BASKIN_EN_AZ_ENERJI) return { ok: false, reason: _t("Dinç değilsin; önce dinlen") };
   return { ok: true };
 }
 /** Baskında karşına çıkanlar: gece daha kalabalık. */
@@ -51,5 +52,5 @@ export function kampBosalt(cfg: Config, s: GameState, id: string, kayip?: number
   const b = basari(kayip); const ad = pay && b ? b.ad : undefined;
   let dropped = 0; const got: string[] = [];
   for (const [it, n] of Object.entries(k.ganimet.items)) { const d = addItem(cfg, s, it, n); dropped += d; if (n - d > 0) got.push(`${n - d} ${itemInfo(cfg, it).name}`); }
-  return { ...(ad ? { basari: ad } : {}), text: `${k.ad} boşaldı. ${money} bakır${ad ? ` (${ad}: ${pay > 0 ? "+" : "−"}${Math.abs(pay)})` : ""}${got.length ? ", " + got.join(", ") : ""} aldın. Yatak ${KAMP_DOLMA} gün sonra yeniden dolar; o zamana kadar yanındaki yollar sakin.`, money, dropped };
+  return { ...(ad ? { basari: ad } : {}), text: _t`${k.ad} boşaldı. ${money} bakır${ad ? ` (${ad}: ${pay > 0 ? "+" : "−"}${Math.abs(pay)})` : ""}${got.length ? ", " + got.join(", ") : ""} aldın. Yatak ${KAMP_DOLMA} gün sonra yeniden dolar; o zamana kadar yanındaki yollar sakin.`, money, dropped };
 }

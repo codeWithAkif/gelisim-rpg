@@ -1,6 +1,7 @@
 // Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun.
 // "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçiler oraya bakar.
 // Bekçilerin görüş konisi çizilir; kurtların koku alanı rüzgârla uzar. Kuşku dolarsa yakalanırsın.
+import { _t } from "../i18n";
 import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -19,16 +20,16 @@ const imgCache = new Map<string, HTMLImageElement | null>();
 const img = (key: string) => { if (!imgCache.has(key)) { const u = artUrl(key); imgCache.set(key, u ? Object.assign(new Image(), { src: u }) : null); } const i = imgCache.get(key)!; return i && i.complete && i.naturalWidth ? i : null; };
 
 const GOAL_TEXT: Record<StealthGoal, { exit: string; hint: string }> = {
-  sizma: { exit: "Giriş", hint: "Muhafızlara görünmeden yukarıdaki girişe var." },
-  pusu: { exit: "Pusu yeri", hint: "Fark edilmeden yukarıdaki pusu yerine var: savaş bir kurdun dibinde başlar, ilk vuruşun iki kat." },
-  kacis: { exit: "Yol", hint: "Görünmeden yukarıdaki yola çık; sıyrılıp gidersin." },
+  sizma: { exit: _t("Giriş"), hint: _t("Muhafızlara görünmeden yukarıdaki girişe var.") },
+  pusu: { exit: _t("Pusu yeri"), hint: _t("Fark edilmeden yukarıdaki pusu yerine var: savaş bir kurdun dibinde başlar, ilk vuruşun iki kat.") },
+  kacis: { exit: _t("Yol"), hint: _t("Görünmeden yukarıdaki yola çık; sıyrılıp gidersin.") },
 };
 
 function openStealthInner(cfg: Config, s: GameState, title: string, foes: string[], goal: StealthGoal, seed: number, night: boolean,
   onEnd: (won: boolean, gains: GainReport) => void, persist: () => void) {
   const st: Stealth = createStealth(s, foes, goal, seed, night);
   const el = document.createElement("div"); el.className = "siege stealth"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Gizlenme");
-  el.innerHTML = `<div class="siege-top"><div class="siege-title hand">${esc(title)}</div>
+  el.innerHTML = _t`<div class="siege-top"><div class="siege-title hand">${esc(title)}</div>
       <div class="sus-row"><span class="tiny">Kuşku</span><div class="gb"><div class="gf" id="stSus" style="background:var(--red);width:0"></div></div></div></div>
     <div class="siege-stage"><canvas></canvas></div>
     <div class="siege-panel"><p class="tiny" style="margin:0" id="stHint"></p>
@@ -52,9 +53,9 @@ function openStealthInner(cfg: Config, s: GameState, title: string, foes: string
 
   function renderPanel() {
     const run = el.querySelector<HTMLButtonElement>("[data-s=run]")!, stone = el.querySelector<HTMLButtonElement>("[data-s=stone]")!;
-    run.classList.toggle("primary", st.run); run.textContent = st.run ? "Koşuyorsun" : "Koş";
-    stone.classList.toggle("primary", stoneMode); stone.textContent = `Taş at (${st.stones})`; stone.disabled = st.stones <= 0;
-    hint.textContent = stoneMode ? "Taşın düşeceği yere dokun (yakınına)." : `${GOAL_TEXT[goal].hint} Basılı tut: oraya yürürsün. ${foes.some(f => ENEMIES[f]?.species !== "insan") ? "Kurtlar kokuyu rüzgârla alır: rüzgâra karşı yürü." : "Çalının içindeyken uzaktan görünmezsin."}`;
+    run.classList.toggle("primary", st.run); run.textContent = st.run ? _t("Koşuyorsun") : _t("Koş");
+    stone.classList.toggle("primary", stoneMode); stone.textContent = _t`Taş at (${st.stones})`; stone.disabled = st.stones <= 0;
+    hint.textContent = stoneMode ? _t("Taşın düşeceği yere dokun (yakınına).") : _t`${GOAL_TEXT[goal].hint} Basılı tut: oraya yürürsün. ${foes.some(f => ENEMIES[f]?.species !== "insan") ? _t("Kurtlar kokuyu rüzgârla alır: rüzgâra karşı yürü.") : _t("Çalının içindeyken uzaktan görünmezsin.")}`;
   }
   el.querySelector(".siege-panel")!.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled) return;
@@ -67,7 +68,7 @@ function openStealthInner(cfg: Config, s: GameState, title: string, foes: string
     const p = toField(e); cv.setPointerCapture(e.pointerId);
     if (stoneMode) {
       if (throwStone(st, p.x, p.y)) { stones.push({ x: p.x, y: p.y, t: performance.now() }); sfx("thunk"); buzz("light"); }
-      else pops.push({ x: p.x, y: p.y, t: performance.now(), text: "Çok uzak", color: C("--red") });
+      else pops.push({ x: p.x, y: p.y, t: performance.now(), text: _t("Çok uzak"), color: C("--red") });
       stoneMode = false; renderPanel(); return;
     }
     holding = true; moveTo(st, p.x, p.y);
@@ -129,7 +130,7 @@ function openStealthInner(cfg: Config, s: GameState, title: string, foes: string
     }
     { const wx = FIELD.w - 9, wy = 14; g.strokeStyle = C("--blue"); g.lineWidth = 2; g.beginPath(); g.moveTo(X(wx - st.wind.x * 5), Y(wy - st.wind.y * 5)); g.lineTo(X(wx + st.wind.x * 5), Y(wy + st.wind.y * 5)); g.stroke();
       const a = Math.atan2(st.wind.y, st.wind.x); g.beginPath(); g.moveTo(X(wx + st.wind.x * 5), Y(wy + st.wind.y * 5)); g.lineTo(X(wx + st.wind.x * 5) - Math.cos(a - 0.5) * 8, Y(wy + st.wind.y * 5) - Math.sin(a - 0.5) * 8); g.moveTo(X(wx + st.wind.x * 5), Y(wy + st.wind.y * 5)); g.lineTo(X(wx + st.wind.x * 5) - Math.cos(a + 0.5) * 8, Y(wy + st.wind.y * 5) - Math.sin(a + 0.5) * 8); g.stroke();
-      g.fillStyle = C("--blue"); g.font = "12px serif"; g.fillText("rüzgâr", X(wx), Y(wy + 9)); }
+      g.fillStyle = C("--blue"); g.font = "12px serif"; g.fillText(_t("rüzgâr"), X(wx), Y(wy + 9)); }
     for (const w of st.watchers) cone(w);
     // taşlar
     for (let i = stones.length - 1; i >= 0; i--) { const t = (now - stones[i].t) / 1000; if (t > 3) { stones.splice(i, 1); continue; } g.strokeStyle = `rgba(42,39,34,${1 - t / 3})`; g.lineWidth = 1.5; g.beginPath(); g.arc(X(stones[i].x), Y(stones[i].y), (2 + t * 6) * scale, 0, 7); g.stroke(); }
@@ -168,9 +169,9 @@ function openStealthInner(cfg: Config, s: GameState, title: string, foes: string
     const dt = (now - last) / 1000; last = now;
     stepStealth(st, dt);
     for (const f of st.fx.splice(0)) {
-      if (f.k === "kuşku") { const w = st.watchers.find(x => x.id === f.id); if (w) pops.push({ x: w.x, y: w.y - 14, t: now, text: w.human ? "Kim var orada?" : "Hırr…", color: "#B07A1E" }); sfx("bad"); buzz("light"); }
-      if (f.k === "görüldü") { pops.push({ x: st.px, y: st.py - 14, t: now, text: "Görüldün!", color: C("--red") }); sfx("hurt"); buzz("long"); }
-      if (f.k === "vardı") { pops.push({ x: st.px, y: st.py - 14, t: now, text: "Başardın", color: C("--green") }); sfx("perfect"); buzz("medium"); }
+      if (f.k === "kuşku") { const w = st.watchers.find(x => x.id === f.id); if (w) pops.push({ x: w.x, y: w.y - 14, t: now, text: w.human ? _t("Kim var orada?") : _t("Hırr…"), color: "#B07A1E" }); sfx("bad"); buzz("light"); }
+      if (f.k === "görüldü") { pops.push({ x: st.px, y: st.py - 14, t: now, text: _t("Görüldün!"), color: C("--red") }); sfx("hurt"); buzz("long"); }
+      if (f.k === "vardı") { pops.push({ x: st.px, y: st.py - 14, t: now, text: _t("Başardın"), color: C("--green") }); sfx("perfect"); buzz("medium"); }
     }
     const sus = suspicion(st); if (sus > 0.5 && (beat -= dt) <= 0) { sfx("beat"); beat = 1.1 - sus * 0.6; }
     draw(now);

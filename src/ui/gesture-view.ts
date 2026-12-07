@@ -1,5 +1,6 @@
 // Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak,
 // büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynanır, 0–1 kalite döner.
+import { _t } from "../i18n";
 import { slashScore, dirScore, swipeOf, runeScore, recognize, RUNES, type P } from "../engine/gesture";
 import { HEDEF_PAY } from "../engine/timing";
 import { wolfSketch, esc, WOLF_OUTLINE } from "./sketch";
@@ -87,7 +88,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
     const art = foeArt(o.foe); const R = fitRect(W, H, art.aspect);
     const toStage = (p: [number, number]): [number, number] => [(R.x + p[0] * R.w) / W, (R.y + p[1] * R.h) / H];
     const aim: [number, number] | undefined = art.url && o.aimArtAt ? toStage(o.aimArtAt) : o.aimAt;
-    const L = layer(host, "slash", aim ? `${esc(o.aimName ?? "")} açılınca kes!` : `${esc(art.name)}: açık parlayınca kes!`, W, H, foePicHtml(W, H, o.detail, art, aim));
+    const L = layer(host, "slash", aim ? _t`${esc(o.aimName ?? "")} açılınca kes!` : _t`${esc(art.name)}: açık parlayınca kes!`, W, H, foePicHtml(W, H, o.detail, art, aim));
     addTip(L, o.tip);
     const bodyPts: [number, number][] = art.human ? [[0.5, 0.25], [0.5, 0.45], [0.5, 0.65], [0.5, 0.85]] : [[0.22, 0.45], [0.42, 0.5], [0.62, 0.5], [0.82, 0.48]];
     const body0 = bodyPts.map(p => { const [x, y] = art.human && art.url ? toStage(p) : p; return { x: x * W, y: y * H, r: (art.human ? R.w * 0.3 : W * 0.11) }; });
@@ -120,7 +121,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
       }
       if (trail.length) inkTrail(g, trail, L.ink, 0.85);
       bar.style.width = `${Math.max(0, 100 - now / LIMIT * 100)}%`;
-      if (now > LIMIT) return finish([], "Geç kaldın");
+      if (now > LIMIT) return finish([], _t("Geç kaldın"));
       requestAnimationFrame(frame);
     };
     const bar = document.createElement("div"); bar.className = "gx-bar"; L.box.after(bar);
@@ -148,7 +149,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
       }
       L.g.clearRect(0, 0, W, H); if (pts.length) inkTrail(L.g, pts, q > 0 ? L.red : L.ink);
       if (q > 0) { sfx(q >= 1 ? "crit" : "hit"); buzz(q >= 1 ? "heavy" : "light"); L.el.classList.add("hit"); } else sfx("miss");
-      result(L, Math.min(1, q), label ?? (q > 1 ? "Zayıf noktadan!" : q >= 1 ? "Açığı buldun!" : opened ? "Açığa yakın" : q > 0 ? "Sıyırdı" : "Iska"));
+      result(L, Math.min(1, q), label ?? (q > 1 ? _t("Zayıf noktadan!") : q >= 1 ? _t("Açığı buldun!") : opened ? _t("Açığa yakın") : q > 0 ? _t("Sıyırdı") : _t("Iska")));
       void L.close(650).then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; if (pts.length % 4 === 0) sfx("draw"); }, pts => finish(pts));
@@ -165,7 +166,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 0.8);
     const art = foeArt(o.foe);
-    const L = layer(host, "dodge", `${esc(art.name)} ${art.human ? "saldıracak" : "atılacak"}! Atılınca yana kaç`, W, H);
+    const L = layer(host, "dodge", _t`${esc(art.name)} ${art.human ? _t("saldıracak") : _t("atılacak")}! Atılınca yana kaç`, W, H);
     addTip(L, o.tip);
     const cx = W / 2, cy = H / 2; const a = o.from * Math.PI / 180;
     const sx = cx + Math.cos(a) * W * 0.46, sy = cy + Math.sin(a) * H * 0.46;
@@ -195,7 +196,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
       g.restore();
       if (now >= lead) { g.strokeStyle = L.red; g.globalAlpha = 0.35; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(sx, sy); g.lineTo(cx, cy); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
       if (trail.length) inkTrail(g, trail, L.blue, 0.8);
-      if (now >= lead && p >= 1.1) return finish([], "Isırdı");
+      if (now >= lead && p >= 1.1) return finish([], _t("Isırdı"));
       requestAnimationFrame(draw);
     };
     const finish = (pts: P[], label?: string) => {
@@ -203,7 +204,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
       let q = 0;
       if (pts.length) {
         const t = pts[0].t - t0;
-        if (t < lead) label = feint && t >= crouch && t < crouch + feintT + pause ? "Çalıma kandın" : "Erken davrandın";
+        if (t < lead) label = feint && t >= crouch && t < crouch + feintT + pause ? _t("Çalıma kandın") : _t("Erken davrandın");
         else {
           const p = (t - lead) / dur; const off = Math.abs(p - center);
           const timing = off <= hw * 0.5 ? 1 : off <= hw ? 0.75 : off <= hw * 1.7 ? 0.4 : 0;
@@ -211,11 +212,11 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
           // yana kaçış en iyisi; geri kaçmak yarım
           const dir = Math.max(dirScore(sw, away + 90, 40 * ease * HEDEF_PAY, 35), dirScore(sw, away - 90, 40 * ease * HEDEF_PAY, 35), dirScore(sw, away, 35 * ease * HEDEF_PAY, 35) * 0.6);
           q = dir * timing;
-          label = timing === 0 ? (p < center ? "Erken davrandın" : "Geç kaldın") : dir === 0 ? "Yanlış yöne" : q >= 0.95 ? "Tam kaçış!" : q >= 0.55 ? "Yana kaçtın" : "Ucu ucuna";
+          label = timing === 0 ? (p < center ? _t("Erken davrandın") : _t("Geç kaldın")) : dir === 0 ? _t("Yanlış yöne") : q >= 0.95 ? _t("Tam kaçış!") : q >= 0.55 ? _t("Yana kaçtın") : _t("Ucu ucuna");
         }
       }
       if (q === 0) { sfx("hurt"); buzz("heavy"); } else sfx("whoosh");
-      result(L, q, label ?? "Isırdı");
+      result(L, q, label ?? _t("Isırdı"));
       void L.close().then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; }, pts => finish(pts));
@@ -227,7 +228,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
 export function runePrompt(host: HTMLElement, o: { runes: string[]; ease: number; guide: number; spellName: string }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 1);
-    const L = layer(host, "rune", `${esc(o.spellName)}: işareti çiz`, W, H);
+    const L = layer(host, "rune", _t`${esc(o.spellName)}: işareti çiz`, W, H);
     const lbl = L.el.querySelector<HTMLElement>(".qt-label")!;
     const scores: number[] = []; let i = 0; let t0 = performance.now(); let trail: P[] = []; let done = false; const LIMIT = 4500;
     const bar = document.createElement("div"); bar.className = "gx-bar"; L.box.after(bar);
@@ -245,7 +246,7 @@ export function runePrompt(host: HTMLElement, o: { runes: string[]; ease: number
     };
     const next = (pts: P[]) => {
       const id = o.runes[i]; const q = pts.length ? runeScore(pts, id, o.ease) : 0; scores.push(q);
-      const r = L.el.querySelector<HTMLElement>(".qt-result")!; r.textContent = q >= 0.8 ? `${RUNES[id].name}: kusursuz` : q >= 0.3 ? `${RUNES[id].name}: tuttu` : `${RUNES[id].name}: dağıldı`; r.dataset.q = q >= 0.8 ? "1" : q >= 0.3 ? "g" : "0";
+      const r = L.el.querySelector<HTMLElement>(".qt-result")!; r.textContent = q >= 0.8 ? _t`${RUNES[id].name}: kusursuz` : q >= 0.3 ? _t`${RUNES[id].name}: tuttu` : _t`${RUNES[id].name}: dağıldı`; r.dataset.q = q >= 0.8 ? "1" : q >= 0.3 ? "g" : "0";
       sfx(q >= 0.3 ? "spark" : "bad"); if (q >= 0.8) buzz("light");
       trail = []; i++;
       if (i >= o.runes.length || q < 0.3) {
@@ -253,10 +254,10 @@ export function runePrompt(host: HTMLElement, o: { runes: string[]; ease: number
         if (fq >= 0.3) { sfx("fire"); buzz("medium"); }
         void L.close(700).then(() => resolve(fq)); return;
       }
-      lbl.textContent = `${i + 1}. işaret: ${RUNES[o.runes[i]].name}`; t0 = performance.now();
+      lbl.textContent = _t`${i + 1}. işaret: ${RUNES[o.runes[i]].name}`; t0 = performance.now();
       setTimeout(() => { r.textContent = ""; }, 500);
     };
-    lbl.textContent = o.runes.length > 1 ? `1. işaret: ${RUNES[o.runes[0]].name}` : `${esc(o.spellName)}: ${RUNES[o.runes[0]].name} işaretini çiz`;
+    lbl.textContent = o.runes.length > 1 ? _t`1. işaret: ${RUNES[o.runes[0]].name}` : _t`${esc(o.spellName)}: ${RUNES[o.runes[0]].name} işaretini çiz`;
     track(L.cv, pts => { trail = pts; if (pts.length % 5 === 0) sfx("draw"); }, pts => next(pts));
     requestAnimationFrame(draw);
   });
@@ -268,7 +269,7 @@ export function runePrompt(host: HTMLElement, o: { runes: string[]; ease: number
 export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: number; limitMs: number; tip?: string }): Promise<{ runes: string[]; q: number; timeout?: boolean } | null> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 1);
-    const L = layer(host, "rune cast full", "Büyü çiz: ekranın her yerine çizebilirsin", W, H);
+    const L = layer(host, "rune cast full", _t("Büyü çiz: ekranın her yerine çizebilirsin"), W, H);
     addTip(L, o.tip);
     // bütün ekran çizim alanı: geniş işaretler (alev) kutunun dışından başlasa da mürekkep düşer
     const fc = document.createElement("canvas"); fc.className = "cast-full"; L.el.appendChild(fc);
@@ -283,22 +284,22 @@ export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: 
       return `<span><svg width="22" height="22" viewBox="0 0 24 24"><polyline points="${pts}" fill="none" stroke="${id.startsWith("f_") ? "var(--red)" : "var(--blue)"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>${esc(r.name)}</small></span>`; }).join("");
     bar.after(legend);
     const row = document.createElement("div"); row.className = "row cast-row";
-    row.innerHTML = `<button class="btn small" data-c="undo">Sil</button><button class="btn small" data-c="cancel">Vazgeç</button>`; legend.after(row);
+    row.innerHTML = _t`<button class="btn small" data-c="undo">Sil</button><button class="btn small" data-c="cancel">Vazgeç</button>`; legend.after(row);
     const runes: string[] = []; const qs: number[] = []; let trail: P[] = []; let done = false; const t0 = performance.now();
-    const show = () => { chips.innerHTML = runes.length ? runes.map(id => `<span class="chip ${id.startsWith("f_") ? "on" : ""}">${esc(RUNES[id].name)}</span>`).join("<span class='muted'>·</span>") : `<span class="tiny muted">Henüz işaret yok.</span>`; };
+    const show = () => { chips.innerHTML = runes.length ? runes.map(id => `<span class="chip ${id.startsWith("f_") ? "on" : ""}">${esc(RUNES[id].name)}</span>`).join("<span class='muted'>·</span>") : _t`<span class="tiny muted">Henüz işaret yok.</span>`; };
     const end = (v: { runes: string[]; q: number; timeout?: boolean } | null) => { if (done) return; done = true; void L.close(v ? 600 : 200).then(() => resolve(v)); };
     const draw = () => {
       if (done) return; fg.clearRect(0, 0, fc.width, fc.height);
       if (trail.length) inkTrail(fg, trail, L.ink);
       const left = 1 - (performance.now() - t0) / o.limitMs; bar.style.width = `${Math.max(0, left * 100)}%`;
-      if (left <= 0) { result(L, 0, "Zaman doldu"); return end({ runes, q: Math.min(1, ...qs), timeout: true }); }
+      if (left <= 0) { result(L, 0, _t("Zaman doldu")); return end({ runes, q: Math.min(1, ...qs), timeout: true }); }
       requestAnimationFrame(draw);
     };
     track(fc, pts => { trail = pts; if (pts.length % 5 === 0) sfx("draw"); }, pts => {
       trail = [];
       const r = recognize(pts, o.allowed, o.ease);
       const res = L.el.querySelector<HTMLElement>(".qt-result")!;
-      if (r.q < 0.35) { res.textContent = "Anlaşılmadı; yeniden çiz"; res.dataset.q = "0"; sfx("bad"); return; }
+      if (r.q < 0.35) { res.textContent = _t("Anlaşılmadı; yeniden çiz"); res.dataset.q = "0"; sfx("bad"); return; }
       runes.push(r.id); qs.push(r.q); show(); sfx("spark"); if (r.q >= 0.8) buzz("light");
       res.textContent = `${RUNES[r.id].name}${r.q >= 0.8 ? ": kusursuz" : ""}`; res.dataset.q = r.q >= 0.8 ? "1" : "g";
       if (r.id.startsWith("f_")) { sfx("fire"); buzz("medium"); end({ runes, q: Math.min(...qs) }); }
@@ -317,7 +318,7 @@ export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: 
 export function pushPrompt(host: HTMLElement, o: { dir: number; ease: number; into?: string }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 0.7);
-    const L = layer(host, "push", `İt! Kurdu ${o.into ? esc(o.into) + " doğru" : "geriye"} sürükle`, W, H);
+    const L = layer(host, "push", _t`İt! Kurdu ${o.into ? esc(o.into) + _t(" doğru") : "geriye"} sürükle`, W, H);
     const a = o.dir * Math.PI / 180; const cx = W / 2 - Math.cos(a) * W * 0.18, cy = H / 2 - Math.sin(a) * H * 0.18;
     let trail: P[] = []; let done = false; const t0 = performance.now(); const LIMIT = 2600;
     const draw = () => {
@@ -333,7 +334,7 @@ export function pushPrompt(host: HTMLElement, o: { dir: number; ease: number; in
       const sw = swipeOf(pts); const speed = sw.len / Math.max(1, sw.dur);
       const q = pts.length && Math.hypot(pts[0].x - cx, pts[0].y - cy) < 60 ? dirScore(sw, o.dir, 40 * o.ease, 50) * Math.min(1, 0.5 + speed) : 0;
       if (q > 0) { sfx("whoosh"); buzz("medium"); }
-      result(L, q, q >= 0.95 ? "Sert itiş!" : q >= 0.55 ? "İttin" : q > 0 ? "Zayıf itiş" : "Tutamadın");
+      result(L, q, q >= 0.95 ? _t("Sert itiş!") : q >= 0.55 ? _t("İttin") : q > 0 ? _t("Zayıf itiş") : _t("Tutamadın"));
       void L.close().then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; }, pts => finish(pts));
@@ -346,7 +347,7 @@ export function pushPrompt(host: HTMLElement, o: { dir: number; ease: number; in
 export function bowPrompt(host: HTMLElement, o: { foe?: string; range: number; wind: number; ease: number }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 1.05);
-    const L = layer(host, "bow", "Yayı geri çek, nişan al, bırak", W, H);
+    const L = layer(host, "bow", _t("Yayı geri çek, nişan al, bırak"), W, H);
     const art = foeArt(o.foe); const wimg = art.url ? Object.assign(new Image(), { src: art.url }) : null;
     const scale = Math.max(0.45, 1.15 - o.range * 0.13);           // uzaktaki kurt küçük
     const ww = W * (art.human ? 0.16 : 0.38) * scale, wh = ww * art.aspect; const wy = H * 0.24;
@@ -367,7 +368,7 @@ export function bowPrompt(host: HTMLElement, o: { foe?: string; range: number; w
       g.restore();
       // rüzgâr
       g.strokeStyle = L.blue; g.lineWidth = 2.5; const wl = o.wind * 50; g.beginPath(); g.moveTo(W / 2 - wl, H * 0.5); g.lineTo(W / 2 + wl, H * 0.5); if (Math.abs(wl) > 3) { g.lineTo(W / 2 + wl - Math.sign(wl) * 8, H * 0.5 - 6); } g.stroke();
-      g.fillStyle = L.blue; g.font = "16px Caveat, cursive"; g.textAlign = "center"; g.fillText(o.wind ? "rüzgâr" : "rüzgâr yok", W / 2, H * 0.5 + 18);
+      g.fillStyle = L.blue; g.font = "16px Caveat, cursive"; g.textAlign = "center"; g.fillText(o.wind ? _t("rüzgâr") : _t("rüzgâr yok"), W / 2, H * 0.5 + 18);
       // yay
       const dx = pull && cur ? cur.x - pull.x : 0, dy = pull && cur ? cur.y - pull.y : 0; const len = Math.min(H * 0.22, Math.hypot(dx, dy)); const a = Math.atan2(-dy, -dx);
       g.save(); g.translate(bx, by); g.rotate(len > 5 ? a + Math.PI / 2 : 0);
@@ -383,10 +384,10 @@ export function bowPrompt(host: HTMLElement, o: { foe?: string; range: number; w
           const hx = art.human ? x : x + (right ? 1 : -1) * ww * 0.38, hy = art.human ? wy - wh * 0.38 : wy - wh * 0.08; // kafa (görsel sola bakar)
           const head = Math.hypot(arrow.x - hx, arrow.y - hy) < (art.human ? ww * 0.3 : ww * 0.12) * o.ease;
           const body = Math.abs(arrow.x - x) < ww * 0.42 * Math.min(1.3, o.ease) && Math.abs(arrow.y - wy) < wh * 0.45;
-          return head ? finish(1.25, "Kafasına!") : body ? finish(Math.max(0.55, 1 - Math.abs(arrow.x - x) / ww), "Saplandı") : finish(0, "Iska");
+          return head ? finish(1.25, _t("Kafasına!")) : body ? finish(Math.max(0.55, 1 - Math.abs(arrow.x - x) / ww), _t("Saplandı")) : finish(0, _t("Iska"));
         }
-        if (arrow.y < -20 || arrow.x < -20 || arrow.x > W + 20) return finish(0, "Iska");
-      } else if (now - t0 > LIMIT) return finish(0, "Geç kaldın");
+        if (arrow.y < -20 || arrow.x < -20 || arrow.x > W + 20) return finish(0, _t("Iska"));
+      } else if (now - t0 > LIMIT) return finish(0, _t("Geç kaldın"));
       requestAnimationFrame(draw);
     };
     const pos = (e: PointerEvent): P => { const r = L.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top, t: performance.now() }; };

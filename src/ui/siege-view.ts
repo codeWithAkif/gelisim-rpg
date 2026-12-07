@@ -1,3 +1,4 @@
+import { _t } from "../i18n";
 import { yetenekVar } from "../engine/buyugelisim";
 // Kuşatma ekranı: gerçek zamanlı savunma. Kurulum: parmakla barikat çek, köpeği yerleştir.
 // Savaş: kendinden geriye çekip bırak → ok; büyüye dokun, sonra hedefe dokun → büyü (dolma süreli).
@@ -63,12 +64,12 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   /* ---------- panel ---------- */
   function renderPanel() {
     const t = el.querySelector<HTMLElement>(".siege-title")!;
-    t.textContent = `${def.name} · ${sg.phase === "build" ? "hazırlık" : `dalga ${Math.min(sg.wave + 1, def.waves.length)}/${def.waves.length}`}`;
+    t.textContent = `${def.name} · ${sg.phase === "build" ? _t("hazırlık") : _t`dalga ${Math.min(sg.wave + 1, def.waves.length)}/${def.waves.length}`}`;
     if (sg.phase === "build" || sg.phase === "rest") {
-      const restCard = sg.phase === "rest" ? `<p class="hand green" style="margin:0">Dalga ${sg.wave}/${def.waves.length} geride kaldı. Soluklan: can, mana ve barikatlar biraz toparlandı, bir kazık daha var.</p>` : "";
-      panel.innerHTML = `${restCard}<p class="tiny" style="margin:0">${petMode ? "Karabaş'ın bekleyeceği yere dokun." : "Barikat kurmak için parmağını harita üstünde sürükle (en çok kısa bir çit). Kurduğun barikata dokunursan kaldırırsın."}</p>
-        <div class="row"><span class="hand">Kazık: <b>${sg.budget}</b></span>${sg.pet ? `<button class="btn small ${petMode ? "primary" : ""}" data-s="pet">Karabaş'ı yerleştir</button>` : ""}
-        <span style="flex:1"></span><button class="btn primary" data-s="go">${sg.phase === "rest" ? "Sonraki dalga" : "Savaşı başlat"}</button></div>`;
+      const restCard = sg.phase === "rest" ? _t`<p class="hand green" style="margin:0">Dalga ${sg.wave}/${def.waves.length} geride kaldı. Soluklan: can, mana ve barikatlar biraz toparlandı, bir kazık daha var.</p>` : "";
+      panel.innerHTML = _t`${restCard}<p class="tiny" style="margin:0">${petMode ? _t("Karabaş'ın bekleyeceği yere dokun.") : _t("Barikat kurmak için parmağını harita üstünde sürükle (en çok kısa bir çit). Kurduğun barikata dokunursan kaldırırsın.")}</p>
+        <div class="row"><span class="hand">Kazık: <b>${sg.budget}</b></span>${sg.pet ? _t`<button class="btn small ${petMode ? "primary" : ""}" data-s="pet">Karabaş'ı yerleştir</button>` : ""}
+        <span style="flex:1"></span><button class="btn primary" data-s="go">${sg.phase === "rest" ? _t("Sonraki dalga") : _t("Savaşı başlat")}</button></div>`;
       return;
     }
     if (sg.phase === "fight") {
@@ -77,14 +78,14 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       const drawMode = settings().timing && s.knownElements.length > 0;
       const armedName = armed ? sp.find(x => x.id === armed)?.name ?? "" : "";
       if (drawMode) {
-        panel.innerHTML = `<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? `<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
-          ${armed ? `<p class="tiny" style="margin:0"><b>${spellAim(armed) === "wall" ? "Duvarı haritaya çiz: parmağını sürükle, bırak." : spellAim(armed) === "throw" ? "Kahramandan gitmesini istediğin yere doğru ileri sürükle, bırak." : "Hedefe dokun."}</b> Zaman durdu.</p>` : ""}
-          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== "Mana yok" ? esc(x.reason) : `${x.mana} mana`}</small></span>`).join("")}</div>
-          <p class="tiny" style="margin:0">${bow === "Yayın yok" ? "Yanına gelene kılıcınla kendin vurursun." : `Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok).`} Büyü çizerken zaman durur.</p>`;
+        panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
+          ${armed ? _t`<p class="tiny" style="margin:0"><b>${spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz: parmağını sürükle, bırak.") : spellAim(armed) === "throw" ? _t("Kahramandan gitmesini istediğin yere doğru ileri sürükle, bırak.") : _t("Hedefe dokun.")}</b> Zaman durdu.</p>` : ""}
+          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : `${x.mana} mana`}</small></span>`).join("")}</div>
+          <p class="tiny" style="margin:0">${bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun.") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok).`} Büyü çizerken zaman durur.</p>`;
         return;
       }
-      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== "Mana yok" && x.reason !== "Doluyor" ? esc(x.reason) : `${x.mana} mana`}</small></button>`).join("") || `<span class="muted tiny">Büyün yok.</span>`}</div>
-        <p class="tiny" style="margin:0">${armed ? (spellAim(armed) === "wall" ? "Duvarı haritaya çiz. Zaman durdu." : spellAim(armed) === "throw" ? "Kahramandan ileri sürükle, bırak. Zaman durdu." : "Hedefe dokun. Zaman durdu.") : bow === "Yayın yok" ? "Yanına gelene kılıcınla kendin vurursun. (Yay pazarda satılır.)" : `Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok). Yanına geleni kılıçla kendin vurursun.`}</p>`;
+      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : `${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
+        <p class="tiny" style="margin:0">${armed ? (spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz. Zaman durdu.") : spellAim(armed) === "throw" ? _t("Kahramandan ileri sürükle, bırak. Zaman durdu.") : _t("Hedefe dokun. Zaman durdu.")) : bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun. (Yay pazarda satılır.)") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok). Yanına geleni kılıçla kendin vurursun.`}</p>`;
       return;
     }
   }
@@ -114,14 +115,14 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const say = (t: string, c = C("--ink-soft")) => pops.push({ x: CX, y: CY - 14, t: performance.now(), text: t, color: c });
     if (!res) { renderPanel(); return; }
     const f = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-    const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : { ok: false, reason: "Biçimsiz büyü dağıldı." };
-    if (!r.ok) { sg.mana = Math.max(0, sg.mana - 3); say("Söndü"); sfx("bad"); renderPanel(); return; }
+    const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : { ok: false, reason: _t("Biçimsiz büyü dağıldı.") };
+    if (!r.ok) { sg.mana = Math.max(0, sg.mana - 3); say(_t("Söndü")); sfx("bad"); renderPanel(); return; }
     const dk = cizimDeneyi(s, r.spellId!);
     if (dk.tutmadi) { sg.mana = Math.max(0, sg.mana - 3); persist(); say(dk.tutmadi); sfx("bad"); renderPanel(); return; }
-    if (dk.yeni) { say(`Yeni büyü: ${cfg.spell.get(r.spellId!)!.name}!`, C("--blue")); sfx("perfect"); buzz("heavy"); persist(); }
+    if (dk.yeni) { say(_t`Yeni büyü: ${cfg.spell.get(r.spellId!)!.name}!`, C("--blue")); sfx("perfect"); buzz("heavy"); persist(); }
     const x = siegeSpells(cfg, s, sg).find(q => q.id === r.spellId);
-    if (!x) { say("Ustalığın yetmiyor"); sfx("bad"); renderPanel(); return; }
-    if (!x.ok) { say(x.reason ?? "Olmadı"); sfx("bad"); renderPanel(); return; }
+    if (!x) { say(_t("Ustalığın yetmiyor")); sfx("bad"); renderPanel(); return; }
+    if (!x.ok) { say(x.reason ?? _t("Olmadı")); sfx("bad"); renderPanel(); return; }
     arm(x.id); sfx("spark"); renderPanel();
   }
 
@@ -151,7 +152,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
         const r = castWall(cfg, s, sg, id, a.x, a.y, a.cx, a.cy, a.pts);
         if (r.ok) { sfx("fire"); buzz("medium"); arm(null); } else pops.push({ x: a.cx, y: a.cy, t: performance.now(), text: r.reason ?? "", color: C("--red") });
       } else {
-        if (Math.hypot(a.cx - CX, a.cy - CY) < 4) { pops.push({ x: CX, y: CY - 8, t: performance.now(), text: "İleri doğru sürükle", color: C("--ink-soft") }); return; }
+        if (Math.hypot(a.cx - CX, a.cy - CY) < 4) { pops.push({ x: CX, y: CY - 8, t: performance.now(), text: _t("İleri doğru sürükle"), color: C("--ink-soft") }); return; }
         if (castThrow(cfg, s, sg, id, a.cx, a.cy)) { sfx("whoosh"); buzz("medium"); arm(null); }
       }
       renderPanel(); return;
@@ -279,9 +280,9 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const batch = sg.fx.splice(0); const t0 = now; let gec = 0;
     for (const f of batch) if (f.k === "cast" && f.from && !f.chain && !f.line && !YERINDE.has(fxKind(SPELL_FX[f.spell]))) { const tur = fxKind(SPELL_FX[f.spell]); gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), !!f.fire || tur === "ates", t0, scale * 1.8)); }
     for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
-      if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? "Kritik! " : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
+      if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
-      if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === "Buhar" ? "#7A8A94" : f.tag === "Sekti!" ? "#B07A1E" : C("--blue"), big: true });
+      if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });
       if (f.k === "die") sfx("thunk");
       if (f.k === "bar" && f.broken) { sfx("clang"); buzz("light"); }
       if (f.k === "cast" && f.from && f.chain) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
@@ -300,7 +301,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
           if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya" || tur === "kilic") shake = Math.max(shake, 6); }
           else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: tur === "ates" ? "255,150,60" : "150,200,150" })); }
       }
-      if (f.k === "wave") pops.push({ x: CX, y: CY - 22, t: now, text: `Dalga ${f.n}!`, color: C("--red"), big: true });
+      if (f.k === "wave") pops.push({ x: CX, y: CY - 22, t: now, text: _t`Dalga ${f.n}!`, color: C("--red"), big: true });
     }
     shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 3);
     if (before === "fight" && sg.phase !== "fight") { renderPanel(); if (sg.phase === "rest") sfx("good"); }

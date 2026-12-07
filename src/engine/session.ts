@@ -1,6 +1,7 @@
 // Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika.
 // Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir.
 // Oturum sürerken başka bir şey yapılamaz; uygulama kapansa da süre işler.
+import { _t } from "../i18n";
 import { dersUcreti } from "./dostluk";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log, minutesLeft, repOf } from "./state";
@@ -16,8 +17,8 @@ export const TIME_SCALE = 60;
 /** ms: oyundaki süre. Gerçekte ms / TIME_SCALE beklenir. */
 export interface SessionOption { id: string; label: string; ms: number }
 export const SESSION_OPTIONS: SessionOption[] = [
-  { id: "10m", label: "10 dk", ms: 600_000 },
-  { id: "30m", label: "30 dk", ms: 1_800_000 },
+  { id: "10m", label: _t("10 dk"), ms: 600_000 },
+  { id: "30m", label: _t("30 dk"), ms: 1_800_000 },
   { id: "1h", label: "1 saat", ms: 3_600_000 },
   { id: "3h", label: "3 saat", ms: 10_800_000 },
   { id: "5h", label: "5 saat", ms: 18_000_000 },
@@ -42,35 +43,35 @@ export function wounded(cfg: Config, s: GameState) { const m = maxHp(cfg, s); re
 export interface SessionPlan { ok: boolean; reason?: string; energy: number; minutes: number; fee: number }
 export function planSession(cfg: Config, s: GameState, actId: string, ms: number): SessionPlan {
   const act = cfg.act.get(actId); const minutes = ms / 60_000; const hours = ms / 3_600_000;
-  if (!act) return { ok: false, reason: "Bilinmeyen çalışma", energy: 0, minutes, fee: 0 };
+  if (!act) return { ok: false, reason: _t("Bilinmeyen çalışma"), energy: 0, minutes, fee: 0 };
   const physical = act.gains.some(g => DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? ""));
   const energy = Math.max(0, (act.fatigue ?? 0) * (60 / (act.duration ?? 60)) * hours * (physical && wounded(cfg, s) ? 1.3 : 1));
   let fee = 0;
   const base = { energy, minutes, fee };
-  if (s.session) return { ok: false, reason: "Zaten çalışıyorsun", ...base };
-  if (s.journey) return { ok: false, reason: "Yoldasın", ...base };
+  if (s.session) return { ok: false, reason: _t("Zaten çalışıyorsun"), ...base };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın"), ...base };
   const where = activityPlace(actId);
-  if (where && !where.includes(s.location)) return { ok: false, reason: `Burada olmaz: ${where.map(w => place(w)?.name ?? w).join(" ya da ")}`, ...base };
-  if (minutes > minutesLeft(s)) return { ok: false, reason: "Uykusuzluğun sınırına kadar bitmez; önce uyu", ...base };
+  if (where && !where.includes(s.location)) return { ok: false, reason: _t`Burada olmaz: ${where.map(w => place(w)?.name ?? w).join(" ya da ")}`, ...base };
+  if (minutes > minutesLeft(s)) return { ok: false, reason: _t("Uykusuzluğun sınırına kadar bitmez; önce uyu"), ...base };
   const el = act.params?.element;
-  if (typeof el === "string" && !s.knownElements.includes(el)) return { ok: false, reason: "Defterinde bu sayfa yok", ...base };
-  if (act.kind === "kullanim") return { ok: false, reason: "Gerçek durumda kendiliğinden gelişir", ...base };
+  if (typeof el === "string" && !s.knownElements.includes(el)) return { ok: false, reason: _t("Defterinde bu sayfa yok"), ...base };
+  if (act.kind === "kullanim") return { ok: false, reason: _t("Gerçek durumda kendiliğinden gelişir"), ...base };
   if (act.kind === "ders") {
     const t = teacherOf(actId);
-    if (!t) return { ok: false, reason: "Bu bölgede öğretmen yok", ...base };
+    if (!t) return { ok: false, reason: _t("Bu bölgede öğretmen yok"), ...base };
     const need = act.teacherRep ?? 0, have = repOf(s, s.region, "taninirlik");
-    if (have < need) return { ok: false, reason: `${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})`, ...base };
-    if (ms < 1_800_000) return { ok: false, reason: "Öğretmen yarım saatten kısa ders vermez", ...base };
+    if (have < need) return { ok: false, reason: _t`${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})`, ...base };
+    if (ms < 1_800_000) return { ok: false, reason: _t("Öğretmen yarım saatten kısa ders vermez"), ...base };
     fee = dersUcreti(s, t) * Math.max(1, Math.ceil(hours));
-    if (s.money < fee) return { ok: false, reason: `Ders ücreti ${fee} bakır`, energy, minutes, fee };
+    if (s.money < fee) return { ok: false, reason: _t`Ders ücreti ${fee} bakır`, energy, minutes, fee };
   }
   // ağır bedensel çalışma: sürdürülebilecek süre dayanıklılığa bağlı
   const perHourFat = (act.fatigue ?? 0) * (60 / (act.duration ?? 60));
   if (physical && perHourFat >= 10) {
     const maxH = 0.5 + (s.attrs.kardiyo?.level ?? 0) / 10;
-    if (hours > maxH) return { ok: false, reason: `Dayanıklılığın en çok ${maxH.toFixed(1).replace(".0", "")} saate yetiyor`, energy, minutes, fee };
+    if (hours > maxH) return { ok: false, reason: _t`Dayanıklılığın en çok ${maxH.toFixed(1).replace(".0", "")} saate yetiyor`, energy, minutes, fee };
   }
-  if (energy > s.energy + 0.5) return { ok: false, reason: `Bu kadar dayanamazsın: ${Math.ceil(energy)} enerji gerekir`, energy, minutes, fee };
+  if (energy > s.energy + 0.5) return { ok: false, reason: _t`Bu kadar dayanamazsın: ${Math.ceil(energy)} enerji gerekir`, energy, minutes, fee };
   return { ok: true, energy, minutes, fee };
 }
 
@@ -81,10 +82,10 @@ export function startSession(cfg: Config, s: GameState, actId: string, ms: numbe
   return p;
 }
 export function startCraft(cfg: Config, s: GameState, craftId: string, now: number): { ok: boolean; reason?: string } {
-  const c = craftById(craftId); if (!c) return { ok: false, reason: "Bilinmeyen iş" };
-  if (s.session) return { ok: false, reason: "Zaten bir işle uğraşıyorsun" };
-  if (s.journey) return { ok: false, reason: "Yoldasın" };
-  if (c.minutes > minutesLeft(s)) return { ok: false, reason: "Uykusuzluğun sınırına kadar bitmez; önce uyu" };
+  const c = craftById(craftId); if (!c) return { ok: false, reason: _t("Bilinmeyen iş") };
+  if (s.session) return { ok: false, reason: _t("Zaten bir işle uğraşıyorsun") };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın") };
+  if (c.minutes > minutesLeft(s)) return { ok: false, reason: _t("Uykusuzluğun sınırına kadar bitmez; önce uyu") };
   const chk = craftCheck(cfg, s, c); if (!chk.ok) return chk;
   for (const [id, n] of Object.entries(c.needs)) removeItem(s, id, n); // malzemeler ayrılır
   s.session = { kind: "craft", id: craftId, startMs: now, durMs: c.minutes * 60_000 / TIME_SCALE, gameMs: c.minutes * 60_000, label: c.id };
@@ -129,14 +130,14 @@ export function finishSession(cfg: Config, s: GameState, now: number, early = fa
   if (ss.kind === "act") {
     const boost = boostOf(ss);
     applyHours(cfg, s, ss.id, gameDone / 3_600_000, report, boost);
-    log(s, `${ss.label} (${fmtDur(gameDone)}${complete ? "" : ", yarıda"}${boost > 1.01 ? `, odak ×${boost.toFixed(1)}` : ""}): ${summarize(cfg, report)}`, "gain");
+    log(s, `${ss.label} (${fmtDur(gameDone)}${complete ? "" : _t(", yarıda")}${boost > 1.01 ? _t`, odak ×${boost.toFixed(1)}` : ""}): ${summarize(cfg, report)}`, "gain");
     return { label: ss.label, gains: report, minutes: gameDone / 60_000, early: !complete, kind: "act", wounded: hurt, boost };
   }
   const c = craftById(ss.id)!;
   if (!complete) {
     for (const [id, n] of Object.entries(c.needs)) addItem(cfg, s, id, n); // malzemeler geri
     s.minute = Math.min(DAY_MINUTES, s.minute + gameDone / 60_000);
-    log(s, "El işini yarıda bıraktın; malzemeleri geri topladın.", "info");
+    log(s, _t("El işini yarıda bıraktın; malzemeleri geri topladın."), "info");
     return { label: c.id, gains: report, minutes: gameDone / 60_000, early: true, kind: "craft", wounded: hurt };
   }
   s.minute = Math.min(DAY_MINUTES, s.minute + c.minutes);
@@ -149,8 +150,8 @@ export function fmtDur(ms: number): string {
   const s = Math.round(ms / 1000);
   if (s < 60) return `${s} sn`;
   const m = Math.floor(s / 60), r = s % 60;
-  if (m < 60) return r ? `${m} dk ${r} sn` : `${m} dk`;
+  if (m < 60) return r ? _t`${m} dk ${r} sn` : `${m} dk`;
   const h = Math.floor(m / 60), mm = m % 60;
-  return mm ? `${h} sa ${mm} dk` : `${h} saat`;
+  return mm ? _t`${h} sa ${mm} dk` : `${h} saat`;
 }
 export { CRAFTS };

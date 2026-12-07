@@ -3,6 +3,7 @@
 // - Yeni yerel sürüm (native) gerekiyorsa kullanıcıya yeni APK'yı önerir.
 // İnternet yoksa sessizce atlar; oyun offline çalışmaya devam eder.
 // Her adım bir günlüğe yazılır (Ayarlar → Güncelleme); sorun olursa nerede takıldığı görünür.
+import { _t } from "./i18n";
 import { Capacitor, CapacitorHttp } from "@capacitor/core";
 
 export const RELEASE_REPO = "codeWithAkif/gelisim-rpg";
@@ -36,13 +37,13 @@ export function note(text: string) {
  */
 export async function markReady() {
   if (!Capacitor.isNativePlatform()) return;
-  try { const { CapacitorUpdater } = await import("@capgo/capacitor-updater"); await CapacitorUpdater.notifyAppReady(); } catch (e) { note(`Hazır bildirimi gönderilemedi: ${(e as Error)?.message ?? e}`); }
+  try { const { CapacitorUpdater } = await import("@capgo/capacitor-updater"); await CapacitorUpdater.notifyAppReady(); } catch (e) { note(_t`Hazır bildirimi gönderilemedi: ${(e as Error)?.message ?? e}`); }
   try {
     const pending = localStorage.getItem(PENDING_KEY);
     if (pending) {
       localStorage.removeItem(PENDING_KEY);
-      if (pending === APP_VERSION) setStatus(`${APP_VERSION} kuruldu ve açıldı.`, true);
-      else setStatus(`${pending} uygulandı ama açılmadı; ${APP_VERSION} ile devam edildi (eklenti geri döndürdü).`, false);
+      if (pending === APP_VERSION) setStatus(_t`${APP_VERSION} kuruldu ve açıldı.`, true);
+      else setStatus(_t`${pending} uygulandı ama açılmadı; ${APP_VERSION} ile devam edildi (eklenti geri döndürdü).`, false);
     }
   } catch { /* yok */ }
 }
@@ -66,8 +67,8 @@ async function latestRelease(): Promise<LatestInfo> {
     const r = await nativeGet(VERSION_URL);
     const d = r.data as Partial<LatestInfo>;
     if (r.status === 200 && d?.version) return { version: String(d.version), native: Number(d.native) || 0, checksum: typeof d.checksum === "string" ? d.checksum : undefined };
-    note(`Sürüm dosyası okunamadı (${r.status}); GitHub'a soruluyor.`);
-  } catch (e) { note(`Sürüm dosyasına ulaşılamadı: ${(e as Error)?.message ?? e}`); }
+    note(_t`Sürüm dosyası okunamadı (${r.status}); GitHub'a soruluyor.`);
+  } catch (e) { note(_t`Sürüm dosyasına ulaşılamadı: ${(e as Error)?.message ?? e}`); }
   const r = await nativeGet(`https://api.github.com/repos/${RELEASE_REPO}/releases/latest`);
   if (r.status !== 200) throw new Error(`GitHub yanıt vermedi (${r.status})`);
   const rel = r.data as { tag_name?: string; body?: string };
@@ -76,22 +77,22 @@ async function latestRelease(): Promise<LatestInfo> {
 
 let running = false;
 export async function checkForUpdates(h: UpdateHooks): Promise<void> {
-  if (!Capacitor.isNativePlatform()) { setStatus("Tarayıcıda güncelleme denetlenmez.", true); return; }
+  if (!Capacitor.isNativePlatform()) { setStatus(_t("Tarayıcıda güncelleme denetlenmez."), true); return; }
   if (running) return; running = true;
   const { CapacitorUpdater } = await import("@capgo/capacitor-updater");
-  let step = "sürüm denetimi";
+  let step = _t("sürüm denetimi");
   try {
-    note(`Denetim başladı (yüklü: ${APP_VERSION}).`);
+    note(_t`Denetim başladı (yüklü: ${APP_VERSION}).`);
     const latest = await latestRelease();
-    if (!latest.version) { setStatus("Son sürüm okunamadı.", false); return; }
-    if (!newer(latest.version, APP_VERSION)) { setStatus(`En son sürümdesin (${APP_VERSION}).`, true); return; }
+    if (!latest.version) { setStatus(_t("Son sürüm okunamadı."), false); return; }
+    if (!newer(latest.version, APP_VERSION)) { setStatus(_t`En son sürümdesin (${APP_VERSION}).`, true); return; }
 
-    step = "yerel sürüm karşılaştırma";
+    step = _t("yerel sürüm karşılaştırma");
     const { App } = await import("@capacitor/app");
     const localNative = parseInt((await App.getInfo()).build, 10) || 0;
-    note(`Yeni sürüm: ${latest.version} (yerel ${latest.native}, telefondaki ${localNative}).`);
+    note(_t`Yeni sürüm: ${latest.version} (yerel ${latest.native}, telefondaki ${localNative}).`);
     if (latest.native > localNative) {
-      setStatus(`${latest.version} için yeni APK gerekiyor.`, false);
+      setStatus(_t`${latest.version} için yeni APK gerekiyor.`, false);
       h.onNativeUpdate(latest.version, APK_URL);
       return;
     }
@@ -100,27 +101,27 @@ export async function checkForUpdates(h: UpdateHooks): Promise<void> {
     try {
       const { bundles } = await CapacitorUpdater.list();
       const old = bundles.find(b => b.version === latest.version);
-      if (old && old.status === "success") { note(`${latest.version} zaten indirilmiş; uygulanıyor.`); localStorage.setItem(PENDING_KEY, latest.version); await CapacitorUpdater.set({ id: old.id }); return; }
-      if (old) { note(`${latest.version} daha önce bozuk inmiş (${old.status}); siliniyor.`); await CapacitorUpdater.delete({ id: old.id }); }
-    } catch (e) { note(`Paket listesi alınamadı: ${(e as Error)?.message ?? e}`); }
+      if (old && old.status === "success") { note(_t`${latest.version} zaten indirilmiş; uygulanıyor.`); localStorage.setItem(PENDING_KEY, latest.version); await CapacitorUpdater.set({ id: old.id }); return; }
+      if (old) { note(_t`${latest.version} daha önce bozuk inmiş (${old.status}); siliniyor.`); await CapacitorUpdater.delete({ id: old.id }); }
+    } catch (e) { note(_t`Paket listesi alınamadı: ${(e as Error)?.message ?? e}`); }
 
     // Eklenti paketin SHA-256 özetini ister; yoksa indirmeyi reddeder ("Failed to download").
-    if (!latest.checksum) { setStatus(`${latest.version} için paket özeti yok; bir sonraki sürümü bekle.`, false); return; }
+    if (!latest.checksum) { setStatus(_t`${latest.version} için paket özeti yok; bir sonraki sürümü bekle.`, false); return; }
     step = "indirme";
     h.onDownloading(latest.version);
     const sub = await CapacitorUpdater.addListener("download", ev => h.onProgress?.(ev.percent)).catch(() => null);
     let bundle;
     try { bundle = await CapacitorUpdater.download({ url: zipUrl(latest.version), version: latest.version, checksum: latest.checksum }); }
-    catch (e) { note(`İlk indirme olmadı: ${(e as Error)?.message ?? e}; tekrar deneniyor.`); bundle = await CapacitorUpdater.download({ url: zipUrl(latest.version), version: latest.version, checksum: latest.checksum }); }
+    catch (e) { note(_t`İlk indirme olmadı: ${(e as Error)?.message ?? e}; tekrar deneniyor.`); bundle = await CapacitorUpdater.download({ url: zipUrl(latest.version), version: latest.version, checksum: latest.checksum }); }
     void sub?.remove();
-    note(`${latest.version} indirildi (${bundle.status}).`);
+    note(_t`${latest.version} indirildi (${bundle.status}).`);
 
     step = "uygulama";
     localStorage.setItem(PENDING_KEY, latest.version);
-    setStatus(`${latest.version} indirildi, uygulanıyor.`, true);
+    setStatus(_t`${latest.version} indirildi, uygulanıyor.`, true);
     await CapacitorUpdater.set(bundle); // uygulamayı yeni paketle yeniden yükler; kayıt korunur
   } catch (e) {
-    setStatus(`${step} adımında olmadı: ${(e as Error)?.message ?? e} (yüklü: ${APP_VERSION})`, false);
+    setStatus(_t`${step} adımında olmadı: ${(e as Error)?.message ?? e} (yüklü: ${APP_VERSION})`, false);
     h.onDone();
   } finally { running = false; }
 }

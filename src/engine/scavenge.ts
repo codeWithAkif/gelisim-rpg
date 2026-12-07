@@ -1,3 +1,4 @@
+import { _t } from "../i18n";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, zincirEk, type Yetenek } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
@@ -77,52 +78,52 @@ export interface ScavSite {
   foes: string[]; spotsPerFloor: number; names: string[]; loot: LootEntry[];
   unlock: (s: GameState) => string | null;
 }
-export const TIER_NAMES = ["", "Kolay", "Orta", "Zor", "Çok zor"] as const;
+export const TIER_NAMES = ["", _t("Kolay"), _t("Orta"), _t("Zor"), _t("Çok zor")] as const;
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
-const KORU_NAMES = ["Sandık", "Yatak altı", "Raf", "Çuval", "Ocak yanı", "Fıçı", "Dolap"];
+const KORU_NAMES = [_t("Sandık"), _t("Yatak altı"), _t("Raf"), _t("Çuval"), _t("Ocak yanı"), _t("Fıçı"), _t("Dolap")];
 export const SCAV_SITES: ScavSite[] = [
-  { id: "koru_kulube", place: "koru", tier: 1, name: "Yıkık avcı kulübesi",
-    desc: "Korunun kıyısında, çatısı çökmüş tek katlı bir kulübe. Üç oda. İçeride iki kurt yatıyor; uyandırmazsan sessizce arayabilirsin.",
+  { id: "koru_kulube", place: "koru", tier: 1, name: _t("Yıkık avcı kulübesi"),
+    desc: _t("Korunun kıyısında, çatısı çökmüş tek katlı bir kulübe. Üç oda. İçeride iki kurt yatıyor; uyandırmazsan sessizce arayabilirsin."),
     floors: 1, rooms: 3, vault: false, guards: 2, raids: 1, raidSize: 2, foes: ["kurt"], spotsPerFloor: 4, names: KORU_NAMES,
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "deri", w: 4 }, { item: "ok", w: 4, n: [2, 3] }, { item: "ip", w: 3 }, { item: "kekik", w: 2 }, { item: "ekmek", w: 3 }, { item: "demir_parca", w: 1 }, { money: [1, 2], w: 3 }],
-    unlock: s => done(s, "kurt") ? null : "Önce Hasan'ın kurt derdine yardım et" },
-  { id: "koru_agil", place: "koru", tier: 2, name: "Terk edilmiş ağıl",
-    desc: "Eski bir çobanın iki katlı ağılı ve samanlığı. Dört oda. Kurtlar burayı yuva yapmış; uyanırlarsa sürünün geri kalanı da gelir.",
+    unlock: s => done(s, "kurt") ? null : _t("Önce Hasan'ın kurt derdine yardım et") },
+  { id: "koru_agil", place: "koru", tier: 2, name: _t("Terk edilmiş ağıl"),
+    desc: _t("Eski bir çobanın iki katlı ağılı ve samanlığı. Dört oda. Kurtlar burayı yuva yapmış; uyanırlarsa sürünün geri kalanı da gelir."),
     floors: 2, rooms: 4, vault: false, guards: 4, raids: 2, raidSize: 2, foes: ["kurt"], spotsPerFloor: 4, names: KORU_NAMES,
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 1 }, { item: "deri", w: 4, n: [1, 2] }, { item: "ok", w: 3, n: [2, 4] }, { item: "ip", w: 3 }, { item: "demir_parca", w: 3 }, { item: "peynir", w: 2 }, { money: [1, 4], w: 3 }, { weapon: true, w: 1 }],
-    unlock: s => done(s, "kurt") ? null : "Önce Hasan'ın kurt derdine yardım et" },
-  { id: "koru_kule", place: "koru", tier: 3, name: "Eski korucu kulesi",
-    desc: "Ağaçların arasında yükselen üç katlı taş bir kule. Her katta kilitli bir oda var; anahtarlar başka katlarda. Kurtlar kalabalık.",
+    unlock: s => done(s, "kurt") ? null : _t("Önce Hasan'ın kurt derdine yardım et") },
+  { id: "koru_kule", place: "koru", tier: 3, name: _t("Eski korucu kulesi"),
+    desc: _t("Ağaçların arasında yükselen üç katlı taş bir kule. Her katta kilitli bir oda var; anahtarlar başka katlarda. Kurtlar kalabalık."),
     floors: 3, rooms: 5, vault: true, guards: 6, raids: 3, raidSize: 3, foes: ["kurt"], spotsPerFloor: 4, names: KORU_NAMES,
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "deri", w: 3, n: [1, 2] }, { item: "ok", w: 3, n: [3, 5] }, { item: "ip", w: 2, n: [1, 2] }, { item: "demir_parca", w: 4, n: [1, 2] }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 1 }, { weapon: true, w: 2 }],
-    unlock: s => done(s, "kurt_izi") ? null : "Önce kurtların nereden geldiğini bul (Hasan'ın işi)" },
-  { id: "koru_kosk", place: "koru", tier: 4, name: "Yanık beyler köşkü",
-    desc: "Korunun derinliğinde dört katlı, yarısı yanmış bir köşk. Yedi oda, kilitli odalar, bir sürü kurt. Kurtların başı buradan geliyordu.",
-    floors: 4, rooms: 7, vault: true, guards: 9, raids: 4, raidSize: 3, foes: ["kurt"], spotsPerFloor: 4, names: ["Kömürleşmiş sandık", "Dolap", "Yatak", "Kasa", "Soba dibi", "Raf"],
+    unlock: s => done(s, "kurt_izi") ? null : _t("Önce kurtların nereden geldiğini bul (Hasan'ın işi)") },
+  { id: "koru_kosk", place: "koru", tier: 4, name: _t("Yanık beyler köşkü"),
+    desc: _t("Korunun derinliğinde dört katlı, yarısı yanmış bir köşk. Yedi oda, kilitli odalar, bir sürü kurt. Kurtların başı buradan geliyordu."),
+    floors: 4, rooms: 7, vault: true, guards: 9, raids: 4, raidSize: 3, foes: ["kurt"], spotsPerFloor: 4, names: [_t("Kömürleşmiş sandık"), _t("Dolap"), _t("Yatak"), _t("Kasa"), _t("Soba dibi"), _t("Raf")],
     loot: [{ item: "yara_merhemi", w: 3 }, { item: "sargi_bezi", w: 2 }, { item: "deri", w: 2, n: [2, 3] }, { item: "ok", w: 3, n: [4, 6] }, { item: "demir_parca", w: 4, n: [1, 3] }, { money: [4, 9], w: 5 }, { item: "eski_sikke", w: 1 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 2 }],
-    unlock: s => done(s, "akyele") ? null : "Önce sürünün başını yen" },
-  { id: "karacam_sarnic", place: "karacam_sarnic", tier: 3, name: "Sarnıç mahzeni",
-    desc: "Nemli taş katlar, aşağıya inen merdivenler. Eski depolar boş değil; haydutlar da bunu biliyor.",
+    unlock: s => done(s, "akyele") ? null : _t("Önce sürünün başını yen") },
+  { id: "karacam_sarnic", place: "karacam_sarnic", tier: 3, name: _t("Sarnıç mahzeni"),
+    desc: _t("Nemli taş katlar, aşağıya inen merdivenler. Eski depolar boş değil; haydutlar da bunu biliyor."),
     floors: 4, rooms: 7, vault: true, guards: 8, raids: 4, raidSize: 4, foes: ["haydut", "kurt"], spotsPerFloor: 4,
-    names: ["Fıçı", "Dolap", "Sandık", "Kasa", "Taş niş"],
+    names: [_t("Fıçı"), _t("Dolap"), _t("Sandık"), _t("Kasa"), _t("Taş niş")],
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 4, n: [1, 2] }, { item: "ok", w: 3, n: [2, 5] }, { item: "ip", w: 3 }, { item: "peynir", w: 2 }, { item: "deri", w: 2 }, { money: [2, 6], w: 4 }, { item: "eski_sikke", w: 1 }, { weapon: true, w: 1 }],
-    unlock: s => done(s, "sarnic") ? null : "Önce Selim'in sarnıç işini bitir" },
-  { id: "ardic_kul", place: "ardic_kul", tier: 4, name: "Yanık evler",
-    desc: "Kül Yangını'ndan kalan beş katlı yıkık bir yapı. Isı hâlâ burada gibi. Muhafızlar da buraya göz kulak oluyor.",
+    unlock: s => done(s, "sarnic") ? null : _t("Önce Selim'in sarnıç işini bitir") },
+  { id: "ardic_kul", place: "ardic_kul", tier: 4, name: _t("Yanık evler"),
+    desc: _t("Kül Yangını'ndan kalan beş katlı yıkık bir yapı. Isı hâlâ burada gibi. Muhafızlar da buraya göz kulak oluyor."),
     floors: 5, rooms: 7, vault: true, guards: 9, raids: 4, raidSize: 4, foes: ["muhafiz", "haydut"], spotsPerFloor: 4,
-    names: ["Kömürleşmiş sandık", "Dolap", "Yatak", "Kasa", "Soba dibi"],
+    names: [_t("Kömürleşmiş sandık"), _t("Dolap"), _t("Yatak"), _t("Kasa"), _t("Soba dibi")],
     loot: [{ item: "sargi_bezi", w: 3 }, { item: "yara_merhemi", w: 2 }, { item: "demir_parca", w: 3, n: [1, 3] }, { item: "ok", w: 3, n: [3, 6] }, { item: "peynir", w: 2 }, { item: "ekmek", w: 2 }, { item: "deri", w: 2 }, { money: [4, 10], w: 5 }, { item: "eski_sikke", w: 1 }, { item: "kartal_tuyu", w: 1 }, { weapon: true, w: 1 }],
-    unlock: s => done(s, "kul_ana") ? null : "Önce Kül Ana'yı dinle" },
+    unlock: s => done(s, "kul_ana") ? null : _t("Önce Kül Ana'yı dinle") },
 ];
 export const scavSite = (id: string) => SCAV_SITES.find(x => x.id === id);
 /** Her harabenin kendine özgü bir kuralı vardır (en kolay olanda yok): tekrar eden döngüyü değiştirir. */
 export interface SiteRule { id: "camur" | "boss" | "tuzak" | "karanlik" | "duman"; name: string; desc: string }
 export const SITE_RULES: Record<string, SiteRule> = {
-  koru_agil: { id: "camur", name: "Çamur", desc: "Zemin katı çamurlu: sen de kurtlar da %20 yavaşsın." },
-  koru_kule: { id: "boss", name: "Bekçibaşı", desc: "En üst katta kocaman bir kurt yatıyor: çok can, sert vuruş; ölünce bakır düşer (bir kez)." },
-  koru_kosk: { id: "tuzak", name: "Tuzaklı kutular", desc: "Bazı kutular tuzaklı: aramanın ortasında fark edersin; sürdürürsen can gider." },
-  karacam_sarnic: { id: "karanlik", name: "Karanlık", desc: "Görüş kısa; bekçiler de seni geç fark eder (yakından uyanırlar)." },
-  ardic_kul: { id: "duman", name: "Duman", desc: "Dumandan arama %30 yavaş." },
+  koru_agil: { id: "camur", name: _t("Çamur"), desc: _t("Zemin katı çamurlu: sen de kurtlar da %20 yavaşsın.") },
+  koru_kule: { id: "boss", name: _t("Bekçibaşı"), desc: _t("En üst katta kocaman bir kurt yatıyor: çok can, sert vuruş; ölünce bakır düşer (bir kez).") },
+  koru_kosk: { id: "tuzak", name: _t("Tuzaklı kutular"), desc: _t("Bazı kutular tuzaklı: aramanın ortasında fark edersin; sürdürürsen can gider.") },
+  karacam_sarnic: { id: "karanlik", name: _t("Karanlık"), desc: _t("Görüş kısa; bekçiler de seni geç fark eder (yakından uyanırlar).") },
+  ardic_kul: { id: "duman", name: _t("Duman"), desc: _t("Dumandan arama %30 yavaş.") },
 };
 export const siteRule = (site: { id: string }): SiteRule | undefined => SITE_RULES[site.id];
 const ruleOf = (n: { site: { id: string } }) => SITE_RULES[n.site.id]?.id;
@@ -165,13 +166,13 @@ export function siteProgress(s: GameState, site: ScavSite): { done: number; tota
 }
 export const SCAV_ENERGY = 8;
 export function canStartScav(s: GameState, siteId: string): { ok: boolean; reason?: string } {
-  const site = scavSite(siteId); if (!site) return { ok: false, reason: "Burada aranacak harabe yok" };
-  if (s.location !== site.place) return { ok: false, reason: "Oraya git" };
+  const site = scavSite(siteId); if (!site) return { ok: false, reason: _t("Burada aranacak harabe yok") };
+  if (s.location !== site.place) return { ok: false, reason: _t("Oraya git") };
   const lock = site.unlock(s); if (lock) return { ok: false, reason: lock };
-  if (s.journey) return { ok: false, reason: "Yoldasın" };
-  if (s.energy < SCAV_ENERGY + 6) return { ok: false, reason: "Çok yorgunsun" };
-  const rd = s.harabe?.[siteId]?.readyDay; if (rd && s.day < rd) return { ok: false, reason: `Yeni boşaltıldı: ${rd - s.day} gün sonra yeniden dolar` };
-  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: "Çok geç; önce uyu" };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın") };
+  if (s.energy < SCAV_ENERGY + 6) return { ok: false, reason: _t("Çok yorgunsun") };
+  const rd = s.harabe?.[siteId]?.readyDay; if (rd && s.day < rd) return { ok: false, reason: _t`Yeni boşaltıldı: ${rd - s.day} gün sonra yeniden dolar` };
+  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: _t("Çok geç; önce uyu") };
   return { ok: true };
 }
 
@@ -209,29 +210,29 @@ export function scavTraits(cfg: Config, s: GameState): ScavTraits {
 export function traitLines(cfg: Config, s: GameState, withSpell: boolean, withBow: boolean): TraitLine[] {
   const tr = scavTraits(cfg, s); const pct = (m: number) => Math.round(Math.abs(m - 1) * 100) === 0 ? "temel" : `${m >= 1 ? "+" : "−"}${Math.round(Math.abs(m - 1) * 100)}%`;
   const out: TraitLine[] = [
-    { name: "Yürüyüş", from: "Bacak kası, esneklik", value: pct(tr.walk) },
-    { name: "Tırmanma", from: "Kavrama gücü, esneklik", value: pct(tr.climb) },
-    { name: "Arama süresi", from: "El becerisi, analiz", value: pct(tr.search) },
-    { name: "Vuruş", from: "Kılıç ustalığı, üst gövde", value: pct(tr.melee) },
-    { name: "Dayanma", from: "Ağrı toleransı, gövde", value: pct(tr.hp) },
-    { name: "Çanta", from: "Kuşandığın çanta", value: `${tr.bagCap} göz` },
-    { name: "İlk baskın", from: "İşitme, çevresel farkındalık", value: `${tr.firstRaid} sn` },
+    { name: _t("Yürüyüş"), from: _t("Bacak kası, esneklik"), value: pct(tr.walk) },
+    { name: _t("Tırmanma"), from: _t("Kavrama gücü, esneklik"), value: pct(tr.climb) },
+    { name: _t("Arama süresi"), from: _t("El becerisi, analiz"), value: pct(tr.search) },
+    { name: _t("Vuruş"), from: _t("Kılıç ustalığı, üst gövde"), value: pct(tr.melee) },
+    { name: _t("Dayanma"), from: _t("Ağrı toleransı, gövde"), value: pct(tr.hp) },
+    { name: "Çanta", from: _t("Kuşandığın çanta"), value: _t`${tr.bagCap} göz` },
+    { name: _t("İlk baskın"), from: _t("İşitme, çevresel farkındalık"), value: `${tr.firstRaid} sn` },
   ];
-  if (withBow) out.push({ name: "Sadak", from: "Okçuluk", value: `en çok ${tr.ammoCap} ok` });
-  if (withSpell) out.push({ name: "Büyü dolumu", from: "Nefes kapasitesi", value: pct(tr.spellCd) },
-    { name: "Büyü gücü", from: "Mana", value: pct(tr.spellPow) }, { name: "Üst üste büyü", from: "Odak", value: `${tr.spellShots}` });
+  if (withBow) out.push({ name: _t("Sadak"), from: _t("Okçuluk"), value: _t`en çok ${tr.ammoCap} ok` });
+  if (withSpell) out.push({ name: _t("Büyü dolumu"), from: _t("Nefes kapasitesi"), value: pct(tr.spellCd) },
+    { name: _t("Büyü gücü"), from: _t("Mana"), value: pct(tr.spellPow) }, { name: _t("Üst üste büyü"), from: _t("Odak"), value: `${tr.spellShots}` });
   return out;
 }
 
 /* ---------- bulunan silahlar ---------- */
 export interface FoundWeapon { id: string; name: string; kind: "melee" | "bow"; dmg: number; parts: string[] }
 export const FOUND_WEAPONS: FoundWeapon[] = [
-  { id: "pasli_kilic", name: "Paslı kılıç", kind: "melee", dmg: 9, parts: ["demir_parca"] },
-  { id: "eski_mizrak", name: "Eski mızrak", kind: "melee", dmg: 8, parts: ["odun", "demir_parca"] },
-  { id: "civili_sopa", name: "Çivili sopa", kind: "melee", dmg: 7, parts: ["odun", "demir_parca"] },
-  { id: "kemik_balta", name: "Kemik saplı balta", kind: "melee", dmg: 11, parts: ["demir_parca", "odun"] },
-  { id: "avci_yayi", name: "Eski avcı yayı", kind: "bow", dmg: 9, parts: ["odun", "ip"] },
-  { id: "kisa_yay", name: "Kısa kompozit yay", kind: "bow", dmg: 12, parts: ["odun", "ip", "deri"] },
+  { id: "pasli_kilic", name: _t("Paslı kılıç"), kind: "melee", dmg: 9, parts: ["demir_parca"] },
+  { id: "eski_mizrak", name: _t("Eski mızrak"), kind: "melee", dmg: 8, parts: ["odun", "demir_parca"] },
+  { id: "civili_sopa", name: _t("Çivili sopa"), kind: "melee", dmg: 7, parts: ["odun", "demir_parca"] },
+  { id: "kemik_balta", name: _t("Kemik saplı balta"), kind: "melee", dmg: 11, parts: ["demir_parca", "odun"] },
+  { id: "avci_yayi", name: _t("Eski avcı yayı"), kind: "bow", dmg: 9, parts: ["odun", "ip"] },
+  { id: "kisa_yay", name: _t("Kısa kompozit yay"), kind: "bow", dmg: 12, parts: ["odun", "ip", "deri"] },
 ];
 
 /* ---------- başlangıç seçimi: yalnız TEK şey götürürsün ---------- */
@@ -247,16 +248,16 @@ export function loadoutOptions(cfg: Config, s: GameState): LoadOption[] {
   const out: LoadOption[] = [];
   const ids = new Set<string>(); if (s.equipped.weapon) ids.add(s.equipped.weapon);
   for (const id of Object.keys(s.inventory)) if ((s.inventory[id] ?? 0) > 0 && slotsFor(id).includes("weapon")) ids.add(id);
-  for (const id of ids) { const d = weaponSet(cfg, { ...s, equipped: { weapon: id } } as GameState); out.push({ kind: "melee", id, label: d.name, note: `yakın dövüş · vuruş ${+d.dmg.toFixed(1)}${s.equipped.weapon === id ? " · elinde" : ""}` }); }
+  for (const id of ids) { const d = weaponSet(cfg, { ...s, equipped: { weapon: id } } as GameState); out.push({ kind: "melee", id, label: d.name, note: _t`yakın dövüş · vuruş ${+d.dmg.toFixed(1)}${s.equipped.weapon === id ? " · elinde" : ""}` }); }
   // çift elli: iki tek elli silahın varsa (aynı bıçaktan iki tane de olur) ikisini birden tutarsın
   const one = [...new Set([...ids, ...(s.equipped.offhand ? [s.equipped.offhand] : [])])].filter(id => gearOf(id).hands === 1 && slotsFor(id).includes("offhand") && !gearOf(id).shield && ((s.inventory[id] ?? 0) > 0 || s.equipped.weapon === id || s.equipped.offhand === id))
     .sort((a, b) => weaponSet(cfg, { ...s, equipped: { weapon: b } } as GameState).dmg - weaponSet(cfg, { ...s, equipped: { weapon: a } } as GameState).dmg);
   if (one.length) { const a = one[0]; const b = one.length > 1 ? one[1] : (s.inventory[a] ?? 0) >= 2 ? a : undefined;
-    if (b) { const d = weaponSet(cfg, { ...s, equipped: { weapon: a, offhand: b } } as GameState); out.push({ kind: "melee", id: a, off: b, label: d.name, note: `çift elli · vuruş ${+d.dmg.toFixed(1)} · biraz daha yavaş` }); } }
-  if (hasBowItem(s)) { const ok = Math.min(12, s.inventory.ok ?? 0); out.push({ kind: "bow", label: "Yay", note: ok ? `uzaktan · ${ok} ok` : "okun yok; kutulardan ok bulursan atarsın" }); }
-  if (s.pet) out.push({ kind: "dog", label: s.pet.name, note: "arada koşup düşmanla dövüşür" });
-  for (const tp of trapsOwned(s)) out.push({ kind: "trap", id: tp.id, label: `Tuzak: ${STRUCTURES.find(d => d.id === tp.id)?.name ?? tp.id.replace(/_/g, " ")}`, note: `${Math.min(3, tp.n)} tane taşırsın; tetiklenince dolana kadar bekler` });
-  for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) if (o.ok && scavSpellInfo(cfg, o.spell.id)) out.push({ kind: "spell", id: o.spell.id, label: o.spell.name, note: "büyü; her kullanımdan sonra dolması gerekir" });
+    if (b) { const d = weaponSet(cfg, { ...s, equipped: { weapon: a, offhand: b } } as GameState); out.push({ kind: "melee", id: a, off: b, label: d.name, note: _t`çift elli · vuruş ${+d.dmg.toFixed(1)} · biraz daha yavaş` }); } }
+  if (hasBowItem(s)) { const ok = Math.min(12, s.inventory.ok ?? 0); out.push({ kind: "bow", label: "Yay", note: ok ? _t`uzaktan · ${ok} ok` : _t("okun yok; kutulardan ok bulursan atarsın") }); }
+  if (s.pet) out.push({ kind: "dog", label: s.pet.name, note: _t("arada koşup düşmanla dövüşür") });
+  for (const tp of trapsOwned(s)) out.push({ kind: "trap", id: tp.id, label: _t`Tuzak: ${STRUCTURES.find(d => d.id === tp.id)?.name ?? tp.id.replace(/_/g, " ")}`, note: _t`${Math.min(3, tp.n)} tane taşırsın; tetiklenince dolana kadar bekler` });
+  for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) if (o.ok && scavSpellInfo(cfg, o.spell.id)) out.push({ kind: "spell", id: o.spell.id, label: o.spell.name, note: _t("büyü; her kullanımdan sonra dolması gerekir") });
   return out;
 }
 /** Seçilen iyileştirmelerden envanterde olan ve en çok MAX_HEALS tanesini yanına alır. */
@@ -433,7 +434,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   if (rw) {
     const bf = site.floors - 1; const [flo2, fhi2] = freeSpan(bf); const x = bossRoom !== undefined ? Math.max(flo2 + 6, Math.min(fhi2 - 6, edges[bossRoom + 1] - 14)) : site.vault ? (vaultSpan(bf)[0] + vaultSpan(bf)[1]) / 2 : W - 40; const k = level / 5;   // sandık bekçibaşının salonunda durur
     const last: Stage = rw.item ? { kind: "unique", item: rw.item, time: 4.5 } : rw.scroll ? { kind: "unique", spell: rw.scroll, time: 4.5 } : rw.mat ? { kind: "item", item: rw.mat, n: rw.n ?? 3, time: 4 } : { kind: "money", money: rw.money ?? 10, time: 4 };
-    spots.push({ id: CHEST_ID, x, floor: bf, vault: true, name: "Mühürlü sandık", stages: [{ kind: "item", item: "demir_parca", n: 2 + k, time: 2.5 }, { kind: "item", item: "yara_merhemi", n: 2, time: 2.5 }, last], stage: 0, prog: 0, done: false });
+    spots.push({ id: CHEST_ID, x, floor: bf, vault: true, name: _t("Mühürlü sandık"), stages: [{ kind: "item", item: "demir_parca", n: 2 + k, time: 2.5 }, { kind: "item", item: "yara_merhemi", n: 2, time: 2.5 }, last], stage: 0, prog: 0, done: false });
   }
   if (rid === "tuzak") { const tr = new Rng(layoutSeed(s, site.id, level) ^ 0x5bd1e995); for (const sp of spots) if (!sp.vault && tr.chance(30)) sp.trapped = true; }
   // yolda küçük ödüller (ayrı tohum: yerleşim değişmez): katta 2 tane; üzerinden geçince alınır
@@ -643,11 +644,11 @@ function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
   if (!yanki && sp.yet?.includes("halka")) placeWall(n, dir === 1 ? -1 : 1, sp, true);
   const len = wallLength(sp.wall ?? 3); const [lo, hi] = freeRange(n, n.floor); const wall = wallBetween(n, n.floor, n.px, n.px + dir * (WALL_GAP + len));
   const far = wall !== undefined ? Math.abs(wall - n.px) - 2 : Infinity; const span = Math.min(len, far - WALL_GAP);
-  if (span < 4) { n.fx.push({ k: "combo", tag: "Yer dar", x: n.px, floor: n.floor }); return; }
+  if (span < 4) { n.fx.push({ k: "combo", tag: _t("Yer dar"), x: n.px, floor: n.floor }); return; }
   let cx = n.px + dir * (WALL_GAP + span / 2); cx = Math.max(lo + span / 2, Math.min(hi - span / 2, cx));
   const fire = sp.kind === "ates"; const base = n.dmg * sp.mul * 0.5 * spellMul(n);
   n.zones.push({ id: n.zid++, kind: fire ? "ates" : "buz", x: cx, floor: n.floor, r: span / 2, t: (fire ? WALL_FIRE_SECS : ZONE_SECS.buz) * (sp.yet?.includes("kalici") ? KALICI_CARPAN : 1), pow: Math.max(0.5, sp.mul / 3) });
-  n.fx.push({ k: "combo", tag: fire ? "Ateş duvarı" : "Duvar", x: cx, floor: n.floor });
+  n.fx.push({ k: "combo", tag: fire ? _t("Ateş duvarı") : _t("Duvar"), x: cx, floor: n.floor });
   if (fire) { igniteZones(n, cx, n.floor, span / 2);
     for (const f of [...n.foes]) if (f.floor === n.floor && f.climbT <= 0 && Math.abs(f.x - cx) <= span / 2) strike(n, f, "ates", base * 0.6); }
   else for (const f of n.foes) if (f.floor === n.floor && f.climbT <= 0 && Math.abs(f.x - cx) <= span / 2) { f.root = Math.max(f.root, 1.5); if (wets(sp.kind)) f.wet = WET_SECS; }
@@ -684,7 +685,7 @@ export function shootArrow(n: Scav, aim?: { dx: number; dy: number }): boolean {
   if (obHit) { hitObject(n, obHit.o, "ok"); return true; }
   if (tgt) { const crit = n.rng.chance(8); const dm = n.dmg * (crit ? 1.8 : 1) * (0.9 + n.rng.next() * 0.2); hurtFoe(n, tgt, dm, crit, false, true);
     // Kömürleşmiş yay: ok ikinci bir düşmana sekip vurur
-    if (n.perks.includes("yay_sek")) { const nx = n.foes.filter(f => f !== tgt && f.floor === tgt.floor && f.climbT <= 0 && Math.abs(f.x - tgt.x) <= BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - tgt.x) - Math.abs(b.x - tgt.x))[0]; if (nx) { n.fx.push({ k: "combo", tag: "Sekti!", x: nx.x, floor: nx.floor }); hurtFoe(n, nx, dm * BOUNCE_MUL, false, false, true); } } }
+    if (n.perks.includes("yay_sek")) { const nx = n.foes.filter(f => f !== tgt && f.floor === tgt.floor && f.climbT <= 0 && Math.abs(f.x - tgt.x) <= BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - tgt.x) - Math.abs(b.x - tgt.x))[0]; if (nx) { n.fx.push({ k: "combo", tag: _t("Sekti!"), x: nx.x, floor: nx.floor }); hurtFoe(n, nx, dm * BOUNCE_MUL, false, false, true); } } }
   return true;
 }
 /** Büyü bir düşmana değer: önce birleşik tepki (iletken, buhar, çatlama), sonra etki ve hasar. Kural engine/spellfx.ts'te. */
@@ -717,14 +718,14 @@ function explode(n: Scav, pj: Proj) {
   const rest = n.foes.filter(f => !hits.includes(f) && onFloor(f, pj) && f.climbT <= 0 && wallBetween(n, f.floor, pj.x, f.x) === undefined && Math.abs(f.x - pj.x) <= pj.r + 4 + BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - pj.x) - Math.abs(b.x - pj.x));
   for (const f of hits) strike(n, f, pj.kind, pj.base, pj.x);
   // büyü gelişimi: zincir şimşek, vurduğu düşmandan başkalarına da atlar (kural buyugelisim.ts zincirEk; barikat ve nöbetle aynı)
-  if (pj.kind === "simsek" && pj.ek && hits.length) for (const f of n.foes.filter(q => !hits.includes(q) && q.floor === pj.floor && q.climbT <= 0 && Math.abs(q.x - hits[0].x) < 24).sort((a, b) => Math.abs(a.x - hits[0].x) - Math.abs(b.x - hits[0].x)).slice(0, pj.ek)) { n.fx.push({ k: "combo", tag: "Atladı!", x: f.x, floor: f.floor }); strike(n, f, "simsek", pj.base * 0.5); }
+  if (pj.kind === "simsek" && pj.ek && hits.length) for (const f of n.foes.filter(q => !hits.includes(q) && q.floor === pj.floor && q.climbT <= 0 && Math.abs(q.x - hits[0].x) < 24).sort((a, b) => Math.abs(a.x - hits[0].x) - Math.abs(b.x - hits[0].x)).slice(0, pj.ek)) { n.fx.push({ k: "combo", tag: _t("Atladı!"), x: f.x, floor: f.floor }); strike(n, f, "simsek", pj.base * 0.5); }
   // sekme: çarpan top bir kez daha sekip en yakın ikinci düşmana vurur
-  if (bounces(pj.kind) && hits.length && rest[0] && n.foes.includes(rest[0])) { n.fx.push({ k: "combo", tag: "Sekti!", x: rest[0].x, floor: rest[0].floor }); strike(n, rest[0], pj.kind, pj.base * BOUNCE_MUL); }
+  if (bounces(pj.kind) && hits.length && rest[0] && n.foes.includes(rest[0])) { n.fx.push({ k: "combo", tag: _t("Sekti!"), x: rest[0].x, floor: rest[0].floor }); strike(n, rest[0], pj.kind, pj.base * BOUNCE_MUL); }
   if (pj.kind === "ates") igniteZones(n, pj.x, pj.floor, pj.r);   // yağ şeridi tutuşur
   if (pj.kind === "simsek") {   // su şeridi şimşeği iletir: içindeki herkes çarpılır
     const wet = n.zones.filter(z => z.kind === "su" && z.floor === pj.floor && Math.abs(z.x - pj.x) <= z.r + pj.r);
     const hit2 = n.foes.filter(f => !hits.includes(f) && f.climbT <= 0 && wet.some(z => z.floor === f.floor && Math.abs(f.x - z.x) <= z.r));
-    if (hit2.length) n.fx.push({ k: "combo", tag: "Elektrik!", x: pj.x, floor: pj.floor });
+    if (hit2.length) n.fx.push({ k: "combo", tag: _t("Elektrik!"), x: pj.x, floor: pj.floor });
     for (const f of hit2) strike(n, f, "simsek", pj.base * 0.7);
   }
   n.fx.push({ k: "spell", kind: pj.kind, x: pj.x, floor: pj.floor, r: pj.r * 2, bolt: pj.bolt, sid: pj.sid });
@@ -750,7 +751,7 @@ function spillObj(n: Scav, o: RoomObj, fire: boolean) {
   else if (o.kind === "camur") { addZone(n, "camur", o.x, o.floor); objFx(n, "dok", o, ZONE_R); }
   else {   // su: yanan şeridi söndürür (buhar), yoksa yere yayılır
     const hot = n.zones.filter(z => z.kind === "ates" && z.floor === o.floor && Math.abs(z.x - o.x) <= z.r + ZONE_R);
-    if (hot.length) { n.zones = n.zones.filter(z => !hot.includes(z)); n.fx.push({ k: "combo", tag: "Buhar", x: o.x, floor: o.floor }); }
+    if (hot.length) { n.zones = n.zones.filter(z => !hot.includes(z)); n.fx.push({ k: "combo", tag: _t("Buhar"), x: o.x, floor: o.floor }); }
     addZone(n, "su", o.x, o.floor); objFx(n, "dok", o, ZONE_R);
   }
 }
@@ -801,8 +802,8 @@ function stepObjects(n: Scav, dt: number) {
     for (const z of n.zones) { if (z.floor !== f.floor || Math.abs(z.x - f.x) > z.r) continue; const e = zoneEffect(z.kind);
       if (e.slow) f.slow = Math.max(f.slow, e.slow);
       if (e.wet && !f.boss) f.wet = WET_SECS; else if (e.wet) f.wet = WET_SECS;
-      if (e.slip && !f.boss && !(f.slipT ?? 0)) { f.root = Math.max(f.root, SLIP_SECS); f.slipT = SLIP_COOLDOWN; n.fx.push({ k: "combo", tag: "Kaydı!", x: f.x, floor: f.floor }); }
-      if (e.burn) { if ((f.wet ?? 0) > 0) { f.wet = 0; f.burn = 0; n.fx.push({ k: "combo", tag: "Buhar", x: f.x, floor: f.floor }); } else { f.burn = Math.max(f.burn, 3); hurtFoe(n, f, n.dmg * FIRE_DPS * (z.pow ?? 1) * dt, false, true); } } }
+      if (e.slip && !f.boss && !(f.slipT ?? 0)) { f.root = Math.max(f.root, SLIP_SECS); f.slipT = SLIP_COOLDOWN; n.fx.push({ k: "combo", tag: _t("Kaydı!"), x: f.x, floor: f.floor }); }
+      if (e.burn) { if ((f.wet ?? 0) > 0) { f.wet = 0; f.burn = 0; n.fx.push({ k: "combo", tag: _t("Buhar"), x: f.x, floor: f.floor }); } else { f.burn = Math.max(f.burn, 3); hurtFoe(n, f, n.dmg * FIRE_DPS * (z.pow ?? 1) * dt, false, true); } } }
     if (f.burn > 0 && n.foes.includes(f)) { igniteZones(n, f.x, f.floor, 1); for (const o of n.objs) if (!o.gone && (o.kind === "barut" || o.kind === "yag") && o.floor === f.floor && Math.abs(o.x - f.x) <= 4) hitObject(n, o, "alev"); }
   }
   for (const z of n.zones) if (z.kind === "ates") for (const o of n.objs) if (!o.gone && (o.kind === "barut" || o.kind === "yag") && o.floor === z.floor && Math.abs(o.x - z.x) <= z.r) hitObject(n, o, "alev");
@@ -819,21 +820,21 @@ function packStep(n: Scav, dt: number): number {
 function packBreak(n: Scav, alfa: SFoe) {
   n.alfaCd = 20; let any = false;
   for (const q of n.foes) if (q !== alfa && !q.boss && !q.human && isWolf(q.def)) { q.fear = FEAR_SECS; q.wind = 0; q.lungeW = 0; any = true; }
-  if (any) n.fx.push({ k: "combo", tag: "Alfa düştü! Sürü dağıldı", x: alfa.x, floor: alfa.floor });
+  if (any) n.fx.push({ k: "combo", tag: _t("Alfa düştü! Sürü dağıldı"), x: alfa.x, floor: alfa.floor });
 }
 
 /* ---------- arama, silah, baskın ---------- */
 function applyStage(n: Scav, sp: Spot, st0: Stage) {
   const at = { x: sp.x, floor: sp.floor }; let st = st0;
   if (st.kind === "unique") {
-    n.foundT = 0.7; n.fx.push({ k: "combo", tag: st.spell ? "Eşsiz parşömen!" : "Eşsiz eşya!", ...at });
-    if (st.spell) { n.learned.push(st.spell); n.fx.push({ k: "loot", text: "Büyü parşömenini okudun", ...at }); return; }
+    n.foundT = 0.7; n.fx.push({ k: "combo", tag: st.spell ? _t("Eşsiz parşömen!") : _t("Eşsiz eşya!"), ...at });
+    if (st.spell) { n.learned.push(st.spell); n.fx.push({ k: "loot", text: _t("Büyü parşömenini okudun"), ...at }); return; }
     st = { kind: "item", item: st.item, n: 1, time: st.time };   // eşya çantaya girer; yer yoksa yerde kalır (kaybolmaz)
   }
   if (st.kind === "key") { n.keys.push(st.key!); n.fx.push({ k: "key", ...at }); return; }
   if (st.kind !== "empty") n.foundT = 0.7;
   if (st.kind === "empty") { n.fx.push({ k: "loot", text: "boş", ...at }); return; }
-  if (st.kind === "money") { n.money += st.money ?? 0; n.fx.push({ k: "loot", text: `+${st.money} bakır`, ...at }); return; }
+  if (st.kind === "money") { n.money += st.money ?? 0; n.fx.push({ k: "loot", text: _t`+${st.money} bakır`, ...at }); return; }
   if (st.kind === "weapon") {
     const w = FOUND_WEAPONS.find(x => x.id === st.weapon)!;
     if (w.kind === "melee") { if (w.dmg > n.melee) { n.melee = w.dmg * n.tr.melee; n.weaponName = w.name; n.weaponId = w.id; } }
@@ -842,11 +843,11 @@ function applyStage(n: Scav, sp: Spot, st0: Stage) {
     n.foundWeapons.push(w.id); n.fx.push({ k: "weapon", name: w.name, ...at }); return;
   }
   const c = st.n ?? 1; const id = st.item!;
-  if (id === "ok" && n.bow) { n.ammo += c; n.fx.push({ k: "loot", text: `+${c} ok`, ...at }); n.found += c; return; }
+  if (id === "ok" && n.bow) { n.ammo += c; n.fx.push({ k: "loot", text: _t`+${c} ok`, ...at }); n.found += c; return; }
   if (HEAL_IDS.includes(id)) {   // iyileştirme bilinçli taşınır: yanındaki en çok MAX_HEALS; fazlası yanına sığmaz, eve götürülür
     const room = Math.max(0, MAX_HEALS - healsHeld(n)); const take = Math.min(c, room); const extra = c - take;
     if (take) { n.bag[id] = (n.bag[id] ?? 0) + take; n.found += take; n.fx.push({ k: "loot", text: `+${take} ${id}`, ...at }); }
-    if (extra) { n.stash = n.stash ?? {}; n.stash[id] = (n.stash[id] ?? 0) + extra; n.fx.push({ k: "loot", text: `${extra} ${id}: yanına sığmaz, eve götürülür`, ...at }); }
+    if (extra) { n.stash = n.stash ?? {}; n.stash[id] = (n.stash[id] ?? 0) + extra; n.fx.push({ k: "loot", text: _t`${extra} ${id}: yanına sığmaz, eve götürülür`, ...at }); }
     return;
   }
   let got = 0; let spilled = 0; for (let i = 0; i < c; i++) { if (!canStore(n, id)) { n.ground.push({ id: n.gid++, item: id, x: sp.x + (spilled * 5 - 3), floor: sp.floor }); spilled++; continue; } n.bag[id] = (n.bag[id] ?? 0) + 1; got++; }
@@ -888,8 +889,8 @@ function hurtFoe(n: Scav, f: SFoe, dmg: number, crit: boolean, quiet = false, ph
   if (!quiet) n.hitStop = Math.max(n.hitStop, crit ? 0.09 : 0.04);
   f.hp -= dmg; f.hitT = 0.2; if (!quiet) n.fx.push({ k: "hit", x: f.x, floor: f.floor, dmg: Math.round(dmg), crit });
   if (f.hp <= 0 && n.foes.includes(f)) { n.foes = n.foes.filter(q => q !== f); if (f.alfa) packBreak(n, f); n.kills++; if (f.id <= n.guardCount && !n.killed.includes(f.id)) n.killed.push(f.id); n.fx.push({ k: "die", x: f.x, floor: f.floor });
-    if (f.boss) { const bonus = Math.max(2, Math.round(12 * n.site.tier * LOOT_MONEY)); n.money += bonus; n.fx.push({ k: "loot", text: `+${bonus} bakır (bekçibaşı)`, x: f.x, floor: f.floor });
-      for (let i = 0; i < 2 + n.site.tier; i++) n.ground.push({ id: n.gid++, item: i % 2 ? "ip" : "demir_parca", x: f.x + (i - 1.5) * 5, floor: f.floor }); n.fx.push({ k: "combo", tag: "Bekçibaşı malzeme bıraktı", x: f.x, floor: f.floor }); } }
+    if (f.boss) { const bonus = Math.max(2, Math.round(12 * n.site.tier * LOOT_MONEY)); n.money += bonus; n.fx.push({ k: "loot", text: _t`+${bonus} bakır (bekçibaşı)`, x: f.x, floor: f.floor });
+      for (let i = 0; i < 2 + n.site.tier; i++) n.ground.push({ id: n.gid++, item: i % 2 ? "ip" : "demir_parca", x: f.x + (i - 1.5) * 5, floor: f.floor }); n.fx.push({ k: "combo", tag: _t("Bekçibaşı malzeme bıraktı"), x: f.x, floor: f.floor }); } }
 }
 
 /** Zamanı ilerlet. */
@@ -942,19 +943,19 @@ export function stepScav(n: Scav, dt: number) {
   // yolda küçük ödüller: üzerinden geçince alınır (çanta doluysa ok ve malzeme yerde kalır)
   if (!n.climbing) for (const d of [...n.drops]) {
     if (d.floor !== n.floor || Math.abs(d.x - n.px) > 5) continue;
-    if (d.kind === "coin") { n.money += d.n; n.fx.push({ k: "loot", text: `+${d.n} bakır`, x: d.x, floor: d.floor }); }
-    else if (d.kind === "ok" && n.bow) { n.ammo += d.n; n.fx.push({ k: "loot", text: `+${d.n} ok`, x: d.x, floor: d.floor }); }
+    if (d.kind === "coin") { n.money += d.n; n.fx.push({ k: "loot", text: _t`+${d.n} bakır`, x: d.x, floor: d.floor }); }
+    else if (d.kind === "ok" && n.bow) { n.ammo += d.n; n.fx.push({ k: "loot", text: _t`+${d.n} ok`, x: d.x, floor: d.floor }); }
     else { const id = d.item!; if (!canStore(n, id)) continue; n.bag[id] = (n.bag[id] ?? 0) + d.n; n.fx.push({ k: "loot", text: `+${d.n} ${id}`, x: d.x, floor: d.floor }); }
     n.drops = n.drops.filter(q => q !== d); n.picked.push(d.id); n.found += d.kind === "coin" ? 0 : d.n;
   }
   // fark edilmiş tuzaklı kutu bırakılırsa fitil yanar; patlayınca yakındaysan hasar, uzaktaysan yok
   for (const sp of n.spots) {
-    if (sp.trapped && sp.seen && sp.fuse === undefined && n.searchId !== sp.id) { sp.fuse = TRAP_FUSE; n.fx.push({ k: "combo", tag: "Tuzak kuruldu, uzaklaş!", x: sp.x, floor: sp.floor }); }
+    if (sp.trapped && sp.seen && sp.fuse === undefined && n.searchId !== sp.id) { sp.fuse = TRAP_FUSE; n.fx.push({ k: "combo", tag: _t("Tuzak kuruldu, uzaklaş!"), x: sp.x, floor: sp.floor }); }
     if (sp.fuse !== undefined) { sp.fuse -= dt; if (sp.fuse <= 0) { sp.fuse = undefined; sp.trapped = false; n.fx.push({ k: "trap", x: sp.x, floor: sp.floor });
       if (!n.climbing && n.floor === sp.floor && Math.abs(n.px - sp.x) <= TRAP_R && n.dashT <= 0) { const dm = (3 + n.site.tier * 2) * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); } } }
   }
   // mühürlü sandığın yanında bekçibaşı ayaktaysa hatırlat
-  { const ch = n.spots.find(q => q.id === CHEST_ID && !q.done); if (ch && !n.climbing && sealed(n, ch) && n.floor === ch.floor && Math.abs(n.px - ch.x) <= 9 && n.time - (n.sealT ?? -9) > 4) { n.sealT = n.time; n.fx.push({ k: "combo", tag: "Mühürlü: önce bekçibaşını yen", x: ch.x, floor: ch.floor }); } }
+  { const ch = n.spots.find(q => q.id === CHEST_ID && !q.done); if (ch && !n.climbing && sealed(n, ch) && n.floor === ch.floor && Math.abs(n.px - ch.x) <= 9 && n.time - (n.sealT ?? -9) > 4) { n.sealT = n.time; n.fx.push({ k: "combo", tag: _t("Mühürlü: önce bekçibaşını yen"), x: ch.x, floor: ch.floor }); } }
   // arama: kutunun yanında durunca kendiliğinden başlar; hareket edince bırakılır; her aşama arasında kısa bir ara vardır
   n.searchWait = Math.max(0, n.searchWait - dt);
   if (n.fort) {
@@ -977,9 +978,9 @@ export function stepScav(n: Scav, dt: number) {
     if (!sp || sp.done || n.climbing) n.searchId = 0;
     else {
       sp.prog += dt / Math.max(0.3, stageSeconds(n, sp));
-      if (sp.trapped && !sp.seen && sp.prog >= 0.6) { sp.seen = true; n.fx.push({ k: "combo", tag: "Tuzak var!", x: sp.x, floor: sp.floor }); }
+      if (sp.trapped && !sp.seen && sp.prog >= 0.6) { sp.seen = true; n.fx.push({ k: "combo", tag: _t("Tuzak var!"), x: sp.x, floor: sp.floor }); }
       if (sp.prog >= 1) {
-        if (sp.trapped) { sp.trapped = false; const dm = (3 + n.site.tier * 2) * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); n.fx.push({ k: "combo", tag: "Tuzak!", x: sp.x, floor: sp.floor }); }
+        if (sp.trapped) { sp.trapped = false; const dm = (3 + n.site.tier * 2) * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); n.fx.push({ k: "combo", tag: _t("Tuzak!"), x: sp.x, floor: sp.floor }); }
         const st = sp.stages[sp.stage]; sp.stage++; sp.prog = 0; n.searchId = 0; n.searchWait = 0.5; applyStage(n, sp, st); n.fx.push({ k: "spot", x: sp.x, floor: sp.floor });
         if (sp.stage >= SPOT_STAGES) { sp.done = true; n.searchId = 0; n.searched++; }
       }
@@ -993,7 +994,7 @@ export function stepScav(n: Scav, dt: number) {
       if ((pj.nb ?? 0) >= MAX_WALL_BOUNCES) return false;
       pj.nb = (pj.nb ?? 0) + 1; pj.bounced = true; pj.base *= WALL_BOUNCE_MUL; pj.left += 25;
       if (axis === "x") { pj.dir = (-pj.dir) as 1 | -1; pj.x = x0; } else pj.slope = -pj.slope!;
-      n.fx.push({ k: "combo", tag: "Sekti!", x: pj.x, floor: pj.floor }); return true;
+      n.fx.push({ k: "combo", tag: _t("Sekti!"), x: pj.x, floor: pj.floor }); return true;
     };
     if (isConf(pj)) {
       // ateş/buz topu: kapalı kapıya ya da kilitli odaya, tavana ve tabana çarpınca sekip kalır; kapı açık ya da kırıksa yoluna devam eder
@@ -1070,7 +1071,7 @@ export function stepScav(n: Scav, dt: number) {
   separateFoes(n);
   // baskın bitti mi: hazırlıkla kazandıysan (az can kaybı) ödül; kaçarak kazanırsan ödül az ya da yok
   if (n.raidIds.length && !n.foes.some(f => n.raidIds.includes(f.id))) { const loss = Math.max(0, (n.raidHp0 - n.raidMin) / n.maxHp); const b = raidBonus(n.site.tier, n.wave, loss); n.raidIds = [];
-    if (b?.label === "Temiz savunma") n.temiz = (n.temiz ?? 0) + 1;   // temiz savunma dünya borcunu öder
+    if (b?.label === _t("Temiz savunma")) n.temiz = (n.temiz ?? 0) + 1;   // temiz savunma dünya borcunu öder
     if (b) { n.money += b.money; n.fx.push({ k: "clean", label: b.label, money: b.money, x: n.px, floor: n.floor }); } }
   if (n.hp <= 0) { n.hp = 0; n.phase = "over"; n.result = "dead"; return; }
   // köpek: yanında durur, arada çıkıp düşmanla dövüşür

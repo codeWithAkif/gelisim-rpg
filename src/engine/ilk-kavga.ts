@@ -3,6 +3,7 @@
 // İyi oynayan daha çok kurdu geri püskürtür, kötü oynayan daha erken düşer; sonuç aynı: kurtlar seni yere serer,
 // ama yemez (docs/hikaye-omurgasi.md: kurtlar oyuncunun borcunun peşinde). Hareketler savaştakilerle aynı
 // (ui/gesture-view.ts dodgePrompt, slashPrompt); burada yalnız sıra, nefes ve satırlar durur. Çizim: ui/ilk-kavga-view.ts.
+import { _t } from "../i18n";
 
 /** Bir adım: "kac" atılan kurttan yana kaç (from: kurdun geldiği yön, derece), "vur" açığı kes. katil: bu adımda sisten bir kurt daha çıkar. */
 export type KavgaAdim = { k: "kac"; from: number; katil?: boolean } | { k: "vur"; katil?: boolean };
@@ -28,7 +29,7 @@ export const siradaki = (k: Kavga): KavgaAdim | undefined => k.bitti ? undefined
 /** Adımdan önce çıkan kısa satır (yeni kurt geldiyse onu söyler). */
 export function onceSatir(k: Kavga): string | undefined {
   const a = siradaki(k); if (!a) return undefined;
-  if (a.katil) return k.kurt >= 2 ? "Sisin içinden üçüncüsü çıktı." : "Sisin içinden bir kurt daha çıktı.";
+  if (a.katil) return k.kurt >= 2 ? _t("Sisin içinden üçüncüsü çıktı.") : _t("Sisin içinden bir kurt daha çıktı.");
   return undefined;
 }
 /** Bir hareketin sonucunu işler (q: 0–1, ui'nin döndürdüğü kalite) ve olanı anlatan satırı döndürür. */
@@ -37,12 +38,12 @@ export function kavgaIsle(k: Kavga, q: number): string {
   if (a.katil) k.kurt++;
   let satir: string;
   if (a.k === "kac") {
-    if (q >= BASARI) satir = "Yana atıldım. Dişleri boşa kapandı.";
-    else if (q > 0) { k.nefes -= ISIRIK / 2; satir = "Son anda kaçtım. Dişleri yenimi yırttı."; }
-    else { k.nefes -= ISIRIK; k.isirik++; satir = k.isirik === 1 ? "Kolumu ısırdı. Isırık yanmadı; dondu." : "Yine ısırdı. Kolumu hissetmiyorum."; }
+    if (q >= BASARI) satir = _t("Yana atıldım. Dişleri boşa kapandı.");
+    else if (q > 0) { k.nefes -= ISIRIK / 2; satir = _t("Son anda kaçtım. Dişleri yenimi yırttı."); }
+    else { k.nefes -= ISIRIK; k.isirik++; satir = k.isirik === 1 ? _t("Kolumu ısırdı. Isırık yanmadı; dondu.") : _t("Yine ısırdı. Kolumu hissetmiyorum."); }
   } else {
-    if (q >= BASARI) { k.geri++; satir = k.geri === 1 ? "Değnek başına indi. Kurt sendeledi, geri çekildi." : "Birini daha geri püskürttüm. Gitmediler; çevremde dönüyorlar."; }
-    else satir = "Değnek boşa savruldu.";
+    if (q >= BASARI) { k.geri++; satir = k.geri === 1 ? _t("Değnek başına indi. Kurt sendeledi, geri çekildi.") : _t("Birini daha geri püskürttüm. Gitmediler; çevremde dönüyorlar."); }
+    else satir = _t("Değnek boşa savruldu.");
   }
   k.i++;
   if (k.nefes <= 0.001 || k.i >= KAVGA.length) k.bitti = true;
@@ -50,9 +51,9 @@ export function kavgaIsle(k: Kavga, q: number): string {
 }
 /** Kavganın son satırı: ne kadar dayandığını söyler. Sonuç hep aynıdır: düşersin. */
 export function sonSatir(k: Kavga): string {
-  if (k.nefes <= 0.001) return "Dizlerim boşaldı. Değneği kaldıracak gücüm kalmadı.";
-  if (k.geri >= 2) return "Hepsini geri püskürttüm. Hiçbiri gitmedi. Sonuncusu arkamdan geldi.";
-  return "Sonuncusu arkamdan geldi.";
+  if (k.nefes <= 0.001) return _t("Dizlerim boşaldı. Değneği kaldıracak gücüm kalmadı.");
+  if (k.geri >= 2) return _t("Hepsini geri püskürttüm. Hiçbiri gitmedi. Sonuncusu arkamdan geldi.");
+  return _t("Sonuncusu arkamdan geldi.");
 }
 /** Kayda giden iz: kaç kurdu geri püskürttün, kaç kez ısırıldın. */
 export const kavgaIz = (k: Kavga) => ({ acilis_geri: k.geri, acilis_isirik: k.isirik });

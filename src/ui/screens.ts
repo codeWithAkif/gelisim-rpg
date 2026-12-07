@@ -1,3 +1,4 @@
+import { _t } from "../i18n";
 import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
 import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
@@ -55,10 +56,10 @@ const catColor = (cfg: Config, id?: string) => cfg.cat.get(id ?? "")?.color ?? "
 
 export function gainList(cfg: Config, g: GainReport, limit = 6): string {
   const rows = Object.entries(g).filter(([, v]) => v > 0.0004).sort((a, b) => b[1] - a[1]).slice(0, limit);
-  if (!rows.length) return `<p class="muted">Belirgin bir gelişme yok.</p>`;
+  if (!rows.length) return _t`<p class="muted">Belirgin bir gelişme yok.</p>`;
   return `<div class="gainlist">${rows.map(([id, v]) => {
     const a = cfg.attr.get(id); const later = DEFERRED_CATEGORIES.has(a?.cat ?? "");
-    return `<div><span>${esc(a?.name ?? id)}${later ? ` <span class="muted">· uykuda işlenecek</span>` : ""}</span><span class="g">+${fmt(v)}</span></div>`;
+    return `<div><span>${esc(a?.name ?? id)}${later ? _t` <span class="muted">· uykuda işlenecek</span>` : ""}</span><span class="g">+${fmt(v)}</span></div>`;
   }).join("")}</div>`;
 }
 
@@ -67,24 +68,24 @@ export interface Vital { key: "hp" | "energy" | "food" | "mana" | "borc"; label:
 export function vitals(cfg: Config, s: GameState): Vital[] {
   const hpM = maxHp(cfg, s);
   const out: Vital[] = [
-    { key: "hp", label: "Can", value: s.hp || hpM, max: hpM, color: "#C2483A" },
-    { key: "energy", label: "Enerji", value: s.energy, max: 100, color: "#D9A53A" },
-    { key: "food", label: "Tokluk", value: s.satiety, max: 100, color: "#A9783E" },
+    { key: "hp", label: _t("Can"), value: s.hp || hpM, max: hpM, color: "#C2483A" },
+    { key: "energy", label: _t("Enerji"), value: s.energy, max: 100, color: "#D9A53A" },
+    { key: "food", label: _t("Tokluk"), value: s.satiety, max: 100, color: "#A9783E" },
   ];
-  if (s.knownElements.length) { const mm = maxMana(cfg, s); out.push({ key: "mana", label: "Mana", value: s.mana < 0 ? mm : s.mana, max: mm, color: "#5A7FB8" }); }
-  if ((s.borc ?? 0) > 0) out.push({ key: "borc", label: "Borç", value: Math.round(s.borc! * 10) / 10, max: BORC_TAVAN, color: "#7A5A8C" });
+  if (s.knownElements.length) { const mm = maxMana(cfg, s); out.push({ key: "mana", label: _t("Mana"), value: s.mana < 0 ? mm : s.mana, max: mm, color: "#5A7FB8" }); }
+  if ((s.borc ?? 0) > 0) out.push({ key: "borc", label: _t("Borç"), value: Math.round(s.borc! * 10) / 10, max: BORC_TAVAN, color: "#7A5A8C" });
   return out;
 }
 export interface Alert { id: string; level: "red" | "amber"; text: string }
 export function alerts(cfg: Config, s: GameState): Alert[] {
   const a: Alert[] = []; const hpM = maxHp(cfg, s), hp = s.hp || hpM;
-  if (hp < hpM * 0.25) a.push({ id: "hp25", level: "red", text: "Ağır yaralısın. Savaşa girme; yemek ve uyku yaralarını kapatır." });
-  else if (hp < hpM * 0.5) a.push({ id: "hp50", level: "amber", text: "Yaralısın: bedensel çalışma daha az kazandırır, daha çok yorar." });
-  if (s.energy < 15) a.push({ id: "en15", level: "red", text: "Bitkinsin. Ağır iş yapamazsın; uyuman gerek." });
-  else if (s.energy < 30) a.push({ id: "en30", level: "amber", text: "Yorgunsun: çalışmanın verimi düşüyor." });
-  if (s.satiety < 15) a.push({ id: "fd15", level: "red", text: "Çok açsın: aç uyursan kasların gelişmez. Çantandan bir şey ye." });
-  else if (s.satiety < 30) a.push({ id: "fd30", level: "amber", text: "Acıktın. Çantandan bir şey ye ya da pazardan al." });
-  if (minutesLeft(s) <= 0) a.push({ id: "day", level: "amber", text: "Gün bitti. Üstteki ay düğmesiyle uyu." });
+  if (hp < hpM * 0.25) a.push({ id: "hp25", level: "red", text: _t("Ağır yaralısın. Savaşa girme; yemek ve uyku yaralarını kapatır.") });
+  else if (hp < hpM * 0.5) a.push({ id: "hp50", level: "amber", text: _t("Yaralısın: bedensel çalışma daha az kazandırır, daha çok yorar.") });
+  if (s.energy < 15) a.push({ id: "en15", level: "red", text: _t("Bitkinsin. Ağır iş yapamazsın; uyuman gerek.") });
+  else if (s.energy < 30) a.push({ id: "en30", level: "amber", text: _t("Yorgunsun: çalışmanın verimi düşüyor.") });
+  if (s.satiety < 15) a.push({ id: "fd15", level: "red", text: _t("Çok açsın: aç uyursan kasların gelişmez. Çantandan bir şey ye.") });
+  else if (s.satiety < 30) a.push({ id: "fd30", level: "amber", text: _t("Acıktın. Çantandan bir şey ye ya da pazardan al.") });
+  if (minutesLeft(s) <= 0) a.push({ id: "day", level: "amber", text: _t("Gün bitti. Üstteki ay düğmesiyle uyu.") });
   return a.sort((x, y) => (x.level === "red" ? 0 : 1) - (y.level === "red" ? 0 : 1));
 }
 
@@ -93,9 +94,9 @@ export const DARK_WARN_MIN = 120;
 /** Saat yanındaki kısa zaman notu: yalnız akşam yaklaşınca, gece ve gün bitince. */
 export function timeNote(s: GameState): { text: string; level: "" | "warn" | "red" } | null {
   const dark = minutesToDark(s); const lf = Math.floor(minutesLeft(s));
-  const hm = (m: number) => m >= 60 ? `${Math.floor(m / 60)} sa ${Math.round(m % 60)} dk` : `${Math.round(m)} dk`;
-  if (lf <= 0) return { text: "gün bitti", level: "red" };
-  if (dark <= 0) return { text: `gece · uyku sınırına ${hm(lf)}`, level: "red" };
+  const hm = (m: number) => m >= 60 ? _t`${Math.floor(m / 60)} sa ${Math.round(m % 60)} dk` : `${Math.round(m)} dk`;
+  if (lf <= 0) return { text: _t("gün bitti"), level: "red" };
+  if (dark <= 0) return { text: _t`gece · uyku sınırına ${hm(lf)}`, level: "red" };
   if (dark <= DARK_WARN_MIN) return { text: `kararmaya ${hm(dark)}`, level: "warn" };
   return null;
 }
@@ -110,27 +111,27 @@ export function statusBar(cfg: Config, s: GameState): string {
       <div class="gb"><div class="gf" style="width:${(f * 100).toFixed(1)}%;background:${v.color}"></div></div></div></div>`;
   }).join("");
   const al = alerts(cfg, s); const tn = timeNote(s); const ph = phase(s.minute);
-  return `<header class="status">
+  return _t`<header class="status">
     <div class="st-row">
       <div class="day">Gün ${s.day}<small>${clock(s)}</small><span class="phase" title="${ph.name}" aria-label="${ph.name}">${PHASE_ICONS[ph.icon]}</span></div>
-      <button class="where" data-act="show-place" data-id="${esc(s.journey ? s.journey.to : s.location)}">⌖ ${s.journey ? `Yolda → ${esc(place(s.journey.to)?.name ?? "")}` : esc(here(s).name)}</button>
+      <button class="where" data-act="show-place" data-id="${esc(s.journey ? s.journey.to : s.location)}">⌖ ${s.journey ? _t`Yolda → ${esc(place(s.journey.to)?.name ?? "")}` : esc(here(s).name)}</button>
       <div class="money"><span class="coin">${VITAL_ICONS.coin}</span>${s.money}<span class="sr"> bakır</span><button class="sleepbtn ${isNight(s) || s.energy < 25 ? "hot" : ""}" data-act="sleep" aria-label="Uyu ya da dinlen" title="Uyu ya da dinlen">${ICONS.uyku}</button></div>
     </div>
     ${tn ? `<div class="tnote ${tn.level}">${tn.text}</div>` : ""}
-    ${s.session ? `<button class="sess-pill" data-act="session-open">${s.session.kind === "craft" ? "El işin sürüyor" : "Çalışıyorsun"} · <b id="sessLeft">${fmtDur(Math.max(0, s.session.durMs - (Date.now() - s.session.startMs)))}</b> <span class="muted">· aç</span></button>` : ""}
+    ${s.session ? _t`<button class="sess-pill" data-act="session-open">${s.session.kind === "craft" ? _t("El işin sürüyor") : _t("Çalışıyorsun")} · <b id="sessLeft">${fmtDur(Math.max(0, s.session.durMs - (Date.now() - s.session.startMs)))}</b> <span class="muted">· aç</span></button>` : ""}
     <div class="vitals">${g}</div>
     ${al.length ? `<div class="alert-strip ${al[0].level}" role="status"><b>!</b><span>${esc(al[0].text)}${al.length > 1 ? ` <i>(+${al.length - 1})</i>` : ""}</span></div>` : ""}
   </header>`;
 }
 
 /* ---------------- Sıradaki adım ---------------- */
-const STEP_KIND: Record<string, string> = { ana: "Ana hikâye", hikaye: "Yan hikâye", yan: "Yan görev", uyku: "Dinlen" };
+const STEP_KIND: Record<string, string> = { ana: _t("Ana hikâye"), hikaye: _t("Yan hikâye"), yan: _t("Yan görev"), uyku: _t("Dinlen") };
 /** Defter'in en üstünde: şimdi ne yapmalı, tek düğmeyle. */
 export function nextCard(s: GameState): string {
   const n = nextStep(s); if (!n) return "";
-  const btn = n.act ? `<button class="btn small ${n.act === "fight" ? "red" : n.act === "show-place" ? "blue" : "primary"}" data-act="${n.act}" data-id="${esc(n.id ?? "")}">${esc(n.button ?? "Git")}</button>` : "";
-  return `<section class="next-card" aria-label="Sıradaki adım"><div class="nc-text"><span class="nc-kind">Sıradaki adım${n.kind ? ` · ${STEP_KIND[n.kind]}` : ""}</span>
-    <b>${esc(n.title)}</b><span class="nc-sub">${esc(n.text)}</span>${n.also ? `<span class="nc-also">Ayrıca · ${STEP_KIND[n.also.kind]}: ${esc(n.also.title)} <i>(isteğe bağlı, Görevler'de)</i></span>` : ""}</div>${btn}</section>`;
+  const btn = n.act ? `<button class="btn small ${n.act === "fight" ? "red" : n.act === "show-place" ? "blue" : "primary"}" data-act="${n.act}" data-id="${esc(n.id ?? "")}">${esc(n.button ?? _t("Git"))}</button>` : "";
+  return _t`<section class="next-card" aria-label="Sıradaki adım"><div class="nc-text"><span class="nc-kind">Sıradaki adım${n.kind ? ` · ${STEP_KIND[n.kind]}` : ""}</span>
+    <b>${esc(n.title)}</b><span class="nc-sub">${esc(n.text)}</span>${n.also ? _t`<span class="nc-also">Ayrıca · ${STEP_KIND[n.also.kind]}: ${esc(n.also.title)} <i>(isteğe bağlı, Görevler'de)</i></span>` : ""}</div>${btn}</section>`;
 }
 
 /* ---------------- Defter (bilgi) ---------------- */
@@ -139,7 +140,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const region = s.region ?? "taspinar";
   const people = NPCS.filter(n => (n.region ?? "taspinar") === region || s.metNpcs.includes(n.id)).map(n => {
     const known = s.metNpcs.includes(n.id) || rep >= (n.minRep ?? 0);
-    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : "Henüz tanışmadın"}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
+    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? ` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;
   const wolfMarks = (s.journal.kurt ?? []).map(id => ENEMIES.kurt.weakPoints.find(w => w.id === id)!).filter(Boolean);
@@ -147,39 +148,39 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const notes = s.log.slice(0, 8).map(l => `<div class="note${l.kind ? " note-" + l.kind : ""}"><small>G${l.day}</small>${esc(l.text)}</div>`).join("");
   const relics = (s.relics ?? []).map(id => RELICS[id]).filter(Boolean);
   const pages: { title: string; html: string }[] = [
-    { title: "Hikâye", html: `${storySection(cfg, s)}
+    { title: _t("Hikâye"), html: _t`${storySection(cfg, s)}
     <section class="sec">
-      <h1>${esc(REGION_NAMES[region as keyof typeof REGION_NAMES] ?? "Taşpınar")}</h1>
-      <p class="lede">${esc(REGION_DESC[region] ?? "")} ${rep <= 0 ? "Burada kimse seni tanımıyor." : rep < 5 ? "Birkaç kişi adını duymuş." : rep < 15 ? "Adın anılmaya başladı." : "İnsanlar seni selamlıyor."}</p>
+      <h1>${esc(REGION_NAMES[region as keyof typeof REGION_NAMES] ?? _t("Taşpınar"))}</h1>
+      <p class="lede">${esc(REGION_DESC[region] ?? "")} ${rep <= 0 ? _t("Burada kimse seni tanımıyor.") : rep < 5 ? _t("Birkaç kişi adını duymuş.") : rep < 15 ? _t("Adın anılmaya başladı.") : _t("İnsanlar seni selamlıyor.")}</p>
       <p class="hand blue">${esc(s.name)} · tanınırlık ${rep} · güven ${Math.floor(repOf(s, s.region, "guven"))}</p>
     </section>` },
-    { title: "Görevler", html: gorevlerPage(cfg, s, ui) },
-    { title: "Tanıdıklar", html: `<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
+    { title: _t("Görevler"), html: gorevlerPage(cfg, s, ui) },
+    { title: _t("Tanıdıklar"), html: _t`<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
 </section>` },
-    ...(s.pet || homePets(s).length ? [{ title: "Evcil", html: petPage(cfg, s) }] : []),
-    ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: "Koleksiyon", html: collectionSection(s) }] : []),
+    ...(s.pet || homePets(s).length ? [{ title: _t("Evcil"), html: petPage(cfg, s) }] : []),
+    ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: _t("Koleksiyon"), html: collectionSection(s) }] : []),
   ];
-  if (s.knownElements.length) pages.push({ title: "Annem", html: `<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
-  if (s.knownElements.length) pages.push({ title: "Büyüler", html: spellsPage(cfg, s, ui) });
-  if (yerSayisi(s) > 0) pages.push({ title: "Dövmeler", html: dovmePage(s, ui) });
-  if (notListesi(s).length) pages.push({ title: "Kenar notları", html: `<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
-  if (relics.length) pages.push({ title: "Kadim", html: `<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
+  if (s.knownElements.length) pages.push({ title: _t("Annem"), html: _t`<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
+  if (s.knownElements.length) pages.push({ title: _t("Büyüler"), html: spellsPage(cfg, s, ui) });
+  if (yerSayisi(s) > 0) pages.push({ title: _t("Dövmeler"), html: dovmePage(s, ui) });
+  if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
+  if (relics.length) pages.push({ title: _t("Kadim"), html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
-  const humanCard = s.journal.insan !== undefined ? `<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
+  const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
       ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
       <p style="margin:0;font-size:14px" class="muted">İnsanın zayıf noktalarını anatomi bilgisi açar: resim dersi ve şifacıların dersi işe yarar.</p></div>` : "";
-  if (sawWolf || humanCard) pages.push({ title: "Gözlemler", html: `<section class="sec"><h2>Gözlemler</h2>${humanCard}
+  if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), html: _t`<section class="sec"><h2>Gözlemler</h2>${humanCard}
       <div class="card"><div class="entry-head"><span class="entry-title">Kurt</span><span class="entry-meta">${wolfMarks.length}/${ENEMIES.kurt.weakPoints.length} zayıf nokta</span></div>
       ${wolfMarks.length === ENEMIES.kurt.weakPoints.length && artUrl("dusman_kurt_anatomi")
-        ? `<img class="anatomy" src="${artUrl("dusman_kurt_anatomi")}" alt="Kurt anatomisi"><p class="hand blue" style="margin:0">Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.</p>`
+        ? _t`<img class="anatomy" src="${artUrl("dusman_kurt_anatomi")}" alt="Kurt anatomisi"><p class="hand blue" style="margin:0">Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.</p>`
         : wolfSketch({ detail: analiz, marks: wolfMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
-      <p style="margin:0;font-size:14px" class="muted">${analiz < 12 ? "Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar)." : "Çizgilerin netleşti; hayvanın yapısını görmeye başladın."}</p></div></section>` });
+      <p style="margin:0;font-size:14px" class="muted">${analiz < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; hayvanın yapısını görmeye başladın.")}</p></div></section>` });
   const parts = PARTNERS.filter(p => stake(s, p.id) > 0);
-  if (parts.length || (s.ledger ?? []).length) pages.push({ title: "Hesap", html: `<section class="sec"><h2>Hesap defteri</h2>
-    <p class="hand blue" style="margin:0">Cebinde ${s.money} bakır${parts.length ? ` · ortaklıklarda ${parts.reduce((a, p) => a + stake(s, p.id), 0)} bakır` : ""}</p>
-    ${parts.map(p => { const st = s.partners![p.id]; return `<div class="card"><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${st.amount} bakır</span></div><p class="tiny" style="margin:0">Gün ${st.since}'den beri · şimdiye kadar +${st.earned} bakır kazandırdı.</p></div>`; }).join("")}
-    <h3>Son hareketler</h3><div class="ledger">${(s.ledger ?? []).slice(0, 14).map(l => `<div class="ledger-row"><small>G${l.day}</small><span>${esc(l.text)}</span><b class="${l.amount >= 0 ? "green" : "red"}">${l.amount >= 0 ? "+" : ""}${l.amount}</b></div>`).join("") || `<p class="muted">Henüz bir hareket yok.</p>`}</div></section>` });
-  pages.push({ title: "Notlar", html: `<section class="sec"><h2>Notlar</h2><div class="notes">${notes || `<div class="note">Köye yeni geldin. Çoban Hasan'ın bir derdi var gibi.</div>`}</div></section>
+  if (parts.length || (s.ledger ?? []).length) pages.push({ title: _t("Hesap"), html: _t`<section class="sec"><h2>Hesap defteri</h2>
+    <p class="hand blue" style="margin:0">Cebinde ${s.money} bakır${parts.length ? _t` · ortaklıklarda ${parts.reduce((a, p) => a + stake(s, p.id), 0)} bakır` : ""}</p>
+    ${parts.map(p => { const st = s.partners![p.id]; return _t`<div class="card"><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${st.amount} bakır</span></div><p class="tiny" style="margin:0">Gün ${st.since}'den beri · şimdiye kadar +${st.earned} bakır kazandırdı.</p></div>`; }).join("")}
+    <h3>Son hareketler</h3><div class="ledger">${(s.ledger ?? []).slice(0, 14).map(l => `<div class="ledger-row"><small>G${l.day}</small><span>${esc(l.text)}</span><b class="${l.amount >= 0 ? "green" : "red"}">${l.amount >= 0 ? "+" : ""}${l.amount}</b></div>`).join("") || _t`<p class="muted">Henüz bir hareket yok.</p>`}</div></section>` });
+  pages.push({ title: _t("Notlar"), html: _t`<section class="sec"><h2>Notlar</h2><div class="notes">${notes || _t`<div class="note">Köye yeni geldin. Çoban Hasan'ın bir derdi var gibi.</div>`}</div></section>
     <hr class="rule">
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="menu">Ana menü ve ayarlar</button><span class="muted" style="font-size:13px">Sürüm ${esc(APP_VERSION)}</span></div>` });
   const cur = Math.max(0, Math.min(pages.length - 1, page));
@@ -190,10 +191,10 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
 }
 
 const REGION_DESC: Record<string, string> = {
-  taspinar: "Dağ eteğinde, otuz hanelik bir köy.",
-  karacam: "Surlu tüccar şehri; herkesin bir fiyatı var.",
-  ayazkale: "Buzla kaplı bir kale; kimse yabancıya gülümsemez.",
-  ardic: "Küllerinin üstüne yeniden kurulmuş başkent.",
+  taspinar: _t("Dağ eteğinde, otuz hanelik bir köy."),
+  karacam: _t("Surlu tüccar şehri; herkesin bir fiyatı var."),
+  ayazkale: _t("Buzla kaplı bir kale; kimse yabancıya gülümsemez."),
+  ardic: _t("Küllerinin üstüne yeniden kurulmuş başkent."),
 };
 const KIND_ICON: Record<CollKind, string> = {
   bitki: `<svg width="40" height="40" viewBox="0 0 48 48" aria-hidden="true"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round"><path d="M24 42V12"/><path d="M24 22c-8-2-12-8-12-12 6 0 11 4 12 12zM24 30c8-2 12-8 12-12-6 0-11 4-12 12z" fill="#7A9A5A"/></g></svg>`,
@@ -210,7 +211,7 @@ function collectionSection(s: GameState): string {
         ? `<div class="coll-item">${c.item ? itemPic(c.item, 40) : KIND_ICON[k]}<div><div class="nm">${esc(c.name)}</div><div class="tiny muted">${esc(c.note)}</div></div></div>`
         : `<div class="coll-item unknown"><span class="q">?</span><div><div class="tiny muted">${esc(c.hint)}</div></div></div>`).join("")}</div></div>`;
   }).join("");
-  return `<section class="sec"><h2>Koleksiyon</h2><p class="muted tiny" style="margin:0">Vadide ${sc.seen}/${sc.total} yer keşfettin. Gittiğin yerde etrafı Harita'daki yer kartından ararsın.</p>${groups}</section>`;
+  return _t`<section class="sec"><h2>Koleksiyon</h2><p class="muted tiny" style="margin:0">Vadide ${sc.seen}/${sc.total} yer keşfettin. Gittiğin yerde etrafı Harita'daki yer kartından ararsın.</p>${groups}</section>`;
 }
 
 /** Hikâye sekmesi şimdiki adımdan sonra kaç adımı adıyla gösterir. */
@@ -219,23 +220,23 @@ function storySection(_cfg: Config, s: GameState): string {
   const ch = CHAPTERS.find(c => !c.soon && c.milestones.some(m => !m.side && !s.story.reached.includes(m.id)));
   const finished = CHAPTERS.filter(c => !c.soon && c !== ch && c.milestones.every(m => m.side || s.story.reached.includes(m.id)));
   const past = finished.length ? `<div class="muted tiny" style="margin-bottom:6px">${finished.map(c => `✓ ${esc(c.title)}`).join(" · ")}</div>` : "";
-  if (!ch) return `<section class="sec"><h2>${esc(s.name)}'in yolu</h2>${past}<p class="hand blue">Hikâye tamamlandı. Isı geri döndü. Defterin açık: dolaşmaya, öğrenmeye devam edebilirsin.</p></section>`;
+  if (!ch) return _t`<section class="sec"><h2>${esc(s.name)}'in yolu</h2>${past}<p class="hand blue">Hikâye tamamlandı. Isı geri döndü. Defterin açık: dolaşmaya, öğrenmeye devam edebilirsin.</p></section>`;
   // Perdeli bölüm: geçen perdeler tek satır, şimdiki perdede biten adımlar, şimdiki adım ve sıradaki iki adım; gelecek perdeler yalnız adıyla.
   const step = (m: Milestone) => s.story.reached.includes(m.id)
     ? `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${esc(m.title)}</span></div>`
-    : m.side ? `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>` : "";
-  const nowStep = (m: Milestone) => `<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">ana hikâye</span><div class="h">${esc(m.hint)}</div>${m.go ? `<button class="btn small primary" style="margin-top:4px" data-act="${m.go.act}" data-id="${esc(m.go.id)}">${esc(m.go.button)}</button>` : ""}</span></div>`;
+    : m.side ? _t`<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>` : "";
+  const nowStep = (m: Milestone) => _t`<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">ana hikâye</span><div class="h">${esc(m.hint)}</div>${m.go ? `<button class="btn small primary" style="margin-top:4px" data-act="${m.go.act}" data-id="${esc(m.go.id)}">${esc(m.go.button)}</button>` : ""}</span></div>`;
   const ana = ch.milestones.filter(m => !m.side);
   // açık bir kurt baskını varsa sıradaki sayfadan önce o gelir (sıradaki iş baskından sonra açılır)
   const baskin = questList(s).find(v => BASKINLAR[v.def.id] && (v.status === "yeni" || v.status === "aktif"));
-  const baskinSatir = baskin ? `<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(baskin.def.title)}</span> <span class="muted tiny">kurt baskını</span><div class="h">${esc(baskin.def.text)}</div></span></div>` : "";
+  const baskinSatir = baskin ? _t`<div class="story-step now"><span class="mk red">→</span><span><span class="t">${esc(baskin.def.title)}</span> <span class="muted tiny">kurt baskını</span><div class="h">${esc(baskin.def.text)}</div></span></div>` : "";
   const sira = ana.findIndex(m => !s.story.reached.includes(m.id));
   const liste = (ms: Milestone[]) => {
     const i = ms.findIndex(m => !s.story.reached.includes(m.id)); if (i < 0) return ms.map(step).join("");
     const once = ms.slice(0, i), sonra = ms.slice(i + 1), yakin = sonra.slice(0, SIRADAKI), kalan = sonra.length - yakin.length;
-    const gecmis = once.length > 3 ? `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${once.length - 2} adım</span></div>${once.slice(-2).map(step).join("")}` : once.map(step).join("");
+    const gecmis = once.length > 3 ? _t`<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${once.length - 2} adım</span></div>${once.slice(-2).map(step).join("")}` : once.map(step).join("");
     return gecmis + (baskinSatir ? baskinSatir + `<div class="story-step"><span class="mk muted">·</span><span class="t muted">${esc(ms[i].title)}</span></div>` : nowStep(ms[i])) + yakin.map(m => `<div class="story-step"><span class="mk muted">·</span><span class="t muted">${esc(m.title)}</span></div>`).join("")
-      + (kalan > 0 ? `<div class="story-step"><span class="mk muted">·</span><span class="t muted tiny">${kalan} adım daha</span></div>` : "");
+      + (kalan > 0 ? _t`<div class="story-step"><span class="mk muted">·</span><span class="t muted tiny">${kalan} adım daha</span></div>` : "");
   };
   const yanlar = ch.milestones.filter(m => m.side && !m.after && !s.story.reached.includes(m.id)).map(step).join("");
   let steps: string;
@@ -244,16 +245,16 @@ function storySection(_cfg: Config, s: GameState): string {
     const perdeNo = (i: number) => basla.reduce((a, b0, k) => i >= b0 ? k : a, 0);
     const simdi = perdeNo(Math.max(0, sira));
     steps = ch.perdeler.map((p, k) => {
-      const ms = ana.slice(basla[k], basla[k + 1] ?? ana.length); const baslik = `Perde ${k + 1} · ${esc(p.ad)}`;
+      const ms = ana.slice(basla[k], basla[k + 1] ?? ana.length); const baslik = _t`Perde ${k + 1} · ${esc(p.ad)}`;
       if (k < simdi) return `<div class="story-step done"><span class="mk" style="color:var(--green)">✓</span><span class="t">${baslik}</span></div>`;
       if (k > simdi) return `<div class="story-step"><span class="mk muted">○</span><span class="t muted">${baslik}</span></div>`;
       return `<h3 class="perde">${baslik}</h3><p class="muted tiny" style="margin:0 0 4px">${esc(p.ozet)}</p>${liste(ms)}`;
     }).join("") + yanlar;
   } else steps = liste(ana) + yanlar;
-  const sides = openSideStories(s).map(m => `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>`).join("");
+  const sides = openSideStories(s).map(m => _t`<div class="story-step"><span class="mk muted">◦</span><span><span class="t">${esc(m.title)}</span> <span class="muted tiny">yan hikâye</span><div class="h">${esc(m.hint)}</div></span></div>`).join("");
   const pw = pagesWaiting(s);
-  const pagesLine = pw.length ? `<div class="story-step"><span class="mk muted">◦</span><span><span class="t">Annenin deney sayfaları</span> <span class="muted tiny">yan hikâye</span><div class="h">${pw.map(p => `${esc(p.giver)}: ${esc(place(p.place)?.name ?? p.place)}`).join(" · ")}</div></span></div>` : "";
-  return `<section class="sec">${past}<h2>${esc(ch.title)}</h2><div>${steps}</div></section>${sides || pagesLine ? `<section class="sec"><h2>Yan hikâyeler</h2><div>${sides}${pagesLine}</div></section>` : ""}`;
+  const pagesLine = pw.length ? _t`<div class="story-step"><span class="mk muted">◦</span><span><span class="t">Annenin deney sayfaları</span> <span class="muted tiny">yan hikâye</span><div class="h">${pw.map(p => `${esc(p.giver)}: ${esc(place(p.place)?.name ?? p.place)}`).join(" · ")}</div></span></div>` : "";
+  return `<section class="sec">${past}<h2>${esc(ch.title)}</h2><div>${steps}</div></section>${sides || pagesLine ? _t`<section class="sec"><h2>Yan hikâyeler</h2><div>${sides}${pagesLine}</div></section>` : ""}`;
 }
 
 /* ---------------- Vücut (bilgi) ---------------- */
@@ -276,15 +277,15 @@ export function vucutScreen(cfg: Config, s: GameState, ui: UiState = {}): string
         const nx = nextThreshold(cfg, s, a.id); return nx ? `<span class="next-th">${nx.at}'de: ${esc(nx.t.text)}</span>` : ""; })()}<span class="attr-use">${esc(attrUse(a.id))}</span></div>`;
   };
   const list = `<section class="sec"><h3 style="color:${esc(cur.color)}">${esc(cur.name)}</h3><div class="attr-group">${attrs.map(row).join("")}</div>
-    ${folded.length ? `<details class="more-attrs"><summary class="muted">Diğer ${folded.length} özellik</summary><div class="attr-group">${folded.map((a, i) => row(a, i + attrs.length)).join("")}</div></details>` : ""}</section>`;
+    ${folded.length ? _t`<details class="more-attrs"><summary class="muted">Diğer ${folded.length} özellik</summary><div class="attr-group">${folded.map((a, i) => row(a, i + attrs.length)).join("")}</div></details>` : ""}</section>`;
   const since = sinceStart(cfg, s);
   const body = cur.id === "fiziksel" ? `<div class="body-wrap">${bodySketch(lv, pd, nm, artUrl("vucut_insan"), id => night[id] ?? 0, dovmeler(s))}</div>` : "";
   const growth = nightTop.length || since.length ? `<div class="card growth">
-      ${nightTop.length ? `<p style="margin:0"><b class="hand green">Bu gece işlenen</b> ${nightTop.map(([id, v]) => `${esc(nm(id))} <b class="green">+${v.toFixed(1)}</b>`).join(" · ")}</p>` : ""}
-      ${since.length ? `<p class="tiny muted" style="margin:0">Gün 1'den bu yana en çok: ${since.map(x => `${esc(x.name)} +${x.gain.toFixed(1)}`).join(" · ")}</p>` : ""}</div>` : "";
-  return `<div class="page">${tabs}
+      ${nightTop.length ? _t`<p style="margin:0"><b class="hand green">Bu gece işlenen</b> ${nightTop.map(([id, v]) => `${esc(nm(id))} <b class="green">+${v.toFixed(1)}</b>`).join(" · ")}</p>` : ""}
+      ${since.length ? _t`<p class="tiny muted" style="margin:0">Gün 1'den bu yana en çok: ${since.map(x => `${esc(x.name)} +${x.gain.toFixed(1)}`).join(" · ")}</p>` : ""}</div>` : "";
+  return _t`<div class="page">${tabs}
     <section class="sec"><h1>Vücut</h1><p class="lede">Kesikli yeşil çizgi: bu gece uykuda işlenecek gelişme.</p>
-    ${wounded(cfg, s) ? `<p class="red" style="margin:0">Yaralısın: can ${s.hp}/${maxHp(cfg, s)}. Uyku yaraların çoğunu kapatır.</p>` : ""}</section>
+    ${wounded(cfg, s) ? _t`<p class="red" style="margin:0">Yaralısın: can ${s.hp}/${maxHp(cfg, s)}. Uyku yaraların çoğunu kapatır.</p>` : ""}</section>
     ${growth}${body}${list}
   </div>`;
 }
@@ -294,8 +295,8 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
   const cap = capacity(cfg, s); const st = stacks(cfg, s);
   const slot = (label: string, id: string | undefined, key: string) => {
     const it = id ? itemInfo(cfg, id) : undefined;
-    return `<button class="eq-slot ${ui.sel === "eq:" + key ? "sel" : ""}" data-act="pick" data-id="eq:${key}" aria-label="${label}${it ? ": " + esc(it.name) : " boş"}">
-      ${it ? itemPic(it.id, 40) : `<span class="muted tiny">boş</span>`}<span class="eq-l">${label}</span></button>`;
+    return `<button class="eq-slot ${ui.sel === "eq:" + key ? "sel" : ""}" data-act="pick" data-id="eq:${key}" aria-label="${label}${it ? ": " + esc(it.name) : _t(" boş")}">
+      ${it ? itemPic(it.id, 40) : _t`<span class="muted tiny">boş</span>`}<span class="eq-l">${label}</span></button>`;
   };
   const tab: InvTab = ui.invTab ?? "hepsi";
   const shown = st.map((x, i) => ({ x, i })).filter(v => inTab(cfg, v.x.id, tab));
@@ -308,35 +309,35 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
   let selId: string | undefined, equippedKey: string | undefined;
   if (ui.sel?.startsWith("inv:")) selId = st[+ui.sel.slice(4)]?.id;
   if (ui.sel?.startsWith("eq:")) { equippedKey = ui.sel.slice(3); selId = equippedKey.startsWith("pouch") ? pouchesOf(s)[+equippedKey.slice(5)] : equippedKey === "bag" ? bagOf(s) : s.equipped[equippedKey as GearSlot]; }
-  let detail = `<p class="muted tiny" style="margin:0">Bir eşyaya dokun: ne işe yaradığını gör, kuşan, ye ya da bırak.</p>`;
+  let detail = _t`<p class="muted tiny" style="margin:0">Bir eşyaya dokun: ne işe yaradığını gör, kuşan, ye ya da bırak.</p>`;
   if (selId) {
     const it = itemInfo(cfg, selId); const acts: string[] = [];
-    if (!equippedKey && it.kind === "Çanta") acts.push(`<button class="btn small primary" data-act="equip" data-id="${esc(selId)}">Ana çanta yap</button>`);
+    if (!equippedKey && it.kind === "Çanta") acts.push(_t`<button class="btn small primary" data-act="equip" data-id="${esc(selId)}">Ana çanta yap</button>`);
     if (!equippedKey && (it.kind === "Silah" || it.kind === "Zırh" || it.kind === "Takı")) {
       const ss = slotsFor(selId); const g = gearOf(selId);
-      const lbl = (k: GearSlot) => g.bow ? "Yayı tak" : g.shield ? "Sol ele al" : g.hands === 2 ? "İki elle tut" : k === "weapon" ? "Sağ ele al" : k === "offhand" ? "Sol ele al" : g.part === "taki" ? `Tak${ss.length > 1 ? ` (${k === "trinket1" ? "1" : "2"})` : ""}` : "Giy";
+      const lbl = (k: GearSlot) => g.bow ? _t("Yayı tak") : g.shield ? _t("Sol ele al") : g.hands === 2 ? _t("İki elle tut") : k === "weapon" ? _t("Sağ ele al") : k === "offhand" ? _t("Sol ele al") : g.part === "taki" ? _t`Tak${ss.length > 1 ? ` (${k === "trinket1" ? "1" : "2"})` : ""}` : _t("Giy");
       for (const k of g.part === "taki" ? [ss.find(x => !s.equipped[x]) ?? ss[0]] : ss) acts.push(`<button class="btn small primary" data-act="equip" data-id="${esc(selId)}|${k}">${lbl(k)}</button>`);
     }
-    if (equippedKey && equippedKey !== "bag" && !equippedKey.startsWith("pouch")) acts.push(`<button class="btn small" data-act="unequip" data-id="${esc(equippedKey)}">Çıkar</button>`);
-    if (equippedKey?.startsWith("pouch")) acts.push(`<button class="btn small" data-act="detach" data-id="${equippedKey.slice(5)}">Sök</button>`);
-    if (!equippedKey && it.kind === "Çanta") acts.push(`<button class="btn small" data-act="attach" data-id="${esc(selId)}" ${pouchesOf(s).length >= MAX_POUCHES ? "disabled" : ""}>${esc(itemInfo(cfg, bagOf(s)).name)}'na dik (+${pouchSlots(cfg, selId)} göz)</button>`);
-    if (it.kind === "Yiyecek") acts.push(`<button class="btn small primary" data-act="eat" data-id="${esc(selId)}">Ye (+${it.satiety} tokluk)</button>`);
-    if (it.heal) acts.push(`<button class="btn small primary" data-act="heal" data-id="${esc(selId)}">Yarayı sar (+${Math.round(healPower(cfg, s, selId))} can)</button>`);
-    if (!equippedKey && it.kind !== "Çanta") acts.push(`<button class="btn small red" data-act="drop" data-id="${esc(selId)}">Bırak</button>`);
+    if (equippedKey && equippedKey !== "bag" && !equippedKey.startsWith("pouch")) acts.push(_t`<button class="btn small" data-act="unequip" data-id="${esc(equippedKey)}">Çıkar</button>`);
+    if (equippedKey?.startsWith("pouch")) acts.push(_t`<button class="btn small" data-act="detach" data-id="${equippedKey.slice(5)}">Sök</button>`);
+    if (!equippedKey && it.kind === "Çanta") acts.push(_t`<button class="btn small" data-act="attach" data-id="${esc(selId)}" ${pouchesOf(s).length >= MAX_POUCHES ? "disabled" : ""}>${esc(itemInfo(cfg, bagOf(s)).name)}'na dik (+${pouchSlots(cfg, selId)} göz)</button>`);
+    if (it.kind === "Yiyecek") acts.push(_t`<button class="btn small primary" data-act="eat" data-id="${esc(selId)}">Ye (+${it.satiety} tokluk)</button>`);
+    if (it.heal) acts.push(_t`<button class="btn small primary" data-act="heal" data-id="${esc(selId)}">Yarayı sar (+${Math.round(healPower(cfg, s, selId))} can)</button>`);
+    if (!equippedKey && it.kind !== "Çanta") acts.push(_t`<button class="btn small red" data-act="drop" data-id="${esc(selId)}">Bırak</button>`);
     const val = ITEM_VALUES[selId] ?? it.price; const gm = gearOf(selId);
-    const where = gm.bow ? "yay" : gm.shield ? "kalkan · sol el" : gm.hands === 2 ? "iki elli" : gm.hands === 1 ? "tek elli" : gm.part ? ({ bas: "baş", govde: "üst", alt: "alt", el: "eller", taki: "takı" } as const)[gm.part] : "";
+    const where = gm.bow ? "yay" : gm.shield ? _t("kalkan · sol el") : gm.hands === 2 ? _t("iki elli") : gm.hands === 1 ? _t("tek elli") : gm.part ? ({ bas: _t("baş"), govde: _t("üst"), alt: "alt", el: "eller", taki: _t("takı") } as const)[gm.part] : "";
     const bon = Object.entries(gm.bonus ?? {}).map(([a, v]) => `${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`).join(", ");
-    const stats = [where, it.damage ? `hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? `koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? `kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? `değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? `ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? `koruma ${it.armor}` : "", it.capacity ? `${it.capacity} göz` : "", it.satiety ? `tokluk +${it.satiety}` : "",
-      it.kind === "Silah" && s.familiarity[selId] !== undefined ? `alışkınlık ${Math.round(s.familiarity[selId] ?? 0)}/100` : ""].filter(Boolean).join(" · ");
+    const stats = [where, it.damage ? `hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? `koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? _t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? _t`değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? _t`ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? `koruma ${it.armor}` : "", it.capacity ? _t`${it.capacity} göz` : "", it.satiety ? _t`tokluk +${it.satiety}` : "",
+      it.kind === "Silah" && s.familiarity[selId] !== undefined ? _t`alışkınlık ${Math.round(s.familiarity[selId] ?? 0)}/100` : ""].filter(Boolean).join(" · ");
     // ne sağladığı: düz cümle; giyilmemişse şu an takılıyla fark
     const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
-    if (kor) sag.push(`koruma +${kor} (gelen hasarı azaltır)`);
-    if (gm.dodge) sag.push(`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
+    if (kor) sag.push(_t`koruma +${kor} (gelen hasarı azaltır)`);
+    if (gm.dodge) sag.push(_t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
     for (const [a, v] of Object.entries(gm.bonus ?? {})) sag.push(`${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`);
-    if (it.damage) sag.push(`vuruş ${it.damage}`);
+    if (it.damage) sag.push(_t`vuruş ${it.damage}`);
     let fark = ""; const yer = !equippedKey && gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
-    if (yer && s.equipped[yer] && s.equipped[yer] !== selId) { const o = s.equipped[yer]!; const d = kor - (gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0); fark = ` Şu an takılı ${itemInfo(cfg, o).name} yerine koruma ${d === 0 ? "aynı" : d > 0 ? "+" + d : d}.`; }
-    const saglar = sag.length ? `<p class="hand blue" style="margin:2px 0">Sağladığı: ${esc(sag.join(", "))}.${esc(fark)}</p>` : "";
+    if (yer && s.equipped[yer] && s.equipped[yer] !== selId) { const o = s.equipped[yer]!; const d = kor - (gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0); fark = _t` Şu an takılı ${itemInfo(cfg, o).name} yerine koruma ${d === 0 ? _t("aynı") : d > 0 ? "+" + d : d}.`; }
+    const saglar = sag.length ? _t`<p class="hand blue" style="margin:2px 0">Sağladığı: ${esc(sag.join(", "))}.${esc(fark)}</p>` : "";
     detail = `<div class="item-detail">${itemPic(selId, 64)}<div><div class="entry-title">${esc(it.name)}</div><div class="muted tiny">${esc(it.kind)}${stats ? " · " + stats : ""}</div>${saglar}
       <p style="margin:4px 0 8px;font-size:15px">${esc(it.desc)}</p><div class="row">${acts.join("")}</div></div></div>`;
   }
@@ -345,28 +346,28 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     const needs = Object.entries(c.needs).map(([id, n]) => `<span class="chip ${freeCount(cfg, s, id) >= n ? "" : "miss"}">${n} ${esc(itemInfo(cfg, id).name)}</span>`).join("");
     return `<div class="entry"><div class="item-detail">${itemPic(c.product, 48)}<div><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${c.minutes} dk</span></div>${saglarHtml(cfg, s, c.product)}
       <div class="chips">${needs}${Object.entries(c.skill).map(([a, v]) => `<span class="chip">${esc(cfg.attr.get(a)?.name ?? a)} ${v}</span>`).join("")}</div>
-      ${chk.ok ? `<div class="row" style="margin-top:6px"><button class="btn small" data-act="craft" data-id="${esc(c.id)}">Başla</button></div>` : `<div class="lock">${esc(chk.reason ?? "")}</div>`}</div></div></div>`;
+      ${chk.ok ? _t`<div class="row" style="margin-top:6px"><button class="btn small" data-act="craft" data-id="${esc(c.id)}">Başla</button></div>` : `<div class="lock">${esc(chk.reason ?? "")}</div>`}</div></div></div>`;
   }).join("");
-  const segs = ([["envanter", "Envanter"], ["techizat", "Teçhizat"], ["elisi", "El işi"], ["pazar", "Pazar"]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")));
+  const segs = ([["envanter", _t("Envanter")], ["techizat", _t("Teçhizat")], ["elisi", _t("El işi")], ["pazar", _t("Pazar")]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")));
   const bp = segs.some(([id]) => id === ui.bagPage) ? ui.bagPage! : "envanter";
   const seg = `<div class="seg" role="tablist">${segs.map(([id, n]) => `<button role="tab" class="${bp === id ? "on" : ""}" data-act="bagpage" data-id="${id}" aria-selected="${bp === id}">${n}</button>`).join("")}</div>`;
-  const header = (title: string, right: string) => `<section class="sec"><div class="entry-head"><h1>${title}</h1><span class="hand">${right}</span></div>
+  const header = (title: string, right: string) => _t`<section class="sec"><div class="entry-head"><h1>${title}</h1><span class="hand">${right}</span></div>
       <div class="purse"><span class="coin">${VITAL_ICONS.coin}</span><span>Kese: <b>${s.money} bakır</b></span></div></section>`;
-  if (bp === "techizat") return `<div class="page">${seg}<section class="sec"><div class="entry-head"><h1>Teçhizat</h1><span class="hand">${st.length}/${cap} göz</span></div>
+  if (bp === "techizat") return _t`<div class="page">${seg}<section class="sec"><div class="entry-head"><h1>Teçhizat</h1><span class="hand">${st.length}/${cap} göz</span></div>
       ${(() => { const ws = weaponSet(cfg, s); const bonus = [...new Set(wornIds(s).flatMap(id => Object.keys(gearOf(id).bonus ?? {})))].map(a => `${cfg.attr.get(a)?.name ?? a} ${gearBonus(s, a) > 0 ? "+" : ""}${+gearBonus(s, a).toFixed(1)}`).join(", ");
-        return `<div class="gear-sum"><span>Vuruş <b>${+ws.dmg.toFixed(1)}</b>${ws.dual ? " (çift)" : ws.twoHanded ? " (iki el)" : ""}</span><span>Koruma <b>${totalArmor(s)}</b></span><span>Kaçınma <b>${totalDodge(s) >= 0 ? "+" : ""}${totalDodge(s)}</b></span>${bonus ? `<span>${esc(bonus)}</span>` : ""}</div>`; })()}
+        return _t`<div class="gear-sum"><span>Vuruş <b>${+ws.dmg.toFixed(1)}</b>${ws.dual ? _t(" (çift)") : ws.twoHanded ? _t(" (iki el)") : ""}</span><span>Koruma <b>${totalArmor(s)}</b></span><span>Kaçınma <b>${totalDodge(s) >= 0 ? "+" : ""}${totalDodge(s)}</b></span>${bonus ? `<span>${esc(bonus)}</span>` : ""}</div>`; })()}
       <h3 class="eq-h">Giyim</h3><div class="eq-row">${WEAR_SLOTS.map(k => slot(SLOT_NAMES[k], s.equipped[k], k)).join("")}</div>
-      <h3 class="eq-h">Eller</h3><div class="eq-row">${slot("Sağ el", s.equipped.weapon, "weapon")}${isTwoHanded(s.equipped.weapon) ? `<div class="eq-slot two"><span class="muted tiny">iki elli</span><span class="eq-l">Sol el</span></div>` : slot("Sol el", s.equipped.offhand, "offhand")}${slot("Yay", s.equipped.bow, "bow")}</div>
-      <h3 class="eq-h">Çanta</h3><div class="eq-row">${slot("Çanta", bagOf(s), "bag")}${Array.from({ length: MAX_POUCHES }, (_, i) => slot(`Ek ${i + 1}`, pouchesOf(s)[i], "pouch" + i)).join("")}</div>
+      <h3 class="eq-h">Eller</h3><div class="eq-row">${slot(_t("Sağ el"), s.equipped.weapon, "weapon")}${isTwoHanded(s.equipped.weapon) ? _t`<div class="eq-slot two"><span class="muted tiny">iki elli</span><span class="eq-l">Sol el</span></div>` : slot(_t("Sol el"), s.equipped.offhand, "offhand")}${slot("Yay", s.equipped.bow, "bow")}</div>
+      <h3 class="eq-h">Çanta</h3><div class="eq-row">${slot("Çanta", bagOf(s), "bag")}${Array.from({ length: MAX_POUCHES }, (_, i) => slot(_t`Ek ${i + 1}`, pouchesOf(s)[i], "pouch" + i)).join("")}</div>
       <p class="muted tiny" style="margin:0">${esc(itemInfo(cfg, bagOf(s)).name)} ${itemInfo(cfg, bagOf(s)).capacity} göz${pouchesOf(s).map(p => ` + ${esc(itemInfo(cfg, p).name)} ${pouchSlots(cfg, p)}`).join("")} = <b>${cap} göz</b>. Boştaki bir çantayı ana çantaya dikersen kendi gözünün ancak %${Math.round(POUCH_SHARE * 100)}'ını katar.</p></section>
     <section class="sec inv-detail">${detail}</section></div>`;
   if (bp === "pazar") return `<div class="page">${seg}${pazarSection(cfg, s)}</div>`;
-  if (bp === "elisi") return `<div class="page">${seg}${header("El işi", "")}
+  if (bp === "elisi") return `<div class="page">${seg}${header(_t("El işi"), "")}
     ${craftingSection(cfg, s, crafts)}</div>`;
-  return `<div class="page">${seg}${header("Envanter", `${st.length}/${cap} göz`)}
+  return `<div class="page">${seg}${header(_t("Envanter"), `${st.length}/${cap} göz`)}
     <div class="inv-tabs" role="tablist">${INV_TABS.map(x => { const n = x.id === "hepsi" ? st.length : st.filter(v => inTab(cfg, v.id, x.id)).length;
       return `<button role="tab" class="inv-tab ${tab === x.id ? "on" : ""}" data-act="invtab" data-id="${x.id}" aria-selected="${tab === x.id}">${x.name}<small>${n}</small></button>`; }).join("")}</div>
-    <div class="grid">${cells || `<p class="muted tiny" style="grid-column:1/-1;margin:6px 0">Bu bölmede bir şey yok.</p>`}</div>
+    <div class="grid">${cells || _t`<p class="muted tiny" style="grid-column:1/-1;margin:6px 0">Bu bölmede bir şey yok.</p>`}</div>
     <section class="sec inv-detail">${detail}</section>
   </div>`;
 }
@@ -383,13 +384,13 @@ export function calisScreen(cfg: Config, s: GameState, ui: UiState): string {
       const at = cfg.attr.get(g.attribute);
       return `<span class="chip"><b style="background:${esc(catColor(cfg, at?.cat))}"></b>${esc(at?.name ?? g.attribute)}</span>`;
     }).join("");
-    return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(a.name)}</span>
+    return _t`<div class="entry"><div class="entry-head"><span class="entry-title">${esc(a.name)}</span>
       <span class="entry-meta">saatte yorgunluk ${Math.round((a.fatigue ?? 0) * perHour)}${t ? ` · ${dersUcreti(s, t) ? dersUcreti(s, t) + " bakır/sa" : "bedava"}` : ""}</span></div>
-      ${t ? `<div style="font-size:14px" class="muted">Öğretmen: ${esc(t.name)}</div>` : ""}
+      ${t ? _t`<div style="font-size:14px" class="muted">Öğretmen: ${esc(t.name)}</div>` : ""}
       <div class="chips">${chips}</div>
       <details class="uses-d"><summary class="tiny muted">Ne işe yarar?</summary>${usesHtml(cfg, s, [...a.gains].sort((x, y) => y.w - x.w).slice(0, 4).map(g => g.attribute))}</details>
-      ${best ? `<div class="row"><button class="btn small" data-act="session-pick" data-id="${esc(id)}">Başla</button></div>` : `<div class="lock">${esc(any.reason ?? "")}</div>`}
-      ${!best && activityPlace(id) && !activityPlace(id)!.includes(s.location) ? `<div class="row"><button class="btn small blue" data-act="show-place" data-id="${esc(activityPlace(id)![0])}">Haritada göster</button></div>` : ""}</div>`;
+      ${best ? _t`<div class="row"><button class="btn small" data-act="session-pick" data-id="${esc(id)}">Başla</button></div>` : `<div class="lock">${esc(any.reason ?? "")}</div>`}
+      ${!best && activityPlace(id) && !activityPlace(id)!.includes(s.location) ? _t`<div class="row"><button class="btn small blue" data-act="show-place" data-id="${esc(activityPlace(id)![0])}">Haritada göster</button></div>` : ""}</div>`;
   };
   const isMagic = (a: { params?: Record<string, unknown> }) => typeof a.params?.element === "string";
   // yalnız açılmış bölgeler; önce burada yapılabilenler, ötekiler katlanmış listede
@@ -399,16 +400,16 @@ export function calisScreen(cfg: Config, s: GameState, ui: UiState): string {
   const hereActs = all.filter(a => open(a) && activityHere(s, a.id));
   const elsewhere = all.filter(a => open(a) && !activityHere(s, a.id));
   const magicActs = cfg.data.activities.filter(a => isMagic(a) && s.knownElements.includes(String(a.params!.element))).map(a => row(a.id)).join("");
-  return `<div class="page">
+  return _t`<div class="page">
     <section class="sec"><button class="btn small" data-act="back-map" style="align-self:flex-start">← Harita</button>
       <h1>Çalış <span class="hand muted" style="font-size:20px">· ${esc(here(s).name)}</span></h1>
       <p class="lede">Oyunda 1 saat gerçekte 1 dakika. Aynı şeyi tekrarlamak giderek az kazandırır.</p></section>
     ${res ? `<div class="card flash"><span class="entry-title">${esc(res.title)}</span>${gainList(cfg, res.gains)}${res.note ? `<p class="muted" style="margin:0;font-size:14px">${esc(res.note)}</p>` : ""}</div>` : ""}
-    <section class="sec"><h2>Burada</h2><div>${hereActs.map(a => row(a.id)).join("") || `<p class="muted" style="margin:0">Burada yapılacak bir çalışma yok.</p>`}</div></section>
-    ${magicActs ? `<section class="sec"><h2>Büyü</h2><p class="muted" style="margin:0;font-size:14px">Büyü de bir beceri: tekrar ettikçe ustalaşırsın.</p><div>${magicActs}</div></section>` : ""}
-    ${elsewhere.length ? `<details class="sec elsewhere"><summary><h2 style="display:inline">Başka yerlerde</h2> <span class="muted">(${elsewhere.length})</span></summary>
+    <section class="sec"><h2>Burada</h2><div>${hereActs.map(a => row(a.id)).join("") || _t`<p class="muted" style="margin:0">Burada yapılacak bir çalışma yok.</p>`}</div></section>
+    ${magicActs ? _t`<section class="sec"><h2>Büyü</h2><p class="muted" style="margin:0;font-size:14px">Büyü de bir beceri: tekrar ettikçe ustalaşırsın.</p><div>${magicActs}</div></section>` : ""}
+    ${elsewhere.length ? _t`<details class="sec elsewhere"><summary><h2 style="display:inline">Başka yerlerde</h2> <span class="muted">(${elsewhere.length})</span></summary>
       <p class="muted" style="margin:0;font-size:14px">Öğretmen tanıdığına ders verir; ücret saat başı.</p><div>${elsewhere.map(a => row(a.id)).join("")}</div></details>` : ""}
-    ${hidden ? `<p class="tiny muted" style="margin:6px 0 0">Yeni yerlere vardıkça ${hidden} çalışma daha öğreneceksin.</p>` : ""}
+    ${hidden ? _t`<p class="tiny muted" style="margin:6px 0 0">Yeni yerlere vardıkça ${hidden} çalışma daha öğreneceksin.</p>` : ""}
   </div>`;
 }
 
@@ -427,10 +428,10 @@ export function sessionSheet(cfg: Config, s: GameState, actId: string): string {
   }).join("");
   const opts = SESSION_OPTIONS.map(o => {
     const p = planSession(cfg, s, actId, o.ms);
-    return `<button class="choice ${p.ok ? "" : "off"}" data-start="${o.ms}" ${p.ok ? "" : "disabled"}><b>${o.label}</b><span class="tiny muted">gerçekte ${fmtDur(o.ms / TIME_SCALE)}</span>
-      <span class="tiny">${p.ok ? `enerji −${Math.ceil(p.energy)}${p.fee ? ` · ${p.fee} bakır` : ""}` : esc(p.reason ?? "")}</span></button>`;
+    return _t`<button class="choice ${p.ok ? "" : "off"}" data-start="${o.ms}" ${p.ok ? "" : "disabled"}><b>${o.label}</b><span class="tiny muted">gerçekte ${fmtDur(o.ms / TIME_SCALE)}</span>
+      <span class="tiny">${p.ok ? _t`enerji −${Math.ceil(p.energy)}${p.fee ? _t` · ${p.fee} bakır` : ""}` : esc(p.reason ?? "")}</span></button>`;
   }).join("");
-  return `<p class="hand muted" style="margin:0">Ne kadar çalışacaksın?</p><h2>${esc(a.name)}</h2>
+  return _t`<p class="hand muted" style="margin:0">Ne kadar çalışacaksın?</p><h2>${esc(a.name)}</h2>
     ${a.desc ? `<p style="margin:0" class="muted">${esc(a.desc)}</p>` : ""}
     <div class="chips"><span class="tiny muted">Oyunda 1 saatte (gerçekte 1 dk):</span>${hourGain}</div>
     <div class="uses"><p class="hand muted" style="margin:0">Ne işe yarar?</p>${usesHtml(cfg, s, [...a.gains].sort((x, y) => y.w - x.w).slice(0, 4).map(g => g.attribute))}</div>
@@ -444,31 +445,31 @@ function sellList(cfg: Config, s: GameState): string {
   const ids = [...new Set(stacks(cfg, s).map(x => x.id))];
   const rows = ids.map(id => {
     const it = itemInfo(cfg, id); const c = canSell(cfg, s, id); const n = freeCount(cfg, s, id);
-    return `<div class="shop-item">${itemPic(id, 40)}<div><div class="nm">${esc(it.name)}${n > 1 ? ` <span class="muted tiny">×${n}</span>` : ""}</div><div class="muted tiny">${c.ok ? (dayFactor(s, s.location, id) > 1.1 ? "Bugün fiyatı iyi." : dayFactor(s, s.location, id) < 0.9 ? "Bugün fiyatı düşük." : "") : esc(c.reason ?? "")}</div></div>
+    return `<div class="shop-item">${itemPic(id, 40)}<div><div class="nm">${esc(it.name)}${n > 1 ? ` <span class="muted tiny">×${n}</span>` : ""}</div><div class="muted tiny">${c.ok ? (dayFactor(s, s.location, id) > 1.1 ? _t("Bugün fiyatı iyi.") : dayFactor(s, s.location, id) < 0.9 ? _t("Bugün fiyatı düşük.") : "") : esc(c.reason ?? "")}</div></div>
       <button class="btn small price" data-act="sell" data-id="${id}" ${c.ok ? "" : "disabled"}><span class="coin">${VITAL_ICONS.coin}</span>+${c.price}</button></div>`;
   }).join("");
-  return `<h3>Sat</h3><p class="muted tiny" style="margin:0">Fiyatlar her gün değişir; aynı maldan çok satarsan düşer. Şehir otu ve kürkü köyden iyi alır.</p>${rows || `<p class="muted" style="margin:0">Satacak bir şeyin yok.</p>`}`;
+  return _t`<h3>Sat</h3><p class="muted tiny" style="margin:0">Fiyatlar her gün değişir; aynı maldan çok satarsan düşer. Şehir otu ve kürkü köyden iyi alır.</p>${rows || _t`<p class="muted" style="margin:0">Satacak bir şeyin yok.</p>`}`;
 }
 
 /** Günlük küçük istekler (köylülerden). */
 function dailyCards(cfg: Config, s: GameState): string {
   const reqs = acik(s, "istek") ? dailyRequests(s) : [];
   if (!reqs.length) return "";
-  return `<section class="sec"><h2>Bugünün küçük istekleri</h2>${reqs.map(r => {
+  return _t`<section class="sec"><h2>Bugünün küçük istekleri</h2>${reqs.map(r => {
     const want = Object.entries(r.def.want).map(([k, n]) => `${itemPic(k, 22)} ${esc(itemInfo(cfg, k).name)} <b>${Math.min(n, s.inventory[k] ?? 0)}/${n}</b>`).join(" · ");
-    const act = r.done ? `<span class="hand" style="color:var(--green)">Getirdin ✓</span>`
-      : r.here && r.have ? `<button class="btn small primary" data-act="deliver" data-id="${r.def.id}">Ver</button>`
-      : r.here ? `<span class="muted tiny">Çantanda yeterince yok.</span>`
-      : `<button class="btn small blue" data-act="show-place" data-id="${r.place}">${esc(place(r.place)?.name ?? "")} · haritada göster</button>`;
-    return `<div class="entry${r.done ? " done" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(r.npcName)}</span><span class="kind-chip k-gunluk">Günlük</span></div>
-      <p style="margin:0">"${esc(r.def.text)}"</p><div class="want">${want}</div><div class="row"><span class="rl">${r.def.money} bakır${r.def.gift ? " ve hediye" : ""} · güven</span>${act}</div></div>`;
+    const act = r.done ? _t`<span class="hand" style="color:var(--green)">Getirdin ✓</span>`
+      : r.here && r.have ? _t`<button class="btn small primary" data-act="deliver" data-id="${r.def.id}">Ver</button>`
+      : r.here ? _t`<span class="muted tiny">Çantanda yeterince yok.</span>`
+      : _t`<button class="btn small blue" data-act="show-place" data-id="${r.place}">${esc(place(r.place)?.name ?? "")} · haritada göster</button>`;
+    return _t`<div class="entry${r.done ? " done" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(r.npcName)}</span><span class="kind-chip k-gunluk">Günlük</span></div>
+      <p style="margin:0">"${esc(r.def.text)}"</p><div class="want">${want}</div><div class="row"><span class="rl">${r.def.money} bakır${r.def.gift ? _t(" ve hediye") : ""} · güven</span>${act}</div></div>`;
   }).join("")}<p class="muted tiny" style="margin:0">İstekler her sabah yenilenir.</p></section>`;
 }
 
 /** Görevin türü: neyi takip edeceğin anlaşılsın. */
 export { questKind, type QuestKind } from "../engine/quests";
 import { questKind, type QuestKind } from "../engine/quests";
-export const KIND_NAMES: Record<QuestKind, string> = { ana: "Ana hikâye", hikaye: "Yan hikâye", yan: "Yan görev" };
+export const KIND_NAMES: Record<QuestKind, string> = { ana: _t("Ana hikâye"), hikaye: _t("Yan hikâye"), yan: _t("Yan görev") };
 const kindChip = (k: QuestKind) => `<span class="kind-chip k-${k}">${KIND_NAMES[k]}</span>`;
 
 /** Defter'in Görevler sayfası: açık, biten ve sıradaki işler; günlük istekler. */
@@ -485,52 +486,52 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
     const g = npc(q.def.giverNpc); const imp = cfg.importance(q.def.importance); const giver = cfg.giver(g.giver); const kind = questKind(q.def);
     let action = "";
     const giverAt = NPC_PLACE[q.def.giverNpc];
-    const goBtn = (pl: string) => `<button class="btn small blue" data-act="show-place" data-id="${pl}">${esc(place(pl)?.name ?? pl)} · haritada göster</button>`;
-    if (q.status === "yeni") action = s.location === giverAt ? `<button class="btn small" data-act="accept" data-id="${q.def.id}">Üstlen</button>` : `<span class="muted tiny">${esc(g.name)} ${esc(place(giverAt)?.name ?? "")} tarafında.</span>${goBtn(giverAt)}`;
+    const goBtn = (pl: string) => _t`<button class="btn small blue" data-act="show-place" data-id="${pl}">${esc(place(pl)?.name ?? pl)} · haritada göster</button>`;
+    if (q.status === "yeni") action = s.location === giverAt ? _t`<button class="btn small" data-act="accept" data-id="${q.def.id}">Üstlen</button>` : _t`<span class="muted tiny">${esc(g.name)} ${esc(place(giverAt)?.name ?? "")} tarafında.</span>${goBtn(giverAt)}`;
     if (q.status === "aktif") action = s.location !== q.def.at ? goBtn(q.def.at) : q.def.siege
-      ? `<button class="btn small red" data-act="fight" data-id="${q.def.id}" ${left < 30 ? "disabled" : ""}>Savunmaya geç</button>`
+      ? _t`<button class="btn small red" data-act="fight" data-id="${q.def.id}" ${left < 30 ? "disabled" : ""}>Savunmaya geç</button>`
       : q.def.battle
-      ? `<button class="btn small red" data-act="fight" data-id="${q.def.id}" ${left < 30 ? "disabled" : ""}>Meraya çık</button>`
-      : `<button class="btn small blue" data-act="walk" data-id="${q.def.id}" ${left < q.def.minutes ? "disabled" : ""}>${esc(q.def.doneText ?? "Yap")} (${q.def.minutes} dk)</button>`;
+      ? _t`<button class="btn small red" data-act="fight" data-id="${q.def.id}" ${left < 30 ? "disabled" : ""}>Meraya çık</button>`
+      : _t`<button class="btn small blue" data-act="walk" data-id="${q.def.id}" ${left < q.def.minutes ? "disabled" : ""}>${esc(q.def.doneText ?? _t("Yap"))} (${q.def.minutes} dk)</button>`;
     const reward = q.status === "bitti"
-      ? `<div class="hand green" style="color:var(--green)">Ödül: ${esc(q.def.rewards.note)}</div>`
-      : `<div style="font-size:14px" class="muted">${esc(giver?.name ?? "")} · ${esc(imp?.name ?? "")} iş. Ödülü verenin imkânı kadar olur.</div>${(() => { const hz = isinHazirligi(q.def.id); const sin = BASKINLAR[q.def.id]; return hz ? `<div class="hand green" style="color:var(--green);font-size:15px">Kurtlara hazırlık: ${esc(hz.etki)}</div>` : sin ? `<div class="hand" style="font-size:15px">Sınanan hazırlık: ${sin.map(id => `${esc(hazirlik(id).ad)} ${hazirlikVar(s, id) ? "✓" : "(sende yok)"}`).join(", ")}</div>` : ""; })()}`;
-    return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(q.def.title)}</span><span class="entry-meta">${q.status === "bitti" ? "tamamlandı" : q.status === "aktif" ? "üstlendin" : q.status === "kilitli" ? "kilitli" : "yeni"}</span></div>
+      ? _t`<div class="hand green" style="color:var(--green)">Ödül: ${esc(q.def.rewards.note)}</div>`
+      : _t`<div style="font-size:14px" class="muted">${esc(giver?.name ?? "")} · ${esc(imp?.name ?? "")} iş. Ödülü verenin imkânı kadar olur.</div>${(() => { const hz = isinHazirligi(q.def.id); const sin = BASKINLAR[q.def.id]; return hz ? _t`<div class="hand green" style="color:var(--green);font-size:15px">Kurtlara hazırlık: ${esc(hz.etki)}</div>` : sin ? _t`<div class="hand" style="font-size:15px">Sınanan hazırlık: ${sin.map(id => `${esc(hazirlik(id).ad)} ${hazirlikVar(s, id) ? "✓" : _t("(sende yok)")}`).join(", ")}</div>` : ""; })()}`;
+    return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(q.def.title)}</span><span class="entry-meta">${q.status === "bitti" ? _t("tamamlandı") : q.status === "aktif" ? _t("üstlendin") : q.status === "kilitli" ? "kilitli" : "yeni"}</span></div>
       <div class="chips" style="margin:0 0 2px">${kindChip(kind)}</div>
       <div class="person">${personPic(g, 40)}<div><div class="nm" style="font-size:19px">${esc(g.name)}</div><div class="rl">${esc(g.role)}</div></div></div>
       <p style="margin:0">${esc(q.def.text)}</p>${reward}
-      ${q.status === "bitti" ? `<div class="row"><button class="btn small" data-act="replay-quest" data-id="${q.def.id}">Tekrar oyna (deneme)</button></div>` : ""}
+      ${q.status === "bitti" ? _t`<div class="row"><button class="btn small" data-act="replay-quest" data-id="${q.def.id}">Tekrar oyna (deneme)</button></div>` : ""}
       ${q.status === "kilitli" ? `<div class="lock">${esc(q.reason ?? "")}</div>` : ""}<div class="row">${action}</div></div>`;
   };
-  const tabs: [string, string, number][] = [["acik", "Açık işler", open.length], ["biten", "Biten işler", closed.length], ["sonraki", "Sonraki iş", next.length]];
+  const tabs: [string, string, number][] = [["acik", _t("Açık işler"), open.length], ["biten", _t("Biten işler"), closed.length], ["sonraki", _t("Sonraki iş"), next.length]];
   const seg = `<div class="seg" role="tablist">${tabs.map(([id, n, c]) => `<button role="tab" class="${tab === id ? "on" : ""}" data-act="jobtab" data-id="${id}" aria-selected="${tab === id}">${n}${c ? ` <small>${c}</small>` : ""}</button>`).join("")}</div>`;
   const empty = (m: string) => `<p class="muted" style="margin:0">${m}</p>`;
-  const body = tab === "biten" ? `<section class="sec">${closed.map(card).join("") || empty("Henüz bitirdiğin bir iş yok.")}</section>`
-    : tab === "sonraki" ? `<section class="sec"><p class="muted tiny" style="margin:0">Henüz açılmamış işler. Önce yazan işi bitirince bunlar açılır.</p>${next.map(card).join("") || empty("Bilinen başka iş yok; insanlarla konuştukça yenileri çıkar.")}</section>`
-    : `<section class="sec"><p class="muted tiny" style="margin:0">${s.region && s.region !== "taspinar" ? "Önce bulunduğun yerin işleri." : "Önemli iş, veren için değerli bir şey demektir."}</p>${open.map(card).join("") || empty("Şu an açık bir iş yok. Köyü dolaş, insanlarla tanış.")}</section>${dailyCards(cfg, s)}`;
-  return `<section class="sec"><h2>Görevler</h2></section>${seg}${body}`;
+  const body = tab === "biten" ? `<section class="sec">${closed.map(card).join("") || empty(_t("Henüz bitirdiğin bir iş yok."))}</section>`
+    : tab === "sonraki" ? _t`<section class="sec"><p class="muted tiny" style="margin:0">Henüz açılmamış işler. Önce yazan işi bitirince bunlar açılır.</p>${next.map(card).join("") || empty(_t("Bilinen başka iş yok; insanlarla konuştukça yenileri çıkar."))}</section>`
+    : `<section class="sec"><p class="muted tiny" style="margin:0">${s.region && s.region !== "taspinar" ? _t("Önce bulunduğun yerin işleri.") : _t("Önemli iş, veren için değerli bir şey demektir.")}</p>${open.map(card).join("") || empty(_t("Şu an açık bir iş yok. Köyü dolaş, insanlarla tanış."))}</section>${dailyCards(cfg, s)}`;
+  return _t`<section class="sec"><h2>Görevler</h2></section>${seg}${body}`;
 }
 
 /** Pazar: Çanta'nın bir sekmesi. Pazarın olduğu yerde alış-satış, değilse en yakın pazara yönlendirme. */
 /** Bir eşyanın ne sağladığı (pazar ve el işinde de görünür); giyilebilirse şu an takılıyla farkı. */
 function saglarHtml(cfg: Config, s: GameState, id: string): string {
   const it = itemInfo(cfg, id); const gm = gearOf(id); const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
-  if (kor) sag.push(`koruma +${kor}`);
-  if (gm.dodge) sag.push(`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
+  if (kor) sag.push(_t`koruma +${kor}`);
+  if (gm.dodge) sag.push(_t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
   for (const [a, v] of Object.entries(gm.bonus ?? {})) sag.push(`${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`);
-  if (it.damage) sag.push(`vuruş ${it.damage}`);
-  if (it.satiety) sag.push(`tokluk +${it.satiety}`);
-  if (it.capacity) sag.push(`${it.capacity} göz`);
+  if (it.damage) sag.push(_t`vuruş ${it.damage}`);
+  if (it.satiety) sag.push(_t`tokluk +${it.satiety}`);
+  if (it.capacity) sag.push(_t`${it.capacity} göz`);
   let fark = ""; const yer = gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
-  if (yer) { const o = s.equipped[yer]; const d = kor - (o ? gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0 : 0); fark = o ? ` (şu an ${itemInfo(cfg, o).name}: ${d === 0 ? "aynı" : d > 0 ? "+" + d + " fazla" : -d + " eksik"})` : " (o yerin boş)"; }
-  return sag.length ? `<div class="tiny blue"><b>Sağladığı:</b> ${esc(sag.join(", "))}${esc(fark)}</div>` : "";
+  if (yer) { const o = s.equipped[yer]; const d = kor - (o ? gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0 : 0); fark = o ? _t` (şu an ${itemInfo(cfg, o).name}: ${d === 0 ? _t("aynı") : d > 0 ? "+" + d + " fazla" : -d + " eksik"})` : _t(" (o yerin boş)"); }
+  return sag.length ? _t`<div class="tiny blue"><b>Sağladığı:</b> ${esc(sag.join(", "))}${esc(fark)}</div>` : "";
 }
 export function pazarSection(cfg: Config, s: GameState): string {
   const market = MARKETS[s.location];
   if (!market) {
     const ids = Object.keys(MARKETS); const near = ids.find(id => (PLACES.find(p => p.id === id)?.region ?? "taspinar") === (s.region ?? "taspinar")) ?? ids[0];
     const nm = MARKETS[near]?.name ?? "pazar"; const pl = place(near)?.name ?? "";
-    return `<section class="sec"><h2>Pazar</h2><p style="margin:0">Burada pazar yok.</p><p class="muted" style="margin:0">Alıp satmak istersen <b>${esc(pl)}</b> (${esc(nm)}) tarafına git.</p>
+    return _t`<section class="sec"><h2>Pazar</h2><p style="margin:0">Burada pazar yok.</p><p class="muted" style="margin:0">Alıp satmak istersen <b>${esc(pl)}</b> (${esc(nm)}) tarafına git.</p>
       <div class="row"><button class="btn small blue" data-act="show-place" data-id="${near}">${esc(pl)} · haritada göster</button></div></section>`;
   }
   const shop = market.items.map(id => {
@@ -538,7 +539,7 @@ export function pazarSection(cfg: Config, s: GameState): string {
     return `<div class="shop-item">${itemPic(id, 40)}<div><div class="nm">${esc(it.name)}</div><div class="muted tiny">${esc(it.desc)}</div>${saglarHtml(cfg, s, id)}</div>
       <button class="btn small price" data-act="buy" data-id="${id}" ${s.money < (it.price ?? 0) ? "disabled" : ""}><span class="coin">${VITAL_ICONS.coin}</span>${it.price}</button></div>`;
   }).join("");
-  return `<section class="sec"><div class="entry-head"><h2>${esc(market.name)}</h2><span class="hand">${s.money} bakır</span></div><h3>Al</h3><div>${shop}</div>${sellList(cfg, s)}</section>`;
+  return _t`<section class="sec"><div class="entry-head"><h2>${esc(market.name)}</h2><span class="hand">${s.money} bakır</span></div><h3>Al</h3><div>${shop}</div>${sellList(cfg, s)}</section>`;
 }
 
 /** El işi sayfasının gövdesi: mühendislik atölyesi (kalıcı yapılar) ve eşya yapımı. */
@@ -548,18 +549,18 @@ function craftingSection(cfg: Config, s: GameState, craftsHtml: string): string 
   const structs = STRUCTURES.map(d => {
     const y = yapiOf(s, d.id); const chk = canBuild(cfg, s, d.id); const need = upgradeNeed(s, d.id); const cu = canUpgrade(cfg, s, d.id);
     const lv = levelOf(s, d.id);
-    return `<div class="entry struct"><div class="item-detail">${structPic(d.id, 56) || STRUCT_ICONS[d.icon]}<div style="flex:1;min-width:0">
+    return _t`<div class="entry struct"><div class="item-detail">${structPic(d.id, 56) || STRUCT_ICONS[d.icon]}<div style="flex:1;min-width:0">
       <div class="entry-head"><span class="entry-title">${esc(d.name)}</span><span class="entry-meta">${y.n} adet · seviye ${lv}/${d.maxLv}</span></div>
       <div class="muted tiny">${esc(d.desc)}</div><div class="tiny" style="margin:2px 0"><b>Şimdi:</b> ${esc(d.effect(lv))}</div>
       <div class="chips">${chips(d.cost)}<span class="chip">${d.minutes} dk</span>${Object.entries(d.skill).map(([a, v]) => `<span class="chip ${(s.attrs[a]?.level ?? 0) >= v ? "" : "miss"}">${esc(cfg.attr.get(a)?.name ?? a)} ${v}</span>`).join("")}</div>
       <div class="row" style="margin-top:6px"><button class="btn small" data-act="build" data-id="${d.id}" ${chk.ok ? "" : "disabled"}>Yap</button>
-        <button class="btn small" data-act="upgrade" data-id="${d.id}" ${cu.ok ? "" : "disabled"}>${need ? `Geliştir → ${need.lv + 1}` : "Tam seviye"}</button>
+        <button class="btn small" data-act="upgrade" data-id="${d.id}" ${cu.ok ? "" : "disabled"}>${need ? _t`Geliştir → ${need.lv + 1}` : _t("Tam seviye")}</button>
         <button class="btn small red" data-act="dismantle" data-id="${d.id}" ${y.n > 0 ? "" : "disabled"}>Sök (%${Math.round(REFUND * 100)} geri)</button></div>
-      ${!chk.ok ? `<div class="tiny red">Yapmak için: ${esc(chk.reason ?? "")}</div>` : ""}
-      ${need ? `<div class="tiny muted">Geliştirme: ${chips(need.cost)} · mühendislik ${need.eng}${!cu.ok && y.n > 0 ? ` <span class="red">(${esc(cu.reason ?? "")})</span>` : ""}</div>` : ""}
+      ${!chk.ok ? _t`<div class="tiny red">Yapmak için: ${esc(chk.reason ?? "")}</div>` : ""}
+      ${need ? _t`<div class="tiny muted">Geliştirme: ${chips(need.cost)} · mühendislik ${need.eng}${!cu.ok && y.n > 0 ? ` <span class="red">(${esc(cu.reason ?? "")})</span>` : ""}</div>` : ""}
     </div></div></div>`;
   }).join("");
-  return `<section class="sec"><h2>Mühendislik</h2><p class="muted tiny" style="margin:0">Barikat ve tuzaklar tükenmez; savaştan sonra yine senindir. Dilersen sökersin, malzemesi geri gelir; geliştirdiğin seviye türde kalır.
+  return _t`<section class="sec"><h2>Mühendislik</h2><p class="muted tiny" style="margin:0">Barikat ve tuzaklar tükenmez; savaştan sonra yine senindir. Dilersen sökersin, malzemesi geri gelir; geliştirdiğin seviye türde kalır.
     Gelecekte kuşatma silahları da burada yapılacak.</p><p class="hand blue" style="margin:0">Mühendislik düzeyi: <b>${eng.toFixed(1)}</b> <span class="muted tiny">(el becerisi, taktik, gözlem, güç)</span></p>${structs}</section>
   <section class="sec"><h2>Eşya yapımı</h2><p class="muted tiny" style="margin:0">Malzemen ve becerin yetiyorsa kendin yap.</p>${craftsHtml}</section>`;
 }
@@ -572,25 +573,25 @@ function petPage(_cfg: Config, s: GameState): string {
     const f = fillPet(pet); const sleepy = 6 + s.minute / 60 >= 21 || f.energy < 20; const hungry = f.satiety < 20;
     return `<div class="pet-stage ${sleepy ? "sleepy" : hungry ? "still" : ""}"><div class="pet-walk"><div class="pet-bob">${petArt(pet.id, 120, sleepy || hungry ? "dur" : "yuru", ENEMIES[pet.id]?.tint ?? "")}</div></div>${sleepy ? `<i class="zz">z z z</i>` : ""}</div>`;
   };
-  let main = `<section class="sec"><h2>Evcil hayvan</h2><p class="muted tiny" style="margin:0">Bir seferde tek hayvan yanında gezer${slots ? `; evin ${slots} hayvanlık yer veriyor.` : ". Bir evin olursa diğerleri orada yaşar."}</p></section>`;
+  let main = _t`<section class="sec"><h2>Evcil hayvan</h2><p class="muted tiny" style="margin:0">Bir seferde tek hayvan yanında gezer${slots ? _t`; evin ${slots} hayvanlık yer veriyor.` : _t(". Bir evin olursa diğerleri orada yaşar.")}</p></section>`;
   if (p) {
     const f = fillPet(p); const t = petType(p.id);
-    main += `<section class="sec">${stage(p)}
+    main += _t`<section class="sec">${stage(p)}
       <div class="entry-head"><span class="entry-title" style="font-size:26px">${esc(p.name)}</span><span class="entry-meta">${esc(t.species)} · ${esc(t.role)} · ${moodWord(p)}</span></div>
       <p class="hand blue" style="margin:0">${esc(doing(s, p))}</p>
-      ${bar("Tokluk", f.satiety, "var(--green)")}${bar("Keyif", f.mood, "#B07A1E")}${bar("Enerji", f.energy, "var(--blue)")}${bar("Bağ", p.bond, "var(--red)")}
+      ${bar(_t("Tokluk"), f.satiety, "var(--green)")}${bar(_t("Keyif"), f.mood, "#B07A1E")}${bar(_t("Enerji"), f.energy, "var(--blue)")}${bar(_t("Bağ"), p.bond, "var(--red)")}
       <p class="tiny muted" style="margin:0">${esc(t.desc)} Etkisi: ${Math.round(petMul(s) * 100)}% (tok ve keyifliyse tam çalışır).</p>
       <div class="row"><button class="btn small primary" data-act="pet-feed">Besle</button><button class="btn small" data-act="pet-caress">Sev</button><button class="btn small" data-act="pet-play">Oyna (30 dk)</button><button class="btn small" data-act="pet-rename">Adı değiştir</button></div>
-      <h3>Yetenekler</h3>${perksOf(p).map(x => `<div class="perk ${x.on ? "on" : ""}"><b>${x.on ? "✓" : "bağ " + x.bond}</b><span>${esc(x.text)}</span></div>`).join("")}
-      <div class="row">${slots ? `<button class="btn small" data-act="pet-home" ${at && homePets(s).length < slots ? "" : "disabled"}>Evde bırak</button>` : ""}<button class="btn small red" data-act="pet-release">Salıver</button></div>
-      ${slots && !at ? `<p class="tiny muted" style="margin:0">Değiştirmek için evinde olmalısın.</p>` : ""}</section>`;
-  } else main += `<section class="sec"><p class="hand blue" style="margin:0">Yanında evcil hayvan yok.</p></section>`;
+      <h3>Yetenekler</h3>${perksOf(p).map(x => `<div class="perk ${x.on ? "on" : ""}"><b>${x.on ? "✓" : _t("bağ ") + x.bond}</b><span>${esc(x.text)}</span></div>`).join("")}
+      <div class="row">${slots ? _t`<button class="btn small" data-act="pet-home" ${at && homePets(s).length < slots ? "" : "disabled"}>Evde bırak</button>` : ""}<button class="btn small red" data-act="pet-release">Salıver</button></div>
+      ${slots && !at ? _t`<p class="tiny muted" style="margin:0">Değiştirmek için evinde olmalısın.</p>` : ""}</section>`;
+  } else main += _t`<section class="sec"><p class="hand blue" style="margin:0">Yanında evcil hayvan yok.</p></section>`;
   const home = homePets(s);
-  if (home.length) main += `<section class="sec"><h2>Evde yaşayanlar</h2>${home.map((h, i) => { const f = fillPet(h); const t = petType(h.id);
-    return `<div class="card"><div class="item-detail">${petArt(h.id, 56, "dur", ENEMIES[h.id]?.tint ?? "")}<div style="flex:1;min-width:0"><div class="entry-head"><span class="entry-title">${esc(h.name)}</span><span class="entry-meta">${esc(t.species)} · ${moodWord(h)}</span></div>
+  if (home.length) main += _t`<section class="sec"><h2>Evde yaşayanlar</h2>${home.map((h, i) => { const f = fillPet(h); const t = petType(h.id);
+    return _t`<div class="card"><div class="item-detail">${petArt(h.id, 56, "dur", ENEMIES[h.id]?.tint ?? "")}<div style="flex:1;min-width:0"><div class="entry-head"><span class="entry-title">${esc(h.name)}</span><span class="entry-meta">${esc(t.species)} · ${moodWord(h)}</span></div>
       <div class="tiny muted">tokluk ${Math.round(f.satiety)} · keyif ${Math.round(f.mood)} · bağ ${Math.floor(h.bond)}</div><div class="row" style="margin-top:6px"><button class="btn small" data-act="pet-swap" data-id="${i}" ${at ? "" : "disabled"}>Yanıma al</button></div></div></div></div>`; }).join("")}</section>`;
   const shops = Object.values(PET_TYPES).filter(x => x.shop);
-  main += `<section class="sec"><h2>Yavru bulmak</h2><p class="muted tiny" style="margin:0">Yavruları ilgili yerlerde bulursun; bir sorun çıkmaması için önce yer ayırmalısın.</p>${shops.map(x => `<div class="entry"><div class="item-detail">${petArt(x.id, 44, "dur", ENEMIES[x.id]?.tint ?? "")}<div><div class="entry-head"><span class="entry-title">${esc(x.species)}</span><span class="entry-meta">${x.price} bakır</span></div><div class="tiny muted">${esc(x.role)} · ${esc(x.desc)}</div><div class="tiny">Nerede: ${esc(place(x.shop!)?.name ?? x.shop!)}</div></div></div></div>`).join("")}</section>`;
+  main += _t`<section class="sec"><h2>Yavru bulmak</h2><p class="muted tiny" style="margin:0">Yavruları ilgili yerlerde bulursun; bir sorun çıkmaması için önce yer ayırmalısın.</p>${shops.map(x => _t`<div class="entry"><div class="item-detail">${petArt(x.id, 44, "dur", ENEMIES[x.id]?.tint ?? "")}<div><div class="entry-head"><span class="entry-title">${esc(x.species)}</span><span class="entry-meta">${x.price} bakır</span></div><div class="tiny muted">${esc(x.role)} · ${esc(x.desc)}</div><div class="tiny">Nerede: ${esc(place(x.shop!)?.name ?? x.shop!)}</div></div></div></div>`).join("")}</section>`;
   return main;
 }
 
@@ -611,7 +612,7 @@ function dovmeBody(s: GameState, ui: UiState): string {
   const nokta = YERLER.map((y, i) => {
     const d = dol.find(x => x.yer === y.id); const kilit = i >= acik; const sec = ui.dovmeYer === y.id;
     const ic = d ? (d.kalip === "lonca" ? `<b style="color:${renkOf(d)}">L</b>` : [...(d.els ?? []), ...(d.form ? ["f_" + d.form] : [])].map(r => runeSvg(r, 16, r.startsWith("f_") ? renkOf(d) : ELEMENT_RENK[r])).join("")) : kilit ? "" : "+";
-    return `<button class="dv-slot ${d ? "full" : ""} ${kilit ? "lock" : ""} ${sec ? "sel" : ""}" style="left:${y.x}%;top:${y.y}%" ${kilit ? "disabled" : ""} data-act="dovme-yer" data-id="${y.id}" aria-label="${esc(y.ad)}${d ? " dolu" : kilit ? " kilitli" : " boş"}">${ic}</button>`;
+    return `<button class="dv-slot ${d ? "full" : ""} ${kilit ? "lock" : ""} ${sec ? "sel" : ""}" style="left:${y.x}%;top:${y.y}%" ${kilit ? "disabled" : ""} data-act="dovme-yer" data-id="${y.id}" aria-label="${esc(y.ad)}${d ? " dolu" : kilit ? " kilitli" : _t(" boş")}">${ic}</button>`;
   }).join("");
   return `<div class="dv-wrap">${svg}${nokta}</div>`;
 }
@@ -619,18 +620,18 @@ function dovmeBody(s: GameState, ui: UiState): string {
 function dovmePage(s: GameState, ui: UiState = {}): string {
   const yer = YERLER.find(y => y.id === ui.dovmeYer && YERLER.indexOf(y) < yerSayisi(s)); const d = yer ? dovmeler(s).find(x => x.yer === yer.id) : undefined;
   const orada = s.location === DOVMECI_YER;
-  const adi = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? "Lonca kalıbı" : `Kendi rünün: ${[...(x.els ?? []).map(e => RUNES[e]?.name ?? e), ...(x.form ? [RUNES["f_" + x.form]?.name ?? x.form] : [])].join(" + ") || "işaretsiz"}`;
-  const etki = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? "Hızlı güç; her gün dünyaya borç yazar." : x.els?.length ? (x.form ? `Bu diziye uyan büyüde +%${Math.round(DOVME_BUYU * 100)} güç ve iki kat gelişim puanı (gün geçtikçe tavana yürür).` : `Bu elementin her büyüsünde +%${Math.round(DOVME_ELEMENT * 100)} güç (gün geçtikçe tavana yürür).`) : "Yavaş başlar, günle güçlenir; borçsuz.";
-  let panel = `<p class="muted tiny" style="margin:6px 0 0">${yerSayisi(s) ? "Vücutta bir yere dokun." : "Henüz dövme yeri açılmadı."}</p>`;
-  if (yer && d) panel = `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(yer.ad)}: ${esc(adi(d))}</span><span class="tiny muted">+${dovmeGuc(s, d).toFixed(1)} güç</span></div><div class="tiny muted">${esc(etki(d))}</div>${d.kalip === "lonca" && loncaSonme(s) < 1 ? `<div class="tiny red">Kalıp sönüyor: gücünü Büyük Ocak\'tan çekiyordu, Ocak zayıfladıkça sönüyor. Yerine kendi rününü yazabilirsin.</div>` : ""}${orada ? `<button class="chip" data-act="dovme-sil" data-id="${d.id}">Sil (${SILME_FIYAT} bakır)</button>` : ""}</div>`;
-  else if (yer) panel = `<div class="entry"><div class="entry-title">${esc(yer.ad)} boş</div>${orada ? `<div class="chips"><button class="chip" data-act="dovme-ciz">Kendi rünün: çiz (${FIYAT.kendi} bakır)</button><button class="chip" data-act="dovme-yap" data-id="lonca">Lonca kalıbı (${FIYAT.lonca} bakır)</button></div><p class="tiny muted" style="margin:4px 0 0">Kendi rünün: bildiğin bir elementi çiz (yalnız ateş: bütün ateş büyülerine +%${Math.round(DOVME_ELEMENT * 100)}), sonra biçim ekle (ateş + hilal: Ateş topu +%${Math.round(DOVME_BUYU * 100)}, iki kat gelişim).</p>` : `<p class="tiny muted" style="margin:4px 0 0">Dövmeci Karaçam'da.</p>`}</div>`;
-  const ozet = dovmeler(s).filter(x => !yer || x.yer !== yer.id).map(x => `<div class="tiny muted">${esc(YERLER.find(y => y.id === x.yer)?.ad ?? "Eski dövme")}: ${esc(adi(x))}</div>`).join("");
-  return `<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${dovmeBody(s, ui)}${panel}${ozet}</section>`;
+  const adi = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? _t("Lonca kalıbı") : _t`Kendi rünün: ${[...(x.els ?? []).map(e => RUNES[e]?.name ?? e), ...(x.form ? [RUNES["f_" + x.form]?.name ?? x.form] : [])].join(" + ") || _t("işaretsiz")}`;
+  const etki = (x: NonNullable<typeof d>) => x.kalip === "lonca" ? _t("Hızlı güç; her gün dünyaya borç yazar.") : x.els?.length ? (x.form ? _t`Bu diziye uyan büyüde +%${Math.round(DOVME_BUYU * 100)} güç ve iki kat gelişim puanı (gün geçtikçe tavana yürür).` : _t`Bu elementin her büyüsünde +%${Math.round(DOVME_ELEMENT * 100)} güç (gün geçtikçe tavana yürür).`) : _t("Yavaş başlar, günle güçlenir; borçsuz.");
+  let panel = `<p class="muted tiny" style="margin:6px 0 0">${yerSayisi(s) ? _t("Vücutta bir yere dokun.") : _t("Henüz dövme yeri açılmadı.")}</p>`;
+  if (yer && d) panel = _t`<div class="entry"><div class="entry-head"><span class="entry-title">${esc(yer.ad)}: ${esc(adi(d))}</span><span class="tiny muted">+${dovmeGuc(s, d).toFixed(1)} güç</span></div><div class="tiny muted">${esc(etki(d))}</div>${d.kalip === "lonca" && loncaSonme(s) < 1 ? _t`<div class="tiny red">Kalıp sönüyor: gücünü Büyük Ocak\'tan çekiyordu, Ocak zayıfladıkça sönüyor. Yerine kendi rününü yazabilirsin.</div>` : ""}${orada ? _t`<button class="chip" data-act="dovme-sil" data-id="${d.id}">Sil (${SILME_FIYAT} bakır)</button>` : ""}</div>`;
+  else if (yer) panel = _t`<div class="entry"><div class="entry-title">${esc(yer.ad)} boş</div>${orada ? _t`<div class="chips"><button class="chip" data-act="dovme-ciz">Kendi rünün: çiz (${FIYAT.kendi} bakır)</button><button class="chip" data-act="dovme-yap" data-id="lonca">Lonca kalıbı (${FIYAT.lonca} bakır)</button></div><p class="tiny muted" style="margin:4px 0 0">Kendi rünün: bildiğin bir elementi çiz (yalnız ateş: bütün ateş büyülerine +%${Math.round(DOVME_ELEMENT * 100)}), sonra biçim ekle (ateş + hilal: Ateş topu +%${Math.round(DOVME_BUYU * 100)}, iki kat gelişim).</p>` : _t`<p class="tiny muted" style="margin:4px 0 0">Dövmeci Karaçam'da.</p>`}</div>`;
+  const ozet = dovmeler(s).filter(x => !yer || x.yer !== yer.id).map(x => `<div class="tiny muted">${esc(YERLER.find(y => y.id === x.yer)?.ad ?? _t("Eski dövme"))}: ${esc(adi(x))}</div>`).join("");
+  return _t`<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${dovmeBody(s, ui)}${panel}${ozet}</section>`;
 }
 /** Büyüye kendi adını ver (rün stüdyosu). */
 function adHtml(s: GameState, id: string): string {
   if (!s.knownElements.length) return "";
-  return `<div class="row" style="gap:6px;margin-top:6px"><input id="ad-${id}" type="text" maxlength="16" placeholder="Kendi adın" value="${esc(s.adlar?.[id] ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="ad-ver" data-id="${id}">Adlandır</button></div>`;
+  return _t`<div class="row" style="gap:6px;margin-top:6px"><input id="ad-${id}" type="text" maxlength="16" placeholder="Kendi adın" value="${esc(s.adlar?.[id] ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="ad-ver" data-id="${id}">Adlandır</button></div>`;
 }
 /** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
 function kaynakHtml(s: GameState): string {
@@ -638,33 +639,33 @@ function kaynakHtml(s: GameState): string {
   const cur = kaynakId(s); const ac = (k: Kural) => kuralAcik(s, k);
   const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
   const kurallar: { k: Kural; chip: string; not: string }[] = [
-    { k: "ver", chip: `<button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>`, not: "VER: gücü %10 kısar, borcun yarısını öder." },
-    { k: "tut", chip: `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button>`, not: "TUT: %20 güçlü, borç ×1,5." },
-    { k: "bagla", chip: `<button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>`, not: "BAĞLA: alan %30 büyür, borç ×1,2." },
-    { k: "eger", chip: `<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? "ıslak" : s.eger === "c_yanik" ? "yanık" : "yok"}</button>`, not: "EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85." },
-    { k: "don", chip: `<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>`, not: "DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2." },
+    { k: "ver", chip: _t`<button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>`, not: _t("VER: gücü %10 kısar, borcun yarısını öder.") },
+    { k: "tut", chip: `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button>`, not: _t("TUT: %20 güçlü, borç ×1,5.") },
+    { k: "bagla", chip: _t`<button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>`, not: _t("BAĞLA: alan %30 büyür, borç ×1,2.") },
+    { k: "eger", chip: _t`<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? _t("ıslak") : s.eger === "c_yanik" ? _t("yanık") : "yok"}</button>`, not: _t("EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85.") },
+    { k: "don", chip: _t`<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>`, not: _t("DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2.") },
   ];
   const acik = kurallar.filter(x => ac(x.k)); const kapali = kurallar.length - acik.length;
-  return `<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? ` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
+  return _t`<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? _t` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
 }
 /** Büyünün seviye çubuğu ve yetenekleri: açılanlar koyu, kilitliler soluk. */
 function gelisimHtml(s: GameState, id: string): string {
   const puan = buyuPuan(s, id), sv = svOf(puan), yet = yetenekler(id);
   const sonraki = sv < SV_MAX ? ESIK[sv] : 0; const oran = sv >= SV_MAX ? 1 : (puan - ESIK[sv - 1]) / (ESIK[sv] - ESIK[sv - 1]);
-  const satir = yet.map((y, i) => `<li class="${sv >= i + 2 ? "" : "muted"}"><b>Sv${i + 2}</b> ${esc(y.ad)}: ${esc(y.not)}</li>`).join("");
-  return `<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? "en üst" : `${puan}/${sonraki}`}</span></div><ul class="gel-list tiny">${satir}</ul></div>`;
+  const satir = yet.map((y, i) => _t`<li class="${sv >= i + 2 ? "" : "muted"}"><b>Sv${i + 2}</b> ${esc(y.ad)}: ${esc(y.not)}</li>`).join("");
+  return _t`<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? _t("en üst") : `${puan}/${sonraki}`}</span></div><ul class="gel-list tiny">${satir}</ul></div>`;
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
   const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${q ? seqHtml(q.els, q.form) : `<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}${adHtml(s, o.spell.id)}</div>`; }).join("");
+    ${q ? seqHtml(q.els, q.form) : _t`<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}${adHtml(s, o.spell.id)}</div>`; }).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");
   const formChips = FORMS.map(f => `<button class="chip ${e.form === f.id ? "on" : ""}" data-act="exp-form" data-id="${f.id}">${runeSvg("f_" + f.id, 20)} ${esc(f.name)}</button>`).join("");
-  return `<section class="sec"><h2>Büyüler</h2>
+  return _t`<section class="sec"><h2>Büyüler</h2>
     <p class="muted tiny" style="margin:0">Savaşta "Büyü çiz" ile maddenin işaretlerini, en sonda biçimin işaretini çizersin. Savaşta dizi görünmez: aklında tut.
-    Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${rows || `<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>
+    Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${rows || _t`<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>
     ${kaynakHtml(s)}
     ${isaretHtml(s)}
     ${riddlesHtml(s)}
@@ -672,7 +673,7 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
       Doğru dizi hemen tutmaz: her deneme büyünün kavrayış bedelinden ~${deneyKazanc(s)} öder (analiz ve odak arttırır); bedel dolunca deftere yazılır.
       O büyünün rün işaretini okuduysan bedel üçte bire iner. Uymayan dizi söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
       ${yarimHtml(cfg, s)}
-      ${kuralAcik(s, "cevirmen") ? `<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
+      ${kuralAcik(s, "cevirmen") ? _t`<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
       ${e.cevri ? `<p class="tiny muted" style="margin:4px 0 0">${esc(e.cevri)}</p>` : ""}
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>
@@ -682,22 +683,22 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
 /** Yarım kalan deneyler: hangi dizide ne kadar kavrayış birikti. */
 function yarimHtml(cfg: Config, s: GameState): string {
   const rows = Object.entries(s.deney ?? {}).filter(([id]) => !(s.spellbook ?? []).includes(id)).map(([id, n]) => { const q = spellSequence(id); const total = deneyBedeli(s, id);
-    return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:18px">${esc(cfg.spell.get(id)?.name ?? "Adsız büyü")}</span><span class="entry-meta">${n}/${total}${isaretOkundu(s, id) ? " · işaret okundu" : ""}</span></div>
+    return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:18px">${esc(cfg.spell.get(id)?.name ?? _t("Adsız büyü"))}</span><span class="entry-meta">${n}/${total}${isaretOkundu(s, id) ? _t(" · işaret okundu") : ""}</span></div>
       <div class="gb"><div class="gf" style="width:${Math.round(n / total * 100)}%;background:var(--blue)"></div></div>${q ? seqHtml(q.els, q.form) : ""}</div>`; }).join("");
-  return rows ? `<h3>Yarım kalan deneyler</h3>${rows}` : "";
+  return rows ? _t`<h3>Yarım kalan deneyler</h3>${rows}` : "";
 }
 /** Okuduğun rün işaretleri: kısa not ve gösterdiği dizi. */
 function isaretHtml(s: GameState): string {
   const rows = ISARETLER.filter(i => okundu(s, i.id)).map(i => { const m = matterOf(i.els).matter; const id = m ? cellSpellId(m, i.bicim as never) : null; const q = id ? spellSequence(id) : null;
     return `<div class="page-sheet"><div class="ttl">${esc(i.ad)} <span class="muted tiny">${esc(place(i.yer)?.name ?? i.yer)}</span></div><p class="tiny" style="margin:0">${esc(i.metin)}</p>${q ? seqHtml(q.els, q.form) : ""}</div>`; }).join("");
   if (!rows) return "";
-  return `<section class="sec"><h2>Okuduğum işaretler <span class="muted tiny">${okunanSayi(s)}/${ISARETLER.length}</span></h2>${rows}</section>`;
+  return _t`<section class="sec"><h2>Okuduğum işaretler <span class="muted tiny">${okunanSayi(s)}/${ISARETLER.length}</span></h2>${rows}</section>`;
 }
 function riddlesHtml(s: GameState): string {
   const found = MOTHER_PAGES.filter(p => pageFound(s, p.id)); const waiting = pagesWaiting(s);
   if (!found.length && !waiting.length) return "";
   const rows = found.map(p => { const ok = pageSolved(s, p); return `<div class="page-sheet"><div class="ttl">${ok ? "✓ " : ""}${esc(p.giver)}</div>
-    <p class="hand blue" style="margin:0">${esc(p.riddle)}</p>${ok ? `<p class="tiny green" style="margin:0">Çözdün.</p>` : ""}</div>`; }).join("");
-  return `<section class="sec"><h2>Annenin bilmeceleri <span class="muted tiny">${found.filter(p => pageSolved(s, p)).length}/${MOTHER_PAGES.length}</span></h2>${rows}
-    ${waiting.length ? `<p class="tiny muted" style="margin:0">Bekleyen sayfa: ${waiting.map(p => esc(p.giver)).join(", ")}. Haritada yerine git.</p>` : ""}</section>`;
+    <p class="hand blue" style="margin:0">${esc(p.riddle)}</p>${ok ? _t`<p class="tiny green" style="margin:0">Çözdün.</p>` : ""}</div>`; }).join("");
+  return _t`<section class="sec"><h2>Annenin bilmeceleri <span class="muted tiny">${found.filter(p => pageSolved(s, p)).length}/${MOTHER_PAGES.length}</span></h2>${rows}
+    ${waiting.length ? _t`<p class="tiny muted" style="margin:0">Bekleyen sayfa: ${waiting.map(p => esc(p.giver)).join(", ")}. Haritada yerine git.</p>` : ""}</section>`;
 }

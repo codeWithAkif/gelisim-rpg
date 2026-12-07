@@ -1,4 +1,5 @@
 // Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { Session } from "./session";
 import type { Journey } from "./journey";
@@ -99,7 +100,7 @@ export function newGame(cfg: Config, seed = Date.now() % 2147483647): GameState 
     version: SAVE_VERSION, seed, day: 1, minute: 60, energy: 90, satiety: 70, money: 6,
     region: "taspinar", location: "yayla", attrs, rep: {}, inventory: { ekmek: 1, degnek: 1, bez_torba: 1 },
     equipped: { weapon: "degnek", bag: "bez_torba" }, familiarity: { degnek: 30 }, quests: {}, metNpcs: [],
-    hp: 0, journal: {}, name: "Yolcu", introDone: false, knownElements: [], mana: -1,
+    hp: 0, journal: {}, name: _t("Yolcu"), introDone: false, knownElements: [], mana: -1,
     story: { reached: [], flags: { acilim_v1: 1 } }, log: [], seen: ["yayla", "zehra_evi", "koru"], collection: {},
   };
   return s;
@@ -119,7 +120,7 @@ export function migrate(cfg: Config, s: GameState): GameState {
   s.location ??= "koy_meydani"; // eski kayıtlar köyde
   if (!s.equipped.bag) { s.equipped.bag = "bez_torba"; s.inventory.bez_torba = (s.inventory.bez_torba ?? 0) + 1; }
   normalizeGear(s);
-  s.name ??= "Yolcu";
+  s.name ??= _t("Yolcu");
   // eski kayıtlar: açılışı zaten geçmiş say
   s.introDone ??= true;
   s.knownElements ??= [];
