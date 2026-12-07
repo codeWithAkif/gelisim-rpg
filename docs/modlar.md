@@ -279,6 +279,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Şimşek | `engine/spellfx.ts` `boltStyle` | **zincir** kahramanın elinden çıkar, hedeften hedefe atlar; **yıldırım** üstten aşağı düşer; duvar biçimi şerit olarak kalır |
 | Ateş | `ui/fire-fx.ts` | alev çizimi ortak; yanma: tutuşur, birkaç saniye belirli hasar yer |
 | Atılan top | `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider; düştüğü yerdeki görüntü, sayılar ve tepkiler top inince çıkar (harabe yandan görünüşte, kendi uçuşu var) |
+| Kazık barikat | `engine/siege.ts` `placeBarricade`, `engine/nobet.ts` `placeBarLine`; çizim `ui/kazik-ciz.ts` | sürükleyerek çizilir (yön ve boy çizgiden, nöbette 5-20 birim); iki kütük, düşmana eğik sivri kazıklar; hasar aldıkça kazık eksilir. Kısa dokunuş kurulu olanı kaldırır |
 | Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
 | Nişan önizlemesi | her sahnede | atılan büyüde ok ve düşeceği yer; duvarda çizgi |

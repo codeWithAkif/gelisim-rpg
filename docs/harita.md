@@ -117,8 +117,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   eslikKervan:16, eslikDusman:18, eslikPlan:24, kervanlaGit:35, eslikPusuSonuc:58, eslikVaris:69
 - **magic.ts** (218 satır)
   SPELL_FX:19, baseElements:38, hexRange:44, hexArea:45, SpellOption:48, spellOptions:50, areaHexes:75, SpellPreview:81, previewSpell:82, castSpell:111, failedCast:205, kilitliBuyular:212, kilitliHtml:215
-- **nobet.ts** (633 satır)
-  NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, STAT_NAMES:54, upgradeCost:55, Card:58, CARDS:59, NFoe:88, Shot:89, NFx:90, Nobet:94, Bar:114, Trap:115, BAR_LEN:116, createNobet:118, statValue:137, buyUpgrade:138, availableCards:148, rerollCards:171, canCallWave:181, callWave:182, SUPPLIES:187, useSupply:188, pickCard:192, placePet:214, petGuard:219, SpellKind:221, SpellId:222, NSpell:223, NLine:225, SPELL_KIND:227, addNobetSpell:250, spellReady:258, NobetAim:264, nobetAim:265 … (+21)
+- **nobet.ts** (654 satır)
+  NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, ATIS_TAVAN:55, HASAR_ADIM:58, buyuHasar:60, STAT_NAMES:61, upgradeCost:62, Card:65, CARDS:66, NFoe:95, Shot:96, NFx:97, Nobet:101, Bar:121, Trap:122, BAR_LEN:123, createNobet:125, statValue:144, buyUpgrade:145, availableCards:155, rerollCards:178, canCallWave:188, callWave:189, SUPPLIES:194, useSupply:195, pickCard:199, placePet:221, petGuard:226, SpellKind:228, SpellId:229, NSpell:230, NLine:232, SPELL_KIND:234, addNobetSpell:257 … (+26)
 - **notlar.ts** (13 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:7, notListesi:12
 - **okuma.ts** (23 satır) — Dünyayı okuma: bulunduğun yerdeki rün işaretini okursun. Maddeleri bilmiyorsan okuyamazsın. Saf TS.
@@ -217,6 +217,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   withGuide:9
 - **intro.ts** (35 satır) — Giriş görselleri: çizilmiş sahne görseli varsa o, yoksa titrek çizgili eskiz (ana menüde kullanılır). Oyunun açılışı artık sahne olarak oynar: content/scenes.ts
   art:7
+- **kazik-ciz.ts** (42 satır) — Kazık barikat çizimi: barikat savaşında ve nöbette aynı. İki yatay kütük, düşmana doğru eğik, ucu sivriltilmiş kazıklar; yerde gölge. Hasar aldıkça kazıklar eks
+  KazikRenk:3, kazikCiz:12
 - **lightning.ts** (81 satır) — Şimşek efekti: kırılan ana hat + dallar, üç katman parlama, vuruş patlaması, kıvılcım. Geometri saf ve tohumludur (test edilir); çizim canvas'a eklemeli (lighte
   Pt:3, Bolt:4, bolt:16, chain:29, skyBolt:35, BoltFx:37, boltLife:40, drawBolt:42, Impact:51, impact:52, drawImpact:55, chainFx:69, skyFx:75
 - **map-view.ts** (291 satır) — Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
@@ -225,8 +227,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MiniOpts:18, playMini:741
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (483 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:29, openNobet:61, openNobetHub:482
+- **nobet-view.ts** (488 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:30, openNobet:62, openNobetHub:487
 - **olcer-view.ts** (86 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:12, openOlcer:85
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
@@ -245,12 +247,12 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openSessionSheet:13, openSessionRun:38
 - **settings.ts** (24 satır) — Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
   Settings:2, BoolSetting:3, settings:8, saveSettings:13, applySettings:14, animScale:18
-- **siege-view.ts** (328 satır)
-  openSiege:327
+- **siege-view.ts** (324 satır)
+  openSiege:323
 - **sketch.ts** (273 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
   esc:9, roughPath:14, roughEllipse:25, inkBar:32, portrait:44, WOLF_OUTLINE:61, wolfSketch:62, humanSketch:89, bodySketch:111, ICONS:160, itemIcon:172, VITAL_ICONS:225, ACT_ICONS:236, STRUCT_ICONS:267
-- **spell-paint.ts** (223 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
-  Boya:6, BOYALI:8, YERINDE:10, boyaSure:11, boyaEkle:15, boyaCiz:19, Ucus:121, UCUS:123, ucusSure:124, ucusEkle:126, ucusNokta:130, ucusCiz:134
+- **spell-paint.ts** (254 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
+  Boya:6, BOYALI:8, YERINDE:10, boyaSure:11, boyaEkle:15, boyaCiz:19, Ucus:122, UCUS:124, ucusSure:125, ucusEkle:127, ucusNokta:131, ucusCiz:135
 - **stealth-view.ts** (191 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi
   openStealth:190
 - **title.ts** (108 satır) — Açılış menüsü: devam et, yeni oyun (sıfırlama), ayarlar.

@@ -393,6 +393,20 @@ export function placeBar(s: GameState, n: Nobet, x: number, y: number): boolean 
   const p = clampPos(x, y); const a = Math.atan2(p.y - TOWER.y, p.x - TOWER.x) + Math.PI / 2; const max = 45 * barricadeMul(s);
   n.bars.push({ id: n.nextId++, x: p.x, y: p.y, a, len: BAR_LEN, hp: max, max }); return true;
 }
+/** Barikatı çizerek kur (barikat savaşındaki gibi): iki uç arası, en kısa BAR_MIN, en uzun BAR_MAX; kule üstüne ya da menzil dışına kurulmaz. */
+export const BAR_MIN = 5, BAR_MAX = 20;
+export function placeBarLine(s: GameState, n: Nobet, x1: number, y1: number, x2: number, y2: number): { ok: boolean; reason?: string } {
+  if (!canPlaceNow(n)) return { ok: false, reason: "Dalga sürerken kurulamaz" };
+  if (structLeft(s, n).barikat <= 0) return { ok: false, reason: "Barikatın kalmadı" };
+  let L = Math.hypot(x2 - x1, y2 - y1); if (L < BAR_MIN) return { ok: false, reason: "Sürükleyerek çiz" };
+  if (L > BAR_MAX) { const k = BAR_MAX / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = BAR_MAX; }
+  const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; const a = Math.atan2(y2 - y1, x2 - x1);
+  const b = { x: mx, y: my, a, len: L };
+  if (segDist(TOWER.x, TOWER.y, b as Bar) < TOWER.r + 3) return { ok: false, reason: "Kulenin üstüne kurulmaz" };
+  if (Math.hypot(mx - TOWER.x, my - TOWER.y) > 50) return { ok: false, reason: "Kuleden çok uzak" };
+  const max = 45 * barricadeMul(s) * (L / BAR_LEN) ** 0.5;
+  n.bars.push({ id: n.nextId++, ...b, hp: max, max }); return { ok: true };
+}
 export function placeTrap(s: GameState, n: Nobet, type: string, x: number, y: number): boolean {
   if (!canPlaceNow(n) || (structLeft(s, n).traps.find(t => t.id === type)?.n ?? 0) <= 0) return false;
   const p = clampPos(x, y); n.traps.push({ id: n.nextId++, x: p.x, y: p.y, type, armed: true }); return true;
