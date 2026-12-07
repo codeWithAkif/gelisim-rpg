@@ -1,4 +1,5 @@
 // Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { type GameState, log } from "./state";
 import type { GainReport } from "./progression";
@@ -16,6 +17,6 @@ export function grantRelic(cfg: Config, s: GameState, id: string, report: GainRe
     report[a] = (report[a] ?? 0) + (st.level - before);
   }
   for (const j of r.journal ?? []) { const [e, w] = j.split(":"); s.journal ??= {}; const seen = (s.journal[e] ??= []); if (!seen.includes(w)) seen.push(w); }
-  log(s, `Kadim eşya: ${r.name}.`, "quest");
+  log(s, _t`Kadim eşya: ${r.name}.`, "quest");
   return r;
 }

@@ -3,3 +3,4 @@ dist/
 .DS_Store
 *.log
 android/app/build/
+src/i18n/anahtarlar.json

@@ -1,3 +1,4 @@
+import { _t } from "../i18n";
 import { buyuGuc, buyuKaydet, yetenekVar, acikYetenek, zincirEk, etkiKat, sureKat } from "./buyugelisim";
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
@@ -55,10 +56,10 @@ export function spellOptions(cfg: Config, s: GameState): SpellOption[] {
     const synth = sp.id.startsWith("sy_");
     const known = relic ? hasRelic(s, relic) : els.length > 0 && els.every(e => s.knownElements.includes(e))
       && (!synth || ((s.spellbook ?? []).includes(sp.id) && (!sp.id.endsWith("_firlat") || s.knownElements.includes("el_hava"))));
-    if (!known) return { spell: sp, known, ok: false, reason: relic ? "Kadim eşyası bulunmadı" : "Defterinde gereken sayfa yok" };
+    if (!known) return { spell: sp, known, ok: false, reason: relic ? _t("Kadim eşyası bulunmadı") : _t("Defterinde gereken sayfa yok") };
     const m = mastery(cfg, s, sp), need = sp.minMastery ?? 0;
-    if (m < need) return { spell: sp, known, ok: false, reason: `${cfg.attr.get(sp.mastery ?? "")?.name ?? "Ustalık"} ${m.toFixed(1)}/${need}` };
-    if (s.mana < (sp.manaCost ?? 0)) return { spell: sp, known, ok: false, reason: `Mana yetmiyor (${Math.floor(s.mana)}/${sp.manaCost})` };
+    if (m < need) return { spell: sp, known, ok: false, reason: `${cfg.attr.get(sp.mastery ?? "")?.name ?? _t("Ustalık")} ${m.toFixed(1)}/${need}` };
+    if (s.mana < (sp.manaCost ?? 0)) return { spell: sp, known, ok: false, reason: _t`Mana yetmiyor (${Math.floor(s.mana)}/${sp.manaCost})` };
     return { spell: sp, known, ok: true };
   }).filter(o => o.known);
 }
@@ -128,7 +129,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
   if (fizzle) {
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: true, hits });
     s.mana = Math.max(0, s.mana - Math.ceil((sp.manaCost ?? 0) / 2));
-    text = `${sp.name} elinde dağıldı; odağın kaydı.`;
+    text = _t`${sp.name} elinde dağıldı; odağın kaydı.`;
   } else {
     s.mana = Math.max(0, s.mana - (sp.manaCost ?? 0)); borcEkle(s, castBorc(s, sp.manaCost)); buyuKaydet(s, sp.id, quality);
     const parts: string[] = [];
@@ -141,25 +142,25 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
     const strikes = [...pv.targets];
     if (bounces(kind) && pv.targets[0]) {
       const nxt = enemies(b).filter(o => !pv.targets.includes(o) && dist(o.x, o.y, pv.targets[0].x, pv.targets[0].y) <= BOUNCE_HEX).sort((a, c) => dist(a.x, a.y, pv.targets[0].x, pv.targets[0].y) - dist(c.x, c.y, pv.targets[0].x, pv.targets[0].y))[0];
-      if (nxt) { const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * BOUNCE_MUL); nxt.hp = Math.max(0, nxt.hp - dm); parts.push(`Sekti! ${nxt.name} ${dm} hasar aldı.`); hits.push({ uid: nxt.uid, dmg: dm }); if (fx.slow) nxt.slowed = Math.max(nxt.slowed, fx.slow); if (wets(kind)) nxt.wet = 3; }
+      if (nxt) { const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * BOUNCE_MUL); nxt.hp = Math.max(0, nxt.hp - dm); parts.push(_t`Sekti! ${nxt.name} ${dm} hasar aldı.`); hits.push({ uid: nxt.uid, dmg: dm }); if (fx.slow) nxt.slowed = Math.max(nxt.slowed, fx.slow); if (wets(kind)) nxt.wet = 3; }
     }
     for (const e of strikes) {
-      if (single && !rng.chance(pv.hit)) { parts.push(`${e.name} son anda sıçradı.`); continue; }
+      if (single && !rng.chance(pv.hit)) { parts.push(_t`${e.name} son anda sıçradı.`); continue; }
       const cb = cmb(e); if (cb) parts.push(`${cb.tag}`);
       if (wets(kind)) e.wet = 3;
       const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
-      if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
+      if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(_t`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
       if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow * etkiKat(acikYetenek(s, spellId)));
       if (fx.blind) e.blind = Math.max(e.blind ?? 0, fx.blind);
-      if (fx.root) { e.rooted = Math.max(e.rooted ?? 0, fx.root); parts.push(`${e.name} sarmaşıklara dolandı.`); }
-      if (fx.stun && e.hp > 0) { e.stunned = Math.max(e.stunned ?? 0, fx.stun); parts.push(kind === "kaya" ? `${e.name} taşın altında sersemledi.` : `${e.name} havaya savruldu, sersemledi.`); }
-      if (fx.push && e.hp > 0) { const n = itHex(b, e, from, fx.push); if (n) parts.push(kind === "ruzgar" ? `${e.name} ${n} adım geri savruldu.` : `Su ${e.name}'i ${n} adım geri itti.`); }
+      if (fx.root) { e.rooted = Math.max(e.rooted ?? 0, fx.root); parts.push(_t`${e.name} sarmaşıklara dolandı.`); }
+      if (fx.stun && e.hp > 0) { e.stunned = Math.max(e.stunned ?? 0, fx.stun); parts.push(kind === "kaya" ? _t`${e.name} taşın altında sersemledi.` : _t`${e.name} havaya savruldu, sersemledi.`); }
+      if (fx.push && e.hp > 0) { const n = itHex(b, e, from, fx.push); if (n) parts.push(kind === "ruzgar" ? _t`${e.name} ${n} adım geri savruldu.` : _t`Su ${e.name}'i ${n} adım geri itti.`); }
       if (fx.ignite && b.weather !== "yagmur" && !(cb?.quench) && ENEMIES[e.def!]?.species === "hayvan") e.scared = true; // kurtlar ateşten korkar; yağmurda alev cılız
       if (fx.chain) {
         const wet = b.weather === "yagmur" || ["su", "camur"].includes(b.tiles[e.y][e.x]);
         const ekZ = zincirEk(acikYetenek(s, spellId));   // büyü gelişimi: zincir daha uzağa atlar
         for (const o of enemies(b)) if (o !== e && (dist(o.x, o.y, e.x, e.y) === 1 || (ekZ > 0 && dist(o.x, o.y, e.x, e.y) <= 1 + ekZ))) {
-          const cd = Math.round(dmg * (wet ? 0.8 : 0.5)); o.hp = Math.max(0, o.hp - cd); parts.push(`Şimşek ${o.name}'e atladı: ${cd}.`);
+          const cd = Math.round(dmg * (wet ? 0.8 : 0.5)); o.hp = Math.max(0, o.hp - cd); parts.push(_t`Şimşek ${o.name}'e atladı: ${cd}.`);
           parts.push(moraleCheck(b, o).trim());
         }
       }
@@ -167,16 +168,16 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
     }
     // büyü gelişimi (engine/buyugelisim.ts): top art arda ikinci kez çıkar; patlayan top çevreye de vurur
     if (bounces(kind) && pv.targets[0] && !fx.wall) {
-      const hexHit = (e: Unit, k: number, etiket: string) => { const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * k); if (dm <= 0 || e.hp <= 0) return; e.hp = Math.max(0, e.hp - dm); parts.push(`${etiket} ${e.name} ${dm} hasar aldı.`); hits.push({ uid: e.uid, dmg: dm }); if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow); const mm = moraleCheck(b, e); if (mm) parts.push(mm.trim()); };
+      const hexHit = (e: Unit, k: number, etiket: string) => { const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * k); if (dm <= 0 || e.hp <= 0) return; e.hp = Math.max(0, e.hp - dm); parts.push(_t`${etiket} ${e.name} ${dm} hasar aldı.`); hits.push({ uid: e.uid, dmg: dm }); if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow); const mm = moraleCheck(b, e); if (mm) parts.push(mm.trim()); };
       if (yetenekVar(s, spellId, "cift")) {
         const baska = yetenekVar(s, spellId, "iki_hedef") ? enemies(b).filter(o => !pv.targets.includes(o) && o.hp > 0).sort((x, y) => dist(x.x, x.y, tx, ty) - dist(y.x, y.y, tx, ty))[0] : undefined;
-        for (const e of baska ? [baska] : pv.targets) hexHit(e, ECHO_MUL, "İkinci top!");
+        for (const e of baska ? [baska] : pv.targets) hexHit(e, ECHO_MUL, _t("İkinci top!"));
       }
-      if (yetenekVar(s, spellId, "patlama")) for (const o of enemies(b)) if (!pv.targets.includes(o) && dist(o.x, o.y, tx, ty) <= 1) hexHit(o, 0.5, "Patladı!");
+      if (yetenekVar(s, spellId, "patlama")) for (const o of enemies(b)) if (!pv.targets.includes(o) && dist(o.x, o.y, tx, ty) <= 1) hexHit(o, 0.5, _t("Patladı!"));
     }
     for (const [x, y] of areaHexes(b, sp, tx, ty)) {
       const k = x + "," + y;
-      if (fx.ignite && b.weather !== "yagmur" && rng.chance(IGNITE[b.tiles[y][x]] ?? 0)) { b.fire[k] = Math.round(3 * sureKat(acikYetenek(s, spellId))); b.events.push({ k: "ignite", at: [x, y] }); parts.push(`${TERRAIN[b.tiles[y][x]].name} tutuştu.`); }
+      if (fx.ignite && b.weather !== "yagmur" && rng.chance(IGNITE[b.tiles[y][x]] ?? 0)) { b.fire[k] = Math.round(3 * sureKat(acikYetenek(s, spellId))); b.events.push({ k: "ignite", at: [x, y] }); parts.push(_t`${TERRAIN[b.tiles[y][x]].name} tutuştu.`); }
       if (fx.mud && !TERRAIN[b.tiles[y][x]].blocks) b.tiles[y][x] = "camur";
     }
     if (fx.wall) {
@@ -185,15 +186,15 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, kac);
       const els = baseElements(cfg, spellId); const alev = els.includes("el_ates") || !!fx.ignite;
       if (alev) {   // ateş duvarı: buz değil, yanan bir sıra; hayvanlar girmez, geçen yanar
-        if (b.weather === "yagmur") parts.push("Yağmur alevi bastırıyor.");
-        else { spots.forEach(([x, y]) => { b.fire[x + "," + y] = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1)); b.events.push({ k: "ignite", at: [x, y] }); }); parts.push("Önünde bir sıra alev yandı."); }
+        if (b.weather === "yagmur") parts.push(_t("Yağmur alevi bastırıyor."));
+        else { spots.forEach(([x, y]) => { b.fire[x + "," + y] = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1)); b.events.push({ k: "ignite", at: [x, y] }); }); parts.push(_t("Önünde bir sıra alev yandı.")); }
       } else {
         spots.forEach(([x, y]) => { b.walls[x + "," + y] = fx.wall! * (yet.includes("kalici") ? KALICI_CARPAN : 1); });
-        parts.push(els.includes("el_toprak") ? "Önünde yerden bir duvar yükseldi." : "Önünde buzdan bir duvar yükseldi.");
+        parts.push(els.includes("el_toprak") ? _t("Önünde yerden bir duvar yükseldi.") : _t("Önünde buzdan bir duvar yükseldi."));
       }
     }
-    if (b.weather === "yagmur" && fx.ignite) parts.push("Yağmur alevi bastırıyor.");
-    text = `${sp.name}! ${parts.filter(Boolean).join(" ") || "Boşluğa çarptı."}`;
+    if (b.weather === "yagmur" && fx.ignite) parts.push(_t("Yağmur alevi bastırıyor."));
+    text = `${sp.name}! ${parts.filter(Boolean).join(" ") || _t("Boşluğa çarptı.")}`;
   }
   b.seed = rng.seed; b.log.unshift(text);
   detect(b, true);
@@ -205,7 +206,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
 export function failedCast(s: GameState, b: Battle, reason: string): string {
   const p = player(b); if (b.phase !== "player" || p.acted) return "";
   p.acted = true; s.mana = Math.max(0, s.mana - 3); b.stats.casts++;
-  const text = `Büyü söndü. ${reason}`; b.log.unshift(text); return text;
+  const text = _t`Büyü söndü. ${reason}`; b.log.unshift(text); return text;
 }
 
 /** Bildiğin ama ustalığı yetmediği için savaşta kullanamayacağın büyüler ve sebebi (dört sahnede aynı uyarı). Mana yokluğu sayılmaz. */
@@ -213,5 +214,5 @@ export function kilitliBuyular(cfg: Config, s: GameState): { id: string; name: s
   return spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => !o.ok && o.known && o.reason).map(o => ({ id: o.spell.id, name: o.spell.name, reason: o.reason! }));
 }
 export const kilitliHtml = (cfg: Config, s: GameState, esc: (t: string) => string): string => {
-  const k = kilitliBuyular(cfg, s); return k.length ? `<p class="tiny red" style="margin:4px 0 0"><b>Henüz kullanamazsın:</b> ${k.map(x => `${esc(x.name)} (${esc(x.reason)})`).join(", ")}. Çalışarak ustalığını artır.</p>` : "";
+  const k = kilitliBuyular(cfg, s); return k.length ? _t`<p class="tiny red" style="margin:4px 0 0"><b>Henüz kullanamazsın:</b> ${k.map(x => `${esc(x.name)} (${esc(x.reason)})`).join(", ")}. Çalışarak ustalığını artır.</p>` : "";
 };

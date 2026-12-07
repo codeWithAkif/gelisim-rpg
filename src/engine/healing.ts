@@ -1,4 +1,5 @@
 // Yara bakımı: sargı bezi, merhem gibi eşyalar canı doldurur (DOM yok).
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -18,9 +19,9 @@ export const healPower = (cfg: Config, s: GameState, id: string) => healOf(cfg, 
 export const restHealBonus = (s: GameState) => (s.attrs.ilk_yardim?.level ?? 0) / 400;
 /** Çantadaki bir yara bakım eşyasını kullanır: can artar, birkaç dakika geçer. */
 export function useHeal(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; healed?: number; gains?: GainReport } {
-  const h = healOf(cfg, id); if (!h) return { ok: false, reason: "Bu yarayı sarmaz" };
-  if (!s.inventory[id]) return { ok: false, reason: "Yok" };
-  const mh = maxHp(cfg, s); const cur = s.hp || mh; if (cur >= mh) return { ok: false, reason: "Yaran yok" };
+  const h = healOf(cfg, id); if (!h) return { ok: false, reason: _t("Bu yarayı sarmaz") };
+  if (!s.inventory[id]) return { ok: false, reason: _t("Yok") };
+  const mh = maxHp(cfg, s); const cur = s.hp || mh; if (cur >= mh) return { ok: false, reason: _t("Yaran yok") };
   s.inventory[id]--; if (s.inventory[id] <= 0) delete s.inventory[id];
   const nv = Math.min(mh, cur + healPower(cfg, s, id)); s.hp = Math.round(nv); const gains: GainReport = {}; applyGain(cfg, s, "ilk_yardim", 0.3, gains); s.minute = Math.min(DAY_MINUTES, s.minute + 10);
   return { ok: true, healed: Math.round(nv - cur), gains };

@@ -1,13 +1,14 @@
 // Büyünün kaynağı (rün dilindeki AL): kendi manan ya da çevre. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur.
 // Çevre: büyü daha güçlü, ama her atış dünyaya borç yazar (engine/borc.ts). Seçim oyuncunundur (Büyüler sayfası), ilk kıvılcımdan sonra açılır.
+import { _t } from "../i18n";
 import { dovmeCarpan } from "./tattoo";
 import type { GameState } from "./state";
 import { donSecili, donDengeli, donAcikMi, DON_GUC, DON_ALAN, DON_BORC } from "./don";
 
 export type KaynakId = "k_mana" | "k_cevre";
 export const KAYNAK_AYAR: Record<KaynakId, { ad: string; guc: number; borcOran: number; not: string }> = {
-  k_mana: { ad: "Kendi manan", guc: 1, borcOran: 0, not: "Borçsuz." },
-  k_cevre: { ad: "Çevre", guc: 1.25, borcOran: 0.15, not: "%25 daha güçlü; her atış borç yazar." },
+  k_mana: { ad: _t("Kendi manan"), guc: 1, borcOran: 0, not: _t("Borçsuz.") },
+  k_cevre: { ad: _t("Çevre"), guc: 1.25, borcOran: 0.15, not: _t("%25 daha güçlü; her atış borç yazar.") },
 };
 /** Rün cümlesindeki TUT ve VER'in oyundaki karşılığı (savaşta çizmeden, Büyüler sayfasından kurulan duruş).
  *  TUT: büyüyü tutarak yapmak: %20 güçlü, borç ×1.5. VER: ısıyı geri vermek: her biri gücü %10 kısar, atış borcunun yarısını öder (en çok 2). */

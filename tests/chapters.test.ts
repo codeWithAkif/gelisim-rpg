@@ -28,7 +28,7 @@ test("içerik tutarlı: görev yerleri, verenler, haritalar, düşmanlar, ödül
   for (const r of Object.values(RELICS)) for (const a of Object.keys(r.boosts)) expect(cfg.attr.get(a), r.id + a).toBeTruthy();
   for (const p of PLACES) if (p.unlock) expect(milestones.has(p.unlock), p.id).toBe(true);
   for (const m of Object.values(MAPS)) { const w = m.rows[0].length; for (const r of m.rows) expect(r.length).toBe(w); }
-  expect(foeWords(["muhafiz"]).pl).toBe("muhafızlar"); expect(foeWords(["kayhan", "muhafiz"]).one).toBe("muhafız");
+  expect(foeWords(["muhafiz"]).pl).toBe("muhafızlar"); expect(foeWords(["kayhan", "muhafiz"]).one).toBe("bir muhafız");
 });
 
 /** Bir görevi sırayla: kabul, (savaşsa kazanılmış say), bitir, hikâyeyi ilerlet. */

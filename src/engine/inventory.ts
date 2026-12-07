@@ -1,5 +1,6 @@
 // Çanta: göz sayısı kuşanılan çantaya bağlı; eşyalar yığın hâlinde göz kaplar.
 // Kuşanılan silah, giysi ve çanta göz kaplamaz.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log } from "./state";
 import { applyGain, type GainReport } from "./progression";
@@ -29,9 +30,9 @@ function equippedIds(s: GameState) { return [...wornIds(s), bagOf(s), ...pouches
 
 /** Bir çantayı ana çantaya ek bölme olarak dik. */
 export function attachPouch(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; slots?: number } {
-  if (itemInfo(cfg, id).kind !== "Çanta") return { ok: false, reason: "Bu bir çanta değil" };
-  if (freeCount(cfg, s, id) <= 0) return { ok: false, reason: "Takılı olmayan bir tane yok" };
-  if (pouchesOf(s).length >= MAX_POUCHES) return { ok: false, reason: `En çok ${MAX_POUCHES} ek bölme dikilir` };
+  if (itemInfo(cfg, id).kind !== "Çanta") return { ok: false, reason: _t("Bu bir çanta değil") };
+  if (freeCount(cfg, s, id) <= 0) return { ok: false, reason: _t("Takılı olmayan bir tane yok") };
+  if (pouchesOf(s).length >= MAX_POUCHES) return { ok: false, reason: _t`En çok ${MAX_POUCHES} ek bölme dikilir` };
   (s.equipped.pouches ??= []).push(id);
   return { ok: true, slots: pouchSlots(cfg, id) };
 }
@@ -39,19 +40,22 @@ export function attachPouch(cfg: Config, s: GameState, id: string): { ok: boolea
 export function detachPouch(cfg: Config, s: GameState, index: number): { ok: boolean; reason?: string } {
   const p = pouchesOf(s); if (!p[index]) return { ok: false };
   const id = p.splice(index, 1)[0];
-  if (slotsUsed(cfg, s) > capacity(cfg, s)) { p.splice(index, 0, id); return { ok: false, reason: "Sökersen eşyaların sığmaz" }; }
+  if (slotsUsed(cfg, s) > capacity(cfg, s)) { p.splice(index, 0, id); return { ok: false, reason: _t("Sökersen eşyaların sığmaz") }; }
   return { ok: true };
 }
 
 /** Çanta sekmeleri: eşyalar türüne göre ayrılır. */
 export type InvTab = "hepsi" | "yiyecek" | "malzeme" | "kusanilir" | "diger";
 export const INV_TABS: { id: InvTab; name: string; kinds: ItemKind[] }[] = [
-  { id: "hepsi", name: "Hepsi", kinds: [] },
-  { id: "yiyecek", name: "Yiyecek", kinds: ["Yiyecek"] },
-  { id: "malzeme", name: "Malzeme", kinds: ["Malzeme"] },
-  { id: "kusanilir", name: "Kuşanılır", kinds: ["Silah", "Zırh", "Takı", "Çanta"] },
-  { id: "diger", name: "Diğer", kinds: ["Eşya"] },
+  { id: "hepsi", name: _t("Hepsi"), kinds: [] },
+  { id: "yiyecek", name: _t("Yiyecek"), kinds: ["Yiyecek"] },
+  { id: "malzeme", name: _t("Malzeme"), kinds: ["Malzeme"] },
+  { id: "kusanilir", name: _t("Kuşanılır"), kinds: ["Silah", "Zırh", "Takı", "Çanta"] },
+  { id: "diger", name: _t("Diğer"), kinds: ["Eşya"] },
 ];
+/** Eşya türünün görünen adı (tür kimliği Türkçe kalır, ekranda çevrilir). */
+const TUR_ADLARI: Record<ItemKind, string> = { Silah: _t("Silah"), Zırh: _t("Zırh"), Takı: _t("Takı"), Yiyecek: _t("Yiyecek"), Malzeme: _t("Malzeme"), Çanta: _t("Çanta"), Eşya: _t("Eşya") };
+export const turAdi = (k: string) => TUR_ADLARI[k as ItemKind] ?? k;
 export const inTab = (cfg: Config, id: string, tab: InvTab) => tab === "hepsi" || INV_TABS.find(t => t.id === tab)!.kinds.includes(itemInfo(cfg, id).kind);
 
 /** Çantadaki gözler: kuşanılanlar hariç, her yığın bir göz. */
@@ -92,48 +96,48 @@ export function freeCount(cfg: Config, s: GameState, id: string): number {
 
 export function equip(cfg: Config, s: GameState, id: string, slot?: GearSlot): { ok: boolean; reason?: string; slot?: GearSlot } {
   const it = itemInfo(cfg, id);
-  if (!s.inventory[id]) return { ok: false, reason: "Sende yok" };
+  if (!s.inventory[id]) return { ok: false, reason: _t("Sende yok") };
   if (it.kind === "Silah" || it.kind === "Zırh" || it.kind === "Takı") {
     // yerinden çıkan eşya çantaya döner; çanta bu yüzden taşacaksa olmaz
     const before = slotsUsed(cfg, s), prev = { ...s.equipped };
     const r = equipGear(s, id, slot);
-    if (r.ok && slotsUsed(cfg, s) > capacity(cfg, s) && slotsUsed(cfg, s) > before) { s.equipped = prev; return { ok: false, reason: "Çantanda yer yok" }; }
+    if (r.ok && slotsUsed(cfg, s) > capacity(cfg, s) && slotsUsed(cfg, s) > before) { s.equipped = prev; return { ok: false, reason: _t("Çantanda yer yok") }; }
     return r;
   }
   if (it.kind === "Çanta") {
     // ek bölme olarak dikiliyse önce sökülür; ana çanta olur
     const pi = pouchesOf(s).indexOf(id); if (pi >= 0 && freeCount(cfg, s, id) <= 0) s.equipped.pouches!.splice(pi, 1);
     const prev = bagOf(s); s.equipped.bag = id;
-    if (slotsUsed(cfg, s) > capacity(cfg, s)) { s.equipped.bag = prev; return { ok: false, reason: "Eşyaların bu çantaya sığmıyor" }; }
+    if (slotsUsed(cfg, s) > capacity(cfg, s)) { s.equipped.bag = prev; return { ok: false, reason: _t("Eşyaların bu çantaya sığmıyor") }; }
     return { ok: true };
   }
-  return { ok: false, reason: "Bu kuşanılmaz" };
+  return { ok: false, reason: _t("Bu kuşanılmaz") };
 }
 export function unequip(cfg: Config, s: GameState, slot: GearSlot): { ok: boolean; reason?: string } {
   const id = s.equipped[slot]; if (!id) return { ok: false };
   s.equipped[slot] = undefined;
-  if (slotsUsed(cfg, s) > capacity(cfg, s)) { s.equipped[slot] = id; return { ok: false, reason: "Çantanda yer yok" }; }
+  if (slotsUsed(cfg, s) > capacity(cfg, s)) { s.equipped[slot] = id; return { ok: false, reason: _t("Çantanda yer yok") }; }
   return { ok: true };
 }
 export function drop(cfg: Config, s: GameState, id: string): boolean {
   if (freeCount(cfg, s, id) <= 0) return false;
-  removeItem(s, id); log(s, `${itemInfo(cfg, id).name} bırakıldı.`, "info"); return true;
+  removeItem(s, id); log(s, _t`${itemInfo(cfg, id).name} bırakıldı.`, "info"); return true;
 }
 
 export function buy(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string } {
   const it = itemInfo(cfg, id); const price = it.price ?? 0;
   const market = MARKETS[s.location];
-  if (s.journey || !market) return { ok: false, reason: "Burada pazar yok" };
-  if (!market.items.includes(id)) return { ok: false, reason: `${market.name} bunu satmıyor` };
-  if (s.money < price) return { ok: false, reason: `${price} bakır gerekir` };
-  if (addItem(cfg, s, id, 1)) return { ok: false, reason: "Çantan dolu" };
+  if (s.journey || !market) return { ok: false, reason: _t("Burada pazar yok") };
+  if (!market.items.includes(id)) return { ok: false, reason: _t`${market.name} bunu satmıyor` };
+  if (s.money < price) return { ok: false, reason: _t`${price} bakır gerekir` };
+  if (addItem(cfg, s, id, 1)) return { ok: false, reason: _t("Çantan dolu") };
   s.money -= price; s.minute = Math.min(DAY_MINUTES, s.minute + 5);
   return { ok: true };
 }
 
 export function craftCheck(cfg: Config, s: GameState, c: Craft): { ok: boolean; reason?: string } {
-  for (const [a, v] of Object.entries(c.skill)) if ((s.attrs[a]?.level ?? 0) < v) return { ok: false, reason: `${cfg.attr.get(a)?.name ?? a} ${v} gerekir (${(s.attrs[a]?.level ?? 0).toFixed(1)})` };
-  for (const [id, n] of Object.entries(c.needs)) if (freeCount(cfg, s, id) < n) return { ok: false, reason: `${n} ${itemInfo(cfg, id).name} gerekir (${Math.max(0, freeCount(cfg, s, id))})` };
+  for (const [a, v] of Object.entries(c.skill)) if ((s.attrs[a]?.level ?? 0) < v) return { ok: false, reason: _t`${cfg.attr.get(a)?.name ?? a} ${v} gerekir (${(s.attrs[a]?.level ?? 0).toFixed(1)})` };
+  for (const [id, n] of Object.entries(c.needs)) if (freeCount(cfg, s, id) < n) return { ok: false, reason: _t`${n} ${itemInfo(cfg, id).name} gerekir (${Math.max(0, freeCount(cfg, s, id))})` };
   return { ok: true };
 }
 export function craftById(id: string) { return CRAFTS.find(c => c.id === id); }
@@ -141,6 +145,6 @@ export function craftById(id: string) { return CRAFTS.find(c => c.id === id); }
 export function completeCraft(cfg: Config, s: GameState, c: Craft, report: GainReport): { dropped: number } {
   for (const [a, v] of Object.entries(c.gains)) applyGain(cfg, s, a, v, report);
   const dropped = addItem(cfg, s, c.product, 1);
-  log(s, `${itemInfo(cfg, c.product).name} yaptın.${dropped ? " Çantanda yer yoktu; yere bıraktın." : ""}`, "gain");
+  log(s, _t`${itemInfo(cfg, c.product).name} yaptın.${dropped ? _t(" Çantanda yer yoktu; yere bıraktın.") : ""}`, "gain");
   return { dropped };
 }

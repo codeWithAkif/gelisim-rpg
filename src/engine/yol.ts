@@ -1,5 +1,6 @@
 // Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır,
 // yardım edilen yaşlı kadın, ıslak uyku, geri çekilinen kurt. Seçimden önce risk görünür (secimRiski). Test: tests/yol.test.ts.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { type GameState, log, DAY_MINUTES, addRep } from "./state";
 import { Rng } from "./rng";
@@ -22,7 +23,7 @@ export function yolKaybi(cfg: Config, s: GameState, seed: number): string {
   let dusen = "";
   if (adaylar.length) { const id = rng.pick(adaylar); removeItem(s, id, 1); dusen = id; }
   const ad = dusen ? itemInfo(cfg, dusen).name : "";
-  const text = `${dusen ? `Kaçarken çantandan ${ad} düştü. ` : ""}Yaran uyuyana kadar seni yavaşlatır (en yüksek can %${Math.round((1 - KAYIP.yaraCan) * 100)} az); toparlanmak bir saat sürdü.`;
+  const text = _t`${dusen ? _t`Kaçarken çantandan ${ad} düştü. ` : ""}Yaran uyuyana kadar seni yavaşlatır (en yüksek can %${Math.round((1 - KAYIP.yaraCan) * 100)} az); toparlanmak bir saat sürdü.`;
   log(s, text, "warn"); return text;
 }
 /** Uyku yarayı kapatır, ıslaklığı kurutur. Islak uyuyan (konak dışında) üşür: sabah enerjisi düşük başlar, Ayazkale'de daha çok. */
@@ -32,7 +33,7 @@ export function yolUyku(s: GameState, konak: boolean): string | null {
   delete y.islak; if (konak) return null;
   const kayip = place(s.location)?.region === "ayazkale" ? ISLAK.ayaz : ISLAK.enerji;
   s.energy = Math.max(0, s.energy - kayip);
-  const text = `Islak giysilerle uyudun; gece üşüdün. Sabah enerjin ${kayip} eksik.`; log(s, text, "warn"); return text;
+  const text = _t`Islak giysilerle uyudun; gece üşüdün. Sabah enerjin ${kayip} eksik.`; log(s, text, "warn"); return text;
 }
 
 /* ---------- seçimlerin hatırası: köye varınca ---------- */
@@ -42,12 +43,12 @@ export const SAHIP_SORAR = 0.5, SAHIP_GUN = 6;
 export function koyeVaris(cfg: Config, s: GameState): string[] {
   if (s.location !== KOY) return [];
   const y = yolOf(s); const out: string[] = [];
-  if (y.emanet) { addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); out.push(`Yolda bulduğun ${y.emanet} bakırı muhtara bıraktın. Ayşe başını salladı; köy duydu.`); delete y.emanet; }
+  if (y.emanet) { addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); out.push(_t`Yolda bulduğun ${y.emanet} bakırı muhtara bıraktın. Ayşe başını salladı; köy duydu.`); delete y.emanet; }
   if (y.bakirAldi !== undefined) {
-    if (s.day - y.bakirAldi <= SAHIP_GUN && new Rng((s.seed * 131 + y.bakirAldi * 17) | 0).chance(SAHIP_SORAR * 100)) { addRep(s, "taspinar", "guven", -0.5); out.push("Meydanda bir adam yolda kesesini düşürdüğünü anlatıyordu: üç bakır. Gözü sana takıldı."); }
+    if (s.day - y.bakirAldi <= SAHIP_GUN && new Rng((s.seed * 131 + y.bakirAldi * 17) | 0).chance(SAHIP_SORAR * 100)) { addRep(s, "taspinar", "guven", -0.5); out.push(_t("Meydanda bir adam yolda kesesini düşürdüğünü anlatıyordu: üç bakır. Gözü sana takıldı.")); }
     delete y.bakirAldi;
   }
-  if (y.yasli !== undefined) { const d = addItem(cfg, s, "ekmek", 1); out.push(d ? "Yükünü taşıdığın yaşlı kadın seni tanıdı; ekmek uzattı ama çantanda yer yoktu." : "Yükünü taşıdığın yaşlı kadın seni tanıdı: \"Yolda bana el veren sendin.\" Sıcak bir ekmek verdi."); addRep(s, "taspinar", "taninirlik", 0.5); delete y.yasli; }
+  if (y.yasli !== undefined) { const d = addItem(cfg, s, "ekmek", 1); out.push(d ? _t("Yükünü taşıdığın yaşlı kadın seni tanıdı; ekmek uzattı ama çantanda yer yoktu.") : _t("Yükünü taşıdığın yaşlı kadın seni tanıdı: \"Yolda bana el veren sendin.\" Sıcak bir ekmek verdi.")); addRep(s, "taspinar", "taninirlik", 0.5); delete y.yasli; }
   for (const t of out) log(s, t, "info");
   return out;
 }
@@ -65,15 +66,15 @@ export const tokezSans = (s: GameState) => Math.min(92, 50 + lv(s, "refleks") * 
 /** Seçim düğmesinin altında görünen kısa risk notu. */
 export function secimRiski(s: GameState, ev: string, secim: string): string | undefined {
   switch (`${ev}:${secim}`) {
-    case "kurt:geri": return `%${Math.round(geriKacisSans(s))} sıyrılırsın; olmazsa kurt atılır. Kurt bu yolda kalır.`;
-    case "kurt:savas": case "suru:savas": return "Kaybedersen çantandan bir şey düşer, uyuyana kadar yaralı kalırsın.";
-    case "kurt:ates": case "suru:ates": return "8 mana.";
-    case "tokez:devam": return `%${Math.round(tokezSans(s))} dengeni bulursun; yoksa bileğin burkulur (−3 can).`;
-    case "saganak:devam": return "Islanırsın: konaklamadan uyursan sabah enerjin düşük olur.";
-    case "bakir:al": return "Sahibi çıkabilir.";
-    case "bakir:teslim": return "Köye varınca muhtara bırakırsın.";
-    case "yasli:yardim": return "+20 dk ve biraz yorgunluk.";
-    case "kervan_pusu:birak": return "Yükün yaklaşık üçte biri gider.";
+    case "kurt:geri": return _t`%${Math.round(geriKacisSans(s))} sıyrılırsın; olmazsa kurt atılır. Kurt bu yolda kalır.`;
+    case "kurt:savas": case "suru:savas": return _t("Kaybedersen çantandan bir şey düşer, uyuyana kadar yaralı kalırsın.");
+    case "kurt:ates": case "suru:ates": return _t("8 mana.");
+    case "tokez:devam": return _t`%${Math.round(tokezSans(s))} dengeni bulursun; yoksa bileğin burkulur (−3 can).`;
+    case "saganak:devam": return _t("Islanırsın: konaklamadan uyursan sabah enerjin düşük olur.");
+    case "bakir:al": return _t("Sahibi çıkabilir.");
+    case "bakir:teslim": return _t("Köye varınca muhtara bırakırsın.");
+    case "yasli:yardim": return _t("+20 dk ve biraz yorgunluk.");
+    case "kervan_pusu:birak": return _t("Yükün yaklaşık üçte biri gider.");
     default: return undefined;
   }
 }

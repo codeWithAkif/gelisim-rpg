@@ -1,4 +1,5 @@
 // Dostluk: köylülere yardım ettikçe artar (0–10). Ustaların ders ücreti dostlukla iner, en sonda bedava olur.
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { log } from "./state";
 import { NPCS } from "../content/world";
@@ -7,8 +8,8 @@ import { NPCS } from "../content/world";
 export type Tepki = "korku" | "uzak" | "ilgi" | "sadik" | "temkin";
 export const BUYU_TEPKI: Record<string, Tepki> = { ayse: "korku", fadime: "korku", veli: "korku", kemal: "uzak", nuri: "ilgi", zehra: "temkin", hasan: "sadik", omer: "sadik" };
 export const TEPKI_METIN: Record<Tepki, string> = {
-  korku: "Büyüden korkuyor; işlerde eskisi kadar ödemiyor.", uzak: "Çırağa güvenmiyor artık; ders indirimi kalktı.",
-  ilgi: "Merak ediyor; dostluğu daha çabuk artıyor.", sadik: "Hiç değişmedi.", temkin: "Temkinli ama yardım ediyor.",
+  korku: _t("Büyüden korkuyor; işlerde eskisi kadar ödemiyor."), uzak: _t("Çırağa güvenmiyor artık; ders indirimi kalktı."),
+  ilgi: _t("Merak ediyor; dostluğu daha çabuk artıyor."), sadik: _t("Hiç değişmedi."), temkin: _t("Temkinli ama yardım ediyor."),
 };
 export const buyuAcikMi = (s: GameState) => s.story.reached.includes("kivilcim");
 export const tepki = (s: GameState, npc: string): Tepki | undefined => buyuAcikMi(s) ? BUYU_TEPKI[npc] : undefined;
@@ -23,7 +24,7 @@ export function dostArttir(s: GameState, npc: string, n = 1): number {
   s.dost[npc] = simdi;
   const ad = NPCS.find(x => x.id === npc)?.name;
   if (ad && Math.floor(simdi) > Math.floor(once) && DOST_ESIK.some(([e]) => once < e && simdi >= e))
-    log(s, simdi >= 10 ? `${ad} artık seni dostu sayıyor: dersleri bedava.` : `${ad} sana ders ücretinde indirim yaptı.`, "quest");
+    log(s, simdi >= 10 ? _t`${ad} artık seni dostu sayıyor: dersleri bedava.` : _t`${ad} sana ders ücretinde indirim yaptı.`, "quest");
   return simdi;
 }
 /** Ders ücreti çarpanı: dostluk arttıkça 1 → 0,75 → 0,5 → 0. */

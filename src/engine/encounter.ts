@@ -1,6 +1,7 @@
 // Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır.
 // Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağını seçer:
 // göğüs göğüse (altıgen taktik savaş), barikat kur (dalga savunması), gizlen (sız, pusu kur ya da kaç).
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { isNight } from "./state";
 import { Rng } from "./rng";
@@ -39,7 +40,7 @@ export interface Bonus { night: boolean; extraFoes: number; kayip?: number }
 /** Savaşın temizliği para ödülünü ölçekler: kayıp = savaşta giden can / en yüksek can. Dört sahne (altıgen, barikat, gizlenme, harabe baskını)
  *  aynı eşikleri kullanır; harabedeki "Temiz savunma" (scavenge.ts raidBonus) da %15 / %40'tır. İyi oynayan daha çok kazanır. */
 export const BASARI: readonly { en: number; carpan: number; ad: string }[] = [
-  { en: 0.15, carpan: 1.4, ad: "Temiz iş" }, { en: 0.4, carpan: 1.15, ad: "İyi iş" }, { en: 0.75, carpan: 1, ad: "" }, { en: Infinity, carpan: 0.7, ad: "Ucu ucuna" },
+  { en: 0.15, carpan: 1.4, ad: _t("Temiz iş") }, { en: 0.4, carpan: 1.15, ad: _t("İyi iş") }, { en: 0.75, carpan: 1, ad: "" }, { en: Infinity, carpan: 0.7, ad: _t("Ucu ucuna") },
 ];
 export const basari = (kayip?: number) => kayip === undefined ? null : BASARI.find(b => kayip <= b.en)!;
 /** Küçük ödüllerde de fark hissedilsin: başarı payı en az 5 bakırlık ödül üstünden hesaplanır. */
@@ -70,17 +71,17 @@ export function stealthGoal(ids: string[], ctx: Context): "sizma" | "pusu" | "ka
 }
 /** Barikat savaş modu, Dülger Veli'den "İlk barikat" öğrenilene dek kapalı (dört sahne: kuşatma, nöbet, harabe kapısı, devriye). */
 export const barikatAcik = (s: GameState) => s.story.reached.includes("t_barikat");
-export const BARIKAT_KILIT = "Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).";
+export const BARIKAT_KILIT = _t("Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).");
 export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOption[] {
   const human = ids.some(isHuman); const goal = stealthGoal(ids, ctx);
-  const tired = s.energy < 15 ? "Bu yorgunlukla olmaz; dinlen." : undefined;
+  const tired = s.energy < 15 ? _t("Bu yorgunlukla olmaz; dinlen.") : undefined;
   return [
-    { id: "yakin", name: "Göğüs göğüse", desc: "Araziyi oku, nereden gireceğini seç, sırayla vuruş.", outcome: "Hepsini yenersen iş biter.", ok: !tired, reason: tired },
-    { id: "barikat", name: "Barikat kur", desc: `Kazık çak, ${s.pet ? "köpeğini yerleştir, " : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
-      outcome: ctx === "yol" ? "Atlatırsan yoluna devam edersin." : "Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir.", ok: !tired && barikatAcik(s), reason: !barikatAcik(s) ? BARIKAT_KILIT : tired },
-    { id: "gizlen", name: goal === "kacis" ? "Gizlenip kaç" : goal === "sizma" ? "Gizlenip sız" : "Gizlenip pusu kur",
-      desc: human ? "Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç." : "Rüzgârın altından git; kurtlar gözden önce kokunu alır.",
-      outcome: goal === "kacis" ? "Görünmeden geçersen savaş olmaz." : goal === "sizma" ? "Görünmeden içeri girersen iş savaşsız biter." : "Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar.",
+    { id: "yakin", name: _t("Göğüs göğüse"), desc: _t("Araziyi oku, nereden gireceğini seç, sırayla vuruş."), outcome: _t("Hepsini yenersen iş biter."), ok: !tired, reason: tired },
+    { id: "barikat", name: _t("Barikat kur"), desc: _t`Kazık çak, ${s.pet ? _t("köpeğini yerleştir, ") : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
+      outcome: ctx === "yol" ? _t("Atlatırsan yoluna devam edersin.") : _t("Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir."), ok: !tired && barikatAcik(s), reason: !barikatAcik(s) ? BARIKAT_KILIT : tired },
+    { id: "gizlen", name: goal === "kacis" ? _t("Gizlenip kaç") : goal === "sizma" ? _t("Gizlenip sız") : _t("Gizlenip pusu kur"),
+      desc: human ? _t("Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç.") : _t("Rüzgârın altından git; kurtlar gözden önce kokunu alır."),
+      outcome: goal === "kacis" ? _t("Görünmeden geçersen savaş olmaz.") : goal === "sizma" ? _t("Görünmeden içeri girersen iş savaşsız biter.") : _t("Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar."),
       ok: true },
   ];
 }

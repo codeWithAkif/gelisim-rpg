@@ -1,5 +1,6 @@
 // Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma.
 // Noktalar ekran pikseli; t milisaniye.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 
 export interface P { x: number; y: number; t: number }
@@ -54,19 +55,19 @@ export function slashScore(pts: P[], body: { x: number; y: number; r: number }[]
 /* ---------- işaret (rün) tanıma: tek çizgi, $1 benzeri ---------- */
 /** Element işaretleri: 0–1 karede tek çizgi. Annenin defterindeki sayfalarla aynı. */
 export const RUNES: Record<string, { name: string; pts: [number, number][] }> = {
-  el_ates: { name: "Alev", pts: [[0, 1], [0.17, 0.35], [0.33, 0.75], [0.5, 0], [0.67, 0.75], [0.83, 0.35], [1, 1]] },
-  el_su: { name: "Dalga", pts: Array.from({ length: 17 }, (_, i) => [i / 16, 0.5 - Math.sin(i / 16 * Math.PI * 4) * 0.35] as [number, number]) },
-  el_toprak: { name: "Kaya", pts: [[0, 1], [0, 0.15], [0.5, 0], [1, 0.15], [1, 1]] },
-  el_hava: { name: "Girdap", pts: Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 3.2, r = 0.08 + i / 24 * 0.42; return [0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r] as [number, number]; }) },
-  el_ayaz: { name: "Kristal", pts: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5], [0.5, 0]] },
-  el_simsek: { name: "Yıldırım", pts: [[0.65, 0], [0.2, 0.5], [0.75, 0.5], [0.3, 1]] },
+  el_ates: { name: _t("Alev"), pts: [[0, 1], [0.17, 0.35], [0.33, 0.75], [0.5, 0], [0.67, 0.75], [0.83, 0.35], [1, 1]] },
+  el_su: { name: _t("Dalga"), pts: Array.from({ length: 17 }, (_, i) => [i / 16, 0.5 - Math.sin(i / 16 * Math.PI * 4) * 0.35] as [number, number]) },
+  el_toprak: { name: _t("Kaya"), pts: [[0, 1], [0, 0.15], [0.5, 0], [1, 0.15], [1, 1]] },
+  el_hava: { name: _t("Girdap"), pts: Array.from({ length: 25 }, (_, i) => { const a = i / 24 * Math.PI * 3.2, r = 0.08 + i / 24 * 0.42; return [0.5 + Math.cos(a) * r, 0.5 + Math.sin(a) * r] as [number, number]; }) },
+  el_ayaz: { name: _t("Kristal"), pts: [[0.5, 0], [1, 0.5], [0.5, 1], [0, 0.5], [0.5, 0]] },
+  el_simsek: { name: _t("Yıldırım"), pts: [[0.65, 0], [0.2, 0.5], [0.75, 0.5], [0.3, 1]] },
   // biçim işaretleri: büyünün en son çizilen işareti (content/synthesis.ts FORMS)
-  f_top: { name: "Hilal", pts: Array.from({ length: 19 }, (_, i) => { const a = -Math.PI * 0.25 - i / 18 * Math.PI * 1.5; return [0.5 + Math.cos(a) * 0.5, 0.5 - Math.sin(a) * 0.5] as [number, number]; }) },
-  f_duvar: { name: "Yatay çizgi", pts: [[0, 0.5], [1, 0.5]] },
-  f_perde: { name: "Dikey çizgi", pts: [[0.5, 0], [0.5, 1]] },
-  f_akinti: { name: "Köşe", pts: [[0, 0], [0, 1], [1, 1]] },
-  f_zincir: { name: "Sekiz", pts: Array.from({ length: 33 }, (_, i) => { const t = i / 32 * Math.PI * 2; return [0.5 + Math.sin(t) * 0.5, 0.5 + Math.sin(2 * t) * 0.3] as [number, number]; }) },
-  f_firlat: { name: "Çatı", pts: [[0, 1], [0.5, 0], [1, 1]] },
+  f_top: { name: _t("Hilal"), pts: Array.from({ length: 19 }, (_, i) => { const a = -Math.PI * 0.25 - i / 18 * Math.PI * 1.5; return [0.5 + Math.cos(a) * 0.5, 0.5 - Math.sin(a) * 0.5] as [number, number]; }) },
+  f_duvar: { name: _t("Yatay çizgi"), pts: [[0, 0.5], [1, 0.5]] },
+  f_perde: { name: _t("Dikey çizgi"), pts: [[0.5, 0], [0.5, 1]] },
+  f_akinti: { name: _t("Köşe"), pts: [[0, 0], [0, 1], [1, 1]] },
+  f_zincir: { name: _t("Sekiz"), pts: Array.from({ length: 33 }, (_, i) => { const t = i / 32 * Math.PI * 2; return [0.5 + Math.sin(t) * 0.5, 0.5 + Math.sin(2 * t) * 0.3] as [number, number]; }) },
+  f_firlat: { name: _t("Çatı"), pts: [[0, 1], [0.5, 0], [1, 1]] },
 };
 export const ELEMENT_RUNES = ["el_ates", "el_su", "el_toprak", "el_hava", "el_ayaz", "el_simsek"];
 export const FORM_RUNES = ["f_top", "f_duvar", "f_akinti", "f_zincir", "f_perde", "f_firlat"];

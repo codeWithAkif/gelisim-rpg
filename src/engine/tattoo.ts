@@ -2,6 +2,7 @@
 //  · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19'da kilitlenir (silinemez) ve söner (gücü düşer, loncaSonme).
 //  · Kendi rünün: yavaş başlar, gün geçtikçe güçlenir, borçsuz.
 // Saf kural dosyası (DOM yok). Güç, kaynak.ts'teki büyü çarpanına ve eğrideki oyuncu gücüne girer (dört sahne aynı değeri okur).
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { gorevNo as yeniNo, egriNo } from "./curve";
 /** Dövme eşikleri eski (32 görevli) sırayla yazıldı: yeni numara eski sıraya çevrilir. */
@@ -13,9 +14,9 @@ export type Kalip = "lonca" | "kendi";
 export interface Dovme { id: number; kalip: Kalip; gun: number; yer?: string; els?: string[]; form?: string }
 /** Vücutta dövme yerleri; x, y vücut resminin yüzdesi (Vücut sayfasındaki resim). Yer sayısı kadarı sırayla açılır. */
 export const YERLER: { id: string; ad: string; x: number; y: number }[] = [
-  { id: "sag_kol", ad: "Sağ kol", x: 29, y: 31 }, { id: "sol_kol", ad: "Sol kol", x: 71, y: 31 }, { id: "gogus", ad: "Göğüs", x: 50, y: 24 },
-  { id: "karin", ad: "Karın", x: 50, y: 37 }, { id: "sag_el", ad: "Sağ el", x: 11, y: 52 }, { id: "sol_el", ad: "Sol el", x: 91, y: 52 },
-  { id: "sag_bacak", ad: "Sağ bacak", x: 41, y: 64 }, { id: "sol_bacak", ad: "Sol bacak", x: 59, y: 64 },
+  { id: "sag_kol", ad: _t("Sağ kol"), x: 29, y: 31 }, { id: "sol_kol", ad: _t("Sol kol"), x: 71, y: 31 }, { id: "gogus", ad: _t("Göğüs"), x: 50, y: 24 },
+  { id: "karin", ad: _t("Karın"), x: 50, y: 37 }, { id: "sag_el", ad: _t("Sağ el"), x: 11, y: 52 }, { id: "sol_el", ad: _t("Sol el"), x: 91, y: 52 },
+  { id: "sag_bacak", ad: _t("Sağ bacak"), x: 41, y: 64 }, { id: "sol_bacak", ad: _t("Sol bacak"), x: 59, y: 64 },
 ];
 /** Element renkleri: ateş turuncu, toprak kahve, su turkuaz, hava gri-mavi, ayaz açık mavi, şimşek sarı. */
 export const ELEMENT_RENK: Record<string, string> = { el_ates: "#E2701F", el_toprak: "#7A5230", el_su: "#1FA7B5", el_hava: "#8FA3B0", el_ayaz: "#7FC4E6", el_simsek: "#E5C21F" };
@@ -36,25 +37,25 @@ export const bosYer = (s: GameState) => yerSayisi(s) - dovmeler(s).length;
 export const loncaKilitli = (s: GameState) => { const g = gorevNo(s); return g >= 17 && g <= 19; };
 
 export function dovmeYaptir(s: GameState, kalip: Kalip, o: { yer?: string; els?: string[]; form?: string } = {}): { ok: true } | { ok: false; hata: string } {
-  if (s.location !== DOVMECI_YER) return { ok: false, hata: "Dövmeci Karaçam'da." };
-  if (bosYer(s) <= 0) return { ok: false, hata: yerSayisi(s) === 0 ? "Henüz dövme yeri açılmadı." : "Boş yerin yok." };
+  if (s.location !== DOVMECI_YER) return { ok: false, hata: _t("Dövmeci Karaçam'da.") };
+  if (bosYer(s) <= 0) return { ok: false, hata: yerSayisi(s) === 0 ? _t("Henüz dövme yeri açılmadı.") : _t("Boş yerin yok.") };
   const yerler = YERLER.slice(0, yerSayisi(s)); const secildi = !!o.yer;
   const yer = o.yer ?? yerler.find(y => !dovmeler(s).some(d => d.yer === y.id))?.id;   // yer verilmezse ilk boş yer (eski çağrılar)
-  if (!yer || !yerler.some(y => y.id === yer)) return { ok: false, hata: "Önce vücutta bir yer seç." };
-  if (dovmeler(s).some(d => d.yer === yer)) return { ok: false, hata: "Bu yer dolu." };
+  if (!yer || !yerler.some(y => y.id === yer)) return { ok: false, hata: _t("Önce vücutta bir yer seç.") };
+  if (dovmeler(s).some(d => d.yer === yer)) return { ok: false, hata: _t("Bu yer dolu.") };
   if (kalip === "kendi" && secildi) {
-    if (!o.els?.length) return { ok: false, hata: "Önce rünü çiz." };
-    if (!o.els.every(e => s.knownElements.includes(e))) return { ok: false, hata: "Bilmediğin bir element çizdin." };
+    if (!o.els?.length) return { ok: false, hata: _t("Önce rünü çiz.") };
+    if (!o.els.every(e => s.knownElements.includes(e))) return { ok: false, hata: _t("Bilmediğin bir element çizdin.") };
   }
-  if (s.money < FIYAT[kalip]) return { ok: false, hata: `${FIYAT[kalip]} bakır gerekir.` };
-  if (kalip === "lonca" && gorevNo(s) >= 17 && gorevNo(s) <= 19) return { ok: false, hata: "Lonca yeni kalıp vermiyor." };
+  if (s.money < FIYAT[kalip]) return { ok: false, hata: _t`${FIYAT[kalip]} bakır gerekir.` };
+  if (kalip === "lonca" && gorevNo(s) >= 17 && gorevNo(s) <= 19) return { ok: false, hata: _t("Lonca yeni kalıp vermiyor.") };
   s.money -= FIYAT[kalip]; s.dovmeler ??= []; s.dovmeSeq = (s.dovmeSeq ?? 0) + 1; s.dovmeler.push({ id: s.dovmeSeq, kalip, gun: s.day, yer, ...(kalip === "kendi" && o.els?.length ? { els: o.els, form: o.form } : {}) }); return { ok: true };
 }
 export function dovmeSil(s: GameState, id: number): { ok: true } | { ok: false; hata: string } {
-  const d = dovmeler(s).find(x => x.id === id); if (!d) return { ok: false, hata: "Böyle bir dövme yok." };
-  if (s.location !== DOVMECI_YER) return { ok: false, hata: "Dövmeci Karaçam'da." };
-  if (d.kalip === "lonca" && loncaKilitli(s)) return { ok: false, hata: "Lonca kalıbı kilitli; silinmiyor." };
-  if (s.money < SILME_FIYAT) return { ok: false, hata: `Silmek ${SILME_FIYAT} bakır.` };
+  const d = dovmeler(s).find(x => x.id === id); if (!d) return { ok: false, hata: _t("Böyle bir dövme yok.") };
+  if (s.location !== DOVMECI_YER) return { ok: false, hata: _t("Dövmeci Karaçam'da.") };
+  if (d.kalip === "lonca" && loncaKilitli(s)) return { ok: false, hata: _t("Lonca kalıbı kilitli; silinmiyor.") };
+  if (s.money < SILME_FIYAT) return { ok: false, hata: _t`Silmek ${SILME_FIYAT} bakır.` };
   s.money -= SILME_FIYAT; s.dovmeler = dovmeler(s).filter(x => x.id !== id); return { ok: true };
 }
 /** Lonca kalıbı gücünü Büyük Ocak'tan çeker. Ayazkale'de (eski G17–19, yeni G34–36) Ocak zayıfladıkça kalıp söner:

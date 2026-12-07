@@ -2,6 +2,7 @@
 // Keşif: yeni bir hücre ilk kez başarıyla yapılınca deftere yazılır (s.spellbook). Deney: savaş dışında,
 // mana ve zaman harcayarak dener; doğru dizi kavrayış biriktirir (birkaç denemede açılır), yanlışı söner (ipucu)
 // ya da elinde patlar. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -13,12 +14,12 @@ export const elementName = (cfg: Config, id: string) => cfg.element.get(id)?.nam
 
 /** Çizilen element işaretlerinden madde (sıra önemsiz). */
 export function matterOf(els: string[]): { matter?: Matter; reason?: string } {
-  if (!els.length) return { reason: "Önce maddenin işaretlerini çiz." };
-  if (new Set(els).size !== els.length) return { reason: "Aynı işareti iki kez çizdin; madde koyulaşmaz, dağılır." };
+  if (!els.length) return { reason: _t("Önce maddenin işaretlerini çiz.") };
+  if (new Set(els).size !== els.length) return { reason: _t("Aynı işareti iki kez çizdin; madde koyulaşmaz, dağılır.") };
   const key = [...els].sort().join("|");
   const m = MATTERS.find(x => x.els.join("|") === key); if (m) return { matter: m };
   if (els.length === 2 && CLASHES[key]) return { reason: CLASHES[key] };
-  return { reason: els.length > 3 ? "Bu kadar işareti aynı anda tutamazsın." : "Bu karışımı kimse dengeleyemez; işaretler birbirini itiyor." };
+  return { reason: els.length > 3 ? _t("Bu kadar işareti aynı anda tutamazsın.") : _t("Bu karışımı kimse dengeleyemez; işaretler birbirini itiyor.") };
 }
 /** Hücrenin büyüsü: kitaptaki büyü ya da kuraldan çıkan. */
 export function cellSpellId(m: Matter, f: FormId): string | null {
@@ -37,10 +38,10 @@ export function synthesize(s: GameState, els: string[], f: FormId): SynthResult 
   const mo = matterOf(els); if (!mo.matter) return { ok: false, reason: mo.reason };
   const m = mo.matter;
   const missing = m.els.filter(e => !s.knownElements.includes(e));
-  if (missing.length) return { ok: false, matter: m, form: f, reason: "Defterinde bu işaretin sayfası yok." };
-  if (f === "firlat" && !s.knownElements.includes("el_hava")) return { ok: false, matter: m, form: f, reason: "Fırlatmak için havanın sayfası gerekir." };
+  if (missing.length) return { ok: false, matter: m, form: f, reason: _t("Defterinde bu işaretin sayfası yok.") };
+  if (f === "firlat" && !s.knownElements.includes("el_hava")) return { ok: false, matter: m, form: f, reason: _t("Fırlatmak için havanın sayfası gerekir.") };
   const mis = formMismatch(m, f); if (mis) return { ok: false, matter: m, form: f, reason: mis };
-  const id = cellSpellId(m, f); if (!id) return { ok: false, matter: m, form: f, reason: "Bu biçim bu maddeyle olmuyor." };
+  const id = cellSpellId(m, f); if (!id) return { ok: false, matter: m, form: f, reason: _t("Bu biçim bu maddeyle olmuyor.") };
   return { ok: true, spellId: id, matter: m, form: f };
 }
 /** Deftere yazar; yeni mi? */
@@ -74,31 +75,31 @@ export function deneyKazanc(s: GameState): number {
 }
 export interface ExperimentResult { kind: "yeni" | "ilerledi" | "bilinen" | "soner" | "patladi"; text: string; spellId?: string; hp?: number; ilerleme?: { now: number; total: number } }
 export function experiment(cfg: Config, s: GameState, els: string[], f: FormId): ExperimentResult | { error: string } {
-  if (!s.knownElements.length) return { error: "Defterinde büyü sayfası yok" };
-  if (s.journey) return { error: "Yoldayken deney yapılmaz" };
-  if (s.mana < EXPERIMENT.mana) return { error: `Mana yetmiyor (${Math.floor(s.mana)}/${EXPERIMENT.mana})` };
-  if (s.minute + EXPERIMENT.minutes > DAY_MINUTES) return { error: "Gün bitiyor; önce uyu" };
+  if (!s.knownElements.length) return { error: _t("Defterinde büyü sayfası yok") };
+  if (s.journey) return { error: _t("Yoldayken deney yapılmaz") };
+  if (s.mana < EXPERIMENT.mana) return { error: _t`Mana yetmiyor (${Math.floor(s.mana)}/${EXPERIMENT.mana})` };
+  if (s.minute + EXPERIMENT.minutes > DAY_MINUTES) return { error: _t("Gün bitiyor; önce uyu") };
   const r = synthesize(s, els, f);
-  if (r.ok && (s.spellbook ?? []).includes(r.spellId!)) return { kind: "bilinen", spellId: r.spellId, text: `${cfg.spell.get(r.spellId!)?.name ?? "Bu büyü"}: bunu zaten biliyorsun.` };
+  if (r.ok && (s.spellbook ?? []).includes(r.spellId!)) return { kind: "bilinen", spellId: r.spellId, text: _t`${cfg.spell.get(r.spellId!)?.name ?? _t("Bu büyü")}: bunu zaten biliyorsun.` };
   s.mana -= EXPERIMENT.mana; s.minute += EXPERIMENT.minutes;
   if (r.ok) {
     const id = r.spellId!; const total = deneyBedeli(s, id);
     const now = Math.min(total, deneyIlerleme(s, id) + deneyKazanc(s)); (s.deney ??= {})[id] = now;
     if (now < total) return { kind: "ilerledi", spellId: id, ilerleme: { now, total },
-      text: `Avucunda bir şey şekillendi, sonra dağıldı. Yol bu; ama henüz tutamıyorsun (kavrayış ${now}/${total}).${isaretOkundu(s, id) ? "" : " Bu dizinin rün işaretini bir yerde okursan çok daha çabuk kavrarsın."}` };
+      text: _t`Avucunda bir şey şekillendi, sonra dağıldı. Yol bu; ama henüz tutamıyorsun (kavrayış ${now}/${total}).${isaretOkundu(s, id) ? "" : _t(" Bu dizinin rün işaretini bir yerde okursan çok daha çabuk kavrarsın.")}` };
     discover(s, id); delete s.deney![id]; const sp = cfg.spell.get(id);
-    return { kind: "yeni", spellId: id, ilerleme: { now, total }, text: `${sp?.name ?? "Yeni bir büyü"}! Bu sefer avucunda durdu. Deftere yazdın.` };
+    return { kind: "yeni", spellId: id, ilerleme: { now, total }, text: _t`${sp?.name ?? _t("Yeni bir büyü")}! Bu sefer avucunda durdu. Deftere yazdın.` };
   }
   // birbirini iten işaretler ya da tutulamayan karışım elde patlar
-  if (!r.matter) { const dmg = 3; s.hp = Math.max(1, (s.hp || 1) - dmg); return { kind: "patladi", hp: dmg, text: `${r.reason} İşaretler avucunda patladı (−${dmg} can).` }; }
-  return { kind: "soner", text: `Söndü. ${r.reason}` };
+  if (!r.matter) { const dmg = 3; s.hp = Math.max(1, (s.hp || 1) - dmg); return { kind: "patladi", hp: dmg, text: _t`${r.reason} İşaretler avucunda patladı (−${dmg} can).` }; }
+  return { kind: "soner", text: _t`Söndü. ${r.reason}` };
 }
 /** Savaşta bilinmeyen bir diziyi çizmek de bir denemedir (dört sahnede aynı kural): kavrayış biriktirir,
  *  bedel dolmadan büyü tutmaz. Bilinen büyüde hiçbir şey yapmaz. */
 export function cizimDeneyi(s: GameState, spellId: string): { yeni: boolean; tutmadi?: string } {
   if (!spellId.startsWith("sy_") || (s.spellbook ?? []).includes(spellId)) return { yeni: false };
   const total = deneyBedeli(s, spellId); const now = Math.min(total, deneyIlerleme(s, spellId) + deneyKazanc(s));
-  if (now < total) { (s.deney ??= {})[spellId] = now; return { yeni: false, tutmadi: `Şekillendi ama tutmadı; bu diziyi henüz kavramadın (${now}/${total}).` }; }
+  if (now < total) { (s.deney ??= {})[spellId] = now; return { yeni: false, tutmadi: _t`Şekillendi ama tutmadı; bu diziyi henüz kavramadın (${now}/${total}).` }; }
   discover(s, spellId); if (s.deney) delete s.deney[spellId]; return { yeni: true };
 }
 /** Bütün geçerli hücrelerin sayısı (defterin "kaç büyü var" sayacı). */

@@ -1,6 +1,7 @@
 // Mühendislik atölyesi: kalıcı yapılar yapılır, geliştirilir, sökülür. DOM yok.
 // Yapılar tükenmez: kuşatmada ve savaş hazırlığında kullanılır, sonra yerinde durur.
 // Seviye türe aittir (örn. "Kazık barikatı" seviye 3 → bütün barikatlar sağlamlaşır); sökmek seviyeyi silmez.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log } from "./state";
 import { applyGain, type GainReport } from "./progression";
@@ -25,13 +26,13 @@ const have = (cfg: Config, s: GameState, id: string) => freeCount(cfg, s, id);
 
 export interface Check { ok: boolean; reason?: string }
 export function canBuild(cfg: Config, s: GameState, id: string): Check {
-  const d = structure(id); if (!d) return { ok: false, reason: "Böyle bir yapı yok" };
-  if (s.journey) return { ok: false, reason: "Yoldasın" };
-  if (d.needsElement && !s.knownElements.includes(d.needsElement)) return { ok: false, reason: "Ateş sayfası gerekir" };
-  for (const [a, v] of Object.entries(d.skill)) if (lvAttr(s, a) < v) return { ok: false, reason: `${cfg.attr.get(a)?.name ?? a} ${v} gerekir (${lvAttr(s, a).toFixed(1)})` };
-  for (const [m, n] of Object.entries(d.cost)) if (have(cfg, s, m) < n) return { ok: false, reason: "Malzeme yetmiyor" };
-  if (DAY_MINUTES - s.minute < d.minutes) return { ok: false, reason: "Bugün buna vakit yok" };
-  if (s.energy < d.energy + 5) return { ok: false, reason: "Çok yorgunsun" };
+  const d = structure(id); if (!d) return { ok: false, reason: _t("Böyle bir yapı yok") };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın") };
+  if (d.needsElement && !s.knownElements.includes(d.needsElement)) return { ok: false, reason: _t("Ateş sayfası gerekir") };
+  for (const [a, v] of Object.entries(d.skill)) if (lvAttr(s, a) < v) return { ok: false, reason: _t`${cfg.attr.get(a)?.name ?? a} ${v} gerekir (${lvAttr(s, a).toFixed(1)})` };
+  for (const [m, n] of Object.entries(d.cost)) if (have(cfg, s, m) < n) return { ok: false, reason: _t("Malzeme yetmiyor") };
+  if (DAY_MINUTES - s.minute < d.minutes) return { ok: false, reason: _t("Bugün buna vakit yok") };
+  if (s.energy < d.energy + 5) return { ok: false, reason: _t("Çok yorgunsun") };
   return { ok: true };
 }
 export function build(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; gains?: GainReport } {
@@ -42,7 +43,7 @@ export function build(cfg: Config, s: GameState, id: string): { ok: boolean; rea
   s.minute = Math.min(DAY_MINUTES, s.minute + d.minutes); s.energy = Math.max(0, s.energy - d.energy); s.satiety = Math.max(0, s.satiety - 3);
   const gains: GainReport = {};
   applyGain(cfg, s, "el_becerisi", 0.5 + d.cost.demir_parca * 0.1, gains); applyGain(cfg, s, "taktik", 0.2, gains); applyGain(cfg, s, "odak", 0.1, gains);
-  log(s, `${d.name} yaptın (${y[id].n} adet).`, "info");
+  log(s, _t`${d.name} yaptın (${y[id].n} adet).`, "info");
   return { ok: true, gains };
 }
 /** Seviye geliştirme: türün en az bir parçası olmalı; düzey ve malzeme ister. */
@@ -52,11 +53,11 @@ export function upgradeNeed(s: GameState, id: string): { lv: number; cost: Recor
   return { lv, cost: d.upCost(lv), eng: 9 + lv * 4 };
 }
 export function canUpgrade(cfg: Config, s: GameState, id: string): Check {
-  const need = upgradeNeed(s, id); if (!need) return { ok: false, reason: "En üst seviyede" };
-  if (owned(s, id) < 1) return { ok: false, reason: "Önce bir tane yap" };
-  if (engLevel(s) < need.eng) return { ok: false, reason: `Mühendislik ${need.eng} gerekir (${engLevel(s).toFixed(1)})` };
-  for (const [m, n] of Object.entries(need.cost)) if (n > 0 && have(cfg, s, m) < n) return { ok: false, reason: "Malzeme yetmiyor" };
-  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: "Bugün buna vakit yok" };
+  const need = upgradeNeed(s, id); if (!need) return { ok: false, reason: _t("En üst seviyede") };
+  if (owned(s, id) < 1) return { ok: false, reason: _t("Önce bir tane yap") };
+  if (engLevel(s) < need.eng) return { ok: false, reason: _t`Mühendislik ${need.eng} gerekir (${engLevel(s).toFixed(1)})` };
+  for (const [m, n] of Object.entries(need.cost)) if (n > 0 && have(cfg, s, m) < n) return { ok: false, reason: _t("Malzeme yetmiyor") };
+  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: _t("Bugün buna vakit yok") };
   return { ok: true };
 }
 export function upgrade(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; gains?: GainReport } {
@@ -65,7 +66,7 @@ export function upgrade(cfg: Config, s: GameState, id: string): { ok: boolean; r
   for (const [m, n] of Object.entries(need.cost)) if (n > 0) removeItem(s, m, n);
   s.yapi![id].lv = need.lv + 1; s.minute = Math.min(DAY_MINUTES, s.minute + 60); s.energy = Math.max(0, s.energy - 5);
   const gains: GainReport = {}; applyGain(cfg, s, "el_becerisi", 0.4, gains); applyGain(cfg, s, "analiz", 0.3, gains); applyGain(cfg, s, "taktik", 0.2, gains);
-  log(s, `${structure(id)!.name} geliştirildi: seviye ${need.lv + 1}.`, "info");
+  log(s, _t`${structure(id)!.name} geliştirildi: seviye ${need.lv + 1}.`, "info");
   return { ok: true, gains };
 }
 /** Sök: malzemelerin %80'i geri gelir (çantaya sığmayan düşer); seviye kalır. */
@@ -75,11 +76,11 @@ export function refundOf(d: StructureDef): Record<string, number> {
   return out;
 }
 export function dismantle(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; back?: Record<string, number>; lost?: number } {
-  const d = structure(id); if (!d || owned(s, id) < 1) return { ok: false, reason: "Sökecek bir şey yok" };
+  const d = structure(id); if (!d || owned(s, id) < 1) return { ok: false, reason: _t("Sökecek bir şey yok") };
   s.yapi![id].n--; const back = refundOf(d); let lost = 0;
   for (const [m, n] of Object.entries(back)) lost += addItem(cfg, s, m, n);
   s.minute = Math.min(DAY_MINUTES, s.minute + 20); s.energy = Math.max(0, s.energy - 2);
-  log(s, `${d.name} söktün.`, "info");
+  log(s, _t`${d.name} söktün.`, "info");
   return { ok: true, back, lost };
 }
 

@@ -1,5 +1,6 @@
 // Açılış kavgası ekranı: sahnenin içinde, savaştaki aynı parmak hareketleriyle (kaç, kes) oynanır.
 // Kural ve satırlar engine/ilk-kavga.ts içinde; burada yalnız sıra, nefes çubuğu ve satırların gösterimi.
+import { _t } from "../i18n";
 import { kavgaBaslat, siradaki, onceSatir, kavgaIsle, sonSatir, kavgaIz, type Kavga } from "../engine/ilk-kavga";
 import { dodgePrompt, slashPrompt } from "./gesture-view";
 import { inkBar } from "./sketch";
@@ -19,7 +20,7 @@ export interface KavgaOpts {
 export async function playKavga(host: HTMLElement, o: KavgaOpts): Promise<Record<string, number>> {
   const k: Kavga = kavgaBaslat();
   const bar = document.createElement("div"); bar.className = "sc-nefes";
-  const draw = () => { bar.innerHTML = `<span class="hand">Nefes</span>${inkBar(k.nefes, 0, 7)}<span class="sc-kurt hand">${k.kurt} kurt</span>`; };
+  const draw = () => { bar.innerHTML = _t`<span class="hand">Nefes</span>${inkBar(k.nefes, 0, 7)}<span class="sc-kurt hand">${k.kurt} kurt</span>`; };
   draw(); host.appendChild(bar);
   const wait = (ms: number) => new Promise(r => setTimeout(r, ms * Math.max(0.35, o.speed || 0.35)));
   let tip = true;   // ilk iki harekette kısa öğüt (savaştaki Hasan öğüdüyle aynı söz)
@@ -28,8 +29,8 @@ export async function playKavga(host: HTMLElement, o: KavgaOpts): Promise<Record
     if (once) { o.say(once); sfx("bad"); await wait(1300); }
     let q: number;
     if (!o.oyna) { q = 0.6; await wait(700); }
-    else if (a.k === "kac") q = await dodgePrompt(host, { foe: "kurt", from: a.from, ease: o.ease.kac, tip: tip ? "Çalımına kanma. Havadayken parmağını yana kaydır." : undefined });
-    else { q = await slashPrompt(host, { foe: "kurt", detail: 10, ease: o.ease.vur, tip: tip ? "Açık parlayınca parmağını içinden hızla geçir." : undefined }); }
+    else if (a.k === "kac") q = await dodgePrompt(host, { foe: "kurt", from: a.from, ease: o.ease.kac, tip: tip ? _t("Çalımına kanma. Havadayken parmağını yana kaydır.") : undefined });
+    else { q = await slashPrompt(host, { foe: "kurt", detail: 10, ease: o.ease.vur, tip: tip ? _t("Açık parlayınca parmağını içinden hızla geçir.") : undefined }); }
     if (a.k === "vur") tip = false;
     const before = k.nefes;
     o.say(kavgaIsle(k, q)); draw();

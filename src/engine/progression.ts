@@ -1,4 +1,5 @@
 // Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
+import { _t } from "../i18n";
 import { dersUcreti } from "./dostluk";
 import { borcGun } from "./borc";
 import { dovmeGun } from "./tattoo";
@@ -36,24 +37,24 @@ export type ActivityCheck = { ok: true; fee: number } | { ok: false; reason: str
 
 export function canDoActivity(cfg: Config, s: GameState, actId: string): ActivityCheck {
   const act = cfg.act.get(actId);
-  if (!act) return { ok: false, reason: "Bilinmeyen aktivite" };
+  if (!act) return { ok: false, reason: _t("Bilinmeyen aktivite") };
   const dur = act.duration ?? 60;
-  if (dur > minutesLeft(s)) return { ok: false, reason: "Bugün buna vakit kalmadı" };
+  if (dur > minutesLeft(s)) return { ok: false, reason: _t("Bugün buna vakit kalmadı") };
   const fat = act.fatigue ?? 0;
-  if (fat > 0 && s.energy < Math.min(fat, 10)) return { ok: false, reason: "Çok yorgunsun" };
+  if (fat > 0 && s.energy < Math.min(fat, 10)) return { ok: false, reason: _t("Çok yorgunsun") };
   const el = act.params?.element;
-  if (typeof el === "string" && !s.knownElements.includes(el)) return { ok: false, reason: "Defterinde bu sayfa yok" };
+  if (typeof el === "string" && !s.knownElements.includes(el)) return { ok: false, reason: _t("Defterinde bu sayfa yok") };
   let fee = 0;
   if (act.kind === "ders") {
     const t = teacherOf(actId);
-    if (!t) return { ok: false, reason: "Bu bölgede öğretmen yok" };
+    if (!t) return { ok: false, reason: _t("Bu bölgede öğretmen yok") };
     const need = act.teacherRep ?? 0;
     const have = repOf(s, s.region, "taninirlik");
-    if (have < need) return { ok: false, reason: `${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})` };
+    if (have < need) return { ok: false, reason: _t`${t.name} seni tanımıyor (tanınırlık ${Math.floor(have)}/${need})` };
     fee = dersUcreti(s, t);
-    if (s.money < fee) return { ok: false, reason: `Ders ücreti ${fee} bakır` };
+    if (s.money < fee) return { ok: false, reason: _t`Ders ücreti ${fee} bakır` };
   }
-  if (act.kind === "kullanim") return { ok: false, reason: "Bu, gerçek durumda kendiliğinden gelişir" };
+  if (act.kind === "kullanim") return { ok: false, reason: _t("Bu, gerçek durumda kendiliğinden gelişir") };
   return { ok: true, fee };
 }
 
@@ -89,7 +90,7 @@ export function realUse(cfg: Config, s: GameState, actId: string, reps: number, 
 export function summarize(cfg: Config, r: GainReport, limit = 3): string {
   const parts = Object.entries(r).sort((a, b) => b[1] - a[1]).slice(0, limit)
     .map(([id, v]) => `${cfg.attr.get(id)?.name ?? id} +${v < 0.1 ? v.toFixed(2) : v.toFixed(1)}`);
-  return parts.join(", ") || "belirgin bir gelişme yok";
+  return parts.join(", ") || _t("belirgin bir gelişme yok");
 }
 
 export interface SleepReport { applied: GainReport; decayed: GainReport; recovery: number; energy: number }
@@ -117,7 +118,7 @@ export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   s.day += 1; s.minute = 0;
   s.nightGains = { day: s.day, gains: applied };
   const parts = summarize(cfg, applied);
-  log(s, recovery < 0.75 && quality >= 1 ? `Aç uyudun; kasların yarım dinlendi. ${parts}` : `İyi uyudun. Gece işlenen: ${parts}`, recovery < 1 ? "warn" : "gain");
+  log(s, recovery < 0.75 && quality >= 1 ? _t`Aç uyudun; kasların yarım dinlendi. ${parts}` : _t`İyi uyudun. Gece işlenen: ${parts}`, recovery < 1 ? "warn" : "gain");
   return { applied, decayed, recovery, energy };
 }
 

@@ -1,6 +1,7 @@
 // Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit,
 // yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnenin kendi sesi. Dokun: satırı tamamla / sonraki.
 // "Geç" sahneyi atlar (ad sorusu, sis oyunu ve açılış kavgası atlanmaz, onlara gelir). Veri: content/scenes.ts.
+import { _t } from "../i18n";
 import { type Scene, type Beat, type Spot, SPEAKERS, sisSides, fill } from "../content/scenes";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
@@ -15,8 +16,8 @@ export interface SceneOpts { name?: string; seed?: number; onName?: (name: strin
 export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   const scene: Scene = { ...scene0, beats: [...scene0.beats] };   // seçimler araya beat ekler; özgün sahne bozulmasın
   let name = opts.name ?? "";
-  const el = document.createElement("div"); el.className = "scene"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Sahne");
-  el.innerHTML = `<div class="sc-art"><img class="a" alt=""><img class="b" alt=""></div><div class="sc-shade"></div>
+  const el = document.createElement("div"); el.className = "scene"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Sahne"));
+  el.innerHTML = _t`<div class="sc-art"><img class="a" alt=""><img class="b" alt=""></div><div class="sc-shade"></div>
     <div class="sc-bar top"></div><div class="sc-bar bot"></div>
     <button class="sc-skip" data-s="skip">Geç ›</button>
     <div class="sc-stage" aria-live="polite"></div><div class="sc-tap" aria-hidden="true">dokun</div>`;
@@ -63,10 +64,10 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   /* ---------- ad sorusu ---------- */
   const askName = () => {
     busy = true; tapHint.classList.remove("on");
-    stage.innerHTML = `<div class="sc-line soz"><div style="flex:1"><label class="sc-who" for="scName">Adın</label>
+    stage.innerHTML = _t`<div class="sc-line soz"><div style="flex:1"><label class="sc-who" for="scName">Adın</label>
       <div class="sc-name"><input id="scName" maxlength="18" autocomplete="off" placeholder="Yolcu" value="${esc(name)}"><button class="btn primary" data-s="name">Söyle</button></div></div></div>`;
     const inp = stage.querySelector<HTMLInputElement>("#scName")!; setTimeout(() => inp.focus(), 60);
-    const go = () => { name = inp.value.trim().slice(0, 18) || "Yolcu"; opts.onName?.(name); busy = false; sfx("page"); next(); };
+    const go = () => { name = inp.value.trim().slice(0, 18) || _t("Yolcu"); opts.onName?.(name); busy = false; sfx("page"); next(); };
     stage.querySelector("[data-s=name]")!.addEventListener("click", e => { e.stopPropagation(); go(); });
     inp.addEventListener("keydown", e => { if (e.key === "Enter") go(); });
     inp.addEventListener("click", e => e.stopPropagation());
@@ -75,7 +76,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   /* ---------- seç: dallanan sahne ---------- */
   const choose = (b: Extract<Beat, { t: "sec" }>) => {
     busy = true; tapHint.classList.remove("on");
-    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.prompt)}</p><div class="sc-choices">${b.secenekler.map((o, k) => { const kapali = !!o.gerek && opts.bayrak?.(o.gerek) === false; return `<button class="btn" data-k="${k}" ${kapali ? "disabled" : ""}>${esc(o.ad)}${kapali ? " (önce DÖN'ü çalıştır)" : ""}</button>`; }).join("")}</div></div>`;
+    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.prompt)}</p><div class="sc-choices">${b.secenekler.map((o, k) => { const kapali = !!o.gerek && opts.bayrak?.(o.gerek) === false; return `<button class="btn" data-k="${k}" ${kapali ? "disabled" : ""}>${esc(o.ad)}${kapali ? _t(" (önce DÖN'ü çalıştır)") : ""}</button>`; }).join("")}</div></div>`;
     stage.addEventListener("click", function pick(e) {
       const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]:not([disabled])"); if (!k) return; e.stopPropagation(); stage.removeEventListener("click", pick);
       const o = b.secenekler[+k.dataset.k!]; opts.onChoice?.(o.flag); scene.beats.splice(i + 1, 0, ...o.sonra); busy = false; sfx("page"); next();
@@ -86,7 +87,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   const inspect = (prompt: string, spots: Spot[]) => {
     busy = true; tapHint.classList.remove("on"); el.classList.add("inspect");
     const found = new Set<number>();
-    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(prompt)}</p><p class="sc-sub">Parlayan yerlere dokun (${spots.length}).</p></div>`;
+    stage.innerHTML = _t`<div class="sc-line anlatici center"><p class="sc-text">${esc(prompt)}</p><p class="sc-sub">Parlayan yerlere dokun (${spots.length}).</p></div>`;
     const layer = document.createElement("div"); layer.className = "sc-spots";
     layer.innerHTML = spots.map((p, k) => `<button class="sc-spot" data-k="${k}" style="left:${(p.x * 100).toFixed(1)}%;top:${(p.y * 100).toFixed(1)}%" aria-label="${esc(p.label)}"><i></i><span>${esc(p.label)}</span></button>`).join("");
     el.appendChild(layer);
@@ -94,26 +95,26 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
       e.stopPropagation();
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-k]"); if (!b) return;
       const k = +b.dataset.k!; if (found.has(k)) return; found.add(k); b.classList.add("seen"); sfx("page");
-      stage.innerHTML = `<div class="sc-line anlatici"><p class="sc-text">${esc(spots[k].text)}</p>${found.size < spots.length ? `<p class="sc-sub">${spots.length - found.size} yer daha.</p>` : ""}</div>`;
+      stage.innerHTML = `<div class="sc-line anlatici"><p class="sc-text">${esc(spots[k].text)}</p>${found.size < spots.length ? _t`<p class="sc-sub">${spots.length - found.size} yer daha.</p>` : ""}</div>`;
       if (found.size >= spots.length) setTimeout(() => { layer.remove(); el.classList.remove("inspect"); busy = false; tapHint.classList.add("on"); }, 400);
     });
   };
 
   /* ---------- sesi izle: sisin içinde çan, karanlık sarnıçta su damlası ---------- */
   const FOG = {
-    can: { cls: "fog", intro: "Sis o kadar koyu ki elimi göremiyorum. Bir yerden çan sesi geliyor.",
-      steps: ["Ses yaklaşıyor. Bir çan daha.", "Taşlara basa basa ilerliyorum. Çan yine çalıyor."], done: "Çan sesi artık hemen önümde. Sis aralanıyor.", wrong: "Hayır… ses öbür yandan geliyor." },
-    damla: { cls: "fog damla", intro: "Göz gözü görmüyor. Bir yerden su şırıldıyor.",
-      steps: ["Duvara tutuna tutuna ilerliyorum. Su yine şırıldadı.", "Ayağım suya değdi. Ses artık çok yakın."], done: "Kemerlerin arasından titrek bir ışık sızıyor.", wrong: "Hayır… su öbür yandan." },
+    can: { cls: "fog", intro: _t("Sis o kadar koyu ki elimi göremiyorum. Bir yerden çan sesi geliyor."),
+      steps: [_t("Ses yaklaşıyor. Bir çan daha."), _t("Taşlara basa basa ilerliyorum. Çan yine çalıyor.")], done: _t("Çan sesi artık hemen önümde. Sis aralanıyor."), wrong: _t("Hayır… ses öbür yandan geliyor.") },
+    damla: { cls: "fog damla", intro: _t("Göz gözü görmüyor. Bir yerden su şırıldıyor."),
+      steps: [_t("Duvara tutuna tutuna ilerliyorum. Su yine şırıldadı."), _t("Ayağım suya değdi. Ses artık çok yakın.")], done: _t("Kemerlerin arasından titrek bir ışık sızıyor."), wrong: _t("Hayır… su öbür yandan.") },
   };
   const fog = (kind: "can" | "damla") => {
     const F = FOG[kind];
     busy = true; tapHint.classList.remove("on"); el.className += " " + F.cls;
     const sides = sisSides(opts.seed ?? Date.now()); let r = 0;
-    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(F.intro)}</p>
+    stage.innerHTML = _t`<div class="sc-line anlatici center"><p class="sc-text">${esc(F.intro)}</p>
       <p class="sc-sub">Sesin geldiği yana dokun.</p></div>`;
     const halves = document.createElement("div"); halves.className = "sc-fog";
-    halves.innerHTML = `<button class="sc-half l" data-side="0" aria-label="Sol"><i></i></button><button class="sc-half r" data-side="1" aria-label="Sağ"><i></i></button>
+    halves.innerHTML = _t`<button class="sc-half l" data-side="0" aria-label="Sol"><i></i></button><button class="sc-half r" data-side="1" aria-label="Sağ"><i></i></button>
       <button class="btn small sc-again" data-s="again">Sesi yeniden dinle</button>`;
     el.appendChild(halves);
     const cue = () => {
@@ -131,7 +132,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
       if (+b.dataset.side! === sides[r]) {
         r++; stepsBurst();
         if (r >= sides.length) { say(F.done); setTimeout(() => { halves.remove(); el.classList.remove("fog", "damla"); busy = false; next(); }, 1600); return; }
-        say(F.steps[r - 1] ?? "Yaklaşıyorum.");
+        say(F.steps[r - 1] ?? _t("Yaklaşıyorum."));
         setTimeout(cue, 1100);
       } else { say(F.wrong); sfx("bad"); setTimeout(cue, 900); }
     });

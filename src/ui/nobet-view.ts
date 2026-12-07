@@ -1,6 +1,7 @@
 // Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler.
 // Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart seçer, şimşeği zamanlar.
 // Nöbetten önce: rekor. Kırıntı, yükseltmeler ve kartlar yalnız o nöbet içindir; kalıcı güçlenme yok.
+import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
@@ -28,14 +29,14 @@ import { artUrl, itemPic } from "./art";
 import { itemInfo } from "../engine/inventory";
 import { esc } from "./sketch";
 import { GAME_ITEMS } from "../content/world";
-export const lootText = (l: Loot) => [l.money ? `${l.money} bakır` : "", ...Object.entries(l.items).map(([k, v]) => `${GAME_ITEMS[k]?.name ?? k}${v > 1 ? " ×" + v : ""}`)].filter(Boolean).join(", ");
+export const lootText = (l: Loot) => [l.money ? _t`${l.money} bakır` : "", ...Object.entries(l.items).map(([k, v]) => `${GAME_ITEMS[k]?.name ?? k}${v > 1 ? " ×" + v : ""}`)].filter(Boolean).join(", ");
 import { sfx, buzz } from "./feel";
 import { quad, drawQuad, walkFrame, bowFrame, gait } from "./anim";
 import { chain, chainFx, skyFx, skyBolt, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 
 const imgCache = new Map<string, HTMLImageElement | null>();
 const img = (key: string) => { if (!imgCache.has(key)) { const u = artUrl(key); imgCache.set(key, u ? Object.assign(new Image(), { src: u }) : null); } const i = imgCache.get(key)!; return i && i.complete && i.naturalWidth ? i : null; };
-const fmt = (id: StatId, v: number) => id === "rate" || id === "regen" ? `${v.toFixed(2)}/sn` : id === "range" ? `${v.toFixed(1)} adım` : v.toFixed(1);
+const fmt = (id: StatId, v: number) => id === "rate" || id === "regen" ? `${v.toFixed(2)}/sn` : id === "range" ? _t`${v.toFixed(1)} adım` : v.toFixed(1);
 
 const KULE_ART: Record<string, string> = { yayla: "kule_yayla", karacam_han: "kule_karacam_han", ayaz_mutfak: "kule_ayaz_mutfak", ardic_kul: "kule_ardic_kul" };
 /** Nöbetten önce: kule, rekor ve başla düğmesi. */
@@ -44,8 +45,8 @@ function openNobetHubInner(cfg: Config, s: GameState, place: string, persist: ()
   const bg = document.createElement("div"); bg.className = "modal-bg";
   const draw = () => {
     const sv = nobetSave(s); const can = canStartNobet(s, place);
-    bg.innerHTML = `<div class="modal nobet-hub" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Nöbet</p><h2>${esc(site.name)}</h2>
-      <p style="margin:0">Kulenin tepesindesin. ${hasBow(s) ? "Yayınla menzilindekini vurursun" : "<b>Yayın yok: kule ok atmaz</b>; yalnız yanına gelene elindeki silahla vurursun"}. Büyülerinden bildiklerini kullanırsın: ${spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => o.spell.name).join(", ") || "henüz yok"}.${kilitliHtml(cfg, s, esc)} Hazırladığın barikat ve tuzakları kurarsın. Düşenlerden kırıntı toplar, onunla güçlenirsin. Sayfa dolunca bir kart seçersin. Dalgalar bitmez; her dalgada daha hızlı ve daha sert gelirler. Her beş dalgada bir ödül var: ${site.purse.money} bakır ve yerin malından bir şey, ileride daha çok.</p>
+    bg.innerHTML = _t`<div class="modal nobet-hub" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Nöbet</p><h2>${esc(site.name)}</h2>
+      <p style="margin:0">Kulenin tepesindesin. ${hasBow(s) ? _t("Yayınla menzilindekini vurursun") : _t("<b>Yayın yok: kule ok atmaz</b>; yalnız yanına gelene elindeki silahla vurursun")}. Büyülerinden bildiklerini kullanırsın: ${spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => o.spell.name).join(", ") || _t("henüz yok")}.${kilitliHtml(cfg, s, esc)} Hazırladığın barikat ve tuzakları kurarsın. Düşenlerden kırıntı toplar, onunla güçlenirsin. Sayfa dolunca bir kart seçersin. Dalgalar bitmez; her dalgada daha hızlı ve daha sert gelirler. Her beş dalgada bir ödül var: ${site.purse.money} bakır ve yerin malından bir şey, ileride daha çok.</p>
       ${artUrl(KULE_ART[place] ?? "") ? `<img class="story-art small" src="${artUrl(KULE_ART[place])}" alt="">` : ""}
       <div class="odds"><span>Rekor <b>${sv.best[place] ?? 0}. dalga</b></span><span>Nöbet <b>${sv.runs}</b></span><span>Enerji <b>−20</b></span></div>
       <p class="tiny muted" style="margin:0">Kırıntı, yükseltmeler ve kartlar yalnız bu nöbet için. Kalan: rekorun, beşer dalgada kese ve vücudunun gelişimi.</p>
@@ -65,8 +66,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const n: Nobet = createNobet(cfg, s, site, (s.seed * 31 + s.day * 977 + Math.floor(s.minute)) | 0);
   s.energy = Math.max(0, s.energy - 10); persist();
   if (import.meta.env.DEV) (window as unknown as { __nobet?: Nobet }).__nobet = n;   // yalnız geliştirmede: tarayıcı denemeleri için
-  const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Nöbet");
-  el.innerHTML = `<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>
+  const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Nöbet"));
+  el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="nbTip"></div><div class="nb-supply" id="nbSupply"></div></div><div class="nb-spells" id="nbSpells"></div>
     <div class="nb-hp"><div class="gb"><div class="gf" id="nbHp" style="background:var(--red)"></div></div><span id="nbHpT"></span></div>
     <div class="nb-bar"><div class="nb-page" title="Defter sayfası"><div class="gf" id="nbPage"></div></div><span class="nb-coins" id="nbCoins"></span></div>
@@ -92,7 +93,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const STATS: StatId[] = ["dmg", "rate", "hp", "regen", "range"];
   function renderUps() {
     ups.innerHTML = STATS.map(id => { const c = upgradeCost(n.lv[id]); const off = id === "range" && !n.bow;
-      return `<button class="nb-up" data-up="${id}" ${n.coins < c || off ? "disabled" : ""}><span class="nm">${STAT_NAMES[id]}</span><span class="val">${off ? "yay yok" : fmt(id, statValue(n, id))}</span><span class="cost">${c} ◉</span></button>`; }).join("");
+      return `<button class="nb-up" data-up="${id}" ${n.coins < c || off ? "disabled" : ""}><span class="nm">${STAT_NAMES[id]}</span><span class="val">${off ? _t("yay yok") : fmt(id, statValue(n, id))}</span><span class="cost">${c} ◉</span></button>`; }).join("");
   }
   function refreshUps() {
     for (const id of STATS) { const b = ups.querySelector<HTMLButtonElement>(`[data-up="${id}"]`); if (!b) continue; b.disabled = n.coins < upgradeCost(n.lv[id]) || (id === "range" && !n.bow); }
@@ -105,7 +106,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     cardEl.hidden = false; sfx("perfect"); buzz("medium");
     const owned = Object.entries(n.cards).filter(([, v]) => v > 0);
     const gt = n.getiren;
-    cardEl.innerHTML = `<p class="hand" style="margin:0;font-size:26px">${gt ? `${esc(gt.kim)} yetişti` : "Defterden bir sayfa"}</p><p class="tiny muted" style="margin:0">${gt ? `"Köyden yolladılar, yalnız değilsin." Getirdiklerinden birini seç; nöbet boyunca seninle.` : "Birini seç; nöbet boyunca seninle."}</p>
+    cardEl.innerHTML = _t`<p class="hand" style="margin:0;font-size:26px">${gt ? _t`${esc(gt.kim)} yetişti` : _t("Defterden bir sayfa")}</p><p class="tiny muted" style="margin:0">${gt ? _t`"Köyden yolladılar, yalnız değilsin." Getirdiklerinden birini seç; nöbet boyunca seninle.` : _t("Birini seç; nöbet boyunca seninle.")}</p>
       ${owned.length ? `<div class="nb-owned">${owned.map(([id, v]) => `<span class="nb-own" title="${esc(CARDS.find(c => c.id === id)?.name ?? id)}"><b>${esc((CARDS.find(c => c.id === id)?.name ?? id).slice(0, 10))}</b><i>${v}</i></span>`).join("")}</div>` : ""}
       ${n.offer.map(id => { const c = CARDS.find(x => x.id === id)!; const lv = n.cards[id] ?? 0;
         const stars = Array.from({ length: c.max }, (_, k) => `<i class="${k <= lv ? "on" : ""}">★</i>`).join("");
@@ -124,7 +125,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (b.dataset.c === "call") { if (callWave(n)) { sfx("beat"); buzz("light"); } else sfx("bad"); return; }
     if (b.dataset.c === "speed") { speed = speed === 1 ? 2 : speed === 2 ? 4 : 1; b.textContent = `${speed}x`; sfx("tap"); }
     if (b.dataset.c === "pause") { paused = true; pauseEl.hidden = false;
-      pauseEl.innerHTML = `<p class="hand" style="margin:0;font-size:26px">Mola</p><p class="tiny muted" style="margin:0">${n.wave}. dalga · ${n.stats.kills} düşman</p>
+      pauseEl.innerHTML = _t`<p class="hand" style="margin:0;font-size:26px">Mola</p><p class="tiny muted" style="margin:0">${n.wave}. dalga · ${n.stats.kills} düşman</p>
         <button class="btn primary" data-p="go">Devam et</button><button class="btn" data-p="quit">Nöbeti bırak</button>`; }
   });
   pauseEl.addEventListener("click", e => {
@@ -150,14 +151,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const drawMode = settings().timing && s.knownElements.length > 0;
   function renderSpells() {
     const ids = Object.keys(n.spells); const k = ids.join() + (drawMode ? "|ciz" : ""); if (k === barKey) return; barKey = k;
-    spellBar.innerHTML = (drawMode ? `<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + `<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>Vazgeç</small></button>` + ids.map(id => `<button class="nb-skill" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("");
+    spellBar.innerHTML = (drawMode ? _t`<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + _t`<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>Vazgeç</small></button>` + ids.map(id => `<button class="nb-skill" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("");
     const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !armed;
   }
   spellBar.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-cancel]")) { arm(null); sfx("tap"); return; }
     if ((e.target as HTMLElement).closest("[data-draw]")) { void drawSpell(); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-spell]"); if (!b) return;
-    if (drawMode) { tip.hidden = false; tip.textContent = "Büyüyü \"Büyü çiz\" ile aklından çiz."; return; }
+    if (drawMode) { tip.hidden = false; tip.textContent = _t("Büyüyü \"Büyü çiz\" ile aklından çiz."); return; }
     const id = b.dataset.spell as SpellId;
     // büyüyü seç: duvar yere çizilir, top kuleden ileri atılır, gerisi hedefe dokunulur; seçili iken zaman durur
     if (armed === id) { arm(null); sfx("tap"); }
@@ -165,11 +166,11 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     else sfx("bad");
   });
   let armed: SpellId | null = null; let aim: { x: number; y: number } | null = null; let aimStart: { x: number; y: number } | null = null; let aimPts: [number, number][] = [];
-  const aimHint = (id: SpellId) => { const k = nobetAim(n, id); return k === "wall" ? "Duvarı yere çiz: parmağını sürükle, bırak." : k === "throw" ? "Kuleden gitmesini istediğin yere doğru sürükle, bırak." : k === "dir" ? "Kılıçların yükseleceği yöne dokun." : "Hedefe dokun."; };
+  const aimHint = (id: SpellId) => { const k = nobetAim(n, id); return k === "wall" ? _t("Duvarı yere çiz: parmağını sürükle, bırak.") : k === "throw" ? _t("Kuleden gitmesini istediğin yere doğru sürükle, bırak.") : k === "dir" ? _t("Kılıçların yükseleceği yöne dokun.") : _t("Hedefe dokun."); };
   /** Büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar düşmanlar kıpırdamaz. */
   function arm(id: SpellId | null) {
     armed = id; aim = null; aimStart = null; frozen = !!id;
-    tip.hidden = !id; if (id) tip.textContent = `${n.spells[id].name}: ${aimHint(id)} Zaman durdu.`;
+    tip.hidden = !id; if (id) tip.textContent = _t`${n.spells[id].name}: ${aimHint(id)} Zaman durdu.`;
     for (const x of spellBar.querySelectorAll<HTMLElement>("[data-spell]")) x.classList.toggle("armed", x.dataset.spell === id);
     const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !id;
   }
@@ -182,14 +183,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     const f = res?.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
     const r = res && f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : null;
     if (!res) { frozen = false; return; }
-    if (!r?.ok) { frozen = false; say(`Söndü. ${r?.reason ?? "Biçimsiz büyü dağıldı."}`); sfx("bad"); return; }
+    if (!r?.ok) { frozen = false; say(_t`Söndü. ${r?.reason ?? _t("Biçimsiz büyü dağıldı.")}`); sfx("bad"); return; }
     const id = r.spellId!;
     const dk = cizimDeneyi(s, id);
     if (dk.tutmadi) { frozen = false; persist(); say(dk.tutmadi); sfx("bad"); return; }
-    if (dk.yeni) { sfx("perfect"); buzz("heavy"); persist(); say(`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
-    if (!addNobetSpell(cfg, s, n, id)) { frozen = false; say(`${cfg.spell.get(id)?.name ?? "Bu büyü"} nöbette olmaz ya da ustalığın yetmiyor.`); sfx("bad"); return; }
+    if (dk.yeni) { sfx("perfect"); buzz("heavy"); persist(); say(_t`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
+    if (!addNobetSpell(cfg, s, n, id)) { frozen = false; say(_t`${cfg.spell.get(id)?.name ?? _t("Bu büyü")} nöbette olmaz ya da ustalığın yetmiyor.`); sfx("bad"); return; }
     renderSpells();
-    if (!spellReady(n, id)) { frozen = false; say(`${n.spells[id].name} henüz dolmadı.`); sfx("bad"); return; }
+    if (!spellReady(n, id)) { frozen = false; say(_t`${n.spells[id].name} henüz dolmadı.`); sfx("bad"); return; }
     arm(id); sfx("spark");
   }
   function afterCast(id: SpellId, ok: boolean) {
@@ -201,11 +202,11 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     return true;
   }
   function castAt(x: number, y: number) { const id = armed!; afterCast(id, useSpell(n, id, x, y)); }
-  const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (armed) tip.textContent = `${n.spells[armed].name}: ${aimHint(armed)} Zaman durdu.`; else tip.hidden = true; }, 1800); };
+  const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (armed) tip.textContent = _t`${n.spells[armed].name}: ${aimHint(armed)} Zaman durdu.`; else tip.hidden = true; }, 1800); };
   // köpeğin bekleyeceği yer: araziye dokun
   const tip = el.querySelector<HTMLElement>("#nbTip")!;
   tip.hidden = true;
-  if (n.pet && !n.prep) { tip.hidden = false; tip.textContent = `${s.pet!.name}'ın kollayacağı yere dokun`; setTimeout(() => { if (!armed) tip.hidden = true; }, 6000); }
+  if (n.pet && !n.prep) { tip.hidden = false; tip.textContent = _t`${s.pet!.name}'ın kollayacağı yere dokun`; setTimeout(() => { if (!armed) tip.hidden = true; }, 6000); }
   const at = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale }; };
   // kurulum paneli: elindeki barikat ve tuzaklar
   const buildEl = el.querySelector<HTMLElement>("#nbBuild")!; let buildSel: string | null = null; let buildKey = "";
@@ -216,18 +217,18 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (!hasStructs()) { buildEl.hidden = true; return; }
     buildEl.hidden = false;
     const tot = (id: string) => l.traps.find(t => t.id === id)!.n + n.traps.filter(x => x.type === id).length;
-    buildEl.innerHTML = `<div class="nb-brow"><b>Kur</b>
-      ${owned(s, "kazik_barikat") > 0 ? `<button class="chip ${buildSel === "bar" ? "on" : ""}" data-build="bar">Barikat ${l.barikat}/${owned(s, "kazik_barikat")}</button>` : ""}
+    buildEl.innerHTML = _t`<div class="nb-brow"><b>Kur</b>
+      ${owned(s, "kazik_barikat") > 0 ? _t`<button class="chip ${buildSel === "bar" ? "on" : ""}" data-build="bar">Barikat ${l.barikat}/${owned(s, "kazik_barikat")}</button>` : ""}
       ${l.traps.map(t => `<button class="chip ${buildSel === t.id ? "on" : ""}" data-build="${t.id}">${esc(structure(t.id)?.name ?? t.id)} ${t.n}/${tot(t.id)}</button>`).join("")}
-      ${n.prep ? `<button class="btn small primary" data-bstart>Dalgaları başlat</button>` : ""}</div>
-      <div class="tiny muted">${n.prep ? "Bir yapı seç, araziye dokun. Dokunduğun yapıyı geri alırsın. Hazırsan başlat." : can ? "Dalgalar arasında yeniden kurabilirsin." : "Dalga sürerken kurulamaz."}</div>`;
+      ${n.prep ? _t`<button class="btn small primary" data-bstart>Dalgaları başlat</button>` : ""}</div>
+      <div class="tiny muted">${n.prep ? _t("Bir yapı seç, araziye dokun. Dokunduğun yapıyı geri alırsın. Hazırsan başlat.") : can ? _t("Dalgalar arasında yeniden kurabilirsin.") : _t("Dalga sürerken kurulamaz.")}</div>`;
   }
   buildEl.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-bstart]")) { startWaves(n); buildSel = null; tip.hidden = true; sfx("beat"); renderBuild(); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-build]"); if (!b) return;
-    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? "Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur" : "Kurmak istediğin yere dokun"; renderBuild();
+    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? _t("Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur") : _t("Kurmak istediğin yere dokun"); renderBuild();
   });
-  if (n.prep) { tip.hidden = false; tip.textContent = "Hazırlık: yapılarını kur, sonra dalgaları başlat"; }
+  if (n.prep) { tip.hidden = false; tip.textContent = _t("Hazırlık: yapılarını kur, sonra dalgaları başlat"); }
   cv.addEventListener("pointerdown", e => {
     if (n.phase !== "play") return;
     const p = at(e);
@@ -244,15 +245,15 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   cv.addEventListener("pointerup", e => {
     if (barDrag) { const d = barDrag; barDrag = null; const L = Math.hypot(d.cx - d.x, d.cy - d.y);
       if (L < BAR_MIN && pickUp(n, d.x, d.y)) { sfx("tap"); renderBuild(); return; }
-      const r = placeBarLine(s, n, d.x, d.y, d.cx, d.cy); if (r.ok) { sfx("thunk"); buzz("light"); } else { say(r.reason ?? "Olmadı"); sfx("bad"); } renderBuild(); return; }
+      const r = placeBarLine(s, n, d.x, d.y, d.cx, d.cy); if (r.ok) { sfx("thunk"); buzz("light"); } else { say(r.reason ?? _t("Olmadı")); sfx("bad"); } renderBuild(); return; }
     if (!armed || !aim) return;
     const p = at(e); const id = armed; const k = nobetAim(n, id);
     if (k === "wall") {
       const a = aimStart ?? p; const r = useWall(n, id, a.x, a.y, p.x, p.y, aimPts);
-      if (r.ok) afterCast(id, true); else { say(r.reason ?? "Olmadı"); sfx("bad"); aim = null; aimStart = null; }
+      if (r.ok) afterCast(id, true); else { say(r.reason ?? _t("Olmadı")); sfx("bad"); aim = null; aimStart = null; }
       return;
     }
-    if (k === "throw" && Math.hypot(p.x - TOWER.x, p.y - TOWER.y) < 5) { say("Kuleden ileri doğru sürükle."); sfx("bad"); aim = null; return; }
+    if (k === "throw" && Math.hypot(p.x - TOWER.x, p.y - TOWER.y) < 5) { say(_t("Kuleden ileri doğru sürükle.")); sfx("bad"); aim = null; return; }
     castAt(p.x, p.y);
   });
   cv.addEventListener("pointercancel", () => { aim = null; aimStart = null; barDrag = null; });
@@ -385,7 +386,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // köyden yardım getiren ulak kuleye koşuyor
     if (n.ulak) { const u = n.ulak; const bob = Math.sin(now / 90) * 0.6; const right = u.x < TOWER.x;
       if (!figure("poz_kahraman_durus", u.x, u.y + bob, 9, right, "sepia(.6) saturate(.8) brightness(1.05)")) { g.fillStyle = C("--ink"); g.beginPath(); g.arc(X(u.x), Y(u.y - 4), scale * 2, 0, Math.PI * 2); g.fill(); }
-      g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
+      g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(_t`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
     // kule ve sen
     tower();
     const tgt = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0]; const target = !!tgt; const faceR = tgt ? tgt.x > TOWER.x : false; const bq = quad("anim_kahraman_yay", bowFrame(Math.max(0, Math.min(1, 1 - n.fireCd * n.rate)), target));
@@ -427,14 +428,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     el.querySelector("#nbHpT")!.textContent = `${Math.ceil(n.hp)}/${Math.round(n.maxHp)}`;
     const need = n.pageNeed;
     (el.querySelector("#nbPage") as HTMLElement).style.width = `${Math.min(100, (n.page / need) * 100)}%`;
-    el.querySelector("#nbCoins")!.textContent = `◉ ${n.coins} kırıntı`;
+    el.querySelector("#nbCoins")!.textContent = _t`◉ ${n.coins} kırıntı`;
     renderSpells(); renderBuild();
     for (const [id, sp] of Object.entries(n.spells)) { const b = spellBar.querySelector<HTMLElement>(`[data-spell="${id}"]`); if (!b) continue;
       (b.querySelector(".cdf") as HTMLElement).style.height = `${(sp!.cd / sp!.max) * 100}%`; b.classList.toggle("ready", sp!.cd <= 0); }
     (el.querySelector("#nbCall") as HTMLElement).hidden = !canCallWave(n) || n.breakT <= 0.05;
     renderSupply();
     const boss = n.foes.find(f => f.boss);
-    if (boss) { const bn = ENEMIES[boss.def]?.name ?? "Lider"; el.querySelector("#nbWaves")!.innerHTML = `<div class="nb-boss"><b>${esc(bn)}</b><div class="gb"><div class="gf" style="width:${Math.max(0, boss.hp / boss.max * 100)}%;background:var(--red)"></div></div></div>`; return; }
+    if (boss) { const bn = ENEMIES[boss.def]?.name ?? _t("Lider"); el.querySelector("#nbWaves")!.innerHTML = `<div class="nb-boss"><b>${esc(bn)}</b><div class="gb"><div class="gf" style="width:${Math.max(0, boss.hp / boss.max * 100)}%;background:var(--red)"></div></div></div>`; return; }
     const w = Math.max(1, n.wave); const marks = [0, 1, 2, 3].map(i => w + i);
     el.querySelector("#nbWaves")!.innerHTML = marks.map((m, i) => `<span class="${i === 0 ? "now" : ""} ${isBossWave(m) ? "boss" : ""}">${isBossWave(m) ? "☠" : m}</span>`).join("<i></i>");
   }
@@ -458,7 +459,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     const batch = n.fx.splice(0); const t0 = now; let gec = 0;
     for (const f of batch) if (f.k === "spell" && f.from && !f.wall && f.kind !== "simsek" && !YERINDE.has(f.kind)) gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", t0, scale * 1.8));
     for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
-      if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? "Kritik " : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
+      if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
       if (f.k === "hurt") { if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
       if (f.k === "zap") {
@@ -486,14 +487,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });
       }
       if (f.k === "bite" && speed === 1) sfx("hit");
-      if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: "vuruş", color: C("--ink") }); }
-      if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: "Tuzak!", color: C("--red"), dur: 900 }); }
-      if (f.k === "combo") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === "Buhar" ? "#7A8A94" : f.tag === "Sekti!" ? "#B07A1E" : C("--blue"), dur: 1000 }); }
-      if (f.k === "barbreak") { sfx("bad"); pops.push({ x: f.x, y: f.y - 8, t: now, text: "Barikat kırıldı", color: C("--red"), dur: 900 }); }
-      if (f.k === "wave") { const sc = waveScale(f.n); pops.push({ x: TOWER.x, y: TOWER.y - 22, t: now, text: f.boss ? `${f.n}. dalga: lider geliyor!` : `${f.n}. dalga`, color: C("--red"), big: true, dur: 1400 });
-        if (f.n > 1) pops.push({ x: TOWER.x, y: TOWER.y - 14, t: now + 150, text: `hız +%${Math.round((sc.speed - 1) * 100)} · güç +%${Math.round((sc.power - 1) * 100)}`, color: C("--ink-soft"), dur: 1600 }); sfx("beat"); if (f.boss) buzz("medium"); }
+      if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
+      if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }
+      if (f.k === "combo") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), dur: 1000 }); }
+      if (f.k === "barbreak") { sfx("bad"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Barikat kırıldı"), color: C("--red"), dur: 900 }); }
+      if (f.k === "wave") { const sc = waveScale(f.n); pops.push({ x: TOWER.x, y: TOWER.y - 22, t: now, text: f.boss ? _t`${f.n}. dalga: lider geliyor!` : _t`${f.n}. dalga`, color: C("--red"), big: true, dur: 1400 });
+        if (f.n > 1) pops.push({ x: TOWER.x, y: TOWER.y - 14, t: now + 150, text: _t`hız +%${Math.round((sc.speed - 1) * 100)} · güç +%${Math.round((sc.power - 1) * 100)}`, color: C("--ink-soft"), dur: 1600 }); sfx("beat"); if (f.boss) buzz("medium"); }
       if (f.k === "card") showCards();
-      if (f.k === "reward") { pops.push({ x: TOWER.x, y: TOWER.y + 16, t: now + 300, text: `${f.ad ? f.ad + " · " : ""}Ödül: ${lootText(f.loot)}`, color: "#8A5A10", dur: 2600 }); sfx("win"); buzz("medium"); }
+      if (f.k === "reward") { pops.push({ x: TOWER.x, y: TOWER.y + 16, t: now + 300, text: _t`${f.ad ? f.ad + " · " : ""}Ödül: ${lootText(f.loot)}`, color: "#8A5A10", dur: 2600 }); sfx("win"); buzz("medium"); }
     }
     shake = Math.max(0, shake - real * 30); flash = Math.max(0, flash - real * 3);
     if ((tick += real) > 0.2) { tick = 0; refreshUps(); hud(); }
