@@ -109,6 +109,9 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
   - Sayılar `spellfx.ts` `ITME`, `KAYA_SERSEM`, `PERDE`, `TUR_HASAR`.
 - **Görünüş:** buz kristal ve kırağı, su dalga halkası ve damla, kaya çatlak ve uçan taş, rüzgâr girdap ve yaprak, perde yere çöken bulut;
   çizim ortak `ui/spell-paint.ts`, renk maddeden (`buyuRenk`: el_su mavi, sağanak gri mavi, obsidyen kara mor…). Ateş (`fire-fx.ts`) ve şimşek (`lightning.ts`) kendi dosyalarında.
+- **Kadim büyüler** (kadim eşyayla öğrenilir; `SPELL_FX` içinde `tur` taşır): atılmaz, hedefin yerinde belirir (`YERINDE`).
+  Sarmaşık bağı yerden kıvrılan filizler ve dolanan halka; Karga sürüsü gökten dalıp dönen kara kuşlar, düşen tüyler; Yer kılıçları yarılan topraktan
+  yükselen kılıç ağızları (nöbette çizgi boyunca sıra, öbür sahnelerde öbek, harabede yan yana). Çizim `ui/spell-paint.ts`, dört sahnede aynı.
 - Yeni büyü ya da sahne eklerken bu fonksiyonları (`combo`, `wets`, `bounces`, `fxKind`, `buyuRenk`) çağır; sayıları yalnız orada değiştir.
 
 ## Harabe: derinleşme seviyeleri ve eşsiz ödüller

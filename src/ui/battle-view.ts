@@ -21,7 +21,7 @@ import { esc, wolfSketch, humanSketch } from "./sketch";
 import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast } from "../engine/magic";
 import { MapRenderer } from "./battle-render";
 import { boltStyle, fxKind, buyuRenk } from "../engine/spellfx";
-import { BOYALI } from "./spell-paint";
+import { BOYALI, YERINDE } from "./spell-paint";
 import { okundu } from "../engine/okuma";
 import { type CoachStep, type CoachEvent, coachLine, coachNext, coachLearned, type SpellStep, type SpellEvent, spellCoachLine, spellCoachNext } from "../engine/coach";
 import { artUrl } from "./art";
@@ -150,6 +150,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           const bs = boltStyle(cfg, e.spell);
           if (bs === "sky") { sfx("thunder"); buzz("heavy"); R.sky(e.hits.map(h => h.uid)); await R.wait(300); }
           else if (bs === "chain") { sfx("thunder"); buzz("heavy"); R.zap(e.hits.map(h => h.uid), e.from); await R.wait(260); }
+          else if (YERINDE.has(fxKind(SPELL_FX[e.spell]))) { const tur = fxKind(SPELL_FX[e.spell]); sfx(tur === "kilic" ? "clang" : tur === "karga" ? "whoosh" : "thunk"); await R.animYerinde(e.to, tur, buyuRenk(e.spell, tur), sp.area ?? 1); buzz("medium"); }
           else { const tur = fxKind(SPELL_FX[e.spell]); sfx("whoosh"); await R.animProjectile(e.from, e.to, tur === "ates" ? "ates" : cold || tur === "buz" ? "buz" : "genel", tur, BOYALI.has(tur) ? buyuRenk(e.spell, tur) : undefined, sp.area ?? 1); sfx(tur === "ates" ? "fire" : tur === "kaya" ? "thunk" : "whoosh"); buzz("medium"); }
           for (const [x, y] of areaHexes(b, sp, e.to[0], e.to[1])) R.showFire(key(x, y));
           for (const h of e.hits) { R.flash(h.uid); R.floatAt(h.uid, `−${h.dmg}`, "#9E3423"); }

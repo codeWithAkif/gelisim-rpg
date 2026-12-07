@@ -89,3 +89,12 @@ test("atılan top kavis çizer: yarı yolda düz çizginin üstünde, sonda hede
   const [ex, ey] = ucusNokta(L[0], 1); expect(ex).toBeCloseTo(100); expect(ey).toBeCloseTo(100);
   expect(dur).toBe(ucusSure(100)); expect(ucusSure(300)).toBeGreaterThan(ucusSure(100));
 });
+
+import { YERINDE, BOYALI } from "../src/ui/spell-paint";
+test("kadim büyüler kendi türünü taşır, atılmaz, yerinde çizilir; dört sahnede aynı tür", async () => {
+  const { SPELL_KIND: NK } = await import("../src/engine/nobet"); const { SPELL_KIND: HK } = await import("../src/engine/scavenge");
+  for (const [id, t] of [["sarmasik", "sarmasik"], ["karga_surusu", "karga"], ["yer_kiliclari", "kilic"]] as const) {
+    expect(fxKind(SPELL_FX[id])).toBe(t); expect(NK[id].kind).toBe(t); expect(HK[id].kind).toBe(t);
+    expect(YERINDE.has(t)).toBe(true); expect(BOYALI.has(t)).toBe(true);
+  }
+});
