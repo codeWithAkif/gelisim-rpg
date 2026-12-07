@@ -32,6 +32,11 @@ Her mod için üç soru:
 | Finans (ortaklık) | Ertelendi | Ortaklıklar Karaçam'a varınca açılır. Pazarda satış her zaman açık. |
 | Evcil hayvan | Tut, küçük | Köpek ve şahin yetenekleri kuşatmada işler. |
 
+## Görev teslimi ve yol azığı
+- İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
+- Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.
+- Yol azığı (`azik`): iş başka yerde bitiyorsa veren azığı yola çıkarken bir kez verir (Hasan'ın ekmek-peyniri, `mesaj`).
+
 ## Harabeler: kolaydan zora, tükenen sandıklar
 
 Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_SITES`). Korudaki dört harabe:

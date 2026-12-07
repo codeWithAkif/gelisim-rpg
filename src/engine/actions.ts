@@ -10,7 +10,7 @@ import { activityPlace, place } from "./travel";
 import { nextMilestone, openSideStories } from "./story";
 import { NPC_PLACE } from "../content/map";
 import { FINDS, SEARCH_MINUTES } from "../content/explore";
-import { MARKETS } from "../content/world";
+import { MARKETS, QUESTS } from "../content/world";
 import { partnerAt, partnerLock, stake } from "./finance";
 import { lodgingAt } from "./rest";
 import { sitesAt, TIER_NAMES } from "./scavenge";
@@ -113,6 +113,10 @@ export function nextStep(s: GameState): NextStep | null {
 function stepCore(s: GameState): NextStep | null {
   if (!s.journey && (minutesLeft(s) <= 0 || s.energy < 15))
     return { title: minutesLeft(s) <= 0 ? "Gün bitti" : "Bitkinsin", text: "Uyu ya da dinlen; kasların uykuda gelişir.", act: "sleep", id: "", button: "Uyu", kind: "uyku" };
+  // teslim bekleyen iş: önce işi verene dön, ödülünü al
+  const tz = (s.teslim ?? []).map(t => QUESTS.find(q => q.id === t.id)).find(d => d && NPC_PLACE[d.giverNpc] && NPC_PLACE[d.giverNpc] !== s.location);
+  if (tz && !s.journey) { const g = npc(tz.giverNpc), yer = NPC_PLACE[tz.giverNpc];
+    return { title: tz.title, text: `İş bitti. ${g.name} ödülünü verecek: ${place(yer)?.name ?? ""} tarafına dön.`, act: "show-place", id: yer, button: "Haritada göster", kind: questKind(tz) }; }
   const local = (at: string) => (place(at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
   const open = questList(s).filter(q => q.status === "aktif" || q.status === "yeni")
     .sort((a, b) => (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1) || KIND_ORDER[questKind(a.def)] - KIND_ORDER[questKind(b.def)] || local(a.def.at) - local(b.def.at));

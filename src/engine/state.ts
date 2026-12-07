@@ -56,6 +56,8 @@ export interface GameState {
   dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   story: { reached: string[]; flags: Record<string, number> };
+  /** Teslim bekleyen işler: iş bitti ama ödülü veren başka yerde; yanına varınca verir (engine/quests.ts teslimEt). */
+  teslim?: { id: string; bonus?: import("./encounter").Bonus; puan?: number }[];
   session?: Session;
   journey?: Journey;                           // süren yolculuk                           // süren gerçek zamanlı çalışma
   alerts?: Record<string, boolean>;            // gösterilmiş uyarılar (tekrar etmesin)

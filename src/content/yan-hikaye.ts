@@ -11,7 +11,8 @@ import type { Scene, Beat } from "./scenes";
 import type { GameState } from "../engine/state";
 import type { SecimEtki } from "./taspinar";
 
-const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
+// teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
+const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
 
 /* ---------- kişiler ---------- */
 export const YAN_NPCS: Npc[] = [
@@ -31,7 +32,7 @@ export const YAN_QUESTS: QuestDef[] = [
     oyun: { kind: "mum", ad: "Elini titretme", beceri: "el_becerisi" },
     text: "Sırma: \"Kedilere girmek istiyorsan Lonca kâtibinin mührünü getir. Uyurken, belinden. Kimse uyanmayacak.\"",
     rewards: { money: 4, gains: { el_becerisi: 1, aldatma: 0.8 }, note: "Mühür avucunda. Kâtip uykusunda bir kez döndü, uyanmadı." } }),
-  Y({ id: "gk_ambar", after: "gk_sinav", title: "Ambar gecesi", giverNpc: "sirma", importance: "onemli", night: true, minutes: 90, at: "karacam_lonca",
+  Y({ id: "gk_ambar", after: "gk_sinav", teslim: true, title: "Ambar gecesi", giverNpc: "sirma", importance: "onemli", night: true, minutes: 90, at: "karacam_lonca",
     text: "Kediler bu gece Lonca'nın ambarından kor taşı çalacak, Aşağı mahallenin üşüyen evlerine dağıtacak. Kapıdaki muhafızlar senin işin.",
     battle: { enemies: ["muhafiz", "muhafiz"], map: "depo" },
     rewards: { money: 6, items: { ok: 4 }, gains: { taktik: 0.8 }, note: "Kediler taşları torbalara doldurdu. Sırma sana bir torba uzattı; Aşağı mahalleye sen götürdün." } }),
@@ -39,7 +40,7 @@ export const YAN_QUESTS: QuestDef[] = [
     oyun: { kind: "hafiza", ad: "Evleri hatırla", beceri: "hafiza" },
     text: "Bir hafta geçti. Sırma'nın sesi titriyor: \"Aşağı mahallede çocuklar hastalanıyor. Gel, bak.\"",
     rewards: { money: 2, gains: { analiz: 1, insan_okuma: 0.8 }, note: "Taşları evlerden tek tek topladın. Torbalar ağırdı; taşlar soğuktu." } }),
-  Y({ id: "gk_son", after: "gk_soguk", title: "Kedinin hesabı", giverNpc: "sirma", importance: "hayati", night: true, minutes: 90, at: "karacam_han",
+  Y({ id: "gk_son", after: "gk_soguk", teslim: true, title: "Kedinin hesabı", giverNpc: "sirma", importance: "hayati", night: true, minutes: 90, at: "karacam_han",
     text: "Kedilerin fazla taşlarını alan aracı bu gece hanın avlusunda taşları teslim alacak. Sırma onun kim olduğunu görmek istiyor. Yanında adamları var.",
     battle: { enemies: ["haydut", "haydut"], map: "kervan_yolu" },
     rewards: { money: 12, relics: ["kedi_pencesi"], note: "Aracının defteri senin elinde. Sırma bir kedi pençesi kolye taktı boynuna: \"Kedilerin borcu.\"" } }),
