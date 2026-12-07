@@ -77,6 +77,7 @@ export interface GameState {
   trade?: import("./trade").TradeState;           // kervan ticareti: arabalar, yoldaki kervanlar (engine/trade.ts)
   feast?: number;
   at?: import("./at").AtDurum;                   // at: adı, alındığı gün, kaç gece yemsiz (engine/at.ts)
+  deney?: Record<string, number>;               // yarım kalan deneyler: büyü → biriken kavrayış (engine/synthesis.ts)
   haydut?: Record<string, number>;              // haydut yatağı → boşaltıldığı gün (engine/haydut.ts)
   spellbook?: string[];
   buyuPuan?: Record<string, number>; buyuKart?: string[];   // büyü gelişimi (engine/buyugelisim.ts)

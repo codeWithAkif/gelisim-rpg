@@ -1,10 +1,12 @@
 // Büyü sentezi kuralları: çizilen element işaretlerinden madde, son işaretten biçim; ikisinden büyü.
 // Keşif: yeni bir hücre ilk kez başarıyla yapılınca deftere yazılır (s.spellbook). Deney: savaş dışında,
-// mana ve zaman harcayarak dener; söner (ipucu) ya da elinde patlar. DOM yok.
+// mana ve zaman harcayarak dener; doğru dizi kavrayış biriktirir (birkaç denemede açılır), yanlışı söner (ipucu)
+// ya da elinde patlar. DOM yok.
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
 import { MOTHER_PAGES, motherPage, type MotherPage } from "../content/mother-pages";
+import { ISARETLER } from "../content/okuma";
 import { MATTERS, FORMS, CLASHES, BOOK_CELLS, formMismatch, generateSpell, matter, form, type Matter, type FormId } from "../content/synthesis";
 
 export const elementName = (cfg: Config, id: string) => cfg.element.get(id)?.name ?? id;
@@ -48,22 +50,56 @@ export function discover(s: GameState, spellId: string): boolean {
 export const discovered = (s: GameState) => s.spellbook ?? [];
 
 /* ---------- deney: savaş dışında bir diziyi denemek ---------- */
-export const EXPERIMENT = { mana: 6, minutes: 10 };
-export interface ExperimentResult { kind: "yeni" | "bilinen" | "soner" | "patladi"; text: string; spellId?: string; hp?: number }
+// Doğru diziyi bulmak yetmez: büyünün bir kavrayış bedeli var ve her deneme (mana + zaman) onun bir kısmını öder.
+// Birkaç denemede açılır. O büyünün yerdeki rün işaretini okuduysan ya da annenin sayfası elindeyse bedel düşer.
+export const EXPERIMENT = { mana: 10, minutes: 20 };
+export const KAVRAYIS = { taban: 60, madde: 30, bicim: 15, isaret: 0.35, sayfa: 0.6 };
+/** Bu büyünün işareti okundu mu (yerdeki rün işaretlerinden biri bu hücreyi gösteriyorsa). */
+export function isaretOkundu(s: GameState, spellId: string): boolean {
+  return ISARETLER.some(i => { if (s.story.flags["okuma_" + i.id] === undefined) return false; const m = matterOf(i.els).matter; return !!m && cellSpellId(m, i.bicim as FormId) === spellId; });
+}
+/** Büyünün toplam kavrayış bedeli: madde karmaşıklaştıkça artar; işaret ve annenin sayfası düşürür. */
+export function deneyBedeli(s: GameState, spellId: string): number {
+  const q = spellSequence(spellId); if (!q) return KAVRAYIS.taban;
+  let n = KAVRAYIS.taban + KAVRAYIS.madde * (q.els.length - 1) + (q.form === "top" ? 0 : KAVRAYIS.bicim);
+  if (isaretOkundu(s, spellId)) n *= KAVRAYIS.isaret;
+  if (MOTHER_PAGES.some(p => p.spell === spellId && pageFound(s, p.id))) n *= KAVRAYIS.sayfa;
+  return Math.max(10, Math.round(n));
+}
+export const deneyIlerleme = (s: GameState, spellId: string) => s.deney?.[spellId] ?? 0;
+/** Bir denemenin kazandırdığı kavrayış: analiz ve odak arttıkça çok. */
+export function deneyKazanc(s: GameState): number {
+  const lv = (a: string) => s.attrs[a]?.level ?? 10;
+  return Math.round(Math.max(15, Math.min(45, 18 + (lv("analiz") + lv("odak") - 20) * 0.6)));
+}
+export interface ExperimentResult { kind: "yeni" | "ilerledi" | "bilinen" | "soner" | "patladi"; text: string; spellId?: string; hp?: number; ilerleme?: { now: number; total: number } }
 export function experiment(cfg: Config, s: GameState, els: string[], f: FormId): ExperimentResult | { error: string } {
   if (!s.knownElements.length) return { error: "Defterinde büyü sayfası yok" };
   if (s.journey) return { error: "Yoldayken deney yapılmaz" };
   if (s.mana < EXPERIMENT.mana) return { error: `Mana yetmiyor (${Math.floor(s.mana)}/${EXPERIMENT.mana})` };
   if (s.minute + EXPERIMENT.minutes > DAY_MINUTES) return { error: "Gün bitiyor; önce uyu" };
-  s.mana -= EXPERIMENT.mana; s.minute += EXPERIMENT.minutes;
   const r = synthesize(s, els, f);
+  if (r.ok && (s.spellbook ?? []).includes(r.spellId!)) return { kind: "bilinen", spellId: r.spellId, text: `${cfg.spell.get(r.spellId!)?.name ?? "Bu büyü"}: bunu zaten biliyorsun.` };
+  s.mana -= EXPERIMENT.mana; s.minute += EXPERIMENT.minutes;
   if (r.ok) {
-    const fresh = discover(s, r.spellId!); const sp = cfg.spell.get(r.spellId!);
-    return { kind: fresh ? "yeni" : "bilinen", spellId: r.spellId, text: fresh ? `${sp?.name ?? "Yeni bir büyü"}! Avucunda bir an durdu. Deftere yazdın.` : `${sp?.name ?? "Bu büyü"}: bunu zaten biliyorsun.` };
+    const id = r.spellId!; const total = deneyBedeli(s, id);
+    const now = Math.min(total, deneyIlerleme(s, id) + deneyKazanc(s)); (s.deney ??= {})[id] = now;
+    if (now < total) return { kind: "ilerledi", spellId: id, ilerleme: { now, total },
+      text: `Avucunda bir şey şekillendi, sonra dağıldı. Yol bu; ama henüz tutamıyorsun (kavrayış ${now}/${total}).${isaretOkundu(s, id) ? "" : " Bu dizinin rün işaretini bir yerde okursan çok daha çabuk kavrarsın."}` };
+    discover(s, id); delete s.deney![id]; const sp = cfg.spell.get(id);
+    return { kind: "yeni", spellId: id, ilerleme: { now, total }, text: `${sp?.name ?? "Yeni bir büyü"}! Bu sefer avucunda durdu. Deftere yazdın.` };
   }
   // birbirini iten işaretler ya da tutulamayan karışım elde patlar
   if (!r.matter) { const dmg = 3; s.hp = Math.max(1, (s.hp || 1) - dmg); return { kind: "patladi", hp: dmg, text: `${r.reason} İşaretler avucunda patladı (−${dmg} can).` }; }
   return { kind: "soner", text: `Söndü. ${r.reason}` };
+}
+/** Savaşta bilinmeyen bir diziyi çizmek de bir denemedir (dört sahnede aynı kural): kavrayış biriktirir,
+ *  bedel dolmadan büyü tutmaz. Bilinen büyüde hiçbir şey yapmaz. */
+export function cizimDeneyi(s: GameState, spellId: string): { yeni: boolean; tutmadi?: string } {
+  if (!spellId.startsWith("sy_") || (s.spellbook ?? []).includes(spellId)) return { yeni: false };
+  const total = deneyBedeli(s, spellId); const now = Math.min(total, deneyIlerleme(s, spellId) + deneyKazanc(s));
+  if (now < total) { (s.deney ??= {})[spellId] = now; return { yeni: false, tutmadi: `Şekillendi ama tutmadı; bu diziyi henüz kavramadın (${now}/${total}).` }; }
+  discover(s, spellId); if (s.deney) delete s.deney[spellId]; return { yeni: true };
 }
 /** Bütün geçerli hücrelerin sayısı (defterin "kaç büyü var" sayacı). */
 export function cellCount(): number { let n = 0; for (const m of MATTERS) for (const f of FORMS) if (cellSpellId(m, f.id)) n++; return n; }

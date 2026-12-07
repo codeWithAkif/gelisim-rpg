@@ -300,7 +300,8 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 - **Sahne seçimi**: `Beat { t: "sec" }`; Bölüm 5 finalinde üç iddia (Sungur'u kanıtla çürütme) ve ocağı kapat / dengeyi kur seçimi.
 
 ## Faz 10: dünyayı okuma ve kelime çözücü
-- **Rün işaretleri** (`content/okuma.ts`, `engine/okuma.ts`): yayla, meydan, dere, koru ve demirhanede birer işaret var. Maddelerini biliyorsan yerde "İşareti oku" çıkar; okuyunca kısa bir sahne oynar, Defter → Büyüler'de "Okuduğum işaretler" altında işaretin gösterdiği dizi görünür. Dizi ipucudur: büyüyü yine Deney'de bulursun; güç ya da denge değişmez.
+- **Rün işaretleri** (`content/okuma.ts`, `engine/okuma.ts`): yayla, meydan, dere, koru ve demirhanede birer işaret var. Maddelerini biliyorsan yerde "İşareti oku" çıkar; okuyunca kısa bir sahne oynar, Defter → Büyüler'de "Okuduğum işaretler" altında işaretin gösterdiği dizi görünür. Dizi ipucudur ve deneyin bedelini düşürür (aşağıda "Deney bedeli").
+- **Deney bedeli** (`engine/synthesis.ts` `deneyBedeli`, `deneyKazanc`, `cizimDeneyi`): doğru dizi büyüyü tek seferde açmaz. Her büyünün bir kavrayış bedeli var (60 + madde başına 30 + top dışı biçim 15); her deneme (10 mana, 20 dk) analiz ve odağa göre 15–45 öder, yarım kalan `s.deney`'de birikir. O büyünün rün işareti okunduysa bedel ×0,35, annenin sayfası eldeyse ×0,6. Savaşta bilinmeyen diziyi çizmek de aynı kuralla bir denemedir (dört sahnede): bedel dolmadan büyü tutmaz.
 - **Kelime çözücü** (`engine/cevirmen.ts`): Deney'deki yazı kutusuna "çevreden ateş topu bağla" gibi bir cümle yazılır; çözücü madde ve biçimi seçer, çevre/TUT/BAĞLA/VER/EĞER kelimelerini işler (çevre kaynağı açıksa). Etkiyi `runes.ts` `derle()` hesaplar; çözücü yalnız öneri üretir. Tamamen çevrimdışı; AI çevirmeni yapılmadı.
 
 ## DÖN ve final seçimleri

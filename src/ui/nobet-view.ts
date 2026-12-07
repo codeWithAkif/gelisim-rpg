@@ -8,7 +8,7 @@ import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
-import { synthesize, discover } from "../engine/synthesis";
+import { synthesize, cizimDeneyi } from "../engine/synthesis";
 import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
 import type { FormId } from "../content/synthesis";
 import type { GameState } from "../engine/state";
@@ -172,7 +172,9 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (!res) { frozen = false; return; }
     if (!r?.ok) { frozen = false; say(`Söndü. ${r?.reason ?? "Biçimsiz büyü dağıldı."}`); sfx("bad"); return; }
     const id = r.spellId!;
-    if (id.startsWith("sy_") && discover(s, id)) { sfx("perfect"); buzz("heavy"); persist(); say(`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
+    const dk = cizimDeneyi(s, id);
+    if (dk.tutmadi) { frozen = false; persist(); say(dk.tutmadi); sfx("bad"); return; }
+    if (dk.yeni) { sfx("perfect"); buzz("heavy"); persist(); say(`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }
     if (!addNobetSpell(cfg, s, n, id)) { frozen = false; say(`${cfg.spell.get(id)?.name ?? "Bu büyü"} nöbette olmaz ya da ustalığın yetmiyor.`); sfx("bad"); return; }
     renderSpells();
     if (!spellReady(n, id)) { frozen = false; say(`${n.spells[id].name} henüz dolmadı.`); sfx("bad"); return; }

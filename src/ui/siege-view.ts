@@ -21,7 +21,7 @@ import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { SPELL_FX } from "../engine/magic";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
-import { synthesize, discover } from "../engine/synthesis";
+import { synthesize, cizimDeneyi } from "../engine/synthesis";
 import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
 import type { FormId } from "../content/synthesis";
 
@@ -113,7 +113,9 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const f = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
     const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : { ok: false, reason: "Biçimsiz büyü dağıldı." };
     if (!r.ok) { sg.mana = Math.max(0, sg.mana - 3); say("Söndü"); sfx("bad"); renderPanel(); return; }
-    if (r.spellId!.startsWith("sy_") && discover(s, r.spellId!)) { say(`Yeni büyü: ${cfg.spell.get(r.spellId!)!.name}!`, C("--blue")); sfx("perfect"); buzz("heavy"); persist(); }
+    const dk = cizimDeneyi(s, r.spellId!);
+    if (dk.tutmadi) { sg.mana = Math.max(0, sg.mana - 3); persist(); say(dk.tutmadi); sfx("bad"); renderPanel(); return; }
+    if (dk.yeni) { say(`Yeni büyü: ${cfg.spell.get(r.spellId!)!.name}!`, C("--blue")); sfx("perfect"); buzz("heavy"); persist(); }
     const x = siegeSpells(cfg, s, sg).find(q => q.id === r.spellId);
     if (!x) { say("Ustalığın yetmiyor"); sfx("bad"); renderPanel(); return; }
     if (!x.ok) { say(x.reason ?? "Olmadı"); sfx("bad"); renderPanel(); return; }

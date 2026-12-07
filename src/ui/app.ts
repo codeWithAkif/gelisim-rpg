@@ -454,7 +454,7 @@ export function startApp(root: HTMLElement) {
           { t: "ses", layers: [{ id: "ruzgar", vol: 0.2 }] },
           { t: "metin", text: `${r.isaret.ad}. Üstünde bir rün işareti var.` }, { t: "bekle", ms: 500 },
           { t: "metin", text: r.isaret.metin, center: true },
-          { t: "metin", text: "Defter → Büyüler'de işaretin gösterdiği diziyi görürsün." },
+          { t: "metin", text: "Defter → Büyüler'de işaretin gösterdiği diziyi görürsün. Bu diziyi denerken artık çok daha çabuk kavrarsın." },
         ] }, { name: s.name }, () => { render(); });
         break; }
       case "exp-cevir": { const inp = document.getElementById("exp-yaz") as HTMLInputElement | null; const e = (ui.exp ??= { els: [] });
@@ -486,7 +486,7 @@ export function startApp(root: HTMLElement) {
       case "exp-try": { const e = (ui.exp ??= { els: [] }); if (!e.form) break;
         const r = experiment(cfg, s, e.els, e.form as FormId);
         if ("error" in r) { toast(r.error); sfx("bad"); break; }
-        e.last = { kind: r.kind, text: r.text }; sfx(r.kind === "yeni" ? "perfect" : r.kind === "patladi" ? "hurt" : r.kind === "bilinen" ? "good" : "bad"); if (r.kind === "yeni") buzz("heavy");
+        e.last = { kind: r.kind, text: r.text }; sfx(r.kind === "yeni" ? "perfect" : r.kind === "patladi" ? "hurt" : r.kind === "bilinen" || r.kind === "ilerledi" ? "good" : "bad"); if (r.kind === "yeni") buzz("heavy"); else if (r.kind === "ilerledi") buzz("light");
         persist(); render(); break; }
       case "feast": { const r = feast(s); sfx(r.ok ? "good" : "bad"); toast(r.ok ? "Doyasıya yedin. Bu gece kasların daha çok gelişecek." : r.reason ?? ""); persist(); render(); break; }
       case "scav": doScav(id); break;

@@ -11,7 +11,7 @@ import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
 import { RUNES } from "../engine/gesture";
-import { spellSequence, cellCount, EXPERIMENT, pageFound, pageSolved, pagesWaiting } from "../engine/synthesis";
+import { spellSequence, cellCount, EXPERIMENT, pageFound, pageSolved, pagesWaiting, deneyBedeli, deneyKazanc, isaretOkundu } from "../engine/synthesis";
 import { MOTHER_PAGES } from "../content/mother-pages";
 import { FORMS } from "../content/synthesis";
 import { spellOptions } from "../engine/magic";
@@ -644,15 +644,24 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
     ${kaynakHtml(s)}
     ${isaretHtml(s)}
     ${riddlesHtml(s)}
-    <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Deney ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
-      Çalışırsa deftere yazılır; uymazsa söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
+    <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Her deneme ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
+      Doğru dizi hemen tutmaz: her deneme büyünün kavrayış bedelinden ~${deneyKazanc(s)} öder (analiz ve odak arttırır); bedel dolunca deftere yazılır.
+      O büyünün rün işaretini okuduysan bedel üçte bire iner. Uymayan dizi söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
+      ${yarimHtml(cfg, s)}
       ${kuralAcik(s, "cevirmen") ? `<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
       ${e.cevri ? `<p class="tiny muted" style="margin:4px 0 0">${esc(e.cevri)}</p>` : ""}
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>
-      ${e.last ? `<p class="${e.last.kind === "yeni" ? "hand blue" : e.last.kind === "patladi" ? "red" : ""}" style="margin:4px 0 0">${esc(e.last.text)}</p>` : ""}</section>`;
+      ${e.last ? `<p class="${e.last.kind === "yeni" || e.last.kind === "ilerledi" ? "hand blue" : e.last.kind === "patladi" ? "red" : ""}" style="margin:4px 0 0">${esc(e.last.text)}</p>` : ""}</section>`;
 }
 
+/** Yarım kalan deneyler: hangi dizide ne kadar kavrayış birikti. */
+function yarimHtml(cfg: Config, s: GameState): string {
+  const rows = Object.entries(s.deney ?? {}).filter(([id]) => !(s.spellbook ?? []).includes(id)).map(([id, n]) => { const q = spellSequence(id); const total = deneyBedeli(s, id);
+    return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:18px">${esc(cfg.spell.get(id)?.name ?? "Adsız büyü")}</span><span class="entry-meta">${n}/${total}${isaretOkundu(s, id) ? " · işaret okundu" : ""}</span></div>
+      <div class="gb"><div class="gf" style="width:${Math.round(n / total * 100)}%;background:var(--blue)"></div></div>${q ? seqHtml(q.els, q.form) : ""}</div>`; }).join("");
+  return rows ? `<h3>Yarım kalan deneyler</h3>${rows}` : "";
+}
 /** Okuduğun rün işaretleri: kısa not ve gösterdiği dizi. */
 function isaretHtml(s: GameState): string {
   const rows = ISARETLER.filter(i => okundu(s, i.id)).map(i => { const m = matterOf(i.els).matter; const id = m ? cellSpellId(m, i.bicim as never) : null; const q = id ? spellSequence(id) : null;
