@@ -142,7 +142,7 @@ export const siteLevel = (s: GameState, siteId: string) => s.harabe?.[siteId]?.l
 /** Harabe bakırı bilerek az: harabe güç ve malzeme kaynağıdır, para finansın (kervan, adamlar) işidir. Bakır çarpanı ve seviye başına artış (eskiden ×0,2). */
 export const LOOT_MONEY = 0.4, LEVEL_MONEY = 0.05;
 /** Tam boşaltılan harabe bu kadar oyun günü sonra yenilenir ve bir seviye zorlaşır. */
-export const RENEW_DAYS = 5;
+export const RENEW_DAYS = 1;
 export interface SiteReward { item?: string; scroll?: string; money?: number; mat?: string; n?: number }
 export const SITE_REWARDS: Record<string, SiteReward[]> = {
   koru_kulube: [{ scroll: "sy_el_simsek_top" }],
