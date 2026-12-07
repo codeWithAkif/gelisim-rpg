@@ -25,6 +25,7 @@ const DEMAND: Record<string, Record<string, number>> = {
   koy_meydani: { Yiyecek: 0.9, Malzeme: 0.8, Silah: 0.6, Zırh: 0.6, Eşya: 0.7, kurt_postu: 0.8, eski_sikke: 0.6 },
   karacam: { Yiyecek: 0.8, Malzeme: 1.2, Silah: 1, Zırh: 1, Eşya: 1.3, kurt_postu: 1.4, kartal_tuyu: 1.4, eski_sikke: 1.5 },
   ardic_kul: { Yiyecek: 1.3, Malzeme: 1, Eşya: 0.9 },
+  ayazkale: { Yiyecek: 1.2, Malzeme: 1, Zırh: 0.9, Eşya: 1.1, kurt_postu: 1.5 },
 };
 function demand(cfg: Config, place: string, id: string): number {
   const d = DEMAND[place]; if (!d) return 0;

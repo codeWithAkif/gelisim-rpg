@@ -52,6 +52,9 @@ const NEW_ITEMS: GameItem[] = [
   { id: "bekcibasi_kilici", name: "Bekçibaşının kılıcı", slot: "Silah", damage: 11, critBonus: 4, price: 90, desc: "Hep nemli, hiç kurumayan bir kılıç. Harabede vurduğun düşman ıslanır; ıslağa şimşek ve buz daha çok işler." },
   { id: "komurlesmis_yay", name: "Kömürleşmiş yay", slot: "Silah", damage: 7, price: 90, desc: "Köşkün yangınından sağ kalmış. Harabede attığın ok ikinci bir düşmana sekip vurur." },
   { id: "sarnic_feneri", name: "Sarnıç feneri", slot: "Takı", price: 70, desc: "Kısık, hiç sönmeyen bir ışık. Harabede karanlık seni bunaltmaz, bekçiler yakından uyanır." },
+  // Ayazkale kapı önü tezgâhı (Bölüm 3): soğuğa göre kuşam; Karaçam derisinden iyi, Ardıç demirinden hafif
+  { id: "kurk_kalpak", name: "Kürk kalpak", slot: "Zırh", armor: 3, price: 34, desc: "Kar kurdu kürkünden, kulaklı. Ayazkale nöbetçileri bunu çıkarmaz." },
+  { id: "kar_cizmesi", name: "Kar çizmesi", slot: "Zırh", armor: 3, price: 42, desc: "Keçe astarlı, kaymaz tabanlı. Karda ayağın üşümez, adımın şaşmaz." },
   { id: "kul_maskesi", name: "Kül maskesi", slot: "Zırh", armor: 2, price: 80, desc: "Kül Ana'nın torunlarının duman için taktığı bez maske. Harabede duman aramanı yavaşlatmaz." },
 ];
 for (const it of NEW_ITEMS) GAME_ITEMS[it.id] = it;
@@ -65,6 +68,7 @@ Object.assign(GEAR, {
   agac_kalkan: { shield: true, armor: 2, dodge: 4 },
   cobanin_cizmesi: { part: "alt", dodge: 3, bonus: { refleks: 1 } }, bekcibasi_kilici: { hands: 1 }, komurlesmis_yay: { bow: true },
   sarnic_feneri: { part: "taki", bonus: { gorus: 2, cevresel: 1 } }, kul_maskesi: { part: "bas", bonus: { irade: 1, stres: 1 } },
+  kurk_kalpak: { part: "bas", bonus: { stres: 1 } }, kar_cizmesi: { part: "alt", dodge: 1, bonus: { refleks: 0.5 } },
 } satisfies Record<string, GearMeta>);
 
 /** Elle yapılanlar ve nerede satıldıkları content/world.ts içinde (CRAFTS, MARKETS). */
@@ -78,3 +82,5 @@ CRAFTS.push(...GEAR_CRAFTS);
 MARKETS.koy_meydani.items.push("yun_bork", "yun_salvar", "nazar_boncugu", "agac_kalkan", "odun_baltasi");
 MARKETS.karacam.items.push("deri_baslik", "deri_eldiven", "deri_tozluk", "hancer", "mizrak", "bakir_yuzuk", "kemik_kolye");
 MARKETS.ardic_kul.items.push("demir_migfer", "demir_eldiven", "gumus_kupe");
+// Ayazkale: kalenin kapısında küçük bir tezgâh; yol azığı ve soğuğa göre kuşam (Bölüm 3'te para harcanacak yer)
+MARKETS.ayazkale = { name: "Kapı önü tezgâhı", items: ["ekmek", "sargi_bezi", "yara_merhemi", "ok", "kurk_kalpak", "kar_cizmesi"] };

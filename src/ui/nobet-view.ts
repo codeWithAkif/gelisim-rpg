@@ -493,7 +493,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (f.k === "wave") { const sc = waveScale(f.n); pops.push({ x: TOWER.x, y: TOWER.y - 22, t: now, text: f.boss ? `${f.n}. dalga: lider geliyor!` : `${f.n}. dalga`, color: C("--red"), big: true, dur: 1400 });
         if (f.n > 1) pops.push({ x: TOWER.x, y: TOWER.y - 14, t: now + 150, text: `hız +%${Math.round((sc.speed - 1) * 100)} · güç +%${Math.round((sc.power - 1) * 100)}`, color: C("--ink-soft"), dur: 1600 }); sfx("beat"); if (f.boss) buzz("medium"); }
       if (f.k === "card") showCards();
-      if (f.k === "reward") { pops.push({ x: TOWER.x, y: TOWER.y + 16, t: now + 300, text: `Ödül: ${lootText(f.loot)}`, color: "#8A5A10", dur: 2600 }); sfx("win"); buzz("medium"); }
+      if (f.k === "reward") { pops.push({ x: TOWER.x, y: TOWER.y + 16, t: now + 300, text: `${f.ad ? f.ad + " · " : ""}Ödül: ${lootText(f.loot)}`, color: "#8A5A10", dur: 2600 }); sfx("win"); buzz("medium"); }
     }
     shake = Math.max(0, shake - real * 30); flash = Math.max(0, flash - real * 3);
     if ((tick += real) > 0.2) { tick = 0; refreshUps(); hud(); }

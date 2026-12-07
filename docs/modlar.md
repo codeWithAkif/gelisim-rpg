@@ -370,9 +370,20 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 Kural: para oyuncunun becerisiyle ve emeğiyle gelsin; oturup beklemek oynamaktan az getirsin. Test `tests/ekonomi.test.ts`.
 
 - **Savaşın temizliği** (`encounter.ts` `BASARI`, `basariPayi`): görev savaşında giden can / en yüksek can ≤ %15 "Temiz iş" ×1,4; ≤ %40 "İyi iş" ×1,15; ≤ %75 ×1; fazlası "Ucu ucuna" ×0,7 (ödülün en az 1 bakırı kalır). Küçük ödüllerde fark en az 5 bakır üstünden hesaplanır. Altıgen savaş, barikat ve gizlenme aynı kuralı kullanır; harabe baskınındaki "Temiz savunma" aynı eşiklerdedir.
+- **Temiz baskın** (`haydut.ts` `kampBosalt`): haydut yatağının kesesi de aynı kuralla ölçeklenir (baskında giden can / en yüksek can). Geç bölümlerin para kaynağı olduğu için beceri ödülü oraya da taşınır.
+- **Temiz dalga** (`nobet.ts`): nöbette her beş dalgalık kese, o beş dalgada kulenin aldığı yara / kulenin en yüksek canı ile aynı eşiklerde ölçeklenir. Uzun dayanan zaten çok kazanır; temiz dayanan daha da çok.
 - **Ortaklıklar** (`finance.ts`): beklenen getiri yaklaşık yarıya indi; getiri ortakla dostluğa göre ×0,6–1,4 (`ortakCarpan`). Pencerede günlük getiri ve pusu/kötü geceyi hesaba katan "Beklenen" görünür. Dostluk 5'te dördünün en çok parayla toplamı günde ~11 bakır.
 - **Kervan planı** (`trade.ts` `beklenenKar`): "Pususuz kâr" yanında pusuyu ve korumaların gücünü hesaba katan "Beklenen" kâr. Taşpınar → Karaçam tek araba deri: korumasız ~−2, iki muhafızla ~+12. Kâr etmeyecek seferde uyarı çıkar.
+- **Ayazkale kapı önü tezgâhı** (`gear.ts`, Bölüm 3): Kürk kalpak (koruma 3, 34 bakır) ve Kar çizmesi (koruma 3, 42 bakır), ayrıca azık. Önceden Bölüm 3'te para harcanacak tezgâh yoktu.
 - **Usta işi** (`usta.ts`): Kemal'in demirhanesinde silah dört kademe yeniden dövülür (60/120/200/300 bakır, her biri kalıcı +%5 hasar, Karaçam, Kar geçidi, Ardıç ve Defterin planından sonra açılır). Silah çarpanına (`gear.ts` `honeMul`) girer, dört sahne aynı.
+
+### Bütün oyunun para akışı (`tools/para-akisi.ts`, `tests/para-akisi.test.ts`)
+Oyun baştan sona bir bütçe olarak oynanır: görev ödülleri gerçek `completeQuest` ile (savaşın temizliği dahil), harabe ve nöbet gelirleri botlarla gerçekten oynanarak (`tools/harabe-bot.ts`, `tools/nobet-bot.ts`), haydut kesesi, kervan (`planCaravan`) ve ortaklık (`ortakBeklenen`) motorun kendi kurallarıyla. Harcama: bölümün istek listesi (kuşam, usta işi, belge, ev, hayvan, araba); liste bitince artan para Zengin sofraya gider. Üç oyuncu tipi: zayıf, orta, iyi (`PROFIL`).
+- Tablo: `npx vite-node tools/ekonomi.ts` (`--beceri orta`, `--json x.json`).
+- Varsayımlar: bölümde geçen gün (30 / 16 / 14 / 28), günde bir para işi, günde bir ekmek ve beceriye göre sargı. Gerçek oyuncu verisi gelince `BOLUMLER` güncellenir.
+- Bantlar: hiçbir bölümde zorunlu belge için ek gün beklenmez ve parasız gün ≤ 3 (meteliksiz değil); Bölüm 2'den sonra her oyuncunun alamadığı bir şey kalır, orta oyuncu bütün isteklerin %30–80'ini alır (zırh mı usta mı); bölüm sonundaki para bir sonraki bölümün isteklerinin yarısını ve biriktirilen sıradaki isteği geçmez (parayla yüzülmez); iyi oynayan her bölümde zayıftan en az 1,5 kat kazanır ve savaşın temizliği her bölümde işler; ortaklık geliri oynayarak kazanılanın yarısından az.
+- Ölçüm (temiz baskın, temiz dalga ve Ayazkale tezgâhıyla): bölüm gelirleri zayıf 223 / 214 / 128 / 531, orta 426 / 297 / 247 / 795, iyi 580 / 376 / 467 / 1243 bakır. Bölüm 1'de para harabeden, Bölüm 2–4'te nöbetten gelir; görev parası her bölümde gelirin %10–30'u.
+- Bilinen boşluk: Ayazkale'den yalnız Karaçam'a kürk (6 muhafızla), Ardıç'tan hiçbir yöne kârlı kervan yolu yok; geç oyunda ticaret zayıf.
 
 ## Görev içi küçük oyunlar (alakalı oyun)
 Kural ve puan `engine/minioyun.ts` (DOM yok), çizim `ui/minigame.ts`. Görev oyunu `tema` taşıyabilir (`dal`, `buz`, `yont`, `otlar`, `keci`, `kurt`, `insan`, `yavru`, `cuval`, `terazi`, `araba`); tema yalnız söz ve ipucunu değiştirir, kural aynı.
