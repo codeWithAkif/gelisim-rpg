@@ -69,6 +69,15 @@ defter sayfası dolunca üç karttan biri seçilir. **Bunların hepsi o nöbetle
 ve kalıcı güçlenme ağacının gelişim sistemiyle yarışması) böylece ortadan kalktı. Büyü burada da çizilir; çizerken ve
 hedefe dokunana kadar zaman durur.
 
+**Ok tek başına yetmez (`nobet.ts` `ATIS_TAVAN`, `HASAR_ADIM`, `BUYU_ADIM`):** atış hızı en çok 1,5 ok/sn (yükseltme ×1,06, "Hasar için hız" kartı ×1,10; tavanda yükseltme açılmaz).
+Hasar yükseltmesi oku ve kılıcı ×1,09, büyüyü ve çizilen şeridi ayrıca ×1,04 daha güçlendirir (`buyuHasar`). Bot ölçümü (yayla, 6 koşu):
+büyüsüz dengeli ~14 dalga, büyüyle ~18; yalnız atış hızına yüklenen büyüsüz ~7, büyüyle ~10 (önce büyüsüz 24 dalgaya çıkılıyordu).
+
+**Kulenin dibi (`content/kule-cizim.ts`):** kule motorda bir yer noktasıdır (`TOWER`, yarıçap 7); resim tabanından bu noktaya oturur
+(`taban`), kahraman resmin üst katında durur (`ust`), ok ve büyü onun elinden çıkar görünür. Kurtların dayandığı yer kesik çizgili halkayla
+gösterilir; kulenin arkasındaki düşman kuleden önce çizilir ve kulenin üstüne silik izi düşer; kule vurulunca vurulan yerde kırmızı pençe izi çıkar.
+Kazık halkası kartı barikatla aynı kazıkları (`ui/kazik-ciz.ts`) kulenin dibine dizer. Yeni kule resmi gelince oturuşu buraya eklenir.
+
 Büyü barikat savaşındakiyle aynı kuralla uygulanır (`spellAim`): ateş topu, meteor ve zincir büyüleri kuleden ileri
 atılır (ok ve düşeceği yer önizlenir, menzil sınırlı); duvar büyüleri yere çizilir (ateş duvarı patlamaz: çizilen şerit
 yanar, içinden geçen tutuşur ve çıktıktan sonra da yanar; buz duvarı dondurur, taş duvarı yavaşlatır); gerisi hedefe

@@ -6,6 +6,7 @@ import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { kazikCiz } from "./kazik-ciz";
+import { KULE_OTURUS, KULE_VARSAYILAN, EL_YUKSEK } from "../content/kule-cizim";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
@@ -83,7 +84,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
   const cs = getComputedStyle(document.documentElement); const C = (v: string) => cs.getPropertyValue(v).trim();
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
-  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; let whiteFlash = 0;
+  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; const vurus: { x: number; y: number; t: number }[] = []; let whiteFlash = 0;
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
@@ -266,10 +267,23 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     g.save(); g.translate(X(x), Y(y)); if (faceRight) g.scale(-1, 1); g.filter = filter;
     g.drawImage(im, -w * scale / 2, -h * scale * 0.85, w * scale, h * scale); g.restore(); return true;
   }
+  /** Kule resmi tabanından yer noktasına (TOWER) oturur; kahraman resmin üst katında durur (content/kule-cizim.ts). */
+  const oturus = KULE_OTURUS[site.place] ?? KULE_VARSAYILAN;
+  const kuleResim = () => artUrl("kule_" + site.place) ? img("kule_" + site.place) : null;
+  /** Kahramanın ayağının yerden yüksekliği (oyun birimi). */
+  const guverte = () => { const ta = kuleResim(); if (!ta) return 1.5; const h = TOWER.r * 3.2 * ta.naturalHeight / ta.naturalWidth; return (oturus.taban - oturus.ust) * h; };
+  /** Okun ve büyünün çıktığı el: motor bunu TOWER.y - 6 sayar, çizimde kahramanın eli. */
+  const elY = () => TOWER.y - guverte() - EL_YUKSEK;
+  /** Kazık halkası kartı: kulenin dibinde, barikatla aynı kazıklar; arka yarı kuleden önce, ön yarı sonra çizilir. */
+  function halka(arka: boolean) {
+    if (!n.cards.kazik) return; const N = 10, R = TOWER.r + 1.6;
+    for (let i = 0; i < N; i++) { const a1 = (i / N) * Math.PI * 2, a2 = ((i + 1) / N) * Math.PI * 2, am = (a1 + a2) / 2; if ((Math.sin(am) < 0) !== arka) continue;
+      kazikCiz(g, X(TOWER.x + Math.cos(a1) * R), Y(TOWER.y + Math.sin(a1) * R), X(TOWER.x + Math.cos(a2) * R), Y(TOWER.y + Math.sin(a2) * R), Math.cos(am), Math.sin(am), scale * (1 + n.cards.kazik * 0.15), 1, 31 + i); }
+  }
   function tower() {
     const x = X(TOWER.x), y = Y(TOWER.y), r = TOWER.r * scale;
     const ta = artUrl("kule_" + site.place) ? img("kule_" + site.place) : null;   // çizilmiş kule varsa o, yoksa eskiz
-    if (ta) { const w = r * 3.2, h = w * ta.naturalHeight / ta.naturalWidth; g.drawImage(ta, x - w / 2, y - h * 0.17, w, h); return; }
+    if (ta) { const w = r * 3.2, h = w * ta.naturalHeight / ta.naturalWidth; g.drawImage(ta, x - w / 2, y - h * oturus.taban, w, h); return; }
     g.fillStyle = "rgba(42,39,34,.18)"; g.beginPath(); g.ellipse(x, y + r * 0.55, r * 1.25, r * 0.55, 0, 0, 7); g.fill();
     g.fillStyle = "#8A6A45"; g.strokeStyle = C("--ink"); g.lineWidth = 1.6;
     g.beginPath(); g.moveTo(x - r, y - r * 0.2); g.lineTo(x - r * 0.85, y + r * 0.55); g.lineTo(x + r * 0.85, y + r * 0.55); g.lineTo(x + r, y - r * 0.2); g.closePath(); g.fill(); g.stroke();
@@ -308,9 +322,11 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (L >= BAR_MIN) kazikCiz(g, X(barDrag.x), Y(barDrag.y), X(ex), Y(ey), (mx - TOWER.x) / od, (my - TOWER.y) / od, scale * 1.6, 1, 7);
       g.restore(); g.setLineDash([5, 5]); g.strokeStyle = C("--ink"); g.lineWidth = 2; g.beginPath(); g.moveTo(X(barDrag.x), Y(barDrag.y)); g.lineTo(X(ex), Y(ey)); g.stroke(); g.setLineDash([]); }
     if (n.cards.buz) { g.fillStyle = `rgba(159,211,232,${0.08 + n.cards.buz * 0.04})`; g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y), 22 * scale, 0, 7); g.fill(); }
-    if (n.cards.kazik) { g.strokeStyle = "#6B4A2E"; g.lineWidth = 2; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2; const x = TOWER.x + Math.cos(a) * (TOWER.r + 2.5), y = TOWER.y + Math.sin(a) * (TOWER.r + 2.5); g.beginPath(); g.moveTo(X(x), Y(y)); g.lineTo(X(x + Math.cos(a) * 2.2), Y(y + Math.sin(a) * 2.2) - scale); g.stroke(); } }
-    // düşmanlar (arkadakiler önce)
-    for (const f of [...n.foes].sort((a, b) => a.y - b.y)) {
+    // kulenin dibi: kurtların dayandığı yer (motorda TOWER.r); kazık halkası kartı varsa orada kazıklar durur
+    g.save(); g.strokeStyle = "rgba(70,50,30,.35)"; g.lineWidth = 1.5; g.setLineDash([2, 5]); g.beginPath(); g.ellipse(X(TOWER.x), Y(TOWER.y), (TOWER.r + 1) * scale, (TOWER.r + 1) * scale, 0, 0, 7); g.stroke(); g.restore();
+    halka(true);
+    // düşmanlar: kulenin arkasındakiler kuleden önce çizilir (kule önlerini örter), öndekiler sonra
+    const dusmanCiz = (f: typeof n.foes[number]) => {
       const d = ENEMIES[f.def]; const right = TOWER.x > f.x; const h = (f.human ? 11 : 7) * (f.boss ? 1.45 : 1);
       const atk = Math.hypot(TOWER.x - f.x, TOWER.y - f.y) < TOWER.r + f.r + 0.5 && f.cd < 0.35;
       const key = f.human ? (artUrl("dusman_" + f.def) ? "dusman_" + f.def : atk ? "poz_kahraman_vurus" : "poz_kahraman_durus") : (f.def !== "kurt" && artUrl("dusman_" + f.def)) ? "dusman_" + f.def : atk ? "poz_kurt_atilma" : "dusman_kurt";
@@ -325,7 +341,9 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (f.stun > 0) { g.fillStyle = C("--blue"); g.font = `${scale * 3}px serif`; g.textAlign = "center"; g.fillText("✦", X(f.x), Y(f.y) - h * scale * 1.05); }
       if (f.slow > 0) { g.fillStyle = "rgba(159,211,232,.6)"; g.beginPath(); g.arc(X(f.x), Y(f.y), scale * 2, 0, 7); g.fill(); }
       if (f.hp < f.max || f.boss) { const w = f.boss ? 40 : 20; g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(f.x) - w / 2, Y(f.y) - h * scale * 0.95, w, 4); g.fillStyle = C("--red"); g.fillRect(X(f.x) - w / 2, Y(f.y) - h * scale * 0.95, w * Math.max(0, f.hp / f.max), 4); }
-    }
+        };
+    const sirali = [...n.foes].sort((a, b) => a.y - b.y); const arka = sirali.filter(f => f.y < TOWER.y), on = sirali.filter(f => f.y >= TOWER.y);
+    for (const f of arka) dusmanCiz(f);
     // nişan: duvar çizgisi / kuleden ileri ok ve düşeceği yer / kılıçların hattı / dokunulan nokta
     if (armed && aim) {
       const sp = n.spells[armed]; const k = nobetAim(n, armed); const fire = sp.kind === "ates";
@@ -338,7 +356,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         else { g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(a.x + (aim.x - a.x) * m), Y(a.y + (aim.y - a.y) * m)); }
         g.stroke();
       } else if (k === "throw") {
-        const l = throwLanding(aim.x, aim.y); const x0 = X(TOWER.x), y0 = Y(TOWER.y - 6), x1 = X(l.x), y1 = Y(l.y);
+        const l = throwLanding(aim.x, aim.y); const x0 = X(TOWER.x), y0 = Y(elY()), x1 = X(l.x), y1 = Y(l.y);
         g.strokeStyle = C("--red"); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
         const ang = Math.atan2(y1 - y0, x1 - x0); g.beginPath(); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(ang - 0.4) * 12, y1 - Math.sin(ang - 0.4) * 12); g.moveTo(x1, y1); g.lineTo(x1 - Math.cos(ang + 0.4) * 12, y1 - Math.sin(ang + 0.4) * 12); g.stroke();
         g.setLineDash([4, 4]); g.globalAlpha = 0.75; g.beginPath(); g.arc(x1, y1, sp.r * scale, 0, 7); g.stroke(); g.fillStyle = "rgba(158,52,35,.08)"; g.fill();
@@ -371,8 +389,15 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // kule ve sen
     tower();
     const tgt = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0]; const target = !!tgt; const faceR = tgt ? tgt.x > TOWER.x : false; const bq = quad("anim_kahraman_yay", bowFrame(Math.max(0, Math.min(1, 1 - n.fireCd * n.rate)), target));
-    if (bq && n.bow) drawQuad(g, bq, X(TOWER.x), Y(TOWER.y - 1.5), 13 * scale, faceR);
-    else if (!figure(n.meleeFx > 0 || (n.bow && n.fireCd > 1 / n.rate - 0.12) ? "poz_kahraman_vurus" : "poz_kahraman_durus", TOWER.x, TOWER.y - 1.5, 13, false)) { g.fillStyle = C("--blue"); g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y - 4), 2.5 * scale, 0, 7); g.fill(); }
+    if (bq && n.bow) drawQuad(g, bq, X(TOWER.x), Y(TOWER.y - guverte()), 13 * scale, faceR);
+    else if (!figure(n.meleeFx > 0 || (n.bow && n.fireCd > 1 / n.rate - 0.12) ? "poz_kahraman_vurus" : "poz_kahraman_durus", TOWER.x, TOWER.y - guverte(), 13, false)) { g.fillStyle = C("--blue"); g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y - guverte() - 3), 2.5 * scale, 0, 7); g.fill(); }
+    halka(false);
+    for (const f of on) dusmanCiz(f);
+    // kulenin arkasındaki düşman kuleye örtülür: üstüne silik izi çizilir ki nereden saldırdığı görünsün
+    if (arka.length && kuleResim()) { g.save(); g.globalAlpha = 0.38; for (const f of arka) if (Math.abs(f.x - TOWER.x) < TOWER.r * 1.7) dusmanCiz(f); g.restore(); }
+    for (let i = vurus.length - 1; i >= 0; i--) { const v = vurus[i]; const k = (now - v.t) / 450; if (k > 1) { vurus.splice(i, 1); continue; }
+      g.save(); g.globalAlpha = 1 - k; g.strokeStyle = C("--red"); g.lineWidth = 2.5; g.lineCap = "round"; const cx = X(v.x), cy = Y(v.y) - scale * 2.5;
+      for (let j = -1; j <= 1; j++) { g.beginPath(); g.moveTo(cx - scale * 1.6 + j * scale, cy - scale * 1.6); g.lineTo(cx + scale * 1.2 + j * scale, cy + scale * 1.4); g.stroke(); } g.restore(); }
     if (n.pet) {
       const pt = n.pet; const G = petGuard(n);
       g.setLineDash([3, 5]); g.strokeStyle = `rgba(46,76,122,${now - petMark < 1500 ? 0.7 : 0.3})`; g.lineWidth = 1.5; g.beginPath(); g.arc(X(pt.hx), Y(pt.hy), G * scale, 0, 7); g.stroke(); g.setLineDash([]);
@@ -383,7 +408,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     }
     // oklar
     g.strokeStyle = "#4A3826"; g.lineWidth = 2;
-    for (const sh of n.shots) { const dx = sh.tx - sh.x, dy = sh.ty - sh.y, L = Math.hypot(dx, dy) || 1; g.strokeStyle = sh.burn ? "#D9682A" : "#4A3826"; g.beginPath(); g.moveTo(X(sh.x), Y(sh.y)); g.lineTo(X(sh.x - dx / L * 3.5), Y(sh.y - dy / L * 3.5)); g.stroke(); }
+    for (const sh of n.shots) { const top = Math.hypot(sh.tx - TOWER.x, sh.ty - (TOWER.y - 6)) || 1; const kal = Math.min(1, Math.hypot(sh.tx - sh.x, sh.ty - sh.y) / top); const ey = (elY() - (TOWER.y - 6)) * kal;   // ok elden çıkar
+      const dx = sh.tx - sh.x, dy = sh.ty - sh.y - ey, L = Math.hypot(dx, dy) || 1; g.strokeStyle = sh.burn ? "#D9682A" : "#4A3826"; g.beginPath(); g.moveTo(X(sh.x), Y(sh.y + ey)); g.lineTo(X(sh.x - dx / L * 3.5), Y(sh.y + ey - dy / L * 3.5)); g.stroke(); }
     // şimşek ve patlamalar
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
@@ -430,11 +456,11 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (!paused && !frozen && n.phase === "play") { const steps = speed; for (let i = 0; i < steps; i++) stepNobet(s, n, real); }
     // atılan top kavis çizerek uçar; düştüğü yerdeki görüntü, sayılar ve tepkiler top yere inince çıkar
     const batch = n.fx.splice(0); const t0 = now; let gec = 0;
-    for (const f of batch) if (f.k === "spell" && f.from && !f.wall && f.kind !== "simsek" && !YERINDE.has(f.kind)) gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", t0, scale * 1.8));
+    for (const f of batch) if (f.k === "spell" && f.from && !f.wall && f.kind !== "simsek" && !YERINDE.has(f.kind)) gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", t0, scale * 1.8));
     for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? "Kritik " : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
-      if (f.k === "hurt") { shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
+      if (f.k === "hurt") { if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
       if (f.k === "zap") {
         const pts = f.pts.map(([x, y]) => [X(x), Y(y)] as [number, number]); const seed = (now | 0) % 9973;
         for (const c of chain(pts, seed)) { bolts.push({ b: c.bolt, t0: now, delay: c.delay, dur: 380 }); impacts.push(impact(pts[0][0], pts[0][1], 0, 1, now)); }
@@ -448,7 +474,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
           const pts = f.pts?.length ? f.pts : [[f.x, f.y] as [number, number]]; const seed = (now | 0) % 9973;
           if (n.spells[f.id]?.bolt === "chain") {
             // zincir şimşek: kulenin tepesindeki kahramanın elinden hedeften hedefe
-            const px: Pt[] = [[X(TOWER.x), Y(TOWER.y - 8)], ...pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt)]; const fx = chainFx(px, seed, now, scale * 5); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 0.7; sfx("thunder");
+            const px: Pt[] = [[X(TOWER.x), Y(elY())], ...pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt)]; const fx = chainFx(px, seed, now, scale * 5); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 0.7; sfx("thunder");
           } else {
             // yıldırım: üstten aşağı, her vurulana ayrı
             const fx = skyFx(pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt), -10, seed, now, scale * 6); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 1; sfx("thunder");
