@@ -225,8 +225,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MiniOpts:18, playMini:741
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (487 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:29, openNobet:61, openNobetHub:486
+- **nobet-view.ts** (491 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:29, openNobet:61, openNobetHub:490
 - **olcer-view.ts** (86 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:12, openOlcer:85
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
@@ -245,12 +245,12 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openSessionSheet:13, openSessionRun:38
 - **settings.ts** (24 satır) — Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
   Settings:2, BoolSetting:3, settings:8, saveSettings:13, applySettings:14, animScale:18
-- **siege-view.ts** (324 satır)
-  openSiege:323
+- **siege-view.ts** (328 satır)
+  openSiege:327
 - **sketch.ts** (273 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
   esc:9, roughPath:14, roughEllipse:25, inkBar:32, portrait:44, WOLF_OUTLINE:61, wolfSketch:62, humanSketch:89, bodySketch:111, ICONS:160, itemIcon:172, VITAL_ICONS:225, ACT_ICONS:236, STRUCT_ICONS:267
-- **spell-paint.ts** (116 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
-  Boya:6, BOYALI:8, boyaSure:9, boyaEkle:13, boyaCiz:17
+- **spell-paint.ts** (151 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
+  Boya:6, BOYALI:8, boyaSure:9, boyaEkle:13, boyaCiz:17, Ucus:118, UCUS:120, ucusSure:121, ucusEkle:123, ucusNokta:127, ucusCiz:131
 - **stealth-view.ts** (191 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi
   openStealth:190
 - **title.ts** (108 satır) — Açılış menüsü: devam et, yeni oyun (sıfırlama), ayarlar.

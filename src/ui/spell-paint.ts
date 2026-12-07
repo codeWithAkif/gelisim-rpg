@@ -113,3 +113,38 @@ function perde(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
   g.strokeStyle = rgba(renk.koyu, 0.35 * a); g.lineWidth = 1; g.setLineDash([3, 4]);
   g.beginPath(); g.ellipse(x, y - r * 0.1, r * 1.05, r * 0.5, 0, 0, Math.PI * 2); g.stroke(); g.setLineDash([]);
 }
+
+/* ---------- atılan büyünün uçuşu: ok gibi dümdüz değil, top gibi kavis çizerek gider (nöbet ve barikat; altıgen savaşta battle-render) ---------- */
+export interface Ucus { x1: number; y1: number; x2: number; y2: number; t0: number; dur: number; renk: Renk; ates: boolean; r: number }
+/** Süre uzaklığa göre (ms/px), kavis yüksekliği uzaklığın bu kadarı. */
+export const UCUS = { msPx: 1.1, en: 240, cok: 520, kavis: 0.3 };
+export const ucusSure = (d: number) => Math.max(UCUS.en, Math.min(UCUS.cok, d * UCUS.msPx));
+/** Uçuşu ekler; topun yere ne kadar sonra düşeceğini (ms) döndürür: düşüş görüntüsü o kadar gecikir. */
+export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number): number {
+  const dur = ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) }); return dur;
+}
+/** Kavisteki konum: u 0..1. */
+export function ucusNokta(u: Ucus, k: number): [number, number] {
+  const h = Math.hypot(u.x2 - u.x1, u.y2 - u.y1) * UCUS.kavis;
+  return [u.x1 + (u.x2 - u.x1) * k, u.y1 + (u.y2 - u.y1) * k - Math.sin(k * Math.PI) * h];
+}
+export function ucusCiz(g: CanvasRenderingContext2D, list: Ucus[], now: number) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const u = list[i]; const k = (now - u.t0) / u.dur; if (k >= 1) { list.splice(i, 1); continue; } if (k < 0) continue;
+    const { ana, koyu, acik } = u.ates ? { ana: "#D66220", koyu: "#9E3423", acik: "#FFD27A" } : u.renk;
+    g.save();
+    // yerdeki gölge: topun havada olduğunu gösterir
+    const gx = u.x1 + (u.x2 - u.x1) * k, gy = u.y1 + (u.y2 - u.y1) * k;
+    g.fillStyle = "rgba(40,30,20,.18)"; g.beginPath(); g.ellipse(gx, gy, u.r * 0.9, u.r * 0.35, 0, 0, Math.PI * 2); g.fill();
+    // kuyruk
+    for (let j = 6; j >= 1; j--) { const [tx, ty] = ucusNokta(u, Math.max(0, k - j * 0.035)); g.globalAlpha = 0.5 * (1 - j / 7);
+      g.fillStyle = u.ates ? (j > 3 ? "rgba(90,80,75,.8)" : ana) : ana; g.beginPath(); g.arc(tx, ty, u.r * (1 - j * 0.1), 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1; const [x, y] = ucusNokta(u, k);
+    const gr = g.createRadialGradient(x - u.r * 0.3, y - u.r * 0.3, 1, x, y, u.r); gr.addColorStop(0, acik); gr.addColorStop(1, ana);
+    g.fillStyle = gr; g.strokeStyle = koyu; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, u.r * (1 + Math.sin(now / 50) * 0.06), 0, Math.PI * 2); g.fill(); g.stroke();
+    if (u.ates) { const [px, py] = ucusNokta(u, Math.max(0, k - 0.05)); const a = Math.atan2(y - py, x - px) + Math.PI;
+      g.fillStyle = "rgba(255,170,60,.85)"; g.beginPath(); g.moveTo(x + Math.cos(a + 1.2) * u.r * 0.8, y + Math.sin(a + 1.2) * u.r * 0.8);
+      g.quadraticCurveTo(x + Math.cos(a) * u.r * 2.6, y + Math.sin(a) * u.r * 2.6, x + Math.cos(a - 1.2) * u.r * 0.8, y + Math.sin(a - 1.2) * u.r * 0.8); g.fill(); }
+    g.restore();
+  }
+}

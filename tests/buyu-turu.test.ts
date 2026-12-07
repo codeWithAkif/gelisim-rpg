@@ -81,3 +81,11 @@ test("barikatta rüzgâr seni ortadan dışa savurur, su ıslatıp iter, kaya a�
   expect(su.wetT ?? 0).toBeGreaterThan(0);
   expect(400 - k.hp).toBeGreaterThan(400 - r.hp);
 });
+
+import { ucusEkle, ucusNokta, ucusSure, UCUS, type Ucus } from "../src/ui/spell-paint";
+test("atılan top kavis çizer: yarı yolda düz çizginin üstünde, sonda hedefte; uzağa atılan daha geç düşer", () => {
+  const L: Ucus[] = []; const dur = ucusEkle(L, 0, 100, 100, 100, MADDE_RENGI.el_ates, true, 0, 4);
+  const [mx, my] = ucusNokta(L[0], 0.5); expect(mx).toBeCloseTo(50); expect(my).toBeCloseTo(100 - 100 * UCUS.kavis);
+  const [ex, ey] = ucusNokta(L[0], 1); expect(ex).toBeCloseTo(100); expect(ey).toBeCloseTo(100);
+  expect(dur).toBe(ucusSure(100)); expect(ucusSure(300)).toBeGreaterThan(ucusSure(100));
+});
