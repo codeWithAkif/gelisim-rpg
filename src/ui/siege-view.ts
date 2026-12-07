@@ -18,7 +18,9 @@ import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import { SPELL_FX } from "../engine/magic";
+import { fxKind, buyuRenk } from "../engine/spellfx";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
 import { synthesize, cizimDeneyi } from "../engine/synthesis";
@@ -47,7 +49,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   const toArena = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left - ox) / scale, y: (e.clientY - r.top - oy) / scale }; };
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
 
-  const lbolts: BoltFx[] = []; const limpacts: Impact[] = []; let wflash = 0;
+  const lbolts: BoltFx[] = []; const limpacts: Impact[] = []; const boyalar: Boya[] = []; let wflash = 0;
   let bowSwing = 0; let lastShotRight = false;
   const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   let armed: string | null = null; let petMode = false;
@@ -265,6 +267,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     if (flash > 0) { g.fillStyle = `rgba(158,52,35,${flash * 0.3})`; g.fillRect(0, 0, r.width, r.height); }
     for (let i = lbolts.length - 1; i >= 0; i--) if (!drawBolt(g, lbolts[i], now, Math.max(0.8, scale / 4.5))) lbolts.splice(i, 1);
     for (let i = limpacts.length - 1; i >= 0; i--) if (!drawImpact(g, limpacts[i], now)) limpacts.splice(i, 1);
+    boyaCiz(g, boyalar, now);
     if (wflash > 0) { g.fillStyle = `rgba(210,225,255,${wflash * 0.4})`; g.fillRect(0, 0, r.width, r.height); wflash = Math.max(0, wflash - 0.07); }
     (el.querySelector("#sgHp") as HTMLElement).style.width = `${(sg.hp / sg.maxHp) * 100}%`;
     (el.querySelector("#sgMana") as HTMLElement).style.width = `${(sg.mana / Math.max(1, sg.maxMana)) * 100}%`;
@@ -293,7 +296,9 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
           if (pts.length < 2) pts.push([X(f.x), Y(f.y)]);
           const fx = chainFx(pts, seed, now, scale * 5); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); sfx("thunder"); wflash = 0.7; }
         else if (f.fire) { limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), { color: "255,150,60" })); sfx("fire"); }
-        else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: "150,200,150" }));
+        else { const tur = fxKind(SPELL_FX[f.spell]);
+          if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya") shake = Math.max(shake, 6); }
+          else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: "150,200,150" })); }
       }
       if (f.k === "wave") pops.push({ x: CX, y: CY - 22, t: now, text: `Dalga ${f.n}!`, color: C("--red"), big: true });
     }

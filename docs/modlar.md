@@ -100,7 +100,16 @@ Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda 
 - **Islak:** buz ve çamur büyüsü hedefi 6 sn ıslatır (altıgen savaşta yağmur ve su/çamur zemini de ıslaktır).
 - **İletken:** ıslak hedefe şimşek ×1,7. **Buhar:** ıslak hedefe ateş ×0,6 ve alev söner (tutuşturmaz). **Çatlama:** yanan hedefe buz ×1,5.
 - **Sekme:** ateş ve buz topu çarptığı yerden bir kez sekip en yakın ikinci düşmana %60 güçle vurur (harabe/nöbet/barikat 16 birim, altıgen savaşta 2 altıgen). Harabede uçan ateş/buz topu **odadan çıkmaz**: oda duvarına (kapı açık da olsa), tavana, tabana ve kapıya çarpınca sekip odada kalır; her sekmede %15 güç kaybeder, en çok 4 sekme, sonra patlar. Açılı atınca tavandan tabandan sektirerek köşedeki düşmana vurabilirsin.
-- Yeni büyü ya da sahne eklerken bu fonksiyonları (`combo`, `wets`, `bounces`) çağır; sayıları yalnız orada değiştir.
+- **Madde türü (`fx.tur`, sentezde maddeden gelir):** her büyünün türü maddesinden çıkar; `fxKind` önce bunu okur.
+  - **Su** (su, sağanak, buhar): ıslatır ve düştüğü yerden dışa **iter** (1 itme = 9 birim, altıgen savaşta 1 altıgen).
+  - **Rüzgâr** (hava, kum fırtınası): az vurur (×0,6), **seni merkez alıp dışa savurur** (2 itme). Harabede duvar ve kapalı kapıdan geçirmez.
+  - **Kaya** (toprak, obsidyen, mıknatıs): ağır vurur (×1,15), 1,2 sn **sersemletir** (patron yarı süre).
+  - **Buz** (ayaz, buz, tipi, don): yavaşlatır, ıslatır, sekip ikinciye vurur (eski kural).
+  - **Perde** (sis biçimi ya da sis maddesi): az vurur (×0,35), içindekileri 3 sn yavaşlatır, 1 sn şaşırtır (saldıramaz); bulut 4 sn durur.
+  - Sayılar `spellfx.ts` `ITME`, `KAYA_SERSEM`, `PERDE`, `TUR_HASAR`.
+- **Görünüş:** buz kristal ve kırağı, su dalga halkası ve damla, kaya çatlak ve uçan taş, rüzgâr girdap ve yaprak, perde yere çöken bulut;
+  çizim ortak `ui/spell-paint.ts`, renk maddeden (`buyuRenk`: el_su mavi, sağanak gri mavi, obsidyen kara mor…). Ateş (`fire-fx.ts`) ve şimşek (`lightning.ts`) kendi dosyalarında.
+- Yeni büyü ya da sahne eklerken bu fonksiyonları (`combo`, `wets`, `bounces`, `fxKind`, `buyuRenk`) çağır; sayıları yalnız orada değiştir.
 
 ## Harabe: derinleşme seviyeleri ve eşsiz ödüller
 
@@ -266,6 +275,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Nasıl uygulanır | `engine/siege.ts` `spellAim` | duvar yere çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi hedefe dokunarak |
 | Şimşek | `engine/spellfx.ts` `boltStyle` | **zincir** kahramanın elinden çıkar, hedeften hedefe atlar; **yıldırım** üstten aşağı düşer; duvar biçimi şerit olarak kalır |
 | Ateş | `ui/fire-fx.ts` | alev çizimi ortak; yanma: tutuşur, birkaç saniye belirli hasar yer |
+| Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
 | Nişan önizlemesi | her sahnede | atılan büyüde ok ve düşeceği yer; duvarda çizgi |
 

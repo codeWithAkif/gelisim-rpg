@@ -51,7 +51,26 @@ export const CLASHES: Record<string, string> = {
   "el_ates|el_ayaz": "Isıyla ayaz birbirini yer; avucunda yalnız ıslak bir soğukluk kalır.",
 };
 
-export interface Fx { ignite?: boolean; wall?: number; slow?: number; blind?: number; chain?: boolean; mud?: boolean; root?: number; stun?: number }
+/** Büyünün türü: hem görüntüsü hem mekaniği bundan gelir (dört savaş sahnesinde aynı; kural engine/spellfx.ts).
+ * su: ıslatır ve iter · kaya: ağır vurur, sersemletir · rüzgâr: savurur · perde: bulut, yavaşlatır ve şaşırtır. */
+export type BuyuTuru = "ates" | "simsek" | "buz" | "camur" | "sarmasik" | "karga" | "kilic" | "su" | "kaya" | "ruzgar" | "perde";
+export interface Fx { ignite?: boolean; wall?: number; slow?: number; blind?: number; chain?: boolean; mud?: boolean; root?: number; stun?: number; push?: number; tur?: BuyuTuru }
+/** Maddenin türü (zincir, alev, çamur ve perde biçimi bundan önce gelir). */
+export const MADDE_TURU: Record<string, BuyuTuru> = {
+  el_ates: "ates", magma: "ates", yangin_kasirgasi: "ates", plazma: "simsek", el_simsek: "simsek", elektrikli_su: "simsek", firtina: "simsek",
+  el_su: "su", saganak: "su", buhar: "su", c_camur: "camur",
+  el_toprak: "kaya", obsidyen: "kaya", miknatis: "kaya",
+  el_hava: "ruzgar", kum_firtinasi: "ruzgar",
+  el_ayaz: "buz", c_buz: "buz", tipi: "buz", don: "buz", c_sis: "perde",
+};
+/** Türün mekanik bayrakları: su iter (1), rüzgâr savurur (2), kaya sersemletir. */
+export function turFx(tur: BuyuTuru, fx: Fx): Fx {
+  if (tur === "su") fx.push = Math.max(fx.push ?? 0, 1);
+  if (tur === "ruzgar") fx.push = Math.max(fx.push ?? 0, 2);
+  if (tur === "kaya") fx.stun = Math.max(fx.stun ?? 0, 1);
+  if (tur === "perde") { fx.blind = Math.max(fx.blind ?? 0, 2); fx.slow = Math.max(fx.slow ?? 0, 1); }
+  return fx;
+}
 /** Biçimin maddeye uymadığı durum: neden söner. null: uyar. */
 export function formMismatch(m: Matter, f: FormId): string | null {
   if (f === "duvar" && !(m.solid >= 0.5 || m.heat >= 0.9 || m.mass >= 0.6)) return `${m.name} duvar olmaz; dağılıp gider.`;
@@ -112,6 +131,11 @@ export function generateSpell(m: Matter, f: Form): { spell: Spell; fx: Fx } | nu
   if (f.id === "firlat") { area = 5; range = 35; castTime = 3; if (m.mass >= 0.8) fx.stun = 1; }
   const key = `${m.id}|${f.id}`; const sig = SIGNATURES[key];
   if (sig?.fx) Object.assign(fx, sig.fx);
+  // tür: duvar kendi yapısıyla kalır (ateş şeridi, buz ya da taş duvar); gerisi maddeden
+  if (f.id !== "duvar") {
+    fx.tur = fx.chain ? "simsek" : fx.ignite ? "ates" : fx.mud ? "camur" : f.id === "perde" ? "perde" : MADDE_TURU[m.id] ?? "buz";
+    turFx(fx.tur, fx);
+  }
   const damage = Math.min(45, r(P * mult[f.id]));
   const spell: Spell = {
     id: `sy_${m.id}_${f.id}`, name: sig?.name ?? `${m.name} ${f.suffix}`, mastery: m.mastery,

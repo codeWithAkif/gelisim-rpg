@@ -44,8 +44,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   EXTRA_SPELLS:6, RELIC_SPELLS:15
 - **story.ts** (215 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Özet (oyuncuya parça parça açılır): Annen bir Ölçer'di: büyüyü dua değil hesap olarak gören, ateşi
   IntroPage:15, INTRO:16, Milestone:23, Chapter:36, CHAPTERS:41, ELEMENT_PAGES:207
-- **synthesis.ts** (134 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
-  FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, Fx:54, formMismatch:56, BOOK_CELLS:66, SIGNATURES:72, generateSpell:99, synthSpells:125
+- **synthesis.ts** (158 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
+  FormId:7, Form:8, FORMS:9, form:17, Matter:20, MATTERS:23, matter:48, CLASHES:50, BuyuTuru:56, Fx:57, MADDE_TURU:59, turFx:67, formMismatch:75, BOOK_CELLS:85, SIGNATURES:91, generateSpell:118, synthSpells:149
 - **taspinar-sahne.ts** (155 satır) — Taşpınar tanışma sahneleri (Bölüm 1, G6–G25): her köylünün bir huyu var; cümleler kısa ve düz.
   TASPINAR_SPEAKERS:14, TASPINAR_SCENES:19
 - **taspinar.ts** (113 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüleri tanıma; büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; gün kilidi yok. Bu dosya yalnız tür 
@@ -115,9 +115,9 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   AD_EN_AZ:6, adHakki:8, adTemizle:9, adVer:11, adSil:22, uygulaAdlar:25, asilAd:28, buyuAdi:30
 - **kervan-eslik.ts** (84 satır) — Eşlik: oyuncu kervanla birlikte yola çıkar. Kervan oyuncunun adımıyla (arabalar yüzünden daha yavaş) yürür; yolda pusu olursa haydutları oyuncu karşılar. Varınc
   eslikKervan:16, eslikDusman:18, eslikPlan:24, kervanlaGit:35, eslikPusuSonuc:58, eslikVaris:69
-- **magic.ts** (207 satır)
-  SPELL_FX:19, baseElements:38, hexRange:44, hexArea:45, SpellOption:48, spellOptions:50, areaHexes:75, SpellPreview:81, previewSpell:82, castSpell:101, failedCast:194, kilitliBuyular:201, kilitliHtml:204
-- **nobet.ts** (617 satır)
+- **magic.ts** (218 satır)
+  SPELL_FX:19, baseElements:38, hexRange:44, hexArea:45, SpellOption:48, spellOptions:50, areaHexes:75, SpellPreview:81, previewSpell:82, castSpell:111, failedCast:205, kilitliBuyular:212, kilitliHtml:215
+- **nobet.ts** (633 satır)
   NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, STAT_NAMES:54, upgradeCost:55, Card:58, CARDS:59, NFoe:88, Shot:89, NFx:90, Nobet:94, Bar:114, Trap:115, BAR_LEN:116, createNobet:118, statValue:137, buyUpgrade:138, availableCards:148, rerollCards:171, canCallWave:181, callWave:182, SUPPLIES:187, useSupply:188, pickCard:192, placePet:214, petGuard:219, SpellKind:221, SpellId:222, NSpell:223, NLine:225, SPELL_KIND:227, addNobetSpell:250, spellReady:258, NobetAim:264, nobetAim:265 … (+21)
 - **notlar.ts** (13 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:7, notListesi:12
@@ -143,18 +143,18 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   OPERATORLER:9, Operator:10, KAYNAKLAR:12, Kaynak:13, KOSULLAR:15, KOSUL_CARPAN:16, TUT_SURE:17, Cumle:19, Derleme:20, Hata:21, Secenek:22, ayristir:26, derle:43
 - **save.ts** (45 satır) — Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
   load:6, save:13, reset:14, freezeSaves:22, encodeBackup:25, BackupInfo:28, decodeBackup:30, currentBackup:39, restoreBackup:42
-- **scavenge.ts** (1146 satır)
+- **scavenge.ts** (1155 satır)
   SpellKind:32, SPELL_KIND:33, scavSpellInfo:42, ROOM_W:51, EXIT_X:52, siteW:54, ROOM_WIDTHS:56, roomEdges:57, roomIndex:63, ladderAt:65, ScavSite:72, TIER_NAMES:80, SCAV_SITES:83, scavSite:117, SiteRule:119, SITE_RULES:120, siteRule:127, sitesAt:130, HarabeSave:133, harabeSave:134, layoutSeed:138, siteLevel:140, LOOT_MONEY:143, RENEW_DAYS:145, SiteReward:146, SITE_REWARDS:147, CHEST_ID:155, rewardFor:156, siteProgress:161, SCAV_ENERGY:166, canStartScav:167, step:181, SCAV_SHOTS_AT:183, ScavTraits:184, TraitLine:188, scavTraits:191, traitLines:209, FoundWeapon:227, FOUND_WEAPONS:228, LoadKind:238 … (+84)
 - **secim.ts** (17 satır) — Sahnedeki konuşma seçimlerinin sonucu: kazanç ve dostluk (content/taspinar.ts SECIM_ETKI).
   secimUygula:9
 - **session.ts** (157 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
   TIME_SCALE:15, SessionOption:17, SESSION_OPTIONS:18, Session:26, boostOf:28, roundsLeft:30, recordPlay:32, wounded:40, SessionPlan:42, planSession:43, startSession:77, startCraft:83, sessionProgress:94, SessionResult:118, finishSession:120, fmtDur:148
-- **siege.ts** (450 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
-  ARENA:27, CX:28, PLAYER_R:29, SiegeWave:31, SiegeDef:32, Barricade:34, Foe:35, Zone:37, Arrow:38, SiegeFx:39, Siege:44, guardOf:62, weaponPower:63, barricadeBudget:65, createSiege:66, placeBarricade:86, removeBarricade:97, placePet:101, startWave:104, BOW_COOLDOWN:121, canShoot:122, shoot:130, SiegeSpell:143, siegeSpells:144, SiegeAim:154, spellAim:155, THROW_RANGE:161, wallLen:163, castThrow:174, castWall:180, cast:202, ignite:257, step:267, restBetween:381, finishSiege:392, SIEGE_LEADER:412, MAX_ESCALATION:413, escalate:414, SIEGES:427
+- **siege.ts** (452 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
+  ARENA:27, CX:28, PLAYER_R:29, SiegeWave:31, SiegeDef:32, Barricade:34, Foe:35, Zone:37, Arrow:38, SiegeFx:39, Siege:44, guardOf:62, weaponPower:63, barricadeBudget:65, createSiege:66, placeBarricade:86, removeBarricade:97, placePet:101, startWave:104, BOW_COOLDOWN:121, canShoot:122, shoot:130, SiegeSpell:143, siegeSpells:144, SiegeAim:154, spellAim:155, THROW_RANGE:161, wallLen:163, castThrow:174, castWall:180, cast:202, ignite:259, step:269, restBetween:383, finishSiege:394, SIEGE_LEADER:414, MAX_ESCALATION:415, escalate:416, SIEGES:429
 - **soundscape.ts** (67 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
   ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbPlan:19, ambientPlan:25, playableLayers:46, MusicContext:49, musicCandidates:54, pickTrack:63
-- **spellfx.ts** (81 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
-  BoltStyle:8, boltStyle:12, WET_SECS:28, ECHO_MUL:30, ECHO_DELAY:31, PATLAMA_R:32, BOUNCE_MUL:33, BOUNCE_RANGE:34, BOUNCE_HEX:35, FoeState:36, Combo:37, wets:38, bounces:39, combo:40, fxKind:47, WALL_BOUNCE_MUL:52, MAX_WALL_BOUNCES:53, ROOM_CEIL:54, WPt:57, WSeg:58, HALKA_YARICAP:59, wallParcalari:61, KALICI_CARPAN:80
+- **spellfx.ts** (120 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
+  BoltStyle:10, boltStyle:14, WET_SECS:30, ECHO_MUL:32, ECHO_DELAY:33, PATLAMA_R:34, BOUNCE_MUL:35, BOUNCE_RANGE:36, BOUNCE_HEX:37, FoeState:38, Combo:39, wets:40, bounces:41, combo:42, fxKind:49, ITME:57, ITME_HEX:58, KAYA_SERSEM:60, PERDE:62, TUR_HASAR:64, itilmis:66, Renk:72, MADDE_RENGI:74, buyuRenk:85, WALL_BOUNCE_MUL:91, MAX_WALL_BOUNCES:92, ROOM_CEIL:93, WPt:96, WSeg:97, HALKA_YARICAP:98, wallParcalari:100, KALICI_CARPAN:119
 - **state.ts** (157 satır) — Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
   SAVE_VERSION:9, DAY_START_HOUR:10, DAY_MINUTES:11, NIGHT_START:12, AttrState:14, LogEntry:20, QuestState:21, GameState:23, newGame:88, migrate:105, level:131, repOf:133, addRep:134, clock:141, hourOf:146, minutesLeft:147, isNight:149, minutesToDark:151, log:153
 - **stealth.ts** (206 satır) — Gizlenme (gerçek zamanlı): aşağıdan başlarsın, yukarıdaki hedefe görünmeden varmalısın. İnsanlar gözle görür (önlerinde bir görüş konisi; gece kısalır), kurtlar
@@ -197,10 +197,10 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   startApp:88
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54
-- **battle-render.ts** (535 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
-  MapView:17, Overlay:25, MapRenderer:36
-- **battle-view.ts** (392 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
-  openBattle:30
+- **battle-render.ts** (540 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+  MapView:19, Overlay:27, MapRenderer:38
+- **battle-view.ts** (393 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
+  openBattle:31
 - **daylight.ts** (59 satır) — Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir. Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
   darkness:15, phase:22, PHASE_ICONS:31, applyDaylight:40
 - **diyar-screen.ts** (153 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
@@ -225,16 +225,16 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MiniOpts:18, playMini:741
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (479 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:27, openNobet:59, openNobetHub:478
+- **nobet-view.ts** (487 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:29, openNobet:61, openNobetHub:486
 - **olcer-view.ts** (86 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:12, openOlcer:85
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
   lockLandscape:23, rotateFree:28, lockPortrait:30
 - **plan-view.ts** (113 satır) — Savaş öncesi hazırlık: araziyi oku, zamanı ve giriş noktasını seç, tuzak kur, meşale al. Her seçimin getirdiği avantaj/dezavantaj anında görünür; plan savaşı ge
   openPlan:16
-- **scav-view.ts** (640 satır) — Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
-  openScav:122, openScavHub:639
+- **scav-view.ts** (644 satır) — Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
+  openScav:124, openScavHub:643
 - **scene-view.ts** (173 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:10, playScene:12
 - **screens.ts** (680 satır)
@@ -245,10 +245,12 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openSessionSheet:13, openSessionRun:38
 - **settings.ts** (24 satır) — Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
   Settings:2, BoolSetting:3, settings:8, saveSettings:13, applySettings:14, animScale:18
-- **siege-view.ts** (319 satır)
-  openSiege:318
+- **siege-view.ts** (324 satır)
+  openSiege:323
 - **sketch.ts** (273 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
   esc:9, roughPath:14, roughEllipse:25, inkBar:32, portrait:44, WOLF_OUTLINE:61, wolfSketch:62, humanSketch:89, bodySketch:111, ICONS:160, itemIcon:172, VITAL_ICONS:225, ACT_ICONS:236, STRUCT_ICONS:267
+- **spell-paint.ts** (116 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
+  Boya:6, BOYALI:8, boyaSure:9, boyaEkle:13, boyaCiz:17
 - **stealth-view.ts** (191 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi
   openStealth:190
 - **title.ts** (108 satır) — Açılış menüsü: devam et, yeni oyun (sıfırlama), ayarlar.

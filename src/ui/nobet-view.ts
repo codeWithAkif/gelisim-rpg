@@ -5,6 +5,8 @@ import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
@@ -80,7 +82,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
   const cs = getComputedStyle(document.documentElement); const C = (v: string) => cs.getPropertyValue(v).trim();
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
-  const bolts: BoltFx[] = []; const impacts: Impact[] = []; let whiteFlash = 0; const blades: { x: number; y: number; x2: number; y2: number; t: number }[] = [];
+  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; let whiteFlash = 0; const blades: { x: number; y: number; x2: number; y2: number; t: number }[] = [];
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   const vines: { x: number; y: number; r: number; t: number }[] = []; const flocks: { x: number; y: number; r: number; t: number }[] = []; const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
@@ -132,6 +134,10 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     simsek: sv('<path d="M13 2 5 14h6l-2 8 9-13h-6z" fill="currentColor" fill-opacity=".25"/>'),
     ates: sv('<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-6 1 2 2 2 3 0 .5-2 0-3 0-5z" fill="currentColor" fill-opacity=".3"/>'),
     buz: sv('<path d="M12 2v20M4 7l16 10M20 7 4 17"/><path d="M9 4l3 2 3-2M9 20l3-2 3 2" />'),
+    su: sv('<path d="M12 3c3 5 6 8 6 12a6 6 0 0 1-12 0c0-4 3-7 6-12z" fill="currentColor" fill-opacity=".25"/><path d="M9 15a3 3 0 0 0 3 3"/>'),
+    kaya: sv('<path d="M4 18 7 9l5-4 6 3 2 10z" fill="currentColor" fill-opacity=".25"/><path d="M7 9l4 4 7-5M11 13v5"/>'),
+    ruzgar: sv('<path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h7"/>'),
+    perde: sv('<path d="M6 17a4 4 0 0 1 0-8 5 5 0 0 1 9-2 4 4 0 0 1 3 7 3 3 0 0 1-3 3z" fill="currentColor" fill-opacity=".25"/>'),
     camur: sv('<path d="M3 17c3-3 5-3 8 0s5 3 8 0M5 12c3-3 5-3 7 0s4 3 7 0" /><circle cx="8" cy="7" r="1.5"/><circle cx="14" cy="5" r="1"/>'),
     sarmasik: sv('<path d="M12 22c0-6-1-9-5-12M12 22c0-5 2-8 6-10"/><path d="M7 10c-3 0-4-2-4-4 3 0 4 2 4 4zM18 12c3-1 3-3 3-5-3 0-4 2-3 5zM12 15c-2-2-2-4 0-6 2 2 2 4 0 6z" fill="currentColor" fill-opacity=".3"/>'),
     karga: sv('<path d="M2 9c3-1 5 0 6 2 1-3 3-4 6-4M10 16c2-1 4 0 5 2 1-2 3-3 5-3"/><path d="M14 7c2-1 4-1 6 0"/>'),
@@ -374,6 +380,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // şimşek ve patlamalar
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
+    boyaCiz(g, boyalar, now);
     for (let i = blades.length - 1; i >= 0; i--) { const bl = blades[i]; const k = (now - bl.t) / 700; if (k > 1) { blades.splice(i, 1); continue; }
       const up = k < 0.25 ? k / 0.25 : 1 - (k - 0.25) / 0.75; const n2 = 9;
       for (let j = 0; j < n2; j++) { const u = (j + 0.5) / n2; const x = bl.x + (bl.x2 - bl.x) * u, y = bl.y + (bl.y2 - bl.y) * u; const hgt = (4 + (j % 3)) * scale * up;
@@ -447,6 +454,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         else if (f.kind === "kilic") blades.push({ x: f.x, y: f.y, x2: f.x2!, y2: f.y2!, t: now });
         else if (f.kind === "sarmasik" || f.kind === "camur") vines.push({ x: f.x, y: f.y, r: f.r, t: now });
         else if (f.kind === "karga") flocks.push({ x: f.x, y: f.y, r: f.r, t: now });
+        else if (BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.id, f.kind), now); shake = Math.max(shake, f.kind === "kaya" ? 7 : 3); }
         else { impacts.push(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now)); shake = Math.max(shake, 5); }
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });
       }

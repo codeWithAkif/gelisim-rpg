@@ -17,7 +17,7 @@ import { ENEMIES } from "../content/world";
 import { addItem, removeItem, capacity } from "./inventory";
 import { weaponSet, hasBow, totalArmor, slotsFor, gearOf } from "./gear";
 import { spellOptions, SPELL_FX } from "./magic";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, KALICI_CARPAN, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, KALICI_CARPAN, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { trapsOwned, trapEffect } from "./engineering";
 import { STRUCTURES } from "../content/engineering";
 import { petMul } from "./pet";
@@ -29,7 +29,7 @@ import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind 
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
 
 /** Harabede büyü karşılıkları: büyü türü, hasar çarpanı, patlama yarıçapı. */
-export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
+export type SpellKind = BuyuTuru;
 export const SPELL_KIND: Record<string, { kind: SpellKind; mul: number; r: number; cd: number }> = {
   ates_topu: { kind: "ates", mul: 3, r: 12, cd: 9 }, magma_akintisi: { kind: "ates", mul: 4.5, r: 16, cd: 16 },
   buz_duvari: { kind: "buz", mul: 0.8, r: 16, cd: 15 }, camur_tuzagi: { kind: "camur", mul: 0.4, r: 17, cd: 12 },
@@ -43,7 +43,7 @@ export function scavSpellInfo(cfg: Config, id: string): { kind: SpellKind; mul: 
   if (SPELL_KIND[id]) return SPELL_KIND[id];
   if (!id.startsWith("sy_")) return undefined;
   const sp = cfg.spell.get(id); const fx = SPELL_FX[id]; if (!sp || !fx) return undefined;
-  const kind: SpellKind = fx.chain ? "simsek" : fx.ignite ? "ates" : fx.mud ? "camur" : fx.root ? "sarmasik" : fx.blind ? "karga" : fx.stun ? "kilic" : "buz";
+  const kind: SpellKind = fx.tur ?? (fx.chain ? "simsek" : fx.ignite ? "ates" : fx.mud ? "camur" : fx.root ? "sarmasik" : fx.blind ? "perde" : fx.stun ? "kaya" : "buz");
   const dmg = sp.damage ?? 10; const area = sp.area ?? 0;
   return { kind, mul: Math.max(0.4, Math.min(5.5, dmg / 6)), r: 10 + area * 1.2, cd: 8 + (sp.manaCost ?? 10) / 2 };
 }
@@ -280,7 +280,7 @@ export interface SFoe { alfa?: boolean; fear?: number; flankT?: number; over?: b
 export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
-  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "clean"; label: string; money: number; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
+  | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null; sid?: string } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "clean"; label: string; money: number; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
   | { k: "yem"; x: number; floor: number } | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
@@ -292,7 +292,7 @@ export const fortifySeconds = (d: Door) => d.state === "broken" ? 2.5 : 2 + d.le
 export interface Drop { id: number; x: number; floor: number; kind: "coin" | "ok" | "mat"; item?: string; n: number }
 export interface Lock { floor: number; x: number; side: "R" | "L"; key: number; open: boolean }
 export interface GItem { id: number; item: string; x: number; floor: number }
-export interface Proj { id: number; kind: SpellKind; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number; ek?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
+export interface Proj { id: number; kind: SpellKind; sid?: string; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number; ek?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
@@ -635,7 +635,7 @@ const spellMul = (n: Scav) => n.tr.spellPow;
 function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; sp?: SpellSlot }) {
   const sp = q.sp ?? n.spell; if (!sp) return; const wide = n.tr.spellShots >= 3 ? 1.3 : 1;
   if (sp.wall) { placeWall(n, q.dir, sp); return; }   // duvar büyüsü top gibi uçmaz: önüne şerit olarak kurulur (kural siege.ts castWall ile aynı)
-  n.proj.push({ id: n.gid++, kind: sp.kind, ek: sp.kind === "simsek" ? zincirEk(sp.yet ?? []) : 0, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
+  n.proj.push({ id: n.gid++, kind: sp.kind, sid: sp.id, ek: sp.kind === "simsek" ? zincirEk(sp.yet ?? []) : 0, x: n.px + q.dir * 5, floor: q.floor, dir: q.dir, ...(bounces(sp.kind) ? { conf: true, room: roomIndex(n.edges, n.px + q.dir * 5) } : {}), ...(q.slope ? { y: q.floor + HAND_Y, slope: q.slope } : {}), left: 150, base: n.dmg * sp.mul * 0.5 * spellMul(n), r: sp.r * 0.9 * spellMul(n) * wide, bolt: sp.bolt });
 }
 /** Duvar büyüsü: oyuncunun önüne (WALL_GAP uzakta) uzun bir şerit. Ateş duvarı yanan şerittir (içindekini tutuşturur, kurtlar girmez, yağı tutuşturur); buz ve öteki duvarlar kurtları durduran engeldir. Kapalı kapıya ya da kilide çarpmaz, önünde biter. */
 function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
@@ -688,7 +688,13 @@ export function shootArrow(n: Scav, aim?: { dx: number; dy: number }): boolean {
   return true;
 }
 /** Büyü bir düşmana değer: önce birleşik tepki (iletken, buhar, çatlama), sonra etki ve hasar. Kural engine/spellfx.ts'te. */
-function strike(n: Scav, f: SFoe, kind: SpellKind, base: number) {
+/** Su ve rüzgâr itmesi: patlama noktasından uzağa, kapalı kapıya ve oda kenarına kadar. */
+function itScav(n: Scav, f: SFoe, from: number, d: number) {
+  const dir = f.x >= from ? 1 : -1; let x = f.x + dir * d;
+  const w = wallBetween(n, f.floor, f.x, x); if (w !== undefined) x = w - dir * 2;
+  f.x = Math.max(1, Math.min(n.w - 1, x));
+}
+function strike(n: Scav, f: SFoe, kind: SpellKind, base: number, from?: number) {
   const st = { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 }; const c = combo(kind, st);
   if (kind === "ates" && !c?.quench) { f.burn = Math.max(f.burn, 4); if (!f.human && !f.boss) f.fear = Math.max(f.fear ?? 0, FIRE_RECOIL); }   // hayvan ateşten ürker
   if (c?.quench) { f.burn = 0; f.wet = 0; }
@@ -696,9 +702,12 @@ function strike(n: Scav, f: SFoe, kind: SpellKind, base: number) {
   if (kind === "camur") f.slow = Math.max(f.slow, 5);
   if (kind === "karga") f.root = Math.max(f.root, 2.5);
   if (kind === "kilic") f.root = Math.max(f.root, 2);
+  if (kind === "kaya") f.root = Math.max(f.root, KAYA_SERSEM * (f.boss ? 0.5 : 1));
+  if (kind === "perde") { f.root = Math.max(f.root, PERDE.sasir); f.slow = Math.max(f.slow, PERDE.yavas); }
+  if (kind === "su" || kind === "ruzgar") itScav(n, f, from ?? n.px, ITME * (kind === "ruzgar" ? 2 : 1) * (f.boss ? 0.4 : 1));
   if (wets(kind)) f.wet = WET_SECS;
   if (c) n.fx.push({ k: "combo", tag: c.tag, x: f.x, floor: f.floor });
-  hurtFoe(n, f, base * (c?.mul ?? 1) * egerMul(n.eg, st), false);
+  hurtFoe(n, f, base * (TUR_HASAR[kind] ?? 1) * (c?.mul ?? 1) * egerMul(n.eg, st), false);
 }
 /** Top bu düşmanla aynı hizada mı: düzde aynı kat, açılıda yükseklik farkı 0,3 kattan az. */
 const isConf = (pj: Proj) => pj.conf ?? bounces(pj.kind);
@@ -706,7 +715,7 @@ const onFloor = (f: SFoe, pj: Proj) => f.floor === pj.floor && (pj.y === undefin
 function explode(n: Scav, pj: Proj) {
   const hits = n.foes.filter(f => onFloor(f, pj) && f.climbT <= 0 && Math.abs(f.x - pj.x) <= pj.r + 4 && wallBetween(n, f.floor, pj.x, f.x) === undefined);
   const rest = n.foes.filter(f => !hits.includes(f) && onFloor(f, pj) && f.climbT <= 0 && wallBetween(n, f.floor, pj.x, f.x) === undefined && Math.abs(f.x - pj.x) <= pj.r + 4 + BOUNCE_RANGE).sort((a, b) => Math.abs(a.x - pj.x) - Math.abs(b.x - pj.x));
-  for (const f of hits) strike(n, f, pj.kind, pj.base);
+  for (const f of hits) strike(n, f, pj.kind, pj.base, pj.x);
   // büyü gelişimi: zincir şimşek, vurduğu düşmandan başkalarına da atlar (kural buyugelisim.ts zincirEk; barikat ve nöbetle aynı)
   if (pj.kind === "simsek" && pj.ek && hits.length) for (const f of n.foes.filter(q => !hits.includes(q) && q.floor === pj.floor && q.climbT <= 0 && Math.abs(q.x - hits[0].x) < 24).sort((a, b) => Math.abs(a.x - hits[0].x) - Math.abs(b.x - hits[0].x)).slice(0, pj.ek)) { n.fx.push({ k: "combo", tag: "Atladı!", x: f.x, floor: f.floor }); strike(n, f, "simsek", pj.base * 0.5); }
   // sekme: çarpan top bir kez daha sekip en yakın ikinci düşmana vurur
@@ -718,7 +727,7 @@ function explode(n: Scav, pj: Proj) {
     if (hit2.length) n.fx.push({ k: "combo", tag: "Elektrik!", x: pj.x, floor: pj.floor });
     for (const f of hit2) strike(n, f, "simsek", pj.base * 0.7);
   }
-  n.fx.push({ k: "spell", kind: pj.kind, x: pj.x, floor: pj.floor, r: pj.r * 2, bolt: pj.bolt });
+  n.fx.push({ k: "spell", kind: pj.kind, x: pj.x, floor: pj.floor, r: pj.r * 2, bolt: pj.bolt, sid: pj.sid });
 }
 
 

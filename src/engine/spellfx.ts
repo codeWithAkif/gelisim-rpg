@@ -3,7 +3,9 @@
 // Tek kural burada; sahneler yalnız bu kurala göre çizer. Yeni büyü eklerken önce buraya bak.
 import type { Config } from "./config";
 import { baseElements } from "./magic";
-import { spellSequence } from "./synthesis";
+import { spellSequence, matterOf } from "./synthesis";
+import type { Fx, BuyuTuru } from "../content/synthesis";
+export type { BuyuTuru };
 
 export type BoltStyle = "chain" | "sky";
 /** Şimşek içeren her büyü ya zincirdir (elden, hedeften hedefe) ya yıldırımdır (üstten aşağı).
@@ -35,7 +37,7 @@ export const BOUNCE_RANGE = 16;      // harabe/nöbet/barikat birimi; altıgen s
 export const BOUNCE_HEX = 2;
 export interface FoeState { wet: boolean; burn: boolean }
 export interface Combo { mul: number; tag: string; quench?: boolean }
-export const wets = (kind: string) => kind === "buz" || kind === "camur";
+export const wets = (kind: string) => kind === "buz" || kind === "camur" || kind === "su";
 export const bounces = (kind: string) => kind === "ates" || kind === "buz";
 export function combo(kind: string, st: FoeState): Combo | null {
   if (kind === "simsek" && st.wet) return { mul: 1.7, tag: "İletken!" };
@@ -44,8 +46,45 @@ export function combo(kind: string, st: FoeState): Combo | null {
   return null;
 }
 /** Etki bayraklarından büyü türü (altıgen savaş ve barikatta SPELL_FX bayrakları var, tür yok). */
-export function fxKind(fx: { chain?: boolean; ignite?: boolean; slow?: number; mud?: boolean; root?: number } | undefined): string {
-  if (!fx) return "other"; if (fx.chain) return "simsek"; if (fx.ignite) return "ates"; if (fx.mud) return "camur"; if (fx.root) return "sarmasik"; if (fx.slow) return "buz"; return "other";
+export function fxKind(fx: Fx | undefined): BuyuTuru | "other" {
+  if (!fx) return "other"; if (fx.tur) return fx.tur;
+  if (fx.chain) return "simsek"; if (fx.ignite) return "ates"; if (fx.mud) return "camur"; if (fx.root) return "sarmasik"; if (fx.slow) return "buz"; return "other";
+}
+
+/* ---------- madde türleri: su iter, rüzgâr savurur, kaya sersemletir, perde bulut bırakır ----------
+ * Sayılar burada; dört sahne (altıgen savaş, barikat, nöbet, harabe) bunları okur. */
+/** İtme: push 1 = ITME birim (barikat, nöbet ve harabe birimi); altıgen savaşta push kadar altıgen. */
+export const ITME = 9;
+export const ITME_HEX = 1;
+/** Kaya: sersemletme süresi (sn). */
+export const KAYA_SERSEM = 1.2;
+/** Perde: bulut süresi, içindekilerin yavaşlaması ve şaşırması (saldıramaz). */
+export const PERDE = { sure: 4, yavas: 3, sasir: 1 };
+/** Rüzgâr az vurur, çok savurur; kaya ağır vurur. */
+export const TUR_HASAR: Partial<Record<BuyuTuru, number>> = { ruzgar: 0.6, kaya: 1.15, perde: 0.35 };
+/** Bir noktadan uzağa itilen konum (merkez tam üstündeyse ileriye, dy yönüne). */
+export function itilmis(x: number, y: number, cx: number, cy: number, mesafe: number): [number, number] {
+  const dx = x - cx, dy = y - cy, d = Math.hypot(dx, dy); if (d < 0.01) return [x, y + mesafe];
+  return [x + dx / d * mesafe, y + dy / d * mesafe];
+}
+
+/* ---------- renk: maddenin rengi; aynı türde iki büyü (ateş topu ile magma) yine ayrı görünür ---------- */
+export interface Renk { ana: string; koyu: string; acik: string }
+const R = (ana: string, koyu: string, acik: string): Renk => ({ ana, koyu, acik });
+export const MADDE_RENGI: Record<string, Renk> = {
+  el_ates: R("#D66220", "#9E3423", "#FFD27A"), magma: R("#B8401C", "#5A1E10", "#FF9A3C"), yangin_kasirgasi: R("#E07A2A", "#9E3423", "#FFE0A0"),
+  el_su: R("#3A78B0", "#1F4A73", "#BFE0F5"), saganak: R("#5A86A8", "#2C4A62", "#CFE2EF"), buhar: R("#AEB8BE", "#6E7880", "#F4F6F8"),
+  el_ayaz: R("#8CC4E0", "#3C6E8C", "#F0FAFF"), c_buz: R("#7AB8DA", "#2E6486", "#E6F6FF"), tipi: R("#DDE8EE", "#7A8E9A", "#FFFFFF"), don: R("#9AB4C0", "#4A5E66", "#E8F2F6"),
+  el_toprak: R("#8A6A44", "#4A3420", "#C9A878"), obsidyen: R("#3A3440", "#120E16", "#8A7E9A"), miknatis: R("#6A6E78", "#30323A", "#B8BCC8"), c_camur: R("#6A5236", "#3A2A1A", "#A88A60"),
+  el_hava: R("#A8C8B4", "#5A7A68", "#F4FBF6"), kum_firtinasi: R("#C9A86A", "#7A6030", "#EEDCB0"), c_sis: R("#B8BEC4", "#6E767E", "#EEF0F2"),
+  el_simsek: R("#F2D25A", "#8A6A10", "#FFFBE0"), plazma: R("#B98AF0", "#5A2E9A", "#F4ECFF"), elektrikli_su: R("#5AA8D8", "#1E5A8A", "#E8F6FF"), firtina: R("#6E7E9A", "#2E3A52", "#DDE4F0"),
+};
+const TUR_RENGI: Record<string, Renk> = { ates: MADDE_RENGI.el_ates, simsek: MADDE_RENGI.el_simsek, buz: MADDE_RENGI.el_ayaz, camur: MADDE_RENGI.c_camur, su: MADDE_RENGI.el_su,
+  kaya: MADDE_RENGI.el_toprak, ruzgar: MADDE_RENGI.el_hava, perde: MADDE_RENGI.c_sis, sarmasik: R("#5A8A3A", "#2E4A1E", "#B8D890"), karga: R("#3A3A40", "#121216", "#8A8A96"), kilic: R("#9AA0A8", "#4A4E56", "#E8ECF0") };
+/** Büyünün rengi: dizisi varsa maddesinden, yoksa türünden. */
+export function buyuRenk(id: string, tur: string): Renk {
+  const q = spellSequence(id); const m = q ? matterOf(q.els).matter : undefined;
+  return (m && MADDE_RENGI[m.id]) ?? TUR_RENGI[tur] ?? TUR_RENGI.buz;
 }
 
 /** Ateş ve buz topu uçarken odadan çıkmaz: duvara, tavana, tabana ve kapıya (açık ya da kapalı) çarpınca sekip kalır; her seferinde biraz güç kaybeder. */

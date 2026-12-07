@@ -22,7 +22,7 @@ import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, type WPt, type BoltStyle } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK } from "./engineering";
@@ -218,7 +218,7 @@ export function placePet(n: Nobet, x: number, y: number): boolean {
 }
 export const petGuard = (n: Nobet) => 16 + (n.pet?.lv ?? 1) * 3 + (n.petBond >= 50 ? 8 : 0);
 /* ---------- büyüler: yalnızca gerçekten bildiklerin ---------- */
-export type SpellKind = "simsek" | "ates" | "buz" | "camur" | "sarmasik" | "karga" | "kilic";
+export type SpellKind = BuyuTuru;
 export type SpellId = string;
 export interface NSpell { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; len?: number; dur?: number; bolt?: BoltStyle | null; yet?: Yetenek[] }   // bolt: şimşek büyüsü zincir mi (elden) yıldırım mı (gökten); engine/spellfx.ts
 /** Yere çizilen şerit (ateş duvarı, buz ve taş duvarı): süresi dolana kadar üstünden geçenleri etkiler. */
@@ -301,6 +301,18 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
     for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.slow = Math.max(f.slow, 5 * etkiKat(yet)); spellHit(n, f, "camur", n.dmg * sp.mul); }
   } else if (sp.kind === "sarmasik") {
     for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.root = Math.max(f.root, f.boss ? 1.5 : 3.5); hurt(n, f, n.dmg * sp.mul, false); }
+  } else if (sp.kind === "su") {
+    // su: ıslatır ve vurduğu yerden dışarı iter
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); spellHit(n, f, "su", n.dmg * sp.mul); itNobet(f, c.x, c.y, ITME * (f.boss ? 0.4 : 1)); f.slow = Math.max(f.slow, 1.5); }
+  } else if (sp.kind === "kaya") {
+    // kaya: ağır vurur, sersemletir
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); f.stun = Math.max(f.stun, KAYA_SERSEM * etkiKat(yet) * (f.boss ? 0.5 : 1)); spellHit(n, f, "kaya", n.dmg * sp.mul * (TUR_HASAR.kaya ?? 1)); }
+  } else if (sp.kind === "ruzgar") {
+    // rüzgâr: kuleden uzağa savurur, az vurur
+    for (const f of n.foes) if (inR(f)) { hits.push(f.id); itNobet(f, TOWER.x, TOWER.y, ITME * 2 * (f.boss ? 0.4 : 1)); spellHit(n, f, "ruzgar", n.dmg * sp.mul * (TUR_HASAR.ruzgar ?? 1)); }
+  } else if (sp.kind === "perde") {
+    // perde: geniş bulut; içindekiler yavaşlar, şaşırır (saldıramaz), az yanar
+    for (const f of n.foes) if (inR(f, R * 1.2)) { hits.push(f.id); f.slow = Math.max(f.slow, PERDE.yavas * etkiKat(yet)); f.stun = Math.max(f.stun, PERDE.sasir * (f.boss ? 0.5 : 1)); spellHit(n, f, "perde", n.dmg * sp.mul * (TUR_HASAR.perde ?? 1)); }
   } else if (sp.kind === "karga") {
     // kargalar: en çok altı düşmana saldırır; gagalanan saldıramaz ve yavaş yavaş can kaybeder
     for (const f of n.foes.filter(q => inR(q)).slice(0, 6)) { hits.push(f.id); f.peck = Math.max(f.peck, 4); }
@@ -426,6 +438,10 @@ function spawn(n: Nobet) {
   n.waveLeft--;
 }
 /** Büyü vuruşu: birleşik tepki (iletken, buhar, çatlama) ve ıslatma. Kural engine/spellfx.ts'te, dört sahnede aynı. */
+/** İtme: alanın içinde kalır. */
+function itNobet(f: NFoe, cx: number, cy: number, d: number) {
+  const [x, y] = itilmis(f.x, f.y, cx, cy, d); f.x = Math.max(2, Math.min(NFIELD.w - 2, x)); f.y = Math.max(2, Math.min(NFIELD.h - 2, y));
+}
 function spellHit(n: Nobet, f: NFoe, kind: string, dmg: number) {
   const st = { wet: (f.wet ?? 0) > 0, burn: f.burn > 0 }; const c = combo(kind, st);
   if (c?.quench) { f.burn = 0; f.wet = 0; }
