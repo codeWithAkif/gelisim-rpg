@@ -56,7 +56,12 @@ import { darkness } from "./daylight";
 import { beginSearch, collectFind, deliverRequest } from "../engine/explore";
 import { openSeek } from "./seek-view";
 import { sell, partner, partnerLock, stake, invest, withdraw, nightlyFinance } from "../engine/finance";
-import { nightlyTrade, buyPaper, hasPaper, feast } from "../engine/trade";
+import { nightlyTrade, buyPaper, hasPaper, feast, tradeOpen, kurtarmaPlan, kurtarmayaGit, kurtarmaSonuc } from "../engine/trade";
+import { eslikPusuSonuc, eslikVaris } from "../engine/kervan-eslik";
+import { kamp } from "../content/kervan";
+import { baskinYapilir, kampDusman, kampBosalt } from "../engine/haydut";
+import { atAl, atSat, atGece } from "../engine/at";
+import { BASKIN_DAKIKA, BASKIN_ENERJI } from "../content/kervan";
 import { paper } from "../content/trade";
 import { openCaravan } from "./trade-view";
 import { experiment, takePage } from "../engine/synthesis";
@@ -111,7 +116,7 @@ export function startApp(root: HTMLElement) {
   function toast(t: string) { const el = root.querySelector("#toast")!; el.textContent = t; el.classList.add("on"); clearTimeout((toast as any).t); (toast as any).t = setTimeout(() => el.classList.remove("on"), 2400); }
   /** Diyar sekmesi "Köy dostu" olunca belirir (tanıtımı storyTick'te "Yeni sayfa" olarak). */
   function syncTabs() {
-    const open = diyarOpen(s);
+    const open = diyarOpen(s) || tradeOpen(s);
     root.querySelector<HTMLButtonElement>('[data-tab="diyar"]')!.hidden = !open;
     if (!open && tab === "diyar") tab = "defter";
   }
@@ -435,7 +440,11 @@ export function startApp(root: HTMLElement) {
         sfx("coin"); buzz("light"); toast(`${itemInfo(cfg, id).name} sattın: +${r.price} bakır`); persist(); render(); break;
       }
       case "partner": openPartner(id); break;
-      case "caravan": openCaravan(s, { persist, render: () => render(), toast }); break;
+      case "caravan": openCaravan(s, { persist, render: () => render(), toast, eslik: () => { tab = "harita"; mapApi = undefined; render(false); journeyTick(); } }); break;
+      case "baskin": doBaskin(id); break;
+      case "kurtar": doKurtar(+id); break;
+      case "at-al": { const r = atAl(s); sfx(r.ok ? "perfect" : "bad"); toast(r.ok ? `Artık bir atın var: ${r.ad}. Her gece yem ister.` : r.reason ?? ""); persist(); render(); break; }
+      case "at-sat": modal(`<h2>${esc(s.at?.ad ?? "")} satılsın mı?</h2><p style="margin:0">Atsız, basılan kervana yetişemezsin.</p>`, [{ label: "Sat", cls: "red", fn: () => { const r = atSat(s); toast(r.ok ? `${r.para} bakıra sattın.` : r.reason ?? ""); persist(); render(); } }, { label: "Vazgeç", fn: () => {} }]); break;
       case "paper": { const pp = paper(id); if (!pp) break;
         modal(`<p class="hand muted" style="margin:0">${esc(pp.seller)}</p><h2>${esc(pp.name)}</h2><p style="margin:0">${esc(pp.desc)}</p><div class="odds"><span>Bedel <b>${pp.cost} bakır</b></span><span>Cebin <b>${s.money}</b></span></div>`,
           [{ label: `Satın al (${pp.cost})`, cls: "primary", fn: () => { const r = buyPaper(s, id); sfx(r.ok ? "perfect" : "bad"); toast(r.ok ? `${pp.name} artık sende.` : r.reason ?? ""); persist(); render(); } }, { label: "Kapat", fn: () => {} }]);
@@ -518,6 +527,42 @@ export function startApp(root: HTMLElement) {
         <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }]);
     });
   }
+  /** Haydutlarla savaş (yatak baskını, kervan kurtarma): göğüs göğüse, barikat ya da gizlenerek. Sonuç won/lost. */
+  function haydutSavasi(title: string, foes: string[], key: string, end: (won: boolean, gains: Record<string, number>, heroLines: string[]) => void) {
+    const melee = (plan: typeof DEFAULT_PLAN = { ...DEFAULT_PLAN }) => {
+      const sc = makeScenario(s, "kervan_yolu", foes, key);
+      openBattle(cfg, s, sc, plan, undefined, (o, bt) => { const hl = afterBattle(s, bt.units.filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries(bt.units.filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp])));
+        end(o.result === "won", o.gains, hl); }, persist);
+    };
+    chooseMode(title, foes, "gorev", mode => {
+      if (mode === "yakin") { melee(); return; }
+      if (mode === "barikat") { openSiege(cfg, s, siegeFromFoes(title, foes, groundOf(s.region, foes)), (s.seed + s.day * 23 + s.minute) | 0, (won, gains, hs) => end(won, gains, afterBattle(s, hs, won ? "won" : "lost")), persist); return; }
+      openStealth(cfg, s, title, foes, stealthGoal(foes, "gorev"), (s.seed * 11 + s.day * 71 + s.minute) | 0, isNight(s), (won, gains) => {
+        persist(); modal(`<h2>${won ? "Pusudasın" : "Görüldün!"}</h2><p class="lede">${won ? "Haydutlar seni fark etmedi; ilk vuruş senin." : "Nöbetçi bağırdı; hepsi sana döndü."}</p>${gainList(cfg, gains, 4)}`,
+          [{ label: "Savaş", cls: "primary", fn: () => melee({ ...DEFAULT_PLAN, surprise: won, ambushed: !won } as typeof DEFAULT_PLAN) }]);
+      }, persist);
+    });
+  }
+  /** Haydut yatağına baskın: kazanırsan yatak bir hafta boş, yanındaki kervan yolları sakin. */
+  function doBaskin(id: string) {
+    const c = baskinYapilir(s, id); if (!c.ok) { toast(c.reason ?? ""); return; }
+    const k = kamp(id)!; s.energy = Math.max(0, s.energy - BASKIN_ENERJI); s.minute = Math.min(DAY_MINUTES, s.minute + BASKIN_DAKIKA); persist();
+    const foes = kampDusman(s, id, isNight(s));
+    haydutSavasi(k.ad, foes, "kamp" + id + s.day, (won, gains, hl) => {
+      const r = won ? kampBosalt(cfg, s, id) : null; persist(); render(); if (won) sfx("perfect");
+      modal(`<h2>${won ? "Yatak boşaldı" : "Geri püskürtüldün"}</h2><p class="lede">${esc(won ? r!.text : "Haydutlar yataklarını bırakmadı. Yaralarını sar, adam topla, yeniden dene.")}</p>
+        ${r?.dropped ? `<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }]);
+    });
+  }
+  /** Basılan kervana atla yetiş. */
+  function doKurtar(id: number) {
+    const p = kurtarmaPlan(s, id); if (!p.ok) { toast(p.reason ?? ""); return; }
+    kurtarmayaGit(s, id); persist(); sfx("page"); buzz("medium");
+    haydutSavasi("Basılan kervan", p.foes, "kurtar" + id + s.day, (won, gains, hl) => {
+      const text = kurtarmaSonuc(s, id, won); persist(); render();
+      modal(`<h2>${won ? "Kervan kurtuldu" : "Geç kaldın"}</h2><p class="lede">${esc(text)}</p>${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }]);
+    });
+  }
   /** Av: hikâyeden bağımsız, vahşi yerde kurtlarla; altıgen savaş, barikat ya da gizlenme seçilir. */
   function doHunt(placeId: string) {
     const h = HUNTS[placeId]; if (!h || placeId !== s.location || s.journey) return;
@@ -582,16 +627,18 @@ export function startApp(root: HTMLElement) {
   }
   function doSleep(kind: SleepKind) {
     const r = sleepAt(cfg, s, kind); if ("error" in r) { toast(r.error); return; }
-    const fin = nightlyFinance(s); const trade = nightlyTrade(s); const rep = r.report;
+    const fin = nightlyFinance(s); const trade = nightlyTrade(s); const atLine = atGece(s); const rep = r.report;
+    const baskinVar = trade.some(t => t.kind === "baskin");
     persist(); render(false); if (r.event) { sfx("hurt"); buzz("medium"); }
     modal(`<h2>Gün ${s.day - 1} bitti</h2><p class="lede">${esc(r.option.kind === "lodging" ? `Geceyi geçirdin: ${r.option.name}.` : r.option.kind === "tent" ? "Çadırda uyudun." : "Açıkta uyudun.")} ${rep.recovery < 0.75 ? "Tam dinlenemedin." : "Vücut gece çalıştı."}</p>
       ${r.event ? `<p class="story-after" style="border-color:var(--red)">${esc(r.event.text)}</p>` : ""}
       ${r.estate.length ? `<h3>Diyar</h3>${r.estate.map(x => `<div class="note">${esc(x)}</div>`).join("")}` : ""}
       ${r.pet.length ? `<p class="hand blue" style="margin:0">${r.pet.map(esc).join(" ")}</p>` : ""}
       <h3>Gece işlenen</h3>${gainList(cfg, rep.applied, 8)}
-      ${trade.length ? `<h3>Kervanlar</h3>${trade.map(t => `<div class="ledger-row"><span>${esc(t.text)}</span><b class="${t.profit >= 0 ? "green" : "red"}">${t.profit > 0 ? "+" : ""}${t.profit}</b></div>`).join("")}` : ""}
+      ${trade.length ? `<h3>Kervanlar</h3>${trade.map(t => t.kind === "varis" ? `<div class="ledger-row"><span>${esc(t.text)}</span><b class="${t.profit >= 0 ? "green" : "red"}">${t.profit > 0 ? "+" : ""}${t.profit}</b></div>` : `<div class="note ${t.kind === "baskin" ? "red" : ""}">${esc(t.text)}</div>`).join("")}` : ""}
+      ${atLine ? `<p class="hand ${s.at ? "" : "red"}" style="margin:0">${esc(atLine)}</p>` : ""}
       ${fin.length ? `<h3>Ortaklıklar</h3>${fin.map(l => `<div class="ledger-row"><small>${esc(l.partner)}</small><span>${esc(l.text)}</span><b class="${l.amount >= 0 ? "green" : "red"}">${l.amount ? `${l.amount > 0 ? "+" : ""}${l.amount}` : ""}</b></div>`).join("")}` : ""}`,
-      [{ label: "Güne başla", cls: "primary", fn: () => storyTick() }]);
+      [...(baskinVar ? [{ label: "Kervana bak", cls: "red", fn: () => { tab = "diyar"; ui.diyarTab = "kervan"; render(false); storyTick(); } }] : []), { label: "Güne başla", cls: "primary", fn: () => storyTick() }]);
   }
   /** Ortaklık: şartlar, payın, yatır ya da çek. */
   function openPartner(id: string) {
@@ -768,27 +815,30 @@ export function startApp(root: HTMLElement) {
       bg.addEventListener("click", e => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-c]"); if (!b || b.disabled) return;
         bg.remove();
-        const out = resolveEvent(cfg, s, b.dataset.c!, Date.now()); persist();
+        const kervanPusu = due.def.id === "kervan_pusu";
+        const out = resolveEvent(cfg, s, b.dataset.c!, Date.now());
+        if (kervanPusu && !out.battle) out.text += " " + eslikPusuSonuc(s, "birak");
+        persist();
         const cont = () => { eventOpen = false; resumeJourney(s, Date.now()); persist(); render(); journeyTick(); };
         if (out.battle) {
           const foes = rollFoes(s, out.foes ?? ["kurt"], "yol" + s.day + Math.floor(s.minute)); const night = isNight(s);
           const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : ` ${night ? "İki" : "Bir"} deri yüzdün.`) : "";
-          const endModal = (head: string, text: string, gains: Record<string, number>) => { persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: "Yola devam", cls: "primary", fn: cont }]); };
+          const endModal = (head: string, text: string, gains: Record<string, number>, won = false) => { if (kervanPusu) text += " " + eslikPusuSonuc(s, won ? "won" : "lost"); persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: "Yola devam", cls: "primary", fn: cont }]); };
           const melee = (plan = { ...DEFAULT_PLAN, ambushed: true }) => {
             const sc = makeScenario(s, AMBUSH_MAP, foes, "pusu" + s.day + s.minute);
             openBattle(cfg, s, sc, plan, undefined, (o, bt) => { const hl = afterBattle(s, bt.units.filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries(bt.units.filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp])));
-              endModal(o.result === "won" ? (foes.length > 1 ? "Sürü dağıldı" : "Kurt kaçtı") : o.result === "fled" ? "Sıyrıldın" : "Yaralandın",
-              (o.result === "lost" ? "Kanayan kolunla yoluna devam ettin." : "Soluklanıp yoluna devam ettin.") + spoils(o.result === "won") + (hl.length ? " " + hl.join(" ") : ""), o.gains); }, persist);
+              endModal(o.result === "won" ? (kervanPusu ? "Haydutlar dağıldı" : foes.length > 1 ? "Sürü dağıldı" : "Kurt kaçtı") : o.result === "fled" ? "Sıyrıldın" : "Yaralandın",
+              (o.result === "lost" ? "Kanayan kolunla yoluna devam ettin." : "Soluklanıp yoluna devam ettin.") + (kervanPusu ? "" : spoils(o.result === "won")) + (hl.length ? " " + hl.join(" ") : ""), o.gains, o.result === "won"); }, persist);
           };
           chooseMode(due.def.title, foes, "yol", mode => {
             if (mode === "yakin") { melee(); return; }
             if (mode === "barikat") {
               openSiege(cfg, s, siegeFromFoes(due.def.title, foes, groundOf(s.region, foes)), (s.seed + s.day * 17 + s.minute) | 0,
-                (won, gains, hs) => { const hl = afterBattle(s, hs, won ? "won" : "lost"); endModal(won ? "Atlattın" : "Yaralandın", (won ? "Kazıkların arkasında sabaha kadar dayandın; sonunda çekildiler." : "Kazıklar dağıldı; zar zor sıyrıldın.") + spoils(won) + (hl.length ? " " + hl.join(" ") : ""), gains); }, persist);
+                (won, gains, hs) => { const hl = afterBattle(s, hs, won ? "won" : "lost"); endModal(won ? "Atlattın" : "Yaralandın", (won ? "Kazıkların arkasında sabaha kadar dayandın; sonunda çekildiler." : "Kazıklar dağıldı; zar zor sıyrıldın.") + (kervanPusu ? "" : spoils(won)) + (hl.length ? " " + hl.join(" ") : ""), gains, won); }, persist);
               return;
             }
             openStealth(cfg, s, due.def.title, foes, "kacis", (s.seed * 3 + s.day * 53 + s.minute) | 0, night, (won, gains) => {
-              if (won) { endModal("Sıyrıldın", "Görünmeden geçtin; arkanda yalnızca rüzgâr kaldı.", gains); return; }
+              if (won) { endModal("Sıyrıldın", kervanPusu ? "Arabaları dolambaçlı yoldan, görünmeden geçirdin." : "Görünmeden geçtin; arkanda yalnızca rüzgâr kaldı.", gains, true); return; }
               persist(); modal(`<h2>Görüldün!</h2><p class="lede">Kokunu aldılar. Kaçacak yer yok.</p>`, [{ label: "Savaş", cls: "primary", fn: () => melee() }]);
             }, persist);
           });
@@ -801,7 +851,10 @@ export function startApp(root: HTMLElement) {
     const arrived = finishJourney(cfg, s, now);
     if (arrived) {
       travelSteps(false); persist(); mapApi = undefined; mapState = { view: { cx: place(arrived.to)!.x, cy: place(arrived.to)!.y + 55, w: 230 }, sel: arrived.to };
-      render(); toast(`Vardın: ${place(arrived.to)!.name}.`); sfx("good"); storyTick(); return;
+      const ek = eslikVaris(s); if (ek) persist();
+      render(); toast(`Vardın: ${place(arrived.to)!.name}.`); sfx("good");
+      if (ek) { sfx("coin"); modal(`<p class="hand muted" style="margin:0">Kervan</p><h2>${ek.sold ? "Yük satıldı" : "Kervan döndü"}</h2><p class="lede">${esc(ek.text)}</p>`, [{ label: "Tamam", cls: "primary", fn: () => storyTick() }]); return; }
+      storyTick(); return;
     }
     if (tab === "harita") mapApi?.refresh();
     else root.querySelector("#statusSlot")!.innerHTML = statusBar(cfg, s);

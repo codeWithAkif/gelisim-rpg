@@ -10,7 +10,7 @@ import { Rng } from "./rng";
 import { ROADS } from "../content/map";
 import { TRAVEL_EVENTS, type TravelEventDef } from "../content/travel-events";
 
-export interface JourneyEvent { id: string; at: number; done?: boolean }
+export interface JourneyEvent { id: string; at: number; done?: boolean; foes?: string[] }
 /** Oyundaki bir dakika yolun haritada kaç milisaniye sürdüğü (60 dk ≈ 10 sn). */
 export const MS_PER_GAME_MIN = 170;
 const realMs = (min: number) => Math.max(3000, min * MS_PER_GAME_MIN);
@@ -19,6 +19,7 @@ export interface Journey {
   startMs: number; durMs: number; pausedAt?: number; pausedMs: number;
   minutes: number; energy: number; spentMin: number;   // spentMin: geri dönüşten önce yürünen
   events: JourneyEvent[]; seed: number; back?: boolean;
+  kervan?: number;                                   // eşlik edilen kervan (engine/kervan-eslik.ts)
 }
 
 function hasPatika(from: string, to: string, s?: GameState): boolean {
@@ -31,6 +32,7 @@ function hasPatika(from: string, to: string, s?: GameState): boolean {
 }
 function eligible(s: GameState, def: TravelEventDef, patika: boolean, minutes: number): boolean {
   const w = def.when; if (!w) return true;
+  if (w.ozel) return false;                          // yalnız belli durumda eklenir (kervan pususu)
   if (w.patika && !patika) return false;
   if (w.minMinutes && minutes < w.minMinutes) return false;
   if (w.night && hourOf(s) < 19) return false;
@@ -110,6 +112,8 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
     case "elma:topla": extra(10); { const d = addItem(cfg, s, "elma", 2); text = d === 2 ? "Elmaları taşıyacak yerin yoktu." : `${2 - d} yaban elması topladın.`; } break;
     case "bakir:al": s.money += 3; text = "Üç bakırı cebine koydun."; break;
     case "bakir:teslim": addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); text = "Bakırları ayırdın; muhtara bırakacaksın. Duyan güvenir."; break;
+    case "kervan_pusu:savas": text = "Arabaların önüne geçtin; haydutlar sana döndü."; battle = true; foes = due.ev.foes ?? ["haydut", "haydut"]; break;
+    case "kervan_pusu:birak": text = "Bir arabanın ipini kestin; haydutlar yüke saldırırken öbürlerini kaçırdınız."; break;
     case "kurt:savas": text = "Kurdun karşısına dikildin."; battle = true; break;
     case "suru:savas": text = "Sırtını bir kayaya verdin; sürü çember çiziyor."; battle = true; foes = [wolf, wolf, wolf]; break;
     case "suru:ates":
@@ -165,6 +169,6 @@ export function turnBack(s: GameState, now: number): boolean {
   const segs = j.pts.slice(1).map((p, i) => Math.hypot(p[0] - j.pts[i][0], p[1] - j.pts[i][1]));
   let d = f * segs.reduce((a, b) => a + b, 0); let i = 0; while (i < segs.length - 1 && d > segs[i]) { d -= segs[i]; i++; }
   const back: [number, number][] = [here, ...j.pts.slice(0, i + 1).reverse()];
-  s.journey = { from: j.to, to: j.from, pts: back, startMs: now, durMs: Math.max(1500, elapsedMin * MS_PER_GAME_MIN), pausedMs: 0, minutes: Math.max(1 / 60, elapsedMin), energy: j.energy * f, spentMin: elapsedMin, events: [], seed: j.seed, back: true };
+  s.journey = { from: j.to, to: j.from, pts: back, startMs: now, durMs: Math.max(1500, elapsedMin * MS_PER_GAME_MIN), pausedMs: 0, minutes: Math.max(1 / 60, elapsedMin), energy: j.energy * f, spentMin: elapsedMin, events: [], seed: j.seed, back: true, kervan: j.kervan };
   return true;
 }

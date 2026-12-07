@@ -20,11 +20,14 @@ import { pagesAt } from "./synthesis";
 import { nobetSite, nobetSave } from "./nobet";
 import { tradeOpen, postAt, tradeOf, cartsFree, papersAt, hasPaper, feastHere } from "./trade";
 import { REGION_NAMES, paper } from "../content/trade";
+import { kampAt, kampDolu, kampKalan, baskinYapilir } from "./haydut";
+import { atAlabilir } from "./at";
+import { AT, BASKIN_DAKIKA, BASKIN_ENERJI } from "../content/kervan";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av";
+  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
 }
 /** Bulunduğun yerde yapılabilecekler, önem sırasıyla. */
@@ -42,6 +45,13 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   // kervan ticareti: ticaret yerinde yük alıp kervan yollarsın
   const post = postAt(placeId);
   if (post && tradeOpen(s)) { const t = tradeOf(s); out.push({ act: "caravan", id: placeId, label: `Kervan kur: ${REGION_NAMES[post]}`, sub: t.carts ? `${cartsFree(s)}/${t.carts} araba boşta · ${t.caravans.length} kervan yolda` : "Önce bir araba al", disabled: placeId === s.location ? undefined : "Oraya git" }); }
+  // haydut yatağı: basıp boşaltırsan yanındaki kervan yolları bir hafta sakin
+  const kp = kampAt(placeId);
+  if (kp) { const c = placeId === s.location ? baskinYapilir(s, kp.id) : { ok: false, reason: "Oraya git" };
+    out.push({ act: "baskin", id: kp.id, label: `Baskın yap: ${kp.ad}`, sub: kampDolu(s, kp.id) ? `Dolu · ${kp.foes.length} haydut · ${BASKIN_DAKIKA} dk, enerji -${BASKIN_ENERJI}` : `Boş · ${kampKalan(s, kp.id)} gün sonra dolar`, disabled: c.ok ? undefined : c.reason, primary: c.ok }); }
+  // at: pahalı, her gece yem ister
+  if (placeId === AT.yer && tradeOpen(s) && !s.at) { const c = placeId === s.location ? atAlabilir(s) : { ok: false, reason: "Oraya git" };
+    out.push({ act: "at-al", id: "", label: `At al (${AT.fiyat} bakır)`, sub: `Günlük ${AT.bakim} bakır yem · yol ${AT.hiz} kat kısa · basılan kervana yetişirsin`, disabled: c.ok ? undefined : c.reason }); }
   for (const p of pagesAt(s, placeId)) out.push({ act: "mpage", id: p.id, label: "Annenin bir sayfası", sub: `${p.giver} · bir bilmece`, disabled: placeId === s.location ? undefined : "Oraya git", primary: true });
   for (const i of isaretlerAt(s, placeId)) { const c = okunabilir({ ...s, location: placeId } as GameState, i.id); out.push({ act: "oku", id: i.id, label: `İşareti oku: ${i.ad}`, sub: c.ok ? "Bir rün işareti" : (placeId === s.location ? "Maddelerini henüz tanımıyorsun" : "Oraya git"), disabled: c.ok && placeId === s.location ? undefined : (placeId === s.location ? c.reason : "Oraya git"), primary: i.sahne !== undefined }); }
   for (const p of papersAt(s, placeId)) out.push({ act: "paper", id: p.id, label: `Satın al: ${p.name}`, sub: `${p.seller} · ${p.cost} bakır`, disabled: placeId === s.location ? (s.money >= p.cost ? undefined : `${p.cost} bakır gerekir; cebinde ${s.money} var`) : "Oraya git", primary: true });

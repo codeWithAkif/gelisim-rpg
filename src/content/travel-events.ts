@@ -2,7 +2,7 @@
 // sonuçları engine/journey.ts uygular.
 export interface TravelEventDef {
   id: string; title: string; text: string; weight: number;
-  when?: { patika?: boolean; night?: boolean; minMinutes?: number; notIn?: string[] };
+  when?: { patika?: boolean; night?: boolean; minMinutes?: number; notIn?: string[]; ozel?: boolean };
   choices: { id: string; label: string; need?: string }[];
 }
 export const TRAVEL_EVENTS: TravelEventDef[] = [
@@ -26,4 +26,6 @@ export const TRAVEL_EVENTS: TravelEventDef[] = [
     choices: [{ id: "savas", label: "Karşıla" }, { id: "ates", label: "Avucunda ateş yak", need: "ates" }] },
   { id: "tokez", title: "Taşlı yokuş", weight: 2, when: { patika: true }, text: "Yokuş gevşek taşlarla dolu. Bir taş ayağının altından kaydı.",
     choices: [{ id: "devam", label: "Dengeni bul" }] },
+  { id: "kervan_pusu", title: "Kervana pusu", weight: 0, when: { ozel: true }, text: "Yolun iki yanındaki kayalardan adamlar indi; ilk arabanın atını tuttular. Haydutlar yükü istiyor.",
+    choices: [{ id: "savas", label: "Kervanı savun" }, { id: "birak", label: "Bir arabayı bırak, ötekileri kaçır" }] },
 ];
