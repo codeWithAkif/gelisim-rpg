@@ -184,6 +184,11 @@ export class MapRenderer {
     if (!ok) { await this.tween(200, t => { d.offX = Math.sin(t * Math.PI * 3) * 3; }); d.offX = 0; return; }
     await this.tween(240, t => { const e = ease(t); d.x = ax + (b.cx - ax) * e; d.y = ay + (b.cy - ay) * e - Math.sin(t * Math.PI) * this.size * 0.25; });
   }
+  /** Sürüye dönen kurt: kenardaki yerinde yeniden belirir. */
+  async animAppear(u: Unit) {
+    const d = this.dsOf(u); const c = this.center(u.x, u.y); d.x = c.cx; d.y = c.cy; d.lying = 0;
+    await this.tween(450, t => { d.alpha = t; });
+  }
   async animFlee(uid: string, awayFrom: { x: number; y: number }) {
     const d = this.ds.get(uid); if (!d) return;
     const dx = d.x - awayFrom.x, dy = d.y - awayFrom.y, L = Math.hypot(dx, dy) || 1;

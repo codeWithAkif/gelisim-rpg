@@ -5,7 +5,7 @@ import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
 import { questList, acceptQuest, completeQuest, walkQuest, teslimBurada, teslimEt } from "../src/engine/quests";
 import { grantRelic, hasRelic } from "../src/engine/relics";
-import { createBattle, player, enemies, playerAttack, enemyTurn, dist } from "../src/engine/combat";
+import { createBattle, player, enemies, playerAttack, enemyTurn, dist, moraleCheck, KACIS, DONUS_TUR } from "../src/engine/combat";
 import { QUESTS, MAPS, ENEMIES } from "../src/content/world";
 import { RELICS } from "../src/content/relics";
 
@@ -70,6 +70,25 @@ test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş ka
   const novice = rate(() => {});
   const veteran = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; });
   const kopekli = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }); expect(novice).toBeLessThan(0.15);
-  // kurtlar kolay kaçmaz ve sürü baskısı var (oyuncu geri bildirimi): gelişmiş karakter köpeğiyle ucu ucuna yener
-  expect(veteran).toBeGreaterThan(novice); expect(kopekli).toBeGreaterThan(0.1); expect(kopekli).toBeLessThan(0.5);
+  // kurtlar kolay kaçmaz, kaçan sürüye döner ve sürü baskısı var (oyuncu geri bildirimi): küçük oyun oynamayan gelişmiş karakter köpeğiyle bile ucu ucuna yener
+  expect(veteran).toBeGreaterThan(novice); expect(kopekli).toBeGreaterThan(0.05); expect(kopekli).toBeLessThan(0.5);
+});
+
+test("kaçan kurt sürü dövüşürken bir kez döner, bu kez kaçmaz", () => {
+  const s = newGame(cfg, 5); s.minute = 22 * 60;
+  const b = createBattle(cfg, s, "mera", ["kurt", "kurt"], 11);
+  const [k1, k2] = enemies(b);
+  k1.hp = Math.floor(k1.maxHp * 0.3); k1.scared = true; moraleCheck(b, k1);
+  expect(k1.fled).toBe(true); expect(k1.donus).toBe(b.turn + DONUS_TUR);
+  for (let i = 0; i <= DONUS_TUR && b.phase === "player"; i++) { player(b).hp = 99; enemyTurn(cfg, s, b); }
+  expect(k1.fled).toBe(false); expect(k1.dondu).toBe(true); expect(b.log.join(" ")).toMatch(/sürüsüne döndü/);
+  k1.hp = 1; expect(moraleCheck(b, k1)).toBe(""); expect(k1.fled).toBe(false);   // ikinci kez kaçmaz
+  // sürüden kimse kalmadıysa dönüş yok: savaş biter
+  const b2 = createBattle(cfg, s, "mera", ["kurt"], 12); const t = enemies(b2)[0];
+  t.hp = 2; moraleCheck(b2, t); enemyTurn(cfg, s, b2); expect(b2.phase).toBe("won");
+  void k2;
+});
+
+test("ateşten ürken kurt altıgen savaşta ve barikatta aynı eşikte kaçar", () => {
+  expect(KACIS.urkmus).toBeLessThan(0.5); expect(KACIS.suruBozuk).toBeLessThanOrEqual(KACIS.urkmus + 0.1);
 });

@@ -27,12 +27,13 @@ export interface Unit {
   uid: string; side: "player" | "enemy" | "ally"; def?: string; name: string;
   x: number; y: number; hp: number; maxHp: number;
   moveLeft: number; acted: boolean; slowed: number; fled?: boolean;
-  wet?: number; blind?: number; scared?: boolean; rooted?: number; stunned?: number; // rooted: sarmaşıkla yere bağlı; stunned: sersem, turunu kaçırır
+  wet?: number; blind?: number; scared?: boolean; donus?: number; dondu?: boolean; rooted?: number; stunned?: number; // rooted: sarmaşıkla yere bağlı; stunned: sersem, turunu kaçırır
   alert?: boolean;      // düşman: seni fark etti mi
   defending?: boolean;  // oyuncu: savunmada
 }
 export type BattleEvent =
   | { k: "move"; uid: string; path: XY[] }
+  | { k: "donus"; uid: string }
   | { k: "attack"; uid: string; target: string; hit: boolean; crit: boolean; dmg: number; power?: boolean; ambush?: boolean }
   | { k: "cast"; spell: string; from: XY; to: XY; fizzle: boolean; hits: { uid: string; dmg: number }[] }
   | { k: "ignite"; at: XY }
@@ -545,15 +546,45 @@ export function tryFlee(b: Battle): boolean {
 
 /** Moral: sürüden biri düşünce, kaçınca ya da ateşle karşılaşınca kurtlar daha erken kaçar. */
 /** Kaçış eşikleri: düşmanın canı en yüksek canın bu oranına inince kaçar. */
-export const KACIS = { olagan: 0.25, suruBozuk: 0.4, urkmus: 0.5 };
+export const KACIS = { olagan: 0.25, suruBozuk: 0.3, urkmus: 0.3 };
+/** Kaçan kurt sürüye döner (oyuncu geri bildirimi: "kaçtı = kazandım" kısayolu): sürüden biri hâlâ dövüşüyorsa DONUS_TUR tur sonra bir kez geri gelir, bu kez ölene dek dövüşür. */
+export const DONUS_TUR = 2;
 export function moraleCheck(b: Battle, target: Unit): string {
   if (target.hp === 0) { b.events.push({ k: "down", uid: target.uid }); return ` ${target.name} yere serildi.`; }
   if (target.side !== "enemy" || target.fled) return "";
   const packBroken = b.units.some(u => u.side === "enemy" && u !== target && (u.hp <= 0 || u.fled));
   // kurt kolay kaçmaz (oyuncu geri bildirimi): canının çoğu gitmeden kuyruğunu kısmaz; ateşten ürken daha erken kaçar
+  if (target.dondu) return "";   // sürüye dönen kurt bir daha kaçmaz
   const limit = target.scared ? KACIS.urkmus : packBroken ? KACIS.suruBozuk : KACIS.olagan;
-  if (target.hp <= target.maxHp * limit) { target.fled = true; b.events.push({ k: "flee", uid: target.uid }); return ` ${target.name} kuyruğunu kısıp kaçtı.`; }
+  if (target.hp <= target.maxHp * limit) {
+    target.fled = true; b.events.push({ k: "flee", uid: target.uid });
+    if (ENEMIES[target.def!]?.species === "hayvan" && !isBossDef(target.def!)) target.donus = b.turn + DONUS_TUR;
+    return ` ${target.name} kuyruğunu kısıp kaçtı.`;
+  }
   return "";
+}
+
+const isBossDef = (id: string) => !!ENEMIES[id]?.scale;
+/** Kaçan kurtlar sürü hâlâ dövüşüyorsa haritanın kenarından geri gelir (bir kez). */
+export function suruyeDonus(b: Battle): string[] {
+  const out: string[] = [];
+  if (!enemies(b).length) return out;
+  const p = player(b);
+  for (const u of b.units) {
+    if (!u.fled || u.dondu || u.donus === undefined || u.hp <= 0 || b.turn < u.donus) continue;
+    // oyuncudan en uzak boş kenar altıgeni
+    let best: XY | null = null, bd = -1;
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+      if (x !== 0 && y !== 0 && x !== b.w - 1 && y !== b.h - 1) continue;
+      const t = TERRAIN[b.tiles[y][x]]; if (t.blocks || b.fire[key(x, y)] || b.walls[key(x, y)] || unitAt(b, x, y)) continue;
+      const d = dist(x, y, p.x, p.y); if (d > bd) { bd = d; best = [x, y]; }
+    }
+    if (!best) continue;
+    u.x = best[0]; u.y = best[1]; u.fled = false; u.dondu = true; u.scared = false; u.alert = true; u.donus = undefined;
+    b.events.push({ k: "donus", uid: u.uid });
+    out.push(`${u.name} sürüsüne döndü! Bu kez kaçmayacak.`);
+  }
+  return out;
 }
 
 /** Tur başı ortam: yanan alanlar hasar verir ve yayılır, buz duvarları erir. */
@@ -618,6 +649,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
   if (b.phase !== "player" && b.phase !== "enemy") return [];
   b.phase = "enemy"; const rng = new Rng(b.seed); const p = player(b);
   const out: string[] = tickEnvironment(b, rng);
+  out.push(...suruyeDonus(b));
   checkEnd(b);
   if (b.phase === "enemy") { allyTurn(cfg, s, b, rng, out); checkEnd(b); if ((b.phase as Battle["phase"]) === "won") { b.seed = rng.seed; out.forEach(t => b.log.unshift(t)); return out; } }
   for (const e of b.phase === "enemy" ? enemies(b) : []) {

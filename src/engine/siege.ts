@@ -10,7 +10,7 @@ import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
 import { applyGain, realUse, type GainReport } from "./progression";
-import { maxHp } from "./combat";
+import { maxHp, KACIS } from "./combat";
 import { maxMana } from "./derived";
 import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
@@ -247,7 +247,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     if (fx.blind) f.stunT = Math.max(f.stunT, fx.blind * 0.8 * ek);
     if (fx.root) f.stunT = Math.max(f.stunT, fx.root * 1.4 * ek);   // sarmaşık: yerinden kıpırdayamaz
     if (fx.stun) f.stunT = Math.max(f.stunT, fx.stun * 1.2 * ek);
-    if (fx.ignite && !quenched.has(f)) ignite(f, Math.max(2, Math.round(sp.dmg * 0.15)));   // hayvanlar yarı canla ateşten kaçar; ıslağa ateş buhar olur
+    if (fx.ignite && !quenched.has(f)) ignite(f, Math.max(2, Math.round(sp.dmg * 0.15)));   // hayvanlar ateşten ürküp KACIS.urkmus canda kaçar; ıslağa ateş buhar olur
     // su iter (vurduğu yerden), rüzgâr savurur (senden uzağa); ikisi de alanın içinde kalır
     if (fx.push && f.hp > 0) { const [px, py] = kind === "ruzgar" ? itilmis(f.x, f.y, CX, CY, ITME * fx.push) : itilmis(f.x, f.y, x, y, ITME * fx.push); f.x = Math.max(2, Math.min(ARENA.w - 2, px)); f.y = Math.max(2, Math.min(ARENA.h - 2, py)); }
   }
@@ -261,7 +261,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
 /** Tutuştur: birkaç saniye yanar, saniyede dps kadar can gider (yenilenir, güçlüsü geçer). Hayvan yarı canla kaçar. */
 export function ignite(f: Foe, dps: number, secs = 3.5) {
   f.burnT = Math.max(f.burnT, secs); f.burnDps = Math.max(f.burnT > 0 ? f.burnDps ?? 0 : 0, dps);
-  if (!f.human && f.hp < f.max * 0.5) f.flee = true;
+  if (!f.human && f.hp < f.max * KACIS.urkmus) f.flee = true;   // altıgen savaşla aynı eşik (combat.ts KACIS)
 }
 function damage(sg: Siege, f: Foe, dmg: number, by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi", crit = false) {
   f.hp -= dmg; sg.fx.push({ k: "hit", x: f.x, y: f.y, dmg, crit, by });

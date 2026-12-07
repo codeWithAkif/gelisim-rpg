@@ -77,8 +77,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Cevri:20, cevir:24
 - **coach.ts** (66 satır) — İlk savaşta Hasan'ın dersi: oyuncu bir şey yaptıkça bir sonraki adıma geçilir. DOM yok; balon ui/battle-view.ts içinde.
   CoachStep:2, CoachEvent:4, CoachLine:6, coachLine:8, coachNext:20, coachLearned:31, SpellStep:34, SpellEvent:35, spellCoachLine:36, spellCoachNext:45, caravanTip:57
-- **combat.ts** (812 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
-  Weather:24, XY:25, Unit:26, BattleEvent:34, Battle:49, key:74, inside:75, neighbors:76, dist:81, behind:86, planar:91, WIND_NAMES:92, Scenario:96, Plan:97, DEFAULT_PLAN:98, foeWords:101, cap:102, makeScenario:106, PrepOption:116, prepOptions:117, doPrep:131, prepDone:139, planCost:142, Advice:151, assessPlan:153, player:193, allies:194, enemies:195, unitAt:196, unitById:197, maxHp:199, enemySpots:209, createBattle:223, weatherEnv:286, ctxAt:293, moveRange:299, sightRange:304, visible:310, knownWeakPoints:317, discoverable:322 … (+33)
+- **combat.ts** (844 satır) — Altıgen haritada sıra tabanlı taktik savaş. Zemin, hava, ışık ve rüzgâr hem hareketi hem isabeti hem görüşü/koku almayı etkiler. Kritik vuruş: silah ustalığı + 
+  Weather:24, XY:25, Unit:26, BattleEvent:34, Battle:50, key:75, inside:76, neighbors:77, dist:82, behind:87, planar:92, WIND_NAMES:93, Scenario:97, Plan:98, DEFAULT_PLAN:99, foeWords:102, cap:103, makeScenario:107, PrepOption:117, prepOptions:118, doPrep:132, prepDone:140, planCost:143, Advice:152, assessPlan:154, player:194, allies:195, enemies:196, unitAt:197, unitById:198, maxHp:200, enemySpots:210, createBattle:224, weatherEnv:287, ctxAt:294, moveRange:300, sightRange:305, visible:311, knownWeakPoints:318, discoverable:323 … (+35)
 - **config.ts** (80 satır) — Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
   Link:7, Attribute:8, Activity:16, Derived:22, Environment:26, Item:30, Category:35, Giver:36, Importance:37, RepDim:38, Element:39, Combo:40, Spell:41, GameConfig:43, Config:50, config:79
 - **curve.ts** (83 satır) — Güç ve zorluk eğrisi (docs/gelistirme-plani.md): 32 görev boyunca oyuncunun gücü ile oyunun zorluğu. Bu dosya hedef tabloyu ve ölçüm yardımcılarını verir; oyunu
@@ -209,9 +209,9 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   startApp:92
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54
-- **battle-render.ts** (546 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+- **battle-render.ts** (551 satır) — Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar. Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
   MapView:19, Overlay:27, MapRenderer:38
-- **battle-view.ts** (394 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
+- **battle-view.ts** (395 satır) — Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler. Motor her eylemde olay üretir; burada sırayla canlandırılır, bi
   openBattle:31
 - **daylight.ts** (59 satır) — Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir. Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
   darkness:15, phase:22, PHASE_ICONS:31, applyDaylight:40
