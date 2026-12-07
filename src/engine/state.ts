@@ -100,7 +100,7 @@ export function newGame(cfg: Config, seed = Date.now() % 2147483647): GameState 
     region: "taspinar", location: "yayla", attrs, rep: {}, inventory: { ekmek: 1, degnek: 1, bez_torba: 1 },
     equipped: { weapon: "degnek", bag: "bez_torba" }, familiarity: { degnek: 30 }, quests: {}, metNpcs: [],
     hp: 0, journal: {}, name: "Yolcu", introDone: false, knownElements: [], mana: -1,
-    story: { reached: [], flags: {} }, log: [], seen: ["yayla", "zehra_evi", "koru"], collection: {},
+    story: { reached: [], flags: { acilim_v1: 1 } }, log: [], seen: ["yayla", "zehra_evi", "koru"], collection: {},
   };
   return s;
 }

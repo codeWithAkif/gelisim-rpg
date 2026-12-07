@@ -23,7 +23,7 @@ import { questList, npc } from "../engine/quests";
 import { maxHp } from "../engine/combat";
 import { maxMana } from "../engine/derived";
 import { healPower } from "../engine/healing";
-import { isUnlocked } from "../engine/unlocks";
+import { isUnlocked, acik } from "../engine/unlocks";
 import { nextStep } from "../engine/actions";
 import { nextThreshold, attrShown } from "../engine/thresholds";
 import { planSession, SESSION_OPTIONS, wounded, TIME_SCALE, fmtDur } from "../engine/session";
@@ -157,7 +157,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
     { title: "Tanıdıklar", html: `<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
 </section>` },
     ...(s.pet || homePets(s).length ? [{ title: "Evcil", html: petPage(cfg, s) }] : []),
-    { title: "Koleksiyon", html: collectionSection(s) },
+    ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: "Koleksiyon", html: collectionSection(s) }] : []),
   ];
   if (s.knownElements.length) pages.push({ title: "Annem", html: `<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
   if (s.knownElements.length) pages.push({ title: "Büyüler", html: spellsPage(cfg, s, ui) });
@@ -347,7 +347,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
       <div class="chips">${needs}${Object.entries(c.skill).map(([a, v]) => `<span class="chip">${esc(cfg.attr.get(a)?.name ?? a)} ${v}</span>`).join("")}</div>
       ${chk.ok ? `<div class="row" style="margin-top:6px"><button class="btn small" data-act="craft" data-id="${esc(c.id)}">Başla</button></div>` : `<div class="lock">${esc(chk.reason ?? "")}</div>`}</div></div></div>`;
   }).join("");
-  const segs = ([["envanter", "Envanter"], ["techizat", "Teçhizat"], ["elisi", "El işi"], ["pazar", "Pazar"]] as const).filter(([id]) => id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]);
+  const segs = ([["envanter", "Envanter"], ["techizat", "Teçhizat"], ["elisi", "El işi"], ["pazar", "Pazar"]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")));
   const bp = segs.some(([id]) => id === ui.bagPage) ? ui.bagPage! : "envanter";
   const seg = `<div class="seg" role="tablist">${segs.map(([id, n]) => `<button role="tab" class="${bp === id ? "on" : ""}" data-act="bagpage" data-id="${id}" aria-selected="${bp === id}">${n}</button>`).join("")}</div>`;
   const header = (title: string, right: string) => `<section class="sec"><div class="entry-head"><h1>${title}</h1><span class="hand">${right}</span></div>
@@ -452,7 +452,7 @@ function sellList(cfg: Config, s: GameState): string {
 
 /** Günlük küçük istekler (köylülerden). */
 function dailyCards(cfg: Config, s: GameState): string {
-  const reqs = dailyRequests(s);
+  const reqs = acik(s, "istek") ? dailyRequests(s) : [];
   if (!reqs.length) return "";
   return `<section class="sec"><h2>Bugünün küçük istekleri</h2>${reqs.map(r => {
     const want = Object.entries(r.def.want).map(([k, n]) => `${itemPic(k, 22)} ${esc(itemInfo(cfg, k).name)} <b>${Math.min(n, s.inventory[k] ?? 0)}/${n}</b>`).join(" · ");
