@@ -55,3 +55,12 @@ test("işlere bağlı sahneler ve sahnede söz verilen işler var; bütün böl�
   const last = SCENES.mektup.beats[SCENES.mektup.beats.length - 1];
   expect(last.t).toBe("baslik");
 });
+
+test("sahneler oyun kılavuzu değil: menü yolu ve kural açıklaması sahnede yok, kenar notuna gider", () => {
+  for (const sc of Object.values(SCENES)) for (const b of sc.beats) {
+    if (b.t === "metin" || b.t === "soz") expect(b.text.includes("→"), `${sc.id}: ${b.text}`).toBe(false);
+  }
+  const b1 = CHAPTERS.find(c => c.id === "b1")!;
+  for (const m of b1.milestones) expect(m.text.includes("→"), `${m.id}: menü yolu text yerine not'ta olmalı`).toBe(false);
+  for (const id of ["t_gece", "kivilcim", "mektup"]) expect(b1.milestones.find(m => m.id === id)!.not, id).toBeTruthy();
+});

@@ -1,13 +1,9 @@
 // Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.
 //
-// Özet (oyuncuya parça parça açılır):
-// Annen bir Ölçer'di: büyüyü dua değil hesap olarak gören, ateşin ve suyun kurallarını ölçen
-// bir loncanın üyesi. On iki yıl önce başkent Ardıç bir gecede yandı (Kül Yangını); kral suçu
-// Ölçerlere yükledi, büyüyü yasakladı. Annen o gece kayboldu. O günden beri kışlar uzuyor.
-// Annenin defterindeki son cümle: "Sönen her ateş, başka bir ocakta yanar."
-// Gerçek: biri ülkenin ısısını çekip bir yerde topluyor. Kül Yangını, bu ısının bir anda
-// başkente boşaldığı bir deneyin sonucuydu. Oyuncu köylüden krala doğru tanınırlık kazanarak
-// ısının nereye gittiğini ve annesine ne olduğunu bulur.
+// Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter kartları).
+// Kısaca: Büyük Ocak geleceğin yazlarından ödünç alıyor. Ardıç yangınını durdurmak için annem taşan hesabı
+// yedi yaşındaki çocuğuna, yani oyuncuya yazdı; oyuncu o günden beri farkında olmadan çevresinden ısı çeker.
+// Ana cümle Barlas Yasası'dır (scenes.ts MOTTO); yalnız açılışta ve finalde duyulur.
 //
 // Bölümler tanınırlık basamaklarını izler: köy → tüccar şehri → lordun kalesi → başkent.
 import type { GameState } from "../engine/state";
@@ -32,6 +28,8 @@ export interface Milestone {
   go?: { act: "session-pick" | "sleep"; id: string; button: string };
   scene?: string;                    // varsa "Yeni sayfa" penceresi yerine bu sahne oynar (content/scenes.ts)
   accept?: string;                   // sahne bitince bu iş kendiliğinden üstlenilir (sahnede söz verildiyse)
+  /** Sahneden sonra "Defterin kenarında" penceresi: oyunun kuralı ve nereden yapılacağı. Kural sahnenin içinde anlatılmaz. */
+  not?: string;
 }
 export interface Chapter { id: string; title: string; place: string; milestones: Milestone[]; soon?: boolean }
 
@@ -45,13 +43,13 @@ export const CHAPTERS: Chapter[] = [
       { id: "varis", title: "Taşpınar'a varış", hint: "", reached: s => s.introDone, scene: "varis",
         text: "Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor." },
       { id: "ilk_is", title: "İlk iş", hint: "Köy meydanına in, muhtar Ayşe'ye olanları anlat.", reached: s => done(s, "mesaj"), scene: "ayse",
-        text: "Muhtar Ayşe haberi dinledi, sonra uzun uzun yüzüne baktı. \"Seni bir yerden tanıyorum,\" dedi. Sonra konuyu değiştirdi." },
+        text: "Pınarda Lonca'nın fermanı asılıydı: dövmesiz olanlar bildirilecek. Muhtar Ayşe yüzüme uzun uzun baktı, \"Seni bir yerden tanıyorum,\" dedi. Sonra fermanı söküp koynuna koydu." },
       { id: "donmus_kuzu", title: "Donmuş kuzu", hint: "Yaylaya dön; Hasan'la gece ağılda nöbet tut.", reached: s => done(s, "agil_nobet"), scene: "donmus_kuzu", accept: "kurt",
         text: "Kuzu ısırılmamıştı. Donmuştu. Basılan toprak donmuş, yazın ortasında ağılın duvarında kırağı vardı. Kurt kuzuyu yer, dondurmaz." },
       { id: "suru", title: "Sürünün bekçisi", hint: "Hasan'la meradaki kayalıklarda pusu kur; kurtları sürüden uzaklaştır.", reached: s => done(s, "kurt"), scene: "suru", accept: "annenin_izi",
-        text: "Köyde adın anılmaya başladı. Muhtar Ayşe seni çağırttı: \"On iki yıl önce buraya bir kadın geldi. Bir defteri vardı; seninkine benziyordu. Şifacı Zehra'ya bir şey bıraktı.\"" },
+        text: "Kaçan kurt kayanın tepesinde durup bana baktı. Hasan: \"Bu kurtlar aç değil. Bir şeyin peşindeler.\" Muhtar Ayşe: \"On iki yıl önce buraya bir kadın geldi. Zehra'ya bir şey bıraktı.\"" },
       { id: "iz", title: "Annenin izi", hint: "Muhtardan işi al; Zehra'nın evi yaylaya çıkan patikada.", reached: s => done(s, "annenin_izi"), scene: "zehra",
-        text: "Zehra eski bir sandığı açtı. İçinde annenin elinden çıkmış tek bir yaprak vardı: ATEŞ. Yaprakta şunu yazıyor: ateş ısıyı tek yerde toplamaktır. Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki \"Ateş çalış\" ya da haritada bir yere dokunup Çalış." },
+        text: "Zehra eski bir sandığı açtı. İçinde annenin elinden çıkmış tek bir yaprak vardı. Mürekkebi soluk; ısı görmeden okunmuyor. Zehra ellerimin neden soğuk olduğunu sordu." },
       { id: "t_firin", title: "Fırının odunu", hint: "Fırıncı Fadime meydandaki fırında; koruda dal topla.", reached: s => done(s, "t_firin"), scene: "t_firin",
         text: "Fadime sert biri ama adil. Fırının ilk ekmeğini sana ayırdı." },
       { id: "t_degirmen", title: "Takılan çark", hint: "Değirmenci Ömer dere kenarında; çarkını temizle.", reached: s => done(s, "t_degirmen"), scene: "t_degirmen",
@@ -74,14 +72,16 @@ export const CHAPTERS: Chapter[] = [
         text: "Barikat kurmayı öğrendin: kazıklar kurtları durdurur." },
       { id: "t_gece", title: "Gece gezintisi", hint: "Hasan'la geceleyin yaylayı dolaş.", reached: s => done(s, "t_gece"),
         effects: { learnElement: "el_ates" }, scene: "t_gece",
-        text: "Ağılın ateşinde annenin yaprağı ısındı; harfler belirdi: ATEŞ. Isıyı tek yerde topla. Defterine yeni bir sayfa eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki \"Ateş çalış\" ya da haritada bir yere dokunup Çalış." },
+        not: "Defterine ATEŞ sayfası eklendi. Artık Ateş çalışabilirsin: Sıradaki adım kartındaki \"Ateş çalış\" ya da haritada bir yere dokunup Çalış.",
+        text: "Ağılın ateşinde annenin yaprağı ısındı; harfler belirdi: ATEŞ. Isıyı tek yerde topla." },
       { id: "kivilcim", title: "İlk kıvılcım", hint: "Ateş çalış: Ateş büyün 5 olunca avucunda ilk alev yanar. Her yerde çalışabilirsin.", reached: s => has(s, "t_gece") && (s.attrs.ates?.level ?? 0) >= 5, scene: "kivilcim",
         go: { act: "session-pick", id: "calisma_ates", button: "Ateş çalış" },
         effects: { borc: 3 },
-        text: "Donan çocuk Elif'i ilk alevinle ısıttın. Isı ahırın duvarından geldi: duvar soğudu, üç kuzu öldü. Defterde BORÇ yazdı: başka yerden ısı alırsan borcun artar ve çevrene daha çok kurt gelir. Uyuyunca borç azalır; baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin." },
+        not: "BORÇ: Başka yerden ısı alırsan o yer soğur ve borcun artar. Borç arttıkça çevrene daha çok kurt gelir. Uyuyunca borç azalır; bir baskını yaralanmadan savunursan daha çok azalır. Ateş topunun işaretini Hasan'ın yaylasındaki çoban taşında oku. Diziler Defter → Büyüler sayfasında; orada yeni büyüler de deneyebilirsin.",
+        text: "İlk alev avucumda yandı. O gece donan Elif'i ısıttım. Sabah ahırın duvarı buz kesmişti; üç kuzu ölmüştü. Defterde annemin eliyle bir satır belirdi: \"Borç: üç kuzu.\"" },
       { id: "ates_kurt", title: "Ateş ve kurt", hint: "Bir savaşı büyü kullanarak kazan (Defter → Görevler: Meraya devriye).", reached: s => has(s, "kivilcim") && (s.story.flags.buyuluZafer ?? 0) > 0, scene: "ates_kurt",
         effects: { flag: "zaferGun" },
-        text: "Kurtlar ateşi görünce dağıldı. Hasan uzaktan bakıp bir dua mırıldandı. Köyde biri yasak bir şey gördüğünü fısıldıyor." },
+        text: "Kurtlar ateşi görünce dağıldı; biri gitmeden önce ateşin öbür yanında oturup bana baktı. Hasan gördü ve sustu. Pınarda yeni bir ferman var." },
       { id: "t_fisilti", title: "Köyün konuşması", hint: "Muhtar Ayşe köyün büyü hakkındaki konuşmasını anlatmak istiyor.", reached: s => done(s, "t_fisilti"), scene: "t_fisilti",
         text: "Bazıları artık sana farklı bakıyor. Büyü hem kapı açıyor hem kapı kapatıyor." },
       { id: "kurt_izi", title: "Kurtlar nereden geliyor?", hint: "Hasan'dan izleri sürmeyi iste: koruya git.", reached: s => done(s, "kurt_izi"), scene: "t_kurt_izi",
@@ -93,9 +93,10 @@ export const CHAPTERS: Chapter[] = [
       { id: "t_hazirlik", title: "Kazık yontmak", hint: "Kemal'in demirhanesinde kazık yont; Akyele'ye hazırlan.", reached: s => done(s, "t_hazirlik"), scene: "t_hazirlik",
         text: "Kemal sana ilk kez dedi ki: Çırak olabilirsin. Önce dön." },
       { id: "suru_basi", title: "Sürünün başı", hint: "Muhtar Ayşe'nin Akyele işini üstlen ve sürünün başını yen.", reached: s => done(s, "akyele"), scene: "suru_basi",
-        text: "Akyele düştü, sürü dağıldı. Ama donmuş karacayı unutamıyorsun: kuzeyde bir şey ısıyı çekiyor, ve annenin defterindeki çizimin aynısı olan kor taşı şimdi senin cebinde." },
+        text: "Akyele düştü, sürü dağıldı. İninin dibindeki kor taşı annenin yaprağındaki çizimin aynısı. Avucumda ısındı, sonra soğudu; elim ilk kez sıcaktı." },
       { id: "mektup", title: "Annenin mektubu", hint: "Sürünün başı Akyele'yi yen, sonra bir gece uyu; sabah Zehra seni bekliyor.", go: { act: "sleep", id: "", button: "Uyu" }, reached: s => has(s, "ates_kurt") && has(s, "suru_basi") && s.day > (s.story.flags.zaferGun ?? 1e9), scene: "mektup",
-        text: "Zehra annenin bıraktığı mühürlü mektubu sana verdi: \"Isıyı çeken biri var. Kuzeyde değil, aramızda. Karaçam'daki tüccar Selim'e git; kimin için çalıştığını o bilir.\" Bölüm 1 burada bitiyor. Yeni kural: VER (Defter → Büyüler → Büyü kaynağı)." },
+        not: "Bölüm 1 bitti. Yeni kural: VER. Aldığın ısıyı geri verebilirsin (Defter → Büyüler → Büyü kaynağı).",
+        text: "Zehra sırrını açtı: annem on iki yıl önce buraya kucağında bir çocukla gelmiş, o kış kuzular donmuş. Mektupta: \"Isıyı çeken biri var. Kuzeyde değil, aramızda. Karaçam'daki tüccar Selim'e git.\" Son satırın mürekkebi taze." },
     ],
   },
   {

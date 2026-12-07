@@ -1,6 +1,6 @@
 // Bölüm 2–4 içeriği: yerler, yollar, kişiler, düşmanlar, savaş haritaları, görevler ve hikâye sayfaları.
 // Ana hikâye: Annem bir Ölçer'di. On iki yıl önce başkent Ardıç bir gecede yandı ve suç Ölçerlere yüklendi.
-// O günden beri kışlar uzuyor. "Sönen her ateş, başka bir ocakta yanar." Kimin ocağında?
+// O günden beri kışlar uzuyor. Kurgunun tek kaynağı docs/hikaye-omurgasi.md.
 //  B2 Karaçam: kor taşları ticareti → taşlar Ayazkale'den geliyor → annem yaşıyor, Soğuk Ocak'ta tutsak.
 //  B3 Ayazkale: Kayhan Bey'in Soğuk Ocak'ı toprağın ısısını taşa çekiyor → annemi kurtar → asıl ocak Ardıç'ın altında.
 //  B4 Ardıç: Vezir Sungur'un Büyük Ocak'ı; Kül Yangını onun ilk denemesiydi → ocağı kır, ısı geri döner, bahar gelir.

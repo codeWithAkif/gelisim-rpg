@@ -6,13 +6,25 @@ sahnenin kendi sesi. Bölüm 1 bu rehbere göre yazıldı; diğer bölümler de 
 
 ## Ses ve üslup
 
-- **Birinci tekil şahıs.** Anlatıcı oyuncunun kendisi: "Dağdan iniyorum." Annenin cümleleri onun el yazısıyla (ayrı biçim).
-- **Kısa cümle.** Bir satır, telefonda en çok iki satır olmalı. Uzun bir düşünceyi iki satıra böl.
-- **Göster, anlatma.** "Korktum" yerine "Hasan sabaha kadar fenerini söndürmedi."
-- **Her sahne bir soru bırakır.** Hasan'ın sahnesi "Kurt böyle avlanmaz" ve "Mevsimlerden yazdı, kapıda kırağı vardı" ile biter. Cevap hemen verilmez.
-- **Gizem dozu.** Açılışta ne olduğunu değil, *bir şeylerin yanlış olduğunu* söyle. Kötüyü, sebebi, annenin yerini erken açıklama.
+Kurgunun kaynağı `docs/hikaye-omurgasi.md`: kim neyi saklıyor, okur neyi hangi bölümde öğrenir. Sahne yazmadan önce oraya bak.
+
+- **Birinci tekil şahıs, bir iç sesle.** Anlatıcı oyuncunun kendisi ve bir şey istiyor: annesini bulmak, neden gittiğini sormak.
+  Her büyük sahnede en az bir iç ses satırı olsun ("Annem bunu kaç yaşında öğrendi? Bana neden öğretmedi?"). Annenin cümleleri onun el yazısıyla (ayrı biçim).
+- **Kısa cümle, değişen ritim.** Bir satır telefonda en çok iki satır. Ama hepsi aynı uzunlukta olmasın: kısa satır vurur,
+  arada bir uzun ve nefesli satır dinlendirir. Aynı kalıpla biten sahneler ("Sert biri. Ama ekmeği sıcaktı.") yan yana gelmesin.
+- **Göster, sonuç çıkarma.** "Korktum" yerine "Hasan sabaha kadar fenerini söndürmedi." İpucundan sonra anlatıcı sonucu söylemez
+  ("Isı yok olmaz. Bir yere gider." gibi satırlar yok); sonucu okur çıkarır ya da bir karakter yarısını söyler.
+- **Her sahne bir şeyi değiştirir.** Bir ilişki, bir bilgi ya da bir karar. Soru bırakmak tek başına yetmez.
+- **Önce sevinç, sonra bedel.** Bir kayıp, ondan hemen önceki küçük bir kazançla acıtır (ilk alevde gülmek, sonra üç kuzu).
+- **Bedeli tanıdık biri taşır.** Bir sonucu anlatıcının açıklaması değil, tanıdığımız birinin sorusu ya da susması gösterir (Hasan: "Bu gece ahır niye soğudu, evlat?").
+- **Sahnede oyun kılavuzu yok.** Kural açıklaması ve menü yolu ("Defter → Büyüler") sahneye ve hikâye sayfasının `text`'ine girmez;
+  kilometre taşının `not` alanına yazılır, sahneden sonra "Defterin kenarında" penceresi olarak gelir. `tests/scenes.test.ts` bunu denetler.
+- **Gizem katman katman.** Her bölüm bir soruyu kapatır ve daha büyüğünü açar (omurgadaki tablo). Yanlış izler bilerek konur;
+  ikinci okumada anlamı değişen satırlar omurgada listelidir, onları düzeltirken anlamlarını bozma.
+- **Geri dönen imgeler.** Annemin el yazısı ve buz gibi elleri, kırağı, Yaren'in sazı, Elif'in kuzusu, Sungur'un mührü.
+  Bir imge ilk geçtiği yerden sonra en az bir kez daha döner.
 - **Konuşmalar doğal ve yöresel, ama okunur.** Hasan kısa konuşur, köy dilinde; ağız taklidi yapılmaz.
-- **Mottoya dokun, tekrarlama.** "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır." Yalnız açılışta ve finalde, annenin sesiyle duyulur; arada başka sahne bu cümleyi tekrarlamaz. Arada ima et: "Evler ısınmıyor", "kapıda kırağı".
+- **Mottoya dokun, tekrarlama.** Barlas Yasası yalnız açılışta ve finalde, annenin sesiyle duyulur. Arada ima et: "Evler ısınmıyor", "kapıda kırağı".
 
 ## Tempo
 
@@ -50,12 +62,14 @@ Bir iş bitince ödül penceresi yerine sahne oynasın istiyorsan işe `scene: "
 
 ## Bölüm 1 örneği
 
-Açılış → sis → Hasan → **Muhtara haber** (Ayşe sahnesi) → **Ağılda nöbet** (gece, inceleme: donmuş kuzu) →
-Hasan pusuyu öğretir → **Kurt avı** (savaş) → kaçan kurt, kuzeyden uluma, "Kovalanıyorlar" → Ayşe: annenin izi.
+Açılış (yangın gecesi annemin buz gibi elleri, dağdaki çoban, "Sen geldin geleli böyle") → sis → Hasan ("On iki yıl önce, bir kış") →
+**Muhtara haber** (pınarda Sungur'un fermanı; Ayşe fermanı söküp saklar) → **Ağılda nöbet** (gece, inceleme: donmuş kuzu, kurtlar içeri girmemiş) →
+Hasan pusuyu öğretir → **Kurt avı** (savaş) → kaçan kurt dönüp bana bakar, "Bir şeyin peşindeler" → Ayşe: annenin izi.
 Her adım bir soru bırakır; rütbe ve ev ancak annenin izi bulununca gelir.
 
-Sonrası: Zehra (annenin ATEŞ yaprağı) → ilk kıvılcım → ateş ve kurt (Hasan gördü) → yan hikâye: donmuş karaca,
-Akyele → annenin mektubu ("Kuzeyde değil, aramızda.") → "Bölüm 1 sona erdi" kartı. Bölüm 1'in bütün sayfaları sahnedir;
+Sonrası: Zehra (soğuk ellerim, okunmayan yaprak) → ATEŞ yaprağı ağılın ateşinde açılır → ilk kıvılcım (sevinç, Elif, üç kuzu; defter annemin eliyle
+"Borç: üç kuzu" yazar) → ateş ve kurt (Hasan gördü, susar) → yan hikâye: donmuş karaca, Akyele, avuçta soğuyan kor taşı →
+annenin mektubu (Zehra: "Kucağında bir çocuk vardı"; "Kuzeyde değil, aramızda.") → "Bölüm 1 sona erdi" kartı. Bölüm 1'in bütün sayfaları sahnedir;
 `tests/scenes.test.ts` bunu denetler. Diğer bölümler de aynı kuralla yazılmalı.
 
 ## Bölüm 2 örneği
@@ -99,7 +113,9 @@ Her ay bir tutam saç; o ay gelmemişti. Kötü değil, çaresiz: oyuncu onu cez
 
 - [ ] Her satır telefonda en çok iki satır.
 - [ ] Sahne bir görselle ve bir sesle başlıyor.
-- [ ] Sahne bir soruyla ya da bir işle bitiyor.
+- [ ] Sahne bir şeyi değiştiriyor ve bir soruyla ya da bir işle bitiyor.
+- [ ] Anlatıcı ipucundan sonuç çıkarmıyor; kural açıklaması `not` alanında.
+- [ ] Omurgadaki "ikinci okumada anlam değiştiren satırlar" korunuyor.
 - [ ] Yeni konuşan `SPEAKERS`'a eklendi; portresi varsa `portre_<id>.webp`.
 - [ ] `npm test` geçiyor (`tests/scenes.test.ts` görsel, ses ve konuşanları denetler).
 - [ ] Telefonda baştan sona oynandı; "Geç" düğmesiyle de denendi.

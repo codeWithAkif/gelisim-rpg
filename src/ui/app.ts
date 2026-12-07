@@ -226,16 +226,19 @@ export function startApp(root: HTMLElement) {
     // sahnesi olan sayfalar pencere yerine sahne olarak oynar; zaten oynandıysa (açılış gibi) atlanır
     const story = advanceStory(s);
     const scened = story.filter(m => m.scene && SCENES[m.scene]);
-    const fresh: { id: string; title: string; text: string }[] = [...story.filter(m => !(m.scene && SCENES[m.scene])), ...newUnlocks(s)];
+    const fresh: { id: string; title: string; text: string }[] = [...story.filter(m => !(m.scene && SCENES[m.scene])).map(m => m.not ? { ...m, text: m.text + " " + m.not } : m), ...newUnlocks(s)];
     const toPlay = scened.filter(m => s.story.flags["sahne_" + m.id] === undefined);
     // aşılan eşikler tek sayfada: "Artık …"
     const th = crossedThresholds(cfg, s);
     if (th.length) fresh.push({ id: "esik", title: "Artık yapabildiğin", text: th.map(t => "Artık " + t.text + ".").join(" ") });
     persist(); if (story.length) render();   // hikâye ilerlediyse defter hemen güncellensin
     // önce sahneler sırayla, sonra kalan sayfalar
+    const notes: string[] = [];
     const playScenes = (k: number) => {
-      if (k >= toPlay.length) { showPages(fresh, after); return; }
+      if (k >= toPlay.length) { showNotes(notes, () => showPages(fresh, after)); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
+      // oyunun kuralı sahnede anlatılmaz; sahneden sonra defterin kenar notu olarak gelir
+      if (m.not) notes.push(m.not);
       playScene(SCENES[sahneSec(s.story.flags, m.scene!)], { name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: f => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast("Kadim kor taşı artık sende."); persist(); render(); }
@@ -244,6 +247,16 @@ export function startApp(root: HTMLElement) {
       });
     };
     playScenes(0);
+  }
+  /** Sahneden sonra gelen kenar notları (oyunun kuralı): her biri ayrı, kısa bir pencere. */
+  function showNotes(notes: string[], after: () => void) {
+    const show = (i: number) => {
+      if (i >= notes.length) { after(); return; }
+      sfx("page");
+      modal(`<p class="hand muted" style="margin:0">Defterin kenarında</p><p style="font-size:18px;line-height:1.5">${esc(notes[i])}</p>`,
+        [{ label: "Anladım", cls: "primary", fn: () => show(i + 1) }]);
+    };
+    show(0);
   }
   /** "Yeni sayfa" pencereleri: birden çoksa tek özet. */
   function showPages(fresh: { id: string; title: string; text: string }[], after?: () => void) {

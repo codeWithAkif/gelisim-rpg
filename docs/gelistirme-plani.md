@@ -19,8 +19,8 @@ Dünya, rünlerle yazılan kurallarla işliyor. Isı Loncası çocuklara 12 yaş
 - **Defter:** annenin bıraktığı bir "ses" var (programlanmış kopya); DÖN'ün ilk adımı o. Silmek ya da silmemek oyuncunun seçimi.
 
 ## Üslup kuralları (hikâye metni)
-- Kısa, düz, açık cümle. Bilmece, şiirsel kalıp, "kurt geliyor, borç ödeniyor" gibi söz oyunu yok.
-- Bir cümle bir şeyi söyler: kim ne yaptı, ne oldu.
+- Kısa ve açık cümle, değişen ritim, anlatıcının iç sesi. Bilmece ve "kurt geliyor, borç ödeniyor" gibi söz oyunu yok.
+- Kurgu `docs/hikaye-omurgasi.md`, yazım kuralı `docs/anlatim-rehberi.md` içinde.
 - Ana cümle tek yerde, tek kişinin ağzından, açık biçimde.
 - Mektuplar ve notlar da aynı dilde ("Karaçam'daki Lonca kayıt defterine bak. Neden gittiğimi orada anlarsın.").
 
