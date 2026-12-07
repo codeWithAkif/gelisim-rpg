@@ -51,6 +51,7 @@ Final Bölüm 4'te olur. Bugünkü Bölüm 5 (Eksik Rün) sahneleri Bölüm 4'ü
 
 | Satır | İlk okuma | İkinci okuma |
 | --- | --- | --- |
+| Açılış kavgası: kurt göğsüme basar, ısırmaz, bekler; ısırık yanmaz, donar | Kurtlar garip | Kurtlar borcun peşinde; soğuk oyuncudan |
 | "Üç gündür dağdan iniyorum." / Hasan: "Üç gecedir gözüme uyku girmiyor." | İki ayrı bilgi | Kırağı oyuncuyla birlikte geldi |
 | Hasan: "Bunu bir kez görmüştüm. On iki yıl önce, bir kış." | Eski bir felaket | Oyuncu çocukken buradaydı |
 | Ayşe: "Seni bir yerden tanıyor gibiyim." | Anneye benziyor | Çocukken yüzünü görmüştü |

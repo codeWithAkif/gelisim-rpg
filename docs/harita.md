@@ -40,8 +40,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   PetType:5, PET_TYPES:11
 - **relics.ts** (40 satır) — Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar. Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
   Relic:6, RELICS:7
-- **scenes.ts** (1087 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
-  MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:22, Scene:23, sahneSec:33, SCENES:37, SPEAKERS:1055, sisSides:1074, fill:1086
+- **scenes.ts** (1066 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
+  MOTTO:6, Voice:8, AmbCue:9, Beat:10, Spot:23, Scene:24, sahneSec:34, SCENES:38, SPEAKERS:1034, sisSides:1053, fill:1065
 - **spells.ts** (16 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:6, RELIC_SPELLS:15
 - **story.ts** (231 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
@@ -111,6 +111,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   HazirlikId:7, Hazirlik:8, HAZIRLIKLAR:9, BASKINLAR:17, BILEME_KAT:19, isinHazirligi:24, hazirlik:25, hazirlikVar:26, hazirliklar:27, bilemePay:29, tahtaKazik:31
 - **healing.ts** (28 satır) — Yara bakımı: sargı bezi, merhem gibi eşyalar canı doldurur (DOM yok).
   healOf:9, aidMul:11, HERBAL:13, herbMul:14, healPower:16, restHealBonus:18, useHeal:20
+- **ilk-kavga.ts** (59 satır) — Açılış kavgası: dağ yolunda, akşam sisinde kurtlar. Oyunun ilk dakikası; kazanılmaz. Oyuncu elindeki tek şeyle, çobanın değneğiyle dövüşür: atılan kurttan yana 
+  KavgaAdim:8, KAVGA:10, ISIRIK:21, BASARI:23, Kavga:25, kavgaBaslat:26, siradaki:27, onceSatir:29, kavgaIsle:35, sonSatir:52, kavgaIz:58
 - **inventory.ts** (147 satır) — Çanta: göz sayısı kuşanılan çantaya bağlı; eşyalar yığın hâlinde göz kaplar. Kuşanılan silah, giysi ve çanta göz kaplamaz.
   ItemInfo:11, itemInfo:12, DEFAULT_BAG:19, bagOf:20, POUCH_SHARE:22, pouchSlots:23, pouchesOf:24, capacity:25, attachPouch:31, detachPouch:39, InvTab:47, INV_TABS:48, inTab:55, Stack:58, stacks:59, slotsUsed:69, addItem:72, removeItem:84, freeCount:89, equip:93, unequip:112, drop:118, buy:123, craftCheck:134, craftById:139, completeCraft:141
 - **journey.ts** (178 satır) — Yolculuk haritada gerçek zamanlı ama sıkıştırılmış ilerler: oyunda 1 saatlik yol ≈ 10 sn. Oyun saati yolun gerçek süresi kadar ilerler. Yolda sürprizler çıkar; 
@@ -205,7 +207,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (932 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (934 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:92
 - **art.ts** (61 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:10, personPic:13, itemPic:21, structPic:28, motherPic:34, placePic:40, spriteHtml:49, petArt:54
@@ -227,6 +229,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   FoeArt:64, foeArt:65, slashPrompt:84, dodgePrompt:164, runePrompt:227, castDrawPrompt:268, pushPrompt:317, bowPrompt:346
 - **guide.ts** (31 satır) — İlk girişte öğüt: konuşanın portresi, sayfa sayfa kısa cümleler, en sonda "Başla". Bir kez gösterilir (s.story.flags.ogretici_<anahtar>); sonra doğrudan oyuna g
   withGuide:9
+- **ilk-kavga-view.ts** (44 satır) — Açılış kavgası ekranı: sahnenin içinde, savaştaki aynı parmak hareketleriyle (kaç, kes) oynanır. Kural ve satırlar engine/ilk-kavga.ts içinde; burada yalnız sır
+  KavgaOpts:8, playKavga:19
 - **intro.ts** (35 satır) — Giriş görselleri: çizilmiş sahne görseli varsa o, yoksa titrek çizgili eskiz (ana menüde kullanılır). Oyunun açılışı artık sahne olarak oynar: content/scenes.ts
   art:7
 - **kazik-ciz.ts** (42 satır) — Kazık barikat çizimi: barikat savaşında ve nöbette aynı. İki yatay kütük, düşmana doğru eğik, ucu sivriltilmiş kazıklar; yerde gölge. Hasar aldıkça kazıklar eks
@@ -249,8 +253,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openPlan:16
 - **scav-view.ts** (644 satır) — Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
   openScav:124, openScavHub:643
-- **scene-view.ts** (173 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
-  SceneOpts:10, playScene:12
+- **scene-view.ts** (186 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
+  SceneOpts:11, playScene:15
 - **screens.ts** (704 satır)
   UiState:49, gainList:56, Vital:66, vitals:67, Alert:78, alerts:79, DARK_WARN_MIN:92, timeNote:94, statusBar:103, nextCard:129, defterScreen:137, vucutScreen:260, cantaScreen:293, calisScreen:375, sessionSheet:421, KIND_NAMES:471, gorevlerPage:475, pazarSection:528, runeSvg:599
 - **seek-view.ts** (113 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o

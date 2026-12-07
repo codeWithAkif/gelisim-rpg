@@ -9,41 +9,27 @@ Sahne sahne, görev görev. Bu dosya `tools/diyalog-dok.ts` ile üretilir (elle 
 #### Hikâye sahnesi (`varis`)
 
 ### ▌Bölüm 1 — Kıvılcım
-Sisin içinden bir fener çıkıyor. Arkasında yaşlı, uykusuz bir yüz.  
-**Hasan:** Kim var orada? Yolcu musun, eşkıya mı?  
-**Ben:** Yolcuyum. Taşpınar'a iniyorum.  
-**Hasan:** Bu sisle mi? Bu dağ gece yolcuyu yutar. Gel, ağılın yanında yer var.  
+Gözümü bir ağılın yanında açtım. Başımda yaşlı, uykusuz bir yüz.  
+**Hasan:** Kendine geldin mi? Kurtlar başında bekliyordu. Fenerimi görünce dağıldılar.  
 **Hasan:** Adın ne senin?  
 > *(Oyuncu adını yazar)*
-**Hasan:** {ad}… Buralı bir ad değil.  
-Feneri yüzüme kaldırdı. Bir şey hatırlamaya çalışır gibiydi. Sonra feneri indirdi.  
-**Hasan:** Ne işin var Taşpınar'da?  
-**Ben:** Annemi arıyorum. On iki yıl önce kayboldu. Elimde bu köyden yazdığı bir mektup var.  
-**Hasan:** Annen kimdi?  
-**Ben:** Bir Ölçer.  
+**Hasan:** {ad}… Buralı bir ad değil. Ne işin var bu dağda?  
+**Ben:** Annemi arıyorum. On iki yıl önce Taşpınar'dan yazmış. Bir Ölçer'di.  
 **Hasan:** O adı köyde yüksek sesle söyleme. Ardıç yangınından beri Lonca Ölçer arıyor.  
-Gözü koluma kaydı. Yenim sıyrılmıştı.  
-**Hasan:** Kolun boş. Dövmen yok mu?  
-**Ben:** Yok. Beni büyüten çoban Lonca'dan sakladı.  
-**Hasan:** Dövmesiz biri ateş yakamaz, ocak ısıtamaz. Bu kışta zor. Kolunu örtülü tut.  
-**Hasan:** Ben Hasan. Kusura bakma, üç gecedir gözüme uyku girmiyor.  
-**Hasan:** Her gece sürüden bir kuzu eksiliyor. Köydekiler kurt diyor.  
-**Hasan:** Otuz yıldır çobanım. Kurt böyle avlanmaz.  
-**Ben:** Nasıl avlanmaz?  
-**Hasan:** Kurt yer, evlat. Benimkiler yenmiyor. Sabah buluyorum: ısırık yok, kan yok. Buz gibi, kaskatı.  
-Ağılın duvarına sırtımı verip uyudum. Rüyamda yine annemin elleri vardı.  
-Hasan sabaha kadar fenerini söndürmedi.  
-Sabah ağılın kapısında kırağı vardı. Mevsimlerden yazdı.  
+Gözü koluma kaydı. Yenim yırtılmıştı.  
+**Hasan:** Dövmen de yok. Kolunu örtülü tut. Ben Hasan.  
+**Hasan:** Üç gecedir sürümden bir kuzu eksiliyor. Ne ısırık var ne kan. Buz gibi, kaskatı buluyorum.  
+**Hasan:** Otuz yıldır çobanım. Kurt böyle avlanmaz. Seni de yemediler.  
+Ağılın kapısında kırağı vardı. Mevsimlerden yazdı.  
 > *Oyuncu bakınır: Ağılın çevresine bakıyorum.*
 > - **Çit:** Çitin bir direği kırık. Kırık yer dışarıdan değil, içeriden bükülmüş.
 > - **İz:** Toprakta bir iz var. Ne kurt ne köpek; basılan yer donmuş.
-> - **Kapı:** Kapının tahtasında kırağı. Gece sırtımı verdiğim taşların hemen yanında.
+> - **Kapı:** Kapının tahtasında kırağı. Gece beni yatırdığı taşların hemen yanında.
 **Hasan:** Bunu bir kez görmüştüm. On iki yıl önce, bir kış.  
 Devamını bekledim. Gelmedi.  
-**Hasan:** Ben sürüyü bırakamam. Köye in, muhtar Ayşe'ye anlat. Belki seni dinler.  
-**Hasan:** Anneni soracaksan da önce ona sor. Bu köyde olan biteni en iyi o bilir.  
+**Hasan:** Köye in, muhtar Ayşe'ye anlat. Anneni de önce ona sor; bu köyde olan biteni en iyi o bilir.  
 
-*Defter sayfası:* Dağ yolu bir yaylaya çıkıyor. Yaşlı bir çoban sürüsünü topluyor; gözleri yorgun, geceleri uyumadığı belli. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor.
+*Defter sayfası:* Dağ yolunda sisin içinde kurtlar beni yere serdi; ısırmadılar, başımda beklediler. Yaşlı bir çoban fenerini sallayınca dağıldılar. Adı Hasan. Aşağıda vadide Taşpınar köyü görünüyor.
 
 ### İlk iş
 
@@ -1534,30 +1520,21 @@ Okulun ilk dersini ben verdim. Konusu: aldığını geri vermek.
 
 #### acilis (`acilis`)
 
+Üç gündür dağdan iniyorum. Akşam oldu, sis çöktü.  
+Sisin içinde gözler parladı. Elimde yalnız çobanın değneği var.  
+> *(Oynanır: dağ yolunda kurtlarla kavga; kaç ve vur, kazanılmaz)*
+Değnek elimden fırladı. Sırtüstü taşlara düştüm.  
+Kurt göğsüme bastı. Isırmadı. Yüzüme bakıp bekledi; nefesi buz gibiydi.  
+Sonra sisin içinde bir fener sallandı.  
 *(Annenin yazısı)* Birinin kazancı başkasının kaybıdır.  
-Bu cümle annemin defterinin son dolu sayfasında. Altı boş, devamı gelecekmiş gibi.  
-Annem bir Ölçer'di. Ölçerler büyünün nasıl çalıştığını inceleyen bilginlerdi.  
-Ateşin neden yandığını, suyun neden donduğunu ölçerdi.  
-Ona göre büyü dua değildi. Hesaptı. Her hesabın bir ödeyeni vardı.  
-Yedi yaşındaydım. Başkent Ardıç bir gecede yandı.  
-O geceden aklımda yalnız annemin elleri kaldı. Yangının ortasında buz gibiydiler.  
-Sabah olunca yangını Ölçerlerin çıkardığını söylediler.  
-Defterlerini meydanlarda yaktılar. Kendilerini her yerde aradılar.  
-Annem beni dağda yaşlı bir keçi çobanına bıraktı. "Kışı geçirince dönerim," dedi.  
-O kış bitmedi. Annem de dönmedi.  
-Ölçerlerin yerini Isı Loncası aldı. Bugün büyüyü yalnız Lonca dağıtıyor.  
-Bu ülkede çocuklar on iki yaşında Lonca'ya götürülür, kollarına bir rün dövmesi yapılır.  
-Ateşi yakan, ocağı ısıtan o dövmedir. Dövmesi olmayanın büyüsü de yoktur.  
-Lonca'nın adamları dağa çıktığında çoban beni ahıra, keçilerin arasına sakladı. Nedenini hiç söylemedi.  
-Kolum bu yüzden boş. Elimde yalnız annemin defteri var.  
-Dağın kışları hep uzundu. Çoban "Sen geldin geleli böyle," der, gülerdi.  
-Şimdi bütün ülkede kışlar uzuyor. İnsanlar ocaklarını harlıyor, evler ısınmıyor.  
-Çoban bu bahar öldü. Eşyalarının arasından annemin bir mektubu çıktı.  
-On iki yıl önce, Taşpınar diye bir dağ köyünden yazılmış.  
-Annem oradaymış. Belki hâlâ biri onu hatırlıyordur.  
-Defteri, çobanın değneğini ve altı bakırı aldım. Üç gündür Taşpınar'a iniyorum.  
-Akşam oluyor. Sis çöküyor.  
-> *(Ses oyunu: sisin içinde yönünü bul)*
+Bu cümle annemin defterinin son sayfasında. Annem bir Ölçer'di: büyüyü hesapla inceleyen bilginlerden.  
+Ona göre büyü dua değil, hesaptı. Her hesabın bir ödeyeni vardı.  
+Yedi yaşındaydım. Başkent Ardıç bir gecede yandı. Annemin elleri yangının ortasında buz gibiydi.  
+Suçu Ölçerlere attılar. Annem beni dağda bir keçi çobanına bıraktı. "Kışı geçirince dönerim," dedi. Dönmedi.  
+Artık büyüyü Isı Loncası dağıtıyor. On iki yaşında herkesin koluna rün dövmesi yapılır; dövmesi olmayan ateş yakamaz.  
+Çoban beni Lonca'dan sakladı. Kolum boş. Dağın kışları hep uzundu; çoban "Sen geldin geleli böyle," derdi.  
+Çoban bu bahar öldü. Eşyalarında annemin bir mektubu vardı: on iki yıl önce, Taşpınar diye bir köyden yazılmış.  
+Annemi orada hatırlayan biri olabilir.  
 
 #### k_saz (`k_saz`)
 
