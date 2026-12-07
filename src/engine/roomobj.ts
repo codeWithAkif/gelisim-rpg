@@ -29,7 +29,7 @@ export const SLIP_SECS = 0.9, SLIP_COOLDOWN = 3;   // yağda kayan düşman bu k
 export const MUD_PLAYER = 0.55, OIL_PLAYER = 0.75;  // oyuncunun yürüme çarpanı
 export const OBJ_BAND: Record<"low" | "high", [number, number]> = { low: [-0.05, 0.35], high: [0.5, 0.9] };   // vurulabilir yükseklik (kat cinsinden)
 
-export type Cause = "ok" | "ates" | "simsek" | "buz" | "camur" | "sarmasik" | "karga" | "kilic" | "patlama" | "alev";
+export type Cause = "ok" | "ates" | "simsek" | "buz" | "camur" | "sarmasik" | "karga" | "kilic" | "su" | "kaya" | "ruzgar" | "perde" | "patlama" | "alev";
 export type Reaction = "dus" | "patla" | "dok" | "yan" | null;
 /** Bir nesneye ne vurursa ne olur. Avize: her şey ipini koparır. Barut: ateş, şimşek, ok, patlama, alev. Yağ: ateşle tutuşur, değilse dökülür. Çamur/su: dökülür. */
 export function reaction(kind: ObjKind, by: Cause): Reaction {

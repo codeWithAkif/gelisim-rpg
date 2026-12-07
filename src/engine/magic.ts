@@ -11,17 +11,17 @@ import { type Battle, type Unit, type XY, player, enemies, dist, neighbors, unit
 import { Rng } from "./rng";
 import { ENEMIES, TERRAIN, type Terrain } from "../content/world";
 import { RELIC_SPELLS } from "../content/spells";
-import { synthSpells } from "../content/synthesis";
+import { synthSpells, type Fx } from "../content/synthesis";
 import { hasRelic } from "./relics";
-import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN } from "./spellfx";
+import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN, TUR_HASAR, ITME_HEX } from "./spellfx";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
-export const SPELL_FX: Record<string, { ignite?: boolean; wall?: number; slow?: number; blind?: number; chain?: boolean; mud?: boolean; root?: number; stun?: number }> = {
+export const SPELL_FX: Record<string, Fx> = {
   ates_topu: { ignite: true },
   magma_akintisi: { ignite: true, slow: 2 },
   buz_duvari: { wall: 4 },
-  buhar_perdesi: { blind: 2 },
-  sis_ortusu: { blind: 3 },
+  buhar_perdesi: { blind: 2, slow: 1, tur: "perde" },
+  sis_ortusu: { blind: 3, slow: 1, tur: "perde" },
   simsek_zinciri: { chain: true },
   elektrik_golu: { chain: true, slow: 1 },
   camur_tuzagi: { mud: true, slow: 3 },
@@ -98,6 +98,16 @@ export function previewSpell(cfg: Config, s: GameState, b: Battle, spellId: stri
 
 /** Büyüyü yapar. Mana bozulsa da yarısı harcanır; deneme ustalığı yine geliştirir. */
 /** quality: işaret çiziminin kalitesi (0–1); verilmezse çizim oynanmamış sayılır. */
+/** İtme (su, rüzgâr): hedef büyücüden uzağa, boş ve geçilebilir altıgenlere adım adım. Kaç adım gittiği döner. */
+function itHex(b: Battle, e: Unit, from: XY, adim: number): number {
+  let n = 0;
+  for (let i = 0; i < adim * ITME_HEX; i++) {
+    const d0 = dist(e.x, e.y, from[0], from[1]);
+    const nx = neighbors(b, e.x, e.y).filter(([x, y]) => dist(x, y, from[0], from[1]) > d0 && !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks && !b.walls[x + "," + y]).sort((a, c) => dist(c[0], c[1], from[0], from[1]) - dist(a[0], a[1], from[0], from[1]))[0];
+    if (!nx) break; e.x = nx[0]; e.y = nx[1]; n++;
+  }
+  return n;
+}
 export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string, tx: number, ty: number, quality?: number): string | null {
   const sp = cfg.spell.get(spellId); const p = player(b);
   if (!sp || b.phase !== "player" || p.acted) return null;
@@ -137,12 +147,13 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       if (single && !rng.chance(pv.hit)) { parts.push(`${e.name} son anda sıçradı.`); continue; }
       const cb = cmb(e); if (cb) parts.push(`${cb.tag}`);
       if (wets(kind)) e.wet = 3;
-      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
+      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
       if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
       if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow * etkiKat(acikYetenek(s, spellId)));
       if (fx.blind) e.blind = Math.max(e.blind ?? 0, fx.blind);
       if (fx.root) { e.rooted = Math.max(e.rooted ?? 0, fx.root); parts.push(`${e.name} sarmaşıklara dolandı.`); }
-      if (fx.stun && e.hp > 0) { e.stunned = Math.max(e.stunned ?? 0, fx.stun); parts.push(`${e.name} havaya savruldu, sersemledi.`); }
+      if (fx.stun && e.hp > 0) { e.stunned = Math.max(e.stunned ?? 0, fx.stun); parts.push(kind === "kaya" ? `${e.name} taşın altında sersemledi.` : `${e.name} havaya savruldu, sersemledi.`); }
+      if (fx.push && e.hp > 0) { const n = itHex(b, e, from, fx.push); if (n) parts.push(kind === "ruzgar" ? `${e.name} ${n} adım geri savruldu.` : `Su ${e.name}'i ${n} adım geri itti.`); }
       if (fx.ignite && b.weather !== "yagmur" && !(cb?.quench) && ENEMIES[e.def!]?.species === "hayvan") e.scared = true; // kurtlar ateşten korkar; yağmurda alev cılız
       if (fx.chain) {
         const wet = b.weather === "yagmur" || ["su", "camur"].includes(b.tiles[e.y][e.x]);

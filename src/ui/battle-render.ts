@@ -5,6 +5,8 @@ import type { Unit, Weather, XY } from "../engine/combat";
 import { animScale } from "./settings";
 import { artUrl } from "./art";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
+import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import type { Renk } from "../engine/spellfx";
 
 const SQ3 = Math.sqrt(3);
 const TAU = Math.PI * 2;
@@ -30,7 +32,7 @@ export interface Overlay {
 interface DS { x: number; y: number; face: number; alpha: number; lying: number; offX: number; offY: number; flash: number; walk: number; pose?: "defend" | "swing" | "leap" }
 interface Floater { x: number; y: number; text: string; color: string; size: number; t0: number; dur: number }
 interface Particle { x: number; y: number; vx: number; vy: number; life: number; t0: number; color: string }
-interface Projectile { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; dur: number; kind: "ates" | "mesale" | "buz" | "genel" | "ok" }
+interface Projectile { from: { x: number; y: number }; to: { x: number; y: number }; t0: number; dur: number; kind: "ates" | "mesale" | "buz" | "genel" | "ok"; renk?: Renk }
 interface Tween { t0: number; dur: number; step: (t: number) => void; done: () => void }
 
 export class MapRenderer {
@@ -39,7 +41,7 @@ export class MapRenderer {
   size = 20; sy = 0.6; thick = 6; ox = 0; oy = 0; cw = 0; ch = 0;
   private ds = new Map<string, DS>();
   private locked = false;
-  private floaters: Floater[] = []; private parts: Particle[] = []; private projs: Projectile[] = [];
+  private floaters: Floater[] = []; private parts: Particle[] = []; private projs: Projectile[] = []; private boyalar: Boya[] = [];
   private tweens: Tween[] = []; private hiddenFire = new Set<string>();
   private shakeT = 0; private shakeAmp = 6; private raf = 0; private now = 0;
   private splats: { x: number; y: number; r: number; t0: number; color: string; seed: number }[] = [];
@@ -160,13 +162,15 @@ export class MapRenderer {
     this.whiteFlash = 1; this.shake(7, 300);
   }
   splat(x: number, y: number, r: number, color: string) { this.splats.push({ x, y, r, t0: performance.now(), color, seed: Math.random() * 1000 }); if (this.splats.length > 30) this.splats.shift(); }
-  async animProjectile(from: XY, to: XY, kind: Projectile["kind"]) {
+  /** tur ve renk verilirse (buz, su, kaya, rüzgâr, perde) top o maddenin renginde uçar, düştüğü yerde türünün çizimi açılır (ui/spell-paint.ts). */
+  async animProjectile(from: XY, to: XY, kind: Projectile["kind"], tur?: string, renk?: Renk, alan = 1) {
     const a = this.center(...from), b = this.center(...to);
-    const p: Projectile = { from: { x: a.cx, y: a.cy - this.size * 0.5 }, to: { x: b.cx, y: b.cy - this.size * 0.2 }, t0: performance.now(), dur: (kind === "ok" ? 300 : 450) * animScale(), kind };
+    const p: Projectile = { from: { x: a.cx, y: a.cy - this.size * 0.5 }, to: { x: b.cx, y: b.cy - this.size * 0.2 }, t0: performance.now(), dur: (kind === "ok" ? 300 : 450) * animScale(), kind, renk };
     if (reducedMotion()) return;
     this.projs.push(p);
     await this.wait(p.dur);
-    if (kind !== "ok") this.burst(b.cx, b.cy - this.size * 0.2, kind === "buz" ? "#9FD3E8" : "#D66C28", 18);
+    if (tur && renk && BOYALI.has(tur)) { boyaEkle(this.boyalar, tur, b.cx, b.cy, this.size * (0.8 + alan * 0.7), renk, performance.now()); if (tur === "kaya") this.shake(6, 260); }
+    else if (kind !== "ok") this.burst(b.cx, b.cy - this.size * 0.2, kind === "buz" ? "#9FD3E8" : "#D66C28", 18);
   }
   async animPush(uid: string, to: XY, ok: boolean) {
     const d = this.ds.get(uid); if (!d) return;
@@ -303,6 +307,7 @@ export class MapRenderer {
     }
     for (let i = this.bolts.length - 1; i >= 0; i--) if (!drawBolt(c, this.bolts[i], this.now, Math.max(0.8, this.size / 40))) this.bolts.splice(i, 1);
     for (let i = this.impacts.length - 1; i >= 0; i--) if (!drawImpact(c, this.impacts[i], this.now)) this.impacts.splice(i, 1);
+    boyaCiz(c, this.boyalar, this.now);
     if (this.whiteFlash > 0) { c.fillStyle = `rgba(210,225,255,${this.whiteFlash * 0.35})`; c.fillRect(0, 0, this.cw, this.ch); this.whiteFlash = Math.max(0, this.whiteFlash - 0.05); }
     for (const sl of [...this.slashes]) {
       const k = (this.now - sl.t0) / 320; if (k >= 1) { this.slashes.splice(this.slashes.indexOf(sl), 1); continue; }
@@ -321,8 +326,8 @@ export class MapRenderer {
         continue;
       }
       const x = p.from.x + (p.to.x - p.from.x) * k, y = p.from.y + (p.to.y - p.from.y) * k - Math.sin(k * Math.PI) * this.size * 1.4;
-      for (let i = 0; i < 6; i++) { const kk = Math.max(0, k - i * 0.03); const tx = p.from.x + (p.to.x - p.from.x) * kk, ty = p.from.y + (p.to.y - p.from.y) * kk - Math.sin(kk * Math.PI) * this.size * 1.4; c.beginPath(); c.arc(tx, ty, this.size * (0.16 - i * 0.02), 0, TAU); c.fillStyle = p.kind === "buz" ? `rgba(159,211,232,${0.7 - i * 0.1})` : `rgba(${230 - i * 10},${120 - i * 12},40,${0.75 - i * 0.11})`; c.fill(); }
-      c.beginPath(); c.arc(x, y, this.size * 0.2, 0, TAU); c.fillStyle = p.kind === "buz" ? "#E6F4FA" : "#FFD27A"; c.fill();
+      for (let i = 0; i < 6; i++) { const kk = Math.max(0, k - i * 0.03); const tx = p.from.x + (p.to.x - p.from.x) * kk, ty = p.from.y + (p.to.y - p.from.y) * kk - Math.sin(kk * Math.PI) * this.size * 1.4; c.beginPath(); c.arc(tx, ty, this.size * (0.16 - i * 0.02), 0, TAU); c.globalAlpha = p.renk ? 0.7 - i * 0.1 : 1; c.fillStyle = p.renk ? p.renk.ana : p.kind === "buz" ? `rgba(159,211,232,${0.7 - i * 0.1})` : `rgba(${230 - i * 10},${120 - i * 12},40,${0.75 - i * 0.11})`; c.fill(); c.globalAlpha = 1; }
+      c.beginPath(); c.arc(x, y, this.size * 0.2, 0, TAU); c.fillStyle = p.renk ? p.renk.acik : p.kind === "buz" ? "#E6F4FA" : "#FFD27A"; c.fill();
     }
     for (const p of [...this.parts]) {
       const k = (this.now - p.t0) / p.life; if (k >= 1) { this.parts.splice(this.parts.indexOf(p), 1); continue; }

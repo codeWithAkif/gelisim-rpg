@@ -14,7 +14,7 @@ import { maxHp } from "./combat";
 import { maxMana } from "./derived";
 import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
-import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, type WPt } from "./spellfx";
+import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, type WPt } from "./spellfx";
 import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
@@ -232,7 +232,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     if (c?.quench) { f.burnT = 0; f.burnDps = 0; f.wetT = 0; quenched.add(f); }
     if (wets(kind)) f.wetT = WET_SECS;
     if (c) sg.fx.push({ k: "combo", tag: c.tag, x: f.x, y: f.y });
-    damage(sg, f, dmg * (c?.mul ?? 1) * egerMul(sg.eg, st), "buyu");
+    damage(sg, f, dmg * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (c?.mul ?? 1) * egerMul(sg.eg, st), "buyu");
   };
   if (bounces(kind) && hits.length) {
     const nxt = sg.foes.filter(f => !hits.includes(f) && Math.hypot(f.x - x, f.y - y) <= sp.r + f.r + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -245,6 +245,8 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     if (fx.root) f.stunT = Math.max(f.stunT, fx.root * 1.4 * ek);   // sarmaşık: yerinden kıpırdayamaz
     if (fx.stun) f.stunT = Math.max(f.stunT, fx.stun * 1.2 * ek);
     if (fx.ignite && !quenched.has(f)) ignite(f, Math.max(2, Math.round(sp.dmg * 0.15)));   // hayvanlar yarı canla ateşten kaçar; ıslağa ateş buhar olur
+    // su iter (vurduğu yerden), rüzgâr savurur (senden uzağa); ikisi de alanın içinde kalır
+    if (fx.push && f.hp > 0) { const [px, py] = kind === "ruzgar" ? itilmis(f.x, f.y, CX, CY, ITME * fx.push) : itilmis(f.x, f.y, x, y, ITME * fx.push); f.x = Math.max(2, Math.min(ARENA.w - 2, px)); f.y = Math.max(2, Math.min(ARENA.h - 2, py)); }
   }
   const cf = sg.fx.find(e => e.k === "cast" && e.spell === id && e.x === x && e.y === y) as Extract<SiegeFx, { k: "cast" }> | undefined;
   const bs = boltStyle(cfg, id);
