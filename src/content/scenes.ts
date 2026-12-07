@@ -3,7 +3,7 @@
 // docs/anlatim-rehberi.md. Metin birinci tekil şahıs ("ben"), kısa cümle, göster-anlatma.
 
 /** Oyunun ana cümlesi: annenin defterindeki son cümle (ilk Ölçer Barlas'tan). Yalnız açılışta ve finalde duyulur. */
-export const MOTTO = "Hiçbir şey yoktan çıkmaz, hiçbir şey yok olmaz. Birinin kazancı, başkasının kaybıdır.";
+export const MOTTO = "Birinin kazancı başkasının kaybıdır.";
 
 export type Voice = "anlatici" | "anne";
 export interface AmbCue { id: string; vol: number }
