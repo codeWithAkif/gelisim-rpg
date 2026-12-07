@@ -570,8 +570,10 @@ export function startApp(root: HTMLElement) {
     const c = baskinYapilir(s, id); if (!c.ok) { toast(c.reason ?? ""); return; }
     const k = kamp(id)!; s.energy = Math.max(0, s.energy - BASKIN_ENERJI); s.minute = Math.min(DAY_MINUTES, s.minute + BASKIN_DAKIKA); persist();
     const foes = kampDusman(s, id, isNight(s));
+    // temiz baskın (engine/encounter.ts BASARI): başlarken can kaydedilir, görev savaşlarıyla aynı kural
+    const hp0 = s.hp || maxHp(cfg, s);
     haydutSavasi(k.ad, foes, "kamp" + id + s.day, (won, gains, hl) => {
-      const r = won ? kampBosalt(cfg, s, id) : null; persist(); render(); if (won) sfx("perfect");
+      const r = won ? kampBosalt(cfg, s, id, Math.max(0, hp0 - s.hp) / Math.max(1, maxHp(cfg, s))) : null; persist(); render(); if (won) sfx("perfect");
       modal(`<h2>${won ? "Yatak boşaldı" : "Geri püskürtüldün"}</h2><p class="lede">${esc(won ? r!.text : "Haydutlar yataklarını bırakmadı. Yaralarını sar, adam topla, yeniden dene.")}</p>
         ${r?.dropped ? `<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: "Tamam", cls: "primary", fn: () => {} }]);
     });

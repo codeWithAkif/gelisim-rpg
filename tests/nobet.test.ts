@@ -61,7 +61,7 @@ test("her beş dalgada ödül; köyde köy kadar, nöbet bitince cebe girer", ()
   const s = fresh(); s.equipped.weapon = "el_yapimi_bicak"; s.inventory.el_yapimi_bicak = 1; const money0 = s.money;   // kurtlar baştan tam güçte: bıçakla
   const n = play(s, 2, "akilli");
   expect(n.wave).toBeGreaterThan(5);
-  expect(n.loot.money).toBeGreaterThanOrEqual(3);
+  expect(n.loot.money).toBeGreaterThanOrEqual(1);   // köy kesesi 3 bakır; çok yara alan dalgada "Ucu ucuna" azalır (temiz dalga, para-akisi.test.ts)
   const r = finishNobet(cfg, s, n);
   expect(s.money - money0).toBe(r.loot.money);
   const yayla = milestoneReward(nobetSite("yayla")!, 5, new Rng(1)), sehir = milestoneReward(nobetSite("ardic_kul")!, 5, new Rng(1));

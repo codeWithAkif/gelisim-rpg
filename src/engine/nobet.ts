@@ -17,6 +17,7 @@ import { DAY_MINUTES, addRep } from "./state";
 import { applyGain, realUse, type GainReport } from "./progression";
 import { maxHp } from "./combat";
 import { Rng } from "./rng";
+import { basari, basariPayi } from "./encounter";
 import { ENEMIES } from "../content/world";
 import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
@@ -96,7 +97,7 @@ export interface NFoe { civiT?: number; wet?: number; id: number; def: string; x
 export interface Shot { x: number; y: number; tx: number; ty: number; target: number; dmg: number; crit: boolean; pierce: number; burn: boolean; hit: number[] }
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
-  | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
+  | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot; ad?: string } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
 export interface Nobet {
   eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
@@ -116,6 +117,8 @@ export interface Nobet {
   pet?: { x: number; y: number; hx: number; hy: number; cd: number; lv: number; wx: number; wy: number; wt: number }; // wx/wy: boşta gezindiği nokta
   loot: Loot; rewarded: number; lines: NLine[]; foes: NFoe[]; shots: Shot[]; fx: NFx[]; nextId: number; seed: number; rng: Rng;
   stats: { kills: number; shots: number; bosses: number; dmgTaken: number; coins: number; cards: number; skills: number; bossDefs?: string[] };
+  /** son ödül dalgasında alınan toplam yara (temiz dalga ölçüsü) */
+  dmgMark?: number;
 }
 
 export interface Bar { id: number; x: number; y: number; a: number; len: number; hp: number; max: number }
@@ -494,9 +497,13 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   // dalga
   if (n.waveLeft <= 0 && !n.foes.length) {
     if (n.wave > 0 && isBossWave(n.wave) && n.rewarded < n.wave) {
-      const r = milestoneReward(n.site, n.wave, n.rng); n.loot.money += r.money;
+      const r = milestoneReward(n.site, n.wave, n.rng);
+      // temiz dalga (encounter.ts BASARI, dört sahneyle aynı eşikler): son beş dalgada kulenin aldığı yara / en yüksek can kesenin parasını ölçekler
+      const kayip = (n.stats.dmgTaken - (n.dmgMark ?? 0)) / Math.max(1, n.maxHp); n.dmgMark = n.stats.dmgTaken;
+      r.money = Math.max(1, r.money + basariPayi(r.money, kayip)); const b = basari(kayip); const ad = b && b.carpan !== 1 ? b.ad : undefined;
+      n.loot.money += r.money;
       for (const [k, v] of Object.entries(r.items)) n.loot.items[k] = (n.loot.items[k] ?? 0) + v;
-      n.fx.push({ k: "reward", wave: n.wave, loot: r }); n.rewarded = n.wave;
+      n.fx.push({ k: "reward", wave: n.wave, loot: r, ...(ad ? { ad } : {}) }); n.rewarded = n.wave;
     }
     if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = waveSize(n.wave) + (n.borcK && !isBossWave(n.wave) && n.site.foes.includes("kurt") ? 1 : 0); n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
       for (const b of n.bars) b.hp = Math.min(b.max, b.hp + b.max * 0.5);       // dalga arasında barikatlar onarılır, tuzaklar yeniden kurulur
