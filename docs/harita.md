@@ -63,8 +63,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
 
 ## src/engine
 
-- **actions.ts** (157 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
-  PlaceAction:30, placeActions:35, nextHint:95, NextStep:105, nextStep:108
+- **actions.ts** (159 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+  PlaceAction:32, placeActions:37, nextHint:97, NextStep:107, nextStep:110
 - **at.ts** (42 satır) — At: pahalı alınır, her gece yem ister. Atla yolculuk kısa sürer ve az yorar; basılan kervana yalnız atlı yetişir. Yemsiz kalan at önce koşmaz, sonra kaçar. Saf 
   AtDurum:7, atVar:8, atHazir:10, atAlabilir:12, atAl:19, atSat:25, atGece:33, atHiz:41
 - **borc.ts** (31 satır) — Denge borcu: büyü dışarıdan güç çekince dünyada borç birikir (rün dili, kaynak k_cevre/k_ocak). Saf kural dosyası (DOM yok). Borç oyuncunun kendi mana'sından ay
@@ -151,8 +151,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   ObjKind:6, RoomObj:7, ZoneKind:9, Zone:10, OBJ_INFO:12, AVIZE_R:20, BARUT_R:21, ZONE_R:22, ZONE_SECS:23, wallLength:25, WALL_GAP:26, FIRE_DPS:27, SLIP_SECS:28, MUD_PLAYER:29, OBJ_BAND:30, Cause:32, Reaction:33, reaction:35, bandOf:42, inObjBand:43, zoneEffect:46, PlaceArgs:54, placeObjects:57, PACK_MIN:77, ALFA_SPEED:78, FEAR_SECS:79, FIRE_RECOIL:80, isWolf:81, pickAlfa:83, flankSecs:87, FLANK_LAND:88, FLANK_TIME:89, DASH_MAX:93, LUNGE_GAP:95, raidPlan:97, RAID_PLANNED:101, CLEAN_LOSS:103, raidBonus:104
 - **runes.ts** (58 satır) — Rün dili (Faz 2): rünler kelime ve kuraldır. Bir rün cümlesi → etki, ölçek (1–4) ve denge borcu. Bu katman mevcut büyü sentezinin (engine/synthesis.ts: madde × 
   OPERATORLER:9, Operator:10, KAYNAKLAR:12, Kaynak:13, KOSULLAR:15, KOSUL_CARPAN:16, TUT_SURE:17, Cumle:19, Derleme:20, Hata:21, Secenek:22, ayristir:26, derle:43
-- **save.ts** (45 satır) — Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
-  load:6, save:13, reset:14, freezeSaves:22, encodeBackup:25, BackupInfo:28, decodeBackup:30, currentBackup:39, restoreBackup:42
+- **save.ts** (46 satır) — Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
+  load:7, save:14, reset:15, freezeSaves:23, encodeBackup:26, BackupInfo:29, decodeBackup:31, currentBackup:40, restoreBackup:43
 - **scavenge.ts** (1155 satır)
   SpellKind:32, SPELL_KIND:33, scavSpellInfo:42, ROOM_W:51, EXIT_X:52, siteW:54, ROOM_WIDTHS:56, roomEdges:57, roomIndex:63, ladderAt:65, ScavSite:72, TIER_NAMES:80, SCAV_SITES:83, scavSite:117, SiteRule:119, SITE_RULES:120, siteRule:127, sitesAt:130, HarabeSave:133, harabeSave:134, layoutSeed:138, siteLevel:140, LOOT_MONEY:143, RENEW_DAYS:145, SiteReward:146, SITE_REWARDS:147, CHEST_ID:155, rewardFor:156, siteProgress:161, SCAV_ENERGY:166, canStartScav:167, step:181, SCAV_SHOTS_AT:183, ScavTraits:184, TraitLine:188, scavTraits:191, traitLines:209, FoundWeapon:227, FOUND_WEAPONS:228, LoadKind:238 … (+84)
 - **secim.ts** (18 satır) — Sahnedeki konuşma seçimlerinin sonucu: kazanç ve dostluk (content/taspinar.ts SECIM_ETKI).
@@ -183,8 +183,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   CaravanDurum:17, Caravan:18, TradeState:22, tradeOf:24, tradeOpen:27, postAt:29, openPosts:34, goodValue:40, buyPrice:44, routeDanger:46, sellTotal:50, capacity:57, nextCartCost:58, buyCart:59, cartsBusy:68, cartsFree:69, guardPower:74, ambushChance:80, repelNeed:82, routeAmbush:84, routeNeed:87, muhafizUcret:89, CaravanOpt:91, CaravanPlan:92, planCaravan:93, beklenenKar:121, oyuncuGucu:129, sendCaravan:133, CaravanReport:146, satVaris:161, nightlyTrade:183, kurtarmaPlan:217, kurtarmayaGit:233, kurtarmaSonuc:238, hasPaper:250, papersAt:252, buyPaper:253, feastHere:265, feast:270
 - **travel.ts** (95 satır) — Yolculuk: yerler arası en kısa yol, süre ve yorgunluk. Yürümek bacağı ve dayanıklılığı geliştirir.
   place:10, here:11, MIN_PER_UNIT:14, isOpen:17, arrive:19, route:26, TravelPlan:48, planTravel:49, travel:67, activityPlace:79, activityOpen:85, activityHere:90, npcHere:93, peopleAt:94
-- **unlocks.ts** (33 satır) — Sistemlerin tanıtımı: bir sistem ilk kez açıldığında deftere bir kez "Yeni sayfa" olarak işlenir. Hikâye sayfalarıyla aynı anda gösterilir (arayüzde storyTick).
-  Unlock:9, UNLOCKS:10, isUnlocked:25, newUnlocks:28
+- **unlocks.ts** (67 satır) — Sistemlerin kademeli açılışı ve tanıtımı: her sistem kendi hikâye anına kadar görünmez; açıldığı an deftere bir kez "Yeni sayfa" olarak işlenir (arayüzde storyT
+  Unlock:10, UNLOCKS:17, isUnlocked:47, acik:49, ACILIM_BAYRAK:54, acilimGoc:55, newUnlocks:62
 - **usta.ts** (31 satır) — Usta işi: Demirci Kemal kuşandığın silahı parayla yeniden döver. Geç oyunda biriken para güce dönüşür. Her kademe kalıcı +%5 silah hasarı; kademeler hikâyeyle a
   USTA_YER:7, USTA_KADEME:9, ustaSeviye:15, ustaPay:16, ustaSiradaki:17, ustaYapilir:18, ustaIsi:26
 - **yol.ts** (80 satır) — Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır, yardım edilen yaşlı kadın, ıslak uyku, ge

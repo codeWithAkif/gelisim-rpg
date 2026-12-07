@@ -25,6 +25,8 @@ import { kampAt, kampDolu, kampKalan, baskinYapilir } from "./haydut";
 import { atAlabilir } from "./at";
 import { AT, BASKIN_DAKIKA, BASKIN_ENERJI } from "../content/kervan";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
+import { acik } from "./unlocks";
+import { diyarOpen } from "./estate";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
@@ -39,9 +41,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
     out.push({ disabled: q.def.id === "t_barikat" && !barikatYapildi(s) ? "Önce El işi'nden kazık barikatı yap" : undefined, act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? `Savun: ${q.def.title}` : q.def.battle ? `Savaş: ${q.def.title}` : `${q.def.doneText ?? "Yap"}: ${q.def.title}`, sub: q.def.siege ? "Dalga dalga saldırı; önce barikat kurarsın." : q.def.battle ? "Göğüs göğüse, barikat ya da gizlenerek." : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
     out.push({ act: "accept", id: q.def.id, label: `İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
-  for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
+  if (acik(s, "istek")) for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
     out.push({ act: "deliver", id: r.def.id, label: `${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : "Çantanda yeterince yok" });
-  if (FINDS[placeId]) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: `Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
+  if (FINDS[placeId] && acik(s, "kesif")) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: `Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
   if (MARKETS[placeId]) out.push({ act: "market", id: placeId, label: MARKETS[placeId].name, sub: "Al, sat" });
   // kervan ticareti: ticaret yerinde yük alıp kervan yollarsın
   const post = postAt(placeId);
@@ -54,7 +56,7 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (placeId === AT.yer && tradeOpen(s) && !s.at) { const c = placeId === s.location ? atAlabilir(s) : { ok: false, reason: "Oraya git" };
     out.push({ act: "at-al", id: "", label: `At al (${AT.fiyat} bakır)`, sub: `Günlük ${AT.bakim} bakır yem · yol ${AT.hiz} kat kısa · basılan kervana yetişirsin`, disabled: c.ok ? undefined : c.reason }); }
   for (const p of pagesAt(s, placeId)) out.push({ act: "mpage", id: p.id, label: "Annenin bir sayfası", sub: `${p.giver} · bir bilmece`, disabled: placeId === s.location ? undefined : "Oraya git", primary: true });
-  for (const i of isaretlerAt(s, placeId)) { const c = okunabilir({ ...s, location: placeId } as GameState, i.id); out.push({ act: "oku", id: i.id, label: `İşareti oku: ${i.ad}`, sub: c.ok ? "Bir rün işareti" : (placeId === s.location ? "Maddelerini henüz tanımıyorsun" : "Oraya git"), disabled: c.ok && placeId === s.location ? undefined : (placeId === s.location ? c.reason : "Oraya git"), primary: i.sahne !== undefined }); }
+  if (acik(s, "okuma")) for (const i of isaretlerAt(s, placeId)) { const c = okunabilir({ ...s, location: placeId } as GameState, i.id); out.push({ act: "oku", id: i.id, label: `İşareti oku: ${i.ad}`, sub: c.ok ? "Bir rün işareti" : (placeId === s.location ? "Maddelerini henüz tanımıyorsun" : "Oraya git"), disabled: c.ok && placeId === s.location ? undefined : (placeId === s.location ? c.reason : "Oraya git"), primary: i.sahne !== undefined }); }
   for (const p of papersAt(s, placeId)) out.push({ act: "paper", id: p.id, label: `Satın al: ${p.name}`, sub: `${p.seller} · ${p.cost} bakır`, disabled: placeId === s.location ? (s.money >= p.cost ? undefined : `${p.cost} bakır gerekir; cebinde ${s.money} var`) : "Oraya git", primary: true });
   if (placeId === s.location) { const f = feastHere(s); if (f) out.push({ act: "feast", id: "", label: `Zengin sofra (${f.cost} bakır)`, sub: "Bu gece uykuda kasların %25 daha çok gelişir", disabled: s.feast === s.day ? "Bu akşam zaten doydun" : s.money < f.cost ? `${f.cost} bakır gerekir` : undefined }); }
   // usta işi: Kemal silahını parayla yeniden döver (geç oyunda para güce dönüşür)
@@ -64,18 +66,18 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   for (const p of partnerAt(placeId)) { const lock = partnerLock(s, p); const st = stake(s, p.id);
     if (!lock || st) out.push({ act: "partner", id: p.id, label: `Ortaklık: ${p.name}`, sub: st ? `Payın: ${st} bakır` : `En az ${p.min} bakır` }); }
   for (const pt of Object.values(PET_TYPES)) if (pt.shop === placeId) { const c = canAdopt(s, pt.id, placeId); out.push({ act: "pet-adopt", id: pt.id, label: `Yavru al: ${pt.species}`, sub: `${pt.price} bakır · ${pt.role}`, disabled: c.ok ? undefined : c.reason }); }
-  for (const h of candidatesAt(s, placeId)) { const c = canHire(s, h.id); out.push({ act: "hire", id: h.id, label: `Adam tut: ${h.name}`, sub: `${ROLE_NAMES[h.role]} · ${h.hire} bakır, günlük ${h.wage} · ${h.bio}`, disabled: c.ok ? undefined : c.reason }); }
-  if (HOME_PLACES.includes(placeId) && !(s.estate?.house)) { const c = canBuyHouse(cfg, s, placeId); out.push({ act: "house", id: placeId, label: `Ev kur: ${HOUSES[0].name}`, sub: `${HOUSES[0].cost.money} bakır + ${Object.entries(HOUSES[0].cost.items).map(([k, n]) => `${n} ${k}`).join(", ")} · ${HOUSES[0].desc}`, disabled: placeId === s.location ? (c.ok ? undefined : c.reason) : "Oraya git" }); }
+  if (diyarOpen(s)) for (const h of candidatesAt(s, placeId)) { const c = canHire(s, h.id); out.push({ act: "hire", id: h.id, label: `Adam tut: ${h.name}`, sub: `${ROLE_NAMES[h.role]} · ${h.hire} bakır, günlük ${h.wage} · ${h.bio}`, disabled: c.ok ? undefined : c.reason }); }
+  if (HOME_PLACES.includes(placeId) && !(s.estate?.house) && diyarOpen(s)) { const c = canBuyHouse(cfg, s, placeId); out.push({ act: "house", id: placeId, label: `Ev kur: ${HOUSES[0].name}`, sub: `${HOUSES[0].cost.money} bakır + ${Object.entries(HOUSES[0].cost.items).map(([k, n]) => `${n} ${k}`).join(", ")} · ${HOUSES[0].desc}`, disabled: placeId === s.location ? (c.ok ? undefined : c.reason) : "Oraya git" }); }
   if (placeId === OLCER_PLACE && olcerOpen(s)) { const l = nextLevel(s); const n = solvedLevels(s).length; const c = canStartOlcer(s);
     out.push({ act: "olcer", id: l.id, label: `Ölçer işi: ${l.title}`, sub: n >= OLCER_LEVELS.length ? "Hepsini çözdün · alıştırma" : `Isıyı ölç ve taşı · ${n}/${OLCER_LEVELS.length}`, disabled: c.ok ? undefined : c.reason }); }
   // sonsuz nöbet: ne kadar dayanacaksın (güçlenmeler yalnız o nöbette)
   const ns = nobetSite(placeId);
-  if (ns && !ns.unlock(s)) out.push({ act: "nobet", id: placeId, label: `Nöbet tut: ${ns.name}`, sub: `Sonsuz dalga · rekor ${nobetSave(s).best[placeId] ?? 0}. dalga`, disabled: placeId === s.location ? undefined : "Oraya git" });
+  if (ns && !ns.unlock(s) && acik(s, "nobet")) out.push({ act: "nobet", id: placeId, label: `Nöbet tut: ${ns.name}`, sub: `Sonsuz dalga · rekor ${nobetSave(s).best[placeId] ?? 0}. dalga`, disabled: placeId === s.location ? undefined : "Oraya git" });
   // av: hikâyeden bağımsız, vahşi yerde kurtlarla dövüş (altıgen savaş, barikat ya da gizlenme)
-  if (HUNTS[placeId]) { const h = HUNTS[placeId]; const here = placeId === s.location;
+  if (HUNTS[placeId] && acik(s, "av")) { const h = HUNTS[placeId]; const here = placeId === s.location;
     out.push({ act: "av", id: placeId, label: `Ava çık: ${h.title}`, sub: `${h.text} · ${HUNT_MINUTES} dk, enerji -${HUNT_ENERGY}`,
       disabled: !here ? "Oraya git" : s.journey ? "Yoldayken olmaz" : s.energy < HUNT_MIN_ENERGY ? "Dinç değilsin" : undefined }); }
-  const ruins = sitesAt(placeId).filter(x => !x.unlock(s));
+  const ruins = acik(s, "harabe") ? sitesAt(placeId).filter(x => !x.unlock(s)) : [];
   if (ruins.length) out.push({ act: "scav", id: placeId, label: ruins.length > 1 ? `Harabeler (${ruins.length})` : `Harabeyi ara: ${ruins[0].name}`,
     sub: ruins.map(x => `${x.name} · ${TIER_NAMES[x.tier]}`).join(" / "), disabled: placeId === s.location ? undefined : "Oraya git" });
   if (placeId === s.location) {

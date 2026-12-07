@@ -5,11 +5,12 @@ import { newGame } from "../src/engine/state";
 import { placeActions, nextHint } from "../src/engine/actions";
 import { acceptQuest } from "../src/engine/quests";
 
-test("yaylada: Hasan'ın işi üstlenilir, arama yapılır, tırmanma çalışılır", () => {
+test("yaylada: Hasan'ın işi üstlenilir, tırmanma çalışılır; arama Zehra'dan sonra açılır", () => {
   const s = newGame(cfg, 1);
   const a = placeActions(cfg, s, "yayla");
   expect(a.find(x => x.act === "accept")?.id).toBe("mesaj");
-  expect(a.some(x => x.act === "search")).toBe(true);
+  expect(a.some(x => x.act === "search")).toBe(false);
+  s.story.reached.push("iz"); expect(placeActions(cfg, s, "yayla").some(x => x.act === "search")).toBe(true); s.story.reached.pop();
   expect(a.some(x => x.act === "session-pick" && x.id === "tirmanma")).toBe(true);
   acceptQuest(s, "mesaj");
   expect(placeActions(cfg, s, "yayla").some(x => x.act === "accept" && x.id === "mesaj")).toBe(false);

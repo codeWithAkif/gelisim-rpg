@@ -32,6 +32,22 @@ Her mod için üç soru:
 | Finans (ortaklık) | Ertelendi | Ortaklıklar Karaçam'a varınca açılır. Pazarda satış her zaman açık. |
 | Evcil hayvan | Tut, küçük | Köpek ve şahin yetenekleri kuşatmada işler. |
 
+## Kademeli açılım (odak)
+Oyuncu ilk dakikalarda yalnız hikâyeyi, çalışmayı ve kavgayı görür. Öteki sistemler silinmedi; her biri kendi hikâye anında açılır ve o an deftere bir kez "Yeni sayfa" olarak işlenir. Kural tek yerde: `engine/unlocks.ts` (`UNLOCKS`, `kademe: true`; arayüz ve yer kartı `acik(s, id)` sorar).
+
+| Sistem | Açıldığı an | Nerede görünür |
+|---|---|---|
+| Av | Sürünün bekçisi (ilk kurt kavgası) | Yer kartı: Ava çık |
+| Etrafı ara + Koleksiyon | Annenin izi (Zehra) | Yer kartı, Defter → Koleksiyon |
+| Harabeler | Soğuyan fırın (koruda dal) | Koru kartı |
+| Günlük istekler | Donan oluk | Yer kartı, Defter → Görevler |
+| El işi | Lonca'nın iğneleri (Kemal) | Çanta → El işi |
+| Nöbet | Veli'nin barikatı | Yayla kartı |
+| İşareti oku | İlk element (Ateş) | Yer kartı |
+| Ev kur, adam tut | Diyar açılınca (Köy dostu) | Yer kartı |
+
+Pazar, evcil, Ölçer işi, Diyar, ortaklık ve işletme zaten kendi anlarında açılıyordu. **Eski kayıtlar:** yeni oyun `acilim_v1` bayrağıyla başlar; bu bayrağı olmayan ve açılışı geçmiş kayıtta (`save.ts` → `acilimGoc`) bütün kademeli sistemler açık sayılır, tanıtım penceresi çıkmaz.
+
 ## Köyün hazırlıkları (Bölüm 1, büyüsüz dönem)
 Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri seni kurtlara karşı **emekle** güçlendirir: her iş, teşekkürü alınınca kalıcı bir hazırlık bırakır (`engine/hazirlik.ts`, sayılar yalnız orada). Görev kartı işi almadan önce, ödül penceresi iş bitince hazırlığı yazar; savaş hazırlığı ekranı elindekileri sayar.
 
