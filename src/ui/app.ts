@@ -78,6 +78,7 @@ import { newUnlocks } from "../engine/unlocks";
 import { playScene } from "./scene-view";
 import { hasRelic, grantRelic } from "../engine/relics";
 import { SCENES, sahneSec } from "../content/scenes";
+import { CHAPTERS } from "../content/story";
 import { crossedThresholds } from "../engine/thresholds";
 
 // "calis" alt çubukta yok: Harita'daki yer kartından açılır, geri düğmesiyle haritaya döner.
@@ -695,7 +696,9 @@ export function startApp(root: HTMLElement) {
   function rewardHtml(r: RewardReport): string {
     const items: string[] = r.money ? [`${r.money} bakır`] : [];
     const itemRows = Object.entries(r.items).map(([k, n]) => `<div class="reward-item">${itemPic(k, 40)}<div><b>${esc(itemName(cfg, k))}${n > 1 ? " ×" + n : ""}</b><div class="tiny muted">${esc(itemHint(k))}</div></div></div>`).join("");
-    return `${r.after ? `<p class="story-after">${esc(r.after)}</p>` : ""}
+    // bu işle bir hikâye sahnesi açılacaksa sonucu sahne anlatır; burada önceden söylenmez
+    const sahneGelecek = CHAPTERS.some(c => c.milestones.some(m => m.scene && SCENES[m.scene] && !s.story.reached.includes(m.id) && m.reached(s)));
+    return `${r.after && !sahneGelecek ? `<p class="story-after">${esc(r.after)}</p>` : ""}
       <p style="margin:0">${esc(r.note)}</p>
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
       ${itemRows ? `<div class="reward-items">${itemRows}<p class="hand red" style="margin:2px 0 0">Çanta'ya bak: yeni eşyalarına dokunup ne işe yaradığını oku.</p></div>` : ""}

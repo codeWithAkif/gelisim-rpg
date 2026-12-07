@@ -406,6 +406,7 @@ export const SCENES: Record<string, Scene> = {
     anne("Karaçam'daki tüccar Selim'e git. Kimin için çalıştığını o bilir."),
     m("Kâğıt sararmıştı. Ama son satırın mürekkebi tazeydi."),
     m("Biri onu geçen kış eklemişti. Annemin eliyle."),
+    soz("zehra", "Sayımcı yarın sabah burada. Ayşe yolu açık tutacak. Git."),
     soz("zehra", "Yolun açık olsun. Taşpınar seni bir kez unuttu. İkinci kez unutmaz."),
     { t: "gorsel", art: null },
     { t: "baslik", text: "Bölüm 1 sona erdi", sub: "Sırada: Karaçam" },

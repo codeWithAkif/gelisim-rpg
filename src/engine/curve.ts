@@ -44,8 +44,8 @@ export interface Gorev { no: number; ad: string; tas: string; bolum: 1 | 2 | 3 |
 const G = (ad: string, tas: string, bolum: 1 | 2 | 3 | 4, yeni = false): Omit<Gorev, "no"> => ({ ad, tas, bolum, ...(yeni ? { yeni } : {}) });
 const B1 = [
   ["Taşpınar'a varış", "varis"], ["İlk iş", "ilk_is"], ["Donmuş kuzu", "donmus_kuzu"], ["Sürünün bekçisi", "suru"], ["Annenin izi", "iz"],
-  ["Fırının odunu", "t_firin"], ["Takılan çark", "t_degirmen"], ["Körük", "t_demir"], ["Boya çiçeği", "t_boya"], ["Çeşme oluğu", "t_dulger"], ["Kaybolan keçi", "t_keci"],
-  ["Kış otları", "t_otlar"], ["Pazar yeri", "t_pazar"], ["Un çuvalları", "t_un"], ["İlk barikat", "t_barikat"], ["Gece gezintisi", "t_gece"],
+  ["Soğuyan fırın", "t_firin"], ["Donan oluk", "t_degirmen"], ["Lonca'nın iğneleri", "t_demir"], ["Mor mürekkep", "t_boya"], ["Çeşme oluğu", "t_dulger"], ["Kaybolan keçi", "t_keci"],
+  ["El merhemi", "t_otlar"], ["Sayım günü", "t_pazar"], ["Sayımcının defteri", "t_un"], ["Veli'nin barikatı", "t_barikat"], ["Gece gezintisi", "t_gece"],
   ["İlk kıvılcım", "kivilcim"], ["Ateş ve kurt", "ates_kurt"], ["Köyün konuşması", "t_fisilti"], ["Kurtlar nereden geliyor?", "kurt_izi"], ["Donmuş karaca", "donmus_av"],
   ["Öksüz yavru", "kopek"], ["Kazık yontmak", "t_hazirlik"], ["Sürünün başı", "suru_basi"], ["Annenin mektubu", "mektup"],
 ] as const;
