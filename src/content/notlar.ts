@@ -6,7 +6,7 @@ const dv = (s: GameState, k: "lonca" | "kendi") => (s.dovmeler ?? []).filter(d =
 export interface Not { id: string; ne: (s: GameState) => boolean; metin: string }
 export const NOTLAR: Not[] = [
   { id: "n_varis", ne: s => has(s, "varis"), metin: _t("Taşpınar'a vardım. Cebimde altı bakır var.") },
-  { id: "n_ilk_is", ne: s => has(s, "ilk_is"), metin: _t("Muhtar Eşme işi bana verdi. Önce işi yap, sonra soru sor.") },
+  { id: "n_ilk_is", ne: s => has(s, "ilk_is"), metin: _t("Muhtar Esme işi bana verdi. Önce işi yap, sonra soru sor.") },
   { id: "n_kuzu", ne: s => has(s, "donmus_kuzu"), metin: _t("Kuzuyu kurt ısırmadı. Donmuştu. Yazın ortasında.") },
   { id: "n_suru", ne: s => has(s, "suru"), metin: _t("Hasan kayalıkta sessiz durmayı öğretti. Beklemek de bir beceri.") },
   { id: "n_iz", ne: s => has(s, "iz"), metin: _t("Zehra annemin yaprağını verdi. Tek kelime: ATEŞ.") },

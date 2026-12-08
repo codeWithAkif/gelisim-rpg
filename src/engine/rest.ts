@@ -21,7 +21,7 @@ export interface Lodging { place: string; name: string; host: string; cost: numb
 export const LODGINGS: Lodging[] = [
   { place: "yayla", name: _t("Hasan'ın ağılındaki saman"), host: _t("Hasan"), cost: 0, quality: 0.9, unlock: s => done(s, "mesaj") ? null : _t("Hasan seni henüz tanımıyor") },
   { place: "zehra_evi", name: _t("Zehra'nın misafir odası"), host: _t("Zehra"), cost: 0, quality: 1.05, unlock: s => done(s, "annenin_izi") ? null : _t("Zehra kapısını yabancıya açmıyor") },
-  { place: "koy_meydani", name: _t("Muhtarlığın köy odası"), host: _t("Muhtar Eşme"), cost: 2, quality: 1, unlock: s => done(s, "mesaj") ? null : _t("Muhtar seni henüz tanımıyor"), free: s => done(s, "kurt") },
+  { place: "koy_meydani", name: _t("Muhtarlığın köy odası"), host: _t("Muhtar Esme"), cost: 2, quality: 1, unlock: s => done(s, "mesaj") ? null : _t("Muhtar seni henüz tanımıyor"), free: s => done(s, "kurt") },
   { place: "karacam_han", name: _t("Yaren'in hanında oda"), host: _t("Yaren"), cost: 4, quality: 1, unlock: () => null, free: s => stake(s, "han") > 0 },
   { place: "karacam_sarnic", name: _t("Derya'nın köşesi"), host: _t("Derya"), cost: 0, quality: 0.85, unlock: s => done(s, "sarnic") ? null : _t("Sarnıçta kimseyi tanımıyorsun") },
   { place: "ayaz_mutfak", name: _t("Gülizar'ın kileri"), host: _t("Gülizar"), cost: 0, quality: 0.95, unlock: s => done(s, "mutfak") ? null : _t("Gülizar sana henüz güvenmiyor") },

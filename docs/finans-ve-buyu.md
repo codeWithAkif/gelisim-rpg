@@ -113,7 +113,7 @@ oyuncu imza büyüyü bulur. Son sayfa annenin bitiremediği deney.
 4. **Çizerek büyü** (yapıldı): biçim işaretleri Hilal, Yatay çizgi, Köşe, Sekiz, Dikey çizgi, Çatı. Savaşta "Büyü çiz";
    dizi gösterilmez; yeni geçerli dizi keşiftir; uymayan söner (tur ve 3 mana gider). Defter → Büyüler: diziler ve Deney.
 5. **Annenin deney sayfaları** (yapıldı): `src/content/mother-pages.ts`. Yedi sayfa (Zehra, Derya, Gülizar, annem, Kül Ana,
-   Muhtar Eşme, kırık ocak); her biri bir bilmece ve bir imza büyü. Haritada "Annenin bir sayfası"; kısa sahne; Büyüler
+   Muhtar Esme, kırık ocak); her biri bir bilmece ve bir imza büyü. Haritada "Annenin bir sayfası"; kısa sahne; Büyüler
    sayfasında çözülenler işaretli.
 
 Her aşamanın sonunda testler, tarayıcıda deneme ve yayın.
