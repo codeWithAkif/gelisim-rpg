@@ -72,7 +72,7 @@ export const CONFIG_ARMOR: Record<string, number> = { deri_zirh: 3, zincir_zirh:
 export interface Npc { id: string; name: string; role: string; giver: string; teaches?: string[]; fee?: number; minRep?: number; note: string; region?: string }
 export const NPCS: Npc[] = [
   { id: "hasan", name: _t("Hasan"), role: _t("Çoban"), giver: "koylu", note: _t("Köyün yukarısında koyun güder. Az konuşur.") },
-  { id: "ayse", name: _t("Muhtar Ayşe"), role: _t("Köy muhtarı"), giver: "muhtar", minRep: 3, note: _t("Köyün işlerini o çevirir; yabancıya mesafeli.") },
+  { id: "ayse", name: _t("Muhtar Eşme"), role: _t("Köy muhtarı"), giver: "muhtar", minRep: 3, note: _t("Köyün işlerini o çevirir; yabancıya mesafeli.") },
   { id: "nuri", name: _t("Ressam Nuri"), role: _t("Ressam"), giver: "koylu", teaches: ["resim"], fee: 3, minRep: 5, note: _t("Şehirden kaçmış bir ressam. Kimseye ders vermiyor… şimdilik.") },
   { id: "kemal", name: _t("Demirci Kemal"), role: _t("Demirci"), giver: "koylu", teaches: ["demirci"], fee: 2, minRep: 5, note: _t("Çırak arıyor ama güvenmediği birini ocağına sokmaz.") },
   { id: "zehra", name: _t("Şifacı Zehra"), role: _t("Şifacı"), giver: "koylu", teaches: ["anatomi", "botanik"], fee: 4, minRep: 15, note: _t("Yaralı hayvanlara da bakar. Bilgisini kolay paylaşmaz.") },
@@ -149,14 +149,14 @@ export interface QuestDef {
 }
 export const QUESTS: QuestDef[] = [
   {
-    id: "mesaj", title: _t("Muhtara haber"), giverNpc: "hasan", importance: "basit", story: true, minutes: 15, at: "koy_meydani", doneText: _t("Ayşe'ye anlat"),
-    text: _t("Hasan sürüyü bırakamıyor. Her gece eksilen kuzuları köydeki muhtar Ayşe'ye anlatmanı istiyor. Yayladan köy meydanına inmen gerek."),
+    id: "mesaj", title: _t("Muhtara haber"), giverNpc: "hasan", importance: "basit", story: true, minutes: 15, at: "koy_meydani", doneText: _t("Eşme'ye anlat"),
+    text: _t("Hasan sürüyü bırakamıyor. Her gece eksilen kuzuları köydeki muhtar Eşme'ye anlatmanı istiyor. Yayladan köy meydanına inmen gerek."),
     azik: { items: { ekmek: 1, peynir: 1 }, note: _t("Hasan heybesinden bir ekmekle bir parça peynir çıkarıp eline tutuşturdu: \"Yolda yersin. Verebileceğim bu kadar.\"") },
-    rewards: { note: _t("Muhtar Ayşe seni sonuna kadar dinledi. Köy artık seni tanıyor.") },
+    rewards: { note: _t("Muhtar Eşme seni sonuna kadar dinledi. Köy artık seni tanıyor.") },
   },
   {
     id: "agil_nobet", title: _t("Ağılda nöbet"), giverNpc: "hasan", importance: "onemli", story: true, night: true, minutes: 120, requires: ["mesaj"], at: "yayla", doneText: _t("Nöbet tut"),
-    text: _t("Muhtar Ayşe kurdu kendi gözünle görmeni istedi. Hasan'la gece ağılın başında bekleyeceksin."),
+    text: _t("Muhtar Eşme kurdu kendi gözünle görmeni istedi. Hasan'la gece ağılın başında bekleyeceksin."),
     rewards: { items: { ekmek: 1 }, note: _t("Sabah Hasan ateşte bir tas çorba ısıttı, yanına ekmek koydu.") },
   },
   {
@@ -167,7 +167,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: "annenin_izi", title: _t("Annenin izi"), giverNpc: "ayse", importance: "onemli", story: true, minutes: 30, requires: ["kurt"], at: "zehra_evi", doneText: _t("Zehra'yla konuş"),
-    text: _t("Muhtar Ayşe, on iki yıl önce köye gelen defterli kadının Şifacı Zehra'ya bir şey bıraktığını söylüyor. Zehra köyün en üst evinde, otların arasında yaşıyor."),
+    text: _t("Muhtar Eşme, on iki yıl önce köye gelen defterli kadının Şifacı Zehra'ya bir şey bıraktığını söylüyor. Zehra köyün en üst evinde, otların arasında yaşıyor."),
     rewards: { items: { annenin_heybesi: 1 }, note: _t("Zehra'nın sandığından annenin elinden çıkmış bir sayfa ve onun eski heybesi.") },
   },
   {
@@ -201,7 +201,7 @@ export const QUESTS: QuestDef[] = [
   },
   {
     id: "akyele", title: _t("Sürünün başı"), teslim: true, giverNpc: "ayse", importance: "hayati", minutes: 120, requires: ["donmus_av"], after: "t_hazirlik", at: "koru",
-    text: _t("Muhtar Ayşe köyü topladı: kurtlar artık köyün tavuklarına iniyor. Akyele'nin inine git ve sürüyü dağıt. Kolay olmayacak; hazırlanmadan gitme."),
+    text: _t("Muhtar Eşme köyü topladı: kurtlar artık köyün tavuklarına iniyor. Akyele'nin inine git ve sürüyü dağıt. Kolay olmayacak; hazırlanmadan gitme."),
     battle: { enemies: ["akyele", "kurt", "kurt"], map: "in" },
     rewards: { items: { kurt_postu: 1 }, money: 15, relics: ["akyele_disi"], note: _t("Köy on beş bakır topladı. Akyele'nin postu artık senin.") },
     afterText: _t("Akyele düşünce sürü kuzeye kaçtı; geceler sessizleşti."),

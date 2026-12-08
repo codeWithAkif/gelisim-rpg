@@ -25,7 +25,7 @@
 | dövmesiz | unmarked |
 | sayımcı | census-taker |
 | Bekçibaşı | Head Warden |
-| Muhtar (Ayşe) | the headwoman / Headwoman Ayşe |
+| Muhtar (Eşme) | the headwoman / Headwoman Eşme |
 | Demirci Kemal | Kemal the Smith |
 | Fırıncı Fadime | Fadime the Baker |
 | Dülger Veli | Veli the Carpenter |

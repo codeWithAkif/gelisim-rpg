@@ -95,10 +95,10 @@ export const SCENES: Record<string, Scene> = {
     ] },
     soz("hasan", _t("Bunu bir kez görmüştüm. On iki yıl önce, bir kış.")),
     m(_t("Devamını bekledim. Gelmedi.")),
-    soz("hasan", _t("Köye in, muhtar Ayşe'ye anlat. Anneni de önce ona sor; bu köyde olan biteni en iyi o bilir.")),
+    soz("hasan", _t("Köye in, muhtar Eşme'ye anlat. Anneni de önce ona sor; bu köyde olan biteni en iyi o bilir.")),
   ] },
 
-  /** Muhtar Ayşe: pınarda Lonca'nın fermanı; seni tanır gibi; fermanı söküp saklar. Gece ağılda beklemeni ister. */
+  /** Muhtar Eşme: pınarda Lonca'nın fermanı; seni tanır gibi; fermanı söküp saklar. Gece ağılda beklemeni ister. */
   ayse: { id: "ayse", beats: [
     { t: "ses", layers: [{ id: "meydan", vol: 0.8 }] },
     { t: "gorsel", art: "hikaye_ilk_is" },
@@ -111,7 +111,7 @@ export const SCENES: Record<string, Scene> = {
     soz("ayse", _t("Hasan yaşlandı. Kurt kurttur.")),
     m(_t("Sonra yüzüme baktı. Fermana baktı. Yine yüzüme.")),
     soz("ayse", _t("Seni bir yerden tanıyor gibiyim.")),
-    { t: "sec", prompt: _t("Ayşe'ye ne dersin?"), secenekler: [
+    { t: "sec", prompt: _t("Eşme'ye ne dersin?"), secenekler: [
       { ad: _t("Annemin izini arıyorum."), flag: "ay_durust", sonra: [soz("sen", _t("Annemin izini arıyorum. Mektubu buradan gönderilmiş.")), soz("ayse", _t("Dürüst konuşuyorsun. Bu köyde nadir görülür."))] },
       { ad: _t("Kurtlar köyün derdi, bana bakma."), flag: "ay_sert", sonra: [soz("sen", _t("Kurtlar köyün derdi. Ben yalnızca haber getirdim.")), soz("ayse", _t("Kaba konuşuyorsun. Ama haksız değilsin."))] },
       { ad: _t("Yardım edebilirim, ne gerekiyorsa söyle."), flag: "ay_yardim", sonra: [soz("sen", _t("Köyün neye ihtiyacı varsa söyle, yaparım.")), soz("ayse", _t("Bunu çok kişi söyler. Bakalım yaparsın da."))] },
@@ -154,7 +154,7 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Nereden gireceğim, ne zaman bekleyeceğim, ne kuracağım: gerisi bana kaldı.")),
   ] },
 
-  /** Sürünün bekçisi: kaçan kurt dönüp bana bakar; kuzeyden uluma; "bir şeyin peşindeler"; Ayşe seni Zehra'ya yollar. */
+  /** Sürünün bekçisi: kaçan kurt dönüp bana bakar; kuzeyden uluma; "bir şeyin peşindeler"; Eşme seni Zehra'ya yollar. */
   suru: { id: "suru", beats: [
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.4 }, { id: "gece", vol: 0.5 }] },
     { t: "gorsel", art: "hikaye_suru", gece: true },
@@ -168,7 +168,7 @@ export const SCENES: Record<string, Scene> = {
     soz("hasan", _t("Bilsem uyurdum.")),
     { t: "ses", layers: [{ id: "meydan", vol: 0.8 }] },
     { t: "gorsel", art: "yer_koy_meydani" },
-    m(_t("Ertesi sabah köyde adım anılmaya başlamıştı. Muhtar Ayşe beni çağırttı.")),
+    m(_t("Ertesi sabah köyde adım anılmaya başlamıştı. Muhtar Eşme beni çağırttı.")),
     soz("ayse", _t("On iki yıl önce buraya bir kadın geldi. Bir defteri vardı; seninkine benziyordu.")),
     soz("ayse", _t("Gitmeden önce Şifacı Zehra'ya bir şey bıraktı. Git, ona sor.")),
     soz("sen", _t("Kimdi o kadın?")),
@@ -180,7 +180,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.25 }] },
     { t: "gorsel", art: "hikaye_iz" },
     m(_t("Zehra'nın evi yaylaya çıkan patikanın en ucunda. Kapıda kurumaya asılmış otlar.")),
-    soz("zehra", _t("Ayşe gönderdi seni. Biliyorum.")),
+    soz("zehra", _t("Eşme gönderdi seni. Biliyorum.")),
     soz("zehra", _t("Yüzün ona benziyor. Gözlerin değil; bakışın.")),
     m(_t("Ellerimi tuttu, avuçlarımı çevirdi. Bir şifacı gibi değil, bir şey arar gibi.")),
     soz("zehra", _t("Hep böyle soğuk mudur ellerin?")),
@@ -424,7 +424,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_mektup" },
     m(_t("Sabah kapımda Zehra vardı. Elinde mühürlü bir mektup.")),
     soz("zehra", _t("Bunu da annen bıraktı. \"Ateşi öğrendiğinde ver,\" dedi.")),
-    soz("zehra", _t("Bir şey daha var. Ayşe söylemememi istedi. Ama senin hakkın.")),
+    soz("zehra", _t("Bir şey daha var. Eşme söylemememi istedi. Ama senin hakkın.")),
     soz("zehra", _t("Annen buraya yalnız gelmemişti. Kucağında bir çocuk vardı. Yedi yaşında, hasta.")),
     { t: "bekle", ms: 900 },
     soz("zehra", _t("O kış yaylada kuzular dondu. Hasan unutmadı.")),
@@ -434,7 +434,7 @@ export const SCENES: Record<string, Scene> = {
     anne(_t("Karaçam'daki tüccar Selim'e git. Kimin için çalıştığını o bilir.")),
     m(_t("Kâğıt sararmıştı. Ama son satırın mürekkebi tazeydi.")),
     m(_t("Biri onu geçen kış eklemişti. Annemin eliyle.")),
-    soz("zehra", _t("Sayımcı yarın sabah burada. Ayşe yolu açık tutacak. Git.")),
+    soz("zehra", _t("Sayımcı yarın sabah burada. Eşme yolu açık tutacak. Git.")),
     soz("zehra", _t("Yolun açık olsun. Taşpınar seni bir kez unuttu. İkinci kez unutmaz.")),
     { t: "gorsel", art: null },
     { t: "baslik", text: _t("Bölüm 1 sona erdi"), sub: _t("Sırada: Karaçam") },
@@ -1035,7 +1035,7 @@ Object.assign(SCENES, TASPINAR_SCENES, YAN_SCENES);
 export const SPEAKERS: Record<string, { name: string; portrait?: string }> = {
   sen: { name: _t("Ben") },
   hasan: { name: _t("Hasan"), portrait: "portre_hasan" },
-  ayse: { name: _t("Muhtar Ayşe"), portrait: "portre_ayse" },
+  ayse: { name: _t("Muhtar Eşme"), portrait: "portre_ayse" },
   zehra: { name: _t("Şifacı Zehra"), portrait: "portre_zehra" },
   yaren: { name: _t("Hancı Yaren"), portrait: "portre_yaren" },
   selim: { name: _t("Tüccar Selim"), portrait: "portre_selim" },
