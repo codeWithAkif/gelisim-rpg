@@ -228,6 +228,19 @@ test("atış hızının tavanı var: yükseltme ve kart onu aşamaz; hasar yüks
   expect(buyuHasar(n) / b0).toBeGreaterThan(n.dmg / d0);
 });
 
+test("kurulum molası: yapı seçilince zaman durur, dalga sürerken de barikat çizilir; tavandaki atış hızı bilinir", async () => {
+  const { placeBarLine, canPlaceNow, atisTavanda, TOWER } = await import("../src/engine/nobet");
+  const s = fresh(); s.yapi = { kazik_barikat: { n: 2, lv: 1 } }; const n = createNobet(cfg, s, nobetSite("yayla")!, 3); startWaves(n);
+  for (let i = 0; i < 2000 && !n.foes.length; i++) stepNobet(s, n, 0.05);
+  expect(n.foes.length).toBeGreaterThan(0); expect(canPlaceNow(n)).toBe(false);                               // dalga sürüyor
+  n.insa = true; const t0 = n.time, f0 = JSON.stringify(n.foes.map(f => [f.x, f.y]));
+  for (let i = 0; i < 40; i++) stepNobet(s, n, 0.05);
+  expect(n.time).toBe(t0); expect(JSON.stringify(n.foes.map(f => [f.x, f.y]))).toBe(f0);                      // zaman durdu
+  expect(placeBarLine(s, n, TOWER.x + 20, TOWER.y - 8, TOWER.x + 20, TOWER.y + 8).ok).toBe(true);
+  n.insa = false; stepNobet(s, n, 0.05); expect(n.time).toBeGreaterThan(t0);
+  expect(atisTavanda(n)).toBe(false); n.coins = 99999; while (buyUpgrade(n, "rate")) { /* */ } expect(atisTavanda(n)).toBe(true);
+});
+
 test("nöbette barikat çizilerek kurulur: yön ve boy çizgiden; kısa çizgi, kule üstü ve sayıyı aşan reddedilir", async () => {
   const { placeBarLine, BAR_MAX, TOWER } = await import("../src/engine/nobet");
   const s = fresh(); s.yapi = { kazik_barikat: { n: 2, lv: 1 } }; const n = createNobet(cfg, s, nobetSite("yayla")!, 3);

@@ -99,6 +99,9 @@ Uzun dayanmanın karşılığı (güç değil, gelişim, bilgi, ün ve para):
 - Bir kulede ilk kez 10, 20, 30. dalgayı geçmek o bölgede tanınırlık ve güven verir (bir kez).
 - Kese dalgayla belirgin büyür (yaylada 30 dalga ≈ 100 bakır; handa iki katı).
 
+- **Kurulum molası:** nöbette bir yapı (barikat, tuzak) seçince zaman durur (`Nobet.insa`); dalga sürerken de kurulur, geri alınır. "Devam" ya da seçili yapıya yeniden dokunmak oyunu sürdürür.
+- **Atış hızı tavanı görünür:** tavana (`ATIS_TAVAN`) varınca yükseltme düğmesi "en hızlı" yazar ve kapanır (`atisTavanda`); önceden açık görünüp basınca hiçbir şey olmuyordu.
+
 ## Av (hikâyeden bağımsız savaş)
 
 Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda açılıyordu. **Av:** vahşi yerlerde (Hasan'ın yaylası, Meşe korusu; `content/hunt.ts`) Harita kartında "Ava çık" ile istediğin zaman kurtlarla karşılaşırsın; yine üç yoldan biriyle: göğüs göğüse (altıgen), barikat ya da gizlenip pusu. 30 dk ve 10 enerji alır, kazanınca deri düşer, savaş gelişimi verir. Hikâye ilerlemesine bağlı değildir.

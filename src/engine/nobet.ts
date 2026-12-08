@@ -53,6 +53,8 @@ export function nobetSave(s: GameState): NobetSave { const n = (s.nobet ??= { be
 export type StatId = "dmg" | "rate" | "hp" | "regen" | "range";
 /** Atış hızı tavanı (ok/sn) ve yükseltme başına artış: ok tek başına dalgaları taşımasın, büyüye gerek duyulsun. */
 export const ATIS_TAVAN = 1.5, ATIS_ADIM = 1.06, ATIS_KART = 1.1;
+/** Atış hızı tavanda mı (yükseltme düğmesi "en hızlı" yazar, alınmaz). */
+export const atisTavanda = (n: Nobet) => n.rate >= ATIS_TAVAN - 1e-9;
 const hizla = (n: Nobet, k: number) => { n.rate = Math.min(ATIS_TAVAN, n.rate * k); };
 /** Hasar yükseltmesi: ok ve kılıç ×HASAR_ADIM; büyü ayrıca ×BUYU_ADIM daha güçlenir (büyü geç dalgada da işe yarasın). */
 export const HASAR_ADIM = 1.09, BUYU_ADIM = 1.04;
@@ -103,6 +105,7 @@ export interface Nobet {
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcYeni?: number;                               // nöbette atılan büyülerin yazdığı borç (bitince işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
+  insa?: boolean;                                  // kurulum molası: oyuncu yapı seçince zaman durur, dalga sürerken de kurar
   site: NobetSite; phase: "play" | "card" | "over"; time: number; wave: number; waveLeft: number; spawnT: number; breakT: number;
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
@@ -143,7 +146,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
 /* ---------- oyuncu eylemleri ---------- */
 export function statValue(n: Nobet, id: StatId): number { return id === "dmg" ? n.dmg : id === "rate" ? n.rate : id === "hp" ? n.maxHp : id === "regen" ? n.regen : n.range; }
 export function buyUpgrade(n: Nobet, id: StatId): boolean {
-  const c = upgradeCost(n.lv[id]); if (n.coins < c || n.phase === "over" || (id === "rate" && n.rate >= ATIS_TAVAN)) return false;
+  const c = upgradeCost(n.lv[id]); if (n.coins < c || n.phase === "over" || (id === "rate" && atisTavanda(n))) return false;
   n.coins -= c; n.lv[id]++;
   if (id === "dmg") { n.dmg *= HASAR_ADIM; n.melee *= HASAR_ADIM; }
   else if (id === "rate") hizla(n, ATIS_ADIM);
@@ -386,7 +389,7 @@ export function structLeft(s: GameState, n: Nobet): StructLeft {
   return { barikat: owned(s, "kazik_barikat") - n.bars.length, traps: trapsOwned(s).map(t => ({ id: t.id, n: t.n - n.traps.filter(x => x.type === t.id).length })) };
 }
 /** Kurulum: nöbet başlamadan ya da dalgalar arası, ortada düşman yokken. */
-export const canPlaceNow = (n: Nobet) => n.phase === "play" && (n.prep || (n.foes.length === 0 && n.waveLeft === 0));
+export const canPlaceNow = (n: Nobet) => n.phase === "play" && (n.prep || !!n.insa || (n.foes.length === 0 && n.waveLeft === 0));
 const clampPos = (x: number, y: number) => { const dx = x - TOWER.x, dy = y - TOWER.y, d = Math.hypot(dx, dy) || 1; const k = Math.max(TOWER.r + 7, Math.min(46, d)) / d; return { x: TOWER.x + dx * k, y: TOWER.y + dy * k }; };
 export function placeBar(s: GameState, n: Nobet, x: number, y: number): boolean {
   if (!canPlaceNow(n) || structLeft(s, n).barikat <= 0) return false;
@@ -486,6 +489,7 @@ function hurt(n: Nobet, f: NFoe, dmg: number, crit: boolean, quiet = false) {
 export function stepNobet(s: GameState, n: Nobet, dt: number) {
   if (n.phase !== "play") return;
   if (n.prep) return;                                  // kurulum bitmeden dalgalar gelmez
+  if (n.insa) return;                                  // kurulum molası: barikat çizilirken zaman durur
   dt = Math.min(dt, 0.05); n.time += dt;
   if (n.echo?.length) for (const e of n.echo) { e.t -= dt; if (e.t <= 0) { const sp = n.spells[e.id]; if (sp) { const m = sp.mul; sp.mul = m * ECHO_MUL; useSpell(n, e.id, e.x, e.y, true); sp.mul = m; } } }
   if (n.echo) n.echo = n.echo.filter(e => e.t > 0);

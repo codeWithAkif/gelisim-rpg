@@ -18,7 +18,7 @@ import type { FormId } from "../content/synthesis";
 import type { GameState } from "../engine/state";
 import {
   type Nobet, type StatId, type NobetResult, NFIELD, TOWER, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
-  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot,
+  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, atisTavanda, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot,
 } from "../engine/nobet";
 import { ENEMIES } from "../content/world";
 import { hasBow } from "../engine/gear";
@@ -92,10 +92,13 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const STATS: StatId[] = ["dmg", "rate", "hp", "regen", "range"];
   function renderUps() {
     ups.innerHTML = STATS.map(id => { const c = upgradeCost(n.lv[id]); const off = id === "range" && !n.bow;
-      return `<button class="nb-up" data-up="${id}" ${n.coins < c || off ? "disabled" : ""}><span class="nm">${STAT_NAMES[id]}</span><span class="val">${off ? "yay yok" : fmt(id, statValue(n, id))}</span><span class="cost">${c} ◉</span></button>`; }).join("");
+      const tavan = id === "rate" && atisTavanda(n);   // atış hızı en yükseğe vardı: düğme açık görünüp boşa basılmasın
+      return `<button class="nb-up ${tavan ? "full" : ""}" data-up="${id}" ${n.coins < c || off || tavan ? "disabled" : ""}><span class="nm">${STAT_NAMES[id]}</span><span class="val">${off ? "yay yok" : fmt(id, statValue(n, id))}</span><span class="cost">${tavan ? "en hızlı" : `${c} ◉`}</span></button>`; }).join("");
   }
+  let upsTavan = false;
   function refreshUps() {
-    for (const id of STATS) { const b = ups.querySelector<HTMLButtonElement>(`[data-up="${id}"]`); if (!b) continue; b.disabled = n.coins < upgradeCost(n.lv[id]) || (id === "range" && !n.bow); }
+    if (atisTavanda(n) !== upsTavan) { upsTavan = atisTavanda(n); renderUps(); return; }   // kartla tavana varılınca düğme yazısı da değişsin
+    for (const id of STATS) { const b = ups.querySelector<HTMLButtonElement>(`[data-up="${id}"]`); if (!b) continue; b.disabled = n.coins < upgradeCost(n.lv[id]) || (id === "range" && !n.bow) || (id === "rate" && upsTavan); }
   }
   ups.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-up]"); if (!b || b.disabled) return;
@@ -212,20 +215,22 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const hasStructs = () => { const l = structLeft(s, n); return l.barikat + n.bars.length > 0 || l.traps.some(t => t.n + n.traps.filter(x => x.type === t.id).length > 0); };
   function renderBuild() {
     const l = structLeft(s, n); const can = canPlaceNow(n);
-    const key = JSON.stringify([l, buildSel, n.prep, can, n.bars.length, n.traps.length]); if (key === buildKey) return; buildKey = key;
+    const key = JSON.stringify([l, buildSel, n.prep, can, n.insa, n.bars.length, n.traps.length]); if (key === buildKey) return; buildKey = key;
     if (!hasStructs()) { buildEl.hidden = true; return; }
     buildEl.hidden = false;
     const tot = (id: string) => l.traps.find(t => t.id === id)!.n + n.traps.filter(x => x.type === id).length;
     buildEl.innerHTML = `<div class="nb-brow"><b>Kur</b>
       ${owned(s, "kazik_barikat") > 0 ? `<button class="chip ${buildSel === "bar" ? "on" : ""}" data-build="bar">Barikat ${l.barikat}/${owned(s, "kazik_barikat")}</button>` : ""}
       ${l.traps.map(t => `<button class="chip ${buildSel === t.id ? "on" : ""}" data-build="${t.id}">${esc(structure(t.id)?.name ?? t.id)} ${t.n}/${tot(t.id)}</button>`).join("")}
-      ${n.prep ? `<button class="btn small primary" data-bstart>Dalgaları başlat</button>` : ""}</div>
-      <div class="tiny muted">${n.prep ? "Bir yapı seç, araziye dokun. Dokunduğun yapıyı geri alırsın. Hazırsan başlat." : can ? "Dalgalar arasında yeniden kurabilirsin." : "Dalga sürerken kurulamaz."}</div>`;
+      ${n.prep ? `<button class="btn small primary" data-bstart>Dalgaları başlat</button>` : n.insa ? `<button class="btn small primary" data-bdone>Devam</button>` : ""}</div>
+      <div class="tiny muted">${n.prep ? "Bir yapı seç, araziye dokun. Dokunduğun yapıyı geri alırsın. Hazırsan başlat." : n.insa ? "Oyun durdu: kur ya da geri al, bitince Devam." : "Bir yapı seç: oyun durur, kurarsın."}</div>`;
   }
   buildEl.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-bstart]")) { startWaves(n); buildSel = null; tip.hidden = true; sfx("beat"); renderBuild(); return; }
+    if ((e.target as HTMLElement).closest("[data-bdone]")) { buildSel = null; n.insa = false; tip.hidden = true; barDrag = null; sfx("tap"); renderBuild(); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-build]"); if (!b) return;
-    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? "Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur" : "Kurmak istediğin yere dokun"; renderBuild();
+    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap");
+    n.insa = !!buildSel && !n.prep;   // yapı seçilince zaman durur: barikat sakin sakin çizilir tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? "Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur" : "Kurmak istediğin yere dokun"; renderBuild();
   });
   if (n.prep) { tip.hidden = false; tip.textContent = "Hazırlık: yapılarını kur, sonra dalgaları başlat"; }
   cv.addEventListener("pointerdown", e => {

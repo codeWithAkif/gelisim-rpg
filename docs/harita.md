@@ -121,8 +121,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   eslikKervan:16, eslikDusman:18, eslikPlan:24, kervanlaGit:35, eslikPusuSonuc:58, eslikVaris:69
 - **magic.ts** (218 satır)
   SPELL_FX:19, baseElements:38, hexRange:44, hexArea:45, SpellOption:48, spellOptions:50, areaHexes:75, SpellPreview:81, previewSpell:82, castSpell:111, failedCast:205, kilitliBuyular:212, kilitliHtml:215
-- **nobet.ts** (654 satır)
-  NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, ATIS_TAVAN:55, HASAR_ADIM:58, buyuHasar:60, STAT_NAMES:61, upgradeCost:62, Card:65, CARDS:66, NFoe:95, Shot:96, NFx:97, Nobet:101, Bar:121, Trap:122, BAR_LEN:123, createNobet:125, statValue:144, buyUpgrade:145, availableCards:155, rerollCards:178, canCallWave:188, callWave:189, SUPPLIES:194, useSupply:195, pickCard:199, placePet:221, petGuard:226, SpellKind:228, SpellId:229, NSpell:230, NLine:232, SPELL_KIND:234, addNobetSpell:257 … (+26)
+- **nobet.ts** (658 satır)
+  NFIELD:32, TOWER:33, NobetSite:37, NOBET_SITES:39, nobetSite:45, NobetSave:48, nobetSave:50, StatId:53, ATIS_TAVAN:55, atisTavanda:57, HASAR_ADIM:60, buyuHasar:62, STAT_NAMES:63, upgradeCost:64, Card:67, CARDS:68, NFoe:97, Shot:98, NFx:99, Nobet:103, Bar:124, Trap:125, BAR_LEN:126, createNobet:128, statValue:147, buyUpgrade:148, availableCards:158, rerollCards:181, canCallWave:191, callWave:192, SUPPLIES:197, useSupply:198, pickCard:202, placePet:224, petGuard:229, SpellKind:231, SpellId:232, NSpell:233, NLine:235, SPELL_KIND:237 … (+27)
 - **notlar.ts** (13 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:7, notListesi:12
 - **okuma.ts** (23 satır) — Dünyayı okuma: bulunduğun yerdeki rün işaretini okursun. Maddeleri bilmiyorsan okuyamazsın. Saf TS.
@@ -231,8 +231,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   MiniOpts:18, playMini:741
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (514 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:31, openNobet:63, openNobetHub:513
+- **nobet-view.ts** (519 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:31, openNobet:63, openNobetHub:518
 - **olcer-view.ts** (86 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:12, openOlcer:85
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın

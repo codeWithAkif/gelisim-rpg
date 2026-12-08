@@ -457,7 +457,11 @@ main.book-mode { padding: 0; overflow: hidden; display: flex; }
 .nb-up .nm { font-family: var(--f-hand); font-size: 19px; font-weight: 700; grid-row: span 2; }
 .nb-up .val { font-size: 12px; color: var(--ink-soft); text-align: right; }
 .nb-up .cost { font-family: var(--f-hand); font-size: 17px; color: #8A5A10; text-align: right; }
+.nb-build { padding: 2px 12px 4px; }
+.nb-brow { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
 .nb-up:disabled { opacity: .45; }
+.nb-up.full:disabled { opacity: .8; border-style: dashed; }
+.nb-up.full .cost { color: var(--green, #5B8A3A); }
 .nb-card { position: absolute; inset: 0; background: rgba(20,18,15,.55); display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 24px; z-index: 2; }
 .nb-card > * { background: var(--paper); }
 .nb-card > p { background: none; color: #F3EBD6; text-align: center; }
