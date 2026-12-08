@@ -35,7 +35,8 @@ import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, h
 import { isinHazirligi, BASKINLAR, hazirlik, hazirlikVar } from "../engine/hazirlik";
 import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds, isTwoHanded, WEAR_SLOTS, SLOT_NAMES, type GearSlot } from "../engine/gear";
 import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
-import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS } from "../content/world";
+import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS, GAME_ITEMS } from "../content/world";
+import { besinYazi, bugunBesin } from "../engine/besin";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
 import { RELICS } from "../content/relics";
@@ -321,13 +322,13 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     if (equippedKey && equippedKey !== "bag" && !equippedKey.startsWith("pouch")) acts.push(_t`<button class="btn small" data-act="unequip" data-id="${esc(equippedKey)}">Çıkar</button>`);
     if (equippedKey?.startsWith("pouch")) acts.push(_t`<button class="btn small" data-act="detach" data-id="${equippedKey.slice(5)}">Sök</button>`);
     if (!equippedKey && it.kind === "Çanta") acts.push(_t`<button class="btn small" data-act="attach" data-id="${esc(selId)}" ${pouchesOf(s).length >= MAX_POUCHES ? "disabled" : ""}>${esc(itemInfo(cfg, bagOf(s)).name)}'na dik (+${pouchSlots(cfg, selId)} göz)</button>`);
-    if (it.kind === "Yiyecek") acts.push(_t`<button class="btn small primary" data-act="eat" data-id="${esc(selId)}">Ye (+${it.satiety} tokluk)</button>`);
+    if (it.kind === "Yiyecek") acts.push(GAME_ITEMS[selId]?.besin ? _t`<button class="btn small primary" data-act="eat" data-id="${esc(selId)}">Ye (+${it.satiety} tokluk, besleyici)</button>` : _t`<button class="btn small primary" data-act="eat" data-id="${esc(selId)}">Ye (+${it.satiety} tokluk)</button>`);
     if (it.heal) acts.push(_t`<button class="btn small primary" data-act="heal" data-id="${esc(selId)}">Yarayı sar (+${Math.round(healPower(cfg, s, selId))} can)</button>`);
     if (!equippedKey && it.kind !== "Çanta") acts.push(_t`<button class="btn small red" data-act="drop" data-id="${esc(selId)}">Bırak</button>`);
     const val = ITEM_VALUES[selId] ?? it.price; const gm = gearOf(selId);
     const where = gm.bow ? "yay" : gm.shield ? _t("kalkan · sol el") : gm.hands === 2 ? _t("iki elli") : gm.hands === 1 ? _t("tek elli") : gm.part ? ({ bas: _t("baş"), govde: _t("üst"), alt: "alt", el: "eller", taki: _t("takı") } as const)[gm.part] : "";
     const bon = Object.entries(gm.bonus ?? {}).map(([a, v]) => `${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`).join(", ");
-    const stats = [where, it.damage ? _t`hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? _t`koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? _t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? _t`değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? _t`ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? _t`koruma ${it.armor}` : "", it.capacity ? _t`${it.capacity} göz` : "", it.satiety ? _t`tokluk +${it.satiety}` : "",
+    const stats = [where, it.damage ? _t`hasar ${it.damage}` : "", (gm.armor ?? it.armor) ? _t`koruma ${gm.armor ?? it.armor}` : "", gm.dodge ? _t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}` : "", bon, val ? _t`değeri ~${val} bakır` : "", equippedKey?.startsWith("pouch") ? _t`ek bölme: +${pouchSlots(cfg, selId)} göz` : "", it.armor ? _t`koruma ${it.armor}` : "", it.capacity ? _t`${it.capacity} göz` : "", it.satiety ? _t`tokluk +${it.satiety}` : "", besinYazi(GAME_ITEMS[selId]?.besin) ? _t`gece gelişimi ${besinYazi(GAME_ITEMS[selId]?.besin)}` : "",
       it.kind === "Silah" && s.familiarity[selId] !== undefined ? _t`alışkınlık ${Math.round(s.familiarity[selId] ?? 0)}/100` : ""].filter(Boolean).join(" · ");
     // ne sağladığı: düz cümle; giyilmemişse şu an takılıyla fark
     const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
@@ -368,6 +369,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
     <div class="inv-tabs" role="tablist">${INV_TABS.map(x => { const n = x.id === "hepsi" ? st.length : st.filter(v => inTab(cfg, v.id, x.id)).length;
       return `<button role="tab" class="inv-tab ${tab === x.id ? "on" : ""}" data-act="invtab" data-id="${x.id}" aria-selected="${tab === x.id}">${x.name}<small>${n}</small></button>`; }).join("")}</div>
     <div class="grid">${cells || _t`<p class="muted tiny" style="grid-column:1/-1;margin:6px 0">Bu bölmede bir şey yok.</p>`}</div>
+    ${bugunBesin(s) ? _t`<p class="tiny blue" style="margin:4px 2px">Bugün besleyici yedin; bu gece gelişim: ${esc(bugunBesin(s))}.</p>` : ""}
     <section class="sec inv-detail">${detail}</section>
   </div>`;
 }
@@ -521,6 +523,7 @@ function saglarHtml(cfg: Config, s: GameState, id: string): string {
   for (const [a, v] of Object.entries(gm.bonus ?? {})) sag.push(`${cfg.attr.get(a)?.name ?? a} ${v > 0 ? "+" : ""}${v}`);
   if (it.damage) sag.push(_t`vuruş ${it.damage}`);
   if (it.satiety) sag.push(_t`tokluk +${it.satiety}`);
+  if (besinYazi(GAME_ITEMS[id]?.besin)) sag.push(_t`gece gelişimi ${besinYazi(GAME_ITEMS[id]?.besin)}`);
   if (it.capacity) sag.push(_t`${it.capacity} göz`);
   let fark = ""; const yer = gm.part && gm.part !== "taki" ? ({ bas: "head", govde: "armor", alt: "legs", el: "hands" } as const)[gm.part] : undefined;
   if (yer) { const o = s.equipped[yer]; const d = kor - (o ? gearOf(o).armor ?? itemInfo(cfg, o).armor ?? 0 : 0); fark = o ? _t` (şu an ${itemInfo(cfg, o).name}: ${d === 0 ? _t("aynı") : d > 0 ? "+" + d + " fazla" : -d + " eksik"})` : _t(" (o yerin boş)"); }
