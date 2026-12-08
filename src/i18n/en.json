@@ -5036,5 +5036,18 @@
 " Bağ: ağaçtan sana.": " Link: tree to you.",
 "Barikatı sürükleyerek çiz; dokunursan kalkar.": "Drag to draw a barricade; tap it to remove.",
 "Duvarı haritaya çiz.": "Draw the wall on the map.",
-"Kahramandan ileri sürükle, bırak.": "Drag forward from the hero, let go."
+"Kahramandan ileri sürükle, bırak.": "Drag forward from the hero, let go.",
+"Bağ: kuleye, sonra ağaca dokun.": "Link: tap the tower, then the tree.",
+"Bağ: ağaca, sonra kuleye dokun.": "Link: tap the tree, then the tower.",
+" Bağ: sana, sonra ağaca dokun.": " Link: tap yourself, then the tree.",
+" Bağ: ağaca, sonra sana dokun.": " Link: tap the tree, then yourself.",
+"Bağ: kendine, sonra ağaca dokun.": "Link: tap yourself, then the tree.",
+"Bağ: ağaca, sonra kendine dokun.": "Link: tap the tree, then yourself.",
+"Isı nereye aksın? Gideceği şeye dokun.": "Where should the heat flow? Tap where it goes.",
+" Isı nereye aksın? Gideceği şeye dokun.": " Where should the heat flow? Tap where it goes.",
+"Bağı çöz": "Undo link",
+"<div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:22px\">{0}</span><span class=\"hpbar\">{1} · {2} sn</span></div>{3}{4}\n        <div class=\"row\"><button class=\"btn primary\" data-b=\"cast\" {5}>Büyüyü yap</button><button class=\"btn\" data-b=\"cancel\">Vazgeç</button>{6}</div>": "<div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:22px\">{0}</span><span class=\"hpbar\">{1} · {2} s</span></div>{3}{4}\n        <div class=\"row\"><button class=\"btn primary\" data-b=\"cast\" {5}>Cast the spell</button><button class=\"btn\" data-b=\"cancel\">Never mind</button>{6}</div>",
+"<button class=\"btn small\" data-b=\"bag-coz\" style=\"color:#7A2E1A\">Bağı çöz</button>": "<button class=\"btn small\" data-b=\"bag-coz\" style=\"color:#7A2E1A\">Undo link</button>",
+"<span class=\"hand\">{0}</span><button class=\"btn small\" data-s=\"disarm\">Vazgeç</button>{1}": "<span class=\"hand\">{0}</span><button class=\"btn small\" data-s=\"disarm\">Cancel</button>{1}",
+"<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Bağı çöz</button>": "<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Undo link</button>"
 }

@@ -1,7 +1,7 @@
 // Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
 import { _t, yerel } from "../i18n";
 import { scavDugumler, scavBagKur, scavBagDenetle, KAT_BIRIM } from "../engine/scavenge";
-import { cevreAcik, bagSiniri, CINS, bagBirak, type Dugum } from "../engine/bag";
+import { cevreAcik, bagSiniri, CINS, bagDokun, type Dugum } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
 import { kilitliHtml } from "../engine/magic";
 import { dropBait } from "../engine/scavenge";
@@ -139,8 +139,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const pauseEl = el.querySelector<HTMLElement>("#scPause")!; const tip = el.querySelector<HTMLElement>("#scTip")!;
   { const rl = siteRule(site); const lvl = n.level > 1 ? _t`Seviye ${n.level}${n.level % 5 === 0 ? _t(": bekçibaşı ve mühürlü sandık (ödül) var!") : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
   let dragD: { id: number; sx: number; side: 0 | 1 | -1 } | null = null;
-  // çevre bağı (bağ düğmesi yok): sudan/fıçıdan sürükle; kendinden başlamak için karakterine basılı tut. Sürüklerken zaman durur.
-  let bagDrag: { from: string; x: number; y: number } | null = null; let uzunBas = 0;   // karakterden sürükleyerek atılma
+  // çevre bağı (bağ düğmesi yok): iki şeye sırayla dokun (engine/bag.ts bagDokun); bir şey seçiliyken zaman durur.
+  let bagSec: string | undefined; let dokun: { id: number; x: number; y: number } | null = null;   // bağ için önce dokunulan şey; parmağın indiği yer   // karakterden sürükleyerek atılma
   let W = 300, H = 400, paused = false, raf = 0, ended = false, last = performance.now(); let shake = 0; let walkT = 0; let lastLockedMsg = 0;
   const bolts: BoltFx[] = []; const bimpacts: Impact[] = []; const boyalar: Boya[] = [];
   const cekisler: Cekis[] = [];   // bağlı büyünün güç çekişi (ui/bag-ciz.ts)
@@ -319,8 +319,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // ısı bağları; bağ kurarken bağlanabilen şeylerin halkaları (kural engine/bag.ts, çizim ui/bag-ciz.ts)
     { scavBagDenetle(n); const dg = scavDugumler(n); const bul = (id: string) => dg.find(q => q.id === id);
       for (const b of n.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) { const p1 = dugumEkran(a), p2 = dugumEkran(c); bagCizgisi(g, p1.x, p1.y, p2.x, p2.y, now, Math.max(0.8, sc() / 3)); } }
-      if (bagDrag) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) { const p = dugumEkran(d); dugumHalkasi(g, p.x, p.y, 6 * sc(), CINS[d.cins].tur, now, d.id === bagDrag.from); }
-      const bf = bagDrag ? bul(bagDrag.from) : undefined; if (bf && bagDrag) { const p1 = dugumEkran(bf); bagCizgisi(g, p1.x, p1.y, bagDrag.x, bagDrag.y, now, Math.max(0.8, sc() / 3), true); }
+      if (bagSec) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) { const p = dugumEkran(d); dugumHalkasi(g, p.x, p.y, 6 * sc(), CINS[d.cins].tur, now, d.id === bagSec); }
       cekisCiz(g, cekisler, now, Math.max(1, sc() / 3)); }
     // yolda küçük ödüller
     for (const d of n.drops) { const dx = X(d.x); if (dx < -20 || dx > W + 20) continue; const by = gy(d.floor) - 5 - Math.abs(Math.sin(now / 300 + d.id)) * 2.5; const sz = 6 * sc(); const key = d.kind === "coin" ? "" : "esya_" + (d.item ?? "ok"); const im = key ? img(key) : null;
@@ -599,30 +598,28 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const bagDugumu = (p: { x: number; y: number }) => scavDugumler(n).map(q => { const o = dugumEkran(q); return { q, d: Math.hypot(o.x - p.x, o.y - p.y) }; }).filter(o => o.d < Math.max(30, 8 * sc())).sort((a, b) => a.d - b.d)[0]?.q;
   cv.addEventListener("pointerdown", e => {
     const bagVar = cevreAcik(s) && !!(n.spell || n.spell2) && n.phase === "play" && !paused;
-    if (bagVar) {   // sudan, çamurdan ya da fıçıdan sürükle: bıraktığın şeye bağ (engine/bag.ts bagBirak)
-      const r = cv.getBoundingClientRect(); const p = { x: e.clientX - r.left, y: e.clientY - r.top }; const d = bagDugumu(p);
-      if (d && d.cins !== "ben") { bagDrag = { from: d.id, ...p }; try { cv.setPointerCapture(e.pointerId); } catch { /* yok */ } tip.hidden = false; tip.textContent = _t("Isının gideceği şeyde bırak."); sfx("tap"); return; }
-    }
+    if (bagVar) { const r = cv.getBoundingClientRect(); dokun = { id: e.pointerId, x: e.clientX - r.left, y: e.clientY - r.top }; try { cv.setPointerCapture(e.pointerId); } catch { /* yok */ } }
     if (n.phase !== "play" || paused || n.climbing) return; const r = cv.getBoundingClientRect(); const cx = X(n.px) + r.left, cy = gy(n.py) + r.top; const hh = 20 * sc();
     if (Math.abs(e.clientX - cx) > Math.max(40, 7 * sc()) || e.clientY < cy - hh * 1.15 || e.clientY > cy + 20) return;
     dragD = { id: e.pointerId, sx: e.clientX, side: 0 }; try { cv.setPointerCapture(e.pointerId); } catch { /* yok */ }
-    if (bagVar) { const r0 = cv.getBoundingClientRect(); const id = e.pointerId; clearTimeout(uzunBas);   // karakterine basılı tut: bağ senden başlar (buz için)
-      uzunBas = window.setTimeout(() => { if (dragD?.id === id && !dragD.side) { dragD = null; bagDrag = { from: "ben", x: X(n.px), y: gy(n.py) - 9 * sc() }; void r0; tip.hidden = false; tip.textContent = _t("Isının gideceği şeyde bırak."); sfx("tap"); } }, 380); }
   });
   cv.addEventListener("pointermove", e => {
-    if (bagDrag) { const r = cv.getBoundingClientRect(); bagDrag.x = e.clientX - r.left; bagDrag.y = e.clientY - r.top; return; }
     if (!dragD || e.pointerId !== dragD.id) return; const dx = e.clientX - dragD.sx; dragD.side = dx > 6 ? 1 : dx < -6 ? -1 : 0;
     if (Math.abs(dx) >= DASH_DRAG) { const dir = dx > 0 ? 1 : -1; dragD = null; if (dash(n, dir)) { sfx("whoosh"); buzz("light"); } else sfx("bad"); }
   });
   const dragEnd = (e: PointerEvent) => {
-    clearTimeout(uzunBas);
-    if (bagDrag) {
-      const rc = cv.getBoundingClientRect(); const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (!bagDrag) tip.hidden = true; }, 1600); };
-      const r = e.type === "pointercancel" ? bagBirak(undefined, undefined) : bagBirak(bagDrag.from, bagDugumu({ x: e.clientX - rc.left, y: e.clientY - rc.top })?.id); bagDrag = null; last = performance.now();
-      if (r.k === "kur") { const k = scavBagKur(s, n, r.a, r.b);
-        if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu: sıradaki büyün çevreden çeker.")); } else { sfx("bad"); say(k.neden); } }
-      else tip.hidden = true;
-      return;
+    const dk = dokun; dokun = null;
+    if (dk && dk.id === e.pointerId && e.type !== "pointercancel") {   // kısa dokunuş: bağ için iki şeye sırayla dokun
+      const rc = cv.getBoundingClientRect(); const p = { x: e.clientX - rc.left, y: e.clientY - rc.top };
+      if (Math.hypot(p.x - dk.x, p.y - dk.y) < 12) {
+        const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (!bagSec) tip.hidden = true; }, 1600); };
+        const buz = n.spell?.kind === "buz" || n.spell2?.kind === "buz";
+        const r = bagDokun(bagSec, bagDugumu(p), buz ? "buz" : "ates"); bagSec = undefined; last = performance.now();
+        if (r.k === "sec") { bagSec = r.id; dragD = null; tip.hidden = false; tip.textContent = _t("Isı nereye aksın? Gideceği şeye dokun."); sfx("tap"); return; }
+        if (r.k === "kur") { const k = scavBagKur(s, n, r.a, r.b); if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu: sıradaki büyün çevreden çeker.")); } else { sfx("bad"); say(k.neden); } return; }
+        if (r.k === "birak") { tip.hidden = true; sfx("tap"); return; }
+        tip.hidden = true;
+      }
     }
     if (dragD && e.pointerId === dragD.id) dragD = null; };
   cv.addEventListener("pointerup", dragEnd); cv.addEventListener("pointercancel", dragEnd);
@@ -662,7 +659,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   }
   const loop = (now: number) => {
     const real = Math.min(0.1, (now - last) / 1000); last = now;
-    if (!paused && !bagDrag && n.phase === "play") stepScav(n, real);
+    if (!paused && !bagSec && n.phase === "play") stepScav(n, real);
     harabeSteps(!paused && n.moving && !n.climbing);
     popFx(); shake = Math.max(0, shake - 0.5);
     if (n.phase === "over") { end(); return; }
