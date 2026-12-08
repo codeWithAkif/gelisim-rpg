@@ -1,3 +1,4 @@
+import { haritaOf } from "../src/engine/harita-uret";
 // Av: hikâyeden bağımsız, vahşi yerde istediğin zaman kurtlarla dövüşmek.
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
@@ -7,7 +8,7 @@ import { HUNTS } from "../src/content/hunt";
 import { MAPS } from "../src/content/world";
 
 test("av: vahşi yerlerde görünür; oradayken ve dinçken açık, uzaktayken ya da yorgunken kapalı; haritalar var", () => {
-  for (const [id, h] of Object.entries(HUNTS)) { expect(MAPS[h.map]).toBeTruthy(); expect(h.foes.length).toBeGreaterThan(0); void id; }
+  for (const [id, h] of Object.entries(HUNTS)) { expect(haritaOf(h.map).rows.length).toBeGreaterThan(0); expect(h.foes.length).toBeGreaterThan(0); void id; }
   const s = newGame(cfg, 1); s.location = "koru"; s.energy = 90;
   expect(placeActions(cfg, s, "koru").some(x => x.act === "av")).toBe(false);                // ilk kavgadan önce av görünmez
   s.story.reached.push("suru");

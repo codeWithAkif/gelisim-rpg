@@ -1,5 +1,6 @@
 // Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler.
 // Motor her eylemde olay üretir; burada sırayla canlandırılır, bitince panel güncellenir.
+import { haritaOf } from "../engine/harita-uret";
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -39,7 +40,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
 
   const el = document.createElement("div");
   el.className = "battle"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Savaş"));
-  el.innerHTML = _t`<div class="battle-top"><h2>${esc(MAPS[sc.mapId]?.name ?? _t("Savaş"))}</h2><span class="hand" id="bInfo"></span></div>
+  el.innerHTML = _t`<div class="battle-top"><h2>${esc(haritaOf(sc.mapId)?.name ?? _t("Savaş"))}</h2><span class="hand" id="bInfo"></span></div>
     <div class="battle-canvas"><canvas aria-label="Savaş haritası"></canvas><button class="map-help" id="bHelp" aria-label="Harita işaretleri">?</button></div>
     <div class="battle-panel" id="bPanel"></div>`;
   document.body.appendChild(el);
