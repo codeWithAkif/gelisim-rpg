@@ -5,17 +5,24 @@ type RGB = [number, number, number];
 const hex = (h: string): RGB => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)) as RGB;
 const css = (c: RGB) => `rgb(${c.map(v => Math.round(v)).join(",")})`;
 const mix = (a: RGB, b: RGB, t: number): RGB => [0, 1, 2].map(i => a[i] + (b[i] - a[i]) * t) as RGB;
-/** Üç duraklı renk: gündüz → alacakaranlık (0.45) → gece. */
+/** Yazı rengi bu karanlıkta açığa döner. */
+const ACIK_YAZI = 0.55;
+/** Üç duraklı renk: gündüz → alacakaranlık (0.45) → gece.
+ *  Yazı açığa dönerken kâğıt orta kahverengide kalmasın (soluk yazı, göz alan bulanık ton):
+ *  koyu yazı varken kâğıt açık kalır, açık yazıya geçince kâğıt bir anda koyu tona iner. */
 function ramp(day: string, dusk: string, night: string, d: number): string {
   const D = hex(day), K = hex(dusk), N = hex(night);
-  return css(d < 0.45 ? mix(D, K, d / 0.45) : mix(K, N, (d - 0.45) / 0.55));
+  if (d < 0.45) return css(mix(D, K, d / 0.45));
+  const t = d < ACIK_YAZI ? (d - 0.45) / (ACIK_YAZI - 0.45) * 0.1 : 0.55 + (d - ACIK_YAZI) / (1 - ACIK_YAZI) * 0.45;
+  return css(mix(K, N, t));
 }
 const two = (day: string, night: string, d: number) => css(mix(hex(day), hex(night), d));
 
 /** 0 = tam gündüz, 1 = tam gece. minute: 06:00'dan beri geçen dakika. */
 export function darkness(minute: number): number {
   const h = 6 + minute / 60;
-  if (h < 7) return 0.6 * (7 - h);
+  // şafak: uyanınca sıcak, okunur bir sabah ışığı (koyu yazı), bir saatte gündüze açılır
+  if (h < 7) return 0.4 * (7 - h);
   if (h < 17.5) return 0;
   if (h < 20.5) return (h - 17.5) / 3 * 0.85;
   return Math.min(1, 0.85 + (h - 20.5) / 1.5 * 0.15);
@@ -46,7 +53,7 @@ export function applyDaylight(minute: number) {
   r.setProperty("--paper-2", ramp("#E1D5B8", "#BC9A76", "#1C1E26", d));
   r.setProperty("--paper-edge", ramp("#CDBE9A", "#A8845F", "#33353F", d));
   // yazı rengi, kâğıt orta tona inince açığa döner (okunurluk)
-  const light = d >= 0.55;
+  const light = d >= ACIK_YAZI;
   r.setProperty("--ink", light ? two("#D9D2BE", "#ECE5D2", (d - 0.55) / 0.45) : "#2A2722");
   r.setProperty("--ink-soft", light ? "#CFC8B5" : two("#5B5447", "#3E3830", d / 0.55));
   r.setProperty("--pencil", light ? "#B3AD9D" : two("#8B8270", "#6E624E", d / 0.55));
