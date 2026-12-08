@@ -68,7 +68,7 @@ describe("dört sahnenin çevresi", () => {
       for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (b.tiles[y][x] !== "cayir" || (x === e.x && y === e.y)) b.tiles[y][x] = "cayir";
       p.x = e.x; p.y = Math.min(b.h - 1, e.y + 2); if (p.y === e.y) p.y = Math.max(0, e.y - 2); return { s, b, e, p }; };
     const a = mk(); const ma = a.s.mana; castSpell(cfg, a.s, a.b, "ates_topu", a.e.x, a.e.y); const duz = 999 - a.e.hp; expect(a.s.mana).toBeLessThan(ma);
-    const c = mk(); const ax = c.p.x === 0 ? 1 : c.p.x - 1; c.b.tiles[c.p.y][ax] = "agac"; const gx = ax === 1 ? 2 : ax - 1; const gy = c.p.y; c.b.tiles[gy][gx] = "su";
+    const c = mk(); const yon = c.p.x + 2 < c.b.w ? 1 : -1; const ax = c.p.x + yon; c.b.tiles[c.p.y][ax] = "agac"; const gx = ax + yon; const gy = c.p.y; c.b.tiles[gy][gx] = "su";
     const ids = hexDugumler(c.b).map(d => d.id);
     expect(ids).toContain(`${ax},${c.p.y}`);
     expect(hexBagKur(c.s, c.b, `${ax},${c.p.y}`, "ben")).toEqual({ ok: true }); expect(hexBagKur(c.s, c.b, `${gx},${gy}`, `${ax},${c.p.y}`)).toEqual({ ok: true });

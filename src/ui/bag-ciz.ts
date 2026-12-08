@@ -39,3 +39,24 @@ export function kiragi(c: CanvasRenderingContext2D, x: number, y: number, r: num
     for (let j = 0; j < 3; j++) { const a = j * Math.PI / 3; c.beginPath(); c.moveTo(px - Math.cos(a) * s, py - Math.sin(a) * s); c.lineTo(px + Math.cos(a) * s, py + Math.sin(a) * s); c.stroke(); } }
   c.restore();
 }
+/** Üstten bakışlı sahnelerin (barikat, nöbet) çevre nesneleri: ağaç, ot, yalak suyu, kaya, kar yığını. k: birim başına piksel. */
+export function cevreNesnesi(c: CanvasRenderingContext2D, cins: string, x: number, y: number, k: number, donmus: boolean, tukendi: boolean) {
+  c.save(); c.lineWidth = 1.2; c.strokeStyle = "rgba(42,39,34,.75)";
+  if (cins === "agac") {
+    c.fillStyle = "rgba(42,39,34,.18)"; c.beginPath(); c.ellipse(x + k, y + k * 0.6, k * 5, k * 2.2, 0, 0, TAU); c.fill();
+    c.fillStyle = "#6B4A2E"; c.fillRect(x - k * 0.6, y - k * 3, k * 1.2, k * 3);
+    c.fillStyle = donmus ? "#C9D8E0" : "#6E8F4E"; for (let i = 0; i < 4; i++) { c.beginPath(); c.arc(x + titre(i, 2) * k * 4, y - k * 5 + titre(i, 5) * k * 3, k * 2.6, 0, TAU); c.fill(); c.stroke(); }
+  } else if (cins === "ot") {
+    c.strokeStyle = donmus ? "#8FAFC0" : "#6E7C3C"; c.lineWidth = 1.4;
+    for (let i = 0; i < 9; i++) { const px = x + titre(i, 1) * k * 7, py = y + titre(i, 4) * k * 3; c.beginPath(); c.moveTo(px, py); c.lineTo(px - k * 0.6, py - k * 2.4); c.moveTo(px, py); c.lineTo(px + k * 0.7, py - k * 2.1); c.stroke(); }
+  } else if (cins === "su") {
+    c.fillStyle = "#8A6A44"; c.beginPath(); c.ellipse(x, y, k * 5.2, k * 2.8, 0, 0, TAU); c.fill(); c.stroke();
+    c.fillStyle = tukendi ? "rgba(141,179,191,.25)" : "#8DB3BF"; c.beginPath(); c.ellipse(x, y - k * 0.3, k * 4.2, k * 2, 0, 0, TAU); c.fill();
+  } else if (cins === "kaya") {
+    c.fillStyle = tukendi ? "#C9BFAE" : "#A9A08C"; for (let i = 0; i < 3; i++) { c.beginPath(); c.ellipse(x + (i - 1) * k * 2.4, y - (i % 2) * k, k * 2.4, k * 1.7, 0, 0, TAU); c.fill(); c.stroke(); }
+  } else if (cins === "kar") {
+    c.fillStyle = tukendi ? "#A08A66" : "#F4F7F9"; c.beginPath(); c.ellipse(x, y, k * 5, k * 2.6, 0, 0, TAU); c.fill(); c.stroke();
+  }
+  if (donmus) kiragi(c, x, y - (cins === "agac" ? k * 4 : 0), k * 4);
+  c.restore();
+}
