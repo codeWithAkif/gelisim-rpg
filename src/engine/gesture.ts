@@ -159,3 +159,18 @@ export function spellRunes(cfg: Config, sources: string[]): string[] {
 }
 /** Rün dizisinden büyü kalitesi: en zayıf halka belirler. */
 export function castQuality(scores: number[]): number { return scores.length ? Math.min(...scores) : 0; }
+
+/* ---------- el gösterimi: ilk kez görülen hareketin örneği ----------
+ * Oyun durur, bir el doğru hareketi tekrar tekrar çizer. Örnekler oyunun kendi ölçüsüyle doğru sayılır
+ * (tests/gesture.test.ts): gösterilen kaydırma, aynı anda yapılsa iyi kaçış ya da açıktan geçen kesik olur.
+ */
+/** Kaçış örneği: oyuncudan (cx,cy) atılışa dik, yana doğru boy uzunluğunda kaydırma. from: kurdun geldiği yön (derece). */
+export function ornekKacis(from: number, cx: number, cy: number, boy: number): [P, P] {
+  const a = ((from + 180 + 90) % 360) * Math.PI / 180;
+  return [{ x: cx - Math.cos(a) * boy * 0.15, y: cy - Math.sin(a) * boy * 0.15, t: 0 }, { x: cx + Math.cos(a) * boy * 0.85, y: cy + Math.sin(a) * boy * 0.85, t: 180 }];
+}
+/** Kesik örneği: (x,y)'deki açığın içinden çapraz geçen kesik. */
+export function ornekKesik(x: number, y: number, boy: number): [P, P] {
+  const dx = boy * 0.46, dy = boy * 0.2;
+  return [{ x: x - dx, y: y - dy, t: 0 }, { x: x + dx, y: y + dy, t: 160 }];
+}

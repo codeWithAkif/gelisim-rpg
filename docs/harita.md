@@ -105,16 +105,16 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   FoeKind:4, FoeKindDef:5, FOE_KINDS:16, rollKind:23, withKind:29, kindArt:34, kindSheet:35, kindAttack:37, STRIKE_TIME:39, WOLF_BODY:41, stillHeight:43, sheetHeight:45
 - **gear.ts** (97 satır) — Kuşam: baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), yay. İki elli silah sol eli de kaplar. Yay ayrı yuvadadır: kılıçla birlikte t
   GearSlot:12, WEAR_SLOTS:13, HAND_SLOTS:14, SLOT_NAMES:15, gearOf:19, isTwoHanded:28, wornIds:29, totalArmor:34, totalDodge:40, gearBonus:42, WeaponSet:46, honeMul:50, weaponSet:51, hasBow:65, slotsFor:68, equipGear:79, unequipGear:91, normalizeGear:93
-- **gesture.ts** (162 satır) — Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma. Noktalar ekran pikseli; t milisaniye.
-  P:6, pathLength:9, Swipe:14, swipeOf:16, angleDiff:22, dirScore:24, strokeHits:36, slashScore:45, RUNES:57, ELEMENT_RUNES:72, FORM_RUNES:73, runeScore:100, girdapSkoru:116, recognize:144, spellRunes:150, castQuality:161
+- **gesture.ts** (177 satır) — Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma. Noktalar ekran pikseli; t milisaniye.
+  P:6, pathLength:9, Swipe:14, swipeOf:16, angleDiff:22, dirScore:24, strokeHits:36, slashScore:45, RUNES:57, ELEMENT_RUNES:72, FORM_RUNES:73, runeScore:100, girdapSkoru:116, recognize:144, spellRunes:150, castQuality:161, ornekKacis:168, ornekKesik:173
 - **haydut.ts** (57 satır) — Haydut yatakları: dolu yatak yanından geçen kervan yollarına sık pusu kurar ve ağır basar. Basıp boşaltırsan KAMP_DOLMA gün sonra yeniden dolar. Saf kural dosya
   kampDolu:15, kampKalan:17, yolKamplari:19, yolDoluluk:21, pusuCarpan:26, gucCarpan:28, acikKamplar:31, kampAt:32, baskinYapilir:34, kampDusman:43, kampBosalt:48
 - **hazirlik.ts** (33 satır) — Köyün hazırlıkları (Bölüm 1, büyüsüz dönem): Taşpınar'daki ayak işleri kurtlara karşı kalıcı bir hazırlık bırakır. Güçsüz başlayan oyuncu büyü gelmeden önce eme
   HazirlikId:8, Hazirlik:9, HAZIRLIKLAR:10, BASKINLAR:18, BILEME_KAT:20, isinHazirligi:25, hazirlik:26, hazirlikVar:27, hazirliklar:28, bilemePay:30, tahtaKazik:32
 - **healing.ts** (29 satır) — Yara bakımı: sargı bezi, merhem gibi eşyalar canı doldurur (DOM yok).
   healOf:10, aidMul:12, HERBAL:14, herbMul:15, healPower:17, restHealBonus:19, useHeal:21
-- **ilk-kavga.ts** (60 satır) — Açılış kavgası: dağ yolunda, akşam sisinde kurtlar. Oyunun ilk dakikası; kazanılmaz. Oyuncu elindeki tek şeyle, çobanın değneğiyle dövüşür: atılan kurttan yana 
-  KavgaAdim:9, KAVGA:11, ISIRIK:22, BASARI:24, Kavga:26, kavgaBaslat:27, siradaki:28, onceSatir:30, kavgaIsle:36, sonSatir:53, kavgaIz:59
+- **ilk-kavga.ts** (62 satır) — Açılış kavgası: dağ yolunda, akşam sisinde kurtlar. Oyunun ilk dakikası; kazanılmaz. Oyuncu elindeki tek şeyle, çobanın değneğiyle dövüşür: atılan kurttan yana 
+  KavgaAdim:9, KAVGA:11, ISIRIK:22, BASARI:24, Kavga:26, kavgaBaslat:27, siradaki:28, gosterimVar:30, onceSatir:32, kavgaIsle:38, sonSatir:55, kavgaIz:61
 - **inventory.ts** (151 satır) — Çanta: göz sayısı kuşanılan çantaya bağlı; eşyalar yığın hâlinde göz kaplar. Kuşanılan silah, giysi ve çanta göz kaplamaz.
   ItemInfo:12, itemInfo:13, DEFAULT_BAG:20, bagOf:21, POUCH_SHARE:23, pouchSlots:24, pouchesOf:25, capacity:26, attachPouch:32, detachPouch:40, InvTab:48, INV_TABS:49, turAdi:58, inTab:59, Stack:62, stacks:63, slotsUsed:73, addItem:76, removeItem:88, freeCount:93, equip:97, unequip:116, drop:122, buy:127, craftCheck:138, craftById:143, completeCraft:145
 - **journey.ts** (179 satır) — Yolculuk haritada gerçek zamanlı ama sıkıştırılmış ilerler: oyunda 1 saatlik yol ≈ 10 sn. Oyun saati yolun gerçek süresi kadar ilerler. Yolda sürprizler çıkar; 
@@ -232,11 +232,11 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gesture-view.ts** (410 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
-  FoeArt:65, foeArt:66, slashPrompt:85, dodgePrompt:165, runePrompt:228, castDrawPrompt:269, pushPrompt:322, bowPrompt:352
+- **gesture-view.ts** (445 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
+  FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387
 - **guide.ts** (32 satır) — İlk girişte öğüt: konuşanın portresi, sayfa sayfa kısa cümleler, en sonda "Başla". Bir kez gösterilir (s.story.flags.ogretici_<anahtar>); sonra doğrudan oyuna g
   withGuide:10
-- **ilk-kavga-view.ts** (45 satır) — Açılış kavgası ekranı: sahnenin içinde, savaştaki aynı parmak hareketleriyle (kaç, kes) oynanır. Kural ve satırlar engine/ilk-kavga.ts içinde; burada yalnız sır
+- **ilk-kavga-view.ts** (47 satır) — Açılış kavgası ekranı: sahnenin içinde, savaştaki aynı parmak hareketleriyle (kaç, kes) oynanır. Kural ve satırlar engine/ilk-kavga.ts içinde; burada yalnız sır
   KavgaOpts:9, playKavga:20
 - **intro.ts** (35 satır) — Giriş görselleri: çizilmiş sahne görseli varsa o, yoksa titrek çizgili eskiz (ana menüde kullanılır). Oyunun açılışı artık sahne olarak oynar: content/scenes.ts
   art:7

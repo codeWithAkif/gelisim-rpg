@@ -26,6 +26,8 @@ export const BASARI = 0.55;
 export interface Kavga { i: number; nefes: number; kurt: number; geri: number; isirik: number; bitti: boolean }
 export const kavgaBaslat = (): Kavga => ({ i: 0, nefes: 1, kurt: 1, geri: 0, isirik: 0, bitti: false });
 export const siradaki = (k: Kavga): KavgaAdim | undefined => k.bitti ? undefined : KAVGA[k.i];
+/** Hareketin türü ilk kez geliyorsa oyun durur ve el gösterimi çıkar (ilk kaçış, ilk vuruş). */
+export const gosterimVar = (k: Kavga): boolean => { const a = siradaki(k); return !!a && KAVGA.findIndex(b => b.k === a.k) === k.i; };
 /** Adımdan önce çıkan kısa satır (yeni kurt geldiyse onu söyler). */
 export function onceSatir(k: Kavga): string | undefined {
   const a = siradaki(k); if (!a) return undefined;

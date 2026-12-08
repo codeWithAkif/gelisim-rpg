@@ -906,3 +906,20 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .dv-slot.lock { opacity: .25; border-style: dotted; }
 .dv-slot.sel { box-shadow: 0 0 0 3px var(--red); }
 .dv-canvas { width: 100%; max-width: 280px; height: 190px; touch-action: none; border: 2px dashed var(--ink-soft); border-radius: 10px; background: rgba(255,255,255,.4); display: block; margin: 6px auto; }
+/* el gösterimi: ilk kez görülen hareketten önce oyun durur, bir el doğru hareketi çizer (gesture-view showDemo) */
+.gx-demo { position: absolute; inset: 0; z-index: 4; background: rgba(234,224,200,.55); border-radius: 6px; cursor: pointer; touch-action: none; }
+.gx-demo-yol { position: absolute; inset: 0; overflow: visible; }
+.gx-demo-yol > path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: gxDemoYol 1.8s ease-in-out infinite; opacity: .8; }
+.gx-demo-el { position: absolute; left: 0; top: 0; z-index: 1; animation: gxDemoEl 1.8s ease-in-out infinite; pointer-events: none; }
+.gx-demo-el .gx-el { display: block; margin: -5px 0 0 -18px; filter: drop-shadow(2px 2px 0 rgba(42,39,34,.25)); }
+.gx-demo-alt { align-self: stretch; margin-top: 4px; display: flex; gap: 8px; align-items: center; background: var(--paper); border: 1.5px solid var(--ink); border-radius: 10px 4px 10px 4px; padding: 5px 6px 5px 10px; }
+.gx-demo-yazi { flex: 1; font-size: 19px; line-height: 1.1; color: var(--ink); }
+.gx-demo-tamam { flex: none; padding: 6px 12px; }
+@keyframes gxDemoEl {
+  0% { transform: translate(var(--ax), var(--ay)) scale(1.25); opacity: 0; }
+  14% { transform: translate(var(--ax), var(--ay)) scale(1); opacity: 1; }
+  62% { transform: translate(var(--bx), var(--by)) scale(1); opacity: 1; }
+  80%, 100% { transform: translate(var(--bx), var(--by)) scale(1.15); opacity: 0; }
+}
+@keyframes gxDemoYol { 0%, 14% { stroke-dashoffset: 1; opacity: .8; } 62% { stroke-dashoffset: 0; opacity: .8; } 80%, 100% { stroke-dashoffset: 0; opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .gx-demo-yol > path { animation: none; stroke-dashoffset: 0; } }

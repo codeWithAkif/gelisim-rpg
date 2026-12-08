@@ -1,6 +1,6 @@
 // Açılış kavgası: kazanılmaz; iyi oynayan sona kadar dayanır ve kurt püskürtür, kötü oynayan erken düşer.
 import { test, expect } from "vitest";
-import { KAVGA, ISIRIK, kavgaBaslat, siradaki, kavgaIsle, sonSatir, kavgaIz, onceSatir } from "../src/engine/ilk-kavga";
+import { KAVGA, ISIRIK, kavgaBaslat, siradaki, kavgaIsle, sonSatir, kavgaIz, onceSatir, gosterimVar } from "../src/engine/ilk-kavga";
 
 const oyna = (q: (i: number) => number) => { const k = kavgaBaslat(); let n = 0; while (siradaki(k)) { onceSatir(k); expect(kavgaIsle(k, q(n++)).length).toBeGreaterThan(0); } return { k, n }; };
 
@@ -24,4 +24,10 @@ test("yarım kaçış yarım ısırık sayar; sıra kısa (ilk dakika: en çok o
   const k = kavgaBaslat(); kavgaIsle(k, 0.3); expect(k.nefes).toBeCloseTo(1 - ISIRIK / 2); expect(k.isirik).toBe(0);
   expect(KAVGA.length).toBeLessThanOrEqual(10); expect(KAVGA[0].k).toBe("kac");
   expect(KAVGA[KAVGA.length - 1].k).toBe("kac");
+});
+
+test("el gösterimi yalnız ilk kaçışta ve ilk vuruşta çıkar", () => {
+  const k = kavgaBaslat(); const goster: string[] = [];
+  while (siradaki(k)) { if (gosterimVar(k)) goster.push(siradaki(k)!.k); kavgaIsle(k, 1); }
+  expect(goster).toEqual(["kac", "vur"]);
 });
