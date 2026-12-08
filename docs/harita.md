@@ -262,7 +262,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:122, openScavHub:641
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (702 satır)
+- **screens.ts** (705 satır)
   UiState:50, gainList:57, Vital:67, vitals:68, Alert:79, alerts:80, DARK_WARN_MIN:93, timeNote:95, statusBar:104, nextCard:130, defterScreen:138, vucutScreen:261, cantaScreen:294, calisScreen:376, sessionSheet:422, KIND_NAMES:472, gorevlerPage:476, pazarSection:529, runeSvg:600
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
