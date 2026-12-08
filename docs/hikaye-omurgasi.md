@@ -68,7 +68,7 @@ Kalın olanlar yeni; her biri bir büyük seçim taşır ve seçim finalde geri 
 | Açılış kavgası: kurt göğsüme basar, ısırmaz, bekler; ısırık yanmaz, donar | Kurtlar garip | Kurtlar borcun peşinde; soğuk oyuncudan |
 | "Üç gündür dağdan iniyorum." / Hasan: "Üç gecedir gözüme uyku girmiyor." | İki ayrı bilgi | Kırağı oyuncuyla birlikte geldi |
 | Hasan: "Bunu bir kez görmüştüm. On iki yıl önce, bir kış." | Eski bir felaket | Oyuncu çocukken buradaydı |
-| Eşme: "Seni bir yerden tanıyor gibiyim." | Anneye benziyor | Çocukken yüzünü görmüştü |
+| Esme: "Seni bir yerden tanıyor gibiyim." | Anneye benziyor | Çocukken yüzünü görmüştü |
 | Kırağı oyuncunun sırtını verdiği duvarda | Tesadüf | Soğuk oyuncudan çekiliyor |
 | Hasan: "Bu kurtlar aç değil. Bir şeyin peşindeler." | Kuzeydeki bir güç | Oyuncunun borcunun peşindeler |
 | Kor taşı avuçta ısınıp soğuyor | Taş garip | Isı oyuncuya geçiyor |
@@ -83,7 +83,7 @@ Kalın olanlar yeni; her biri bir büyük seçim taşır ve seçim finalde geri 
 | Annem (Leyla) | Çocuğunu ve ülkeyi aynı anda kurtarmak | Çocuğunun yüzüne bakıp gerçeği söylemekten | Yangının hesabını kendisinin yazdığını | Planını bırakır, seçimi çocuğuna bırakır |
 | Defterin sesi | Planı tamamlamak | Hiçbir şeyden; o bir hesap | Kendisinin bir kopya olduğunu | Oyuncu onu siler ya da korur (Faz 8) |
 | Hasan | Sürüsünü korumak | Kuzu kaybetmekten, eski kıştan | O kışı hatırladığını | Gerçeği öğrenince yine de oyuncuya kapısını açar |
-| Muhtar Eşme | Köyü dedikodudan ve Lonca'dan korumak | Lonca'nın köye gelmesinden | Annemi ve çocuğu o kış köyden çıkardığını | Bölüm 4'ten sonra oyuncuya köyün anahtarını verir |
+| Muhtar Esme | Köyü dedikodudan ve Lonca'dan korumak | Lonca'nın köye gelmesinden | Annemi ve çocuğu o kış köyden çıkardığını | Bölüm 4'ten sonra oyuncuya köyün anahtarını verir |
 | Şifacı Zehra | Annemin emanetini doğru zamanda vermek | Erken söylerse çocuğun kaçmasından | Mektubun gerçek anlamını | Sırrını açar, bedelini köyle paylaşır |
 | Hancı Yaren | Kızını geri almak | Kızının saçının gelmediği aydan | Arabaları işaretlediğini, annemin mektuplarını taşıdığını | Hem hain hem postacı; kızını kurtaran oyuncuya borçlanır |
 | Tüccar Selim | Kâr ve dürüst bir hesap | Loncanın onu silmesinden | Annemin Sungur'la çalıştığını bildiğini | İlk kez bir şeyi kârsız yapar |
