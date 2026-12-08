@@ -1,5 +1,5 @@
 // Nöbette köyden gelen yardım: defter sayfası dolunca biri koşarak kuleye gelir ve bir şey getirir
-// (Hasan büyü tomarı, Eşme kazık, Kemal ok…). Kartın kuralı engine/nobet.ts içinde; burada kim, ne getirir.
+// (Hasan büyü tomarı, Esme kazık, Kemal ok…). Kartın kuralı engine/nobet.ts içinde; burada kim, ne getirir.
 import { _t } from "../i18n";
 export type YardimRol = "coban" | "muhtar" | "demirci" | "sifaci" | "usta" | "buyu";
 /** Her kart: getireni hangi rolden, getirdiği şey (kısa, "getirdim" cümlesine girer). */
@@ -31,7 +31,7 @@ export const GETIRILEN: Record<string, { rol: YardimRol; ne: string }> = {
 };
 /** Nöbet yerine göre kim gelir. */
 export const YARDIMCILAR: Record<string, Record<YardimRol, string>> = {
-  yayla: { coban: _t("Hasan"), muhtar: _t("Eşme"), demirci: _t("Kemal"), sifaci: _t("Zehra"), usta: _t("Nuri"), buyu: _t("Hasan") },
+  yayla: { coban: _t("Hasan"), muhtar: _t("Esme"), demirci: _t("Kemal"), sifaci: _t("Zehra"), usta: _t("Nuri"), buyu: _t("Hasan") },
   karacam_han: { coban: _t("Han seyisi"), muhtar: _t("Yaren"), demirci: _t("Lonca çırağı"), sifaci: _t("Yaren"), usta: _t("Selim"), buyu: _t("Selim") },
   ayaz_mutfak: { coban: _t("Kale avcısı"), muhtar: _t("Gülizar"), demirci: _t("Kale demircisi"), sifaci: _t("Gülizar"), usta: _t("Kale avcısı"), buyu: _t("Gülizar") },
   ardic_kul: { coban: _t("Kül Ana'nın torunu"), muhtar: _t("Kül Ana"), demirci: _t("Kül çırağı"), sifaci: _t("Kül Ana"), usta: _t("Kül çırağı"), buyu: _t("Kül Ana") },
