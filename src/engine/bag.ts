@@ -74,12 +74,15 @@ export function bagKur(s: GameState, ag: BagAg, dugumler: Dugum[], a: string, b:
 export const ad = (d: Dugum) => d.ad ?? CINS[d.cins].ad;
 /** Bir düğüme dokunan bağları söker (kaynak tükendi, düşman öldü). */
 export function bagSok(ag: BagAg, id: string) { ag.baglar = ag.baglar.filter(g => g.a !== id && g.b !== id); }
-/** Parmak bırakılınca ne olur (dört sahnede aynı): bir şeyden başka bir şeye sürüklersen bağ kurulur,
- *  bir şeye dokunup bırakırsan onun bağları çözülür, boşa bırakırsan vazgeçilir. */
-export type BagBirakma = { k: "kur"; a: string; b: string } | { k: "coz"; id: string } | { k: "iptal" };
+/** Bağ düğmesi yok (akif'in kuralı): büyü seçiliyken bir şeyden başka bir şeye sürüklemek bağ kurar.
+ *  Bağ bir düğümde başlar; senden başlayan sürükleme yalnız ısıyı dışarı veren büyüde (buz) bağdır, öbürlerinde atıştır. */
+export function bagBaslar(d: Dugum | undefined, kind: string | undefined): boolean {
+  return !!d && (d.cins !== "ben" || (!!kind && isiYonu(kind) === "disari"));
+}
+/** Parmak bırakılınca: başka bir şeyin üstünde bırakırsan bağ kurulur; aynı yerde ya da boşta bırakırsan sıradan atış/dokunuş olur. */
+export type BagBirakma = { k: "kur"; a: string; b: string } | { k: "yok" };
 export function bagBirak(from: string | undefined, to: string | undefined): BagBirakma {
-  if (!from || !to) return { k: "iptal" };
-  return from === to ? { k: "coz", id: from } : { k: "kur", a: from, b: to };
+  return from && to && from !== to ? { k: "kur", a: from, b: to } : { k: "yok" };
 }
 /** Sahnede artık olmayan düğümlerin bağlarını söker. */
 export function bagTemizle(ag: BagAg, dugumler: Dugum[]) { const v = new Set(dugumler.map(d => d.id)); ag.baglar = ag.baglar.filter(g => v.has(g.a) && v.has(g.b)); }
@@ -107,6 +110,8 @@ export interface Bedel {
   tukendi: boolean;
   /** Kaç bağ üstünden aktı. */
   uzunluk: number;
+  /** Isının izlediği yol, akış sırasıyla (ateşte uçtan sana, buzda senden uca): güç çekişi bunun üstünde gösterilir. */
+  yol: Dugum[]; yon: IsiYonu;
   metin: string;
 }
 /** Bağlı bir atışın bedelini öder: büyük kaynağı harcar, canlıysa dünyaya iz yazar. Sahne etkiyi (donma, tutuşma, düşmana hasar) kendi uygular. */
@@ -116,12 +121,13 @@ export function bedelOde(s: GameState, ag: BagAg, dugumler: Dugum[], kind: strin
   const d = dugumler.find(x => x.id === yol[yol.length - 1]); if (!d) { bagSok(ag, yol[yol.length - 1]); return null; }
   const tur = CINS[d.cins].tur; const etki: Etki = yon === "disari" ? "tutus" : isiBuyusu(kind) ? "don" : "kurur";
   let tukendi = false;
+  const akis = yol.map(id => dugumler.find(x => x.id === id)).filter((x): x is Dugum => !!x); if (yon === "ice") akis.reverse();
   if (tur === "buyuk" || tur === "yanici") { ag.kullanilan[d.id] = (ag.kullanilan[d.id] ?? 0) + 1; if (kalan(ag, d) <= 0) { tukendi = true; bagSok(ag, d.id); } }
   if (s.story) s.story.flags.cevre_ilk ??= s.day;
   if (tur === "canli") borcEkle(s, IZ_CANLI);
   if (tur === "dusman" && s.story) s.story.flags.don_ilk ??= s.day;   // bedeli düşmana yıkmak: Lonca'nın yasağı (eski DÖN bayrağı)
   ag.baglar = [];   // bağ tek atışlıktır: her büyüde yeniden kurulur (akif'in kuralı); göl/kaya yorgunluğu (kullanilan) kalır
-  return { dugum: d, tur, etki, tukendi, uzunluk: yol.length - 1, metin: bedelMetni(d, tur, etki, tukendi) };
+  return { dugum: d, tur, etki, tukendi, uzunluk: yol.length - 1, yol: akis, yon, metin: bedelMetni(d, tur, etki, tukendi) };
 }
 export function bedelMetni(d: Dugum, tur: DugumTur, etki: Etki, tukendi: boolean): string {
   const n = ad(d);

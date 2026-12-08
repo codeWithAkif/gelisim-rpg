@@ -284,6 +284,7 @@ export type SFx =
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
   | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null; sid?: string } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "clean"; label: string; money: number; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
   | { k: "bag"; x: number; floor: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
+  | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz)
   | { k: "yem"; x: number; floor: number } | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
@@ -1179,6 +1180,7 @@ export function scavBagDenetle(n: Scav) { return n.ag ? bagDenetle(n.ag, scavDug
 function scavBedel(n: Scav, kind: string, dmg: number) {
   const s = n.durum; if (!s || !n.ag) return;
   const bd = bedelOde(s, n.ag, scavDugumler(n), kind); if (!bd) return; const d = bd.dugum; const floor = Math.round(d.y / KAT_BIRIM);
+  n.fx.push({ k: "cekis", yol: bd.yol, yon: bd.yon });
   if (bd.tur === "yanici" && bd.etki === "tutus") { const o = n.objs.find(x => "o" + x.id === d.id); if (o) hitObject(n, o, "ates"); }
   else if (bd.tur === "buyuk" && bd.tukendi && d.id.startsWith("z")) n.zones = n.zones.filter(z => "z" + z.id !== d.id);   // dökülen su ısıyı yutup buharlaştı
   else if (bd.tur === "dusman") {

@@ -119,14 +119,15 @@ function perde(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
 }
 
 /* ---------- atılan büyünün uçuşu: ok gibi dümdüz değil, top gibi kavis çizerek gider (nöbet ve barikat; altıgen savaşta battle-render) ---------- */
-export interface Ucus { x1: number; y1: number; x2: number; y2: number; t0: number; dur: number; renk: Renk; ates: boolean; r: number }
+export interface Ucus { x1: number; y1: number; x2: number; y2: number; t0: number; dur: number; renk: Renk; ates: boolean; r: number; guclu?: boolean }
 /** Süre uzaklığa göre (ms/px), kavis yüksekliği uzaklığın bu kadarı. */
 export const UCUS = { msPx: 1.1, en: 240, cok: 520, kavis: 0.3 };
 export const ucusSure = (d: number) => Math.max(UCUS.en, Math.min(UCUS.cok, d * UCUS.msPx));
 /** Uçuşu ekler; topun yere ne kadar sonra düşeceğini (ms) döndürür: düşüş görüntüsü o kadar gecikir. */
 /** dur: motorun verdiği uçuş süresi (ms); verilmezse ekrandaki uzaklıktan. */
-export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number, sure?: number): number {
-  const dur = sure ?? ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) }); return dur;
+export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number, sure?: number, guclu = false): number {
+  // guclu: çevreden çekilmiş (bağlı) büyü: top iri ve çevresi parlar (engine/bag.ts CEVRE_GUC)
+  const dur = sure ?? ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) * (guclu ? 1.45 : 1), guclu }); return dur;
 }
 /** Kavisteki konum: u 0..1. */
 export function ucusNokta(u: Ucus, k: number): [number, number] {
@@ -145,6 +146,9 @@ export function ucusCiz(g: CanvasRenderingContext2D, list: Ucus[], now: number) 
     for (let j = 6; j >= 1; j--) { const [tx, ty] = ucusNokta(u, Math.max(0, k - j * 0.035)); g.globalAlpha = 0.5 * (1 - j / 7);
       g.fillStyle = u.ates ? (j > 3 ? "rgba(90,80,75,.8)" : ana) : ana; g.beginPath(); g.arc(tx, ty, u.r * (1 - j * 0.1), 0, Math.PI * 2); g.fill(); }
     g.globalAlpha = 1; const [x, y] = ucusNokta(u, k);
+    if (u.guclu) { const R = u.r * (2.4 + Math.sin(now / 70) * 0.25); const hg = g.createRadialGradient(x, y, u.r * 0.6, x, y, R);
+      hg.addColorStop(0, rgba(acik, 0.75)); hg.addColorStop(1, rgba(ana, 0)); g.fillStyle = hg; g.beginPath(); g.arc(x, y, R, 0, Math.PI * 2); g.fill();
+      for (let j = 0; j < 4; j++) { const a = now / 90 + j * 1.57; g.fillStyle = acik; g.beginPath(); g.arc(x + Math.cos(a) * u.r * 1.7, y + Math.sin(a) * u.r * 1.7, Math.max(1, u.r * 0.18), 0, Math.PI * 2); g.fill(); } }
     const gr = g.createRadialGradient(x - u.r * 0.3, y - u.r * 0.3, 1, x, y, u.r); gr.addColorStop(0, acik); gr.addColorStop(1, ana);
     g.fillStyle = gr; g.strokeStyle = koyu; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, u.r * (1 + Math.sin(now / 50) * 0.06), 0, Math.PI * 2); g.fill(); g.stroke();
     if (u.ates) { const [px, py] = ucusNokta(u, Math.max(0, k - 0.05)); const a = Math.atan2(y - py, x - px) + Math.PI;

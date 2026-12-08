@@ -43,9 +43,10 @@ export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: numb
 export type SiegeFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
   | { k: "hurt"; dmg: number; kan?: boolean } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
-  | { k: "ucus"; spell: string; from: [number, number]; x: number; y: number; dur: number; fire: boolean }
+  | { k: "ucus"; spell: string; from: [number, number]; x: number; y: number; dur: number; fire: boolean; guclu?: boolean }
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number }
-  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
+  | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 
 export interface Siege {
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
@@ -161,6 +162,8 @@ export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] 
     return { id: sp.id, name: sp.name, cd, mana, cevre: cevredenMi(sg.ag, kind), r: (6 + (sp.area ?? 0) * 4) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * cevreCarpan(sg.ag, kind) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
+/** Büyünün ısı türü (engine/bag.ts isiYonu için). */
+export const siegeTur = (id: string) => fxKind(SPELL_FX[id]);
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
 export type SiegeAim = "wall" | "throw" | "at";
 export function spellAim(id: string): SiegeAim {
@@ -229,7 +232,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
   if (thrown && !fx.wall && !fx.chain && ucar(fxKind(fx))) {
     const dur = ucusSn(Math.hypot(x - CX, y - CY));
     (sg.inis ??= []).push({ t: dur, id, x, y, mul: dmgMul, sp });
-    sg.fx.push({ k: "ucus", spell: id, from: [CX, CY], x, y, dur, fire: !!fx.ignite });
+    sg.fx.push({ k: "ucus", spell: id, from: [CX, CY], x, y, dur, fire: !!fx.ignite, guclu: !!sp.cevre });
     return true;
   }
   const yet = acikYetenek(s, id); const ek = etkiKat(yet), uz = sureKat(yet);
@@ -491,6 +494,7 @@ export function siegeBagDenetle(sg: Siege) { return sg.ag ? bagDenetle(sg.ag, si
 function siegeBedel(s: GameState, sg: Siege, kind: string, dmg: number): Bedel | null {
   if (!sg.ag) return null; siegeBagDenetle(sg);
   const bd = bedelOde(s, sg.ag, siegeDugumler(sg), kind); if (!bd) return null; const d = bd.dugum;
+  sg.fx.push({ k: "cekis", yol: bd.yol, yon: bd.yon });
   if (bd.tur === "canli" || bd.tur === "yanici") {
     if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (sg.donmus ??= []).push(d.id); if (bd.etki === "kurur") (sg.kurumus ??= []).push(d.id); } }
     else sg.zones.push({ x: d.x, y: d.y, r: 6, kind: "ates", t: 8, dps: Math.max(2, Math.round(dmg * 0.12)) });

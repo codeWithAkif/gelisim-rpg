@@ -251,6 +251,7 @@ export function hexBagDenetle(b: Battle): number { return b.ag ? bagDenetle(b.ag
 function hexBedel(s: GameState, b: Battle, kind: string, dmg: number): string {
   const bd = bedelOde(s, b.ag!, hexDugumler(b), kind); if (!bd) return "";
   const d = bd.dugum; const k = d.x + "," + d.y;
+  b.events.push({ k: "cekis", yol: bd.yol.map(q => [q.x, q.y] as XY), yon: bd.yon });
   if (bd.tur === "canli") {
     if (bd.etki === "don") { b.frost ??= {}; b.frost[k] = 1; b.events.push({ k: "bag", at: [d.x, d.y], etki: "don" }); }
     else if (bd.etki === "kurur") { b.tiles[d.y][d.x] = "cayir"; b.events.push({ k: "bag", at: [d.x, d.y], etki: "kurur" }); }   // gücü alınan ot ve ağaç kurur, çayıra döner

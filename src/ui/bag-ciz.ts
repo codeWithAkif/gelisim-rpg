@@ -60,3 +60,40 @@ export function cevreNesnesi(c: CanvasRenderingContext2D, cins: string, x: numbe
   if (donmus) kiragi(c, x, y - (cins === "agac" ? k * 4 : 0), k * 4);
   c.restore();
 }
+
+/* ---------- güç çekişi: bağlı büyüde ısı zincirden akar, sana varınca parlar (dört sahnede aynı) ---------- */
+export interface Cekis { yol: [number, number][]; t0: number; ates: boolean }
+/** Akışın süresi (ms); son çeyreğinde varılan yerde halka açılır ve "×2" yazar. */
+export const CEKIS_MS = 450;
+export function cekisEkle(list: Cekis[], yol: [number, number][], yon: "ice" | "disari", now: number) { if (yol.length >= 2) list.push({ yol, t0: now, ates: yon === "ice" }); }
+/** Yolun u (0..1) noktası. */
+function yolNokta(yol: [number, number][], u: number): [number, number] {
+  const L: number[] = [0]; for (let i = 1; i < yol.length; i++) L.push(L[i - 1] + Math.hypot(yol[i][0] - yol[i - 1][0], yol[i][1] - yol[i - 1][1]));
+  const hedef = Math.max(0, Math.min(1, u)) * L[L.length - 1];
+  for (let i = 1; i < yol.length; i++) if (L[i] >= hedef) { const k = (hedef - L[i - 1]) / ((L[i] - L[i - 1]) || 1); return [yol[i - 1][0] + (yol[i][0] - yol[i - 1][0]) * k, yol[i - 1][1] + (yol[i][1] - yol[i - 1][1]) * k]; }
+  return yol[yol.length - 1];
+}
+/** Ateşte sıcak turuncu, buzda soğuk mavi damlalar yol boyunca akar; sen (ya da buzda uç) parlar, "×2" yazar. */
+export function cekisCiz(c: CanvasRenderingContext2D, list: Cekis[], now: number, k = 1) {
+  for (let i = list.length - 1; i >= 0; i--) {
+    const e = list[i]; const t = (now - e.t0) / CEKIS_MS; if (t >= 1.6) { list.splice(i, 1); continue; }
+    const [ana, acik] = e.ates ? ["#E0702A", "#FFE2A0"] : ["#4F8FC0", "#E6F4FF"];
+    c.save(); c.globalCompositeOperation = "lighter";
+    if (t < 1) for (let j = 0; j < 7; j++) {   // akan damlalar
+      const u = t * 1.25 - j * 0.07; if (u < 0 || u > 1) continue; const [x, y] = yolNokta(e.yol, u); const r = (5 - j * 0.5) * k;
+      const gr = c.createRadialGradient(x, y, 0, x, y, r * 2.2); gr.addColorStop(0, acik); gr.addColorStop(0.4, ana); gr.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gr; c.beginPath(); c.arc(x, y, r * 2.2, 0, TAU); c.fill();
+    }
+    const v = (t - 0.75) / 0.85; const [ex, ey] = e.yol[e.yol.length - 1];
+    if (v > 0 && v < 1) {   // varınca: halka ve parıltı
+      c.globalAlpha = 1 - v; c.strokeStyle = ana; c.lineWidth = 3 * k * (1 - v) + 0.5;
+      c.beginPath(); c.arc(ex, ey, (8 + v * 26) * k, 0, TAU); c.stroke();
+      const gr = c.createRadialGradient(ex, ey, 0, ex, ey, 22 * k); gr.addColorStop(0, acik); gr.addColorStop(1, "rgba(0,0,0,0)");
+      c.fillStyle = gr; c.beginPath(); c.arc(ex, ey, 22 * k, 0, TAU); c.fill();
+      c.globalCompositeOperation = "source-over"; c.globalAlpha = Math.min(1, (1 - v) * 1.6);
+      c.font = `700 ${Math.round(30 * k)}px Caveat, cursive`; c.textAlign = "center"; c.lineWidth = 3; c.strokeStyle = "rgba(243,236,220,.9)";
+      c.strokeText("×2", ex, ey - (18 + v * 10) * k); c.fillStyle = e.ates ? "#9E3423" : "#2E6486"; c.fillText("×2", ex, ey - (18 + v * 10) * k);
+    }
+    c.restore();
+  }
+}
