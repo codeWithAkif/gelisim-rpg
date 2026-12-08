@@ -6,7 +6,7 @@ const dv = (s: GameState, k: "lonca" | "kendi") => (s.dovmeler ?? []).filter(d =
 export interface Not { id: string; ne: (s: GameState) => boolean; metin: string }
 export const NOTLAR: Not[] = [
   { id: "n_varis", ne: s => has(s, "varis"), metin: _t("Taşpınar'a vardım. Cebimde altı bakır var.") },
-  { id: "n_ilk_is", ne: s => has(s, "ilk_is"), metin: _t("Muhtar Ayşe işi bana verdi. Önce işi yap, sonra soru sor.") },
+  { id: "n_ilk_is", ne: s => has(s, "ilk_is"), metin: _t("Muhtar Eşme işi bana verdi. Önce işi yap, sonra soru sor.") },
   { id: "n_kuzu", ne: s => has(s, "donmus_kuzu"), metin: _t("Kuzuyu kurt ısırmadı. Donmuştu. Yazın ortasında.") },
   { id: "n_suru", ne: s => has(s, "suru"), metin: _t("Hasan kayalıkta sessiz durmayı öğretti. Beklemek de bir beceri.") },
   { id: "n_iz", ne: s => has(s, "iz"), metin: _t("Zehra annemin yaprağını verdi. Tek kelime: ATEŞ.") },
@@ -17,8 +17,6 @@ export const NOTLAR: Not[] = [
   { id: "n_cevre", ne: s => s.kaynak === "k_cevre", metin: _t("Çevreden çekmek kolay. Ödemek zor.") },
   { id: "n_tut", ne: s => !!s.tut && s.kaynak === "k_cevre", metin: _t("Tutarak yapınca büyü güçlü ama ağır. Bedeli kat kat.") },
   { id: "n_ver", ne: s => (s.ver ?? 0) > 0 && s.kaynak === "k_cevre", metin: _t("Isıyı geri vermek gücü kısıyor ama içim rahat.") },
-  { id: "n_ad", ne: s => Object.keys(s.adlar ?? {}).length >= 1, metin: _t("İlk büyüme adımı verdim. Defter onu hatırlıyor.") },
-  { id: "n_ad3", ne: s => Object.keys(s.adlar ?? {}).length >= 3, metin: _t("Üç büyünün adı benim. Başkası bu adları bilmiyor.") },
   { id: "n_mektup", ne: s => has(s, "mektup"), metin: _t("Annem mektup bırakmış. Karaçam'a çağırıyor.") },
   { id: "n_karacam", ne: s => has(s, "k_varis"), metin: _t("Karaçam kalabalık. Herkes kürk giymiş, kimse nedenini söylemiyor.") },
   { id: "n_muhur", ne: s => has(s, "k_muhur"), metin: _t("Kar tanesi mührü her kervanda var. Selim bunu biliyor.") },

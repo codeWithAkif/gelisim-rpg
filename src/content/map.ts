@@ -18,7 +18,7 @@ export interface Place {
 export const PLACES: Place[] = [
   { id: "yayla", name: _t("Hasan'ın yaylası"), x: 440, y: 563, region: "taspinar", icon: "dag", desc: _t("Köyün üstünde, rüzgârlı bir yayla. Hasan'ın sürüsü burada otluyor; kurtlar kuzeydeki ağaçlıktan iniyor.") },
   { id: "zehra_evi", name: _t("Zehra'nın evi"), x: 434, y: 621, region: "taspinar", icon: "ev", desc: _t("Yamaçta, otların arasında tek başına bir ev. Kapıda kuruyan şifalı bitkiler asılı.") },
-  { id: "koy_meydani", name: _t("Taşpınar meydanı"), x: 516, y: 709, region: "taspinar", icon: "meydan", desc: _t("Çeşmenin başı. Muhtar Ayşe'nin evi, fırın ve küçük pazar burada.") },
+  { id: "koy_meydani", name: _t("Taşpınar meydanı"), x: 516, y: 709, region: "taspinar", icon: "meydan", desc: _t("Çeşmenin başı. Muhtar Eşme'nin evi, fırın ve küçük pazar burada.") },
   { id: "demirhane", name: _t("Kemal'in demirhanesi"), x: 564, y: 693, region: "taspinar", icon: "ocak", desc: _t("Ocağın isi duvarlara sinmiş. Örsün sesi meydana kadar gelir.") },
   { id: "nuri_evi", name: _t("Nuri'nin evi"), x: 463, y: 727, region: "taspinar", icon: "ev", desc: _t("Derenin yanında, pencereleri büyük bir ev. İçeriden yağlı boya kokusu gelir.") },
   { id: "dere", name: _t("Dere kenarı"), x: 463, y: 772, region: "taspinar", icon: "dere", desc: _t("Soğuk, berrak bir dere. Yüzmek için derin bir göl yeri var.") },

@@ -11,7 +11,7 @@ import { kaynakAcik, kaynakId, KAYNAK_AYAR, kuralAcik, type Kural } from "../eng
 import { BORC_TAVAN } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
-import { RUNES } from "../engine/gesture";
+import { RUNES, spellRunes } from "../engine/gesture";
 import { spellSequence, cellCount, EXPERIMENT, pageFound, pageSolved, pagesWaiting, deneyBedeli, deneyKazanc, isaretOkundu } from "../engine/synthesis";
 import { MOTHER_PAGES } from "../content/mother-pages";
 import { FORMS } from "../content/synthesis";
@@ -628,11 +628,6 @@ function dovmePage(s: GameState, ui: UiState = {}): string {
   const ozet = dovmeler(s).filter(x => !yer || x.yer !== yer.id).map(x => `<div class="tiny muted">${esc(YERLER.find(y => y.id === x.yer)?.ad ?? _t("Eski dövme"))}: ${esc(adi(x))}</div>`).join("");
   return _t`<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${dovmeBody(s, ui)}${panel}${ozet}</section>`;
 }
-/** Büyüye kendi adını ver (rün stüdyosu). */
-function adHtml(s: GameState, id: string): string {
-  if (!s.knownElements.length) return "";
-  return _t`<div class="row" style="gap:6px;margin-top:6px"><input id="ad-${id}" type="text" maxlength="16" placeholder="Kendi adın" value="${esc(s.adlar?.[id] ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="ad-ver" data-id="${id}">Adlandır</button></div>`;
-}
 /** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
 function kaynakHtml(s: GameState): string {
   if (!kaynakAcik(s)) return "";
@@ -657,8 +652,10 @@ function gelisimHtml(s: GameState, id: string): string {
 }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
-  const rows = opts.map(o => { const q = spellSequence(o.spell.id); return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${q ? seqHtml(q.els, q.form) : _t`<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}${adHtml(s, o.spell.id)}</div>`; }).join("");
+  const rows = opts.map(o => { const q = spellSequence(o.spell.id); const kadim = q ? [] : spellRunes(cfg, o.spell.sources.map(x => x.id));
+    const dizi = q ? seqHtml(q.els, q.form) : kadim.length ? _t`<span class="spell-seq">${kadim.map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span><span class="tiny muted">Kadim büyü: biçimi yok, işareti tek başına çizilir.</span>` : _t`<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`;
+    return `<div class="entry spell-entry"><canvas class="buyu-resim" data-spell="${esc(o.spell.id)}" data-size="56" width="56" height="56" aria-hidden="true"></canvas><div class="spell-body"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
+    ${dizi}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}</div></div>`; }).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");

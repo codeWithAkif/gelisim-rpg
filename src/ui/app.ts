@@ -1,7 +1,6 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
 import { _t } from "../i18n";
 import { dovmeYaptir, dovmeSil, ELEMENT_RENK, FIYAT as DOVME_FIYAT } from "../engine/tattoo";
-import { adVer, uygulaAdlar, buyuAdi } from "../engine/kendirun";
 import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -82,6 +81,7 @@ import { newUnlocks } from "../engine/unlocks";
 import { playScene } from "./scene-view";
 import { hasRelic, grantRelic } from "../engine/relics";
 import { SCENES, sahneSec } from "../content/scenes";
+import { buyuResimleriCiz } from "./buyu-resim";
 import { CHAPTERS } from "../content/story";
 import { crossedThresholds } from "../engine/thresholds";
 
@@ -97,7 +97,6 @@ export function startApp(root: HTMLElement) {
   let mapState: ReturnType<ReturnType<typeof mountMap>["state"]> | undefined;
   let mapApi: ReturnType<typeof mountMap> | undefined;
   if (!s.hp) s.hp = maxHp(cfg, s);
-  uygulaAdlar(cfg, s);
 
   root.innerHTML = _t`<div id="statusSlot"></div><main id="main" tabindex="-1"></main>
     <nav class="tabs" aria-label="Bölümler">${TABS.map(([id, label]) => `<button data-tab="${id}">${ICONS[id]}<span>${label}</span></button>`).join("")}</nav>
@@ -150,7 +149,7 @@ export function startApp(root: HTMLElement) {
     main.innerHTML = tab === "defter" ? defterScreen(cfg, s, ui.page ?? 0, ui) : tab === "vucut" ? vucutScreen(cfg, s, ui) : tab === "canta" ? cantaScreen(cfg, s, ui) : tab === "calis" ? calisScreen(cfg, s, ui) : diyarScreen(cfg, s, ui);
     root.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach(b => { const on = b.dataset.tab === (tab === "calis" ? "harita" : tab); b.setAttribute("aria-current", on ? "page" : "false"); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
     if (keepScroll) main.scrollTop = y; else main.scrollTop = 0;
-    if (tab === "defter") mountBook(keepScroll ? leafY : 0);
+    if (tab === "defter") { mountBook(keepScroll ? leafY : 0); buyuResimleriCiz(main); }
     vitalAlerts();
     yeniBuyuKontrol();
   }
@@ -227,7 +226,7 @@ export function startApp(root: HTMLElement) {
     toast(_t("Çalışıyorsun. Bitmesini bekle ya da çalışmayı açıp yarıda bırak.")); sfx("bad"); return true;
   }
   /** Bütün hikâye sahneleri aynı seçeneklerle oynar: seçimler bayrak olarak kaydedilir, koşullu satırlar bayrakları okur. */
-  const sahneOpts = () => ({ name: s.name, buyu: buyuAdi(cfg, s, "ates_topu"), onChoice: (f: string) => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: (f: string) => s.story.flags[f] !== undefined });
+  const sahneOpts = () => ({ name: s.name, buyu: cfg.spell.get("ates_topu")?.name ?? "", onChoice: (f: string) => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: (f: string) => s.story.flags[f] !== undefined });
   /** Yeni kilometre taşlarını ve ilk kez açılan sistemleri sırayla "Yeni sayfa" olarak gösterir. */
   function storyTick(after?: () => void) {
     // işi verenin yanına vardın: bekleyen ödülü verir (iş başka yerde bitmişti)
@@ -502,7 +501,6 @@ export function startApp(root: HTMLElement) {
       case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(); break; }
       case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(); break; }
       case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(); break; }
-      case "ad-ver": { const inp = document.getElementById("ad-" + id) as HTMLInputElement | null; const r = adVer(cfg, s, id, inp?.value ?? ""); if (r.ok) { persist(); toast(_t`Adı artık "${r.ad}".`); } else toast(r.hata); render(); break; }
       case "dovme-yer": ui.dovmeYer = ui.dovmeYer === id ? undefined : id; sfx("tap"); render(); break;
       case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi", { yer: ui.dovmeYer }); if (r.ok) { persist(); sfx("perfect"); toast(_t("Dövme işlendi.")); } else toast(r.hata); render(); break; }
       case "dovme-ciz": dovmeCiz(); break;

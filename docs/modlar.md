@@ -364,7 +364,7 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 - **Denge borcu** (`engine/borc.ts`): kademe 3/8/15; harabe baskınına +1 düşman/kademe, kademe 2'de kurtlu sahnelerde +1 kurt (`borcKurtVar`); uyku 0,5, temiz savunma 2 öder.
 - **Dövme** (`engine/tattoo.ts`): yer G4→1, G12→3, G22→6, final→8; Lonca kalıbı +3 güç ama günde 0,7 borç, G17–19'da silinemez; kendi rünün yavaş artar, borçsuz.
 - **Eğri** (`engine/curve.ts`): 32 görev (`GOREVLER`), `zorlukOlcek` (düşman canı), `gucCarpan` (can ve hasar), G23+ eski yerler ×0,7, mikro güç (G20–22), DÖN `e_kendi` ile açılır.
-- **Bölüm 5** (`content/story.ts` b5): e_kayit … e_sonra; **kenar notları** (`content/notlar.ts`), **rün adlandırma** (`engine/kendirun.ts`).
+- **Bölüm 5** (`content/story.ts` b5): e_kayit … e_sonra; **kenar notları** (`content/notlar.ts`).
 - **BAĞLA / EĞER** (`engine/kaynak.ts`, yalnız çevre kaynağıyla): BAĞLA alanı ×1,3 ve borcu ×1,2; EĞER hedef ıslak/yanıksa ×1,7, değilse ×0,85. Dört sahne `egerMul` ve `alanCarpan` okur.
 - **Yem** (harabe): peynir (en çok 2) bırakılır; yakındaki kurtlar 5 sn oyalanır (boss ve insanlar değil).
 - **Sahne seçimi**: `Beat { t: "sec" }`; Bölüm 5 finalinde üç iddia (Sungur'u kanıtla çürütme) ve ocağı kapat / dengeyi kur seçimi.

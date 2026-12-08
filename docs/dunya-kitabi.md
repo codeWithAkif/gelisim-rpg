@@ -69,7 +69,7 @@ Oyuncu seri boyunca dünyadaki en güçlü büyücülerden biri olur, ama bu bü
 - **Teknik:** büyünün ölçeği rün dilinin (Faz 2) içine girer; her rün cümlesinin etki alanı ve borcu hesaplanır, dört savaş sahnesi aynı değeri okur. Güç eğrisi (Faz 1) ölçek kademesini de içerir.
 
 ## 4. Bölgeler (kesin: Cilt 1)
-- **Taşpınar:** dağ köyü, ağıllar, Hasan, Muhtar Ayşe ve Şifacı Zehra. Oyunun başladığı yer.
+- **Taşpınar:** dağ köyü, ağıllar, Hasan, Muhtar Eşme ve Şifacı Zehra. Oyunun başladığı yer.
 - **Karaçam:** surlu tüccar şehri, Isı Loncası'nın deposu, Selim'in dükkânı, sarnıç, Hancı Yaren'in kervan hanı.
 - **Ayazkale:** kar geçidinin tepesi, Kayhan Bey'in kalesi, Soğuk Ocak kulesi, Aşçı Gülizar.
 - **Ardıç:** yanmış başkent, Kül mahallesi (Kül Ana), saray avlusu, Ocak dehlizi, Vezir Sungur.
@@ -80,7 +80,7 @@ Oyuncu seri boyunca dünyadaki en güçlü büyücülerden biri olur, ama bu bü
 | Oyuncu | Dövmesiz büyümüş, annesini arayan genç; yangın gecesinden beri farkında olmadan ısı çeken "açık hesap" | Borcun taşıyıcısıyken yazarı olur |
 | Leyla (anne) | Ölçer; Ocak'ın hesabını Sungur'la yazdı, yangında borcu çocuğuna yazdı, sonra Soğuk Ocak'a kendini kilitledi | Final seçimine göre kurtulur ya da borç onun yerine yazılır |
 | Hasan | Sürü sahibi, oyuncunun ilk yol göstericisi (kurt avı) | Köyde kalır |
-| Muhtar Ayşe | Köy muhtarı; annenin izini bilir, yabancıya mesafeli | Taşpınar'da |
+| Muhtar Eşme | Köy muhtarı; annenin izini bilir, yabancıya mesafeli | Taşpınar'da |
 | Şifacı Zehra | Şifacı; annenin defterindeki ilk rünü (ateş) gösteren, anatomi ve botanik öğretir | Taşpınar'da |
 | Selim | Karaçam'da kor taşı tüccarı, finans yan hikâyesi | Ticaret sürer |
 | Derya | Karaçam'da saklanan eski Ölçer, sarnıçta | Cilt 2'ye taşınabilir |

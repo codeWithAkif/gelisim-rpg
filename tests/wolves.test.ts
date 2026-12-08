@@ -29,8 +29,8 @@ test("kurt zinciri: izler → donmuş karaca → Akyele; sonunda devriye biter",
   expect(s.attrs.ates.level).toBeCloseTo(ates, 5);           // kor taşı hikâye sahnesinde verilir
   expect(s.journal.kurt).toEqual(expect.arrayContaining(["boyun", "burun", "arka_bacak"]));
   expect(status(s, "devriye")).toBe("bitti");                     // sürü dağıldı
-  // Akyele koruda yenildi; ödülü köy meydanında Ayşe verir (teslim)
-  expect(r.teslim?.kim).toBe("Muhtar Ayşe"); expect(s.inventory.kurt_postu ?? 0).toBe(0);
+  // Akyele koruda yenildi; ödülü köy meydanında Eşme verir (teslim)
+  expect(r.teslim?.kim).toBe("Muhtar Eşme"); expect(s.inventory.kurt_postu ?? 0).toBe(0);
   s.location = "koy_meydani"; expect(teslimBurada(s)).toEqual(["akyele"]);
   const t = teslimEt(cfg, s, "akyele")!; expect(t.money).toBeGreaterThan(0); expect(teslimBurada(s)).toEqual([]);
   expect(s.inventory.kurt_postu).toBe(1);

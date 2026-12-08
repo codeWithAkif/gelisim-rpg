@@ -25,9 +25,7 @@ import { SPELL_FX } from "../engine/magic";
 import { fxKind, buyuRenk } from "../engine/spellfx";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
-import { synthesize, cizimDeneyi } from "../engine/synthesis";
-import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
-import type { FormId } from "../content/synthesis";
+import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 
 const CX = ARENA.w / 2, CY = ARENA.h / 2;
 const imgCache = new Map<string, HTMLImageElement | null>();
@@ -109,15 +107,14 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   async function drawSpell() {
     if (sg.phase !== "fight" || frozen) return;
     frozen = true; armed = null; aimDrag = null;
-    const allowed = [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES];
-    const res = await castDrawPrompt(stage, { allowed, ease: skillEase(s, "odak"), limitMs: 9000 });
+    const allowed = cizimIsaretleri(cfg, s);
+    const res = await castDrawPrompt(stage, { allowed, ease: skillEase(s, "odak"), limitMs: 9000, kadim: { hemen: r => kadimHemen(cfg, s, r), dugme: kadimDiziler(cfg, s).length > 0 } });
     frozen = false; last = performance.now();
     const say = (t: string, c = C("--ink-soft")) => pops.push({ x: CX, y: CY - 14, t: performance.now(), text: t, color: c });
     if (!res) { renderPanel(); return; }
-    const f = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-    const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : { ok: false, reason: _t("Biçimsiz büyü dağıldı.") };
+    const r = cizimdenBuyu(cfg, s, res.runes);
     if (!r.ok) { sg.mana = Math.max(0, sg.mana - 3); say(_t("Söndü")); sfx("bad"); renderPanel(); return; }
-    const dk = cizimDeneyi(s, r.spellId!);
+    const dk = cizimDeneyi(s, r.spellId);
     if (dk.tutmadi) { sg.mana = Math.max(0, sg.mana - 3); persist(); say(dk.tutmadi); sfx("bad"); renderPanel(); return; }
     if (dk.yeni) { say(_t`Yeni büyü: ${cfg.spell.get(r.spellId!)!.name}!`, C("--blue")); sfx("perfect"); buzz("heavy"); persist(); }
     const x = siegeSpells(cfg, s, sg).find(q => q.id === r.spellId);

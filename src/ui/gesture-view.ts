@@ -266,7 +266,7 @@ export function runePrompt(host: HTMLElement, o: { runes: string[]; ease: number
 /* ---------- serbest büyü: işaretleri aklından çiz ---------- */
 /** Maddenin işaretlerini sırayla, en sonda biçim işaretini çizersin. Biçim çizilince büyü tamamlanır.
  * Rehber yok: dizi akılda tutulur. Dönen: tanınan işaretler ve en zayıf çizimin kalitesi; vazgeçilirse null. */
-export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: number; limitMs: number; tip?: string }): Promise<{ runes: string[]; q: number; timeout?: boolean } | null> {
+export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: number; limitMs: number; tip?: string; kadim?: { hemen: (runes: string[]) => boolean; dugme: boolean } }): Promise<{ runes: string[]; q: number; timeout?: boolean } | null> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 1);
     const L = layer(host, "rune cast full", _t("Büyü çiz: ekranın her yerine çizebilirsin"), W, H);
@@ -284,7 +284,8 @@ export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: 
       return `<span><svg width="22" height="22" viewBox="0 0 24 24"><polyline points="${pts}" fill="none" stroke="${id.startsWith("f_") ? "var(--red)" : "var(--blue)"}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg><small>${esc(r.name)}</small></span>`; }).join("");
     bar.after(legend);
     const row = document.createElement("div"); row.className = "row cast-row";
-    row.innerHTML = _t`<button class="btn small" data-c="undo">Sil</button><button class="btn small" data-c="cancel">Vazgeç</button>`; legend.after(row);
+    // kadim büyüler biçimsizdir: işaret tek başına çizilir; maddeyi de biliyorsan "Bitir" ile bitirirsin
+    row.innerHTML = _t`<button class="btn small" data-c="undo">Sil</button>${o.kadim?.dugme ? _t`<button class="btn small" data-c="bitir">Bitir</button>` : ""}<button class="btn small" data-c="cancel">Vazgeç</button>`; legend.after(row);
     const runes: string[] = []; const qs: number[] = []; let trail: P[] = []; let done = false; const t0 = performance.now();
     const show = () => { chips.innerHTML = runes.length ? runes.map(id => `<span class="chip ${id.startsWith("f_") ? "on" : ""}">${esc(RUNES[id].name)}</span>`).join("<span class='muted'>·</span>") : _t`<span class="tiny muted">Henüz işaret yok.</span>`; };
     const end = (v: { runes: string[]; q: number; timeout?: boolean } | null) => { if (done) return; done = true; void L.close(v ? 600 : 200).then(() => resolve(v)); };
@@ -302,11 +303,12 @@ export function castDrawPrompt(host: HTMLElement, o: { allowed: string[]; ease: 
       if (r.q < 0.35) { res.textContent = _t("Anlaşılmadı; yeniden çiz"); res.dataset.q = "0"; sfx("bad"); return; }
       runes.push(r.id); qs.push(r.q); show(); sfx("spark"); if (r.q >= 0.8) buzz("light");
       res.textContent = `${RUNES[r.id].name}${r.q >= 0.8 ? ": kusursuz" : ""}`; res.dataset.q = r.q >= 0.8 ? "1" : "g";
-      if (r.id.startsWith("f_")) { sfx("fire"); buzz("medium"); end({ runes, q: Math.min(...qs) }); }
+      if (r.id.startsWith("f_") || o.kadim?.hemen(runes)) { sfx("fire"); buzz("medium"); end({ runes, q: Math.min(...qs) }); }
     });
     row.addEventListener("click", e => {
       const b = (e.target as HTMLElement).closest<HTMLElement>("[data-c]"); if (!b) return; e.stopPropagation();
       if (b.dataset.c === "undo") { runes.pop(); qs.pop(); show(); sfx("tap"); }
+      if (b.dataset.c === "bitir" && runes.length) { sfx("fire"); end({ runes, q: Math.min(...qs) }); }
       if (b.dataset.c === "cancel") end(null);
     });
     show(); requestAnimationFrame(draw);

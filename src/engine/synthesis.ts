@@ -8,6 +8,9 @@ import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
 import { MOTHER_PAGES, motherPage, type MotherPage } from "../content/mother-pages";
 import { ISARETLER } from "../content/okuma";
+import { RELIC_SPELLS } from "../content/spells";
+import { hasRelic } from "./relics";
+import { spellRunes, ELEMENT_RUNES, FORM_RUNES } from "./gesture";
 import { MATTERS, FORMS, CLASHES, BOOK_CELLS, formMismatch, generateSpell, matter, form, type Matter, type FormId } from "../content/synthesis";
 
 export const elementName = (cfg: Config, id: string) => cfg.element.get(id)?.name ?? id;
@@ -46,7 +49,10 @@ export function synthesize(s: GameState, els: string[], f: FormId): SynthResult 
 }
 /** Deftere yazar; yeni mi? */
 export function discover(s: GameState, spellId: string): boolean {
-  s.spellbook ??= []; if (s.spellbook.includes(spellId)) return false; s.spellbook.push(spellId); return true;
+  s.spellbook ??= []; if (s.spellbook.includes(spellId)) return false; s.spellbook.push(spellId);
+  // Sungur'un mührü bulunduktan sonra kendi bulduğun ilk büyü: "Kendi rünün" sayfası (content/story.ts e_kendi)
+  if (s.story.reached.includes("e_sungur")) s.story.flags.kendiBuyu ??= s.day;
+  return true;
 }
 export const discovered = (s: GameState) => s.spellbook ?? [];
 
@@ -115,4 +121,28 @@ export const pagesWaiting = (s: GameState) => MOTHER_PAGES.filter(p => s.story.r
 export function takePage(s: GameState, id: string): MotherPage | null {
   const p = motherPage(id); if (!p || pageFound(s, id) || s.location !== p.place || !s.story.reached.includes(p.after)) return null;
   s.story.flags["sayfa_" + id] = s.day; return p;
+}
+
+/* ---------- çizimden büyü: dört savaş sahnesi (altıgen savaş, barikat, nöbet, harabe) aynı kuralı kullanır ---------- */
+/** Kadim büyüler (eşyayla gelir) biçimsizdir: kaynağının işareti tek başına çizilir (karga sürüsü: Girdap). */
+export function kadimDiziler(cfg: Config, s: GameState): { id: string; runes: string[] }[] {
+  return Object.entries(RELIC_SPELLS).filter(([, r]) => hasRelic(s, r)).map(([id]) => ({ id, runes: spellRunes(cfg, cfg.spell.get(id)?.sources.map(x => x.id) ?? []) })).filter(k => k.runes.length > 0);
+}
+/** Çizim alanında tanınacak işaretler: bilinen maddeler, kadim büyülerin işaretleri ve biçimler. */
+export function cizimIsaretleri(cfg: Config, s: GameState): string[] {
+  const k = new Set(kadimDiziler(cfg, s).flatMap(x => x.runes));
+  return [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r) || k.has(r)), ...FORM_RUNES];
+}
+const ayniDizi = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Çizilen işaretler kendiliğinden bir kadim büyü mü: maddesini bilmiyorsan başka bir büyünün başı olamaz, çizim hemen biter.
+ * Maddeyi biliyorsan (sonradan biçim de eklenebilir) çizim "Bitir" ile biter. */
+export function kadimHemen(cfg: Config, s: GameState, runes: string[]): boolean {
+  return kadimDiziler(cfg, s).some(k => ayniDizi(k.runes, runes) && !k.runes.every(r => s.knownElements.includes(r)));
+}
+/** Çizilen işaret dizisinin büyüsü: son işaret biçimse sentez, biçim yoksa kadim büyü. */
+export function cizimdenBuyu(cfg: Config, s: GameState, runes: string[]): { ok: true; spellId: string; kadim: boolean } | { ok: false; reason: string } {
+  const son = runes[runes.length - 1];
+  if (son?.startsWith("f_")) { const r = synthesize(s, runes.filter(x => !x.startsWith("f_")), son.slice(2) as FormId); return r.ok ? { ok: true, spellId: r.spellId!, kadim: false } : { ok: false, reason: r.reason ?? _t("Bu dizi bir büyü etmiyor.") }; }
+  const k = kadimDiziler(cfg, s).find(x => ayniDizi(x.runes, runes));
+  return k ? { ok: true, spellId: k.id, kadim: true } : { ok: false, reason: _t("Biçimsiz büyü dağıldı.") };
 }

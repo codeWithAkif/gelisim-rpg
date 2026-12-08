@@ -14,7 +14,7 @@ const ART: Record<string, string> = {
 const S = (id: string, beats: Beat[]): Scene => ({ id, beats: [{ t: "gorsel", art: ART[id] ?? null, gece: id === "t_gece" }, ...beats.filter((b, i) => !(i === 0 && b.t === "gorsel"))] });
 
 export const TASPINAR_SPEAKERS: Record<string, { name: string; portrait?: string }> = {
-  fadime: { name: _t("Fırıncı Fadime"), portrait: "portre_selvi" }, omer: { name: _t("Değirmenci Ömer"), portrait: "portre_bora" }, veli: { name: _t("Dülger Veli"), portrait: "portre_dilsiz" },
+  fadime: { name: _t("Fırıncı Fadime"), portrait: "portre_fadime" }, omer: { name: _t("Değirmenci Ömer"), portrait: "portre_omer" }, veli: { name: _t("Dülger Veli"), portrait: "portre_veli" },
   nuri: { name: _t("Ressam Nuri"), portrait: "portre_nuri" }, kemal: { name: _t("Demirci Kemal"), portrait: "portre_kemal" }, elif: { name: _t("Elif") }, bedri: { name: _t("Sayımcı Bedri") },
 };
 
@@ -96,7 +96,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
   ]),
   t_pazar: S("t_pazar", [
     m(_t("Pazar sabahı. Kolumda Nuri'nin mürekkebi, kınası kurumuş. Lonca'nın kalıbı.")),
-    m(_t("Ayşe herkese yer gösteriyordu: kimin nerede duracağını, kime kimin komşu olacağını.")),
+    m(_t("Eşme herkese yer gösteriyordu: kimin nerede duracağını, kime kimin komşu olacağını.")),
     soz("ayse", _t("Fadime Ömer'in yanına konmaz; kavga ederler. Sen de en uca, Nuri'nin yanına.")),
     { t: "sec", prompt: _t("Fadime ile Ömer'in tezgâhını nereye koyarsın?"), secenekler: [
       { ad: _t("Ayrı uçlara koyarım."), flag: "pz_ayri", sonra: [soz("sen", _t("Kavga etmesinler diye ayrı uçlara koyuyorum.")), soz("ayse", _t("Akıllıca. Pazar sakin geçer."))] },
@@ -148,7 +148,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     m(_t("Yaprağı defterime koydum. Ateşi avucumda tutabilene kadar çalışacaktım.")),
   ]),
   t_fisilti: S("t_fisilti", [
-    m(_t("Meydanda herkes sustu. Ayşe yanıma geldi. Elinde mühürlü bir kâğıt.")),
+    m(_t("Meydanda herkes sustu. Eşme yanıma geldi. Elinde mühürlü bir kâğıt.")),
     soz("ayse", _t("Ellerinde bir alev gördüler. Köy konuşuyor.")),
     soz("ayse", _t("Bu da sabah geldi. Sayımcı geri dönüyor. Bu kez muhafızlarla.")),
     m(_t("Biraz uzakta Fadime kolunu bağlamış, bakıyordu. Veli kapısının önündeydi; kapatmadı.")),

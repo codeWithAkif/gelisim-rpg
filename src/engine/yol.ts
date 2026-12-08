@@ -43,7 +43,7 @@ export const SAHIP_SORAR = 0.5, SAHIP_GUN = 6;
 export function koyeVaris(cfg: Config, s: GameState): string[] {
   if (s.location !== KOY) return [];
   const y = yolOf(s); const out: string[] = [];
-  if (y.emanet) { addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); out.push(_t`Yolda bulduğun ${y.emanet} bakırı muhtara bıraktın. Ayşe başını salladı; köy duydu.`); delete y.emanet; }
+  if (y.emanet) { addRep(s, "taspinar", "guven", 1); addRep(s, "taspinar", "onur", 0.5); out.push(_t`Yolda bulduğun ${y.emanet} bakırı muhtara bıraktın. Eşme başını salladı; köy duydu.`); delete y.emanet; }
   if (y.bakirAldi !== undefined) {
     if (s.day - y.bakirAldi <= SAHIP_GUN && new Rng((s.seed * 131 + y.bakirAldi * 17) | 0).chance(SAHIP_SORAR * 100)) { addRep(s, "taspinar", "guven", -0.5); out.push(_t("Meydanda bir adam yolda kesesini düşürdüğünü anlatıyordu: üç bakır. Gözü sana takıldı.")); }
     delete y.bakirAldi;
