@@ -329,6 +329,13 @@ komşusundan ısı alır: ısı kaybolmaz, bir yere toplanır (Soğuk Ocak'ın k
 
 Sonraki adım (karar bekliyor): bu kural savaşa ve Soğuk Ocak bölümüne taşınacak mı, mevcut büyü kartlarının yerine mi geçecek?
 
+## Çevre bağları (ısı yönü; kural `engine/bag.ts`)
+- Çizginin yönü ısının yönüdür. Buz büyüsü: benden kaynağa (kaynak tutuşur). Diğer bütün büyüler: kaynaktan bana (canlı kaynak donar ya da kurur).
+- Zincirin ucu bedeli öder: canlı (ağaç, ot) zarar görür ve "iz" bırakır; büyük (su, kaya, kar, çamur) bedeli yutar, kapasitesi biter; yanıcı (yağ, barut) ısı gelince tutuşur; düşman (3. bağ) yanar ya da yavaşlar.
+- Bağlı büyü mana harcamaz, gücü ×2 (`CEVRE_GUC`). Bağ sayısı hikâyeyle açılır: `kivilcim` 1, `mektup` 2, `e_kendi` 3 ve düşmana bağ.
+- Dört sahne aynı kuralı kullanır (`hexBagKur`, `siegeBagKur`, `nobetBagKur`, `scavBagKur`); çizim `ui/bag-ciz.ts`. Gerçek zamanlı sahnelerde bağ kurarken zaman durur.
+- Eski VER/TUT/BAĞLA/EĞER/DÖN işlemleri kaldırıldı; "Borç" oyuncuya "İz" diye görünür.
+
 ## Dondurma kuralı (kaldırıldı)
 
 Yeni mod eklenmez kuralı iki bilinçli istisnayla kaldırıldı: kervan ticareti (finans ve adamlar) ve büyü sentezi.
