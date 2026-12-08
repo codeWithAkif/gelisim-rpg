@@ -5015,5 +5015,12 @@
 "ağırlaşır": "it slows down",
 "kurudu": "withered",
 "yuttu": "swallowed it",
-"çevreden ×2": "surroundings ×2"
+"çevreden ×2": "surroundings ×2",
+"Isı {0} yerinden nereye aksın? Parmağını orada bırak (en çok {1} altıgen).": "Where should the heat from {0} flow? Lift your finger there (at most {1} hexes).",
+"Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş için: ağaçtan sana. Buz için: senden ağaca. Bir şeye dokunursan bağı çözülür.": "Drag from where the heat leaves to where it goes. For fire: from the tree to you. For ice: from you to the tree. Tap a thing to undo its link.",
+"Bağı çözdün.": "You undid the link.",
+"Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan kuleye. Buz: kuleden ağaca. Bir şeye dokunursan bağı çözülür.": "Time stopped. Drag from where the heat leaves to where it goes. Fire: tree to tower. Ice: tower to tree. Tap a thing to undo its link.",
+"Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: fıçıdan sana. Buz: senden suya. Bir şeye dokunursan bağı çözülür.": "Time stopped. Drag from where the heat leaves to where it goes. Fire: barrel to you. Ice: you to the water. Tap a thing to undo its link.",
+"Isı nereye aksın? Parmağını gideceği şeyde bırak.": "Where should the heat flow? Lift your finger on that thing.",
+"Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan sana. Buz: senden ağaca. Dokunursan bağı çözülür.": "Drag from where the heat leaves to where it goes. Fire: tree to you. Ice: you to the tree. Tap a thing to undo its link."
 }

@@ -1,7 +1,7 @@
 // Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
 import { _t, yerel } from "../i18n";
 import { scavDugumler, scavBagKur, scavBagDenetle, KAT_BIRIM } from "../engine/scavenge";
-import { cevreAcik, bagSiniri, CINS, type Dugum } from "../engine/bag";
+import { cevreAcik, bagSiniri, CINS, bagBirak, bagSok, type Dugum } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi } from "./bag-ciz";
 import { kilitliHtml } from "../engine/magic";
 import { dropBait } from "../engine/scavenge";
@@ -139,6 +139,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   const pauseEl = el.querySelector<HTMLElement>("#scPause")!; const tip = el.querySelector<HTMLElement>("#scTip")!;
   { const rl = siteRule(site); const lvl = n.level > 1 ? _t`Seviye ${n.level}${n.level % 5 === 0 ? _t(": bekçibaşı ve mühürlü sandık (ödül) var!") : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
   let dragD: { id: number; sx: number; side: 0 | 1 | -1 } | null = null;
+  let bagDrag: { x: number; y: number } | null = null;   // bağ sürüklenirken parmağın ekrandaki yeri
   let bagMode: { from?: string } | null = null;   // çevre bağı kurarken (engine/bag.ts); zaman durur   // karakterden sürükleyerek atılma
   let W = 300, H = 400, paused = false, raf = 0, ended = false, last = performance.now(); let shake = 0; let walkT = 0; let lastLockedMsg = 0;
   const bolts: BoltFx[] = []; const bimpacts: Impact[] = []; const boyalar: Boya[] = [];
@@ -317,7 +318,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     // ısı bağları; bağ kurarken bağlanabilen şeylerin halkaları (kural engine/bag.ts, çizim ui/bag-ciz.ts)
     { scavBagDenetle(n); const dg = scavDugumler(n); const bul = (id: string) => dg.find(q => q.id === id);
       for (const b of n.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) { const p1 = dugumEkran(a), p2 = dugumEkran(c); bagCizgisi(g, p1.x, p1.y, p2.x, p2.y, now, Math.max(0.8, sc() / 3)); } }
-      if (bagMode) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) { const p = dugumEkran(d); dugumHalkasi(g, p.x, p.y, 6 * sc(), CINS[d.cins].tur, now, d.id === bagMode.from); } }
+      if (bagMode) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) { const p = dugumEkran(d); dugumHalkasi(g, p.x, p.y, 6 * sc(), CINS[d.cins].tur, now, d.id === bagMode.from); }
+      const bf = bagMode?.from ? bul(bagMode.from) : undefined; if (bf && bagDrag) { const p1 = dugumEkran(bf); bagCizgisi(g, p1.x, p1.y, bagDrag.x, bagDrag.y, now, Math.max(0.8, sc() / 3), true); } }
     // yolda küçük ödüller
     for (const d of n.drops) { const dx = X(d.x); if (dx < -20 || dx > W + 20) continue; const by = gy(d.floor) - 5 - Math.abs(Math.sin(now / 300 + d.id)) * 2.5; const sz = 6 * sc(); const key = d.kind === "coin" ? "" : "esya_" + (d.item ?? "ok"); const im = key ? img(key) : null;
       g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(dx, gy(d.floor) + 3, sz * 0.4, 2.5, 0, 0, 7); g.fill();
@@ -578,8 +580,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     if (b.dataset.a === "pick") { const r = pickGround(n); if (r === "ok") sfx("coin"); else { sfx("bad"); if (r === "none" && nearGround(n) && HEAL_IDS.includes(nearGround(n)!.item)) { tip.hidden = false; tip.textContent = _t`Yanında en çok ${MAX_HEALS} iyileştirme taşırsın: önce birini kullan`; setTimeout(() => { tip.hidden = true; }, 1800); }
           if (r === "full") { tip.hidden = false; tip.textContent = _t("Çanta dolu: önce bir şey at"); setTimeout(() => { tip.hidden = true; }, 1500); } } }
     if (b.dataset.a === "bag") {
-      bagMode = bagMode ? null : {}; stickReset(); tip.hidden = !bagMode; if (!bagMode) last = performance.now();
-      if (bagMode) tip.textContent = _t("Zaman durdu. Isının çıkacağı şeye dokun, sonra gideceği şeye. Ateş: fıçıdan sana. Buz: senden suya. Kendine iki kez dokunursan bağlar çözülür.");
+      bagMode = bagMode ? null : {}; bagDrag = null; stickReset(); tip.hidden = !bagMode; if (!bagMode) last = performance.now();
+      if (bagMode) tip.textContent = _t("Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: fıçıdan sana. Buz: senden suya. Bir şeye dokunursan bağı çözülür.");
       sfx("tap"); return;
     }
     if (b.dataset.a === "doortoggle") { const r = toggleDoor(n); sfx(r === "none" ? "bad" : "thunk"); }
@@ -598,28 +600,33 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
   if (import.meta.env.DEV) (window as unknown as { __scavPos?: () => { x: number; y: number } }).__scavPos = () => { const r = cv.getBoundingClientRect(); return { x: X(n.px) + r.left, y: gy(n.py) + r.top - 9 * sc() }; };   // yalnız geliştirmede
   /** Düğümün ekrandaki yeri: sen gövdenin ortasında, fıçı ve su yerde, düşman gövdesinde. */
   const dugumEkran = (d: Dugum) => ({ x: X(d.x), y: d.cins === "ben" ? gy(n.py) - 9 * sc() : gy(d.y / KAT_BIRIM) - (d.cins === "dusman" ? 6 : 3) * sc() });
+  const bagDugumu = (p: { x: number; y: number }) => scavDugumler(n).map(q => { const o = dugumEkran(q); return { q, d: Math.hypot(o.x - p.x, o.y - p.y) }; }).filter(o => o.d < Math.max(30, 8 * sc())).sort((a, b) => a.d - b.d)[0]?.q;
   cv.addEventListener("pointerdown", e => {
-    if (bagMode && n.phase === "play" && !paused) {
-      const r = cv.getBoundingClientRect(); const px = e.clientX - r.left, py = e.clientY - r.top;
-      const d = scavDugumler(n).map(q => { const p = dugumEkran(q); return { q, d: Math.hypot(p.x - px, p.y - py) }; }).filter(o => o.d < Math.max(30, 8 * sc())).sort((a, b) => a.d - b.d)[0]?.q;
-      const say = (t: string) => { tip.hidden = false; tip.textContent = t; };
-      if (!d) { say(_t("Burada bağlanacak bir şey yok: su, çamur, yağ ya da barut fıçısı ara.")); sfx("bad"); return; }
-      if (bagMode.from === d.id) { if (d.id === "ben" && n.ag) { n.ag.baglar = []; say(_t("Bağları çözdün.")); } bagMode.from = undefined; sfx("tap"); return; }
-      if (!bagMode.from) { bagMode.from = d.id; sfx("tap"); return; }
-      const res = scavBagKur(s, n, bagMode.from, d.id); bagMode.from = undefined;
-      if (res.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu.")); if ((n.ag?.baglar.length ?? 0) >= bagSiniri(s)) { bagMode = null; last = performance.now(); setTimeout(() => { tip.hidden = true; }, 1400); } }
-      else { sfx("bad"); say(res.neden); }
-      return;
+    if (bagMode && n.phase === "play" && !paused) {   // tut-sürükle: bastığın şeyden bıraktığın şeye bağ (engine/bag.ts bagBirak)
+      const r = cv.getBoundingClientRect(); const p = { x: e.clientX - r.left, y: e.clientY - r.top }; const d = bagDugumu(p);
+      if (!d) { tip.hidden = false; tip.textContent = _t("Burada bağlanacak bir şey yok: su, çamur, yağ ya da barut fıçısı ara."); sfx("bad"); return; }
+      bagMode.from = d.id; bagDrag = p; try { cv.setPointerCapture(e.pointerId); } catch { /* yok */ } sfx("tap"); return;
     }
     if (n.phase !== "play" || paused || n.climbing) return; const r = cv.getBoundingClientRect(); const cx = X(n.px) + r.left, cy = gy(n.py) + r.top; const hh = 20 * sc();
     if (Math.abs(e.clientX - cx) > Math.max(40, 7 * sc()) || e.clientY < cy - hh * 1.15 || e.clientY > cy + 20) return;
     dragD = { id: e.pointerId, sx: e.clientX, side: 0 }; try { cv.setPointerCapture(e.pointerId); } catch { /* yok */ }
   });
   cv.addEventListener("pointermove", e => {
+    if (bagMode?.from && bagDrag) { const r = cv.getBoundingClientRect(); bagDrag = { x: e.clientX - r.left, y: e.clientY - r.top }; return; }
     if (!dragD || e.pointerId !== dragD.id) return; const dx = e.clientX - dragD.sx; dragD.side = dx > 6 ? 1 : dx < -6 ? -1 : 0;
     if (Math.abs(dx) >= DASH_DRAG) { const dir = dx > 0 ? 1 : -1; dragD = null; if (dash(n, dir)) { sfx("whoosh"); buzz("light"); } else sfx("bad"); }
   });
-  const dragEnd = (e: PointerEvent) => { if (dragD && e.pointerId === dragD.id) dragD = null; };
+  const dragEnd = (e: PointerEvent) => {
+    if (bagMode?.from && bagDrag) {
+      const rc = cv.getBoundingClientRect(); const say = (t: string) => { tip.hidden = false; tip.textContent = t; };
+      const r = e.type === "pointercancel" ? bagBirak(undefined, undefined) : bagBirak(bagMode.from, bagDugumu({ x: e.clientX - rc.left, y: e.clientY - rc.top })?.id); bagMode.from = undefined; bagDrag = null;
+      if (r.k === "coz") { if (n.ag && n.ag.baglar.some(g => g.a === r.id || g.b === r.id)) { bagSok(n.ag, r.id); say(_t("Bağı çözdün.")); sfx("tap"); } }
+      else if (r.k === "kur") { const k = scavBagKur(s, n, r.a, r.b);
+        if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu.")); if ((n.ag?.baglar.length ?? 0) >= bagSiniri(s)) { bagMode = null; last = performance.now(); setTimeout(() => { tip.hidden = true; }, 1400); } }
+        else { sfx("bad"); say(k.neden); } }
+      return;
+    }
+    if (dragD && e.pointerId === dragD.id) dragD = null; };
   cv.addEventListener("pointerup", dragEnd); cv.addEventListener("pointercancel", dragEnd);
   const bagEl = el.querySelector<HTMLElement>("#scPause")!;
   let bagSel = "";
