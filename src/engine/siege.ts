@@ -4,8 +4,8 @@
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
 import { _t } from "../i18n";
 import { zorlukOlcek, SURU_ISABET, suruIsabet, KANAMA, kanamaPayi, zirhliIsirik } from "./curve";
-import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
-import { borcEkle } from "./borc";
+import { kaynakGuc, cevreCarpan, atisMana, cevredenMi } from "./kaynak";
+import { yeniAg, arenaCevre, ARENA_MENZIL, duzUzak, bagKur, bagDenetle, bedelOde, DUSMAN_YANMA, DUSMAN_DONMA, type BagAg, type Dugum, type Bedel } from "./bag";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import type { GameState } from "./state";
@@ -44,10 +44,14 @@ export type SiegeFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
   | { k: "hurt"; dmg: number; kan?: boolean } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
   | { k: "ucus"; spell: string; from: [number, number]; x: number; y: number; dur: number; fire: boolean }
-  | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
+  | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number }
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
 
 export interface Siege {
-  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
+  ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
+  donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
+  kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
@@ -73,7 +77,7 @@ export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: numb
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), def, echo: [], phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), ag: yeniAg(), cevre: arenaCevre(def.ground, CX, CY), donmus: [], def, echo: [], phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: def.id === "ogretici" ? kazikSayisi(s) : barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -146,14 +150,15 @@ export function shoot(s: GameState, sg: Siege, angle: number, power: number): bo
   sg.bowCd = BOW_COOLDOWN; sg.stats.shots++; sg.fx.push({ k: "shoot" });
   return true;
 }
-export interface SiegeSpell { id: string; name: string; cd: number; mana: number; r: number; dmg: number; ok: boolean; reason?: string; left: number }
+export interface SiegeSpell { id: string; name: string; cd: number; mana: number; cevre?: boolean; r: number; dmg: number; ok: boolean; reason?: string; left: number }
 export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] {
   return spellOptions(cfg, { ...s, mana: 999 } as GameState).map(o => {   // bildiğin ama ustalığı yetmeyen büyü de listelenir (sebebi yazar)
     const sp = o.spell; const m = sp.mastery ? s.attrs[sp.mastery]?.level ?? 0 : 0;
-    const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id); const mana = sp.manaCost ?? 0;
+    const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id);
     const left = sg.spellCd[sp.id] ?? 0;
+    const kind = fxKind(SPELL_FX[sp.id]); const mana = atisMana(sg.ag, kind, sp.manaCost ?? 0);
     const reason = !o.ok ? o.reason : left > 0 ? _t("Doluyor") : sg.mana < mana ? _t("Mana yok") : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, r: (6 + (sp.area ?? 0) * 4) * alanCarpan(s) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
+    return { id: sp.id, name: sp.name, cd, mana, cevre: cevredenMi(sg.ag, kind), r: (6 + (sp.area ?? 0) * 4) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * cevreCarpan(sg.ag, kind) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
   });
 }
 /** Büyü nasıl uygulanır: duvar haritaya çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi noktaya. */
@@ -172,7 +177,7 @@ export const wallLen = (id: string) => 14 + (SPELL_FX[id]?.wall ?? 3) * 3;
 function pay(cfg: Config, s: GameState, sg: Siege, id: string): SiegeSpell | null {
   const sp = siegeSpells(cfg, s, sg).find(q => q.id === id); if (!sp?.ok) return null;
   const def = cfg.spell.get(id)!;
-  sg.mana -= sp.mana; borcEkle(s, castBorc(s, sp.mana)); sg.spellCd[id] = sp.cd; sg.stats.casts++; buyuKaydet(s, id);
+  sg.mana -= sp.mana; if (sp.cevre) siegeBedel(s, sg, fxKind(SPELL_FX[id]), sp.dmg); sg.spellCd[id] = sp.cd; sg.stats.casts++; buyuKaydet(s, id);
   if (def.mastery) sg.stats.castMastery[def.mastery] = (sg.stats.castMastery[def.mastery] ?? 0) + 1;
   return sp;
 }
@@ -245,7 +250,7 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     if (c?.quench) { f.burnT = 0; f.burnDps = 0; f.wetT = 0; quenched.add(f); }
     if (wets(kind)) f.wetT = WET_SECS;
     if (c) sg.fx.push({ k: "combo", tag: c.tag, x: f.x, y: f.y });
-    damage(sg, f, dmg * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (c?.mul ?? 1) * egerMul(sg.eg, st), "buyu");
+    damage(sg, f, dmg * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (c?.mul ?? 1), "buyu");
   };
   if (bounces(kind) && hits.length) {
     const nxt = sg.foes.filter(f => !hits.includes(f) && Math.hypot(f.x - x, f.y - y) <= sp.r + f.r + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y))[0];
@@ -473,3 +478,26 @@ export const SIEGES: Record<string, SiegeDef> = {
     { foes: [{ def: "kar_kurdu", count: 2 }, { def: "muhafiz", count: 3 }], interval: 1.8 },
   ] },
 };
+
+/* ---------- çevre büyüsü: barikatta ısı bağları (kural engine/bag.ts; altıgen savaş, nöbet ve harabe aynı) ---------- */
+/** Bağlanabilen her şey: sen (merkez), çevre (donmuşlar hariç) ve yaşayan düşmanlar. */
+export function siegeDugumler(sg: Siege): Dugum[] {
+  return [{ id: "ben", cins: "ben", x: CX, y: CY }, ...(sg.cevre ?? []).filter(d => !sg.donmus?.includes(d.id)),
+    ...sg.foes.filter(f => f.hp > 0).map(f => ({ id: "f" + f.id, cins: "dusman" as const, x: f.x, y: f.y, ad: ENEMIES[f.def]?.name }))];
+}
+export function siegeBagKur(s: GameState, sg: Siege, a: string, b: string) { sg.ag ??= yeniAg(); return bagKur(s, sg.ag, siegeDugumler(sg), a, b, duzUzak, ARENA_MENZIL); }
+export function siegeBagDenetle(sg: Siege) { return sg.ag ? bagDenetle(sg.ag, siegeDugumler(sg), duzUzak, ARENA_MENZIL) : 0; }
+/** Bağlı atışın bedeli: canlı donar ya da tutuşur (alev alanı), düşman yanar ya da buz keser. */
+function siegeBedel(s: GameState, sg: Siege, kind: string, dmg: number): Bedel | null {
+  if (!sg.ag) return null; siegeBagDenetle(sg);
+  const bd = bedelOde(s, sg.ag, siegeDugumler(sg), kind); if (!bd) return null; const d = bd.dugum;
+  if (bd.tur === "canli" || bd.tur === "yanici") {
+    if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (sg.donmus ??= []).push(d.id); if (bd.etki === "kurur") (sg.kurumus ??= []).push(d.id); } }
+    else sg.zones.push({ x: d.x, y: d.y, r: 6, kind: "ates", t: 8, dps: Math.max(2, Math.round(dmg * 0.12)) });
+  } else if (bd.tur === "dusman") {
+    const f = sg.foes.find(x => "f" + x.id === d.id);
+    if (f) { if (bd.etki === "tutus") { damage(sg, f, dmg * DUSMAN_YANMA, "buyu"); ignite(f, Math.max(2, Math.round(dmg * 0.15))); } else f.slowT = Math.max(f.slowT, DUSMAN_DONMA * 1.5); }
+  }
+  sg.fx.push({ k: "bag", x: d.x, y: d.y, etki: bd.tur === "buyuk" || (bd.tur === "yanici" && bd.etki === "don") ? "yut" : bd.etki, metin: bd.metin });
+  return bd;
+}

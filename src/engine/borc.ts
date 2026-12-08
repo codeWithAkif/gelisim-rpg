@@ -1,6 +1,5 @@
-// Denge borcu: büyü dışarıdan güç çekince dünyada borç birikir (rün dili, kaynak k_cevre/k_ocak).
-// Saf kural dosyası (DOM yok). Borç oyuncunun kendi mana'sından ayrıdır; ödenmezse dünya geri alır.
-import { donDengeli } from "./don";
+// Dünyadaki iz (eski adıyla denge borcu): çevreden çekilen güç canlı bir şeye zarar verince iz düşer (engine/bag.ts).
+// Saf kural dosyası (DOM yok). İz ağırlaşınca kurtlar ve baskınlar artar; her gün biraz kapanır. Oyuncu bunu "İz" olarak görür.
 import { borcErimeCarpan, borcYazCarpan, kurtKademe } from "./final";
 import type { GameState } from "./state";
 
@@ -15,11 +14,10 @@ export function borcKademe(b: number): 0 | 1 | 2 | 3 {
 /** Büyü borcu ekler (derle().borc). Tavanı geçmez. */
 export function borcEkle(s: GameState, n: number): number {
   s.borc = Math.min(BORC_TAVAN, borc(s) + Math.max(0, n) * borcYazCarpan(s));   // final sonrası: Yay borcu paylaştırır
-  if (s.story && donDengeli(s)) s.story.flags.don_ilk ??= s.day;   // ilk dengeli DÖN atışı (G22)
   if (s.story) s.story.flags.borcEn = Math.max(s.story.flags.borcEn ?? 0, s.borc);   // hikâye: dünya borcu gördü mü
   return s.borc;
 }
-/** Borç öder (VER, harabe baskısını savuşturmak, yerel iş). Ödenen miktarı döndürür. */
+/** İz kapatır (harabe baskısını savuşturmak, yerel iş). Ödenen miktarı döndürür. */
 export function borcOde(s: GameState, n: number): number {
   const o = Math.min(borc(s), Math.max(0, n)); s.borc = borc(s) - o; return o;
 }

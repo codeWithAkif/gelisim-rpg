@@ -13,7 +13,7 @@ describe("defterin kenar notları", () => {
   it("koşul sağlanınca bir kez düşer; seçime bağlı notlar yalnız seçince", () => {
     const s = newGame(cfg, 4); expect(notlariIsle(s)).toEqual([]);
     s.story.reached.push("varis"); expect(notlariIsle(s).map(n => n.id)).toEqual(["n_varis"]); expect(notlariIsle(s)).toEqual([]);
-    expect(s.notlar!.n_cevre).toBeUndefined(); s.kaynak = "k_cevre"; expect(notlariIsle(s).map(n => n.id)).toContain("n_cevre");
+    expect(s.notlar!.n_cevre).toBeUndefined(); s.story.flags.cevre_ilk = s.day; expect(notlariIsle(s).map(n => n.id)).toContain("n_cevre");
     s.story.reached.push("ilk_is"); advanceStory(s); expect(notListesi(s).map(n => n.id)).toContain("n_ilk_is");
   });
 });

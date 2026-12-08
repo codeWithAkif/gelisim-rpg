@@ -3,8 +3,8 @@ import { buyuGuc, buyuKaydet, yetenekVar, acikYetenek, zincirEk, etkiKat, sureKa
 // Büyü: fizik kurallarına dayanır. Büyüyü yapabilmek için elementin defter sayfasını bilmek,
 // ustalığın yetmesi ve mana gerekir. Odak dağılırsa büyü bozulur. Ortam elementi güçlendirir ya da
 // zayıflatır (yağmurda ateş sönük, kuru otta yangın büyür).
-import { kaynakGuc, castBorc, egerSecili, egerMul } from "./kaynak";
-import { borcEkle } from "./borc";
+import { kaynakGuc, cevreCarpan, atisMana, cevredenMi } from "./kaynak";
+import { bagKur, bedelOde, bagDenetle, DUSMAN_YANMA, DUSMAN_DONMA, type Dugum, type Cins, type BagAg } from "./bag";
 import type { Config, Spell } from "./config";
 import type { GameState } from "./state";
 import { effectiveAttr, envPct } from "./derived";
@@ -48,7 +48,7 @@ const mastery = (cfg: Config, s: GameState, sp: Spell) => sp.mastery ? (s.attrs[
 
 export interface SpellOption { spell: Spell; known: boolean; ok: boolean; reason?: string }
 /** Defterde sayfası olan elementlere dayanan büyüler; yapılabilir olanlar ok. */
-export function spellOptions(cfg: Config, s: GameState): SpellOption[] {
+export function spellOptions(cfg: Config, s: GameState, ag?: BagAg): SpellOption[] {
   return cfg.data.spells.map(sp => {
     const els = sp.sources.flatMap(src => baseElements(cfg, src.id));
     const relic = RELIC_SPELLS[sp.id];
@@ -59,7 +59,7 @@ export function spellOptions(cfg: Config, s: GameState): SpellOption[] {
     if (!known) return { spell: sp, known, ok: false, reason: relic ? _t("Kadim eşyası bulunmadı") : _t("Defterinde gereken sayfa yok") };
     const m = mastery(cfg, s, sp), need = sp.minMastery ?? 0;
     if (m < need) return { spell: sp, known, ok: false, reason: `${cfg.attr.get(sp.mastery ?? "")?.name ?? _t("Ustalık")} ${m.toFixed(1)}/${need}` };
-    if (s.mana < (sp.manaCost ?? 0)) return { spell: sp, known, ok: false, reason: _t`Mana yetmiyor (${Math.floor(s.mana)}/${sp.manaCost})` };
+    if (s.mana < atisMana(ag, fxKind(SPELL_FX[sp.id]), sp.manaCost ?? 0)) return { spell: sp, known, ok: false, reason: _t`Mana yetmiyor (${Math.floor(s.mana)}/${sp.manaCost})` };
     return { spell: sp, known, ok: true };
   }).filter(o => o.known);
 }
@@ -112,8 +112,9 @@ function itHex(b: Battle, e: Unit, from: XY, adim: number): number {
 export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string, tx: number, ty: number, quality?: number): string | null {
   const sp = cfg.spell.get(spellId); const p = player(b);
   if (!sp || b.phase !== "player" || p.acted) return null;
-  const opt = spellOptions(cfg, s).find(o => o.spell.id === spellId);
+  const opt = spellOptions(cfg, s, b.ag).find(o => o.spell.id === spellId);
   if (!opt?.ok) return null;
+  hexBagDenetle(b);
   const pv = previewSpell(cfg, s, b, spellId, tx, ty);
   if (!pv.inRange) return null;
   const rng = new Rng(b.seed); const fx = SPELL_FX[sp.id] ?? {};
@@ -125,14 +126,16 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
   const from: XY = [p.x, p.y];
   // işaret kötü çizildiyse büyü dağılır; iyi çizim odak kaymasını da azaltır
   const fizzle = quality === undefined ? rng.chance(pv.fizzle) : quality < 0.3 || rng.chance(pv.fizzle * (1 - quality));
-  const power = (quality === undefined ? 1 : 0.8 + 0.4 * quality) * kaynakGuc(s) * buyuGuc(s, sp.id);
+  const kind0 = fxKind(fx); const cevre = cevredenMi(b.ag, kind0);
+  const power = (quality === undefined ? 1 : 0.8 + 0.4 * quality) * kaynakGuc(s) * cevreCarpan(b.ag, kind0) * buyuGuc(s, sp.id);
   if (fizzle) {
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: true, hits });
-    s.mana = Math.max(0, s.mana - Math.ceil((sp.manaCost ?? 0) / 2));
+    if (!cevre) s.mana = Math.max(0, s.mana - Math.ceil((sp.manaCost ?? 0) / 2));
     text = _t`${sp.name} elinde dağıldı; odağın kaydı.`;
   } else {
-    s.mana = Math.max(0, s.mana - (sp.manaCost ?? 0)); borcEkle(s, castBorc(s, sp.manaCost)); buyuKaydet(s, sp.id, quality);
+    s.mana = Math.max(0, s.mana - atisMana(b.ag, kind0, sp.manaCost ?? 0)); buyuKaydet(s, sp.id, quality);
     const parts: string[] = [];
+    if (cevre) parts.push(hexBedel(s, b, kind0, Math.round((pv.dmg[0] + pv.dmg[1]) / 2 * power)));
     const single = hexArea(sp, b.alanC) === 0;
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: false, hits }); // hits aşağıda dolar
     // birleşik tepkiler ve sekme: kural engine/spellfx.ts'te, dört sahnede aynı
@@ -148,7 +151,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       if (single && !rng.chance(pv.hit)) { parts.push(_t`${e.name} son anda sıçradı.`); continue; }
       const cb = cmb(e); if (cb) parts.push(`${cb.tag}`);
       if (wets(kind)) e.wet = 3;
-      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (cb?.mul ?? 1) * egerMul(egerSecili(s), { wet: (e.wet ?? 0) > 0 || wetTile(e) || (kind === "simsek" && rain), burn: !!b.fire[e.x + "," + e.y] }));
+      const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * (kind !== "other" ? TUR_HASAR[kind] ?? 1 : 1) * (cb?.mul ?? 1));
       if (dmg > 0) { e.hp = Math.max(0, e.hp - dmg); parts.push(_t`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
       if (fx.slow) e.slowed = Math.max(e.slowed, fx.slow * etkiKat(acikYetenek(s, spellId)));
       if (fx.blind) e.blind = Math.max(e.blind ?? 0, fx.blind);
@@ -216,3 +219,49 @@ export function kilitliBuyular(cfg: Config, s: GameState): { id: string; name: s
 export const kilitliHtml = (cfg: Config, s: GameState, esc: (t: string) => string): string => {
   const k = kilitliBuyular(cfg, s); return k.length ? _t`<p class="tiny red" style="margin:4px 0 0"><b>Henüz kullanamazsın:</b> ${k.map(x => `${esc(x.name)} (${esc(x.reason)})`).join(", ")}. Çalışarak ustalığını artır.</p>` : "";
 };
+
+/* ---------- çevre büyüsü: altıgen savaşta ısı bağları (kural engine/bag.ts) ---------- */
+/** Bağ en çok bu kadar altıgen uzağa uzanır. */
+export const BAG_MENZIL_HEX = 2;
+const TILE_CINS: Partial<Record<Terrain, Cins>> = { agac: "agac", uzun_ot: "ot", su: "su", kaya: "kaya", kar: "kar", camur: "camur" };
+/** Sahnede bağlanabilen her şey: sen, düşmanlar, ağaç, ot, dere, kaya, kar, çamur. Donmuş canlı bağlanamaz. */
+export function hexDugumler(b: Battle): Dugum[] {
+  const p = player(b); const out: Dugum[] = [{ id: "ben", cins: "ben", x: p.x, y: p.y }];
+  for (const e of enemies(b)) out.push({ id: e.uid, cins: "dusman", x: e.x, y: e.y, ad: e.name });
+  for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) {
+    const c = TILE_CINS[b.tiles[y][x]]; const k = x + "," + y;
+    if (!c || b.frost?.[k] || b.fire[k]) continue; if (unitAt(b, x, y)) continue;
+    out.push({ id: k, cins: c, x, y, ad: TERRAIN[b.tiles[y][x]].name });
+  }
+  return out;
+}
+const hexUzak = (a: Dugum, c: Dugum) => dist(a.x, a.y, c.x, c.y);
+/** Altıgen seçimini düğüme çevirir (sen, düşman ya da arazi). */
+export function hexDugumAt(b: Battle, x: number, y: number): Dugum | undefined {
+  const p = player(b); if (p.x === x && p.y === y) return hexDugumler(b)[0];
+  const u = enemies(b).find(e => e.x === x && e.y === y); if (u) return hexDugumler(b).find(d => d.id === u.uid);
+  return hexDugumler(b).find(d => d.id === x + "," + y);
+}
+export function hexBagKur(s: GameState, b: Battle, a: string, c: string) {
+  b.ag ??= { baglar: [], kullanilan: {} };
+  return bagKur(s, b.ag, hexDugumler(b), a, c, hexUzak, BAG_MENZIL_HEX);
+}
+export function hexBagDenetle(b: Battle): number { return b.ag ? bagDenetle(b.ag, hexDugumler(b), hexUzak, BAG_MENZIL_HEX) : 0; }
+/** Bağlı atışın bedeli: canlı donar ya da tutuşur, düşman yanar ya da buz keser. Metni döner. */
+function hexBedel(s: GameState, b: Battle, kind: string, dmg: number): string {
+  const bd = bedelOde(s, b.ag!, hexDugumler(b), kind); if (!bd) return "";
+  const d = bd.dugum; const k = d.x + "," + d.y;
+  if (bd.tur === "canli") {
+    if (bd.etki === "don") { b.frost ??= {}; b.frost[k] = 1; b.events.push({ k: "bag", at: [d.x, d.y], etki: "don" }); }
+    else if (bd.etki === "kurur") { b.tiles[d.y][d.x] = "cayir"; b.events.push({ k: "bag", at: [d.x, d.y], etki: "kurur" }); }   // gücü alınan ot ve ağaç kurur, çayıra döner
+    else { b.fire[k] = 3; b.events.push({ k: "ignite", at: [d.x, d.y] }); }
+  } else if (bd.tur === "dusman") {
+    const e = enemies(b).find(u => u.uid === d.id);
+    if (e) {
+      if (bd.etki === "tutus") { const dm = Math.max(1, Math.round(dmg * DUSMAN_YANMA)); e.hp = Math.max(0, e.hp - dm); b.fire[e.x + "," + e.y] = 2; b.events.push({ k: "burn", uid: e.uid, dmg: dm }); }
+      else e.slowed = Math.max(e.slowed, DUSMAN_DONMA);   // buz kesti ya da gücünü yitirdi
+      b.events.push({ k: "bag", at: [e.x, e.y], etki: bd.etki });
+    }
+  } else b.events.push({ k: "bag", at: [d.x, d.y], etki: "yut" });
+  return bd.metin;
+}

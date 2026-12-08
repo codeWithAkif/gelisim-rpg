@@ -1,4 +1,7 @@
 import { _t } from "../i18n";
+import { siegeDugumler, siegeBagKur, siegeBagDenetle } from "../engine/siege";
+import { cevreAcik, bagSiniri, CINS, kalan } from "../engine/bag";
+import { bagCizgisi, dugumHalkasi, cevreNesnesi } from "./bag-ciz";
 import { yetenekVar } from "../engine/buyugelisim";
 // Kuşatma ekranı: gerçek zamanlı savunma. Kurulum: parmakla barikat çek, köpeği yerleştir.
 // Savaş: kendinden geriye çekip bırak → ok; büyüye dokun, sonra hedefe dokun → büyü (dolma süreli).
@@ -53,6 +56,10 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   let bowSwing = 0; let lastShotRight = false;
   const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   let armed: string | null = null; let petMode = false;
+  // çevre bağı kurarken: ilk dokunulan düğüm; kurarken zaman durur (engine/bag.ts)
+  let bagMode: { from?: string } | null = null;
+  const bagDugme = () => cevreAcik(s) && s.knownElements.length ? _t`<button class="btn small ${bagMode ? "primary" : ""}" data-s="bag" style="color:${bagMode ? "" : "#7A2E1A"}">Bağ ${sg.ag?.baglar.length ?? 0}/${bagSiniri(s)}</button>` : "";
+  const bagSatiri = () => bagMode ? _t`<p class="tiny" style="margin:0"><b>${bagMode.from ? _t("Isı nereye aksın? İkinci şeye dokun.") : _t("Isının çıkacağı şeye dokun, sonra gideceği şeye. Ateş: ağaçtan sana. Buz: senden ağaca.")}</b> Zaman durdu. ${sg.ag?.baglar.length ? _t`<button class="btn small" data-s="bag-coz">Çöz</button>` : ""}</p>` : "";
   // büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar kurtlar kıpırdamaz
   let aimDrag: { x: number; y: number; cx: number; cy: number; pts: [number, number][] } | null = null;
   const arm = (id: string | null) => { armed = id; aimDrag = null; frozen = !!id; if (!id) last = performance.now(); }; let drag: { x: number; y: number; cx: number; cy: number; bow: boolean } | null = null;
@@ -65,9 +72,9 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     t.textContent = `${def.name} · ${sg.phase === "build" ? _t("hazırlık") : _t`dalga ${Math.min(sg.wave + 1, def.waves.length)}/${def.waves.length}`}`;
     if (sg.phase === "build" || sg.phase === "rest") {
       const restCard = sg.phase === "rest" ? _t`<p class="hand green" style="margin:0">Dalga ${sg.wave}/${def.waves.length} geride kaldı. Soluklan: can, mana ve barikatlar biraz toparlandı, bir kazık daha var.</p>` : "";
-      panel.innerHTML = _t`${restCard}<p class="tiny" style="margin:0">${petMode ? _t("Karabaş'ın bekleyeceği yere dokun.") : _t("Barikat kurmak için parmağını harita üstünde sürükle (en çok kısa bir çit). Kurduğun barikata dokunursan kaldırırsın.")}</p>
+      panel.innerHTML = _t`${restCard}${bagSatiri()}<p class="tiny" style="margin:0">${petMode ? _t("Karabaş'ın bekleyeceği yere dokun.") : _t("Barikat kurmak için parmağını harita üstünde sürükle (en çok kısa bir çit). Kurduğun barikata dokunursan kaldırırsın.")}</p>
         <div class="row"><span class="hand">Kazık: <b>${sg.budget}</b></span>${sg.pet ? _t`<button class="btn small ${petMode ? "primary" : ""}" data-s="pet">Karabaş'ı yerleştir</button>` : ""}
-        <span style="flex:1"></span><button class="btn primary" data-s="go">${sg.phase === "rest" ? _t("Sonraki dalga") : _t("Savaşı başlat")}</button></div>`;
+        ${bagDugme()}<span style="flex:1"></span><button class="btn primary" data-s="go">${sg.phase === "rest" ? _t("Sonraki dalga") : _t("Savaşı başlat")}</button></div>`;
       return;
     }
     if (sg.phase === "fight") {
@@ -76,13 +83,13 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       const drawMode = settings().timing && s.knownElements.length > 0;
       const armedName = armed ? sp.find(x => x.id === armed)?.name ?? "" : "";
       if (drawMode) {
-        panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
+        panel.innerHTML = _t`${bagSatiri()}<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 || sg.ag?.baglar.length ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${bagDugme()}${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
           ${armed ? _t`<p class="tiny" style="margin:0"><b>${spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz: parmağını sürükle, bırak.") : spellAim(armed) === "throw" ? _t("Kahramandan gitmesini istediğin yere doğru ileri sürükle, bırak.") : _t("Hedefe dokun.")}</b> Zaman durdu.</p>` : ""}
-          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : _t`${x.mana} mana`}</small></span>`).join("")}</div>
+          <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : x.cevre ? _t("çevreden ×2") : _t`${x.mana} mana`}</small></span>`).join("")}</div>
           <p class="tiny" style="margin:0">${bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun.") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok).`} Büyü çizerken zaman durur.</p>`;
         return;
       }
-      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : _t`${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
+      panel.innerHTML = `${bagSatiri()}<div class="row">${bagDugme()}</div><div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${x.ok ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : x.cevre ? _t("çevreden ×2") : _t`${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
         <p class="tiny" style="margin:0">${armed ? (spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz. Zaman durdu.") : spellAim(armed) === "throw" ? _t("Kahramandan ileri sürükle, bırak. Zaman durdu.") : _t("Hedefe dokun. Zaman durdu.")) : bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun. (Yay pazarda satılır.)") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok). Yanına geleni kılıçla kendin vurursun.`}</p>`;
       return;
     }
@@ -98,6 +105,8 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   panel.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled) return;
     if (b.dataset.s === "pet") { petMode = !petMode; renderPanel(); return; }
+    if (b.dataset.s === "bag") { bagMode = bagMode ? null : {}; if (bagMode) { arm(null); frozen = sg.phase === "fight"; } else { frozen = false; last = performance.now(); } sfx("tap"); renderPanel(); return; }
+    if (b.dataset.s === "bag-coz") { if (sg.ag) sg.ag.baglar = []; sfx("tap"); renderPanel(); return; }
     if (b.dataset.s === "go") { if (sg.phase === "rest") restBetween(s, sg); petMode = false; startWave(sg); sfx("beat"); buzz("medium"); renderPanel(); return; }
     if (b.dataset.spell) { arm(armed === b.dataset.spell ? null : b.dataset.spell); sfx("tap"); renderPanel(); }
     if (b.dataset.s === "disarm") { arm(null); sfx("tap"); renderPanel(); }
@@ -126,6 +135,16 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   /* ---------- dokunma ---------- */
   cv.addEventListener("pointerdown", e => {
     const p = toArena(e); cv.setPointerCapture(e.pointerId);
+    if (bagMode) {
+      const d = siegeDugumler(sg).map(q => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y) })).filter(o => o.d < 9).sort((a, b) => a.d - b.d)[0]?.q;
+      const say = (t: string, c = C("--ink-soft")) => pops.push({ x: p.x, y: p.y - 6, t: performance.now(), text: t, color: c });
+      if (!d) { say(_t("Burada bağlanacak bir şey yok")); return; }
+      if (!bagMode.from || bagMode.from === d.id) { bagMode.from = bagMode.from === d.id ? undefined : d.id; sfx("tap"); renderPanel(); return; }
+      const r = siegeBagKur(s, sg, bagMode.from, d.id); bagMode.from = undefined;
+      if (r.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu"), "#7A2E1A"); if ((sg.ag?.baglar.length ?? 0) >= bagSiniri(s)) { bagMode = null; frozen = false; last = performance.now(); } }
+      else { sfx("bad"); say(r.neden, C("--red")); }
+      renderPanel(); return;
+    }
     if (sg.phase === "fight") {
       if (armed) {
         if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
@@ -189,9 +208,15 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const r = stage.getBoundingClientRect(); g.save();
     if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
     drawGround(r.width, r.height);
+    // çevre: ağaç, ot, yalak, kaya; donmuş olan kırağılı, tükenen soluk
+    for (const d of sg.cevre ?? []) cevreNesnesi(g, d.cins, X(d.x), Y(d.y), scale, !!sg.donmus?.includes(d.id), !!sg.ag && kalan(sg.ag, d) <= 0, !!sg.kurumus?.includes(d.id));
     // çamur lekesi; alev: kavrulmuş toprak, sıcak hale, titreşen alev dilleri (altıgen savaştaki mürekkep alevlerin kardeşi)
     for (const z of sg.zones) if (z.kind !== "ates") { const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * scale); gr.addColorStop(0, "rgba(110,85,50,.55)"); gr.addColorStop(1, "rgba(110,85,50,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * scale, 0, 7); g.fill(); }
     sg.zones.forEach((z, i) => { if (z.kind === "ates") drawFlames(g, embers, X(z.x), Y(z.y), z.r * scale * 1.05, i * 13 + Math.round(z.x * 7), now, Math.min(1, z.t)); });
+    // ısı bağları ve (bağ kurarken) bağlanabilen şeylerin halkaları
+    { siegeBagDenetle(sg); const dg = siegeDugumler(sg); const bul = (id: string) => dg.find(q => q.id === id);
+      for (const b of sg.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) bagCizgisi(g, X(a.x), Y(a.y) - scale * 2, X(c.x), Y(c.y) - scale * 2, now, Math.max(0.8, scale / 4)); }
+      if (bagMode) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagMode.from); }
     // barikatlar: kazıklar merkezden (senden) dışa eğik; çizim nöbetle ortak (ui/kazik-ciz.ts)
     for (const b of [...sg.barricades].sort((p, q) => (p.y1 + p.y2) - (q.y1 + q.y2))) { const mx = (b.x1 + b.x2) / 2 - CX, my = (b.y1 + b.y2) / 2 - CY, od = Math.hypot(mx, my) || 1;
       kazikCiz(g, X(b.x1), Y(b.y1), X(b.x2), Y(b.y2), mx / od, my / od, scale, b.hp / b.max, b.id, b.kind === "buz"); }
@@ -280,6 +305,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });
       if (f.k === "die") sfx("thunk");
+      if (f.k === "bag") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486", big: true }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
       if (f.k === "bar" && f.broken) { sfx("clang"); buzz("light"); }
       if (f.k === "cast" && f.from && f.chain) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
       if (f.k === "cast") {

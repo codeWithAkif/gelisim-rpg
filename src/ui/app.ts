@@ -2,7 +2,6 @@
 import { bolgeBiyom } from "../engine/harita-uret";
 import { _t } from "../i18n";
 import { dovmeYaptir, dovmeSil, ELEMENT_RENK, FIYAT as DOVME_FIYAT } from "../engine/tattoo";
-import { VER_EN_COK } from "../engine/kaynak";
 import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
@@ -70,7 +69,7 @@ import { BASKIN_DAKIKA, BASKIN_ENERJI } from "../content/kervan";
 import { paper } from "../content/trade";
 import { openCaravan } from "./trade-view";
 import { experiment, takePage } from "../engine/synthesis";
-import { donAcik } from "../engine/kaynak";
+import { donAcikMi as donAcik } from "../engine/don";
 import { oku } from "../engine/okuma";
 import { cevir } from "../engine/cevirmen";
 import type { FormId } from "../content/synthesis";
@@ -486,7 +485,7 @@ export function startApp(root: HTMLElement) {
       case "exp-cevir": { const inp = document.getElementById("exp-yaz") as HTMLInputElement | null; const e = (ui.exp ??= { els: [] });
         const c = cevir(s, inp?.value ?? "", donAcik(s)); e.yaz = inp?.value ?? "";
         if (c.els.length) e.els = c.els; if (c.bicim) e.form = c.bicim;
-        e.cevri = c.ok && c.derleme ? _t`Anladım: güç ×${c.derleme.guc.toFixed(1)}, borç ${c.derleme.borc}, ölçek ${c.derleme.olcek}.${c.notlar.length ? " " + c.notlar.join(" ") : ""}` : (c.hata ?? "") + (c.notlar.length ? " " + c.notlar.join(" ") : "");
+        e.cevri = c.ok && c.derleme ? _t`Anladım: güç ×${c.derleme.guc.toFixed(1)}, ölçek ${c.derleme.olcek}.${c.notlar.length ? " " + c.notlar.join(" ") : ""}` : (c.hata ?? "") + (c.notlar.length ? " " + c.notlar.join(" ") : "");
         sfx(c.ok ? "tap" : "bad"); render(); break; }
       case "mpage": { const pg = takePage(s, id); if (!pg) { toast(_t("Sayfayı burada alamazsın.")); break; } persist(); render();
         playScene({ id: "sayfa_" + pg.id, beats: [
@@ -497,12 +496,6 @@ export function startApp(root: HTMLElement) {
         ] }, { name: s.name }, () => { render(); });
         break; }
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(); break; }
-      case "kaynak": { if (id === "k_mana" || id === "k_cevre") { s.kaynak = id; persist(); } sfx("tap"); render(); break; }
-      case "tut": { s.tut = !s.tut; persist(); sfx("tap"); render(); break; }
-      case "don": { s.don = !s.don; persist(); sfx("tap"); render(); break; }
-      case "bagla": { s.bagla = !s.bagla; persist(); sfx("tap"); render(); break; }
-      case "eger": { s.eger = s.eger === undefined ? "c_islak" : s.eger === "c_islak" ? "c_yanik" : undefined; persist(); sfx("tap"); render(); break; }
-      case "ver": { s.ver = ((s.ver ?? 0) + 1) % (VER_EN_COK + 1); persist(); sfx("tap"); render(); break; }
       case "dovme-yer": ui.dovmeYer = ui.dovmeYer === id ? undefined : id; sfx("tap"); render(); break;
       case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi", { yer: ui.dovmeYer }); if (r.ok) { persist(); sfx("perfect"); toast(_t("Dövme işlendi.")); } else toast(r.hata); render(); break; }
       case "dovme-ciz": dovmeCiz(); break;
