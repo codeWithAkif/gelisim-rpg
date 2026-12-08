@@ -16,6 +16,7 @@ export const COLLECTIBLES: Collectible[] = [
   { id: "adacayi", name: _t("Adaçayı"), kind: "bitki", item: "adacayi", note: _t("Gümüş tüylü yapraklar. Kurutulunca daha güçlü kokar."), hint: _t("Zehra'nın evinin çevresinde.") },
   { id: "mantar", name: _t("Kanlıca"), kind: "bitki", item: "mantar", note: _t("Kesince turuncu süt verir; zehirlisi beyaz süt verir."), hint: _t("Korunun çam altlarında.") },
   { id: "yaban_mersini", name: _t("Yaban mersini"), kind: "bitki", item: "yaban_mersini", note: _t("Gölgede, alçak çalılarda. Parmaklarım mora boyandı."), hint: _t("Korunun gölgesinde.") },
+  { id: "ceviz", name: _t("Ceviz"), kind: "bitki", item: "ceviz", note: _t("Yaşlı ceviz ağacının altında, yeşil kabukları çatlamış. Ellerim kahverengiye boyandı."), hint: _t("Korunun kenarında, yaşlı bir ağacın dibinde.") },
   { id: "kartal", name: _t("Kaya kartalı"), kind: "hayvan", item: "kartal_tuyu", note: _t("Yaylanın üstünde süzülürken bir tüyünü düşürdü."), hint: _t("Yüksek yerlerde, gökyüzüne bak.") },
   { id: "dag_kecisi", name: _t("Dağ keçisi"), kind: "hayvan", note: _t("Sarp kayada, düşecekmiş gibi duruyor ama düşmüyor."), hint: _t("Yaylanın sarp yüzünde.") },
   { id: "alabalik", name: _t("Alabalık"), kind: "hayvan", note: _t("Akıntıya karşı duruyor; gölgem düşünce kayboldu."), hint: _t("Soğuk ve hızlı suda.") },
@@ -36,7 +37,7 @@ export const FINDS: Record<string, Find[]> = {
   koy_meydani: [{ id: "leylek", w: 3, sense: "gorus", night: false }, { id: "eski_sikke", w: 1, sense: "gorus" }],
   nuri_evi: [{ id: "nane", w: 2, sense: "koku" }],
   dere: [{ id: "isirgan", w: 4, sense: "koku" }, { id: "nane", w: 4, sense: "koku" }, { id: "alabalik", w: 2, sense: "gorus", night: false }],
-  koru: [{ id: "mantar", w: 4, sense: "koku" }, { id: "yaban_mersini", w: 4, sense: "gorus" }, { id: "tilki", w: 2, sense: "isitme" }, { id: "karaca", w: 1, sense: "isitme" }],
+  koru: [{ id: "mantar", w: 4, sense: "koku" }, { id: "yaban_mersini", w: 4, sense: "gorus" }, { id: "ceviz", w: 2, sense: "gorus", night: false }, { id: "tilki", w: 2, sense: "isitme" }, { id: "karaca", w: 1, sense: "isitme" }],
 };
 /** Bir yerde günde en çok kaç kez bir şey bulunur (bitkiler tükenir, hayvanlar kaçar). */
 /** Kadim çağrıları öğreten eşyalar: yalnız bu yerlerde, vadiyi biraz tanıyınca, nadiren çıkar. */
@@ -53,13 +54,13 @@ export const SEARCH_MINUTES = 20;
 export interface RequestDef { id: string; npc: string; want: Record<string, number>; money: number; rep: number; text: string; thanks: string; gift?: Record<string, number> }
 export const REQUESTS: RequestDef[] = [
   { id: "z_isirgan", npc: "zehra", want: { isirgan: 3 }, money: 6, rep: 0.6, text: _t("Merhem bitti. Dereden üç ısırgan getirir misin?"), thanks: _t("Elin yanmadı mı? İyi, demek doğru tuttun.") },
-  { id: "z_adacayi", npc: "zehra", want: { adacayi: 2 }, money: 4, rep: 0.5, text: _t("Bahçenin dışındaki yabani adaçayından iki dal lazım."), thanks: _t("Kokusu tam yerinde.") },
+  { id: "z_adacayi", npc: "zehra", want: { adacayi: 2 }, money: 2, rep: 0.5, gift: { bal: 1 }, text: _t("Bahçenin dışındaki yabani adaçayından iki dal lazım."), thanks: _t("Kokusu tam yerinde.") },
   { id: "h_kekik", npc: "hasan", want: { kekik: 2 }, money: 2, rep: 0.5, gift: { peynir: 1 }, text: _t("Kuzuların karnı şişti. İki tutam kekik bulsan…"), thanks: _t("Al şu peyniri, taze.") },
   { id: "n_tuy", npc: "nuri", want: { kartal_tuyu: 1 }, money: 6, rep: 0.6, text: _t("İnce fırça için bir kartal tüyü arıyorum."), thanks: _t("Bununla senin portreni de yaparım bir gün.") },
   { id: "n_mersin", npc: "nuri", want: { yaban_mersini: 4 }, money: 4, rep: 0.4, text: _t("Mor boya bitti. Dört avuç yaban mersini getirir misin?"), thanks: _t("Bu mor başka hiçbir yerde yok.") },
   { id: "k_deri", npc: "kemal", want: { deri: 1 }, money: 5, rep: 0.5, text: _t("Körüğün derisi yırtıldı. Bir parça tabaklanmış deri bul."), thanks: _t("Ocak yine nefes alıyor.") },
   { id: "k_mantar", npc: "kemal", want: { mantar: 3 }, money: 4, rep: 0.4, text: _t("Akşama kanlıca kızartacağım. Üç tane bulursan payın da var."), thanks: _t("Turuncu süt verenlerden, aferin.") },
   { id: "a_sikke", npc: "ayse", want: { eski_sikke: 1 }, money: 10, rep: 1, text: _t("Çeşmenin dibinde eski para görenler olmuş. Bulursan bana getir."), thanks: _t("Ardıç sikkesi bu. Kimseye söyleme.") },
-  { id: "a_nane", npc: "ayse", want: { nane: 3 }, money: 3, rep: 0.4, text: _t("Ayran için üç demet nane lazım."), thanks: _t("Sağ ol evladım.") },
+  { id: "a_nane", npc: "ayse", want: { nane: 3 }, money: 2, rep: 0.4, gift: { yogurt: 1 }, text: _t("Ayran için üç demet nane lazım."), thanks: _t("Sağ ol evladım.") },
 ];
 export const REQUESTS_PER_DAY = 2;

@@ -11,7 +11,7 @@ export interface PetType {
 }
 export const PET_TYPES: Record<string, PetType> = {
   kopek: { id: "kopek", species: _t("Çoban köpeği"), defaultName: _t("Karabaş"), role: _t("Dövüşçü"), price: 0,
-    desc: _t("Cesur ve sadık. Savaşta koşup ısırır, gece kampını korur, burnuyla iz bulur."), likes: ["ekmek", "peynir"],
+    desc: _t("Cesur ve sadık. Savaşta koşup ısırır, gece kampını korur, burnuyla iz bulur."), likes: ["ekmek", "peynir", "pastirma", "yumurta"],
     perks: [{ bond: 0, text: _t("Savaşta kurda koşar ve ısırır") }, { bond: 10, text: _t("Kokuyla bulunan şeyleri daha sık bulur") }, { bond: 30, text: _t("Isırığı sertleşir") }, { bond: 50, text: _t("Kuşatmada daha geniş alanı kollar") }, { bond: 75, text: _t("Her gün fazladan bir bulgu getirir") }] },
   kedi: { id: "kedi", species: _t("Han kedisi"), defaultName: _t("Pamuk"), role: _t("Gölge"), price: 25, shop: "karacam_han",
     desc: _t("Sessiz ve dikkatli. Gizlenirken seni ele vermez, etrafı ararken küçük şeyleri fark eder."), likes: ["peynir"],

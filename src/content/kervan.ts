@@ -15,7 +15,7 @@ export const KAMP_DOLMA = 7;
 export const KAMPLAR: Kamp[] = [
   { id: "kizilyar", ad: _t("Kızılyar yatağı"), yer: "haydut_kizilyar",
     yollar: [["taspinar", "karacam"], ["karacam", "ayazkale"], ["karacam", "ardic"]],
-    foes: ["haydut", "haydut", "haydut"], ganimet: { money: [18, 30], items: { ok: 4, ekmek: 2 } },
+    foes: ["haydut", "haydut", "haydut"], ganimet: { money: [18, 30], items: { ok: 4, peksimet: 2, pastirma: 1 } },
     desc: _t("Karaçam yolunun üstündeki kızıl yarlarda bir haydut yatağı. Yoldan geçen arabayı tepeden sayarlar.") },
   { id: "buzyalak", ad: _t("Buzyalak yatağı"), yer: "haydut_buzyalak",
     yollar: [["taspinar", "ayazkale"], ["karacam", "ayazkale"], ["ayazkale", "ardic"]],
@@ -23,7 +23,7 @@ export const KAMPLAR: Kamp[] = [
     desc: _t("Kar geçidine çıkan yolun yamacında, kayaya oyulmuş in. Geçitte donan kervanları bunlar soyar.") },
   { id: "sazlik", ad: _t("Sazlık yatağı"), yer: "haydut_sazlik",
     yollar: [["taspinar", "ardic"], ["karacam", "ardic"], ["ayazkale", "ardic"]],
-    foes: ["haydut", "haydut", "muhafiz", "haydut"], ganimet: { money: [30, 48], items: { ok: 5, peynir: 2 } },
+    foes: ["haydut", "haydut", "muhafiz", "haydut"], ganimet: { money: [30, 48], items: { ok: 5, peynir: 1, balik: 1 } },
     desc: _t("Dere boyunca uzanan sazlığın içinde kazıklı bir çit. Vezirin kaçak muhafızları da aralarında.") },
 ];
 export const kamp = (id: string) => KAMPLAR.find(k => k.id === id);

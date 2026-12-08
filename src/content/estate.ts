@@ -61,12 +61,12 @@ export const JOBS: JobDef[] = [
   { id: "j_kervan", name: _t("Kervana eşlik"), desc: _t("Karaçam yolunda bir kervanı güdür."), role: ["savasci", "okcu", "izci"], diff: 22, days: 2, money: 14, items: { ok: 4 }, needsQuest: "kervan", minRank: 2 },
   { id: "j_han", name: _t("Han kapısı"), desc: _t("Gece hanı haydutlardan koru."), role: ["savasci", "okcu"], diff: 26, days: 1, money: 14, items: { ok: 6 }, needsQuest: "han_gecesi", minRank: 2 },
   { id: "j_demir", name: _t("Hurda demir arama"), desc: _t("Eski kervan yolunda demir parçası topla."), role: ["izci", "usta", "isci"], diff: 14, days: 1, money: 0, items: { demir_parca: 3 }, minRank: 2 },
-  { id: "j_mutfak", name: _t("Mutfak kapısı"), desc: _t("Kale mutfağını gece baskınlarından koru."), role: ["savasci", "okcu"], diff: 34, days: 1, money: 10, items: { ekmek: 2 }, needsQuest: "mutfak_kapisi", minRank: 3 },
+  { id: "j_mutfak", name: _t("Mutfak kapısı"), desc: _t("Kale mutfağını gece baskınlarından koru."), role: ["savasci", "okcu"], diff: 34, days: 1, money: 10, items: { ekmek: 1, pastirma: 1 }, needsQuest: "mutfak_kapisi", minRank: 3 },
   // rütbe 4: kule nöbetlerini adamlarına devredersin (ödül nöbet yerinin kesesi kadar)
   { id: "j_nb_yayla", name: _t("Yayla kulesi nöbeti"), desc: _t("Yayla gözetleme kulesinde dalgaları sen yerine bir adam karşılar."), role: ["okcu", "savasci"], diff: 20, days: 1, money: 5, items: { deri: 1, ok: 3 }, needsQuest: "kurt", minRank: 4 },
   { id: "j_nb_han", name: _t("Han kulesi nöbeti"), desc: _t("Han kulesini haydutlara karşı tutarlar."), role: ["okcu", "savasci"], diff: 28, days: 1, money: 10, items: { ok: 5, ekmek: 1 }, needsQuest: "kervan", minRank: 4 },
-  { id: "j_nb_ayaz", name: _t("Ayazkale suru nöbeti"), desc: _t("Kar kurtlarına karşı sur başında beklerler."), role: ["savasci", "okcu"], diff: 36, days: 1, money: 13, items: { deri: 2, ekmek: 1 }, needsQuest: "mutfak", minRank: 4 },
-  { id: "j_nb_kul", name: _t("Kül mahallesi dam nöbeti"), desc: _t("Kül mahallesinin damında nöbet tutarlar."), role: ["okcu", "savasci", "izci"], diff: 42, days: 1, money: 16, items: { ok: 6, peynir: 1 }, needsQuest: "kul_ana", minRank: 4 },
+  { id: "j_nb_ayaz", name: _t("Ayazkale suru nöbeti"), desc: _t("Kar kurtlarına karşı sur başında beklerler."), role: ["savasci", "okcu"], diff: 36, days: 1, money: 13, items: { deri: 2, bal: 1 }, needsQuest: "mutfak", minRank: 4 },
+  { id: "j_nb_kul", name: _t("Kül mahallesi dam nöbeti"), desc: _t("Kül mahallesinin damında nöbet tutarlar."), role: ["okcu", "savasci", "izci"], diff: 42, days: 1, money: 16, items: { ok: 6, leblebi: 2 }, needsQuest: "kul_ana", minRank: 4 },
 ];
 export const jobDef = (id: string) => JOBS.find(j => j.id === id);
 // yeni haritada çıkacak eşyaların tanımı yoksa sessiz geç
