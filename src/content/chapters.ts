@@ -1,11 +1,13 @@
 // Bölüm 2–4 içeriği: yerler, yollar, kişiler, düşmanlar, savaş haritaları, görevler ve hikâye sayfaları.
 // Ana hikâye: kurgunun tek kaynağı docs/hikaye-omurgasi.md.
 //  B2 Karaçam: kor taşları, işaretli arabalar, Derya'nın hesabı → annem yaşıyor; hesabı Sungur'la birlikte yazmış.
-//  B3 Ayazkale: yardım kervanı, annemle kavuşma ve yarım cevap → Soğuk Ocak susar, annem kilidin başında kalır.
+//  B3 Ayazkale: beyin sofrası (Sungur "çocuğu" istiyor), yardım kervanı, aşağı köyün taşları, annemle kavuşma ve yarım cevap,
+//     defterin sesi annemin eliyle yazıyor → Soğuk Ocak susar, annem kilidin başında kalır. Üç büyük seçim finalde geri döner.
 //  B4 Ardıç: yangını söndüren çocuk bendim; Sungur ve defterin planı borcu bana yazmak → final seçimi.
 import { _t } from "../i18n";
 import type { Place, Road } from "./map";
 import type { Npc, QuestDef, BattleMap, EnemyDef, WeakPoint } from "./world";
+import type { SecimEtki } from "./taspinar";
 
 /* ---------- yerler ---------- */
 // Şehir içi yerler ana şehrin çevresinde kümelenir; ülke ölçeğinde yalnız "merkez" (hub) görünür.
@@ -102,6 +104,15 @@ export const CHAPTER_MAPS: Record<string, BattleMap> = {
     ],
     enemies: [[2, 1], [5, 2]], flock: [3, 1],
   },
+  asagi_koy: {
+    name: _t("Aşağı köy"),
+    rows: ["^k^.^k^", "k..k..k", "^.k.k.^", "k.....k", ".kT.^k.", "k.....k", "^k.k.k^", "kk...kk"],
+    starts: [
+      { name: _t("Köy meydanı"), at: [3, 5], note: _t("Evlerin ortası; kurtlar hangi kapıya giderse görürsün.") },
+      { name: _t("Ahırın damı"), at: [2, 4], note: _t("Yüksek ve dar; kurtlar sana tek tek gelir ama kapılar uzak kalır.") },
+    ],
+    enemies: [[1, 1], [5, 1]], flock: [3, 3],
+  },
   kule: {
     name: _t("Soğuk Ocak kulesi"),
     rows: ["^^k^k^^", "^k...k^", "k..T..k", "^.~.~.^", "k.....k", "^k.^.k^", "^.....^", "^^^.^^^"],
@@ -180,11 +191,19 @@ export const CHAPTER_QUESTS: QuestDef[] = [
   { id: "mutfak_kapisi", after: "a_iceride", title: _t("Mutfak kapısı"), giverNpc: "gulizar", importance: "onemli", minutes: 150, repeatable: true, at: "ayaz_mutfak", siege: "mutfak",
     text: _t("\"Muhafızlar mutfakta yabancı olduğunu sezdi,\" diyor Gülizar. \"Kar kurtları da kokuya geliyor. Kapıları tut; dalga dalga gelecekler.\""),
     rewards: { money: 10, items: { ekmek: 2 }, gains: { stres: 1 }, note: _t("Gülizar sıcak ekmek ve on bakır verdi.") } },
-  { id: "yardim_kervani", after: "a_iceride", title: _t("Yardım kervanı"), giverNpc: "gulizar", importance: "onemli", story: true, minutes: 90, at: "ayazkale", doneText: _t("Taşları dağıt"), scene: "a_kervan",
+  { id: "sofra", after: "a_iceride", title: _t("Beyin sofrası"), giverNpc: "gulizar", importance: "onemli", story: true, night: true, minutes: 90, at: "ayaz_mutfak", doneText: _t("Sofraya hizmet et"),
+    oyun: { kind: "hafiza", ad: _t("Sofrayı aklında tut"), beceri: "hafiza" },
+    text: _t("Gülizar: \"Bu gece Ardıç'tan bir konuk var. Sofraya sen taşıyacaksın. Kimin kadehi boşalırsa doldur, kim ne derse aklında tut. Yamağın yüzüne bakmazlar.\""),
+    rewards: { money: 3, items: { ekmek: 1 }, gains: { insan_okuma: 0.8, hafiza: 0.6 }, note: _t("Sofradan artan ekmeği Gülizar sana sardı.") } },
+  { id: "yardim_kervani", after: "a_sofra", title: _t("Yardım kervanı"), giverNpc: "gulizar", importance: "onemli", story: true, minutes: 90, at: "ayazkale", doneText: _t("Taşları dağıt"), scene: "a_kervan",
     oyun: { kind: "denge", ad: _t("Arabaları boşalt"), beceri: "ust_govde", tema: "araba" },
     text: _t("Gülizar: \"Kuleye çıkmadan önce bir şey gör.\" Sabah kale kapısına Sungur'un yardım kervanı geliyor; köylülere taş dağıtmaya yardım et."),
     rewards: { money: 4, items: { ekmek: 1 }, gains: { ust_govde: 0.8, insan_okuma: 0.8 }, note: _t("Kervancı sana da bir taş uzattı. Almadın.") } },
-  { id: "gizli_merdiven", after: "a_iceride", requires: ["yardim_kervani"], title: _t("Gizli merdiven"), giverNpc: "gulizar", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_mutfak", doneText: _t("Merdivene in"),
+  { id: "asagi_koy", after: "a_sofra", requires: ["yardim_kervani"], title: _t("Aşağı köy"), giverNpc: "gulizar", importance: "onemli", story: true, night: true, before: "koy_once", minutes: 120, at: "ayazkale",
+    text: _t("Gülizar: \"Kervanın taşları köyün her evinde. Gece taşların soğuğu kar kurtlarını çağırır. Çocuklar uyurken kapıda biri durmalı.\""),
+    battle: { enemies: ["kar_kurdu", "kar_kurdu"], map: "asagi_koy" },
+    rewards: { money: 6, items: { ekmek: 1 }, gains: { kardiyo: 0.6, irade: 0.6 }, note: _t("Köylüler sabah kapına bir tas sıcak çorba bıraktı.") } },
+  { id: "gizli_merdiven", after: "a_koy", title: _t("Gizli merdiven"), giverNpc: "gulizar", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_mutfak", doneText: _t("Merdivene in"),
     text: _t("Gülizar: \"Gece yarısı kilerin arkasına gel. Sessiz ol; kulenin dibine kadar ineceğiz.\""),
     rewards: { gains: { isitme: 0.5, mekansal: 0.5 }, note: _t("Karanlık merdivende her basamağı saydın.") } },
   { id: "kule", after: "a_merdiven", title: _t("Kuledeki kadın"), giverNpc: "gulizar", importance: "hayati", story: true, before: "kule_once", minutes: 90, at: "ayaz_kule",
@@ -195,7 +214,11 @@ export const CHAPTER_QUESTS: QuestDef[] = [
   { id: "anne_gece", after: "a_anne", title: _t("Annemle bir gece"), giverNpc: "leyla", importance: "onemli", story: true, night: true, minutes: 60, at: "ayaz_kule", doneText: _t("Annenle kal"), scene: "a_gece",
     text: _t("Annen: \"Bu gece burada kal. Sana anlatabildiğim kadarını anlatayım.\""),
     rewards: { gains: { ayaz_buyu: 1, analiz: 0.6 }, note: _t("Annen pencerenin buzuna bir terazi çizdi. Sabah hâlâ duruyordu.") } },
-  { id: "soguk_ocak", after: "a_anne", requires: ["anne_gece"], title: _t("Soğuk Ocak"), giverNpc: "leyla", importance: "hayati", story: true, before: "ocak_once", minutes: 120, at: "ayaz_kule",
+  { id: "kilit_hesabi", after: "a_anne", requires: ["anne_gece"], title: _t("Kilidin hesabı"), giverNpc: "leyla", importance: "onemli", story: true, minutes: 90, at: "ayaz_kule", doneText: _t("Hesabı tut"),
+    oyun: { kind: "denge", ad: _t("Kilidi dengede tut"), beceri: "analiz", tema: "terazi" },
+    text: _t("Annen: \"Kayhan'ın ocağını susturursam kilit sarsılır. Hesabı birlikte tutalım: ocağın payını ben keserim, kilidin payını sen dengede tutarsın.\""),
+    rewards: { gains: { analiz: 0.8, ayaz_buyu: 0.6 }, note: _t("Annen hesabın kenarına bir not düştü: \"İyi tuttun.\"") } },
+  { id: "soguk_ocak", after: "a_ses", requires: ["kilit_hesabi"], title: _t("Soğuk Ocak"), giverNpc: "leyla", importance: "hayati", story: true, before: "ocak_once", minutes: 120, at: "ayaz_kule",
     text: _t("\"Ocağı kapatmazsak kaçtığımızı anlarlar,\" diyor annen. \"Kayhan ocağın başında. Ben formülü bozarım; sen onu oyala.\""),
     battle: { enemies: ["kayhan", "muhafiz"], map: "kule" },
     rewards: { money: 25, items: { zincir_zirh: 1 }, relics: ["ayaz_cekirdegi"], note: _t("Kayhan'ın zincir zırhı ve ocağın donmuş çekirdeği.") },
@@ -220,6 +243,17 @@ export const CHAPTER_QUESTS: QuestDef[] = [
     rewards: { money: 40, relics: ["buyuk_kor"], note: _t("Sungur yenildi. Ocak'ın kenarından kopan son kor avucunda; Ocak hâlâ yanıyor.") },
     afterText: _t("Sungur dizlerinin üstüne çöktü. Ocak'ı kırmak için elini kaldırdın; kolunun içinde bir şey Ocak'la birlikte kıpırdadı. Kırmadın.") },
 ];
+
+/* ---------- ana hikâyenin büyük seçimleri (Bölüm 3) ----------
+   Kazanç ve dostluk hemen gelir; asıl sonuç finalde ve sonrasında görünür (content/scenes.ts "eger" satırları, engine/final.ts). */
+export const ANA_SECIM: Record<string, SecimEtki> = {
+  sofra_mektup: { gains: { el_becerisi: 0.5, aldatma: 0.4 }, metin: _t("Sungur'un emrini cebine koydun: El becerisi gelişti. Finalde bir kanıtın daha var.") },
+  sofra_sus: { gains: { insan_okuma: 0.6 }, dost: { gulizar: 1 }, metin: _t("Sustun ve dinledin: İnsan okuma gelişti, Gülizar ile dostluk +1.") },
+  koy_topla: { gains: { irade: 0.6 }, dost: { gulizar: 1 }, metin: _t("Taşları topladın, köyü kendin ısıttın: İrade gelişti, Gülizar ile dostluk +1.") },
+  koy_birak: { gains: { hitabet: 0.5 }, metin: _t("Taşlar köyde kaldı; bu kış kimse donmayacak: Hitabet gelişti.") },
+  ds_anlat: { gains: { irade: 0.4 }, dost: { leyla: 2 }, metin: _t("Annene sayfayı gösterdin: annenle dostluk +2.") },
+  ds_sakla: { gains: { analiz: 0.6, odak: 0.4 }, metin: _t("Sayfayı sakladın: Analiz ve Odak gelişti. Defterdeki ses sana güveniyor.") },
+};
 
 /* ---------- kadim eşyalar (bölümler) ---------- */
 export const CHAPTER_RELICS = {

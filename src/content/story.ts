@@ -8,6 +8,7 @@
 // Bölümler tanınırlık basamaklarını izler: köy → tüccar şehri → lordun kalesi → başkent.
 import { _t } from "../i18n";
 import { YAN_MILESTONES } from "./yan-hikaye";
+import { finalOzet } from "../engine/final";
 import type { GameState } from "../engine/state";
 
 export interface IntroPage { art: "defter" | "yangin" | "kar" | "yol"; title: string; text: string }
@@ -32,6 +33,8 @@ export interface Milestone {
   accept?: string;                   // sahne bitince bu iş kendiliğinden üstlenilir (sahnede söz verildiyse)
   /** Sahneden sonra "Defterin kenarında" penceresi: oyunun kuralı ve nereden yapılacağı. Kural sahnenin içinde anlatılmaz. */
   not?: string;
+  /** Duruma göre yazılan kenar notu (ör. finalin oyunda neyi değiştirdiği); varsa `not` yerine gelir. */
+  notFn?: (s: GameState) => string | undefined;
 }
 /** Perde: bölümün içindeki büyük adım. `ilk` perdenin ilk kilometre taşı; perde bir sonraki perdenin ilkine kadar sürer ve bir sahneyle kapanır. */
 export interface Perde { ad: string; ilk: string; ozet: string }
@@ -160,8 +163,14 @@ export const CHAPTERS: Chapter[] = [
         scene: "a_gecit", accept: "mutfak",
         text: _t("Geçitteki donmuş kervanın tekerleğinde Karaçam'daki tebeşir çarpının aynısı vardı. Tepeden Ayazkale göründü: buza gömülü surlar, ortada aşağıya soğuk sızdıran bir kule. Kalede tüten tek baca mutfağınki.") },
       { id: "a_iceride", title: _t("Kalenin içinde"), hint: _t("Kale mutfağında Aşçı Gülizar'ın yanında çalış."), reached: s => done(s, "mutfak"),
-        scene: "a_iceride", accept: "yardim_kervani",
-        text: _t("Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: \"Karaçam hanından. Bu ay üç dolu araba.\" Altında bir saz çizimi. Gülizar'ın kardeşi geçitte öldü. Kuleye çıkmadan önce Sungur'un yardım kervanını görmemi istiyor.") },
+        scene: "a_iceride", accept: "sofra",
+        text: _t("Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: \"Karaçam hanından. Bu ay üç dolu araba.\" Altında bir saz çizimi. Gülizar'ın kardeşi geçitte öldü. Bu gece beyin sofrasına Ardıç'tan bir konuk geliyor; sofraya ben taşıyacağım.") },
+      { id: "a_sofra", title: _t("Beyin sofrası"), hint: _t("Gece Kayhan Bey'in sofrasına hizmet et (Gülizar, kale mutfağı)."), reached: s => done(s, "sofra"),
+        scene: "a_sofra", accept: "yardim_kervani",
+        text: _t("Sofrada Sungur'un elçisi: \"Vezir anneyi değil, çocuğu istiyor. Anne bir kilit, çocuk bir hesap.\" En soğuk eller kimdeyse Ardıç'a. Gülizar kuleye çıkmadan önce Sungur'un yardım kervanını görmemi istiyor.") },
+      { id: "a_koy", title: _t("Aşağı köy"), hint: _t("Kervanı gör, sonra gece aşağı köyü kar kurtlarına karşı koru (Gülizar)."), reached: s => done(s, "asagi_koy"),
+        scene: "a_koy", accept: "gizli_merdiven",
+        text: _t("Kervanın taşları köyü ısıttı, kurtları da çağırdı. Kurtların izleri taşlı kapılarda düğümleniyordu. Taşlara ne olacağına ben karar verdim.") },
       { id: "a_merdiven", title: _t("Gizli merdiven"), hint: _t("Gece Gülizar'la kilerin arkasındaki merdivene in."), reached: s => done(s, "gizli_merdiven"),
         scene: "merdiven", accept: "kule",
         text: _t("Kulenin dibindeki duvarlar annemin el yazısıyla dolu: \"Çekilen ısı bir yere toplanır. Bu ocağı kim besliyor?\" Yukarıda üç muhafız var.") },
@@ -169,6 +178,9 @@ export const CHAPTERS: Chapter[] = [
         effects: { learnElement: "el_ayaz" }, scene: "a_anne", accept: "anne_gece",
         not: _t("Defterine AYAZ sayfası eklendi. Yeni kural: BAĞLA (Defter → Büyüler → Büyü kaynağı)."),
         text: _t("On iki yıl sonra annemin elini tuttum. Buz gibiydi. \"Neden?\" diye sordum. \"Çünkü kolunda dövme yoktu. Bunu herkesten saklamam gerekiyordu. Senden de.\"") },
+      { id: "a_ses", title: _t("Defterin sesi"), hint: _t("Annenle bir gece kal, sonra kilidin hesabını birlikte tut (Soğuk Ocak kulesi)."), reached: s => done(s, "kilit_hesabi"),
+        scene: "a_ses", accept: "soguk_ocak",
+        text: _t("Annem uyurken defter kendi kendine yazdı, annemin on iki yıl önceki eliyle: \"Kilidi açtırma. Çocuğu Ardıç'a götür.\" Sayfayı ne yapacağıma ben karar verdim.") },
       { id: "a_ocak", title: _t("Soğuk Ocak"), hint: _t("Annenin işi: Kayhan Bey'i ocağın başında durdur."), reached: s => done(s, "soguk_ocak"),
         effects: { learnElement: "el_toprak" }, scene: "a_ocak",
         not: _t("Defterine TOPRAK sayfası eklendi. Bölüm 3 bitti; Ardıç'ın yolu açıldı."),
@@ -211,7 +223,7 @@ export const CHAPTERS: Chapter[] = [
         text: _t("Yaren, annemin Zehra'ya yazdığı notu getirdi: \"Çocuğum geliyor. Isıyı çeken o. Ona ateşi öğret ki geri vermeyi de öğrensin.\" Kuzeyde değil, aramızda: bendim.") },
       { id: "e_final", title: _t("Final seçimi"), hint: _t("Borcun sıfırdayken Sungur'un karşısına çık."), reached: s => has(s, "e_kanit") && (s.borc ?? 0) <= 0.01, scene: "e_final", effects: { flag: "final_gun" },
         text: _t("Ocak'ın başında Sungur'un karşısına kanıtlarla çıktım. Bütün borç zaten bendeydi. Seçim benimdi.") },
-      { id: "e_sonra", title: _t("Sonrası"), hint: _t("Bir gün geçsin."), reached: s => has(s, "e_final") && s.day > (s.story.flags.final_gun ?? 1e9), scene: "e_sonra",
+      { id: "e_sonra", title: _t("Sonrası"), hint: _t("Bir gün geçsin."), reached: s => has(s, "e_final") && s.day > (s.story.flags.final_gun ?? 1e9), scene: "e_sonra", notFn: finalOzet,
         text: _t("Ertesi gün kar yağmadı, yağmur da yağmadı. Defterin yeni sayfaları artık benim elimde.") },
     ],
   },

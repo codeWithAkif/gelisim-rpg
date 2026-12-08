@@ -36,16 +36,30 @@ Kitabın sonunda iki sorunun cevabı aynı çıkar: **ben.**
 | --- | --- | --- | --- | --- |
 | 1 · Taşpınar | Kuzuları ne öldürüyor? (kurt değil, soğuk) | Defterime kim yazıyor? Ben buraya daha önce geldim mi? | Kuzeyde bir şey ısıyı çekiyor | Zehra: "Annen yalnız gelmemişti. Kucağında bir çocuk vardı." Mektup: "aramızda." |
 | 2 · Karaçam | Annem nerede? (Ayazkale, yaşıyor) | Annem neden geri dönmedi? Annem kiminle çalıştı? | "Aramızda" olan Yaren (tebeşir, mektuplar) | Lonca kayıtları annemin el yazısıyla; altta Sungur'un mührü. Selim: "Annen onun yanında çalışırdı." |
-| 3 · Ayazkale | Annem neden beni bıraktı? (yarım: "Kolunda dövme yoktu.") | Defterin sesi kime çalışıyor? Sungur benden ne istiyor? | Kötü olan Kayhan | Gerçek annem: "Defterdeki sesi dinleme. O, on iki yıl önceki ben." |
+| 3 · Ayazkale | Annem neden beni bıraktı? (yarım: "Kolunda dövme yoktu.") | Defterin sesi kime çalışıyor? Sungur benden ne istiyor? ("Vezir anneyi değil, çocuğu istiyor.") | Kötü olan Kayhan | Gerçek annem: "Defterdeki sesi dinleme. O, on iki yıl önceki ben." |
 | 4 · Ardıç | Borcu kim ödeyecek? (her plan beni gösteriyor) | Cilt 2'nin kapısı | Sungur'un çocukları kullanması | Kül Ana o geceyi anlatır: "Bir kadın çocuğunu ateşin ortasına taşıdı. Yangın söndü." Final seçimi. |
 
 Final Bölüm 4'te olur. Bugünkü Bölüm 5 (Eksik Rün) sahneleri Bölüm 4'ün içine erir; ayrı bir bölüm olarak kalmaz.
+
+## Bölüm 3'ün akışı (8 görev)
+
+Kar geçidi → Kalenin içinde → **Beyin sofrası** → (yardım kervanı) → **Aşağı köy** → Gizli merdiven → Annem → (annemle bir gece) → **Defterin sesi** → Soğuk Ocak.
+Kalın olanlar yeni; her biri bir büyük seçim taşır ve seçim finalde geri döner (`engine/final.ts`, `docs/modlar.md` "DÖN ve final seçimleri"):
+
+| Görev | Ne olur | Seçim | Sonra |
+| --- | --- | --- | --- |
+| Beyin sofrası | Sungur'un elçisi Kayhan'a: "Vezir anneyi değil, çocuğu istiyor. Anne bir kilit, çocuk bir hesap." | Mektubu al (Gülizar bedel öder) / sus | Mektup finalde dördüncü kanıt; Gülizar'ın bileği, sonrasında "Ödeştik." |
+| Aşağı köy | Yardım kervanının taşları köyü ısıtır, kurtları çağırır; gece savunması | Taşları topla, köyü kendin ısıt / taşlar kalsın | Finalde Sungur bu seçimi kendi hesabına çeker ya da çürütülür; sonrasında köyün kışı |
+| Defterin sesi | Kilidin hesabından sonra defter annemin eski eliyle yazar: "Çocuğu Ardıç'a götür." | Anneme göster / sakla | Soğuk Ocak'ta annemin sözü, defterin planı sayfası, finalde sesin son cümlesi |
 
 ## Final seçimi (değişmedi, anlamı değişti)
 
 - **Ertele:** Annem kilidi taşımaya devam eder. Oyuncu bedeli annesine bırakır.
 - **Kendi hesabıma yaz:** Herkesin planladığını, bu kez bilerek ve kendi isteğiyle yapmak.
 - **Herkese yay (DÖN):** Borcun taşıyıcısı olan çocuk, borcun yazarı olur. Yasaklı rünle bedel paylaşılır.
+  Borcu paylaşacak olanlar önce inanmalı: bu seçenek DÖN'ün yanında kalabalığın ikna olmasını ister (iki doğru kanıt; sofradaki mektup da sayılır).
+- Kanıtlar: Sungur'un üç iddiasının her birine bir doğru kanıt var. Doğru kanıt sonrasında dünyada kalır: kayıtlar Lonca'nın payını kaldırır,
+  rün okulun çocuklarına DÖN'ü öğretir, annemin sayfaları Ardıç'ta annemin adını temizler.
 
 ## İkinci okumada anlam değiştiren satırlar (Bölüm 1)
 
