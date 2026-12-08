@@ -1058,9 +1058,79 @@ Saz. Han kapısında akort edilen o saz.
 **Aşçı Gülizar:** Kulede bir kadın var. On iki yıldır.  
 **Aşçı Gülizar:** Geceleri duvarlara formül yazıyor. Muhafızlar siliyor; o yine yazıyor.  
 **Aşçı Gülizar:** Kardeşim geçitte dondu. Kayhan'ın ocağı yüzünden.  
-**Aşçı Gülizar:** Kuleye çıkmadan önce bir şey gör. Yarın sabah kapıya yardım kervanı geliyor.  
+**Aşçı Gülizar:** Bu gece beyin sofrasına Ardıç'tan bir konuk geliyor. Sofraya sen taşıyacaksın.  
+**Aşçı Gülizar:** Yamağın yüzüne kimse bakmaz. Kulağına da bakmazlar.  
 
-*Defter sayfası:* Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: "Karaçam hanından. Bu ay üç dolu araba." Altında bir saz çizimi. Gülizar'ın kardeşi geçitte öldü. Kuleye çıkmadan önce Sungur'un yardım kervanını görmemi istiyor.
+*Defter sayfası:* Bir aşçı yamağına kimse bakmaz. Ocağın ağzında yarısı yanmış bir mektup: "Karaçam hanından. Bu ay üç dolu araba." Altında bir saz çizimi. Gülizar'ın kardeşi geçitte öldü. Bu gece beyin sofrasına Ardıç'tan bir konuk geliyor; sofraya ben taşıyacağım.
+
+### Beyin sofrası
+
+**Görev: Beyin sofrası** — Aşçı Gülizar
+> Gülizar: "Bu gece Ardıç'tan bir konuk var. Sofraya sen taşıyacaksın. Kimin kadehi boşalırsa doldur, kim ne derse aklında tut. Yamağın yüzüne bakmazlar."
+
+#### Hikâye sahnesi (`a_sofra`)
+
+Kayhan Bey'in sofrası uzun ve soğuk. Mumlar yanıyor, alevleri hep aynı yana eğik.  
+Masanın başında Kayhan. Karşısında kürkü kar tanesi mühürlü bir adam: Ardıç'tan gelen elçi.  
+> *Oyuncu bakınır: Kadehleri doldururken baktım.*
+> - **Kayhan'ın eli:** Kayhan avucunda bir kor taşı çeviriyor. Parmakları mavi. Taşı bir an bile bırakmıyor.
+> - **Kâğıt:** Elçinin dirseğinin altında katlanmış bir kâğıt. Mührü terazinin üstünde bir alev.
+> - **Mumlar:** Bütün alevler kuleye doğru eğiliyor. Pencereler kapalı.
+**Vezirin elçisi:** Vezir teşekkür ediyor. Taşlar her ay dolu geliyor.  
+**Kayhan Bey:** Ocak doldurur, ben taşırım. Teşekkürü taşlara etsin.  
+**Vezirin elçisi:** Bir şey daha. Ölçer'in çocuğu kuzeye geliyor. Karaçam'da, sarnıçta görülmüş.  
+Kadeh elimde durdu. Şarap taşmadı. Taşmasına az kalmıştı.  
+**Kayhan Bey:** Ölçer'in kendisi bende. Çocuğu bana ne?  
+**Vezirin elçisi:** Vezir anneyi değil, çocuğu istiyor. Anne bir kilit. Çocuk bir hesap.  
+Hesap. Annemin defterinin ilk sayfasından beri bu kelime peşimde.  
+> **SEÇİM: Mektup elçinin dirseğinin altında.**
+> - *Kadehi devir, mektubu al.*
+>   Kadeh devrildi. Şarap masaya yayıldı; elçi küfredip ayağa fırladı.
+>   Kâğıt önlüğümün içine kaydı. Kimse görmedi. Gülizar gördü.
+>   **Aşçı Gülizar:** Yamak beceriksiz, efendim. Bir daha olmaz.
+>   Mutfakta mektubu açtım:
+>   "Dövmesiz çocukların ellerini yokla. En soğuk eller kimdeyse Ardıç'a gönder. Vezir'in emri."
+> - *Sus, kadehi doldur.*
+>   Kadehi doldurdum. Elçi mektubu katlayıp kürkünün içine koydu.
+>   Her kelimeyi aklıma yazdım. Kâğıda değil.
+>   **Aşçı Gülizar:** İyi ettin. Yamak dinler, yamak susar.
+**Aşçı Gülizar:** Yarın sabah kapıya yardım kervanı geliyor. Kuleye çıkmadan önce onu gör.  
+
+*Defter sayfası:* Sofrada Sungur'un elçisi: "Vezir anneyi değil, çocuğu istiyor. Anne bir kilit, çocuk bir hesap." En soğuk eller kimdeyse Ardıç'a. Gülizar kuleye çıkmadan önce Sungur'un yardım kervanını görmemi istiyor.
+
+### Aşağı köy
+
+**Görev: Aşağı köy** — Aşçı Gülizar
+> Gülizar: "Kervanın taşları köyün her evinde. Gece taşların soğuğu kar kurtlarını çağırır. Çocuklar uyurken kapıda biri durmalı."
+
+#### Savaştan önce (`koy_once`)
+
+Köyün pencerelerinden ışık sızmıyor. Ama her eşiğin dibinde turuncu bir parıltı var: kervanın taşları.  
+Taşlı evlerin çevresinde kar kalınlaşmış. Duvarlar kırağı tutmuş.  
+Uluma dağdan gelmedi. Köyün içinden geldi.  
+**Ben:** Kapıları kapatın. Çocuklar içeride kalsın.  
+
+#### Hikâye sahnesi (`a_koy`)
+
+Son kurt karın içine çekildi. Kadınlar kapıları araladı.  
+> *Oyuncu bakınır: Kervanda gördüğüm çocuğun evi.*
+> - **Taş:** Ocağın yanında kervanın taşı. Turuncu, sıcak görünüyor. Elimi yaklaştırınca elim soğudu.
+> - **Çocuk:** Mavi dudaklı çocuk. Bu gece dudakları pembe. Uyuyor.
+> - **İzler:** Kurtların izleri bu kapıda düğümleniyor. Taşpınar'da ağılın kapısında da öyleydi.
+**Aşçı Gülizar:** Taşlar kalırsa çocuk bu kışı çıkarır. Kurtlar da her gece gelir.  
+> **SEÇİM: Taşlara ne yaparsın?**
+> - *Taşları topla; bu geceyi ben ısıtırım.*
+>   Taşları evlerden tek tek topladım. Kadınlar yüzüme bakmadı.
+>   Çocuğun yanına oturdum, avucumu açtım. Aldığımı verdim. Bu kez nereden aldığımı biliyordum.
+>   **Aşçı Gülizar:** Ya yarın? Sen gidince kim ısıtacak?
+> - *Taşlar kalsın; çocuk donmasın.*
+>   **Ben:** Bu kışı çıkarın. Kapılara ateş yakın, kurtlar ateşten korkar.
+>   Annesi taşı çocuğun avucuna geri koydu. Taşın çevresindeki kırağı halkası bir parmak büyüdü.
+>   **Aşçı Gülizar:** Sungur da tam böyle düşünüyor. Bir kış daha.
+Kule karanlığın içinde mavi mavi parlıyordu.  
+**Aşçı Gülizar:** Yarın gece kilerin arkasına gel. Merdiveni göstereceğim.  
+
+*Defter sayfası:* Kervanın taşları köyü ısıttı, kurtları da çağırdı. Kurtların izleri taşlı kapılarda düğümleniyordu. Taşlara ne olacağına ben karar verdim.
 
 ### Gizli merdiven
 
@@ -1116,6 +1186,34 @@ Defterime bir sayfa sıkıştırdı. Okumadım. Ona bakıyordum.
 **Annem:** Bu gece burada kal. Sana anlatabildiğim kadarını anlatayım.  
 
 *Defter sayfası:* On iki yıl sonra annemin elini tuttum. Buz gibiydi. "Neden?" diye sordum. "Çünkü kolunda dövme yoktu. Bunu herkesten saklamam gerekiyordu. Senden de."
+
+### Defterin sesi
+
+**Görev: Kilidin hesabı** — leyla
+> Annen: "Kayhan'ın ocağını susturursam kilit sarsılır. Hesabı birlikte tutalım: ocağın payını ben keserim, kilidin payını sen dengede tutarsın."
+
+#### Hikâye sahnesi (`a_ses`)
+
+Annem teraziye son ağırlığı koydu. Kefeler durdu.  
+**Annem:** Yarın Kayhan'ın ocağı susar. Kilit yerinde kalır.  
+Annem sandalyede uyudu, kalemi elinde. Ben uyuyamadım.  
+Defterim dizimin üstünde kendiliğinden açıldı. Bir sayfa ısındı.  
+*(Annenin yazısı)* Kilidi açtırma. Kilit açılırsa hesap dağılır.  
+*(Annenin yazısı)* Çocuğu Ardıç'a götür. Ocak'ın başına. Hesabın tamamı orada yazılacak.  
+Annemin eli. On iki yıl önceki eli. Sandalyede uyuyan kadının değil.  
+Elçinin sofrada söylediği kelime aklıma geldi. Defter kimin hesabını tutuyordu?  
+> **SEÇİM: Annem uyuyor. Sayfa açık.**
+> - *Annemi uyandır, sayfayı göster.*
+>   Annem sayfayı okudu. Yüzü kâğıdın rengini aldı.
+>   **Annem:** Bunu ben yazdım. Ama artık o kadın değilim. Bana gösterdin…
+>   Cümlesini bitirmedi. Elimi tuttu. Bu kez elleri o kadar soğuk değildi.
+> - *Sayfayı sakla, sesi dinle.*
+>   Sayfayı katlayıp defterin arkasına sıkıştırdım.
+>   Defter bir satır daha yazdı: "Akıllı çocuk." Annemin eli. Ensem ürperdi.
+>   Annem benden bir şey saklamıştı. Ben de ondan saklayabilirdim.
+Sabah ocağın uğultusu kalenin taşlarındaydı. Kayhan bekliyordu.  
+
+*Defter sayfası:* Annem uyurken defter kendi kendine yazdı, annemin on iki yıl önceki eliyle: "Kilidi açtırma. Çocuğu Ardıç'a götür." Sayfayı ne yapacağıma ben karar verdim.
 
 ### Soğuk Ocak
 
@@ -1420,6 +1518,7 @@ Annem Zehra'yı benden korumamıştı. Beni kendimden korumaya çalışmıştı.
 #### Hikâye sahnesi (`e_final`)
 
 Ocak'ın başına döndük. Kül Ana, Derya, Yaren, okulun çocukları. Sungur ellerinden bağlı.  
+Arkamızda Ardıç halkı: Kül mahallesinden, saray avlusundan. Kimin yanında duracaklarını henüz bilmiyorlardı.  
 **Vezir Sungur:** Soğuk doğal bir şey. Ben kimseden bir şey çalmadım. Ödünç aldım.  
 > **SEÇİM: Ne gösteriyorsun?**
 > - *Borç kayıtları*
@@ -1460,7 +1559,7 @@ Ocak'ın uğultusu bir an kesildi. Kimse konuşmadı. Hepsi bana bakıyordu.
 > - *Borcu kendi hesabıma yaz*
 >   Borcu kendi hesabıma yazdım. Herkesin planladığını, bu kez kendim seçerek.
 >   *(Annenin yazısı)* Bunu sana yaptırmak istemezdim. Ama yalnız değilsin.
-> - *Borcu herkese yay (DÖN)* (şart: don_ilk)
+> - *Borcu herkese yay (DÖN)* (şart: don_ilk,ikna_tamam)
 >   DÖN rününü Ocak'ın üstüne yazdım. Borcun taşıyıcısı, borcun yazarı oldu.
 >   *(Annenin yazısı)* Yasaklı rün. Lonca bunu hiç unutmayacak.
 
@@ -1497,7 +1596,6 @@ Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzu
 #### Sonuç (seçime göre) (`e_sonra_yay`)
 
 Isı herkese eşit paylaştı. O yıl herkes biraz üşüdü, kimse ölmedi.  
-Lonca DÖN rününü yasakladığı için peşime adam saldı. Kayısılar yine de çiçek tuttu.  
 Annem kilitten çıktı. Hâlâ bana bakıyor; sanki ilk kez görüyor.  
 Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: "Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım."  
 *(Annenin yazısı)* Yasak bir rün yazdın. Şimdi onun bedelini birlikte öğreneceğiz.  
@@ -1578,7 +1676,8 @@ Kalenin altındaki köyden insanlar geldi. Kucaklarında çocuklar, sırtlarınd
 O çocuk bu kışı çıkaracaktı. Sungur'un ocağı sayesinde.  
 Ve o taşın ısısı bir yerden gelmişti. Taşpınar'ın kırağısı, Karaçam'ın karı.  
 **Aşçı Gülizar:** Kardeşim bu kervanlardan birini sürerdi. İyi bir iş sanırdı.  
-**Aşçı Gülizar:** Belki iyi bir iştir. Bilmiyorum. Bu gece sana kulenin merdivenini göstereceğim.  
+**Aşçı Gülizar:** Belki iyi bir iştir. Bilmiyorum.  
+**Aşçı Gülizar:** Taşlar bu gece aşağı köyün her evinde olacak. Kurtlar da olacak.  
 
 #### a_gece (`a_gece`)
 

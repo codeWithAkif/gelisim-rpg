@@ -16,11 +16,20 @@ export type Beat =
   | { t: "incele"; prompt: string; spots: Spot[] }                    // görselin üstünde dokunarak incelenecek yerler (hepsi bulununca sürer)
   | { t: "ses"; layers: AmbCue[] }                                    // sahnenin ortam sesi (src/assets/ses/ortam_<id>.ogg)
   | { t: "bekle"; ms: number }
-  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[]; gerek?: string }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer; gerek: bu hikâye bayrağı yoksa seçenek kapalı görünür
+  | { t: "sec"; prompt: string; secenekler: { ad: string; flag: string; sonra: Beat[]; gerek?: string | string[] }[] }   // oyuncu seçer: flag kaydedilir, seçilenin beat'leri araya girer; gerek: bu hikâye bayrakları yoksa seçenek kapalı görünür (GEREK_NOT nedenini yazar)
+  | { t: "eger"; bayrak: string | string[]; beats: Beat[]; yoksa?: Beat[] }   // koşullu: bayrakların hepsi varsa beats, yoksa yoksa araya girer ("!x": x yoksa). Önceki seçimlerin izi
   | { t: "ad" }                                                       // oyuncunun adı sorulur
   | { t: "kavga" }                                                    // açılış kavgası (oynanır, kazanılmaz): engine/ilk-kavga.ts
   | { t: "sis"; tur?: "damla" }                                       // sesi izleme (oynanır): sisin içinde çan, karanlık sarnıçta su damlası
   | { t: "baslik"; text: string; sub?: string };                      // bölüm kartı: karanlıkta büyük başlık
+/** Koşul: bayrakların hepsi tutuyor mu ("!x" = x yok). Sahne oynatıcı ve testler aynı kuralı okur. */
+export const kosul = (b: string | string[], var_: (f: string) => boolean) => [b].flat().every(k => k.startsWith("!") ? !var_(k.slice(1)) : var_(k));
+/** Kapalı seçeneğin yanında yazan neden (gerek bayrağı yoksa). */
+export const GEREK_NOT: Record<string, string> = { don_ilk: _t("önce DÖN'ü çalıştır"), ikna_tamam: _t("kalabalık sana inanmalı") };
+/** Koşullu vuruşları bayraklara göre açar (iç içe olanlar dahil); seçimlerin içindekilere dokunmaz. Testler ve önizleme için. */
+export function acBeats(beats: Beat[], var_: (f: string) => boolean): Beat[] {
+  return beats.flatMap(b => b.t === "eger" ? acBeats(kosul(b.bayrak, var_) ? b.beats : b.yoksa ?? [], var_) : [b]);
+}
 export interface Spot { x: number; y: number; label: string; text: string }   // x, y: görselin üstünde 0–1
 export interface Scene { id: string; beats: Beat[] }
 
@@ -30,6 +39,29 @@ const m = (text: string, center = false): Beat => ({ t: "metin", text, center })
 const anne = (text: string): Beat => ({ t: "metin", text, voice: "anne", center: true });
 const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
 
+/** Sonrası: finalden ve yol boyunca verilen büyük kararlardan kalan izler (her sonda aynı yerde, seçilmeyen satır görünmez). */
+const SONRA_IZ: Beat[] = [
+  { t: "eger", bayrak: "ikna_tamam", beats: [m(_t("Sungur'u Kül Ana'nın meclisi yargıladı. Asmadılar. Kül mahallesinde kendi elleriyle duvar örüyor."))],
+    yoksa: [m(_t("Bir gece Sungur'un adamları onu kaçırdı. Lonca'da onun mührünü hâlâ taşıyan kâtipler var."))] },
+  { t: "eger", bayrak: "kanit_1_dogru", beats: [m(_t("Derya Lonca'nın on iki yılını çarşıda yüksek sesle okudu. Kor taşının fiyatı bir haftada düştü."))] },
+  { t: "eger", bayrak: "kanit_2_dogru", beats: [m(_t("Okulun çocukları DÖN'ü yanık duvarlara çizdi. Her biri günde bir avuç ısı geri veriyor."))] },
+  { t: "eger", bayrak: "kanit_3_dogru", beats: [m(_t("Yanık duvardaki adların yanına annemin adını da yazdılar. Suçlu diye değil."))] },
+  { t: "eger", bayrak: "koy_topla", beats: [m(_t("Ayazkale'nin aşağı köyünden haber geldi: o kış kimse donmadı. Gülizar her gece kapılara ateş yaktırmış."))] },
+  { t: "eger", bayrak: "koy_birak", beats: [m(_t("Ayazkale'nin aşağı köyü kışı çıkardı. Taşlar sönünce kurtlar da gitti; giderken iki keçi aldılar."))] },
+  { t: "eger", bayrak: "sofra_mektup", beats: [m(_t("Gülizar'dan bir somun geldi. İçinde bir not: \"Bileğim iyileşti. Ödeştik.\""))] },
+  { t: "eger", bayrak: "sofra_sus", beats: [m(_t("Gülizar Ayazkale'nin mutfağını hâlâ çeviriyor. Beyin sofrasına artık kendisi oturuyor."))] },
+  { t: "eger", bayrak: "gk_derya", beats: [m(_t("Gece Kedileri Derya'nın okulunun damında nöbet tutuyor. Sırma okumayı öğreniyor."))] },
+  { t: "eger", bayrak: "gk_selim", beats: [m(_t("Selim'in kervanlarını artık Kediler koruyor. Sırma kârdan payını Aşağı mahalleye taşıyor."))] },
+  { t: "eger", bayrak: "so_affet", beats: [m(_t("Toprak okulda en önde oturuyor. Ninesine taş değil, bir ocak yaptık."))] },
+  { t: "eger", bayrak: "so_kov", beats: [m(_t("Toprak hâlâ arka sırada. Ama duvardaki en düzgün rünler onun."))] },
+  { t: "eger", bayrak: "so_alev", beats: [m(_t("Melek on üç yaşına girdi. Kolu hâlâ boş. Avucunda küçük bir alev; kimseden almıyor."))] },
+  { t: "eger", bayrak: "so_birak", beats: [m(_t("Melek sonunda dövmeyi yaptırdı. Her sabah bir yerden alıyor; artık kimden aldığını biliyor."))] },
+  { t: "eger", bayrak: "fi_acik", beats: [m(_t("Taşpınar'da Nuri meydana Ölçerlerin terazisini çizmiş. Kimse silmiyor."))] },
+  { t: "eger", bayrak: "fi_gizli", beats: [m(_t("Taşpınar'da kimse büyüden söz etmiyor. Veli bana bir kapı yaptı; sürgüsü içeriden."))] },
+  { t: "eger", bayrak: "fi_gosteri", beats: [m(_t("Taşpınar'ın çocukları avuçlarını açıp alev yakar gibi oynuyor. Oyunu Nuri öğretmiş."))] },
+  { t: "eger", bayrak: "ds_sakla", beats: [m(_t("Defterdeki ses hâlâ ara sıra annemin eski eliyle yazıyor. Artık ben de cevap yazıyorum."))] },
+  { t: "eger", bayrak: "ds_anlat", beats: [m(_t("Defterdeki ses bir daha annemin eski eliyle yazmadı."))] },
+];
 const ELIF_MEKTUP: Beat[] = [m(_t("Taşpınar'dan bir kâğıt geldi. Elif yazmıştı: \"Beni ısıtan sendin. Kuzuları da hatırlıyorum. Bir kuzu sana ayırdım.\""))];
 /** Bir kilometre taşının oynayacağı sahne: e_sonra, final seçimine göre ayrışır. */
 export const sahneSec = (flags: Record<string, number>, id: string): string => {
@@ -236,6 +268,11 @@ export const SCENES: Record<string, Scene> = {
     { t: "bekle", ms: 1200 },
     m(_t("Defteri kapattım. Ateş harlıydı. Ellerim yine de ısınmadı.")),
     m(_t("Defterdeki ses beni Taşpınar'dan buraya adım adım getirmişti. Şimdi neden olduğunu biliyordum.")),
+    { t: "eger", bayrak: "ds_sakla", beats: [
+      m(_t("Ayazkale'de sakladığım sayfa hâlâ defterin arkasındaydı. \"Çocuğu Ardıç'a götür.\" Getirmişti.")),
+    ], yoksa: [
+      { t: "eger", bayrak: "ds_anlat", beats: [m(_t("Annem Ayazkale'de söylemişti: o ses, o zamanki o. Dinlememiştim. Doğru yapmıştım."))] },
+    ] },
   ] },
   e_hesap: { id: "e_hesap", beats: [
     { t: "gorsel", art: "yer_ardic_dehliz" },
@@ -282,10 +319,12 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Kuzeyde değil, aramızda. Üç bölge boyunca bir hain aramıştım."), true),
     m(_t("Annem Zehra'yı benden korumamıştı. Beni kendimden korumaya çalışmıştı.")),
     m(_t("Üç şeyim var: borç kayıtları, annemin sayfaları ve kendi rünüm. Sungur'un karşısına çıkacağım.")),
+    { t: "eger", bayrak: "sofra_mektup", beats: [m(_t("Bir de Ayazkale'deki sofradan aldığım mektup. Altında Sungur'un mührü."))] },
   ] },
   e_final: { id: "e_final", beats: [
     { t: "gorsel", art: "yer_ardic_dehliz" },
     m(_t("Ocak'ın başına döndük. Kül Ana, Derya, Yaren, okulun çocukları. Sungur ellerinden bağlı.")),
+    m(_t("Arkamızda Ardıç halkı: Kül mahallesinden, saray avlusundan. Kimin yanında duracaklarını henüz bilmiyorlardı.")),
     soz("sungur", _t("Soğuk doğal bir şey. Ben kimseden bir şey çalmadım. Ödünç aldım.")),
     { t: "sec", prompt: _t("Ne gösteriyorsun?"), secenekler: [
       { ad: _t("Borç kayıtları"), flag: "kanit_1_dogru", sonra: [soz("sen", _t("Ödünç aldınız ama hiç geri vermediniz. İşte Lonca'nın on iki yılı.")), m(_t("Derya kayıtları okudu. Sungur sustu."))] },
@@ -304,14 +343,40 @@ export const SCENES: Record<string, Scene> = {
       { ad: _t("Borç kayıtları"), flag: "kanit_3_yanlis", sonra: [soz("sungur", _t("Annenin kararını kayıtlar açıklamaz."))] },
       { ad: _t("Kendi rünüm"), flag: "kanit_3_yanlis", sonra: [soz("sungur", _t("Bunun annenle ne ilgisi var?"))] },
     ] },
+    { t: "eger", bayrak: "sofra_mektup", beats: [
+      m(_t("Bir kâğıdım daha vardı. Ayazkale'de, beyin sofrasından.")),
+      soz("sen", _t("\"En soğuk eller kimdeyse Ardıç'a gönder.\" Altında senin mührün.")),
+      m(_t("Sungur mührüne baktı. İnkâr etmedi.")),
+    ] },
+    { t: "eger", bayrak: ["kanit_1_dogru", "gk_derya"], beats: [m(_t("Derya Karaçam'daki aracının defterini de açtı. Taşpınar'dan Ardıç'a aynı mühür, aynı hesap."))] },
+    { t: "eger", bayrak: "koy_birak", beats: [
+      soz("sungur", _t("Ayazkale'nin köyünde taşları bıraktın. Bir çocuk donmasın diye. Benim hesabım da buydu.")),
+      m(_t("Haklıydı. Bunu kalabalık da duydu.")),
+    ] },
+    { t: "eger", bayrak: "koy_topla", beats: [
+      soz("sungur", _t("Ayazkale'de taşları toplamışsın. O gece köy üşüdü. Ya biri donsaydı?")),
+      soz("sen", _t("O gece ısıyı ben verdim. Kimseden almadan.")),
+    ] },
+    { t: "eger", bayrak: "ikna_tamam", beats: [
+      m(_t("Kül Ana ayağa kalktı. Arkasındakiler de kalktı.")),
+      m(_t("Muhafızlardan biri kılıcını yere bıraktı. Sonra bir tane daha.")),
+    ], yoksa: [
+      m(_t("Kalabalık kıpırdandı. Sungur'un sesi benimkinden emindi.")),
+      m(_t("Kimse bir şey demedi. Demeyişleri onun yanındaydı.")),
+    ] },
     soz("sen", _t("Aldığını geri ver. Ödemeyi başkasına yazma.")),
     soz("sungur", _t("Peki sen? Bütün borç zaten sende duruyor. Ne yapacaksın?")),
     m(_t("Ocak'ın uğultusu bir an kesildi. Kimse konuşmadı. Hepsi bana bakıyordu.")),
+    { t: "eger", bayrak: "ds_sakla", beats: [
+      anne(_t("Borcun tamamı senin hesabına. Planı bitir.")),
+      m(_t("Defterin sesiydi. Ayazkale'den beri sakladığım sayfanın sesi. Bu kez kimin sesi olduğunu biliyordum.")),
+    ] },
+    { t: "eger", bayrak: "ds_anlat", beats: [m(_t("Defter sustu. Annemin eski eli bir şey yazmadı. Ayazkale'deki gece onu susturmuştu."))] },
     anne(MOTTO),
     { t: "sec", prompt: _t("Seçim benimdi."), secenekler: [
       { ad: _t("Ertele"), flag: "final_ertele", sonra: [m(_t("Borcu erteledim. Annem kilidi taşımaya devam edecek. Ocak yanacak."), true), anne(_t("Biraz zaman kazandın. Bu zaman bir gün biter."))] },
       { ad: _t("Borcu kendi hesabıma yaz"), flag: "final_hesap", sonra: [m(_t("Borcu kendi hesabıma yazdım. Herkesin planladığını, bu kez kendim seçerek."), true), anne(_t("Bunu sana yaptırmak istemezdim. Ama yalnız değilsin."))] },
-      { ad: _t("Borcu herkese yay (DÖN)"), gerek: "don_ilk", flag: "final_yay", sonra: [m(_t("DÖN rününü Ocak'ın üstüne yazdım. Borcun taşıyıcısı, borcun yazarı oldu."), true), anne(_t("Yasaklı rün. Lonca bunu hiç unutmayacak."))] },
+      { ad: _t("Borcu herkese yay (DÖN)"), gerek: ["don_ilk", "ikna_tamam"], flag: "final_yay", sonra: [m(_t("DÖN rününü Ocak'ın üstüne yazdım. Borcun taşıyıcısı, borcun yazarı oldu."), true), anne(_t("Yasaklı rün. Lonca bunu hiç unutmayacak."))] },
     ] },
   ] },
   e_sonra: { id: "e_sonra", beats: [
@@ -330,6 +395,7 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Bir hafta hava düzgündü. Sonra sabahları yine kırağı düşmeye başladı.")),
     m(_t("Ocak yanmaya devam ediyor. Annem hâlâ Ayazkale'de, kilidin başında.")),
     m(_t("Her ay ona bir mektup yazıyorum. Yaren taşıyor. Bu kez cevap geliyor.")),
+    ...SONRA_IZ,
     ...ELIF_MEKTUP,
     anne(_t("Zaman kazandın. Onu boşa harcama. Yaz.")),
     { t: "gorsel", art: null },
@@ -341,6 +407,7 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Annem kilitten çıktı. Taşpınar'a birlikte döndük.")),
     m(_t("Her sabah avucum buz gibi uyanıyorum. Borç artık bilerek benim hesabımda.")),
     m(_t("Ama kış geri çekildi. Kayısılar çiçek tuttu, kurtlar dağa döndü.")),
+    ...SONRA_IZ,
     ...ELIF_MEKTUP,
     anne(_t("Bunu yalnız taşımayacaksın. Defterin yeni sayfalarına birlikte yazarız.")),
     { t: "gorsel", art: null },
@@ -350,8 +417,10 @@ export const SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
     { t: "gorsel", art: "hikaye_d_bahar" },
     m(_t("Isı herkese eşit paylaştı. O yıl herkes biraz üşüdü, kimse ölmedi.")),
-    m(_t("Lonca DÖN rününü yasakladığı için peşime adam saldı. Kayısılar yine de çiçek tuttu.")),
+    { t: "eger", bayrak: "kanit_1_dogru", beats: [m(_t("Lonca DÖN rününü yeniden yasaklamak istedi. Kayıtları çarşıda okunmuştu; kimse dinlemedi."))],
+      yoksa: [m(_t("Lonca DÖN rününü yasakladığı için peşime adam saldı. Kayısılar yine de çiçek tuttu."))] },
     m(_t("Annem kilitten çıktı. Hâlâ bana bakıyor; sanki ilk kez görüyor.")),
+    ...SONRA_IZ,
     ...ELIF_MEKTUP,
     anne(_t("Yasak bir rün yazdın. Şimdi onun bedelini birlikte öğreneceğiz.")),
     { t: "gorsel", art: null },
@@ -684,7 +753,41 @@ export const SCENES: Record<string, Scene> = {
     soz("gulizar", _t("Kulede bir kadın var. On iki yıldır.")),
     soz("gulizar", _t("Geceleri duvarlara formül yazıyor. Muhafızlar siliyor; o yine yazıyor.")),
     soz("gulizar", _t("Kardeşim geçitte dondu. Kayhan'ın ocağı yüzünden.")),
-    soz("gulizar", _t("Kuleye çıkmadan önce bir şey gör. Yarın sabah kapıya yardım kervanı geliyor.")),
+    soz("gulizar", _t("Bu gece beyin sofrasına Ardıç'tan bir konuk geliyor. Sofraya sen taşıyacaksın.")),
+    soz("gulizar", _t("Yamağın yüzüne kimse bakmaz. Kulağına da bakmazlar.")),
+  ] },
+
+  /** Beyin sofrası (Bölüm 3, yeni): Sungur'un elçisi "çocuğu" istiyor; büyük seçim: mektubu al (finalde kanıt, Gülizar bedel öder) ya da sus. */
+  a_sofra: { id: "a_sofra", beats: [
+    { t: "ses", layers: [{ id: "gece", vol: 0.25 }, { id: "ruzgar", vol: 0.15 }] },
+    { t: "gorsel", art: "hikaye_a_iceride", gece: true },
+    m(_t("Kayhan Bey'in sofrası uzun ve soğuk. Mumlar yanıyor, alevleri hep aynı yana eğik.")),
+    m(_t("Masanın başında Kayhan. Karşısında kürkü kar tanesi mühürlü bir adam: Ardıç'tan gelen elçi.")),
+    { t: "incele", prompt: _t("Kadehleri doldururken baktım."), spots: [
+      { x: 0.3, y: 0.6, label: _t("Kayhan'ın eli"), text: _t("Kayhan avucunda bir kor taşı çeviriyor. Parmakları mavi. Taşı bir an bile bırakmıyor.") },
+      { x: 0.7, y: 0.62, label: _t("Kâğıt"), text: _t("Elçinin dirseğinin altında katlanmış bir kâğıt. Mührü terazinin üstünde bir alev.") },
+      { x: 0.5, y: 0.3, label: _t("Mumlar"), text: _t("Bütün alevler kuleye doğru eğiliyor. Pencereler kapalı.") },
+    ] },
+    soz("elci", _t("Vezir teşekkür ediyor. Taşlar her ay dolu geliyor.")),
+    soz("kayhan", _t("Ocak doldurur, ben taşırım. Teşekkürü taşlara etsin.")),
+    soz("elci", _t("Bir şey daha. Ölçer'in çocuğu kuzeye geliyor. Karaçam'da, sarnıçta görülmüş.")),
+    m(_t("Kadeh elimde durdu. Şarap taşmadı. Taşmasına az kalmıştı.")),
+    soz("kayhan", _t("Ölçer'in kendisi bende. Çocuğu bana ne?")),
+    soz("elci", _t("Vezir anneyi değil, çocuğu istiyor. Anne bir kilit. Çocuk bir hesap.")),
+    m(_t("Hesap. Annemin defterinin ilk sayfasından beri bu kelime peşimde.")),
+    { t: "sec", prompt: _t("Mektup elçinin dirseğinin altında."), secenekler: [
+      { ad: _t("Kadehi devir, mektubu al."), flag: "sofra_mektup", sonra: [
+        m(_t("Kadeh devrildi. Şarap masaya yayıldı; elçi küfredip ayağa fırladı.")),
+        m(_t("Kâğıt önlüğümün içine kaydı. Kimse görmedi. Gülizar gördü.")),
+        soz("gulizar", _t("Yamak beceriksiz, efendim. Bir daha olmaz.")),
+        m(_t("Mutfakta mektubu açtım:")),
+        m(_t("\"Dövmesiz çocukların ellerini yokla. En soğuk eller kimdeyse Ardıç'a gönder. Vezir'in emri.\""), true)] },
+      { ad: _t("Sus, kadehi doldur."), flag: "sofra_sus", sonra: [
+        m(_t("Kadehi doldurdum. Elçi mektubu katlayıp kürkünün içine koydu.")),
+        m(_t("Her kelimeyi aklıma yazdım. Kâğıda değil.")),
+        soz("gulizar", _t("İyi ettin. Yamak dinler, yamak susar."))] },
+    ] },
+    soz("gulizar", _t("Yarın sabah kapıya yardım kervanı geliyor. Kuleye çıkmadan önce onu gör.")),
   ] },
 
   /** Yardım kervanı (Bölüm 3 ara görevi): Sungur'un ocağından gelen taşlar donan bir köyü kurtarır. Okur Sungur'a hak verir. */
@@ -702,7 +805,48 @@ export const SCENES: Record<string, Scene> = {
     m(_t("O çocuk bu kışı çıkaracaktı. Sungur'un ocağı sayesinde.")),
     m(_t("Ve o taşın ısısı bir yerden gelmişti. Taşpınar'ın kırağısı, Karaçam'ın karı.")),
     soz("gulizar", _t("Kardeşim bu kervanlardan birini sürerdi. İyi bir iş sanırdı.")),
-    soz("gulizar", _t("Belki iyi bir iştir. Bilmiyorum. Bu gece sana kulenin merdivenini göstereceğim.")),
+    soz("gulizar", _t("Belki iyi bir iştir. Bilmiyorum.")),
+    soz("gulizar", _t("Taşlar bu gece aşağı köyün her evinde olacak. Kurtlar da olacak.")),
+  ] },
+
+  /** Aşağı köy, savaştan önce (bir kez): taşlı evler, kırağı, köyün içinden uluma. */
+  koy_once: { id: "koy_once", beats: [
+    { t: "ses", layers: [{ id: "kar", vol: 0.55 }] },
+    { t: "gorsel", art: "yer_ayazkale", gece: true },
+    m(_t("Köyün pencerelerinden ışık sızmıyor. Ama her eşiğin dibinde turuncu bir parıltı var: kervanın taşları.")),
+    m(_t("Taşlı evlerin çevresinde kar kalınlaşmış. Duvarlar kırağı tutmuş.")),
+    { t: "tek", id: "harabe_uluma", vol: 0.8 },
+    m(_t("Uluma dağdan gelmedi. Köyün içinden geldi."), true),
+    soz("sen", _t("Kapıları kapatın. Çocuklar içeride kalsın.")),
+  ] },
+
+  /** Aşağı köy (Bölüm 3, yeni): taşlar ısıtıyor ve kurt çağırıyor. Büyük seçim: taşları topla (bedeli ben öderim) ya da bırak (Sungur'un hesabı). */
+  a_koy: { id: "a_koy", beats: [
+    { t: "ses", layers: [{ id: "kar", vol: 0.3 }] },
+    { t: "gorsel", art: "yer_ayazkale" },
+    m(_t("Son kurt karın içine çekildi. Kadınlar kapıları araladı.")),
+    { t: "eger", bayrak: "sofra_mektup", beats: [
+      soz("gulizar", _t("Kayhan dün gece mutfağı aradı. Bir mektup aradı.")),
+      m(_t("Gülizar'ın bileğinde mor bir iz vardı. Kolunu önlüğünün içine çekti.")),
+    ] },
+    { t: "incele", prompt: _t("Kervanda gördüğüm çocuğun evi."), spots: [
+      { x: 0.3, y: 0.62, label: _t("Taş"), text: _t("Ocağın yanında kervanın taşı. Turuncu, sıcak görünüyor. Elimi yaklaştırınca elim soğudu.") },
+      { x: 0.66, y: 0.58, label: _t("Çocuk"), text: _t("Mavi dudaklı çocuk. Bu gece dudakları pembe. Uyuyor.") },
+      { x: 0.5, y: 0.82, label: _t("İzler"), text: _t("Kurtların izleri bu kapıda düğümleniyor. Taşpınar'da ağılın kapısında da öyleydi.") },
+    ] },
+    soz("gulizar", _t("Taşlar kalırsa çocuk bu kışı çıkarır. Kurtlar da her gece gelir.")),
+    { t: "sec", prompt: _t("Taşlara ne yaparsın?"), secenekler: [
+      { ad: _t("Taşları topla; bu geceyi ben ısıtırım."), flag: "koy_topla", sonra: [
+        m(_t("Taşları evlerden tek tek topladım. Kadınlar yüzüme bakmadı.")),
+        m(_t("Çocuğun yanına oturdum, avucumu açtım. Aldığımı verdim. Bu kez nereden aldığımı biliyordum.")),
+        soz("gulizar", _t("Ya yarın? Sen gidince kim ısıtacak?"))] },
+      { ad: _t("Taşlar kalsın; çocuk donmasın."), flag: "koy_birak", sonra: [
+        soz("sen", _t("Bu kışı çıkarın. Kapılara ateş yakın, kurtlar ateşten korkar.")),
+        m(_t("Annesi taşı çocuğun avucuna geri koydu. Taşın çevresindeki kırağı halkası bir parmak büyüdü.")),
+        soz("gulizar", _t("Sungur da tam böyle düşünüyor. Bir kış daha."))] },
+    ] },
+    m(_t("Kule karanlığın içinde mavi mavi parlıyordu.")),
+    soz("gulizar", _t("Yarın gece kilerin arkasına gel. Merdiveni göstereceğim.")),
   ] },
 
   /** Gizli merdiven (gece, inceleme): kulenin dibi, duvarlarda annenin formülleri, çentikler. */
@@ -778,6 +922,31 @@ export const SCENES: Record<string, Scene> = {
     m(_t("On iki yıl beklemiştim. Bir söz daha bekleyebilirdim. Ama bu kez saydım.")),
   ] },
 
+  /** Defterin sesi (Bölüm 3, yeni): kilidin hesabından sonra defter annemin eski eliyle yazar. Büyük seçim: anneme göster ya da sakla. */
+  a_ses: { id: "a_ses", beats: [
+    { t: "ses", layers: [{ id: "ruzgar", vol: 0.2 }, { id: "gece", vol: 0.3 }] },
+    { t: "gorsel", art: "hikaye_a_anne", gece: true },
+    m(_t("Annem teraziye son ağırlığı koydu. Kefeler durdu.")),
+    soz("anne", _t("Yarın Kayhan'ın ocağı susar. Kilit yerinde kalır.")),
+    m(_t("Annem sandalyede uyudu, kalemi elinde. Ben uyuyamadım.")),
+    m(_t("Defterim dizimin üstünde kendiliğinden açıldı. Bir sayfa ısındı.")),
+    anne(_t("Kilidi açtırma. Kilit açılırsa hesap dağılır.")),
+    anne(_t("Çocuğu Ardıç'a götür. Ocak'ın başına. Hesabın tamamı orada yazılacak.")),
+    m(_t("Annemin eli. On iki yıl önceki eli. Sandalyede uyuyan kadının değil.")),
+    m(_t("Elçinin sofrada söylediği kelime aklıma geldi. Defter kimin hesabını tutuyordu?")),
+    { t: "sec", prompt: _t("Annem uyuyor. Sayfa açık."), secenekler: [
+      { ad: _t("Annemi uyandır, sayfayı göster."), flag: "ds_anlat", sonra: [
+        m(_t("Annem sayfayı okudu. Yüzü kâğıdın rengini aldı.")),
+        soz("anne", _t("Bunu ben yazdım. Ama artık o kadın değilim. Bana gösterdin…")),
+        m(_t("Cümlesini bitirmedi. Elimi tuttu. Bu kez elleri o kadar soğuk değildi."))] },
+      { ad: _t("Sayfayı sakla, sesi dinle."), flag: "ds_sakla", sonra: [
+        m(_t("Sayfayı katlayıp defterin arkasına sıkıştırdım.")),
+        m(_t("Defter bir satır daha yazdı: \"Akıllı çocuk.\" Annemin eli. Ensem ürperdi.")),
+        m(_t("Annem benden bir şey saklamıştı. Ben de ondan saklayabilirdim."))] },
+    ] },
+    m(_t("Sabah ocağın uğultusu kalenin taşlarındaydı. Kayhan bekliyordu."), true),
+  ] },
+
   /** Soğuk Ocak, savaştan önce (bir kez): Kayhan ocağın başında. */
   ocak_once: { id: "ocak_once", beats: [
     { t: "ses", layers: [{ id: "kar", vol: 0.45 }] },
@@ -805,6 +974,11 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Annem gözlerini kaçırdı. Bunu ilk kez gördüm.")),
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.2 }] },
     { t: "gorsel", art: "hikaye_a_anne" },
+    { t: "eger", bayrak: "ds_anlat", beats: [
+      soz("anne", _t("Defterin dün gece ne yazdığını biliyorum. Ona inanma. Bana inan.")),
+    ], yoksa: [
+      m(_t("Çantamdaki defter ağırdı. Sakladığım sayfa annemin gözünün önündeydi; görmedi.")),
+    ] },
     soz("anne", _t("Ben burada kalacağım. Kilidi bırakamam. Nedenini Ardıç'ta anlayacaksın.")),
     soz("anne", _t("Sana toprağı vereyim. Toprak sabırlıdır; ısıyı derinde saklar.")),
     m(_t("Defterime yeni bir sayfa eklendi: TOPRAK.")),
@@ -1045,6 +1219,7 @@ export const SPEAKERS: Record<string, { name: string; portrait?: string }> = {
   kayhan: { name: _t("Kayhan Bey") },
   kulana: { name: _t("Kül Ana"), portrait: "portre_kulana" },
   sungur: { name: _t("Vezir Sungur") },
+  elci: { name: _t("Vezirin elçisi") },
   tolga: { name: _t("Dövmeci Tolga") },
   ...TASPINAR_SPEAKERS,
   ...YAN_SPEAKERS,

@@ -55,10 +55,15 @@ test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye b
   expect(isOpen(ak, s)).toBe(true); expect(currentChapter(s).id).toBe("b3");
 
   arrive(s, "ayaz_gecit"); finish(s, "gecit");
-  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false); finish(s, "yardim_kervani"); finish(s, "gizli_merdiven");
+  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false);
+  expect(questList(s).some(q => q.def.id === "yardim_kervani")).toBe(false);   // önce beyin sofrası
+  finish(s, "sofra"); expect(s.story.reached).toContain("a_sofra"); finish(s, "yardim_kervani");
+  expect(questList(s).some(q => q.def.id === "gizli_merdiven")).toBe(false);   // önce aşağı köy
+  finish(s, "asagi_koy"); expect(s.story.reached).toContain("a_koy"); finish(s, "gizli_merdiven");
   expect(isOpen(place("ayaz_kule")!, s)).toBe(true);
   finish(s, "kule"); expect(s.knownElements).toContain("el_ayaz"); expect(s.relics).toContain("annenin_kalemi");
-  finish(s, "anne_gece"); finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
+  finish(s, "anne_gece"); expect(questList(s).some(q => q.def.id === "soguk_ocak")).toBe(false);   // önce kilidin hesabı
+  finish(s, "kilit_hesabi"); expect(s.story.reached).toContain("a_ses"); finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
 
   arrive(s, "ardic"); advanceStory(s);
   arrive(s, "ardic_kul"); finish(s, "kul_ana"); expect(s.knownElements).toContain("el_simsek");

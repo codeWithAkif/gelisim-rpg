@@ -225,6 +225,8 @@ export function startApp(root: HTMLElement) {
     if (!s.session) return false;
     toast(_t("Çalışıyorsun. Bitmesini bekle ya da çalışmayı açıp yarıda bırak.")); sfx("bad"); return true;
   }
+  /** Bütün hikâye sahneleri aynı seçeneklerle oynar: seçimler bayrak olarak kaydedilir, koşullu satırlar bayrakları okur. */
+  const sahneOpts = () => ({ name: s.name, buyu: cfg.spell.get("ates_topu")?.name ?? "", onChoice: (f: string) => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: (f: string) => s.story.flags[f] !== undefined });
   /** Yeni kilometre taşlarını ve ilk kez açılan sistemleri sırayla "Yeni sayfa" olarak gösterir. */
   function storyTick(after?: () => void) {
     // işi verenin yanına vardın: bekleyen ödülü verir (iş başka yerde bitmişti)
@@ -246,8 +248,8 @@ export function startApp(root: HTMLElement) {
       if (k >= toPlay.length) { showNotes(notes, () => showPages(fresh, after)); return; }
       const m = toPlay[k]; s.story.flags["sahne_" + m.id] = s.day; persist();
       // oyunun kuralı sahnede anlatılmaz; sahneden sonra defterin kenar notu olarak gelir
-      if (m.not) notes.push(m.not);
-      playScene(SCENES[sahneSec(s.story.flags, m.scene!)], { name: s.name, buyu: cfg.spell.get("ates_topu")?.name ?? "", onChoice: f => { s.story.flags[f] = s.day; const t = secimUygula(cfg, s, f); if (t) toast(t); persist(); }, bayrak: f => s.story.flags[f] !== undefined }, () => {
+      const not = m.notFn?.(s) ?? m.not; if (not) notes.push(not);
+      playScene(SCENES[sahneSec(s.story.flags, m.scene!)], sahneOpts(), () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast(_t("Kadim kor taşı artık sende.")); persist(); render(); }
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
@@ -733,7 +735,7 @@ export function startApp(root: HTMLElement) {
         sfx(r.relics.length ? "perfect" : "page");
         // kazanç kartı: ne kazandın, neyin gelişti, kimle dostluğun arttı; sonra (varsa) sahne
         // sahne ve hikâye her düğmeden sonra oynar ("Çantaya bak" da dahil): yoksa sonraki yolculukta yanlış yerde çıkar
-        const sonra = (after?: () => void) => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], { name: s.name }, () => storyTick(after)); return; } storyTick(after); };
+        const sonra = (after?: () => void) => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], sahneOpts(), () => storyTick(after)); return; } storyTick(after); };
         modal(_t`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => sonra() },
           ...(Object.keys(r.items).length ? [{ label: _t("Çantaya bak"), fn: () => sonra(() => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast(_t("Yeni eşyaların çantanda.")); }) }] : [])]);
   }
@@ -773,7 +775,7 @@ export function startApp(root: HTMLElement) {
           return; }
         // savaştan önce bir kez oynanan sahne (Hasan pusuyu öğretir, kervanda bekleyiş)
         const pre = q.before;
-        if (pre && SCENES[pre] && s.story.flags["sahne_" + pre] === undefined) { s.story.flags["sahne_" + pre] = s.day; persist(); playScene(SCENES[pre], { name: s.name }, () => doFight(id)); return; }
+        if (pre && SCENES[pre] && s.story.flags["sahne_" + pre] === undefined) { s.story.flags["sahne_" + pre] = s.day; persist(); playScene(SCENES[pre], sahneOpts(), () => doFight(id)); return; }
         // savaşın temizliği ödülü ölçekler (engine/encounter.ts BASARI): başlarken can kaydedilir
         const hp0 = s.hp; const kayip = () => Math.max(0, hp0 - s.hp) / Math.max(1, maxHp(cfg, s));
         const siegeEnd = (won: boolean, gains: Record<string, number>, foes?: string[], hs: string[] = []) => {
