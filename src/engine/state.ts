@@ -50,7 +50,7 @@ export interface GameState {
   mana: number;
   notlar?: Record<string, number>;             // defterin kenar notları: id → düştüğü gün (engine/notlar.ts)
   dovmeler?: { id: number; kalip: "lonca" | "kendi"; gun: number; yer?: string; els?: string[]; form?: string }[]; dovmeSeq?: number;   // engine/tattoo.ts
-  adlar?: Record<string, string>;              // büyü kimliği → senin verdiğin ad (engine/kendirun.ts)
+  adlar?: Record<string, string>;              // eski kayıtlarda kalan büyü adları (adlandırma kaldırıldı; kullanılmaz)
   eger?: "c_islak" | "c_yanik"; bagla?: boolean; don?: boolean;   // rün cümlesi duruşu (engine/kaynak.ts)
   tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)

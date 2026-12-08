@@ -7,9 +7,7 @@ import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt
 import { settings } from "./settings";
 import { lockLandscape, lockPortrait } from "./orientation";
 import { skillEase } from "../engine/timing";
-import { synthesize } from "../engine/synthesis";
-import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
-import type { FormId } from "../content/synthesis";
+import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { withGuide } from "./guide";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
@@ -106,11 +104,10 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       void (async () => {
         for (const want of ids) {
           const name = cfg.spell.get(want)?.name ?? "";
-          const res = await castDrawPrompt(bg, { allowed: [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES], ease: skillEase(s, "odak"), limitMs: 12000, tip: _t`${name}: dizisini aklından çiz.` });
+          const res = await castDrawPrompt(bg, { allowed: cizimIsaretleri(cfg, s), ease: skillEase(s, "odak"), limitMs: 12000, tip: _t`${name}: dizisini aklından çiz.`, kadim: { hemen: r => kadimHemen(cfg, s, r), dugme: kadimDiziler(cfg, s).length > 0 } });
           if (!res) return;
-          const f = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-          const r = f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : null;
-          if (!r?.ok || r.spellId !== want) { note = _t`${name} olmadı: ${r?.ok ? _t`çizdiğin ${cfg.spell.get(r.spellId!)?.name ?? _t("başka bir büyü")}` : r?.reason ?? _t("biçimi çizmedin")}. Dizi Defter → Büyüler'de.`; sfx("bad"); draw(); return; }
+          const r = cizimdenBuyu(cfg, s, res.runes);
+          if (!r.ok || r.spellId !== want) { note = _t`${name} olmadı: ${r.ok ? _t`çizdiğin ${cfg.spell.get(r.spellId)?.name ?? _t("başka bir büyü")}` : r.reason}. Dizi Defter → Büyüler'de.`; sfx("bad"); draw(); return; }
           qs.push(res.q);
         }
         bg.remove(); openScav(cfg, s, site.id, persist, onEnd, { ...sel, qs });

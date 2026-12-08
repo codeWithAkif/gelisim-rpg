@@ -254,7 +254,7 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Biri bana çok önce bir hesap açmıştı. Kalıp onu tanıdı."), true),
   ] },
   e_kendi: { id: "e_kendi", beats: [
-    m(_t("Bir büyüye kendi adımı verdim. Defter durdu. İlk kez bir şey yazmadı.")),
+    m(_t("Deftere kendi bulduğum bir büyüyü yazdım. Defter durdu. İlk kez bir şey yazmadı.")),
     m(_t("Sonra benim el yazımla bir satır belirdi. Benim. Annemin değil.")),
     m(_t("Lonca'nın yasakladığı rün açıldı: DÖN. Aldığını geri verir, sonra yine alır.")),
     m(_t("Defterdeki ses bir hesap tutuyordu. Ben bir cümle yazabiliyordum."), true),

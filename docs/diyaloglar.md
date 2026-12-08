@@ -411,6 +411,11 @@ Annemin el yazısı. Mürekkebi tazeydi.
 
 ### Ateş ve kurt
 
+**Görev: Aynı gece** — Hasan
+> Hasan meradaki kayalıkları gösterdi: "İlk geldiğin gece burada iki kurtla boğuşmuştun. Yine iki tane indi. Bu kez avucunda ateş var."
+
+*Bittiğinde:* Aynı kayalık, aynı iki kurt. İlk gece canımı zor kurtarmıştım; bu gece kurtlar ateşi görünce geri çekildi.
+
 #### Hikâye sahnesi (`ates_kurt`)
 
 Kurtlar ateşi görünce dağıldı.  
@@ -1373,12 +1378,12 @@ Biri bana çok önce bir hesap açmıştı. Kalıp onu tanıdı.
 
 #### Hikâye sahnesi (`e_kendi`)
 
-Bir büyüye kendi adımı verdim. Defter durdu. İlk kez bir şey yazmadı.  
+Deftere kendi bulduğum bir büyüyü yazdım. Defter durdu. İlk kez bir şey yazmadı.  
 Sonra benim el yazımla bir satır belirdi. Benim. Annemin değil.  
 Lonca'nın yasakladığı rün açıldı: DÖN. Aldığını geri verir, sonra yine alır.  
 Defterdeki ses bir hesap tutuyordu. Ben bir cümle yazabiliyordum.  
 
-*Defter sayfası:* Bir büyüye kendi adımı verdim. Defterde ilk kez benim el yazımla bir satır belirdi. DÖN açıldı.
+*Defter sayfası:* Deftere kendi bulduğum bir büyüyü yazdım. Defterde ilk kez benim el yazımla bir satır belirdi. DÖN açıldı.
 
 ### Sungur'un planı
 

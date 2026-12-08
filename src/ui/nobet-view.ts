@@ -13,9 +13,7 @@ import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
-import { synthesize, cizimDeneyi } from "../engine/synthesis";
-import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
-import type { FormId } from "../content/synthesis";
+import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import type { GameState } from "../engine/state";
 import {
   type Nobet, type StatId, type NobetResult, NFIELD, TOWER, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
@@ -178,13 +176,12 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   async function drawSpell() {
     if (n.phase !== "play" || n.prep || frozen) return;
     frozen = true; arm(null); frozen = true;
-    const allowed = [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES];
-    const res = await castDrawPrompt(el.querySelector<HTMLElement>(".siege-stage")!, { allowed, ease: skillEase(s, "odak"), limitMs: 9000 });
-    const f = res?.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-    const r = res && f ? synthesize(s, res.runes.filter(x => !x.startsWith("f_")), f) : null;
+    const allowed = cizimIsaretleri(cfg, s);
+    const res = await castDrawPrompt(el.querySelector<HTMLElement>(".siege-stage")!, { allowed, ease: skillEase(s, "odak"), limitMs: 9000, kadim: { hemen: r => kadimHemen(cfg, s, r), dugme: kadimDiziler(cfg, s).length > 0 } });
     if (!res) { frozen = false; return; }
-    if (!r?.ok) { frozen = false; say(_t`Söndü. ${r?.reason ?? _t("Biçimsiz büyü dağıldı.")}`); sfx("bad"); return; }
-    const id = r.spellId!;
+    const r = cizimdenBuyu(cfg, s, res.runes);
+    if (!r.ok) { frozen = false; say(_t`Söndü. ${r.reason}`); sfx("bad"); return; }
+    const id = r.spellId;
     const dk = cizimDeneyi(s, id);
     if (dk.tutmadi) { frozen = false; persist(); say(dk.tutmadi); sfx("bad"); return; }
     if (dk.yeni) { sfx("perfect"); buzz("heavy"); persist(); say(_t`Yeni büyü: ${cfg.spell.get(id)?.name ?? ""}!`); }

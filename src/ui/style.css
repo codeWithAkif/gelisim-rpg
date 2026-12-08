@@ -95,6 +95,9 @@ h3 { font-size: 22px; }
 .entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
 .entry-title { font-family: var(--f-hand); font-size: 24px; font-weight: 700; line-height: 1.1; }
 .entry-meta { font-size: 13px; color: var(--ink-soft); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.spell-entry { flex-direction: row; align-items: flex-start; gap: 10px; }
+.spell-entry .spell-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.buyu-resim { width: 56px; height: 56px; flex: none; border: 1.5px solid var(--ink-soft); border-radius: 8px 12px 9px 11px; background: rgba(255,255,255,.35); }
 .chips { display: flex; flex-wrap: wrap; gap: 4px 6px; }
 .chip { font-size: 13px; padding: 1px 7px; border: 1px solid var(--pencil); border-radius: 10px 4px 10px 4px; color: var(--ink-soft); white-space: nowrap; }
 .chip b { display: inline-block; width: 7px; height: 7px; border-radius: 50%; margin-right: 4px; vertical-align: 1px; }

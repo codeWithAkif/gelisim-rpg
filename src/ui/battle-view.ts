@@ -10,9 +10,7 @@ import {
   playerDefend, canThrowTorch, throwTorch, key, WIND_NAMES, incomingAttack, hasBow, previewShot, playerShoot,
 } from "../engine/combat";
 import { slashPrompt, dodgePrompt, runePrompt, pushPrompt, bowPrompt, castDrawPrompt } from "./gesture-view";
-import { synthesize, cizimDeneyi } from "../engine/synthesis";
-import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
-import type { FormId } from "../content/synthesis";
+import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { spellRunes } from "../engine/gesture";
 import { settings } from "./settings";
@@ -330,18 +328,15 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       case "observe": if (tgt) { observe(cfg, s, b, tgt); after(); } break;
       case "draw": void (async () => {
         spellEv("acildi"); busy = true; renderPanel();
-        const allowed = [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES];
+        const allowed = cizimIsaretleri(cfg, s);
         const lv = Math.max(...s.knownElements.map(e => s.attrs[{ el_ates: "ates" }[e] ?? e.replace("el_", "") + "_buyu"]?.level ?? 0), 0);
-        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? (okundu(s, "is_yayla") ? _t("Çoban taşındaki diziyi çiz.") : _t("Önce yaylada çoban taşını oku.")) : undefined });
+        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? (okundu(s, "is_yayla") ? _t("Çoban taşındaki diziyi çiz.") : _t("Önce yaylada çoban taşını oku.")) : undefined, kadim: { hemen: r => kadimHemen(cfg, s, r), dugme: kadimDiziler(cfg, s).length > 0 } });
         busy = false;
         if (!res) { spellEv("vazgecti"); renderPanel(); return; }
-        const form = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-        const els = res.runes.filter(r => !r.startsWith("f_"));
-        if (!form) { failedCast(s, b, res.timeout ? _t("Zaman doldu; biçimi çizemedin.") : _t("Biçimsiz büyü dağıldı.")); spellEv("sondu"); sfx("bad"); after(); return; }
-        const r = synthesize(s, els, form);
-        if (!r.ok) { failedCast(s, b, r.reason ?? ""); spellEv("sondu"); sfx("bad"); after(); return; }
-        const sp = cfg.spell.get(r.spellId!)!;
-        const dk = cizimDeneyi(s, r.spellId!);
+        const r = cizimdenBuyu(cfg, s, res.runes);
+        if (!r.ok) { failedCast(s, b, res.timeout && !res.runes[res.runes.length - 1]?.startsWith("f_") ? _t("Zaman doldu; biçimi çizemedin.") : r.reason); spellEv("sondu"); sfx("bad"); after(); return; }
+        const sp = cfg.spell.get(r.spellId)!;
+        const dk = cizimDeneyi(s, r.spellId);
         if (dk.tutmadi) { failedCast(s, b, dk.tutmadi); spellEv("sondu"); sfx("bad"); persist(); after(); return; }
         if (dk.yeni) { sfx("perfect"); buzz("heavy"); b.log.unshift(_t`Yeni büyü: ${sp.name}! Deftere yazdın.`); persist(); }
         const opt = spellOptions(cfg, s).find(o => o.spell.id === r.spellId);
