@@ -1,6 +1,6 @@
 import { _t } from "../i18n";
 import { siegeDugumler, siegeBagKur, siegeBagDenetle, siegeTur, type SiegeSpell } from "../engine/siege";
-import { cevreAcik, bagSiniri, CINS, kalan, bagBirak, bagBaslar, isiYonu } from "../engine/bag";
+import { cevreAcik, bagSiniri, CINS, kalan, bagDokun, isiYonu } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi, cevreNesnesi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
 import { yetenekVar } from "../engine/buyugelisim";
 // Kuşatma ekranı: gerçek zamanlı savunma. Kurulum: parmakla barikat çek, köpeği yerleştir.
@@ -57,13 +57,13 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   let armed: string | null = null; let petMode = false;
   // çevre bağı kurarken: ilk dokunulan düğüm; kurarken zaman durur (engine/bag.ts)
-  // çevre bağı: büyü avuçtayken bir şeyden başka bir şeye sürükleyince kurulur (engine/bag.ts bagBaslar/bagBirak); bağ düğmesi yok
-  let bagDrag: { from: string; x: number; y: number } | null = null;
+  // çevre bağı: büyü avuçtayken iki şeye sırayla dokununca kurulur (engine/bag.ts bagDokun); bağ düğmesi yok
+  let bagSec: string | undefined; let basis: { x: number; y: number } | null = null;   // önce dokunulan şey; parmağın indiği yer
   const yesil = (x: SiegeSpell) => x.ok || (x.reason === _t("Mana yok") && cevreAcik(s));   // manan yetmese de seçilir: bağ kurarsan çevreden çeker
-  const bagNotu = (id: string) => !cevreAcik(s) ? "" : sg.ag?.baglar.length && siegeSpells(cfg, s, sg).find(x => x.id === id)?.cevre ? _t(" Çevreden ×2.") : isiYonu(siegeTur(id)) === "disari" ? _t(" Bağ: senden ağaca.") : _t(" Bağ: ağaçtan sana.");
+  const bagNotu = (id: string) => !cevreAcik(s) ? "" : bagSec ? _t(" Isı nereye aksın? Gideceği şeye dokun.") : sg.ag?.baglar.length && siegeSpells(cfg, s, sg).find(x => x.id === id)?.cevre ? _t(" Çevreden ×2.") : isiYonu(siegeTur(id)) === "disari" ? _t(" Bağ: sana, sonra ağaca dokun.") : _t(" Bağ: ağaca, sonra sana dokun.");
   // büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar kurtlar kıpırdamaz
   let aimDrag: { x: number; y: number; cx: number; cy: number; pts: [number, number][] } | null = null;
-  const arm = (id: string | null) => { if (!id && sg.ag) sg.ag.baglar = []; bagDrag = null; armed = id; aimDrag = null; frozen = !!id; if (!id) last = performance.now(); }; let drag: { x: number; y: number; cx: number; cy: number; bow: boolean } | null = null;
+  const arm = (id: string | null) => { if (!id && sg.ag) sg.ag.baglar = []; bagSec = undefined; armed = id; aimDrag = null; frozen = !!id; if (!id) last = performance.now(); }; let drag: { x: number; y: number; cx: number; cy: number; bow: boolean } | null = null;
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean }[] = []; let shake = 0, flash = 0, swing = 0;
   const cs = getComputedStyle(document.documentElement); const C = (n: string) => cs.getPropertyValue(n).trim();
 
@@ -84,13 +84,13 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       const drawMode = settings().timing && s.knownElements.length > 0;
       const armedName = armed ? sp.find(x => x.id === armed)?.name ?? "" : "";
       if (drawMode) {
-        panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 || cevreAcik(s) ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>` : ""}</div>
+        panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 || cevreAcik(s) ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>${sg.ag?.baglar.length || bagSec ? _t`<button class="btn small" data-s="coz" style="color:#7A2E1A">Bağı çöz</button>` : ""}` : ""}</div>
           ${armed ? `<p class="tiny" style="margin:0"><b>${spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz: parmağını sürükle, bırak.") : spellAim(armed) === "throw" ? _t("Kahramandan gitmesini istediğin yere doğru ileri sürükle, bırak.") : _t("Hedefe dokun.")}</b>${bagNotu(armed)}</p>` : ""}
           <div class="siege-spells">${sp.map(x => `<span class="spell-btn off ${armed === x.id ? "on" : ""}" data-spell-cd="${x.id}"><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${x.left > 0 ? "doluyor" : !x.ok && x.reason && x.reason !== _t("Mana yok") ? esc(x.reason) : x.cevre ? _t("çevreden ×2") : _t`${x.mana} mana`}</small></span>`).join("")}</div>
           <p class="tiny" style="margin:0">${bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun.") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok).`} Büyü çizerken zaman durur.</p>`;
         return;
       }
-      panel.innerHTML = `<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${yesil(x) ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : x.cevre ? _t("çevreden ×2") : _t`${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
+      panel.innerHTML = `${armed && (sg.ag?.baglar.length || bagSec) ? `<div class="row">${sg.ag?.baglar.length || bagSec ? _t`<button class="btn small" data-s="coz" style="color:#7A2E1A">Bağı çöz</button>` : ""}</div>` : ""}<div class="siege-spells">${sp.map(x => `<button class="spell-btn ${armed === x.id ? "on" : ""}" data-spell="${x.id}" ${yesil(x) ? "" : "disabled"}><span class="cdf" data-cd="${x.id}" style="height:${x.left > 0 ? (x.left / x.cd) * 100 : 0}%"></span><b>${esc(x.name)}</b><small>${!x.ok && x.reason && x.reason !== _t("Mana yok") && x.reason !== _t("Doluyor") ? esc(x.reason) : x.cevre ? _t("çevreden ×2") : _t`${x.mana} mana`}</small></button>`).join("") || _t`<span class="muted tiny">Büyün yok.</span>`}</div>
         <p class="tiny" style="margin:0">${armed ? (spellAim(armed) === "wall" ? _t("Duvarı haritaya çiz.") : spellAim(armed) === "throw" ? _t("Kahramandan ileri sürükle, bırak.") : _t("Hedefe dokun.")) + bagNotu(armed) : bow === _t("Yayın yok") ? _t("Yanına gelene kılıcınla kendin vurursun. (Yay pazarda satılır.)") : _t`Ok: kendinden geriye doğru çek, bırak (${s.inventory.ok ?? 0} ok). Yanına geleni kılıçla kendin vurursun.`}</p>`;
       return;
     }
@@ -109,6 +109,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     if (b.dataset.s === "go") { if (sg.phase === "rest") restBetween(s, sg); petMode = false; startWave(sg); sfx("beat"); buzz("medium"); renderPanel(); return; }
     if (b.dataset.spell) { arm(armed === b.dataset.spell ? null : b.dataset.spell); sfx("tap"); renderPanel(); }
     if (b.dataset.s === "disarm") { arm(null); sfx("tap"); renderPanel(); }
+    if (b.dataset.s === "coz") { if (sg.ag) sg.ag.baglar = []; bagSec = undefined; sfx("tap"); renderPanel(); }
     if (b.dataset.s === "draw") void drawSpell();
   });
   /** Büyüyü çiz: zaman durur; dizi bir büyü ederse ve dolmuşsa hedefe dokunulur. Uymazsa söner, biraz mana yanar. */
@@ -136,7 +137,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const p = toArena(e); cv.setPointerCapture(e.pointerId);
     if (sg.phase === "fight") {
       if (armed) {
-        if (cevreAcik(s)) { const d = bagDugumu(p); if (d && bagBaslar(d, siegeTur(armed))) { bagDrag = { from: d.id, x: p.x, y: p.y }; if (spellAim(armed) !== "at") aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return; } }
+        if (cevreAcik(s)) { basis = p; if (spellAim(armed) !== "at") aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return; }   // dokunuş mu atış mı, parmak kalkınca anlaşılır
         if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
         aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return;
       }
@@ -151,15 +152,20 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     }
   });
   const bagDugumu = (p: { x: number; y: number }) => siegeDugumler(sg).map(q => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y) })).filter(o => o.d < 9).sort((a, b) => a.d - b.d)[0]?.q;
-  cv.addEventListener("pointermove", e => { const p = toArena(e); if (bagDrag) { bagDrag.x = p.x; bagDrag.y = p.y; } if (aimDrag) { aimDrag.cx = p.x; aimDrag.cy = p.y; const l = aimDrag.pts[aimDrag.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 1.5 && aimDrag.pts.length < 200) aimDrag.pts.push([p.x, p.y]); return; } if (!drag) return; drag.cx = p.x; drag.cy = p.y; });
+  cv.addEventListener("pointermove", e => { const p = toArena(e); if (aimDrag) { aimDrag.cx = p.x; aimDrag.cy = p.y; const l = aimDrag.pts[aimDrag.pts.length - 1]; if (Math.hypot(p.x - l[0], p.y - l[1]) > 1.5 && aimDrag.pts.length < 200) aimDrag.pts.push([p.x, p.y]); return; } if (!drag) return; drag.cx = p.x; drag.cy = p.y; });
   const up = (e: PointerEvent) => {
-    if (bagDrag) {   // başka bir şeyin üstünde bıraktıysan bağ; değilse sıradan atış
-      const p = toArena(e); const say = (t: string, c = C("--ink-soft")) => pops.push({ x: p.x, y: p.y - 6, t: performance.now(), text: t, color: c });
-      const r = e.type === "pointercancel" ? bagBirak(undefined, undefined) : bagBirak(bagDrag.from, bagDugumu(p)?.id); bagDrag = null;
-      if (r.k === "kur") { aimDrag = null; const k = siegeBagKur(s, sg, r.a, r.b);
-        if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu"), "#7A2E1A"); } else { sfx("bad"); say(k.neden, C("--red")); }
-        renderPanel(); return; }
-      if (armed && spellAim(armed) === "at" && e.type !== "pointercancel") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); arm(null); } else sfx("bad"); renderPanel(); return; }
+    if (basis && armed) {   // kısa dokunuş: bağ için iki şeye sırayla dokun (engine/bag.ts bagDokun)
+      const p = toArena(e); const b0 = basis; basis = null; const say = (t: string, c = C("--ink-soft")) => pops.push({ x: p.x, y: p.y - 6, t: performance.now(), text: t, color: c });
+      if (e.type === "pointercancel") { aimDrag = null; return; }
+      if (Math.hypot(p.x - b0.x, p.y - b0.y) < 3) {
+        const r = bagDokun(bagSec, bagDugumu(p), siegeTur(armed)); bagSec = undefined;
+        if (r.k !== "yok") { aimDrag = null;
+          if (r.k === "sec") { bagSec = r.id; sfx("tap"); }
+          else if (r.k === "kur") { const k = siegeBagKur(s, sg, r.a, r.b); if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu"), "#7A2E1A"); } else { sfx("bad"); say(k.neden, C("--red")); } }
+          else sfx("tap");
+          renderPanel(); return; }
+      }
+      if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
     }
     if (aimDrag && armed) {
       const a = aimDrag; aimDrag = null; const id = armed;
@@ -215,8 +221,8 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     // ısı bağları ve (bağ kurarken) bağlanabilen şeylerin halkaları
     { siegeBagDenetle(sg); const dg = siegeDugumler(sg); const bul = (id: string) => dg.find(q => q.id === id);
       for (const b of sg.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) bagCizgisi(g, X(a.x), Y(a.y) - scale * 2, X(c.x), Y(c.y) - scale * 2, now, Math.max(0.8, scale / 4)); }
-      if (armed && cevreAcik(s)) for (const d of dg) if (d.cins !== "ben" && (d.cins !== "dusman" || bagSiniri(s) >= 3)) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagDrag?.from);
-      const bf = bagDrag ? bul(bagDrag.from) : undefined; if (bf && bagDrag) bagCizgisi(g, X(bf.x), Y(bf.y) - scale * 2, X(bagDrag.x), Y(bagDrag.y), now, Math.max(0.8, scale / 4), true); }
+      if (armed && cevreAcik(s)) for (const d of dg) if (d.cins !== "ben" && (d.cins !== "dusman" || bagSiniri(s) >= 3)) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagSec);
+      const bs = bagSec ? bul(bagSec) : undefined; if (bs) dugumHalkasi(g, X(bs.x), Y(bs.y), scale * 6, CINS[bs.cins].tur, now, true); }
     // barikatlar: kazıklar merkezden (senden) dışa eğik; çizim nöbetle ortak (ui/kazik-ciz.ts)
     for (const b of [...sg.barricades].sort((p, q) => (p.y1 + p.y2) - (q.y1 + q.y2))) { const mx = (b.x1 + b.x2) / 2 - CX, my = (b.y1 + b.y2) / 2 - CY, od = Math.hypot(mx, my) || 1;
       kazikCiz(g, X(b.x1), Y(b.y1), X(b.x2), Y(b.y2), mx / od, my / od, scale, b.hp / b.max, b.id, b.kind === "buz"); }

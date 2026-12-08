@@ -74,15 +74,18 @@ export function bagKur(s: GameState, ag: BagAg, dugumler: Dugum[], a: string, b:
 export const ad = (d: Dugum) => d.ad ?? CINS[d.cins].ad;
 /** Bir düğüme dokunan bağları söker (kaynak tükendi, düşman öldü). */
 export function bagSok(ag: BagAg, id: string) { ag.baglar = ag.baglar.filter(g => g.a !== id && g.b !== id); }
-/** Bağ düğmesi yok (akif'in kuralı): büyü seçiliyken bir şeyden başka bir şeye sürüklemek bağ kurar.
- *  Bağ bir düğümde başlar; senden başlayan sürükleme yalnız ısıyı dışarı veren büyüde (buz) bağdır, öbürlerinde atıştır. */
+/** Bağ düğmesi yok (akif'in kuralı): büyü seçiliyken iki şeye sırayla dokunmak bağ kurar.
+ *  Senden başlayan bağ yalnız ısıyı dışarı veren büyüde (buz) anlamlıdır; öbürlerinde sana dokunmak sıradan atıştır. */
 export function bagBaslar(d: Dugum | undefined, kind: string | undefined): boolean {
-  return !!d && (d.cins !== "ben" || (!!kind && isiYonu(kind) === "disari"));
+  return !!d && d.cins !== "dusman" && (d.cins !== "ben" || (!!kind && isiYonu(kind) === "disari"));
 }
-/** Parmak bırakılınca: başka bir şeyin üstünde bırakırsan bağ kurulur; aynı yerde ya da boşta bırakırsan sıradan atış/dokunuş olur. */
-export type BagBirakma = { k: "kur"; a: string; b: string } | { k: "yok" };
-export function bagBirak(from: string | undefined, to: string | undefined): BagBirakma {
-  return from && to && from !== to ? { k: "kur", a: from, b: to } : { k: "yok" };
+/** Dokunuşun anlamı (dört sahnede aynı). sec: önce dokunulan (seçili) şey.
+ *  Seçiliyken başka bir şeye dokun → bağ; aynı şeye dokun → seçim kalkar; boşa dokun → seçim kalkar, sıradan atış olur.
+ *  Seçili yokken bağ başlayabilen şeye dokun → seçilir; yoksa sıradan atış. Düşmana dokunmak hep atıştır (bağın ancak ucu olur). */
+export type BagDokunus = { k: "sec"; id: string } | { k: "birak" } | { k: "kur"; a: string; b: string } | { k: "yok" };
+export function bagDokun(sec: string | undefined, d: Dugum | undefined, kind: string | undefined): BagDokunus {
+  if (sec) return !d ? { k: "yok" } : d.id === sec ? { k: "birak" } : { k: "kur", a: sec, b: d.id };
+  return bagBaslar(d, kind) ? { k: "sec", id: d!.id } : { k: "yok" };
 }
 /** Sahnede artık olmayan düğümlerin bağlarını söker. */
 export function bagTemizle(ag: BagAg, dugumler: Dugum[]) { const v = new Set(dugumler.map(d => d.id)); ag.baglar = ag.baglar.filter(g => v.has(g.a) && v.has(g.b)); }

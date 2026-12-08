@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, bagBirak, bagBaslar, type Dugum } from "../src/engine/bag";
+import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, bagDokun, bagBaslar, type Dugum } from "../src/engine/bag";
 import { borc } from "../src/engine/borc";
 
 const D: Dugum[] = [
@@ -87,16 +87,17 @@ describe("öteki büyüler de çeker", () => {
   });
 });
 
-describe("bağ sürükleme", () => {
-  it("başka bir şeyde bırakmak bağ kurar; aynı yerde ya da boşta bırakmak sıradan atıştır", () => {
-    expect(bagBirak("agac", "ben")).toEqual({ k: "kur", a: "agac", b: "ben" });
-    expect(bagBirak("agac", "agac")).toEqual({ k: "yok" });
-    expect(bagBirak("agac", undefined)).toEqual({ k: "yok" });
-    expect(bagBirak(undefined, "ben")).toEqual({ k: "yok" });
+describe("bağ dokunuşu", () => {
+  const ben = { id: "ben", cins: "ben" as const, x: 0, y: 0 }, agac = { id: "a", cins: "agac" as const, x: 5, y: 0 }, kurt = { id: "f1", cins: "dusman" as const, x: 9, y: 0 };
+  it("iki şeye sırayla dokunmak bağ kurar; aynı şeye dokunmak seçimi kaldırır; boşa dokunmak atıştır", () => {
+    expect(bagDokun(undefined, agac, "ates")).toEqual({ k: "sec", id: "a" });
+    expect(bagDokun("a", ben, "ates")).toEqual({ k: "kur", a: "a", b: "ben" });
+    expect(bagDokun("a", agac, "ates")).toEqual({ k: "birak" });
+    expect(bagDokun("a", undefined, "ates")).toEqual({ k: "yok" });
   });
-  it("senden başlayan sürükleme yalnız buzda bağdır; ağaçtan başlayan her büyüde", () => {
-    const ben = { id: "ben", cins: "ben" as const, x: 0, y: 0 }, agac = { id: "a", cins: "agac" as const, x: 5, y: 0 };
-    expect(bagBaslar(ben, "buz")).toBe(true); expect(bagBaslar(ben, "ates")).toBe(false);
+  it("sana dokunmak yalnız buzda bağ başlatır; düşmana dokunmak hep atıştır", () => {
+    expect(bagDokun(undefined, ben, "buz")).toEqual({ k: "sec", id: "ben" }); expect(bagDokun(undefined, ben, "ates")).toEqual({ k: "yok" });
+    expect(bagDokun(undefined, kurt, "buz")).toEqual({ k: "yok" }); expect(bagDokun("ben", kurt, "buz")).toEqual({ k: "kur", a: "ben", b: "f1" });
     expect(bagBaslar(agac, "ates")).toBe(true); expect(bagBaslar(undefined, "buz")).toBe(false);
   });
 });
