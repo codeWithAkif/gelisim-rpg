@@ -1,4 +1,5 @@
 // Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+import { bolgeBiyom } from "../engine/harita-uret";
 import { _t } from "../i18n";
 import { dovmeYaptir, dovmeSil, ELEMENT_RENK, FIYAT as DOVME_FIYAT } from "../engine/tattoo";
 import { VER_EN_COK } from "../engine/kaynak";
@@ -23,7 +24,7 @@ import { place, here } from "../engine/travel";
 import { startJourney, dueEvent, pauseJourney, resumeJourney, resolveEvent, finishJourney, turnBack, canUseChoice } from "../engine/journey";
 import { yolKaybi, secimRiski } from "../engine/yol";
 import { makeScenario, DEFAULT_PLAN, foeWords, cap } from "../engine/combat";
-import { AMBUSH_MAP, GAME_ITEMS } from "../content/world";
+import { GAME_ITEMS } from "../content/world";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { esc, ICONS } from "./sketch";
 import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, runeSvg, type UiState } from "./screens";
@@ -857,7 +858,7 @@ export function startApp(root: HTMLElement) {
           const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : _t` ${night ? _t("İki") : _t("Bir")} deri yüzdün.`) : "";
           const endModal = (head: string, text: string, gains: Record<string, number>, won = false) => { if (kervanPusu) text += " " + eslikPusuSonuc(s, won ? "won" : "lost"); if (!won && head !== _t("Sıyrıldın")) text += " " + yolKaybi(cfg, s, s.seed * 7 + s.day * 131 + s.minute); persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: _t("Yola devam"), cls: "primary", fn: cont }]); };
           const melee = (plan = { ...DEFAULT_PLAN, ambushed: true }) => {
-            const sc = makeScenario(s, AMBUSH_MAP, foes, "pusu" + s.day + s.minute);
+            const sc = makeScenario(s, "uret:" + bolgeBiyom(s.region), foes, "pusu" + s.day + s.minute);
             openBattle(cfg, s, sc, plan, undefined, (o, bt) => { const hl = afterBattle(s, bt.units.filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries(bt.units.filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp])));
               endModal(o.result === "won" ? (kervanPusu ? _t("Haydutlar dağıldı") : foes.length > 1 ? _t("Sürü dağıldı") : _t("Kurt kaçtı")) : o.result === "fled" ? _t("Sıyrıldın") : _t("Yaralandın"),
               (o.result === "lost" ? _t("Kanayan kolunla yoluna devam ettin.") : _t("Soluklanıp yoluna devam ettin.")) + (kervanPusu ? "" : spoils(o.result === "won")) + (hl.length ? " " + hl.join(" ") : ""), o.gains, o.result === "won"); }, persist);

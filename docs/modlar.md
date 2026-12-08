@@ -143,6 +143,9 @@ Uzun dayanmanın karşılığı (güç değil, gelişim, bilgi, ün ve para):
 ## Barikat hazırlık ister (akif'in kuralı)
 Barikat yalnız düşmana sen gittiğinde seçilir (iş, av, haydut baskını): kazık çakacak vaktin olur. Yolda üstüne gelirlerse (yol pususu) barikat kapalıdır ("Üstüne geldiler; kazık çakacak vakit yok."); göğüs göğüse ya da gizlenip kaçarak karşılanır. Kural `engine/encounter.ts` `modeOptions` (`BARIKAT_BASKIN`).
 
+## Altıgen haritalar her sefer başka
+Yol pususu ve av: bölgeye göre (Taşpınar yayla, Karaçam koru, Ardıç bayırı, Ayazkale kar) her sefer yeni harita üretilir; içinde hep ağaç, su ve kaya olur (çevre büyüsünün kaynakları), kapalı köşe çıkmaz. Görev haritaları elle çizildiği gibi kalır ama her sefer otlar oynar, bir iki ağaç/kaya belirir, yön adı geçmeyenler aynalanır (`mera`, `kervan_yolu` aynalanmaz). Aynı gün aynı iş aynı haritada. Kural `engine/harita-uret.ts` (`haritaOf`, `seferlik`); harita aramak için `MAPS[...]` yerine `haritaOf` kullan.
+
 ## Av (hikâyeden bağımsız savaş)
 
 Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda açılıyordu. **Av:** vahşi yerlerde (Hasan'ın yaylası, Meşe korusu; `content/hunt.ts`) Harita kartında "Ava çık" ile istediğin zaman kurtlarla karşılaşırsın; yine üç yoldan biriyle: göğüs göğüse (altıgen), barikat ya da gizlenip pusu. 30 dk ve 10 enerji alır, kazanınca deri düşer, savaş gelişimi verir. Hikâye ilerlemesine bağlı değildir.
