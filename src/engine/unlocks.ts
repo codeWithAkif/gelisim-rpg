@@ -28,7 +28,7 @@ export const UNLOCKS: Unlock[] = [
   { id: "istek", kademe: true, title: _t("Küçük istekler"), when: vardi("t_degirmen"),
     text: _t("Köylüler artık benden küçük şeyler istiyor: bir tutam ot, bir parça peynir. Her sabah yenilenir; getirirsem bakır ve güven kazanırım. Defter'deki Görevler sayfasında.") },
   { id: "elisi", kademe: true, title: _t("El işi"), when: vardi("t_demir"),
-    text: _t("Kemal'in tezgâhında elim işe alıştı. Malzemem varsa merhem, sargı, çanta yapabilirim. Çanta'daki El işi sayfasında.") },
+    text: _t("Kemal'in tezgâhında elim işe alıştı. Malzemem varsa merhem ve sargı yapabilirim; elim alıştıkça çanta, başlık gibi işler de açılır. Çanta'daki El işi sayfasında.") },
   { id: "nobet", kademe: true, title: _t("Gözetleme kulesi"), when: vardi("t_barikat"),
     text: _t("Veli'nin kazıklarıyla yayladaki gözetleme kulesini tutabilirim. Kurtlar dalga dalga gelir; ne kadar dayanırsam o kadar kazanırım. Yayla'nın kartında: Nöbet tut.") },
   { id: "okuma", kademe: true, title: _t("Taştaki işaretler"), when: s => s.knownElements.length > 0,
