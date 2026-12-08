@@ -24,6 +24,7 @@ import { startJourney, dueEvent, pauseJourney, resumeJourney, resolveEvent, fini
 import { yolKaybi, secimRiski } from "../engine/yol";
 import { makeScenario, DEFAULT_PLAN, foeWords, cap } from "../engine/combat";
 import { AMBUSH_MAP, GAME_ITEMS } from "../content/world";
+import { bugunBesin } from "../engine/besin";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { esc, ICONS } from "./sketch";
 import { statusBar, defterScreen, vucutScreen, calisScreen, cantaScreen, gainList, alerts, runeSvg, type UiState } from "./screens";
@@ -398,7 +399,7 @@ export function startApp(root: HTMLElement) {
       }
       case "pick": ui.sel = ui.sel === id ? undefined : id; render(); break;
       case "heal": { const r = useHeal(cfg, s, id); if (!r.ok) { toast(r.reason ?? ""); break; } sfx("good"); toast(_t`${itemInfo(cfg, id).name}: +${r.healed} can${r.gains && r.gains.ilk_yardim ? _t(" · ilk yardım gelişti") : ""}`); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); break; }
-      case "eat": { const it = itemInfo(cfg, id); if (eat(s, id, it.satiety ?? 20)) { toast(_t`${it.name} yedin. Tokluk +${it.satiety}.`); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); } break; }
+      case "eat": { const it = itemInfo(cfg, id); if (eat(s, id, it.satiety ?? 20)) { const b = bugunBesin(s); toast(GAME_ITEMS[id]?.besin && b ? _t`${it.name} yedin. Tokluk +${it.satiety}. Bu gece gelişimin artacak: ${b}.` : _t`${it.name} yedin. Tokluk +${it.satiety}.`); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); } break; }
       case "buy": { const r = buy(cfg, s, id); sfx(r.ok ? "coin" : "bad"); toast(r.ok ? _t`${itemInfo(cfg, id).name} aldın.` : r.reason ?? ""); persist(); render(); break; }
       case "drop": { if (drop(cfg, s, id)) { toast(_t`${itemInfo(cfg, id).name} bırakıldı.`); ui.sel = undefined; persist(); render(); } break; }
       case "unequip": { const r = unequip(cfg, s, id as GearSlot); toast(r.ok ? _t("Çıkardın; çantana koydun.") : r.reason ?? ""); ui.sel = undefined; persist(); render(); break; }

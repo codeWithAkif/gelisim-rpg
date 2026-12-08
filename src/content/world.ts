@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import type { Besin } from "../engine/besin";
 import { TASPINAR_NPCS, TASPINAR_QUESTS, TASPINAR_OYUN, TASPINAR_KAZANC, type Oyun } from "./taspinar";
 import { YAN_QUESTS, YAN_NPCS } from "./yan-hikaye";
 import { CHAPTER_MAPS, CHAPTER_QUESTS, CHAPTER_NPCS, CHAPTER_ENEMIES } from "./chapters";
@@ -11,6 +12,7 @@ export interface GameItem {
   damage?: number;        // silah: taban hasar
   armor?: number;         // zırh: hasar azaltma
   satiety?: number;       // yiyecek: tokluk
+  besin?: Besin;          // yiyecek: besleyicilik (gece gelişimi besler; engine/besin.ts)
   heal?: number;          // yara bakımı: iyileştirdiği can
   critBonus?: number;
   capacity?: number;      // çanta: göz sayısı
@@ -24,7 +26,18 @@ export const GAME_ITEMS: Record<string, GameItem> = {
   el_yapimi_bicak: { id: "el_yapimi_bicak", name: _t("El yapımı bıçak"), slot: "Silah", damage: 6, critBonus: 3, desc: _t("Hasan'ın verdiği, sapı sicimle sarılı bıçak. Kısa ama keskin.") },
   temiz_giysi: { id: "temiz_giysi", name: _t("Temiz yün giysi"), slot: "Zırh", armor: 1, desc: _t("Kalın yün. Isıtır, sıyrıkları biraz tutar.") },
   ekmek: { id: "ekmek", name: _t("Ekmek"), slot: "Yiyecek", satiety: 35, stack: 5, price: 2, desc: _t("Taş fırında pişmiş arpa ekmeği.") },
-  peynir: { id: "peynir", name: _t("Peynir"), slot: "Yiyecek", satiety: 25, stack: 5, price: 3, desc: _t("Keçi peyniri.") },
+  peynir: { id: "peynir", name: _t("Peynir"), slot: "Yiyecek", satiety: 20, besin: { kas: 2 }, stack: 5, price: 3, desc: _t("Keçi peyniri. Ekmek kadar doyurmaz ama kası besler.") },
+  // besleyici yiyecekler: az doyurur, gece gelişimi besler (kas, dayanıklılık, zihin)
+  yumurta: { id: "yumurta", name: _t("Haşlanmış yumurta"), slot: "Yiyecek", satiety: 12, besin: { kas: 2 }, stack: 6, price: 2, desc: _t("Köy tavuklarından. Küçük ama kası besler.") },
+  yogurt: { id: "yogurt", name: _t("Yoğurt"), slot: "Yiyecek", satiety: 15, besin: { kas: 1, dayaniklilik: 1 }, stack: 4, price: 2, desc: _t("Testide mayalanmış keçi yoğurdu.") },
+  pastirma: { id: "pastirma", name: _t("Pastırma"), slot: "Yiyecek", satiety: 25, besin: { kas: 3 }, stack: 5, price: 6, desc: _t("Çemenli, kurutulmuş et. Pahalı ama güç verir.") },
+  bal: { id: "bal", name: _t("Petek bal"), slot: "Yiyecek", satiety: 10, besin: { dayaniklilik: 3 }, stack: 4, price: 5, desc: _t("Yayla çiçeklerinden. Uzun yola, uzun nefese iyi gelir.") },
+  pekmez: { id: "pekmez", name: _t("Dut pekmezi"), slot: "Yiyecek", satiety: 12, besin: { dayaniklilik: 2 }, stack: 4, price: 3, desc: _t("Koyu, tatlı. Yorgun bacaklara kuvvet.") },
+  ceviz: { id: "ceviz", name: _t("Ceviz"), slot: "Yiyecek", satiety: 10, besin: { zihin: 2, kas: 1 }, stack: 8, price: 3, desc: _t("Beyne benzer; derler ki beyne de iyi gelir.") },
+  balik: { id: "balik", name: _t("Kurutulmuş alabalık"), slot: "Yiyecek", satiety: 20, besin: { zihin: 2, kas: 2 }, stack: 5, price: 5, desc: _t("Dere alabalığı, tuzlanıp kurutulmuş. Hem kası hem kafayı besler.") },
+  leblebi: { id: "leblebi", name: _t("Leblebi"), slot: "Yiyecek", satiety: 15, besin: { kas: 1 }, stack: 8, price: 2, desc: _t("Kavrulmuş nohut. Cebe sığar, biraz da kas yapar.") },
+  // yalnız doyuranlar
+  peksimet: { id: "peksimet", name: _t("Peksimet"), slot: "Yiyecek", satiety: 25, stack: 10, price: 2, desc: _t("İki kez pişmiş kuru ekmek. Bozulmaz, yol azığıdır; sadece karın doyurur.") },
   elma: { id: "elma", name: _t("Yaban elması"), slot: "Yiyecek", satiety: 12, stack: 5, desc: _t("Ekşi, küçük ama tok tutar.") },
   deri: { id: "deri", name: _t("Tabaklanmış deri"), slot: "Malzeme", stack: 10, price: 3, desc: _t("Keçi derisi. Çanta, kemer, kın yapılır.") },
   ip: { id: "ip", name: _t("Kenevir ipi"), slot: "Malzeme", stack: 10, price: 1, desc: _t("Sağlam bir sicim. Dikiş ve tuzak için.") },
@@ -41,7 +54,7 @@ export const GAME_ITEMS: Record<string, GameItem> = {
   nane: { id: "nane", name: _t("Yabani nane"), slot: "Malzeme", stack: 10, desc: _t("Suyun kıyısında. Kokusu parmağında kalır.") },
   adacayi: { id: "adacayi", name: _t("Adaçayı"), slot: "Malzeme", stack: 10, desc: _t("Gümüşi yapraklı. Zehra'nın bahçesinin çevresinde yabanisi var.") },
   mantar: { id: "mantar", name: _t("Kanlıca mantarı"), slot: "Yiyecek", satiety: 10, stack: 6, desc: _t("Çam altında. Doğru olanı tanımak bilgi ister.") },
-  yaban_mersini: { id: "yaban_mersini", name: _t("Yaban mersini"), slot: "Yiyecek", satiety: 8, stack: 8, desc: _t("Koruda, gölgede biten mor taneler.") },
+  yaban_mersini: { id: "yaban_mersini", name: _t("Yaban mersini"), slot: "Yiyecek", satiety: 8, besin: { zihin: 1 }, stack: 8, desc: _t("Koruda, gölgede biten mor taneler.") },
   kartal_tuyu: { id: "kartal_tuyu", name: _t("Kartal tüyü"), slot: "Eşya", stack: 5, desc: _t("Uzun ve sert. Nuri fırça yapar, avcılar ok yeleği.") },
   eski_sikke: { id: "eski_sikke", name: _t("Eski sikke"), slot: "Eşya", stack: 5, desc: _t("Üstünde silik bir taç. Ardıç'tan kalma olabilir.") },
   annenin_heybesi: { id: "annenin_heybesi", name: _t("Annenin heybesi"), slot: "Çanta", capacity: 16, desc: _t("Eski ama sağlam; iç cebine Ölçer işareti dikilmiş. 16 göz.") },
@@ -55,12 +68,12 @@ export const CRAFTS: Craft[] = [
   { id: "canta_dik", product: "deri_canta", needs: { deri: 2, ip: 2 }, skill: { el_becerisi: 12 }, minutes: 60, gains: { el_becerisi: 0.8, odak: 0.2 } },
 ];
 /** Köy pazarında satılanlar. */
-export const SHOP = ["ekmek", "peynir", "sargi_bezi", "yara_merhemi", "deri", "ip", "ok", "av_yayi"];
+export const SHOP = ["ekmek", "peynir", "yumurta", "yogurt", "pekmez", "bal", "sargi_bezi", "yara_merhemi", "deri", "ip", "ok", "av_yayi"];
 /** Pazarlar: nerede ne satılır. Şehir pazarı daha zengin, daha pahalı. */
 export const MARKETS: Record<string, { name: string; items: string[] }> = {
   koy_meydani: { name: _t("Köy pazarı"), items: [...SHOP, "cadir"] },
-  karacam: { name: _t("Karaçam çarşısı"), items: ["ekmek", "peynir", "sargi_bezi", "yara_merhemi", "ok", "av_yayi", "deri", "ip", "deri_zirh", "cadir"] },
-  ardic_kul: { name: _t("Kül mahallesi tezgâhı"), items: ["ekmek", "ok"] },
+  karacam: { name: _t("Karaçam çarşısı"), items: ["ekmek", "peynir", "peksimet", "yumurta", "pastirma", "balik", "ceviz", "leblebi", "bal", "sargi_bezi", "yara_merhemi", "ok", "av_yayi", "deri", "ip", "deri_zirh", "cadir"] },
+  ardic_kul: { name: _t("Kül mahallesi tezgâhı"), items: ["ekmek", "peksimet", "leblebi", "ok"] },
 };
 /** Config eşyalarının köy pazarındaki fiyatı. */
 export const CONFIG_PRICES: Record<string, number> = { av_yayi: 24, deri_zirh: 40 };
