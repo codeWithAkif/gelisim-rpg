@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, bagBirak, bagSok, type Dugum } from "../src/engine/bag";
+import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, bagBirak, bagBaslar, type Dugum } from "../src/engine/bag";
 import { borc } from "../src/engine/borc";
 
 const D: Dugum[] = [
@@ -88,12 +88,15 @@ describe("öteki büyüler de çeker", () => {
 });
 
 describe("bağ sürükleme", () => {
-  it("sürükle kurar, dokun çözer, boşa bırak vazgeçer", () => {
+  it("başka bir şeyde bırakmak bağ kurar; aynı yerde ya da boşta bırakmak sıradan atıştır", () => {
     expect(bagBirak("agac", "ben")).toEqual({ k: "kur", a: "agac", b: "ben" });
-    expect(bagBirak("agac", "agac")).toEqual({ k: "coz", id: "agac" });
-    expect(bagBirak("agac", undefined)).toEqual({ k: "iptal" });
-    expect(bagBirak(undefined, "ben")).toEqual({ k: "iptal" });
-    const ag = yeniAg(); ag.baglar.push({ a: "agac", b: "ben" }, { a: "su", b: "agac" });
-    bagSok(ag, "su"); expect(ag.baglar).toEqual([{ a: "agac", b: "ben" }]);
+    expect(bagBirak("agac", "agac")).toEqual({ k: "yok" });
+    expect(bagBirak("agac", undefined)).toEqual({ k: "yok" });
+    expect(bagBirak(undefined, "ben")).toEqual({ k: "yok" });
+  });
+  it("senden başlayan sürükleme yalnız buzda bağdır; ağaçtan başlayan her büyüde", () => {
+    const ben = { id: "ben", cins: "ben" as const, x: 0, y: 0 }, agac = { id: "a", cins: "agac" as const, x: 5, y: 0 };
+    expect(bagBaslar(ben, "buz")).toBe(true); expect(bagBaslar(ben, "ates")).toBe(false);
+    expect(bagBaslar(agac, "ates")).toBe(true); expect(bagBaslar(undefined, "buz")).toBe(false);
   });
 });

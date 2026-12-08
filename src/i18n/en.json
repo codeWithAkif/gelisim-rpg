@@ -5022,5 +5022,19 @@
 "Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan kuleye. Buz: kuleden ağaca. Bir şeye dokunursan bağı çözülür.": "Time stopped. Drag from where the heat leaves to where it goes. Fire: tree to tower. Ice: tower to tree. Tap a thing to undo its link.",
 "Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: fıçıdan sana. Buz: senden suya. Bir şeye dokunursan bağı çözülür.": "Time stopped. Drag from where the heat leaves to where it goes. Fire: barrel to you. Ice: you to the water. Tap a thing to undo its link.",
 "Isı nereye aksın? Parmağını gideceği şeyde bırak.": "Where should the heat flow? Lift your finger on that thing.",
-"Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan sana. Buz: senden ağaca. Dokunursan bağı çözülür.": "Drag from where the heat leaves to where it goes. Fire: tree to you. Ice: you to the tree. Tap a thing to undo its link."
+"Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan sana. Buz: senden ağaca. Dokunursan bağı çözülür.": "Drag from where the heat leaves to where it goes. Fire: tree to you. Ice: you to the tree. Tap a thing to undo its link.",
+"Manan yetmiyor: çevreden çek.": "Not enough mana: draw from your surroundings.",
+"Bağ: kendinden ağaca sürükle.": "Link: drag from yourself to the tree.",
+"Bağ: ağaçtan kendine sürükle.": "Link: drag from the tree to yourself.",
+"{0} ×2: {1}": "{0} ×2: {1}",
+"Bağ: kuleden ağaca.": "Link: tower to tree.",
+"Bağ: ağaçtan kuleye.": "Link: tree to tower.",
+"Isının gideceği şeyde bırak.": "Let go where the heat should go.",
+"Bağ kuruldu: sıradaki büyün çevreden çeker.": "Link made: your next spell draws from the surroundings.",
+" Çevreden ×2.": " From surroundings ×2.",
+" Bağ: senden ağaca.": " Link: you to the tree.",
+" Bağ: ağaçtan sana.": " Link: tree to you.",
+"Barikatı sürükleyerek çiz; dokunursan kalkar.": "Drag to draw a barricade; tap it to remove.",
+"Duvarı haritaya çiz.": "Draw the wall on the map.",
+"Kahramandan ileri sürükle, bırak.": "Drag forward from the hero, let go."
 }

@@ -3,8 +3,9 @@
 // Nöbetten önce: rekor. Kırıntı, yükseltmeler ve kartlar yalnız o nöbet içindir; kalıcı güçlenme yok.
 import { _t } from "../i18n";
 import { nobetDugumler, nobetBagKur, nobetBagDenetle } from "../engine/nobet";
-import { cevreAcik, bagSiniri, CINS, kalan, bagBirak, bagSok } from "../engine/bag";
-import { bagCizgisi, dugumHalkasi, cevreNesnesi } from "./bag-ciz";
+import { cevreAcik, bagSiniri, CINS, kalan, bagBirak, bagBaslar, isiYonu } from "../engine/bag";
+import { cevredenMi } from "../engine/kaynak";
+import { bagCizgisi, dugumHalkasi, cevreNesnesi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
 import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
@@ -87,7 +88,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const X = (x: number) => ox + x * scale, Y = (y: number) => oy + y * scale;
   const cs = getComputedStyle(document.documentElement); const C = (v: string) => cs.getPropertyValue(v).trim();
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean; dur?: number }[] = [];
-  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; const vurus: { x: number; y: number; t: number }[] = []; let whiteFlash = 0;
+  const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const ucuslar: Ucus[] = []; const cekisler: Cekis[] = []; const vurus: { x: number; y: number; t: number }[] = []; let whiteFlash = 0;
   const embers: Ember[] = []; const streaks: { x1: number; y1: number; x2: number; y2: number; t: number }[] = [];
   const blasts: { x: number; y: number; r: number; t: number }[] = [];
   let shake = 0, flash = 0;
@@ -152,18 +153,13 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   // zamanlama oyunları açıksa büyü burada da çizilir; düğmeler yalnız dolma süresini gösterir
   const drawMode = settings().timing && s.knownElements.length > 0;
   function renderSpells() {
-    const ids = Object.keys(n.spells); const k = ids.join() + (drawMode ? "|ciz" : "") + `|bag${n.ag?.baglar.length ?? 0}${bagMode ? "+" : ""}`; if (k === barKey) return; barKey = k;
-    spellBar.innerHTML = (cevreAcik(s) && s.knownElements.length ? _t`<button class="nb-skill ${bagMode ? "armed" : ""}" data-bag="1"><span class="ic" style="color:#7A2E1A">⇢</span><small>Bağ ${n.ag?.baglar.length ?? 0}/${bagSiniri(s)}</small></button>` : "") + (drawMode ? _t`<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + _t`<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>Vazgeç</small></button>` + ids.map(id => `<button class="nb-skill" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("");
-    const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !armed && !bagMode;
+    const ids = Object.keys(n.spells); const k = ids.join() + (drawMode ? "|ciz" : "") + ""; if (k === barKey) return; barKey = k;
+    spellBar.innerHTML = (drawMode ? _t`<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + _t`<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>Vazgeç</small></button>` + ids.map(id => `<button class="nb-skill" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("");
+    const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !armed;
   }
   spellBar.addEventListener("click", e => {
-    if ((e.target as HTMLElement).closest("[data-cancel]")) { if (bagMode) { bagMode = null; bagDrag = null; frozen = false; tip.hidden = true; renderSpells(); } else arm(null); sfx("tap"); return; }
+    if ((e.target as HTMLElement).closest("[data-cancel]")) { arm(null); sfx("tap"); return; }
     if ((e.target as HTMLElement).closest("[data-draw]")) { void drawSpell(); return; }
-    if ((e.target as HTMLElement).closest("[data-bag]")) {
-      if (bagMode) { bagMode = null; bagDrag = null; frozen = false; tip.hidden = true; }
-      else { arm(null); bagMode = {}; frozen = true; tip.hidden = false; tip.textContent = bagIpucu(); }
-      sfx("tap"); renderSpells(); return;
-    }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-spell]"); if (!b) return;
     if (drawMode) { tip.hidden = false; tip.textContent = _t("Büyüyü \"Büyü çiz\" ile aklından çiz."); return; }
     const id = b.dataset.spell as SpellId;
@@ -172,14 +168,15 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     else if (spellReady(n, id)) { arm(id); sfx("tap"); buzz("light"); }
     else sfx("bad");
   });
-  let bagDrag: { x: number; y: number } | null = null;   // bağ sürüklenirken parmağın yeri
-  let bagMode: { from?: string } | null = null;   // çevre bağı kurarken (engine/bag.ts); zaman durur
+  // çevre bağı: büyü avuçtayken bir şeyden başka bir şeye sürükleyince kurulur (engine/bag.ts bagBaslar/bagBirak); bağ düğmesi yok
+  let bagDrag: { from: string; x: number; y: number } | null = null;
   let armed: SpellId | null = null; let aim: { x: number; y: number } | null = null; let aimStart: { x: number; y: number } | null = null; let aimPts: [number, number][] = [];
   const aimHint = (id: SpellId) => { const k = nobetAim(n, id); return k === "wall" ? _t("Duvarı yere çiz: parmağını sürükle, bırak.") : k === "throw" ? _t("Kuleden gitmesini istediğin yere doğru sürükle, bırak.") : k === "dir" ? _t("Kılıçların yükseleceği yöne dokun.") : _t("Hedefe dokun."); };
   /** Büyü avuçtayken zaman durur: uygulayana ya da vazgeçene kadar düşmanlar kıpırdamaz. */
   function arm(id: SpellId | null) {
-    armed = id; aim = null; aimStart = null; frozen = !!id;
-    tip.hidden = !id; if (id) tip.textContent = _t`${n.spells[id].name}: ${aimHint(id)} Zaman durdu.`;
+    if (!id && n.ag) n.ag.baglar = [];   // vazgeçince kurulan bağlar da çözülür: bağ tek atışlık
+    armed = id; aim = null; aimStart = null; bagDrag = null; frozen = !!id;
+    tip.hidden = !id; if (id) tip.textContent = armIpucu(id);
     for (const x of spellBar.querySelectorAll<HTMLElement>("[data-spell]")) x.classList.toggle("armed", x.dataset.spell === id);
     const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !id;
   }
@@ -210,8 +207,10 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     return true;
   }
   function castAt(x: number, y: number) { const id = armed!; afterCast(id, useSpell(n, id, x, y)); }
-  const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (armed) tip.textContent = _t`${n.spells[armed].name}: ${aimHint(armed)} Zaman durdu.`; else if (bagMode) tip.textContent = bagIpucu(); else tip.hidden = true; }, 1800); };
-  const bagIpucu = () => _t("Zaman durdu. Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş: ağaçtan kuleye. Buz: kuleden ağaca. Bir şeye dokunursan bağı çözülür.");
+  const say = (t: string) => { tip.hidden = false; tip.textContent = t; setTimeout(() => { if (armed) tip.textContent = armIpucu(armed); else tip.hidden = true; }, 1800); };
+  /** Kısa ipucu: nasıl atılır; çevre açıksa bağın yönü ve bağlıysa ×2. */
+  const armIpucu = (id: SpellId) => { const kind = n.spells[id].kind; const cev = !!n.ag?.baglar.length && cevredenMi(n.ag, kind);
+    return cev ? _t`${n.spells[id].name} ×2: ${aimHint(id)}` : cevreAcik(s) ? `${aimHint(id)} ${isiYonu(kind) === "disari" ? _t("Bağ: kuleden ağaca.") : _t("Bağ: ağaçtan kuleye.")}` : aimHint(id); };
   // köpeğin bekleyeceği yer: araziye dokun
   const tip = el.querySelector<HTMLElement>("#nbTip")!;
   tip.hidden = true;
@@ -235,18 +234,15 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   buildEl.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-bstart]")) { startWaves(n); buildSel = null; tip.hidden = true; sfx("beat"); renderBuild(); return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-build]"); if (!b) return;
-    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? _t("Barikatı sürükleyerek çiz: başladığın yerden bıraktığın yere kurulur") : _t("Kurmak istediğin yere dokun"); renderBuild();
+    buildSel = buildSel === b.dataset.build ? null : b.dataset.build!; sfx("tap"); tip.hidden = !buildSel; if (buildSel) tip.textContent = buildSel === "bar" ? _t("Barikatı sürükleyerek çiz; dokunursan kalkar.") : _t("Kurmak istediğin yere dokun"); renderBuild();
   });
   if (n.prep) { tip.hidden = false; tip.textContent = _t("Hazırlık: yapılarını kur, sonra dalgaları başlat"); }
   cv.addEventListener("pointerdown", e => {
     if (n.phase !== "play") return;
     const p = at(e);
-    if (bagMode) {   // tut-sürükle: bastığın şeyden bıraktığın şeye bağ (engine/bag.ts bagBirak)
-      const d = bagDugumu(p);
-      if (!d) { say(_t("Burada bağlanacak bir şey yok")); sfx("bad"); return; }
-      bagMode.from = d.id; bagDrag = p; cv.setPointerCapture(e.pointerId); sfx("tap"); return;
-    }
-    if (armed) { aim = p; aimStart = p; aimPts = [[p.x, p.y]]; cv.setPointerCapture(e.pointerId); return; }   // parmağı kaldırınca uygulanır; sürükleyerek nişan düzeltilir
+    if (armed) { aim = p; aimStart = p; aimPts = [[p.x, p.y]]; cv.setPointerCapture(e.pointerId);
+      if (cevreAcik(s)) { const d = bagDugumu(p); if (d && bagBaslar(d, n.spells[armed].kind)) bagDrag = { from: d.id, x: p.x, y: p.y }; }
+      return; }   // parmağı kaldırınca uygulanır; sürükleyerek nişan düzeltilir
     if (buildSel) {
       if (!canPlaceNow(n)) { sfx("bad"); return; }
       if (buildSel === "bar") { barDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y }; cv.setPointerCapture(e.pointerId); return; }   // barikat sürükleyerek çizilir; kısa dokunuş kurulu olanı kaldırır
@@ -256,15 +252,13 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (n.pet && placePet(n, p.x, p.y)) { sfx("tap"); petMark = performance.now(); }
   });
   const bagDugumu = (p: { x: number; y: number }) => nobetDugumler(n).map(q => ({ q, d: Math.hypot(q.x - p.x, q.y - p.y) })).filter(o => o.d < 9).sort((a, b) => a.d - b.d)[0]?.q;
-  cv.addEventListener("pointermove", e => { if (bagMode?.from && bagDrag) { bagDrag = at(e); return; } if (barDrag) { const q = at(e); barDrag.cx = q.x; barDrag.cy = q.y; return; } if (armed && aim) { aim = at(e); const l = aimPts[aimPts.length - 1]; if (l && Math.hypot(aim.x - l[0], aim.y - l[1]) > 1.5 && aimPts.length < 200) aimPts.push([aim.x, aim.y]); } });
+  cv.addEventListener("pointermove", e => { if (bagDrag) { const q = at(e); bagDrag.x = q.x; bagDrag.y = q.y; } if (barDrag) { const q = at(e); barDrag.cx = q.x; barDrag.cy = q.y; return; } if (armed && aim) { aim = at(e); const l = aimPts[aimPts.length - 1]; if (l && Math.hypot(aim.x - l[0], aim.y - l[1]) > 1.5 && aimPts.length < 200) aimPts.push([aim.x, aim.y]); } });
   cv.addEventListener("pointerup", e => {
-    if (bagMode?.from && bagDrag) {
-      const r = bagBirak(bagMode.from, bagDugumu(at(e))?.id); bagMode.from = undefined; bagDrag = null;
-      if (r.k === "coz") { if (n.ag && n.ag.baglar.some(g => g.a === r.id || g.b === r.id)) { bagSok(n.ag, r.id); say(_t("Bağı çözdün.")); sfx("tap"); } }
-      else if (r.k === "kur") { const k = nobetBagKur(s, n, r.a, r.b);
-        if (k.ok) { sfx("perfect"); buzz("light"); say(_t("Bağ kuruldu")); if ((n.ag?.baglar.length ?? 0) >= bagSiniri(s)) { bagMode = null; frozen = false; } }
-        else { sfx("bad"); say(k.neden); } }
-      renderSpells(); return;
+    if (bagDrag) {   // başka bir şeyin üstünde bıraktıysan bağ; değilse sıradan atış
+      const r = bagBirak(bagDrag.from, bagDugumu(at(e))?.id); bagDrag = null;
+      if (r.k === "kur") { aim = null; aimStart = null; const k = nobetBagKur(s, n, r.a, r.b);
+        if (k.ok) { sfx("perfect"); buzz("light"); say(armed ? armIpucu(armed) : _t("Bağ kuruldu")); } else { sfx("bad"); say(k.neden); }
+        return; }
     }
     if (barDrag) { const d = barDrag; barDrag = null; const L = Math.hypot(d.cx - d.x, d.cy - d.y);
       if (L < BAR_MIN && pickUp(n, d.x, d.y)) { sfx("tap"); renderBuild(); return; }
@@ -279,7 +273,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (k === "throw" && Math.hypot(p.x - TOWER.x, p.y - TOWER.y) < 5) { say(_t("Kuleden ileri doğru sürükle.")); sfx("bad"); aim = null; return; }
     castAt(p.x, p.y);
   });
-  cv.addEventListener("pointercancel", () => { if (bagMode) bagMode.from = undefined; bagDrag = null; aim = null; aimStart = null; barDrag = null; });
+  cv.addEventListener("pointercancel", () => { bagDrag = null; aim = null; aimStart = null; barDrag = null; });
   let barDrag: { x: number; y: number; cx: number; cy: number } | null = null;
   let petMark = 0;
 
@@ -330,8 +324,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     for (const d of n.cevre ?? []) cevreNesnesi(g, d.cins, X(d.x), Y(d.y), scale, !!n.donmus?.includes(d.id), !!n.ag && kalan(n.ag, d) <= 0, !!n.kurumus?.includes(d.id));
     { nobetBagDenetle(n); const dg = nobetDugumler(n); const bul = (id: string) => dg.find(q => q.id === id);
       for (const b of n.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) bagCizgisi(g, X(a.x), Y(a.y) - scale * 2, X(c.x), Y(c.y) - scale * 2, now, Math.max(0.8, scale / 4)); }
-      if (bagMode) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagMode.from);
-      const bf = bagMode?.from ? bul(bagMode.from) : undefined; if (bf && bagDrag) bagCizgisi(g, X(bf.x), Y(bf.y) - scale * 2, X(bagDrag.x), Y(bagDrag.y), now, Math.max(0.8, scale / 4), true); }
+      if (armed && cevreAcik(s)) for (const d of dg) if (d.cins !== "ben" && (d.cins !== "dusman" || bagSiniri(s) >= 3)) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagDrag?.from);
+      const bf = bagDrag ? bul(bagDrag.from) : undefined; if (bf && bagDrag) bagCizgisi(g, X(bf.x), Y(bf.y) - scale * 2, X(bagDrag.x), Y(bagDrag.y), now, Math.max(0.8, scale / 4), true); }
     // menzil
     const rr = n.bow ? n.range : TOWER.r + 3;
     g.setLineDash([6, 6]); g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 2; g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y), rr * scale, 0, 7); g.stroke(); g.setLineDash([]);
@@ -447,7 +441,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // şimşek ve patlamalar
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, scale / 4.5))) bolts.splice(i, 1);
     for (let i = impacts.length - 1; i >= 0; i--) if (!drawImpact(g, impacts[i], now)) impacts.splice(i, 1);
-    boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now);
+    boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now); cekisCiz(g, cekisler, now, Math.max(1, scale / 4));
     for (let i = blasts.length - 1; i >= 0; i--) { const b = blasts[i]; const k = (now - b.t) / 500; if (k > 1) { blasts.splice(i, 1); continue; } if (k < 0) continue;
       g.fillStyle = `rgba(160,190,255,${0.5 * (1 - k)})`; g.beginPath(); g.arc(X(b.x), Y(b.y), b.r * scale * (0.6 + k * 0.5), 0, 7); g.fill();
       g.strokeStyle = `rgba(255,255,255,${1 - k})`; g.lineWidth = 3; g.beginPath(); g.moveTo(X(b.x), 0); g.lineTo(X(b.x + 2), Y(b.y) * 0.5); g.lineTo(X(b.x - 2), Y(b.y) * 0.7); g.lineTo(X(b.x), Y(b.y)); g.stroke(); }
@@ -491,7 +485,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = n.fx.splice(0);
     for (const f of batch) {
-      if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed);
+      if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed, f.guclu);
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
       if (f.k === "hurt") { if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
@@ -524,7 +518,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (f.k === "bite" && speed === 1) sfx("hit");
       if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
       if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }
-      if (f.k === "bag") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486", dur: 1600 }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
+      if (f.k === "cekis") { cekisEkle(cekisler, f.yol.map(d => [X(d.x), Y(d.y) - scale * 2] as [number, number]), f.yon, now); whiteFlash = Math.max(whiteFlash, 0.25); buzz("medium"); sfx("perfect"); }
+      if (f.k === "bag") { pops.push({ x: Math.max(24, Math.min(76, f.x)), y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486", dur: 1600 }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
       if (f.k === "combo") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), dur: 1000 }); }
       if (f.k === "barbreak") { sfx("bad"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Barikat kırıldı"), color: C("--red"), dur: 900 }); }
       if (f.k === "wave") { const sc = waveScale(f.n); pops.push({ x: TOWER.x, y: TOWER.y - 22, t: now, text: f.boss ? _t`${f.n}. dalga: lider geliyor!` : _t`${f.n}. dalga`, color: C("--red"), big: true, dur: 1400 });

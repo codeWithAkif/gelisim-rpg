@@ -112,10 +112,11 @@ export interface Shot { x: number; y: number; tx: number; ty: number; target: nu
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
   | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot; ad?: string } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
-  | { k: "ucus"; id: SpellId; kind: SpellKind; from: [number, number]; x: number; y: number; dur: number }
+  | { k: "ucus"; id: SpellId; kind: SpellKind; from: [number, number]; x: number; y: number; dur: number; guclu?: boolean }
   | { k: "oklar"; n: number; kim: string } | { k: "okbitti" }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number }
-  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
+  | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 export interface Nobet {
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // kulenin çevresi: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
@@ -323,7 +324,7 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
   if (from && ucar(sp.kind)) {
     const dur = ucusSn(Math.hypot(c.x - from[0], c.y - from[1]));
     (n.inis ??= []).push({ t: dur, id, x: c.x, y: c.y, mul: sp.mul });
-    n.fx.push({ k: "ucus", id, kind: sp.kind, from, x: c.x, y: c.y, dur });
+    n.fx.push({ k: "ucus", id, kind: sp.kind, from, x: c.x, y: c.y, dur, guclu: cev });
     if (!yanki) { sp0.cd = sp0.max; n.stats.skills++; }
     return true;
   }
@@ -730,6 +731,7 @@ export function nobetBagDenetle(n: Nobet) { return n.ag ? bagDenetle(n.ag, nobet
 function nobetBedel(n: Nobet, kind: string, dmg: number) {
   const s = n.durum; if (!s || !n.ag) return;
   const bd = bedelOde(s, n.ag, nobetDugumler(n), kind); if (!bd) return; const d = bd.dugum;
+  n.fx.push({ k: "cekis", yol: bd.yol, yon: bd.yon });
   if (bd.tur === "canli" || bd.tur === "yanici") {
     if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (n.donmus ??= []).push(d.id); if (bd.etki === "kurur") (n.kurumus ??= []).push(d.id); } }
     else n.lines.push({ id: n.nextId++, x1: d.x - 5, y1: d.y, x2: d.x + 5, y2: d.y, t: 8, max: 8, kind: "ates", mul: 0.5, hit: [] });
