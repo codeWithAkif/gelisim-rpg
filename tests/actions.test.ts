@@ -21,7 +21,7 @@ test("yaylada: Hasan'ın işi üstlenilir, tırmanma çalışılır; arama Zehra
   expect(m.some(x => x.act === "market")).toBe(true);
 });
 
-test("yol azığı: Hasan ekmekle peyniri iş alınırken verir, Eşme'ye varınca değil; bir kez", async () => {
+test("yol azığı: Hasan ekmekle peyniri iş alınırken verir, Esme'ye varınca değil; bir kez", async () => {
   const { acceptQuest, completeQuest } = await import("../src/engine/quests");
   const { newGame } = await import("../src/engine/state"); const { config } = await import("../src/engine/config");
   const s = newGame(config, 7); const e0 = s.inventory.ekmek ?? 0, p0 = s.inventory.peynir ?? 0;
