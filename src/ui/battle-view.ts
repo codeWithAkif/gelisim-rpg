@@ -19,7 +19,7 @@ import { sfx, buzz } from "./feel";
 import { TERRAIN, ENEMIES, MAPS } from "../content/world";
 import { esc, wolfSketch, humanSketch } from "./sketch";
 import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast, hexDugumler, hexDugumAt, hexBagKur, hexBagDenetle, BAG_MENZIL_HEX } from "../engine/magic";
-import { cevreAcik, bagSiniri, onizleMetni, CINS } from "../engine/bag";
+import { cevreAcik, bagSiniri, onizleMetni, CINS, bagBirak, bagSok } from "../engine/bag";
 import { cevredenMi } from "../engine/kaynak";
 import { MapRenderer } from "./battle-render";
 import { boltStyle, fxKind, buyuRenk } from "../engine/spellfx";
@@ -109,7 +109,8 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     over.bonds = (b.ag?.baglar ?? []).map(g => ({ from: at(g.a), to: at(g.b) })).filter((g): g is { from: XY; to: XY } => !!g.from && !!g.to);
     if (mode.k === "bag") { const m = mode; const from = m.from ? dg.find(d => d.id === m.from) : undefined;
       over.nodes = dg.filter(d => d.cins !== "ben" && (!from || dist(d.x, d.y, from.x, from.y) <= BAG_MENZIL_HEX) && (d.cins !== "dusman" || bagSiniri(s) >= 3) || d.id === m.from || (d.cins === "ben" && !!from))
-        .map(d => ({ at: [d.x, d.y] as XY, tur: CINS[d.cins].tur, secili: d.id === m.from })); }
+        .map(d => ({ at: [d.x, d.y] as XY, tur: CINS[d.cins].tur, secili: d.id === m.from }));
+      if (from && bagDrag) over.drag = { from: [from.x, from.y], to: bagDrag }; }
     if (b.phase === "player" && !busy) {
       if (mode.k === "normal") { over.reach = new Set(reachable(b, p, p.moveLeft).keys()); over.threat = threatMap(cfg, s, b); }
       if (mode.k === "spell") {
@@ -212,7 +213,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     } else if (mode.k === "bag") {
       const mf = mode.from; const from = mf ? hexDugumler(b).find(d => d.id === mf) : undefined;
       body = _t`<div class="entry-title" style="font-size:22px">Isı bağı ${(b.ag?.baglar.length ?? 0)}/${bagSiniri(s)}</div>
-        <p class="muted tiny" style="margin:0">${from ? _t`Isı ${esc(from.ad ?? CINS[from.cins].ad)} yerinden nereye aksın? İkinci şeye dokun (en çok ${BAG_MENZIL_HEX} altıgen).` : _t("Isının çıkacağı şeye dokun, sonra gideceği şeye. Ateş için: ağaçtan sana. Buz için: senden ağaca. Kendine dokunmak için kendi altıgenine dokun.")}</p>
+        <p class="muted tiny" style="margin:0">${from ? _t`Isı ${esc(from.ad ?? CINS[from.cins].ad)} yerinden nereye aksın? Parmağını orada bırak (en çok ${BAG_MENZIL_HEX} altıgen).` : _t("Parmağını ısının çıktığı şeyden gideceği şeye sürükle. Ateş için: ağaçtan sana. Buz için: senden ağaca. Bir şeye dokunursan bağı çözülür.")}</p>
         <div class="row">${b.ag?.baglar.length ? _t`<button class="btn small" data-b="bag-coz">Bağları çöz</button>` : ""}<button class="btn" data-b="cancel">Bitti</button></div>`;
     } else if (mode.k === "torch") {
       body = _t`<div class="entry-title" style="font-size:22px">Meşaleyi fırlat</div><p class="muted tiny">İki altıgene kadar bir yeri seç. Kuru ot ve ağaç kolay tutuşur; yağmurda söner.</p>
@@ -285,9 +286,20 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     }, 900);
   }
 
+  let bagDrag: [number, number] | null = null;   // bağ sürüklenirken parmağın tuvaldeki yeri
+  const tuvalde = (e: PointerEvent): [number, number] => { const r = canvas.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  canvas.addEventListener("pointerdown", e => {
+    if (busy || b.phase !== "player" || mode.k !== "bag") return;
+    const hex = R.pick(e.clientX, e.clientY); const d = hex ? hexDugumAt(b, hex[0], hex[1]) : undefined;
+    if (!d) { b.log.unshift(_t("Oraya bağ kurulmaz: ağaç, ot, dere, kaya, kar, çamur ya da bir canlı seç.")); sfx("bad"); renderPanel(); return; }
+    mode.from = d.id; bagDrag = tuvalde(e); try { canvas.setPointerCapture(e.pointerId); } catch { /* yok */ } sfx("tap"); renderPanel();
+  });
+  canvas.addEventListener("pointermove", e => { if (mode.k === "bag" && mode.from && bagDrag) { bagDrag = tuvalde(e); if (R.over.drag) R.over.drag.to = bagDrag; } });
+  canvas.addEventListener("pointercancel", () => { if (mode.k === "bag") mode.from = undefined; bagDrag = null; });
   canvas.addEventListener("pointerup", e => {
     if (busy || b.phase !== "player") return;
-    const hex = R.pick(e.clientX, e.clientY); if (!hex) return;
+    const hex = R.pick(e.clientX, e.clientY);
+    if (!hex) { if (mode.k === "bag" && mode.from) { mode.from = undefined; bagDrag = null; renderPanel(); } return; }
     const p = player(b);
     if (mode.k === "spell") {
       const sp = cfg.spell.get(mode.id)!;
@@ -295,14 +307,12 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       return;
     }
     if (mode.k === "torch") { if (canThrowTorch(b, hex[0], hex[1])) { throwTorch(b, hex[0], hex[1]); mode = { k: "normal" }; after(); } return; }
-    if (mode.k === "bag") {
-      const d = hexDugumAt(b, hex[0], hex[1]);
-      if (!d) { b.log.unshift(_t("Oraya bağ kurulmaz: ağaç, ot, dere, kaya, kar, çamur ya da bir canlı seç.")); sfx("bad"); renderPanel(); return; }
-      if (!mode.from) { mode.from = d.id; sfx("tap"); renderPanel(); return; }
-      if (mode.from === d.id) { mode.from = undefined; renderPanel(); return; }
-      const r = hexBagKur(s, b, mode.from, d.id); mode.from = undefined;
-      if (r.ok) { sfx("perfect"); buzz("light"); const yon = (b.ag!.baglar.at(-1)!.b === "ben") ? _t("ısı sana akıyor: ateş büyüsü buradan beslenir") : (b.ag!.baglar.at(-1)!.a === "ben" ? _t("ısın oraya akıyor: buz büyüsü buradan beslenir") : _t("zincir uzadı")); b.log.unshift(_t`Bağ kuruldu; ${yon}.`); if ((b.ag!.baglar.length) >= bagSiniri(s)) mode = { k: "normal" }; }
-      else { sfx("bad"); b.log.unshift(r.neden); }
+    if (mode.k === "bag") {   // tut-sürükle: bastığın şeyden bıraktığın şeye bağ (engine/bag.ts bagBirak)
+      const m = mode; const to = hexDugumAt(b, hex[0], hex[1])?.id; const r = bagDrag ? bagBirak(m.from, to) : bagBirak(undefined, undefined); m.from = undefined; bagDrag = null;
+      if (r.k === "coz") { if (b.ag && b.ag.baglar.some(g => g.a === r.id || g.b === r.id)) { bagSok(b.ag, r.id); b.log.unshift(_t("Bağı çözdün.")); sfx("tap"); } }
+      else if (r.k === "kur") { const k = hexBagKur(s, b, r.a, r.b);
+        if (k.ok) { sfx("perfect"); buzz("light"); const yon = (b.ag!.baglar.at(-1)!.b === "ben") ? _t("ısı sana akıyor: ateş büyüsü buradan beslenir") : (b.ag!.baglar.at(-1)!.a === "ben" ? _t("ısın oraya akıyor: buz büyüsü buradan beslenir") : _t("zincir uzadı")); b.log.unshift(_t`Bağ kuruldu; ${yon}.`); if ((b.ag!.baglar.length) >= bagSiniri(s)) mode = { k: "normal" }; }
+        else { sfx("bad"); b.log.unshift(k.neden); } }
       persist(); renderPanel(); return;
     }
     const u = b.units.find(v => v.hp > 0 && !v.fled && v.x === hex[0] && v.y === hex[1]);

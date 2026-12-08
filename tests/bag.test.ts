@@ -2,7 +2,7 @@
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, type Dugum } from "../src/engine/bag";
+import { bagKur, bedelOde, bagSiniri, zincir, yeniAg, duzUzak, bagli, kalan, arenaCevre, ARENA_MENZIL, CEVRE_GUC, onizleMetni, bagBirak, bagSok, type Dugum } from "../src/engine/bag";
 import { borc } from "../src/engine/borc";
 
 const D: Dugum[] = [
@@ -40,15 +40,15 @@ describe("yön: ateş ısıyı içeri, buz dışarı", () => {
 });
 
 describe("zincir: göl bedeli yutar", () => {
-  it("göl → ağaç → sen: ateşin bedelini göl öder, iz düşmez; göl tükenince bağ kopar", () => {
+  it("göl → ağaç → sen: ateşin bedelini göl öder, iz düşmez; bağ tek atışlık; göl tükenince yutmaz", () => {
     const s = kur("kivilcim", "mektup"); const ag = yeniAg();
-    expect(bagKur(s, ag, D, "a", "ben", duzUzak, 15).ok).toBe(true); expect(bagKur(s, ag, D, "g", "a", duzUzak, 15).ok).toBe(true);
-    expect(zincir(ag, "ice")).toEqual(["ben", "a", "g"]); expect(onizleMetni(ag, D, "ates")).toContain("yutar");
+    const bagla = () => { expect(bagKur(s, ag, D, "a", "ben", duzUzak, 15).ok).toBe(true); expect(bagKur(s, ag, D, "g", "a", duzUzak, 15).ok).toBe(true); };
+    bagla(); expect(zincir(ag, "ice")).toEqual(["ben", "a", "g"]); expect(onizleMetni(ag, D, "ates")).toContain("yutar");
     const iz0 = borc(s);
-    for (let i = 0; i < 4; i++) { const bd = bedelOde(s, ag, D, "ates")!; expect(bd.tur).toBe("buyuk"); expect(bd.tukendi).toBe(false); }
+    for (let i = 0; i < 4; i++) { if (i) bagla(); const bd = bedelOde(s, ag, D, "ates")!; expect(bd.tur).toBe("buyuk"); expect(bd.tukendi).toBe(false); expect(ag.baglar).toEqual([]); }
     expect(borc(s)).toBe(iz0); expect(kalan(ag, D[2])).toBe(1);
-    expect(bedelOde(s, ag, D, "ates")!.tukendi).toBe(true); expect(ag.baglar.some(g => g.a === "g")).toBe(false);
-    expect(bedelOde(s, ag, D, "ates")!.dugum.id).toBe("a");   // göl gitti: bedel yine ağaca kaldı
+    bagla(); expect(bedelOde(s, ag, D, "ates")!.tukendi).toBe(true);
+    expect(bagKur(s, ag, D, "g", "a", duzUzak, 15).ok).toBe(false);   // tükenmiş göle yeniden bağ kurulmaz
   });
 });
 
@@ -84,5 +84,16 @@ describe("öteki büyüler de çeker", () => {
     const s = kur("kivilcim"); const ag = yeniAg(); bagKur(s, ag, D, "a", "ben", duzUzak, 15);
     expect(bagli(ag, "simsek")).toBe(true); expect(bagli(ag, "su")).toBe(true); expect(bagli(ag, "buz")).toBe(false);
     const bd = bedelOde(s, ag, D, "su")!; expect(bd.etki).toBe("kurur"); expect(bd.metin).toContain("kurudu");
+  });
+});
+
+describe("bağ sürükleme", () => {
+  it("sürükle kurar, dokun çözer, boşa bırak vazgeçer", () => {
+    expect(bagBirak("agac", "ben")).toEqual({ k: "kur", a: "agac", b: "ben" });
+    expect(bagBirak("agac", "agac")).toEqual({ k: "coz", id: "agac" });
+    expect(bagBirak("agac", undefined)).toEqual({ k: "iptal" });
+    expect(bagBirak(undefined, "ben")).toEqual({ k: "iptal" });
+    const ag = yeniAg(); ag.baglar.push({ a: "agac", b: "ben" }, { a: "su", b: "agac" });
+    bagSok(ag, "su"); expect(ag.baglar).toEqual([{ a: "agac", b: "ben" }]);
   });
 });

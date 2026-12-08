@@ -34,6 +34,7 @@ export interface Overlay {
   selected?: string | null; hiddenUnits?: Set<string>; trapMode?: boolean;
   bonds?: { from: XY; to: XY }[];               // çevre büyüsünün ısı bağları: from → to akar
   nodes?: { at: XY; tur: DugumTur; secili?: boolean }[];   // bağ kurarken bağlanabilen şeyler
+  drag?: { from: XY; to: [number, number] };     // sürüklenen bağ: düğümden parmağa (tuval pikseli)
 }
 interface DS { x: number; y: number; face: number; alpha: number; lying: number; offX: number; offY: number; flash: number; walk: number; pose?: "defend" | "swing" | "leap" }
 interface Floater { x: number; y: number; text: string; color: string; size: number; t0: number; dur: number }
@@ -302,6 +303,7 @@ export class MapRenderer {
     // 3) işaretler; çevre bağları (bağ kurarken halkalar)
     for (const n of o.nodes ?? []) { const { cx, cy } = this.center(...n.at); dugumHalkasi(c, cx, cy, sz * 0.7, n.tur, this.now, n.secili); }
     for (const g of o.bonds ?? []) { const a = this.center(...g.from), b = this.center(...g.to); bagCizgisi(c, a.cx, a.cy - this.size * 0.3, b.cx, b.cy - this.size * 0.3, this.now, Math.max(0.8, this.size / 26)); }
+    if (o.drag) { const a = this.center(...o.drag.from); bagCizgisi(c, a.cx, a.cy - this.size * 0.3, o.drag.to[0], o.drag.to[1], this.now, Math.max(0.8, this.size / 26), true); }
     for (const m of o.markers ?? []) this.flag(m.at, m.label, !!m.active);
     for (const u of o.unknown ?? []) { const { cx, cy } = this.center(...u); c.font = `700 ${Math.round(this.size * 0.9)}px Caveat, cursive`; c.fillStyle = "rgba(158,52,35,.85)"; c.textAlign = "center"; c.fillText("?", cx, cy); }
     // 4) görüş dışı karartma, gece, sis
