@@ -641,7 +641,10 @@ function kaynakHtml(s: GameState): string {
     { k: "don", chip: _t`<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>`, not: _t("DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2.") },
   ];
   const acik = kurallar.filter(x => ac(x.k)); const kapali = kurallar.length - acik.length;
-  return _t`<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? _t` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
+  // açılan kurallar her zaman görünür ("Yeni kural: VER" dendiğinde sayfada olmalı); yalnız Çevre'yle çalıştıkları için kendi manandayken soluk durur
+  const kuralChips = cur === "k_cevre" ? acik.map(x => x.chip).join("") : acik.map(x => x.chip.replace("<button ", "<button disabled ")).join("");
+  const kuralNot = !acik.length ? "" : cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : " " + esc(_t`${acik.map(x => x.not.split(":")[0]).join(", ")} yalnız Çevre kaynağıyla çalışır: önce Çevre'yi seç.`);
+  return _t`<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${kuralChips}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${kuralNot} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${kapali ? _t` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
 }
 /** Büyünün seviye çubuğu ve yetenekleri: açılanlar koyu, kilitliler soluk. */
 function gelisimHtml(s: GameState, id: string): string {

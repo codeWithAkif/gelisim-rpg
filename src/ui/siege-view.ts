@@ -20,7 +20,7 @@ import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact,
 import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { kazikCiz } from "./kazik-ciz";
-import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
+import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { SPELL_FX } from "../engine/magic";
 import { fxKind, buyuRenk } from "../engine/spellfx";
 import { settings } from "./settings";
@@ -268,15 +268,14 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   }
 
   /* ---------- döngü ---------- */
-  const GECIKEN = new Set(["spell", "hit", "combo", "die", "cast"]);
   let last = performance.now(); let raf = 0; let cdTick = 0; let ended = false; let frozen = false;   // frozen: büyü çizilirken zaman durur
   const loop = (now: number) => {
     const dt = (now - last) / 1000; last = now;
     const before = sg.phase; if (!frozen) step(cfg, s, sg, dt);
-    // atılan top kavis çizerek uçar; düştüğü yerdeki görüntü, sayılar ve tepkiler top yere inince çıkar
-    const batch = sg.fx.splice(0); const t0 = now; let gec = 0;
-    for (const f of batch) if (f.k === "cast" && f.from && !f.chain && !f.line && !YERINDE.has(fxKind(SPELL_FX[f.spell]))) { const tur = fxKind(SPELL_FX[f.spell]); gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), !!f.fire || tur === "ates", t0, scale * 1.8)); }
-    for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
+    // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
+    const batch = sg.fx.splice(0);
+    for (const f of batch) {
+      if (f.k === "ucus") { const tur = fxKind(SPELL_FX[f.spell]); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000); }
       if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });

@@ -119,6 +119,11 @@ hedefe dokunana kadar zaman durur.
 Hasar yükseltmesi oku ve kılıcı ×1,09, büyüyü ve çizilen şeridi ayrıca ×1,04 daha güçlendirir (`buyuHasar`). Bot ölçümü (yayla, 6 koşu):
 büyüsüz dengeli ~14 dalga, büyüyle ~18; yalnız atış hızına yüklenen büyüsüz ~7, büyüyle ~10 (önce büyüsüz 24 dalgaya çıkılıyordu).
 
+**Oklar kulenin malı (`nobet.ts` `OK_STOK`, `OK_YARDIM`):** yay oyuncunun çantasındaki okları harcamaz; kulenin sınırlı stoğundan atar (çift ok kartı atış başına iki ok yer).
+Stok bitince yay susar (yakın dövüş ve büyü sürer). Nöbet sürerken ortalama 11 sn'de bir köyden biri (yaylada Kemal) koşarak gelir ve birkaç ok getirir.
+Aynı kulede her yeni nöbette başlangıç stoğu (30, 36, 42… en çok 90) ve getirilen ok (8-12, 10-14… en çok 30) artar; giriş sayısı `NobetSave.giris`.
+Bot ölçümü: ilk girişte orta/iyi oyuncunun nöbet geliri ~%10 düşer, üçüncü girişten sonra stok neredeyse hiç bitmez.
+
 **Kulenin dibi (`content/kule-cizim.ts`):** kule motorda bir yer noktasıdır (`TOWER`, yarıçap 7); resim tabanından bu noktaya oturur
 (`taban`), kahraman resmin üst katında durur (`ust`), ok ve büyü onun elinden çıkar görünür. Kurtların dayandığı yer kesik çizgili halkayla
 gösterilir; kulenin arkasındaki düşman kuleden önce çizilir ve kulenin üstüne silik izi düşer; kule vurulunca vurulan yerde kırmızı pençe izi çıkar.
@@ -339,7 +344,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Nasıl uygulanır | `engine/siege.ts` `spellAim` | duvar yere çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi hedefe dokunarak |
 | Şimşek | `engine/spellfx.ts` `boltStyle` | **zincir** kahramanın elinden çıkar, hedeften hedefe atlar; **yıldırım** üstten aşağı düşer; duvar biçimi şerit olarak kalır |
 | Ateş | `ui/fire-fx.ts` | alev çizimi ortak; yanma: tutuşur, birkaç saniye belirli hasar yer |
-| Atılan top | `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider; düştüğü yerdeki görüntü, sayılar ve tepkiler top inince çıkar (harabe yandan görünüşte, kendi uçuşu var) |
+| Atılan top | motor `engine/spellfx.ts` `ucusSn`, `ucar`; çizim `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider. **Vuruş da top inince olur:** barikat ve nöbette motor topu havada tutar (`inis` kuyruğu), düşmanlar ancak top yere inince vurulur ve ölür; çizim motorun verdiği süreyi kullanır (harabe yandan görünüşte, kendi uçuşu var) |
 | Kazık barikat | `engine/siege.ts` `placeBarricade`, `engine/nobet.ts` `placeBarLine`; çizim `ui/kazik-ciz.ts` | sürükleyerek çizilir (yön ve boy çizgiden, nöbette 5-20 birim); iki kütük, düşmana eğik sivri kazıklar; hasar aldıkça kazık eksilir. Kısa dokunuş kurulu olanı kaldırır |
 | Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
