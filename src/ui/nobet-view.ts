@@ -8,7 +8,7 @@ import { castDrawPrompt } from "./gesture-view";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { kazikCiz } from "./kazik-ciz";
 import { KULE_OTURUS, KULE_VARSAYILAN, EL_YUKSEK } from "../content/kule-cizim";
-import { BOYALI, YERINDE, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
+import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
@@ -17,7 +17,7 @@ import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } 
 import type { GameState } from "../engine/state";
 import {
   type Nobet, type StatId, type NobetResult, NFIELD, TOWER, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
-  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot,
+  pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot, kuleGirisi, okStok, okYardimi,
 } from "../engine/nobet";
 import { ENEMIES } from "../content/world";
 import { hasBow } from "../engine/gear";
@@ -46,6 +46,7 @@ function openNobetHubInner(cfg: Config, s: GameState, place: string, persist: ()
     bg.innerHTML = _t`<div class="modal nobet-hub" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">Nöbet</p><h2>${esc(site.name)}</h2>
       <p style="margin:0">Kulenin tepesindesin. ${hasBow(s) ? _t("Yayınla menzilindekini vurursun") : _t("<b>Yayın yok: kule ok atmaz</b>; yalnız yanına gelene elindeki silahla vurursun")}. Büyülerinden bildiklerini kullanırsın: ${spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => o.ok).map(o => o.spell.name).join(", ") || _t("henüz yok")}.${kilitliHtml(cfg, s, esc)} Hazırladığın barikat ve tuzakları kurarsın. Düşenlerden kırıntı toplar, onunla güçlenirsin. Sayfa dolunca bir kart seçersin. Dalgalar bitmez; her dalgada daha hızlı ve daha sert gelirler. Her beş dalgada bir ödül var: ${site.purse.money} bakır ve yerin malından bir şey, ileride daha çok.</p>
       ${artUrl(KULE_ART[place] ?? "") ? `<img class="story-art small" src="${artUrl(KULE_ART[place])}" alt="">` : ""}
+      ${hasBow(s) ? _t`<p class="tiny" style="margin:0">Oklar kulenin: çantandakilere dokunulmaz. Kulede <b>${okStok(kuleGirisi(s, place))} ok</b> var; nöbet sürerken köyden ara ara biri ${okYardimi(kuleGirisi(s, place)).join("–")} ok getirir. Her nöbette ikisi de artar.</p>` : ""}
       <div class="odds"><span>Rekor <b>${sv.best[place] ?? 0}. dalga</b></span><span>Nöbet <b>${sv.runs}</b></span><span>Enerji <b>−20</b></span></div>
       <p class="tiny muted" style="margin:0">Kırıntı, yükseltmeler ve kartlar yalnız bu nöbet için. Kalan: rekorun, beşer dalgada kese ve vücudunun gelişimi.</p>
       ${can.ok ? "" : `<p class="tiny red" style="margin:0">${esc(can.reason ?? "")}</p>`}
@@ -68,7 +69,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="nbTip"></div><div class="nb-supply" id="nbSupply"></div></div><div class="nb-spells" id="nbSpells"></div>
     <div class="nb-hp"><div class="gb"><div class="gf" id="nbHp" style="background:var(--red)"></div></div><span id="nbHpT"></span></div>
-    <div class="nb-bar"><div class="nb-page" title="Defter sayfası"><div class="gf" id="nbPage"></div></div><span class="nb-coins" id="nbCoins"></span></div>
+    <div class="nb-bar"><div class="nb-page" title="Defter sayfası"><div class="gf" id="nbPage"></div></div><span class="nb-ok" id="nbOk"></span><span class="nb-coins" id="nbCoins"></span></div>
     <div class="nb-build" id="nbBuild" hidden></div><div class="nb-ups" id="nbUps"></div><div class="nb-card" id="nbCard" hidden></div><div class="nb-card" id="nbPause" hidden></div>`;
   document.body.appendChild(el);
   const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!;
@@ -384,10 +385,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     if (n.ulak) { const u = n.ulak; const bob = Math.sin(now / 90) * 0.6; const right = u.x < TOWER.x;
       if (!figure("poz_kahraman_durus", u.x, u.y + bob, 9, right, "sepia(.6) saturate(.8) brightness(1.05)")) { g.fillStyle = C("--ink"); g.beginPath(); g.arc(X(u.x), Y(u.y - 4), scale * 2, 0, Math.PI * 2); g.fill(); }
       g.fillStyle = C("--ink"); g.font = `700 16px Caveat, cursive`; g.textAlign = "center"; g.fillText(_t`${u.kim} geliyor`, X(u.x), Y(u.y) - scale * 11); }
+    // köyden ok getiren koşuyor
+    if (n.okcu) { const u = n.okcu; const bob = Math.sin(now / 80) * 0.6; const right = u.x < TOWER.x;
+      if (!figure("poz_kahraman_durus", u.x, u.y + bob, 9, right, "sepia(.4) saturate(.9) brightness(1.1)")) { g.fillStyle = C("--ink"); g.beginPath(); g.arc(X(u.x), Y(u.y - 4), scale * 2, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = "#8A5A10"; g.font = `700 15px Caveat, cursive`; g.textAlign = "center"; g.fillText(_t`${u.kim}: ${u.ok} ok`, X(u.x), Y(u.y) - scale * 11); }
     // kule ve sen
     tower();
     const tgt = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0]; const target = !!tgt; const faceR = tgt ? tgt.x > TOWER.x : false; const bq = quad("anim_kahraman_yay", bowFrame(Math.max(0, Math.min(1, 1 - n.fireCd * n.rate)), target));
-    if (bq && n.bow) drawQuad(g, bq, X(TOWER.x), Y(TOWER.y - guverte()), 13 * scale, faceR);
+    if (bq && n.bow && n.oklar > 0) drawQuad(g, bq, X(TOWER.x), Y(TOWER.y - guverte()), 13 * scale, faceR);
     else if (!figure(n.meleeFx > 0 || (n.bow && n.fireCd > 1 / n.rate - 0.12) ? "poz_kahraman_vurus" : "poz_kahraman_durus", TOWER.x, TOWER.y - guverte(), 13, false)) { g.fillStyle = C("--blue"); g.beginPath(); g.arc(X(TOWER.x), Y(TOWER.y - guverte() - 3), 2.5 * scale, 0, 7); g.fill(); }
     halka(false);
     for (const f of on) dusmanCiz(f);
@@ -426,6 +431,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     const need = n.pageNeed;
     (el.querySelector("#nbPage") as HTMLElement).style.width = `${Math.min(100, (n.page / need) * 100)}%`;
     el.querySelector("#nbCoins")!.textContent = _t`◉ ${n.coins} kırıntı`;
+    const okEl = el.querySelector<HTMLElement>("#nbOk")!; okEl.hidden = !n.bow; okEl.textContent = _t`➶ ${n.oklar} ok`; okEl.classList.toggle("bos", n.oklar <= 0);
     renderSpells(); renderBuild();
     for (const [id, sp] of Object.entries(n.spells)) { const b = spellBar.querySelector<HTMLElement>(`[data-spell="${id}"]`); if (!b) continue;
       (b.querySelector(".cdf") as HTMLElement).style.height = `${(sp!.cd / sp!.max) * 100}%`; b.classList.toggle("ready", sp!.cd <= 0); }
@@ -447,15 +453,14 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   supplyEl.addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-sup]"); if (!b) return; if (useSupply(s, n, b.dataset.sup!)) { sfx("good"); buzz("light"); supplyKey = ""; } else sfx("bad"); });
 
   /* ---------- döngü ---------- */
-  const GECIKEN = new Set(["spell", "hit", "combo", "die", "cast"]);
   let last = performance.now(); let raf = 0; let ended = false; let tick = 0;
   const loop = (now: number) => {
     const real = Math.min(0.1, (now - last) / 1000); last = now;
     if (!paused && !frozen && n.phase === "play") { const steps = speed; for (let i = 0; i < steps; i++) stepNobet(s, n, real); }
-    // atılan top kavis çizerek uçar; düştüğü yerdeki görüntü, sayılar ve tepkiler top yere inince çıkar
-    const batch = n.fx.splice(0); const t0 = now; let gec = 0;
-    for (const f of batch) if (f.k === "spell" && f.from && !f.wall && f.kind !== "simsek" && !YERINDE.has(f.kind)) gec = Math.max(gec, ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", t0, scale * 1.8));
-    for (const f of batch) { const now = gec && GECIKEN.has(f.k) ? t0 + gec : t0;
+    // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
+    const batch = n.fx.splice(0);
+    for (const f of batch) {
+      if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed);
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
       if (f.k === "hurt") { if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
@@ -483,6 +488,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         else { impacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), f.kind === "ates" ? { color: "255,150,60" } : {})); shake = Math.max(shake, 5); }
         pops.push({ x: f.x, y: f.y - 10, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 });
       }
+      if (f.k === "oklar") { pops.push({ x: TOWER.x, y: TOWER.y + 12, t: now, text: _t`+${f.n} ok · ${f.kim}`, color: "#8A5A10", big: true, dur: 1600 }); sfx("coin"); }
+      if (f.k === "okbitti") { pops.push({ x: TOWER.x, y: TOWER.y - 18, t: now, text: _t("Ok bitti! Yardım yolda"), color: C("--red"), big: true, dur: 1800 }); sfx("bad"); buzz("light"); }
       if (f.k === "bite" && speed === 1) sfx("hit");
       if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
       if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }

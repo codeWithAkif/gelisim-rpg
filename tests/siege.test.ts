@@ -102,8 +102,9 @@ test("savunmada büyü: ateş duvarı çizilen şerit boyunca yanar, buz duvarı
   expect(sg.barricades.length).toBe(b0 + 1); expect(sg.barricades[b0].kind).toBe("buz");
   expect(castWall(cfg, s, sg, "buz_duvari", cx - 10, cy + 25, cx + 10, cy + 25).ok).toBe(false);   // dolmadı
   expect(castThrow(cfg, s, sg, "ates_topu", cx, cy - 200)).toBe(true);
-  const f = sg.fx.filter(e => e.k === "cast").pop() as { y: number; from?: [number, number] };
+  const f = sg.fx.filter(e => e.k === "ucus").pop() as { y: number; from?: [number, number] };
   expect(f.from).toEqual([cx, cy]); expect(cy - f.y).toBeLessThanOrEqual(62.01);   // menzil kadar
+  expect(sg.fx.some(e => e.k === "cast" && e.spell === "ates_topu")).toBe(false);   // top havada: henüz vuruş yok
 });
 
 test("ateşe giren kurt tutuşur ve birkaç saniye belirli hasar alır (şansa bağlı değil)", async () => {

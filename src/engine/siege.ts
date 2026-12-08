@@ -15,7 +15,7 @@ import { maxHp, KACIS } from "./combat";
 import { maxMana } from "./derived";
 import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
-import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, type WPt } from "./spellfx";
+import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, type WPt } from "./spellfx";
 import { Rng } from "./rng";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
@@ -43,6 +43,7 @@ export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: numb
 export type SiegeFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
   | { k: "hurt"; dmg: number; kan?: boolean } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
+  | { k: "ucus"; spell: string; from: [number, number]; x: number; y: number; dur: number; fire: boolean }
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number };
 
 export interface Siege {
@@ -51,6 +52,7 @@ export interface Siege {
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
   echo: { t: number; id: string; x: number; y: number; mul: number; thrown: boolean }[];
+  inis?: { t: number; id: string; x: number; y: number; mul: number; sp: SiegeSpell }[];   // havadaki toplar: yere inince vurur
   hp: number; maxHp: number; mana: number; maxMana: number; meleeCd: number; bowCd: number; kanama?: number; kanT?: number;
   budget: number; civi: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
   pet?: { x: number; y: number; px: number; py: number; hp: number; max: number; cd: number; down?: boolean };
@@ -218,6 +220,13 @@ export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number
 }
 function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y: number, thrown: boolean, sp: SiegeSpell, dmgMul: number): boolean {
   const fx = SPELL_FX[id] ?? {};
+  // atılan top havada uçar; düşmanlar ancak top yere inince vurulur (step indirir)
+  if (thrown && !fx.wall && !fx.chain && ucar(fxKind(fx))) {
+    const dur = ucusSn(Math.hypot(x - CX, y - CY));
+    (sg.inis ??= []).push({ t: dur, id, x, y, mul: dmgMul, sp });
+    sg.fx.push({ k: "ucus", spell: id, from: [CX, CY], x, y, dur, fire: !!fx.ignite });
+    return true;
+  }
   const yet = acikYetenek(s, id); const ek = etkiKat(yet), uz = sureKat(yet);
   if (yetenekVar(s, id, "patlama") && !fx.chain && !fx.wall && spellAim(id) !== "at") sp = { ...sp, r: sp.r * PATLAMA_R };
   sg.fx.push({ k: "cast", spell: id, x, y, r: sp.r, ...(thrown ? { from: [CX, CY] as [number, number] } : {}) });
@@ -259,6 +268,8 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
   if (fx.mud) sg.zones.push({ x, y, r: sp.r, kind: "camur", t: 6 * uz });
   return true;
 }
+/** Havadaki bütün topları hemen indir (denemeler için). */
+export function hepsiIner(cfg: Config, s: GameState, sg: Siege) { const l = sg.inis ?? []; sg.inis = []; for (const e of l) castCore(cfg, s, sg, e.id, e.x, e.y, false, e.sp, e.mul); }
 /** Tutuştur: birkaç saniye yanar, saniyede dps kadar can gider (yenilenir, güçlüsü geçer). Hayvan yarı canla kaçar. */
 export function ignite(f: Foe, dps: number, secs = 3.5) {
   f.burnT = Math.max(f.burnT, secs); f.burnDps = Math.max(f.burnT > 0 ? f.burnDps ?? 0 : 0, dps);
@@ -277,6 +288,8 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   // gelişmiş büyünün art arda ikinci atışı (bedeli ilkinde ödendi)
   for (const e of sg.echo) { e.t -= dt; if (e.t <= 0) { const sp = siegeSpells(cfg, { ...s, mana: 999 } as GameState, sg).find(q => q.id === e.id); if (sp) castCore(cfg, s, sg, e.id, e.x, e.y, e.thrown, sp, e.mul); } }
   sg.echo = sg.echo.filter(e => e.t > 0);
+  if (sg.inis?.length) for (const e of sg.inis) if ((e.t -= dt) <= 0) castCore(cfg, s, sg, e.id, e.x, e.y, false, e.sp, e.mul);
+  if (sg.inis) sg.inis = sg.inis.filter(e => e.t > 0);
   // doğanlar
   while (sg.queue.length && sg.queue[0].at <= sg.time) { const q = sg.queue.shift()!; spawn(sg, q.def, q.side, rng); }
   for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt);

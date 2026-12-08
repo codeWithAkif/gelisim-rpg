@@ -33,6 +33,12 @@ export const WET_SECS = 6;
 export const ECHO_MUL = 0.6;
 export const ECHO_DELAY = 0.45;
 export const PATLAMA_R = 1.4;
+/** Kuleden/kahramandan ileri atılan büyü (top, fırlatma) kavis çizerek uçar; hasar ve etkiler ancak yere inince işler.
+ * Uçuş süresi (sn) alan birimiyle uzaklığa göre; çizim de aynı süreyi kullanır (barikat ve nöbet aynı kural). */
+export const UCUS_SN = { birim: 0.0045, en: 0.24, cok: 0.52 };
+export const ucusSn = (d: number) => Math.max(UCUS_SN.en, Math.min(UCUS_SN.cok, d * UCUS_SN.birim));
+/** Uçmayan türler: şimşek elden çakar, sarmaşık/karga/kılıç olduğu yerde belirir. */
+export const ucar = (kind: string) => !["simsek", "sarmasik", "karga", "kilic"].includes(kind);
 export const BOUNCE_MUL = 0.6;
 export const BOUNCE_RANGE = 16;      // harabe/nöbet/barikat birimi; altıgen savaşta 2 altıgen
 export const BOUNCE_HEX = 2;

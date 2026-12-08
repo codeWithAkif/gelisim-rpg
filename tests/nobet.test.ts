@@ -3,7 +3,7 @@ import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
 import { Rng } from "../src/engine/rng";
-import { waveScale, milestoneReward, createNobet, stepNobet, buyUpgrade, pickCard, useSpell, startWaves, finishNobet, upgradeCost, canCallWave, callWave, useSupply, rerollCards, nobetSite, canStartNobet, nobetSave, type Nobet, type StatId } from "../src/engine/nobet";
+import { waveScale, milestoneReward, createNobet, stepNobet, buyUpgrade, pickCard, useSpell, startWaves, finishNobet, upgradeCost, canCallWave, callWave, useSupply, rerollCards, nobetSite, canStartNobet, nobetSave, hepsiIner, type Nobet, type StatId } from "../src/engine/nobet";
 
 function play(s: GameState, seed: number, bot: "bos" | "akilli", limit = 900): Nobet {
   const n = createNobet(cfg, s, nobetSite("yayla")!, seed);
@@ -146,8 +146,13 @@ test("ateş topu kuleden ileri atılır: varacağı yer menzil kadar, kule nokta
   const far = throwLanding(TOWER.x, TOWER.y - 500); expect(Math.hypot(far.x - TOWER.x, far.y - (TOWER.y - 6))).toBeCloseTo(THROW_RANGE, 3);
   n.spells.ates_topu.cd = 0; const w = wolf(n, TOWER.x, TOWER.y - THROW_RANGE + 2);
   expect(useSpell(n, "ates_topu", TOWER.x, TOWER.y - 500)).toBe(true);        // çok uzağı gösterdi: menzilin ucuna düşer ve vurur
-  const fx = n.fx.filter(e => e.k === "spell").pop() as { from?: [number, number]; y: number };
-  expect(fx.from).toEqual([TOWER.x, TOWER.y - 6]); expect(w.hp).toBeLessThan(200); expect(w.burn).toBeGreaterThan(0);
+  const fx = n.fx.filter(e => e.k === "ucus").pop() as { from: [number, number]; y: number; dur: number };
+  expect(fx.from).toEqual([TOWER.x, TOWER.y - 6]); expect(fx.dur).toBeGreaterThan(0.2);
+  // top havadayken kurt yerinde ve canı tam; top yere inince vurulur
+  expect(w.hp).toBe(200); expect(n.foes).toContain(w);
+  for (let i = 0; i < 4; i++) stepNobet(fresh(), n, 0.05); expect(w.hp).toBe(200);
+  w.hp = 1; for (let i = 0; i < 20 && n.inis?.length; i++) stepNobet(fresh(), n, 0.05);
+  expect(n.foes).not.toContain(w); expect(n.inis ?? []).toHaveLength(0);
 });
 
 test("ateş duvarı patlamaz: çizilen şerit yanar; içinden geçen tutuşur ve çıktıktan sonra da yanmaya devam eder", async () => {
@@ -195,12 +200,13 @@ test("büyü taktiği (nöbet): ıslak hedefe şimşek daha çok vurur, ıslağa
   expect(addNobetSpell(cfg, s, n, "simsek_zinciri")).toBe(true); expect(addNobetSpell(cfg, s, n, "ates_topu")).toBe(true);
   const cx = TOWER.x, cy = TOWER.y - 40;
   const dry = wolf(n, cx, cy), wet = wolf(n, cx + 60, cy); wet.wet = 5;   // uzak ikisi: zincir ilkine atlar
+  n.prep = false;
   n.spells.simsek_zinciri.cd = 0; useSpell(n, "simsek_zinciri", cx, cy); const dryHit = 200 - dry.hp;
   dry.hp = 200; n.spells.simsek_zinciri.cd = 0; useSpell(n, "simsek_zinciri", cx + 60, cy); const wetHit = 200 - wet.hp;
   expect(wetHit).toBeGreaterThan(dryHit * 1.5);
-  wet.hp = 200; wet.burn = 3; wet.wet = 4; n.spells.ates_topu.cd = 0; useSpell(n, "ates_topu", cx + 60, cy); expect(wet.burn).toBe(0);   // buhar
+  wet.hp = 200; wet.burn = 3; wet.wet = 4; n.spells.ates_topu.cd = 0; useSpell(n, "ates_topu", cx + 60, cy); hepsiIner(n); expect(wet.burn).toBe(0);   // buhar
   const a = wolf(n, cx, cy - 20), b2 = wolf(n, cx + 18, cy - 20); a.hp = b2.hp = 200; a.wet = b2.wet = 0; a.burn = b2.burn = 0;
-  n.spells.ates_topu.cd = 0; useSpell(n, "ates_topu", cx, cy - 20); expect(b2.hp).toBeLessThan(200);                                      // sekme
+  n.spells.ates_topu.cd = 0; useSpell(n, "ates_topu", cx, cy - 20); hepsiIner(n); expect(b2.hp).toBeLessThan(200);                                      // sekme
 });
 
 test("sayfa dolunca köyden biri kuleye koşar; varınca getirdikleri seçilir (Hasan tomar, Eşme kazık…)", async () => {
@@ -238,4 +244,29 @@ test("nöbette barikat çizilerek kurulur: yön ve boy çizgiden; kısa çizgi, 
   expect(placeBarLine(s, n, TOWER.x - 20, TOWER.y - 30, TOWER.x - 20, TOWER.y + 30).ok).toBe(true);
   expect(n.bars[1].len).toBeCloseTo(BAR_MAX);                                                                   // çok uzun: kısaltılır
   expect(placeBarLine(s, n, TOWER.x, TOWER.y + 20, TOWER.x + 10, TOWER.y + 20).reason).toBe("Barikatın kalmadı");
+});
+
+test("oklar kulenin malı: çantadaki ok harcanmaz; stok bitince yay susar, köyden gelen ok getirir; her girişte artar", async () => {
+  const { okStok, okYardimi, kuleGirisi, OK_YARDIM, TOWER } = await import("../src/engine/nobet");
+  const s = fresh(); s.inventory.ok = 7;
+  const n = createNobet(cfg, s, nobetSite("yayla")!, 4); n.prep = false;
+  expect(kuleGirisi(s, "yayla")).toBe(0); expect(n.oklar).toBe(okStok(0));
+  // önüne kurtlar koy: atar ve stoktan düşer, çantaya dokunmaz
+  const w = wolf(n, TOWER.x, TOWER.y - 15, 1e6); n.okT = 999; n.breakT = 999;
+  for (let i = 0; i < 60; i++) stepNobet(s, n, 0.05);
+  expect(n.stats.shots).toBeGreaterThan(0); expect(n.oklar).toBe(okStok(0) - n.stats.shots); expect(s.inventory.ok).toBe(7);
+  // stok bitti: yay susar
+  n.oklar = 0; n.shots = []; const atis = n.stats.shots; for (let i = 0; i < 60; i++) stepNobet(s, n, 0.05);
+  expect(n.stats.shots).toBe(atis); expect(w.hp).toBeGreaterThan(0);
+  // köyden biri koşarak gelir; varınca ok stoğa girer
+  n.okT = 0; stepNobet(s, n, 0.05); expect(n.okcu).toBeDefined();
+  const [az, cok] = okYardimi(0); expect(n.okcu!.ok).toBeGreaterThanOrEqual(az); expect(n.okcu!.ok).toBeLessThanOrEqual(cok);
+  for (let i = 0; i < 400 && n.okcu; i++) stepNobet(s, n, 0.05);
+  expect(n.okcu).toBeUndefined(); expect(n.fx.some(f => f.k === "oklar")).toBe(true);
+  expect(OK_YARDIM.aralik).toBeGreaterThan(0);
+  // nöbet bitince giriş sayılır: sonraki nöbette stok ve gelen ok daha çok
+  finishNobet(cfg, s, n); expect(kuleGirisi(s, "yayla")).toBe(1);
+  const n2 = createNobet(cfg, s, nobetSite("yayla")!, 5);
+  expect(n2.oklar).toBeGreaterThan(okStok(0)); expect(n2.okYardim[0]).toBeGreaterThan(az); expect(n2.okYardim[1]).toBeGreaterThan(cok);
+  expect(okStok(99)).toBeLessThanOrEqual(okStok(98) + 1e-9);   // tavanı var
 });
