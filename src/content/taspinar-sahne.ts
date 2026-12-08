@@ -14,7 +14,7 @@ const ART: Record<string, string> = {
 const S = (id: string, beats: Beat[]): Scene => ({ id, beats: [{ t: "gorsel", art: ART[id] ?? null, gece: id === "t_gece" }, ...beats.filter((b, i) => !(i === 0 && b.t === "gorsel"))] });
 
 export const TASPINAR_SPEAKERS: Record<string, { name: string; portrait?: string }> = {
-  fadime: { name: _t("Fırıncı Fadime"), portrait: "portre_selvi" }, omer: { name: _t("Değirmenci Ömer"), portrait: "portre_bora" }, veli: { name: _t("Dülger Veli"), portrait: "portre_dilsiz" },
+  fadime: { name: _t("Fırıncı Fadime"), portrait: "portre_fadime" }, omer: { name: _t("Değirmenci Ömer"), portrait: "portre_omer" }, veli: { name: _t("Dülger Veli"), portrait: "portre_veli" },
   nuri: { name: _t("Ressam Nuri"), portrait: "portre_nuri" }, kemal: { name: _t("Demirci Kemal"), portrait: "portre_kemal" }, elif: { name: _t("Elif") }, bedri: { name: _t("Sayımcı Bedri") },
 };
 
