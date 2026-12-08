@@ -2,7 +2,9 @@
 // Yalnız öneri üretir: element + biçim seçer ve operatör kelimelerini not eder; etkiyi motor (runes.ts) hesaplar.
 import type { GameState } from "./state";
 import { derle, type Derleme } from "./runes";
-import { kaynakAcik, kuralAcik } from "./kaynak";
+import { cevreAcik as kaynakAcik } from "./bag";
+/** Eski rün duruşları (EĞER, TUT, BAĞLA, VER) oyundan kalktı; çevirmen onları artık cümleye koymaz (engine/bag.ts). */
+const kuralAcik = (_s: GameState, _k: string) => false;
 import { _t } from "../i18n";
 
 // Oyuncunun yazdığı kelimeler: Türkçe ve İngilizce birlikte tanınır (dil seçiminden bağımsız).

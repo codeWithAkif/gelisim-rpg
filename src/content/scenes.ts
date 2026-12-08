@@ -25,7 +25,7 @@ export type Beat =
 /** Koşul: bayrakların hepsi tutuyor mu ("!x" = x yok). Sahne oynatıcı ve testler aynı kuralı okur. */
 export const kosul = (b: string | string[], var_: (f: string) => boolean) => [b].flat().every(k => k.startsWith("!") ? !var_(k.slice(1)) : var_(k));
 /** Kapalı seçeneğin yanında yazan neden (gerek bayrağı yoksa). */
-export const GEREK_NOT: Record<string, string> = { don_ilk: _t("önce DÖN'ü çalıştır"), ikna_tamam: _t("kalabalık sana inanmalı") };
+export const GEREK_NOT: Record<string, string> = { don_ilk: _t("önce bedeli bir düşmana yık (üçüncü bağ)"), ikna_tamam: _t("kalabalık sana inanmalı") };
 /** Koşullu vuruşları bayraklara göre açar (iç içe olanlar dahil); seçimlerin içindekilere dokunmaz. Testler ve önizleme için. */
 export function acBeats(beats: Beat[], var_: (f: string) => boolean): Beat[] {
   return beats.flatMap(b => b.t === "eger" ? acBeats(kosul(b.bayrak, var_) ? b.beats : b.yoksa ?? [], var_) : [b]);

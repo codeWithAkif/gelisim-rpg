@@ -7,8 +7,9 @@ import { matterOf, cellSpellId } from "../engine/synthesis";
 import { okundu, okunanSayi } from "../engine/okuma";
 import { ISARETLER } from "../content/okuma";
 import { yerSayisi, dovmeler, bosYer, dovmeGuc, loncaSonme, DOVMECI_YER, FIYAT, SILME_FIYAT, YERLER, renkOf, ELEMENT_RENK, DOVME_ELEMENT, DOVME_BUYU } from "../engine/tattoo";
-import { kaynakAcik, kaynakId, KAYNAK_AYAR, kuralAcik, type Kural } from "../engine/kaynak";
-import { BORC_TAVAN } from "../engine/borc";
+import { cevirmenAcik } from "../engine/kaynak";
+import { cevreAcik, bagSiniri } from "../engine/bag";
+import { BORC_TAVAN, borcKademe } from "../engine/borc";
 // Her ekran HTML üretir; tıklamalar app.ts'deki data-act işleyicilerine gider.
 import { attrUse } from "../content/attr-use";
 import { RUNES, spellRunes } from "../engine/gesture";
@@ -73,7 +74,7 @@ export function vitals(cfg: Config, s: GameState): Vital[] {
     { key: "food", label: _t("Tokluk"), value: s.satiety, max: 100, color: "#A9783E" },
   ];
   if (s.knownElements.length) { const mm = maxMana(cfg, s); out.push({ key: "mana", label: _t("Mana"), value: s.mana < 0 ? mm : s.mana, max: mm, color: "#5A7FB8" }); }
-  if ((s.borc ?? 0) > 0) out.push({ key: "borc", label: _t("Borç"), value: Math.round(s.borc! * 10) / 10, max: BORC_TAVAN, color: "#7A5A8C" });
+  if ((s.borc ?? 0) > 0) out.push({ key: "borc", label: _t("İz"), value: Math.round(s.borc! * 10) / 10, max: BORC_TAVAN, color: "#7A5A8C" });
   return out;
 }
 export interface Alert { id: string; level: "red" | "amber"; text: string }
@@ -628,20 +629,15 @@ function dovmePage(s: GameState, ui: UiState = {}): string {
   const ozet = dovmeler(s).filter(x => !yer || x.yer !== yer.id).map(x => `<div class="tiny muted">${esc(YERLER.find(y => y.id === x.yer)?.ad ?? _t("Eski dövme"))}: ${esc(adi(x))}</div>`).join("");
   return _t`<section class="sec"><h2>Dövmeler</h2><p class="muted tiny" style="margin:0">${dovmeler(s).length}/${yerSayisi(s)} yer dolu. Hikâye ilerledikçe yeni yer açılır.</p>${dovmeBody(s, ui)}${panel}${ozet}</section>`;
 }
-/** Büyü kaynağı: kendi manan (borçsuz) ya da çevre (güçlü, borç yazar). İlk kıvılcımdan sonra açılır. */
+/** Çevre büyüsü: ısı bağlarının kuralı (engine/bag.ts). Kıvılcımdan sonra açılır; bağ sayısı hikâyeyle artar. */
 function kaynakHtml(s: GameState): string {
-  if (!kaynakAcik(s)) return "";
-  const cur = kaynakId(s); const ac = (k: Kural) => kuralAcik(s, k);
-  const chips = (Object.keys(KAYNAK_AYAR) as (keyof typeof KAYNAK_AYAR)[]).map(k => `<button class="chip ${cur === k ? "on" : ""}" data-act="kaynak" data-id="${k}">${esc(KAYNAK_AYAR[k].ad)}</button>`).join("");
-  const kurallar: { k: Kural; chip: string; not: string }[] = [
-    { k: "ver", chip: _t`<button class="chip ${s.ver ? "on" : ""}" data-act="ver">VER ×${s.ver ?? 0}</button>`, not: _t("VER: gücü %10 kısar, borcun yarısını öder.") },
-    { k: "tut", chip: `<button class="chip ${s.tut ? "on" : ""}" data-act="tut">TUT</button>`, not: _t("TUT: %20 güçlü, borç ×1,5.") },
-    { k: "bagla", chip: _t`<button class="chip ${s.bagla ? "on" : ""}" data-act="bagla">BAĞLA</button>`, not: _t("BAĞLA: alan %30 büyür, borç ×1,2.") },
-    { k: "eger", chip: _t`<button class="chip ${s.eger ? "on" : ""}" data-act="eger">EĞER ${s.eger === "c_islak" ? _t("ıslak") : s.eger === "c_yanik" ? _t("yanık") : "yok"}</button>`, not: _t("EĞER: hedef ıslak ya da yanıksa ×1,7, değilse ×0,85.") },
-    { k: "don", chip: _t`<button class="chip ${s.don ? "on" : ""}" data-act="don">DÖN</button>`, not: _t("DÖN: iki VER ile borç sıfırsa güç ×1,5 ve alan %25 büyür; yoksa borç ×2.") },
-  ];
-  const acik = kurallar.filter(x => ac(x.k)); const kapali = kurallar.length - acik.length;
-  return _t`<section class="sec"><h2>Büyü kaynağı</h2><div class="chips">${chips}${cur === "k_cevre" ? acik.map(x => x.chip).join("") : ""}</div><p class="muted tiny" style="margin:6px 0 0">${esc(KAYNAK_AYAR[cur].not)}${cur === "k_cevre" ? " " + acik.map(x => esc(x.not)).join(" ") : ""} Borç: ${Math.round((s.borc ?? 0) * 10) / 10}${cur === "k_cevre" && kapali ? _t` · Hikâye ilerledikçe ${kapali} yeni kural açılacak.` : ""}</p></section>`;
+  if (!cevreAcik(s)) return "";
+  const n = bagSiniri(s); const iz = borcKademe(s.borc ?? 0);
+  const izMetin = [_t("Dünyada izin yok."), _t("Dünyada hafif bir izin var."), _t("Dünyada ağır bir izin var; kurtlar daha çok geliyor."), _t("Dünya izinden yaralı; kurtlar ve baskınlar azgın.")][iz];
+  return _t`<section class="sec"><h2>Çevreden çekmek</h2><p class="muted tiny" style="margin:0">Savaşta <b>Bağ</b>'a dokun, sonra iki şeye sırayla: ısı ilkinden ikincisine akar.
+    Ateş ısıyı sana çeker (ağaçtan sana), buz senin ısını verir (senden ağaca). Bağlı büyü mana harcamaz ve iki kat vurur, ama bedeli zincirin ucu öder:
+    canlıysa donar ya da tutuşur; dere, kaya, kar ısıyı yutar ama tükenir.</p>
+    <p class="tiny" style="margin:4px 0 0">En çok <b>${n}</b> bağ tutabiliyorsun.${n < 2 ? _t(" Hikâye ilerledikçe bağı bir şeyden ötekine uzatmayı öğreneceksin.") : n < 3 ? _t(" Daha ileride bedeli başkasına yıkmanın yolunu da öğreneceksin.") : _t(" Bedeli bir düşmana da yıkabilirsin.")} ${esc(izMetin)}</p></section>`;
 }
 /** Büyünün seviye çubuğu ve yetenekleri: açılanlar koyu, kilitliler soluk. */
 function gelisimHtml(s: GameState, id: string): string {
@@ -670,7 +666,7 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
       Doğru dizi hemen tutmaz: her deneme büyünün kavrayış bedelinden ~${deneyKazanc(s)} öder (analiz ve odak arttırır); bedel dolunca deftere yazılır.
       O büyünün rün işaretini okuduysan bedel üçte bire iner. Uymayan dizi söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
       ${yarimHtml(cfg, s)}
-      ${kuralAcik(s, "cevirmen") ? _t`<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
+      ${cevirmenAcik(s) ? _t`<div class="row" style="gap:6px;margin-top:6px"><input id="exp-yaz" type="text" maxlength="60" placeholder="Yaz: ateş topu, çevreden su duvarı…" value="${esc(e.yaz ?? "")}" style="flex:1;min-width:0"><button class="chip" data-act="exp-cevir">Çevir</button></div>`: ""}
       ${e.cevri ? `<p class="tiny muted" style="margin:4px 0 0">${esc(e.cevri)}</p>` : ""}
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>

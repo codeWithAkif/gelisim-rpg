@@ -40,7 +40,7 @@ describe("52 görev listesi", () => {
 });
 
 import { zorlukOlcek, mikroGuc } from "../src/engine/curve";
-import { donAcik } from "../src/engine/kaynak";
+import { donAcikMi as donAcik } from "../src/engine/don";
 describe("eğriyi gerçekleştirme", () => {
   it("zorluk görevle artar, G23'ten sonra eski yerler kolaylaşır; mikro güç ve DÖN", () => {
     const a = newGame(cfg, 4); const b = newGame(cfg, 4); b.story.reached.push("k_defter"); const c = newGame(cfg, 4); c.story.reached.push("d_saray");

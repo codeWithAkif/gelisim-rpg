@@ -7,7 +7,8 @@ import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, zincirEk
 // Boşaltılan sandık boş kalır, açılan kapı açık kalır, öldürülen bekçi dönmez (kayıtta: s.harabe).
 // Saf simülasyon (DOM yok): stepScav(dt) zamanı ilerletir.
 import { zorlukOlcek, gucCarpan } from "./curve";
-import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
+import { kaynakGuc, cevredenMi } from "./kaynak";
+import { yeniAg, bagKur, bagDenetle, bedelOde, CEVRE_GUC, DUSMAN_YANMA, DUSMAN_DONMA, type BagAg, type Dugum, type Cins } from "./bag";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
@@ -282,6 +283,7 @@ export type SFx =
   | { k: "loot"; text: string; x: number; floor: number } | { k: "full"; x: number; floor: number } | { k: "hit"; x: number; floor: number; dmg: number; crit: boolean }
   | { k: "hurt"; dmg: number } | { k: "raid"; n: number; last: boolean } | { k: "alarm"; human: boolean } | { k: "shot"; from: number; to: number; floor: number; toFloor?: number } | { k: "die"; x: number; floor: number }
   | { k: "spot"; x: number; floor: number } | { k: "trap"; x: number; floor: number } | { k: "dodge"; x: number; floor: number } | { k: "key"; x: number; floor: number } | { k: "unlock"; x: number; floor: number } | { k: "locked"; x: number; floor: number } | { k: "door"; x: number; floor: number; open?: boolean } | { k: "combo"; tag: string; x: number; floor: number } | { k: "dash"; x: number; floor: number } | { k: "doorhit"; x: number; floor: number; dmg: number } | { k: "doorbreak"; x: number; floor: number } | { k: "fortify"; x: number; floor: number; level: number } | { k: "cast"; kind: SpellKind; x: number; floor: number } | { k: "spell"; kind: SpellKind; x: number; floor: number; r: number; bolt?: BoltStyle | null; sid?: string } | { k: "weapon"; name: string; x: number; floor: number } | { k: "bite"; x: number; floor: number } | { k: "clean"; label: string; money: number; x: number; floor: number } | { k: "lunge"; x: number; floor: number } | { k: "bosswarn"; move: BossMove; x: number; floor: number } | { k: "slam"; x: number; floor: number; r: number }
+  | { k: "bag"; x: number; floor: number; etki: "don" | "tutus" | "yut"; metin: string }
   | { k: "yem"; x: number; floor: number } | { k: "obj"; what: "dus" | "patla" | "dok" | "yan"; kind: ObjKind; x: number; floor: number; r: number } | { k: "flank"; x: number; floor: number } | { k: "pack"; x: number; floor: number };
 /** Odalar arası kapı: sen geçince kapanır, gelenler kırmaya çalışır. Seviye 1–10: dayanıklılık 200–2000. */
 export interface Door { floor: number; x: number; level: number; hp: number; state: "open" | "closed" | "broken" }
@@ -296,12 +298,12 @@ export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; sid?: string; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number; ek?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
-export interface SpellSlot { kb?: number; id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
+export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
 export interface Scav {
   yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
-  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
+  ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts zorlukOlcek)
-  borcYeni?: number;                               // bu harabede atılan büyülerin yazdığı borç (çıkışta işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: baskına bir kurt daha
   temiz?: number;                                  // temiz savunulan baskın sayısı (borç öder)
   dashN: number; lungeGap?: number; raidIds: number[]; raidHp0: number; raidMin: number;   // atılma hakları; sıçrama aralığı; son baskının düşmanları ve baskın boyunca en düşük can
@@ -408,7 +410,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ kb: castBorc(s, o.spell.manaCost), id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * alanCarpan(s) * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1) * alanKat(acikYetenek(s, w.id)), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1) * alanKat(acikYetenek(s, w.id)), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -462,7 +464,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
-    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, eg: egerSecili(s), yem: Math.min(YEM_EN_COK, s.inventory.peynir ?? 0), yemKul: 0, baits: [], nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
+    spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, ag: yeniAg(), durum: s, yem: Math.min(YEM_EN_COK, s.inventory.peynir ?? 0), yemKul: 0, baits: [], nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
     carry: load.heals ? carryOf(s, load.heals) : undefined, objs, zones: [], zid: 1, dashN: DASH_MAX, raidIds: [], raidHp0: 0, raidMin: 0,
     ground, gid: ground.length + 1, proj: [], locks, doors, fort: null, keys: [...sv.keys], traps, trapFx: Object.fromEntries(trapsOwned(s).map(x => [x.id, trapEffect(s, x.id)])), dog, dogBond: s.pet?.bond ?? 0, dogMul: petMul(s), spell, spell2,
@@ -626,7 +628,12 @@ export function dropBait(n: Scav): boolean {
 export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 2 = 1): boolean {
   const sp = which === 2 ? n.spell2 : n.spell; if (!sp || sp.cd > 0 || n.phase !== "play") return false;
   const { floor, dir, slope } = aimShot(n, aim); n.face = dir; n.searchId = 0; n.searchWait = 1.2;
-  buyuSay(n.kullan ??= {}, sp.id); sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6; n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0);
+  buyuSay(n.kullan ??= {}, sp.id); sp.cd = sp.max * n.tr.spellCd; n.castT = 0.6;
+  // çevre: bağ kurulmuşsa büyü iki kat vurur, bedeli zincirin ucu öder (engine/bag.ts)
+  scavBagDenetle(n); if (cevredenMi(n.ag, sp.kind)) { scavBedel(n, sp.kind, n.dmg * sp.mul * spellMul(n)); return castWith(n, { ...sp, mul: sp.mul * CEVRE_GUC }, dir, floor, slope); }
+  return castWith(n, sp, dir, floor, slope);
+}
+function castWith(n: Scav, sp: SpellSlot, dir: 1 | -1, floor: number, slope: number): boolean {
   // odaklı biri büyüyü üst üste 2-3 kez salar
   for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
   // büyü gelişimi: top art arda ikinci kez çıkar; iki hedefte ikincisi öbür yöne gider (kural engine/spellfx.ts)
@@ -709,7 +716,7 @@ function strike(n: Scav, f: SFoe, kind: SpellKind, base: number, from?: number) 
   if (kind === "su" || kind === "ruzgar") itScav(n, f, from ?? n.px, ITME * (kind === "ruzgar" ? 2 : 1) * (f.boss ? 0.4 : 1));
   if (wets(kind)) f.wet = WET_SECS;
   if (c) n.fx.push({ k: "combo", tag: c.tag, x: f.x, floor: f.floor });
-  hurtFoe(n, f, base * (TUR_HASAR[kind] ?? 1) * (c?.mul ?? 1) * egerMul(n.eg, st), false);
+  hurtFoe(n, f, base * (TUR_HASAR[kind] ?? 1) * (c?.mul ?? 1), false);
 }
 /** Top bu düşmanla aynı hizada mı: düzde aynı kat, açılıda yükseklik farkı 0,3 kattan az. */
 const isConf = (pj: Proj) => pj.conf ?? bounces(pj.kind);
@@ -1121,7 +1128,6 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
-  if (n.borcYeni) borcEkle(s, n.borcYeni);
   if (n.yemKul) removeItem(s, "peynir", n.yemKul);
   if (!dead && n.temiz) borcOde(s, n.temiz * 2);
   for (const [id, k] of Object.entries(n.matsStart)) { const used = k - (n.mats[id] ?? 0); if (used > 0) removeItem(s, id, used); }   // evden getirip harcadığın malzeme
@@ -1154,3 +1160,30 @@ export function healRun(cfg: Config, s: GameState, n: Scav, id: string): { ok: b
   const before = n.hp; n.hp = Math.min(n.maxHp, n.hp + healPower(cfg, s, id) * 1.4 * n.tr.hp); const g: GainReport = {}; applyGain(cfg, s, "ilk_yardim", 0.3, g); return { ok: true, healed: Math.round(n.hp - before) };
 }
 export const healItemsAvailable = (s: GameState, n: Scav) => HEAL_IDS.map(id => ({ id, n: (n.bag[id] ?? 0) + (n.carry ? Math.min(n.carry[id] ?? 0, s.inventory[id] ?? 0) : (s.inventory[id] ?? 0)) })).filter(x => x.n > 0);
+
+/* ---------- çevre büyüsü: harabede ısı bağları (kural engine/bag.ts; altıgen savaş, barikat ve nöbet aynı) ---------- */
+/** Bağın uzanabildiği mesafe (harabe birimi); başka kattaki şeye kat başına KAT_BIRIM eklenir. */
+export const SCAV_MENZIL = 30, KAT_BIRIM = 40;
+const OBJ_CINS: Partial<Record<ObjKind, Cins>> = { su: "su", camur: "camur", yag: "yag", barut: "barut" };
+/** Bağlanabilen her şey: sen, fıçılar (su, çamur, yağ, barut), yere dökülmüş su ve çamur, düşmanlar. y = kat × KAT_BIRIM. */
+export function scavDugumler(n: Scav): Dugum[] {
+  const out: Dugum[] = [{ id: "ben", cins: "ben", x: n.px, y: n.floor * KAT_BIRIM }];
+  for (const o of n.objs) { const c = OBJ_CINS[o.kind]; if (c && !o.gone && o.fuse === undefined) out.push({ id: "o" + o.id, cins: c, x: o.x, y: o.floor * KAT_BIRIM, ad: OBJ_INFO[o.kind].name }); }
+  for (const z of n.zones) if (z.kind === "su" || z.kind === "camur") out.push({ id: "z" + z.id, cins: z.kind, x: z.x, y: z.floor * KAT_BIRIM, ad: z.kind === "su" ? _t("Dökülen su") : _t("Dökülen çamur") });
+  for (const f of n.foes) if (f.hp > 0 && f.climbT <= 0) out.push({ id: "f" + f.id, cins: "dusman", x: f.x, y: f.floor * KAT_BIRIM });
+  return out;
+}
+const scavUzak = (a: Dugum, b: Dugum) => Math.hypot(a.x - b.x, a.y - b.y);
+export function scavBagKur(s: GameState, n: Scav, a: string, b: string) { n.ag ??= yeniAg(); return bagKur(s, n.ag, scavDugumler(n), a, b, scavUzak, SCAV_MENZIL); }
+export function scavBagDenetle(n: Scav) { return n.ag ? bagDenetle(n.ag, scavDugumler(n), scavUzak, SCAV_MENZIL) : 0; }
+function scavBedel(n: Scav, kind: string, dmg: number) {
+  const s = n.durum; if (!s || !n.ag) return;
+  const bd = bedelOde(s, n.ag, scavDugumler(n), kind); if (!bd) return; const d = bd.dugum; const floor = Math.round(d.y / KAT_BIRIM);
+  if (bd.tur === "yanici" && bd.etki === "tutus") { const o = n.objs.find(x => "o" + x.id === d.id); if (o) hitObject(n, o, "ates"); }
+  else if (bd.tur === "buyuk" && bd.tukendi && d.id.startsWith("z")) n.zones = n.zones.filter(z => "z" + z.id !== d.id);   // dökülen su ısıyı yutup buharlaştı
+  else if (bd.tur === "dusman") {
+    const f = n.foes.find(x => "f" + x.id === d.id);
+    if (f) { if (bd.etki === "tutus") { strike(n, f, "ates", dmg * DUSMAN_YANMA); f.burn = Math.max(f.burn, 3); } else { f.slow = Math.max(f.slow, DUSMAN_DONMA); f.root = Math.max(f.root, 0.8); } }
+  }
+  n.fx.push({ k: "bag", x: d.x, floor, etki: bd.tur === "buyuk" || (bd.tur === "yanici" && bd.etki === "don") ? "yut" : bd.etki, metin: bd.metin });
+}

@@ -8,6 +8,8 @@ import { artUrl } from "./art";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import type { Renk } from "../engine/spellfx";
+import type { DugumTur } from "../engine/bag";
+import { bagCizgisi, dugumHalkasi, kiragi } from "./bag-ciz";
 
 const SQ3 = Math.sqrt(3);
 const TAU = Math.PI * 2;
@@ -24,11 +26,14 @@ export interface MapView {
   units: Unit[];
   sight?: { at: XY; range: number } | null;    // görüş dışı karartılır
   torchLit?: boolean;
+  frost?: Record<string, number>;              // ısısı çekilip donmuş canlılar (engine/bag.ts)
 }
 export interface Overlay {
   reach?: Set<string>; threat?: Map<string, number>; range?: Set<string>; area?: Set<string>;
   markers?: { at: XY; label: string; active?: boolean }[]; unknown?: XY[];
   selected?: string | null; hiddenUnits?: Set<string>; trapMode?: boolean;
+  bonds?: { from: XY; to: XY }[];               // çevre büyüsünün ısı bağları: from → to akar
+  nodes?: { at: XY; tur: DugumTur; secili?: boolean }[];   // bağ kurarken bağlanabilen şeyler
 }
 interface DS { x: number; y: number; face: number; alpha: number; lying: number; offX: number; offY: number; flash: number; walk: number; pose?: "defend" | "swing" | "leap" }
 interface Floater { x: number; y: number; text: string; color: string; size: number; t0: number; dur: number }
@@ -289,11 +294,14 @@ export class MapRenderer {
         const t = v.tiles[y][x]; const { cx, cy } = this.center(x, y); const k = x + "," + y;
         this.props(t, cx, cy, sz, x * 31 + y * 17);
         if (v.walls[k]) this.iceWall(cx, cy, sz);
+        if (v.frost?.[k]) kiragi(c, cx, cy - (t === "agac" ? this.size * 0.5 : 0), sz * 0.6);
         if (v.fire[k] && !this.hiddenFire.has(k)) this.flames(cx, cy, sz, x + y * 7);
       }
       for (const u of (unitsByRow.get(y) ?? []).sort((a, b) => this.dsOf(a).x - this.dsOf(b).x)) this.unit(u);
     }
-    // 3) işaretler
+    // 3) işaretler; çevre bağları (bağ kurarken halkalar)
+    for (const n of o.nodes ?? []) { const { cx, cy } = this.center(...n.at); dugumHalkasi(c, cx, cy, sz * 0.7, n.tur, this.now, n.secili); }
+    for (const g of o.bonds ?? []) { const a = this.center(...g.from), b = this.center(...g.to); bagCizgisi(c, a.cx, a.cy - this.size * 0.3, b.cx, b.cy - this.size * 0.3, this.now, Math.max(0.8, this.size / 26)); }
     for (const m of o.markers ?? []) this.flag(m.at, m.label, !!m.active);
     for (const u of o.unknown ?? []) { const { cx, cy } = this.center(...u); c.font = `700 ${Math.round(this.size * 0.9)}px Caveat, cursive`; c.fillStyle = "rgba(158,52,35,.85)"; c.textAlign = "center"; c.fillText("?", cx, cy); }
     // 4) görüş dışı karartma, gece, sis
