@@ -124,8 +124,9 @@ export interface Ucus { x1: number; y1: number; x2: number; y2: number; t0: numb
 export const UCUS = { msPx: 1.1, en: 240, cok: 520, kavis: 0.3 };
 export const ucusSure = (d: number) => Math.max(UCUS.en, Math.min(UCUS.cok, d * UCUS.msPx));
 /** Uçuşu ekler; topun yere ne kadar sonra düşeceğini (ms) döndürür: düşüş görüntüsü o kadar gecikir. */
-export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number): number {
-  const dur = ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) }); return dur;
+/** dur: motorun verdiği uçuş süresi (ms); verilmezse ekrandaki uzaklıktan. */
+export function ucusEkle(list: Ucus[], x1: number, y1: number, x2: number, y2: number, renk: Renk, ates: boolean, now: number, r: number, sure?: number): number {
+  const dur = sure ?? ucusSure(Math.hypot(x2 - x1, y2 - y1)); list.push({ x1, y1, x2, y2, t0: now, dur, renk, ates, r: Math.max(3, r) }); return dur;
 }
 /** Kavisteki konum: u 0..1. */
 export function ucusNokta(u: Ucus, k: number): [number, number] {

@@ -548,7 +548,7 @@ export function startApp(root: HTMLElement) {
         ${r.loot.money || Object.keys(r.loot.items).length ? _t`<p class="hand blue" style="margin:0">Kese: ${esc(lootText(r.loot))}</p>` : _t`<p class="tiny muted" style="margin:0">Kese beşinci dalgadan sonra gelir.</p>`}
         ${Object.keys(r.dropped).length ? _t`<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}
         ${r.notes.map(t => `<p class="story-after" style="margin:0">${esc(t)}</p>`).join("")}
-        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]);
+        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]);
     });
   }
   /** Haydutlarla savaş (yatak baskını, kervan kurtarma): göğüs göğüse, barikat ya da gizlenerek. Sonuç won/lost. */
@@ -577,7 +577,7 @@ export function startApp(root: HTMLElement) {
     haydutSavasi(k.ad, foes, "kamp" + id + s.day, (won, gains, hl) => {
       const r = won ? kampBosalt(cfg, s, id, Math.max(0, hp0 - s.hp) / Math.max(1, maxHp(cfg, s))) : null; persist(); render(); if (won) sfx("perfect");
       modal(`<h2>${won ? _t("Yatak boşaldı") : _t("Geri püskürtüldün")}</h2><p class="lede">${esc(won ? r!.text : _t("Haydutlar yataklarını bırakmadı. Yaralarını sar, adam topla, yeniden dene."))}</p>
-        ${r?.dropped ? _t`<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]);
+        ${r?.dropped ? _t`<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]);
     });
   }
   /** Basılan kervana atla yetiş. */
@@ -586,7 +586,7 @@ export function startApp(root: HTMLElement) {
     kurtarmayaGit(s, id); persist(); sfx("page"); buzz("medium");
     haydutSavasi(_t("Basılan kervan"), p.foes, "kurtar" + id + s.day, (won, gains, hl) => {
       const text = kurtarmaSonuc(s, id, won); persist(); render();
-      modal(`<h2>${won ? _t("Kervan kurtuldu") : _t("Geç kaldın")}</h2><p class="lede">${esc(text)}</p>${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]);
+      modal(`<h2>${won ? _t("Kervan kurtuldu") : _t("Geç kaldın")}</h2><p class="lede">${esc(text)}</p>${hl.length ? `<p class="hand blue" style="margin:0">${hl.map(esc).join(" ")}</p>` : ""}${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]);
     });
   }
   /** Av: hikâyeden bağımsız, vahşi yerde kurtlarla; altıgen savaş, barikat ya da gizlenme seçilir. */
@@ -596,7 +596,7 @@ export function startApp(root: HTMLElement) {
     s.energy = Math.max(0, s.energy - HUNT_ENERGY); s.minute = Math.min(DAY_MINUTES, s.minute + HUNT_MINUTES); persist();
     const foes = rollFoes(s, h.foes, "av" + s.day + Math.floor(s.minute)); const night = isNight(s);
     const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : _t` ${night ? _t("İki") : _t("Bir")} deri yüzdün.`) : "";
-    const endModal = (head: string, text: string, gains: Record<string, number>) => { persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]); };
+    const endModal = (head: string, text: string, gains: Record<string, number>) => { persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]); };
     const melee = (plan: typeof DEFAULT_PLAN = { ...DEFAULT_PLAN }) => {
       const sc = makeScenario(s, h.map, foes, "av" + s.day + s.minute);
       openBattle(cfg, s, sc, plan, undefined, (o, bt) => { const hl = afterBattle(s, bt.units.filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries(bt.units.filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp])));
@@ -628,7 +628,7 @@ export function startApp(root: HTMLElement) {
         ${r.leveledUp ? _t`<p class="hand blue" style="margin:0">Harabe yeniden doldu: <b>Seviye ${r.leveledUp}</b>${r.leveledUp % 5 === 0 ? _t(" · bu seviyede mühürlü sandık var") : ""}</p>` : ""}${r.learned.length ? _t`<p class="hand blue" style="margin:0">Büyü parşömenini okudun: ${esc(r.learned.map(id => cfg.spell.get(id)?.name ?? id).join(", "))}</p>` : ""}
         ${lost.length ? _t`<p class="tiny red" style="margin:0">Harabede kalan: ${esc(lost.join(", "))}</p>` : ""}
         ${Object.keys(r.dropped).length ? _t`<p class="tiny red" style="margin:0">Çantan doluydu; bazılarını taşıyamadın.</p>` : ""}
-        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }, ...(s.energy >= 12 && !s.journey ? [{ label: _t("Tekrar gir"), fn: () => doScav(id) }] : [])]);
+        <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }, ...(s.energy >= 12 && !s.journey ? [{ label: _t("Tekrar gir"), fn: () => doScav(id) }] : [])]);
     });
   }
   /** Uyu ya da dinlen: nerede uyuyacağın dinlenmeyi ve gecenin tehlikesini belirler. */
@@ -696,7 +696,8 @@ export function startApp(root: HTMLElement) {
       const rows = rs.map(r => `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(r.found?.name ?? r.relic?.name ?? "")}</span>${r.first ? _t`<span class="entry-meta">deftere yeni sayfa</span>` : ""}</div>
         <div class="found-pic">${r.found?.item ? itemPic(r.found.item, 56) : ""}</div><p style="margin:0">${esc(r.text)}</p>${r.found && r.first ? `<p class="hand blue" style="margin:0">${esc(r.found.note)}</p>` : ""}</div>`).join("");
       modal(_t`<p class="hand muted" style="margin:0">Etrafa baktın</p><h2>${rs.length} şey buldun</h2>${rows}${gainList(cfg, gains, 3)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {
-        if (relic?.relic) { sfx("perfect"); buzz("heavy"); modal(_t`<p class="hand red" style="margin:0">Kadim eşya</p><h2>${esc(relic.relic.name)}</h2><div class="relic-card"><div class="relic-glow"></div><p style="margin:0">${esc(relic.text)} ${esc(relic.relic.desc)}</p></div>`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]); }
+        if (relic?.relic) { sfx("perfect"); buzz("heavy"); modal(_t`<p class="hand red" style="margin:0">Kadim eşya</p><h2>${esc(relic.relic.name)}</h2><div class="relic-card"><div class="relic-glow"></div><p style="margin:0">${esc(relic.text)} ${esc(relic.relic.desc)}</p></div>`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]); }
+        else storyTick();
       } }]);
     });
   }
