@@ -140,6 +140,9 @@ Uzun dayanmanın karşılığı (güç değil, gelişim, bilgi, ün ve para):
 - Bir kulede ilk kez 10, 20, 30. dalgayı geçmek o bölgede tanınırlık ve güven verir (bir kez).
 - Kese dalgayla belirgin büyür (yaylada 30 dalga ≈ 100 bakır; handa iki katı).
 
+## Barikat hazırlık ister (akif'in kuralı)
+Barikat yalnız düşmana sen gittiğinde seçilir (iş, av, haydut baskını): kazık çakacak vaktin olur. Yolda üstüne gelirlerse (yol pususu) barikat kapalıdır ("Üstüne geldiler; kazık çakacak vakit yok."); göğüs göğüse ya da gizlenip kaçarak karşılanır. Kural `engine/encounter.ts` `modeOptions` (`BARIKAT_BASKIN`).
+
 ## Av (hikâyeden bağımsız savaş)
 
 Altıgen savaş, barikat ve gizlenme eskiden yalnız görev ya da yol pususunda açılıyordu. **Av:** vahşi yerlerde (Hasan'ın yaylası, Meşe korusu; `content/hunt.ts`) Harita kartında "Ava çık" ile istediğin zaman kurtlarla karşılaşırsın; yine üç yoldan biriyle: göğüs göğüse (altıgen), barikat ya da gizlenip pusu. 30 dk ve 10 enerji alır, kazanınca deri düşer, savaş gelişimi verir. Hikâye ilerlemesine bağlı değildir.

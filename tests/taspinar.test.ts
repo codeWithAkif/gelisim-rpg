@@ -27,6 +27,13 @@ test("barikat modu, 'İlk barikat' öğrenilene dek kilitli; Ağıl gecesi de", 
   s.story.reached.push("t_barikat"); expect(bar().ok).toBe(true);
   expect(questList(s).find(q => q.def.id === "agil_gecesi")!.status).toBe("yeni");
 });
+test("barikat hazırlık ister: işe ya da ava gidince seçilir, yolda baskına uğrayınca seçilmez", () => {
+  const s = newGame(cfg, 5); s.energy = 100; s.story.reached.push("t_barikat");
+  const bar = (ctx: "gorev" | "yol") => modeOptions(s, ["kurt", "kurt"], ctx).find(o => o.id === "barikat")!;
+  expect(bar("gorev").ok).toBe(true);
+  expect(bar("yol").ok).toBe(false); expect(bar("yol").reason).toMatch(/vakit yok/);
+  expect(modeOptions(s, ["kurt"], "yol").filter(o => o.ok).map(o => o.id)).toEqual(["yakin", "gizlen"]);
+});
 
 import { createSiege, placeBarricade, startWave, step, SIEGES, ARENA } from "../src/engine/siege";
 import { createNobet, stepNobet, placeBar, nobetSite, TOWER } from "../src/engine/nobet";

@@ -864,11 +864,6 @@ export function startApp(root: HTMLElement) {
           };
           chooseMode(due.def.title, foes, "yol", mode => {
             if (mode === "yakin") { melee(); return; }
-            if (mode === "barikat") {
-              openSiege(cfg, s, siegeFromFoes(due.def.title, foes, groundOf(s.region, foes)), (s.seed + s.day * 17 + s.minute) | 0,
-                (won, gains, hs) => { const hl = afterBattle(s, hs, won ? "won" : "lost"); endModal(won ? _t("Atlattın") : _t("Yaralandın"), (won ? _t("Kazıkların arkasında sabaha kadar dayandın; sonunda çekildiler.") : _t("Kazıklar dağıldı; zar zor sıyrıldın.")) + (kervanPusu ? "" : spoils(won)) + (hl.length ? " " + hl.join(" ") : ""), gains, won); }, persist);
-              return;
-            }
             openStealth(cfg, s, due.def.title, foes, "kacis", (s.seed * 3 + s.day * 53 + s.minute) | 0, night, (won, gains) => {
               if (won) { endModal(_t("Sıyrıldın"), kervanPusu ? _t("Arabaları dolambaçlı yoldan, görünmeden geçirdin.") : _t("Görünmeden geçtin; arkanda yalnızca rüzgâr kaldı."), gains, true); return; }
               persist(); modal(_t`<h2>Görüldün!</h2><p class="lede">Kokunu aldılar. Kaçacak yer yok.</p>`, [{ label: _t("Savaş"), cls: "primary", fn: () => melee() }]);
