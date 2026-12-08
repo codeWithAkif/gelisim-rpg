@@ -42,7 +42,9 @@
 | AL / VER / TUT / BAĞLA / DÖN / EĞER | TAKE / GIVE / HOLD / BIND / TURN / IF |
 | madde (element) | element |
 | biçim | shape |
-| borç | debt |
+| borç (hikâyede) | debt |
+| iz (dünyadaki iz, eski borç sayacı) | scar |
+| bağ (ısı bağı, çevre büyüsü) | link |
 | Çevre (kaynak) | Surroundings |
 | Ateş / Su / Toprak / Hava / Ayaz / Şimşek | Fire / Water / Earth / Air / Frost / Lightning |
 | Hilal | Crescent |

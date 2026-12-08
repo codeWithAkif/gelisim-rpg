@@ -38,7 +38,7 @@ export type BattleEvent =
   | { k: "attack"; uid: string; target: string; hit: boolean; crit: boolean; dmg: number; power?: boolean; ambush?: boolean }
   | { k: "cast"; spell: string; from: XY; to: XY; fizzle: boolean; hits: { uid: string; dmg: number }[] }
   | { k: "ignite"; at: XY }
-  | { k: "bag"; at: XY; etki: "don" | "tutus" | "yut" }
+  | { k: "bag"; at: XY; etki: "don" | "tutus" | "kurur" | "yut" }
   | { k: "burn"; uid: string; dmg: number; kan?: boolean }
   | { k: "flee"; uid: string }
   | { k: "down"; uid: string }

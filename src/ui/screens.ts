@@ -635,7 +635,7 @@ function kaynakHtml(s: GameState): string {
   const n = bagSiniri(s); const iz = borcKademe(s.borc ?? 0);
   const izMetin = [_t("Dünyada izin yok."), _t("Dünyada hafif bir izin var."), _t("Dünyada ağır bir izin var; kurtlar daha çok geliyor."), _t("Dünya izinden yaralı; kurtlar ve baskınlar azgın.")][iz];
   return _t`<section class="sec"><h2>Çevreden çekmek</h2><p class="muted tiny" style="margin:0">Savaşta <b>Bağ</b>'a dokun, sonra iki şeye sırayla: ısı ilkinden ikincisine akar.
-    Ateş ısıyı sana çeker (ağaçtan sana), buz senin ısını verir (senden ağaca). Bağlı büyü mana harcamaz ve iki kat vurur, ama bedeli zincirin ucu öder:
+    Ateş ısıyı sana çeker (ağaçtan sana), buz senin ısını verir (senden ağaca); öteki büyüler de ateş gibi çeker ve gücü alınan canlı kurur. Bağlı büyü mana harcamaz ve iki kat vurur, ama bedeli zincirin ucu öder:
     canlıysa donar ya da tutuşur; dere, kaya, kar ısıyı yutar ama tükenir.</p>
     <p class="tiny" style="margin:4px 0 0">En çok <b>${n}</b> bağ tutabiliyorsun.${n < 2 ? _t(" Hikâye ilerledikçe bağı bir şeyden ötekine uzatmayı öğreneceksin.") : n < 3 ? _t(" Daha ileride bedeli başkasına yıkmanın yolunu da öğreneceksin.") : _t(" Bedeli bir düşmana da yıkabilirsin.")} ${esc(izMetin)}</p></section>`;
 }

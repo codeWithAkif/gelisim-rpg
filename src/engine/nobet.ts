@@ -101,11 +101,12 @@ export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
   | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot; ad?: string } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number }
-  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "yut"; metin: string };
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
 export interface Nobet {
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // kulenin çevresi: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
-  donmus?: string[];                               // ısısı çekilip donmuş canlılar (bağlanamaz)
+  donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
+  kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
   durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
@@ -678,7 +679,7 @@ function nobetBedel(n: Nobet, kind: string, dmg: number) {
   const s = n.durum; if (!s || !n.ag) return;
   const bd = bedelOde(s, n.ag, nobetDugumler(n), kind); if (!bd) return; const d = bd.dugum;
   if (bd.tur === "canli" || bd.tur === "yanici") {
-    if (bd.etki === "don") { if (bd.tur === "canli") (n.donmus ??= []).push(d.id); }
+    if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (n.donmus ??= []).push(d.id); if (bd.etki === "kurur") (n.kurumus ??= []).push(d.id); } }
     else n.lines.push({ id: n.nextId++, x1: d.x - 5, y1: d.y, x2: d.x + 5, y2: d.y, t: 8, max: 8, kind: "ates", mul: 0.5, hit: [] });
   } else if (bd.tur === "dusman") {
     const f = n.foes.find(x => "f" + x.id === d.id);

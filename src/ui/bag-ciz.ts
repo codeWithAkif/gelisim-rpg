@@ -40,8 +40,8 @@ export function kiragi(c: CanvasRenderingContext2D, x: number, y: number, r: num
   c.restore();
 }
 /** Üstten bakışlı sahnelerin (barikat, nöbet) çevre nesneleri: ağaç, ot, yalak suyu, kaya, kar yığını. k: birim başına piksel. */
-export function cevreNesnesi(c: CanvasRenderingContext2D, cins: string, x: number, y: number, k: number, donmus: boolean, tukendi: boolean) {
-  c.save(); c.lineWidth = 1.2; c.strokeStyle = "rgba(42,39,34,.75)";
+export function cevreNesnesi(c: CanvasRenderingContext2D, cins: string, x: number, y: number, k: number, donmus: boolean, tukendi: boolean, kurumus = false) {
+  c.save(); if (kurumus) { c.filter = "sepia(0.9) saturate(0.4) brightness(1.1)"; donmus = false; } c.lineWidth = 1.2; c.strokeStyle = "rgba(42,39,34,.75)";
   if (cins === "agac") {
     c.fillStyle = "rgba(42,39,34,.18)"; c.beginPath(); c.ellipse(x + k, y + k * 0.6, k * 5, k * 2.2, 0, 0, TAU); c.fill();
     c.fillStyle = "#6B4A2E"; c.fillRect(x - k * 0.6, y - k * 3, k * 1.2, k * 3);

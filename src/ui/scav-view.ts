@@ -520,7 +520,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (f.k === "locked") { if (now - lastLockedMsg > 1500) { lastLockedMsg = now; tip.hidden = false; tip.textContent = _t("Kilitli: başka bir odada anahtar var"); setTimeout(() => { tip.hidden = true; }, 1400); sfx("bad"); } }
       if (f.k === "door") { pops.push({ x: f.x, floor: f.floor, t: now, text: f.open ? _t("Kapı açıldı") : _t("Kapı kapandı"), color: "#EFE6CC" }); sfx("thunk"); }
       if (f.k === "doorhit") { woodN++; woodLv = Math.max(woodLv, n.doors.find(d => d.floor === f.floor && Math.abs(d.x - f.x) < 1)?.level ?? 1); }
-      if (f.k === "bag") { pops.push({ x: f.x, floor: f.floor, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : "#2E6486" }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
+      if (f.k === "bag") { pops.push({ x: f.x, floor: f.floor, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486" }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
       if (f.k === "combo") { pops.push({ x: f.x, floor: f.floor, t: now, text: f.tag, color: f.tag.startsWith("Eşsiz") ? "#F4D35E" : f.tag.startsWith("Tuzak") ? "#E0583A" : f.tag === _t("Buhar") ? "#CFD8DC" : f.tag === _t("Sekti!") ? "#F1C14A" : "#8FC4FF" }); sfx(f.tag.startsWith("Tuzak") ? "bad" : f.tag.startsWith("Eşsiz") ? "perfect" : "crit"); }
       if (f.k === "doorbreak") { pops.push({ x: f.x, floor: f.floor, t: now, text: _t("Kapı kırıldı!"), color: "#E0583A" }); woodN += 3; sfx("thunk"); buzz("heavy"); shake = 6; }
       if (f.k === "obj") {

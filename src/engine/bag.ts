@@ -1,7 +1,8 @@
 // Çevre büyüsü: ısı bağları. Saf kural dosyası (DOM yok); dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur.
-// Fikir: çevreden çekilen güç bir yerden eksilir. Çizginin yönü ısının yönüdür:
+// Fikir: çevreden çekilen güç bir yerden eksilir. Çizginin yönü gücün (ısının) yönüdür:
 //  · Ateş büyüsü ısıyı İÇERİ alır: çizgi kaynaktan sana (ağaç → ben). Isısı alınan şey donar.
 //  · Buz büyüsü ısıyı DIŞARI verir: çizgi senden kaynağa (ben → ağaç). Isıyı alan şey tutuşur.
+//  · Öteki büyüler (su, çamur, kaya, sarmaşık, rüzgâr, şimşek…) gücü ateş gibi İÇERİ çeker; gücü alınan canlı kurur.
 // Zincirin ucundaki şey bedeli öder. Canlıysa (ağaç, ot) zarar görür ve dünyaya iz düşer; büyükse (dere, kaya, kar) ısıyı yutar,
 // kimse zarar görmez ama bir süre sonra tükenir; düşmansa bedel ona geçer (Lonca'nın yasakladığı üçüncü bağ).
 // Bağ kurulmuş büyü mana harcamaz ve CEVRE_GUC kat vurur. Bağ yoksa büyü her zamanki gibi manadan gider.
@@ -42,8 +43,11 @@ export const dusmanaBaglanir = (s: GameState) => bagSiniri(s) >= 3;
 export const IZ_CANLI = 1;
 
 export type IsiYonu = "ice" | "disari";
-/** Büyü türünden ısının yönü; null: bu tür henüz çevreden çekilemez (yalnız manadan). */
-export const isiYonu = (kind: string): IsiYonu | null => kind === "ates" ? "ice" : kind === "buz" ? "disari" : null;
+/** Büyü türünden akışın yönü. Buz ısını dışarı verir; geri kalan her büyü gücünü kaynaktan İÇERİ çeker
+ *  (ateş ısıyı, su ve çamur nemi, kaya ve kılıç taşı, sarmaşık ve kargalar canlılığı, rüzgâr, şimşek ve perde havanın gücünü). */
+export const isiYonu = (kind: string): IsiYonu | null => kind === "buz" ? "disari" : "ice";
+/** Isı büyüsü mü (ateş, buz)? Değilse çekilen canlı donmaz, kurur. */
+export const isiBuyusu = (kind: string) => kind === "ates" || kind === "buz";
 
 export const kalan = (ag: BagAg, d: Dugum): number => {
   const k = CINS[d.cins].kapasite; return k === undefined ? Infinity : Math.max(0, k - (ag.kullanilan[d.id] ?? 0));
@@ -86,11 +90,12 @@ export function zincir(ag: BagAg, yon: IsiYonu, ben = "ben"): string[] {
 /** Bu büyü bağdan beslenebilir mi (mana harcamadan)? */
 export const bagli = (ag: BagAg | undefined, kind: string, ben = "ben"): boolean => { const y = isiYonu(kind); return !!ag && !!y && zincir(ag, y, ben).length > 1; };
 
+export type Etki = "don" | "tutus" | "kurur";
 export interface Bedel {
   /** Bedeli ödeyen düğüm. */
   dugum: Dugum; tur: DugumTur;
-  /** don: ısısı alındı (ateş büyüsü); tutus: ısı verildi (buz büyüsü). */
-  etki: "don" | "tutus";
+  /** don: ısısı alındı (ateş büyüsü); tutus: ısı verildi (buz büyüsü); kurur: gücü (nemi, canlılığı) alındı (öteki büyüler). */
+  etki: Etki;
   /** Büyük kaynak bu atışta tükendi ve bağları söküldü. */
   tukendi: boolean;
   /** Kaç bağ üstünden aktı. */
@@ -102,7 +107,7 @@ export function bedelOde(s: GameState, ag: BagAg, dugumler: Dugum[], kind: strin
   const yon = isiYonu(kind); if (!yon) return null;
   const yol = zincir(ag, yon, ben); if (yol.length < 2) return null;
   const d = dugumler.find(x => x.id === yol[yol.length - 1]); if (!d) { bagSok(ag, yol[yol.length - 1]); return null; }
-  const tur = CINS[d.cins].tur; const etki = yon === "ice" ? "don" : "tutus";
+  const tur = CINS[d.cins].tur; const etki: Etki = yon === "disari" ? "tutus" : isiBuyusu(kind) ? "don" : "kurur";
   let tukendi = false;
   if (tur === "buyuk" || tur === "yanici") { ag.kullanilan[d.id] = (ag.kullanilan[d.id] ?? 0) + 1; if (kalan(ag, d) <= 0) { tukendi = true; bagSok(ag, d.id); } }
   if (s.story) s.story.flags.cevre_ilk ??= s.day;
@@ -110,8 +115,13 @@ export function bedelOde(s: GameState, ag: BagAg, dugumler: Dugum[], kind: strin
   if (tur === "dusman" && s.story) s.story.flags.don_ilk ??= s.day;   // bedeli düşmana yıkmak: Lonca'nın yasağı (eski DÖN bayrağı)
   return { dugum: d, tur, etki, tukendi, uzunluk: yol.length - 1, metin: bedelMetni(d, tur, etki, tukendi) };
 }
-export function bedelMetni(d: Dugum, tur: DugumTur, etki: "don" | "tutus", tukendi: boolean): string {
+export function bedelMetni(d: Dugum, tur: DugumTur, etki: Etki, tukendi: boolean): string {
   const n = ad(d);
+  if (etki === "kurur") {
+    if (tur === "canli") return _t`${n} kurudu; gücünü sen aldın.`;
+    if (tur === "dusman") return _t`${n} gücünü yitirdi; ağırlaştı.`;
+    if (tur === "yanici") return _t`${n} boşaldı; gücünü sen aldın.`;
+  }
   if (tur === "canli") return etki === "don" ? _t`${n} dondu; ısısını sen aldın.` : _t`${n} tutuştu; ısını ona verdin.`;
   if (tur === "yanici") return etki === "tutus" ? _t`Isı ${n} içine aktı; tutuştu!` : _t`${n} soğudu; ısısını sen aldın.`;
   if (tur === "dusman") return etki === "don" ? _t`${n} buz kesti; ısısını sen aldın.` : _t`Isı ${n} üstüne geçti; tutuştu.`;
@@ -149,8 +159,8 @@ export function odeyen(ag: BagAg | undefined, dugumler: Dugum[], kind: string, b
 /** Önizleme metni: "Çevreden: mana yok, ×2. Bedeli Ağaç öder: donar." */
 export function onizleMetni(ag: BagAg | undefined, dugumler: Dugum[], kind: string): string {
   const o = odeyen(ag, dugumler, kind); if (!o) return "";
-  const etki = isiYonu(kind) === "ice" ? "don" : "tutus"; const n = ad(o.dugum);
-  const ne = o.tur === "canli" ? (etki === "don" ? _t("donar, dünyada iz kalır") : _t("tutuşur, dünyada iz kalır")) : o.tur === "buyuk" ? _t("yutar, kimse zarar görmez")
-    : o.tur === "yanici" ? (etki === "tutus" ? _t("tutuşur!") : _t("soğur")) : etki === "don" ? _t("buz keser") : _t("tutuşur");
+  const etki: Etki = isiYonu(kind) === "disari" ? "tutus" : isiBuyusu(kind) ? "don" : "kurur"; const n = ad(o.dugum);
+  const ne = o.tur === "canli" ? (etki === "don" ? _t("donar, dünyada iz kalır") : etki === "kurur" ? _t("kurur, dünyada iz kalır") : _t("tutuşur, dünyada iz kalır")) : o.tur === "buyuk" ? _t("yutar, kimse zarar görmez")
+    : o.tur === "yanici" ? (etki === "tutus" ? _t("tutuşur!") : etki === "kurur" ? _t("boşalır") : _t("soğur")) : etki === "don" ? _t("buz keser") : etki === "kurur" ? _t("ağırlaşır") : _t("tutuşur");
   return _t`Çevreden: mana yok, ×${CEVRE_GUC}. Bedeli ${n} öder: ${ne}.`;
 }

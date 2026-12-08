@@ -321,7 +321,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     for (let i = 0; i < 26; i++) { const side = i % 2, t = (i * 0.137) % 1; const x = side ? NFIELD.w - 3 - (i % 3) * 3 : 3 + (i % 3) * 3; const y = t * NFIELD.h;
       g.beginPath(); g.moveTo(X(x), Y(y) - 4 * scale); g.lineTo(X(x) - 2.6 * scale, Y(y) + 1.5 * scale); g.lineTo(X(x) + 2.6 * scale, Y(y) + 1.5 * scale); g.closePath(); g.fill(); g.stroke(); }
     // çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre); ısı bağları; bağ kurarken halkalar
-    for (const d of n.cevre ?? []) cevreNesnesi(g, d.cins, X(d.x), Y(d.y), scale, !!n.donmus?.includes(d.id), !!n.ag && kalan(n.ag, d) <= 0);
+    for (const d of n.cevre ?? []) cevreNesnesi(g, d.cins, X(d.x), Y(d.y), scale, !!n.donmus?.includes(d.id), !!n.ag && kalan(n.ag, d) <= 0, !!n.kurumus?.includes(d.id));
     { nobetBagDenetle(n); const dg = nobetDugumler(n); const bul = (id: string) => dg.find(q => q.id === id);
       for (const b of n.ag?.baglar ?? []) { const a = bul(b.a), c = bul(b.b); if (a && c) bagCizgisi(g, X(a.x), Y(a.y) - scale * 2, X(c.x), Y(c.y) - scale * 2, now, Math.max(0.8, scale / 4)); }
       if (bagMode) for (const d of dg) if (d.cins !== "dusman" || bagSiniri(s) >= 3) dugumHalkasi(g, X(d.x), Y(d.y), scale * 6, CINS[d.cins].tur, now, d.id === bagMode.from); }
@@ -511,7 +511,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (f.k === "bite" && speed === 1) sfx("hit");
       if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
       if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }
-      if (f.k === "bag") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : "#2E6486", dur: 1600 }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
+      if (f.k === "bag") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486", dur: 1600 }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
       if (f.k === "combo") { pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), dur: 1000 }); }
       if (f.k === "barbreak") { sfx("bad"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Barikat kırıldı"), color: C("--red"), dur: 900 }); }
       if (f.k === "wave") { const sc = waveScale(f.n); pops.push({ x: TOWER.x, y: TOWER.y - 22, t: now, text: f.boss ? _t`${f.n}. dalga: lider geliyor!` : _t`${f.n}. dalga`, color: C("--red"), big: true, dur: 1400 });

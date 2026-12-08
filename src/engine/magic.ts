@@ -253,12 +253,13 @@ function hexBedel(s: GameState, b: Battle, kind: string, dmg: number): string {
   const d = bd.dugum; const k = d.x + "," + d.y;
   if (bd.tur === "canli") {
     if (bd.etki === "don") { b.frost ??= {}; b.frost[k] = 1; b.events.push({ k: "bag", at: [d.x, d.y], etki: "don" }); }
+    else if (bd.etki === "kurur") { b.tiles[d.y][d.x] = "cayir"; b.events.push({ k: "bag", at: [d.x, d.y], etki: "kurur" }); }   // gücü alınan ot ve ağaç kurur, çayıra döner
     else { b.fire[k] = 3; b.events.push({ k: "ignite", at: [d.x, d.y] }); }
   } else if (bd.tur === "dusman") {
     const e = enemies(b).find(u => u.uid === d.id);
     if (e) {
       if (bd.etki === "tutus") { const dm = Math.max(1, Math.round(dmg * DUSMAN_YANMA)); e.hp = Math.max(0, e.hp - dm); b.fire[e.x + "," + e.y] = 2; b.events.push({ k: "burn", uid: e.uid, dmg: dm }); }
-      else e.slowed = Math.max(e.slowed, DUSMAN_DONMA);
+      else e.slowed = Math.max(e.slowed, DUSMAN_DONMA);   // buz kesti ya da gücünü yitirdi
       b.events.push({ k: "bag", at: [e.x, e.y], etki: bd.etki });
     }
   } else b.events.push({ k: "bag", at: [d.x, d.y], etki: "yut" });

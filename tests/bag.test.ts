@@ -30,7 +30,7 @@ describe("açılış", () => {
 describe("yön: ateş ısıyı içeri, buz dışarı", () => {
   it("ağaç → sen: ateş beslenir, buz beslenmez; ağaç donar ve iz düşer", () => {
     const s = kur("kivilcim"); const ag = yeniAg(); bagKur(s, ag, D, "a", "ben", duzUzak, 15);
-    expect(bagli(ag, "ates")).toBe(true); expect(bagli(ag, "buz")).toBe(false); expect(bagli(ag, "simsek")).toBe(false);
+    expect(bagli(ag, "ates")).toBe(true); expect(bagli(ag, "buz")).toBe(false);
     const iz0 = borc(s); const bd = bedelOde(s, ag, D, "ates")!; expect(bd.tur).toBe("canli"); expect(bd.etki).toBe("don"); expect(borc(s)).toBeGreaterThan(iz0);
   });
   it("sen → ağaç: buz beslenir, ağaç tutuşur", () => {
@@ -76,5 +76,13 @@ describe("dört sahnenin çevresi", () => {
     expect(c.s.mana).toBe(mc); expect(log).toContain("yuttu"); expect(c.b.frost?.[`${ax},${c.p.y}`]).toBeUndefined();
     if (duz > 0) expect(999 - c.e.hp).toBeGreaterThan(duz * 1.3);
     expect(CEVRE_GUC).toBe(2);
+  });
+});
+
+describe("öteki büyüler de çeker", () => {
+  it("şimşek ve su ağaçtan sana çeker; ağaç donmaz, kurur", () => {
+    const s = kur("kivilcim"); const ag = yeniAg(); bagKur(s, ag, D, "a", "ben", duzUzak, 15);
+    expect(bagli(ag, "simsek")).toBe(true); expect(bagli(ag, "su")).toBe(true); expect(bagli(ag, "buz")).toBe(false);
+    const bd = bedelOde(s, ag, D, "su")!; expect(bd.etki).toBe("kurur"); expect(bd.metin).toContain("kurudu");
   });
 });

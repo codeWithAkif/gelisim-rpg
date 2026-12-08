@@ -44,12 +44,13 @@ export type SiegeFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit?: boolean; by: "ok" | "kilic" | "buyu" | "kopek" | "ates" | "civi" }
   | { k: "hurt"; dmg: number; kan?: boolean } | { k: "die"; x: number; y: number } | { k: "bar"; id: number; broken: boolean }
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number }
-  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "yut"; metin: string };
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
 
 export interface Siege {
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
-  donmus?: string[];                               // ısısı çekilip donmuş canlılar (bağlanamaz)
+  donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
+  kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu dalgaya bir kurt daha
   def: SiegeDef; phase: "build" | "fight" | "rest" | "won" | "lost"; time: number; wave: number;
@@ -478,7 +479,7 @@ function siegeBedel(s: GameState, sg: Siege, kind: string, dmg: number): Bedel |
   if (!sg.ag) return null; siegeBagDenetle(sg);
   const bd = bedelOde(s, sg.ag, siegeDugumler(sg), kind); if (!bd) return null; const d = bd.dugum;
   if (bd.tur === "canli" || bd.tur === "yanici") {
-    if (bd.etki === "don") { if (bd.tur === "canli") (sg.donmus ??= []).push(d.id); }
+    if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (sg.donmus ??= []).push(d.id); if (bd.etki === "kurur") (sg.kurumus ??= []).push(d.id); } }
     else sg.zones.push({ x: d.x, y: d.y, r: 6, kind: "ates", t: 8, dps: Math.max(2, Math.round(dmg * 0.12)) });
   } else if (bd.tur === "dusman") {
     const f = sg.foes.find(x => "f" + x.id === d.id);

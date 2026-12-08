@@ -19,6 +19,7 @@ import { TERRAIN, ENEMIES, MAPS } from "../content/world";
 import { esc, wolfSketch, humanSketch } from "./sketch";
 import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast, hexDugumler, hexDugumAt, hexBagKur, hexBagDenetle, BAG_MENZIL_HEX } from "../engine/magic";
 import { cevreAcik, bagSiniri, onizleMetni, CINS } from "../engine/bag";
+import { cevredenMi } from "../engine/kaynak";
 import { MapRenderer } from "./battle-render";
 import { boltStyle, fxKind, buyuRenk } from "../engine/spellfx";
 import { BOYALI, YERINDE } from "./spell-paint";
@@ -163,7 +164,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           await R.wait(250); break;
         }
         case "ignite": R.showFire(key(...e.at)); await R.wait(120); break;
-        case "bag": { const c0 = R.center(...e.at); R.float(c0.cx, c0.cy - 18, e.etki === "don" ? _t("dondu") : e.etki === "tutus" ? _t("tutuştu") : _t("ısıyı yuttu"), e.etki === "don" ? "#3C6E8C" : e.etki === "tutus" ? "#C2571E" : "#2E6486"); sfx(e.etki === "tutus" ? "whoosh" : "tap"); await R.wait(300); break; }
+        case "bag": { const c0 = R.center(...e.at); R.float(c0.cx, c0.cy - 18, e.etki === "don" ? _t("dondu") : e.etki === "tutus" ? _t("tutuştu") : e.etki === "kurur" ? _t("kurudu") : _t("yuttu"), e.etki === "don" ? "#3C6E8C" : e.etki === "tutus" ? "#C2571E" : e.etki === "kurur" ? "#7A5A2E" : "#2E6486"); sfx(e.etki === "tutus" ? "whoosh" : "tap"); await R.wait(300); break; }
         case "burn": R.flash(e.uid); R.floatAt(e.uid, `${e.kan ? _t("kanıyor") : _t("yanıyor")} −${e.dmg}`, e.kan ? "#9E3423" : "#C2571E"); await R.wait(300); break;
         case "flee": R.floatAt(e.uid, _t("kaçıyor!"), "#2E4C7A"); await R.animFlee(e.uid, pPos()); break;
         case "down": await R.animDown(e.uid); break;
@@ -243,7 +244,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     const known = spells.filter(o => o.ok).map(o => o.spell.name);
     const tools = mode.k === "normal" ? _t`<div class="actions">
       ${drawMode ? _t`<button class="btn small blue" data-b="draw" ${!can ? "disabled" : ""}>Büyü çiz · mana ${Math.floor(s.mana)}</button>`
-        : spells.map(o => `<button class="btn small blue" data-spell="${esc(o.spell.id)}" ${!o.ok || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
+        : spells.map(o => `<button class="btn small blue" data-spell="${esc(o.spell.id)}" ${!o.ok || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${cevredenMi(b.ag, fxKind(SPELL_FX[o.spell.id])) ? _t("çevreden ×2") : o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
       ${cevreAcik(s) && s.knownElements.length ? _t`<button class="btn small" data-b="bag" style="color:#7A2E1A" ${busy || b.phase !== "player" ? "disabled" : ""}>Bağ ${(b.ag?.baglar.length ?? 0)}/${bagSiniri(s)}</button>` : ""}
       ${b.torch.has && !b.torch.thrown ? _t`<button class="btn small" data-b="torch" ${!can ? "disabled" : ""}>Meşale at</button>` : ""}
       <button class="btn small" data-b="defend" ${!can ? "disabled" : ""}>Savun</button>
