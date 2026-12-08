@@ -1,7 +1,7 @@
 // Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak,
 // büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynanır, 0–1 kalite döner.
 import { _t } from "../i18n";
-import { slashScore, dirScore, swipeOf, runeScore, recognize, RUNES, type P } from "../engine/gesture";
+import { slashScore, dirScore, swipeOf, runeScore, recognize, RUNES, ornekKacis, ornekKesik, type P } from "../engine/gesture";
 import { HEDEF_PAY } from "../engine/timing";
 import { wolfSketch, esc, WOLF_OUTLINE } from "./sketch";
 import { artUrl } from "./art";
@@ -26,6 +26,28 @@ function layer(host: HTMLElement, cls: string, title: string, W: number, H: numb
 function addTip(L: Layer, tip?: string) {
   if (!tip) return; const t = document.createElement("div"); t.className = "gx-tip"; t.textContent = tip;
   L.el.querySelector(".qt-label")!.after(t);
+}
+/** Gösterimdeki el: işaret parmağı yukarıda, parmak ucu (0,0) noktasında. */
+const EL_SVG = `<svg class="gx-el" viewBox="-20 -6 50 68" width="44" height="60" aria-hidden="true"><path d="M-5,5 Q0,-5 5,5 L5,24 Q9,19 13,25 Q17,21 20,27 Q25,24 26,31 L26,44 Q24,57 11,59 L1,59 Q-8,53 -11,42 L-16,31 Q-14,25 -8,30 L-5,35 Z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2.2" stroke-linejoin="round"/><path d="M5,24 L5,32 M13,25 L13,32 M20,27 L20,33" stroke="var(--ink)" stroke-width="1.4" fill="none" stroke-linecap="round"/></svg>`;
+/** İlk kez: oyun durur, bir el doğru hareketi (a'dan b'ye) tekrar tekrar gösterir. Dokununca oyun başlar. */
+function showDemo(L: Layer, [a, b]: [P, P], text: string): Promise<void> {
+  return new Promise(res => {
+    const d = document.createElement("div"); d.className = "gx-demo";
+    const ang = Math.atan2(b.y - a.y, b.x - a.x) * 180 / Math.PI;
+    d.style.cssText = `--ax:${a.x}px;--ay:${a.y}px;--bx:${b.x}px;--by:${b.y}px`;
+    d.innerHTML = `<svg class="gx-demo-yol" width="${L.W}" height="${L.H}" aria-hidden="true">
+      <path d="M${a.x},${a.y} L${b.x},${b.y}" pathLength="1" stroke="var(--blue)" stroke-width="5" stroke-linecap="round" fill="none"/>
+      <g transform="translate(${b.x},${b.y}) rotate(${ang})"><path d="M-12,-9 L2,0 L-12,9" stroke="var(--blue)" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+    </svg><div class="gx-demo-el">${EL_SVG}</div>`;
+    // yazı sahnenin altında: el ve yol görünür kalsın
+    const alt = document.createElement("div"); alt.className = "gx-demo-alt";
+    alt.innerHTML = `<div class="gx-demo-yazi hand"></div><button class="btn primary gx-demo-tamam">${_t("Anladım")}</button>`;
+    alt.querySelector(".gx-demo-yazi")!.textContent = text;
+    L.box.appendChild(d); L.box.after(alt); sfx("draw");
+    let bitti = false;
+    const go = (e: Event) => { e.preventDefault(); e.stopPropagation(); if (bitti) return; bitti = true; d.remove(); alt.remove(); res(); };
+    d.addEventListener("pointerup", go); alt.addEventListener("pointerup", go);
+  });
 }
 function result(L: Layer, q: number, text: string) {
   const r = L.el.querySelector<HTMLElement>(".qt-result")!; r.textContent = text; r.dataset.q = q >= 0.95 ? "1" : q >= 0.55 ? "g" : "0";
@@ -82,7 +104,7 @@ function foePicHtml(W: number, H: number, detail: number, art: FoeArt, aimAt?: [
  * Açık parlarken içinden geçersen tam vuruş (hasar ×1,5; nişanlıysan zayıf nokta), gövdeye denk gelirsen
  * sıyırır (×1,1), ıskalarsan hiçbir şey değişmez. Açığın süresi ve boyu karakterin refleks ve kılıç becerisiyle büyür.
  */
-export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: string; aimAt?: [number, number]; aimArtAt?: [number, number]; detail: number; ease: number; tip?: string }): Promise<number> {
+export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: string; aimAt?: [number, number]; aimArtAt?: [number, number]; detail: number; ease: number; tip?: string; demo?: string }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 0.65);
     const art = foeArt(o.foe); const R = fitRect(W, H, art.aspect);
@@ -99,7 +121,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
     const rOpen = (aim ? W * 0.05 : W * 0.065) * Math.sqrt(ease) * HEDEF_PAY;
     const opens: { x: number; y: number; t0: number; t1: number }[] = [];
     let tNext = 450 + Math.random() * 300;
-    const LIMIT = 2900; const t0 = performance.now(); let done = false;
+    const LIMIT = 2900; let t0 = performance.now(); let done = false;
     while (tNext + litMs < LIMIT) {
       const c = aim ? { x: aim[0] * W, y: aim[1] * H } : (() => { const b = body0[Math.floor(Math.random() * body0.length)]; const a = Math.random() * TAU, d = Math.random() * b.r * 0.6; return { x: b.x + Math.cos(a) * d, y: b.y + Math.sin(a) * d * 0.6 }; })();
       opens.push({ ...c, t0: tNext, t1: tNext + litMs }); tNext += litMs + gapMs();
@@ -153,7 +175,12 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
       void L.close(650).then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; if (pts.length % 4 === 0) sfx("draw"); }, pts => finish(pts));
-    requestAnimationFrame(frame);
+    if (!o.demo) { requestAnimationFrame(frame); return; }
+    // gösterim: bir açık yanar, el içinden geçer; oyun dokununca baştan başlar
+    const c = aim ? { x: aim[0] * W, y: aim[1] * H } : body0[1];
+    const g = L.g; g.fillStyle = "rgba(255,214,110,0.45)"; g.beginPath(); g.arc(c.x, c.y, rOpen, 0, TAU); g.fill();
+    g.strokeStyle = "#C98A12"; g.lineWidth = 2.5; g.beginPath(); g.arc(c.x, c.y, rOpen * 1.4, 0, TAU); g.stroke();
+    void showDemo(L, ornekKesik(c.x, c.y, W * 0.75), o.demo).then(() => { t0 = performance.now(); requestAnimationFrame(frame); });
   });
 }
 
@@ -162,7 +189,7 @@ export function slashPrompt(host: HTMLElement, o: { foe?: string; aimName?: stri
  * Çalıma kanarsan ya da erken kaçarsan bir şey değişmez; doğru anda yana kaçarsan isabeti düşer, yine de
  * ısırırsa hasarı azalır. Pencere refleks ve esneklikle genişler.
  */
-export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; ease: number; tip?: string }): Promise<number> {
+export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; ease: number; tip?: string; demo?: string }): Promise<number> {
   return new Promise(resolve => {
     const [W, H] = stageSize(host, 0.8);
     const art = foeArt(o.foe);
@@ -176,7 +203,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
     const feintT = feint ? 420 : 0, pause = feint ? 250 + Math.random() * 450 : 0;
     const lead = crouch + feintT + pause, dur = 620 + Math.random() * 160;
     const hw = 0.13 * ease * HEDEF_PAY, center = 0.68;                 // kaçış penceresi (atılışın oranı)
-    const t0 = performance.now();
+    let t0 = performance.now();
     const away = (o.from + 180) % 360; let done = false; let trail: P[] = [];
     const img = art.attack ?? art.url ? Object.assign(new Image(), { src: (art.attack ?? art.url)! }) : null;
     const pose = (now: number) => {
@@ -186,7 +213,12 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
       return { p: Math.min(1.2, (now - lead) / dur), shake: 0 };
     };
     const draw = () => {
-      if (done) return; const now = performance.now() - t0; const { p, shake } = pose(now);
+      if (done) return; const now = performance.now() - t0; paint(now);
+      if (now >= lead && pose(now).p >= 1.1) return finish([], _t("Isırdı"));
+      requestAnimationFrame(draw);
+    };
+    const paint = (now: number) => {
+      const { p, shake } = pose(now);
       const g = L.g; g.clearRect(0, 0, W, H);
       g.fillStyle = L.blue; g.beginPath(); g.arc(cx, cy, 9, 0, 7); g.fill();
       const e = p * p; const wx = sx + (cx - sx) * e, wy = sy + (cy - sy) * e - Math.sin(Math.min(1, p) * Math.PI) * H * 0.12;
@@ -196,8 +228,6 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
       g.restore();
       if (now >= lead) { g.strokeStyle = L.red; g.globalAlpha = 0.35; g.setLineDash([4, 6]); g.beginPath(); g.moveTo(sx, sy); g.lineTo(cx, cy); g.stroke(); g.setLineDash([]); g.globalAlpha = 1; }
       if (trail.length) inkTrail(g, trail, L.blue, 0.8);
-      if (now >= lead && p >= 1.1) return finish([], _t("Isırdı"));
-      requestAnimationFrame(draw);
     };
     const finish = (pts: P[], label?: string) => {
       if (done) return; done = true;
@@ -220,7 +250,12 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
       void L.close().then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; }, pts => finish(pts));
-    requestAnimationFrame(draw);
+    if (!o.demo) { requestAnimationFrame(draw); return; }
+    // gösterim: kurt havada donar, el oyuncudan yana kaydırır; oyun dokununca baştan başlar
+    const still = () => paint(lead + dur * center);
+    if (img && !img.complete) img.onload = still;
+    still();
+    void showDemo(L, ornekKacis(o.from, cx, cy, Math.min(W, H) * 0.42), o.demo).then(() => { t0 = performance.now(); requestAnimationFrame(draw); });
   });
 }
 

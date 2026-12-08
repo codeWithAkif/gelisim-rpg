@@ -1,7 +1,7 @@
 // Açılış kavgası ekranı: sahnenin içinde, savaştaki aynı parmak hareketleriyle (kaç, kes) oynanır.
 // Kural ve satırlar engine/ilk-kavga.ts içinde; burada yalnız sıra, nefes çubuğu ve satırların gösterimi.
 import { _t } from "../i18n";
-import { kavgaBaslat, siradaki, onceSatir, kavgaIsle, sonSatir, kavgaIz, type Kavga } from "../engine/ilk-kavga";
+import { kavgaBaslat, siradaki, onceSatir, kavgaIsle, sonSatir, kavgaIz, gosterimVar, type Kavga } from "../engine/ilk-kavga";
 import { dodgePrompt, slashPrompt } from "./gesture-view";
 import { inkBar } from "./sketch";
 import { sfx, buzz } from "./feel";
@@ -29,8 +29,10 @@ export async function playKavga(host: HTMLElement, o: KavgaOpts): Promise<Record
     if (once) { o.say(once); sfx("bad"); await wait(1300); }
     let q: number;
     if (!o.oyna) { q = 0.6; await wait(700); }
-    else if (a.k === "kac") q = await dodgePrompt(host, { foe: "kurt", from: a.from, ease: o.ease.kac, tip: tip ? _t("Çalımına kanma. Havadayken parmağını yana kaydır.") : undefined });
-    else { q = await slashPrompt(host, { foe: "kurt", detail: 10, ease: o.ease.vur, tip: tip ? _t("Açık parlayınca parmağını içinden hızla geçir.") : undefined }); }
+    else if (a.k === "kac") q = await dodgePrompt(host, { foe: "kurt", from: a.from, ease: o.ease.kac, tip: tip ? _t("Çalımına kanma. Havadayken parmağını yana kaydır.") : undefined,
+      demo: gosterimVar(k) ? _t("Kurt sana sıçrayınca parmağını böyle yana çek. Çömelip duruyorsa bekle.") : undefined });
+    else { q = await slashPrompt(host, { foe: "kurt", detail: 10, ease: o.ease.vur, tip: tip ? _t("Açık parlayınca parmağını içinden hızla geçir.") : undefined,
+      demo: gosterimVar(k) ? _t("Kurdun üstünde sarı halka parlayınca parmağını böyle içinden hızla geçir.") : undefined }); }
     if (a.k === "vur") tip = false;
     const before = k.nefes;
     o.say(kavgaIsle(k, q)); draw();
