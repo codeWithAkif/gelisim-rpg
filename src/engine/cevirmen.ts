@@ -4,7 +4,6 @@ import type { GameState } from "./state";
 import { derle, type Derleme } from "./runes";
 import { cevreAcik as kaynakAcik } from "./bag";
 /** Eski rün duruşları (EĞER, TUT, BAĞLA, VER) oyundan kalktı; çevirmen onları artık cümleye koymaz (engine/bag.ts). */
-const kuralAcik = (_s: GameState, _k: string) => false;
 import { _t } from "../i18n";
 
 // Oyuncunun yazdığı kelimeler: Türkçe ve İngilizce birlikte tanınır (dil seçiminden bağımsız).
@@ -46,10 +45,6 @@ export function cevir(s: GameState, metin: string, donAcik = false): Cevri {
   const els = bil.slice(0, 3); const bicim = bicimler[0];
   const r: string[] = []; const cevre = ws.some(w => islec(w, "cevre")) && kaynakAcik(s);
   if (cevre) r.push("AL", "k_cevre"); r.push(...els, "f_" + bicim);
-  const eg = ws.findIndex(w => islec(w, "eger")); const kos = eg >= 0 ? ws.slice(eg + 1).find(w => islec(w, "islak") || islec(w, "yanik") || islec(w, "donmus")) : undefined;
-  if (cevre && kos && kuralAcik(s, "eger")) r.push("EGER", islec(kos, "islak") ? "c_islak" : islec(kos, "yanik") ? "c_yanik" : "c_donmus");
-  if (cevre && kuralAcik(s, "tut") && ws.some(w => islec(w, "tut"))) r.push("TUT"); if (cevre && kuralAcik(s, "bagla") && ws.some(w => islec(w, "bagla"))) r.push("BAGLA");
-  for (const w of ws) if (cevre && kuralAcik(s, "ver") && islec(w, "ver")) r.push("VER");
   const d = derle(r, { donAcik }); if (!d.ok) return { ok: false, els, bicim, notlar, hata: d.hata };
   if (!cevre && ws.some(w => islec(w, "cevre"))) notlar.push(_t("Çevre kaynağı henüz açık değil, kendi manan kullanıldı."));
   return { ok: true, els, bicim, notlar: [...notlar, ...d.notlar], derleme: d };
