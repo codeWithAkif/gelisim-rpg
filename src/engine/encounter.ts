@@ -72,13 +72,17 @@ export function stealthGoal(ids: string[], ctx: Context): "sizma" | "pusu" | "ka
 /** Barikat savaş modu, Dülger Veli'den "İlk barikat" öğrenilene dek kapalı (dört sahne: kuşatma, nöbet, harabe kapısı, devriye). */
 export const barikatAcik = (s: GameState) => s.story.reached.includes("t_barikat");
 export const BARIKAT_KILIT = _t("Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).");
+/** Barikat hazırlık ister: düşmana sen gidiyorsan (iş, av) kazık çakacak vaktin olur; yolda üstüne gelirlerse
+ *  (baskın) olmaz, göğüs göğüse ya da gizlenerek karşılanır. akif'in kuralı. */
+export const BARIKAT_BASKIN = _t("Üstüne geldiler; kazık çakacak vakit yok.");
 export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOption[] {
+  const baskin = ctx === "yol";
   const human = ids.some(isHuman); const goal = stealthGoal(ids, ctx);
   const tired = s.energy < 15 ? _t("Bu yorgunlukla olmaz; dinlen.") : undefined;
   return [
     { id: "yakin", name: _t("Göğüs göğüse"), desc: _t("Araziyi oku, nereden gireceğini seç, sırayla vuruş."), outcome: _t("Hepsini yenersen iş biter."), ok: !tired, reason: tired },
     { id: "barikat", name: _t("Barikat kur"), desc: _t`Kazık çak, ${s.pet ? _t("köpeğini yerleştir, ") : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
-      outcome: ctx === "yol" ? _t("Atlatırsan yoluna devam edersin.") : _t("Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir."), ok: !tired && barikatAcik(s), reason: !barikatAcik(s) ? BARIKAT_KILIT : tired },
+      outcome: _t("Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir."), ok: !tired && barikatAcik(s) && !baskin, reason: !barikatAcik(s) ? BARIKAT_KILIT : baskin ? BARIKAT_BASKIN : tired },
     { id: "gizlen", name: goal === "kacis" ? _t("Gizlenip kaç") : goal === "sizma" ? _t("Gizlenip sız") : _t("Gizlenip pusu kur"),
       desc: human ? _t("Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç.") : _t("Rüzgârın altından git; kurtlar gözden önce kokunu alır."),
       outcome: goal === "kacis" ? _t("Görünmeden geçersen savaş olmaz.") : goal === "sizma" ? _t("Görünmeden içeri girersen iş savaşsız biter.") : _t("Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar."),

@@ -12,6 +12,7 @@ import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
 import { derived, effectiveAttr, maxMana, type Context } from "./derived";
 import { Rng } from "./rng";
+import { haritaOf, seferlik } from "./harita-uret";
 import { applyGain, realUse, summarize, type GainReport } from "./progression";
 import { attackTimingMods, dodgeMods } from "./timing";
 import { weaponSet, totalArmor, totalDodge, wornIds, hasBow } from "./gear";
@@ -20,7 +21,7 @@ import { petMul } from "./pet";
 import { hazirlikVar, hazirliklar } from "./hazirlik";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 import "../content/estate";
-import { ENEMIES, GAME_ITEMS, MAPS, MAP_CHARS, TERRAIN, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR, WOLF_WORDS, type Terrain, type WeakPoint, type FoeWords } from "../content/world";
+import { ENEMIES, GAME_ITEMS, MAP_CHARS, TERRAIN, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR, WOLF_WORDS, type Terrain, type WeakPoint, type FoeWords } from "../content/world";
 
 export type Weather = "acik" | "yagmur" | "sis";
 export type XY = [number, number];
@@ -115,7 +116,9 @@ export function makeScenario(s: GameState, mapId: string, enemies: string[], que
   const rng = new Rng(h);
   const weatherNow = rollWeather(rng);
   const weatherEvening = rng.chance(55) ? weatherNow : rollWeather(rng);
-  return { mapId, enemies, weatherNow, weatherEvening, wind: { dir: rng.int(0, 5), strength: rng.int(0, 2) }, seed: rng.seed };
+  const wind = { dir: rng.int(0, 5), strength: rng.int(0, 2) };
+  // harita her sefer biraz başka (üretilen ya da elle çizilmişin bu seferlik hâli); aynı gün aynı iş aynı haritada
+  return { mapId: seferlik(mapId, rng.seed), enemies, weatherNow, weatherEvening, wind, seed: rng.seed };
 }
 
 export interface PrepOption { id: "scout" | "readWind" | "trap" | "torch"; name: string; minutes: number; energy: number; money: number; ok: boolean; reason?: string; desc: string }
@@ -156,7 +159,7 @@ export function planCost(s: GameState, p: Plan): { minutes: number; energy: numb
 export interface Advice { good: boolean; text: string }
 /** Planın getirdiği avantaj ve dezavantajlar: oyuncu kararını görerek versin. */
 export function assessPlan(cfg: Config, s: GameState, sc: Scenario, p: Plan): Advice[] {
-  const m = MAPS[sc.mapId]; const st = m.starts[p.start]; const out: Advice[] = [];
+  const m = haritaOf(sc.mapId); const st = m.starts[p.start]; const out: Advice[] = [];
   const tiles = m.rows.map(r => [...r].map(c => MAP_CHARS[c] ?? "cayir"));
   const night = p.timing === "aksam" || hourOf(s) >= 20;
   const weather = p.timing === "aksam" ? sc.weatherEvening : sc.weatherNow;
@@ -213,7 +216,7 @@ export function maxHp(cfg: Config, s: GameState): number {
  * Giriş noktasından bağımsızdır (keşifte görülen yer savaşta da aynıdır).
  */
 export function enemySpots(mapId: string, count: number, seed: number): XY[] {
-  const m = MAPS[mapId]; const rng = new Rng(seed ^ 0x5bd1e995);
+  const m = haritaOf(mapId); const rng = new Rng(seed ^ 0x5bd1e995);
   const tiles = m.rows.map(r => [...r].map(c => MAP_CHARS[c] ?? "cayir"));
   const cand: XY[] = [];
   tiles.forEach((row, y) => row.forEach((t, x) => {
@@ -227,7 +230,7 @@ export function enemySpots(mapId: string, count: number, seed: number): XY[] {
 }
 
 export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds: string[], seed: number, questId?: string, plan: Plan = DEFAULT_PLAN, sc?: Scenario): Battle {
-  const m = MAPS[mapId]; const rng = new Rng(seed);
+  const m = haritaOf(mapId); const rng = new Rng(seed);
   sc ??= { mapId, enemies: enemyIds, weatherNow: rollWeather(rng), weatherEvening: "acik", wind: { dir: rng.int(0, 5), strength: rng.int(0, 2) }, seed };
   const cost = planCost(s, plan);
   s.minute = Math.min(DAY_MINUTES - 20, s.minute + cost.minutes);

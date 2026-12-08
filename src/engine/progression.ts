@@ -5,9 +5,10 @@ import { borcGun } from "./borc";
 import { dovmeGun } from "./tattoo";
 // getiri azalır, fiziksel kazanç dinlenirken işlenir. Körelme yok: kullanılmayan beceri kaybolmaz (oyuncu kararı).
 import { FEAST_BONUS } from "../content/trade";
+import { besinEkle, besinCarpan, bugunBesin } from "./besin";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log, minutesLeft, repOf } from "./state";
-import { teacherOf } from "../content/world";
+import { teacherOf, GAME_ITEMS } from "../content/world";
 import { maxMana } from "./derived";
 
 /** Fiziksel kategori kazançları uykuda işlenir. */
@@ -102,10 +103,14 @@ export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   borcGun(s); dovmeGun(s);   // dünya borcu uykuda biraz erir
   const feast = s.feast === s.day ? FEAST_BONUS : 1; delete s.feast;
   const recovery = (s.satiety >= 40 ? 1 : s.satiety >= 15 ? 0.75 : 0.45) * quality * feast;
+  // besleyici yiyecek: o gruptaki kazanç artar; zengin sofrayla üst üste binmez (büyüğü geçer)
+  const besinNotu = feast > 1 ? "" : bugunBesin(s);
+  const carpanlar = Object.fromEntries(Object.keys(s.attrs).map(id => [id, besinCarpan(s, id)])); delete s.besin;
+  const besinCarpanOf = (id: string) => carpanlar[id] ?? 1;
   const applied: GainReport = {}, decayed: GainReport = {};
   for (const [id, st] of Object.entries(s.attrs)) {
     if (st.pending > 0) {
-      const g = st.pending * recovery;
+      const g = st.pending * recovery * Math.max(1, besinCarpanOf(id) / feast);
       st.level += g; st.peak = Math.max(st.peak, st.level); st.pending = 0;
       applied[id] = g;
     }
@@ -119,6 +124,7 @@ export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   s.nightGains = { day: s.day, gains: applied };
   const parts = summarize(cfg, applied);
   log(s, recovery < 0.75 && quality >= 1 ? _t`Aç uyudun; kasların yarım dinlendi. ${parts}` : _t`İyi uyudun. Gece işlenen: ${parts}`, recovery < 1 ? "warn" : "gain");
+  if (besinNotu && Object.keys(applied).length) log(s, _t`Besleyici yemekler gelişimini destekledi: ${besinNotu}.`, "gain");
   return { applied, decayed, recovery, energy };
 }
 
@@ -134,6 +140,7 @@ export function eat(s: GameState, itemId: string, satiety: number) {
   if (!s.inventory[itemId]) return false;
   s.inventory[itemId] -= 1; if (s.inventory[itemId] <= 0) delete s.inventory[itemId];
   s.satiety = Math.min(100, s.satiety + satiety);
+  besinEkle(s, GAME_ITEMS[itemId]?.besin);
   s.minute = Math.min(DAY_MINUTES, s.minute + 15);
   return true;
 }

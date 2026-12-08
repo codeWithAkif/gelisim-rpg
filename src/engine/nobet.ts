@@ -25,7 +25,7 @@ import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK, kazikSayisi } from "./engineering";
@@ -48,9 +48,21 @@ export const NOBET_SITES: NobetSite[] = [
 export const nobetSite = (place: string) => NOBET_SITES.find(x => x.place === place);
 
 /* ---------- rekor: kalıcı olan yalnız bu ---------- */
-export interface NobetSave { best: Record<string, number>; runs: number; fame?: Record<string, number> }   // fame: ün getirmiş en yüksek eşik
+export interface NobetSave { best: Record<string, number>; runs: number; fame?: Record<string, number>; giris?: Record<string, number> }   // fame: ün getirmiş en yüksek eşik; giris: o kulede kaç nöbet tutuldu
 const NOBET_REGION: Record<string, string> = { yayla: "taspinar", karacam_han: "karacam", ayaz_mutfak: "ayazkale", ardic_kul: "ardic" };
 export function nobetSave(s: GameState): NobetSave { const n = (s.nobet ??= { best: {}, runs: 0 }); n.best ??= {}; n.runs ??= 0; return n; }
+
+/* ---------- kulenin okları ---------- */
+// Oklar kulenin malı: oyuncunun çantasındaki oklardan harcanmaz. Stok sınırlı; nöbet sürerken köyden biri
+// ara ara koşarak birkaç ok getirir. Aynı kulede her yeni nöbette başlangıç stoğu da getirilen ok da artar.
+/** Başlangıç stoğu: ilk girişte taban, her girişte artis kadar daha (tavana dek). */
+export const OK_STOK = { taban: 30, artis: 6, tavan: 90 };
+/** Ok yardımı: ortalama her aralik saniyede bir gelir; az..cok ok getirir, her girişte artis kadar daha. */
+export const OK_YARDIM = { aralik: 11, az: 8, cok: 12, artis: 2, tavan: 30 };
+/** Bu kulede daha önce kaç nöbet tutuldu. */
+export const kuleGirisi = (s: GameState, place: string) => s.nobet?.giris?.[place] ?? 0;
+export const okStok = (giris: number) => Math.min(OK_STOK.tavan, OK_STOK.taban + OK_STOK.artis * giris);
+export function okYardimi(giris: number): [number, number] { const e = OK_YARDIM.artis * giris; return [Math.min(OK_YARDIM.tavan, OK_YARDIM.az + e), Math.min(OK_YARDIM.tavan, OK_YARDIM.cok + e)]; }
 
 /* ---------- nöbet içi yükseltmeler (kırıntı ile) ---------- */
 export type StatId = "dmg" | "rate" | "hp" | "regen" | "range";
@@ -100,6 +112,8 @@ export interface Shot { x: number; y: number; tx: number; ty: number; target: nu
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
   | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot; ad?: string } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
+  | { k: "ucus"; id: SpellId; kind: SpellKind; from: [number, number]; x: number; y: number; dur: number }
+  | { k: "oklar"; n: number; kim: string } | { k: "okbitti" }
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number }
   | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string };
 export interface Nobet {
@@ -114,9 +128,13 @@ export interface Nobet {
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
+  oklar: number; okYardim: [number, number]; okT: number; okRng: Rng;   // kulenin ok stoğu, yardımın getirdiği aralık, sıradaki yardıma kalan süre; ayrı zar (dalgaların zarını bozmasın)
+  okcu?: { x: number; y: number; kim: string; ok: number };      // köyden ok getiren koşuyor
   ulak?: { x: number; y: number; kim: string; offer: string[] };    // sayfa dolunca köyden biri yardımı kuleye koşarak getirir
   getiren?: { kim: string; ne: Record<string, string> };   // ne: "demir uçlu oklar getirdim, Kemal yolladı"   // kart seçeneklerini kim getirdi, her biri ne
-  echo?: { t: number; id: SpellId; x: number; y: number }[]; spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
+  echo?: { t: number; id: SpellId; x: number; y: number }[];
+  inis?: { t: number; id: SpellId; x: number; y: number; mul: number }[];   // havadaki toplar: yere inince vurur
+  spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
   civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
   helpers: { id: string; name: string; role: string; cd: number; dmg: number; a: number }[];
@@ -143,6 +161,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
     civi: civiHasar(s), prep: kazikSayisi(s) + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
     lv: { dmg: 0, rate: 0, hp: 0, regen: 0, range: 0 }, rerolls: 2, coins: 8 + pm("miras") * 6, cards: {}, offer: [],
     page: 0, pageNeed: 6, fireCd: 0, shotsFired: 0,
+    oklar: okStok(kuleGirisi(s, site.place)), okYardim: okYardimi(kuleGirisi(s, site.place)), okT: OK_YARDIM.aralik, okRng: new Rng(seed + 7919),
     spells: startSpells(cfg, s), helpers: partyHeroes(s).map((h, i) => ({ id: h.id, name: heroDef(h.id)!.name, role: heroDef(h.id)!.role, cd: 0.6 + i * 0.4, dmg: (heroStats(h).dmg[0] + heroStats(h).dmg[1]) / 2, a: Math.PI * (0.62 + i * 0.28) })), pet: s.pet ? { x: TOWER.x, y: TOWER.y + 16, hx: TOWER.x, hy: TOWER.y + 16, cd: 0, lv: 1, wx: TOWER.x, wy: TOWER.y + 16, wt: 0 } : undefined,
     loot: { money: 0, items: {} }, rewarded: 0, lines: [], foes: [], shots: [], fx: [], nextId: 1, seed, rng,
     stats: { kills: 0, shots: 0, bosses: 0, dmgTaken: 0, coins: 0, cards: 0, skills: 0 },
@@ -284,7 +303,7 @@ export function throwLanding(tx: number, ty: number): { x: number; y: number } {
   const dx = tx - TOWER.x, dy = ty - (TOWER.y - 6), d = Math.hypot(dx, dy) || 1; const k = Math.min(1, THROW_RANGE / d);
   return { x: TOWER.x + dx * k, y: TOWER.y - 6 + dy * k };
 }
-export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki = false): boolean {
+export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki = false, indi = false): boolean {
   const sp0 = n.spells[id]; if (!sp0 || (sp0.cd > 0 && !yanki) || n.phase !== "play" || n.prep) return false;
   if (tx === undefined && !n.foes.length) return false;
   if (!yanki) buyuSay(n.kullan ??= {}, id);
@@ -292,13 +311,21 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
   const cev = !yanki && (nobetBagDenetle(n), cevredenMi(n.ag, sp0.kind)); const sp = cev ? { ...sp0, mul: sp0.mul * CEVRE_GUC } : sp0;
   if (cev) nobetBedel(n, sp0.kind, buyuHasar(n) * sp.mul);
   let from: [number, number] | undefined;
-  if (tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
+  if (!indi && tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
   const top = bounces(sp.kind); const yet = sp.yet ?? [];
   const R = sp.r * (top && yet.includes("patlama") ? PATLAMA_R : 1); const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
   // büyü gelişimi: top art arda ikinci kez çıkar (iki hedefte en yakın başka düşmana)
   if (!yanki && top && yet.includes("cift")) {
     const o = yet.includes("iki_hedef") ? n.foes.filter(f => Math.hypot(f.x - c.x, f.y - c.y) > R).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0] : undefined;
     (n.echo ??= []).push({ t: ECHO_DELAY, id, x: o ? o.x : c.x, y: o ? o.y : c.y });
+  }
+  // atılan top havada uçar; düşmanlar ancak top yere inince vurulur (stepNobet indirir)
+  if (from && ucar(sp.kind)) {
+    const dur = ucusSn(Math.hypot(c.x - from[0], c.y - from[1]));
+    (n.inis ??= []).push({ t: dur, id, x: c.x, y: c.y, mul: sp.mul });
+    n.fx.push({ k: "ucus", id, kind: sp.kind, from, x: c.x, y: c.y, dur });
+    if (!yanki) { sp0.cd = sp0.max; n.stats.skills++; }
+    return true;
   }
   const inR = (f: NFoe, r = R) => Math.hypot(f.x - c.x, f.y - c.y) < r;
   let x2: number | undefined, y2: number | undefined, fx0 = c.x, fy0 = c.y;
@@ -495,12 +522,21 @@ function hurt(n: Nobet, f: NFoe, dmg: number, crit: boolean, quiet = false) {
 }
 
 /* ---------- zaman ---------- */
+/** Havadaki top yere indi: vuruş ve etkiler şimdi, düştüğü yerde işler. */
+function indir(n: Nobet, e: { id: SpellId; x: number; y: number; mul: number }) {
+  const sp = n.spells[e.id]; if (!sp) return;
+  const m = sp.mul; sp.mul = e.mul; useSpell(n, e.id, e.x, e.y, true, true); sp.mul = m;
+}
+/** Havadaki bütün topları hemen indir (denemeler için). */
+export function hepsiIner(n: Nobet) { const l = n.inis ?? []; n.inis = []; for (const e of l) indir(n, e); }
 export function stepNobet(s: GameState, n: Nobet, dt: number) {
   if (n.phase !== "play") return;
   if (n.prep) return;                                  // kurulum bitmeden dalgalar gelmez
   dt = Math.min(dt, 0.05); n.time += dt;
   if (n.echo?.length) for (const e of n.echo) { e.t -= dt; if (e.t <= 0) { const sp = n.spells[e.id]; if (sp) { const m = sp.mul; sp.mul = m * ECHO_MUL; useSpell(n, e.id, e.x, e.y, true); sp.mul = m; } } }
   if (n.echo) n.echo = n.echo.filter(e => e.t > 0);
+  if (n.inis?.length) for (const e of n.inis) if ((e.t -= dt) <= 0) indir(n, e);
+  if (n.inis) n.inis = n.inis.filter(e => e.t > 0);
   n.hp = Math.min(n.maxHp, n.hp + n.regen * dt);
   for (const sp of Object.values(n.spells)) sp.cd = Math.max(0, sp.cd - dt);
   // dalga
@@ -589,9 +625,10 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   // atış (yalnız yay varsa)
   n.fireCd -= dt;
   const inRange = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y));
-  if (n.bow && n.fireCd <= 0 && inRange.length) {
+  if (n.bow && n.oklar > 0 && n.fireCd <= 0 && inRange.length) {
     n.fireCd = 1 / n.rate; n.shotsFired++; n.stats.shots++;
-    const targets = inRange.slice(0, 1 + (n.cards.cift ?? 0));
+    const targets = inRange.slice(0, Math.min(n.oklar, 1 + (n.cards.cift ?? 0)));
+    n.oklar -= targets.length; if (n.oklar <= 0) n.fx.push({ k: "okbitti" });
     for (const t of targets) {
       const crit = n.rng.next() < n.crit; const dmg = n.dmg * (crit ? 1.8 + (n.cards.kritik ?? 0) * 0.25 : 1) * (0.9 + n.rng.next() * 0.2);
       n.shots.push({ x: TOWER.x, y: TOWER.y - 6, tx: t.x, ty: t.y, target: t.id, dmg, crit, pierce: n.cards.delici ?? 0, burn: !!n.cards.ates, hit: [] });
@@ -616,6 +653,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
     }
     n.shots = n.shots.filter(x => x !== sh);
   }
+  okYardimAdimi(n, dt);
   // defter sayfası doldu mu
   const need = n.pageNeed;
   if (n.page >= need && !n.ulak) { n.page -= need; n.pageNeed = Math.round(n.pageNeed * 1.35 + 2); sendUlak(s, n); }
@@ -624,13 +662,27 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
     if (d <= ULAK_HIZ * dt + 1) { const av = availableCards(s, n).map(c => c.id); const o = u.offer.filter(id => av.includes(id)); offerCards(s, n, o.length ? o : undefined); n.ulak = undefined; } else { u.x += dx / d * ULAK_HIZ * dt; u.y += dy / d * ULAK_HIZ * dt; } }
 }
 
+/** Köyden ok yardımı: dalgalar sürerken ara ara biri koşarak gelir, varınca getirdiği ok kulenin stoğuna eklenir. */
+function okYardimAdimi(n: Nobet, dt: number) {
+  if (!n.bow) return;
+  if (!n.okcu && (n.okT -= dt) <= 0) {
+    const [az, cok] = n.okYardim; const side = n.okRng.next() < 0.5 ? 0 : 1;
+    n.okcu = { x: side ? NFIELD.w - 4 : 4, y: NFIELD.h - 4, kim: getiren(n.site.place, "cift").kim, ok: az + Math.floor(n.okRng.next() * (cok - az + 1)) };
+    n.okT = OK_YARDIM.aralik * (0.75 + n.okRng.next() * 0.5);
+  }
+  const u = n.okcu; if (!u) return;
+  const dx = TOWER.x - u.x, dy = TOWER.y + TOWER.r - u.y, d = Math.hypot(dx, dy);
+  if (d <= ULAK_HIZ * dt + 1) { n.oklar += u.ok; n.fx.push({ k: "oklar", n: u.ok, kim: u.kim }); n.okcu = undefined; }
+  else { u.x += dx / d * ULAK_HIZ * dt; u.y += dy / d * ULAK_HIZ * dt; }
+}
+
 /** Nöbet bitince: rekor, kese, gerçek kullanım gelişimi, zaman ve yorgunluk. */
 export interface NobetResult { gains: GainReport; wave: number; best: boolean; prev: number; minutes: number; loot: Loot; dropped: Record<string, number>; notes: string[] }
 export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   const save = nobetSave(s);
   buyuBosalt(s, n.kullan);
   const wave = Math.max(0, n.wave - (n.waveLeft > 0 || n.foes.length ? 1 : 0)); // tamamlanan dalga
-  save.runs++;
+  save.runs++; (save.giris ??= {})[n.site.place] = kuleGirisi(s, n.site.place) + 1;
   s.money += n.loot.money; const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(n.loot.items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
   const prev = save.best[n.site.place] ?? 0; const best = wave > prev; if (best) save.best[n.site.place] = wave;

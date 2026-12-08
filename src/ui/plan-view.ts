@@ -1,5 +1,6 @@
 // Savaş öncesi hazırlık: araziyi oku, zamanı ve giriş noktasını seç, tuzak kur, meşale al.
 // Her seçimin getirdiği avantaj/dezavantaj anında görünür; plan savaşı gerçekten değiştirir.
+import { haritaOf } from "../engine/harita-uret";
 import { _t } from "../i18n";
 import { itemPic } from "./art";
 import type { Config } from "../engine/config";
@@ -7,7 +8,7 @@ import { type GameState, clock, DAY_MINUTES, isNight } from "../engine/state";
 import {
   type Plan, type Scenario, type Unit, type XY, makeScenario, enemySpots, prepOptions, assessPlan, planCost, doPrep, prepDone,
   key, WIND_NAMES, foeWords } from "../engine/combat";
-import { MAPS, MAP_CHARS, TERRAIN, ENEMIES } from "../content/world";
+import { MAP_CHARS, TERRAIN, ENEMIES } from "../content/world";
 import { esc } from "./sketch";
 import { MapRenderer } from "./battle-render";
 import { trapsOwned, owned, structure } from "../engine/engineering";
@@ -17,7 +18,7 @@ const WEATHER_TR = { acik: _t("açık"), yagmur: _t("yağmur"), sis: "sis" } as 
 export function openPlan(cfg: Config, s: GameState, questId: string, title: string, mapId: string, enemyIds: string[],
   onStart: (sc: Scenario, plan: Plan) => void, persist: () => void) {
   const sc = makeScenario(s, mapId, enemyIds, questId);
-  const m = MAPS[mapId];
+  const m = haritaOf(mapId);
   const done = prepDone(s, questId);
   const plan: Plan = { timing: "simdi", start: 0, scout: done.scout, readWind: done.readWind, traps: [], trapTypes: [], torch: false, paid: [] };
   let trapSel = trapsOwned(s)[0]?.id ?? "ilmik_tuzagi";
