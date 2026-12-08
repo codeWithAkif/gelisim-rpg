@@ -40,3 +40,26 @@ test("Vücut'ta ana özellikler görünür, gerisi katlanır; çalışılan öze
   expect(attrShown(cfg, s, "aldatma")).toBe(false);
   s.attrs.aldatma.level += 1; expect(attrShown(cfg, s, "aldatma")).toBe(true);
 });
+
+test("sıra: savaşta zaten görülen zayıf nokta için sonradan \"artık\" denmez", () => {
+  const s = newGame(cfg, 2);
+  crossedThresholds(cfg, s);
+  // Akyele'nin dişi ya da gözlem burnu deftere önceden işlemiş
+  s.journal.kurt = ["burun"];
+  s.attrs.anatomi_hayvan.level = 8;
+  expect(crossedThresholds(cfg, s).map(t => t.id)).not.toContain("zayif_kurt_burun");
+  expect(nextThreshold(cfg, s, "anatomi_hayvan")?.t.id).not.toBe("zayif_kurt_burun");
+});
+
+test("sıra: El işi sayfası açılmadan \"artık yapabilirsin\" denmez; sayfa açılınca söylenir", async () => {
+  const { acik } = await import("../src/engine/unlocks");
+  const s = newGame(cfg, 2);
+  crossedThresholds(cfg, s);
+  expect(acik(s, "elisi")).toBe(false);
+  s.attrs.el_becerisi.level = 11;
+  expect(crossedThresholds(cfg, s).map(t => t.id)).not.toContain("elisi_baslik_dik");
+  s.story.reached.push("t_demir");
+  expect(acik(s, "elisi")).toBe(true);
+  expect(crossedThresholds(cfg, s).map(t => t.id)).toContain("elisi_baslik_dik");
+  expect(crossedThresholds(cfg, s)).toEqual([]);
+});

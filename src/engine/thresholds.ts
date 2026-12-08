@@ -9,12 +9,15 @@ import { STRUCTURES } from "../content/engineering";
 import { itemInfo } from "./inventory";
 import { spellOptions } from "./magic";
 import { SCAV_SHOTS_AT } from "./scavenge";
+import { acik } from "./unlocks";
 
 export interface Threshold {
   id: string;
   need: Record<string, number>;       // hepsi tutmalı
   text: string;                       // "Artık …" cümlesinin devamı
-  visible: (s: GameState) => boolean; // oyuncunun henüz bilemeyeceği şeyler gizli kalır
+  visible: (s: GameState) => boolean; // oyuncunun henüz göremediği şeyler: görünene dek bekler, görününce söylenir
+  /** Oyuncu bunu başka yoldan zaten edindiyse (deftere işlenmiş zayıf nokta): hiç söylenmez. */
+  known?: (s: GameState) => boolean;
 }
 
 let cache: Threshold[] | undefined;
@@ -28,17 +31,20 @@ export function allThresholds(cfg: Config): Threshold[] {
   for (const e of Object.values(ENEMIES)) for (const w of e.weakPoints ?? []) {
     const who = e.species === "insan" ? "insan" : e.anatomyOf ?? e.id; const key = `${who}:${w.id}`;
     if (seen.has(key)) continue; seen.add(key);
+    const page = e.anatomyOf ?? e.id;
     out.push({ id: `zayif_${who}_${w.id}`, need: w.need, visible: always,
+      // savaşta zaten görüyorsan (gözlem, Akyele'nin dişi, nöbet lideri) "artık fark edebilirsin" geç kalmış bir haberdir
+      known: s => !!s.journal?.[page]?.includes(w.id),
       text: _t`${who === "insan" ? _t("bir insanın") : who === "kurt" ? _t("bir kurdun") : _t`bir ${e.name.toLowerCase()}`} zayıf noktasını savaşta fark edebilirsin: ${w.name.toLowerCase()}` });
   }
   for (const c of CRAFTS) if (Object.keys(c.skill).length)
-    out.push({ id: `elisi_${c.id}`, need: c.skill, visible: always, text: _t`kendin yapabilirsin: ${itemInfo(cfg, c.product).name}` });
+    out.push({ id: `elisi_${c.id}`, need: c.skill, visible: s => acik(s, "elisi"), text: _t`kendin yapabilirsin: ${itemInfo(cfg, c.product).name}` });
   for (const d of STRUCTURES) if (Object.keys(d.skill).length)
-    out.push({ id: `yapi_${d.id}`, need: d.skill, visible: s => !d.needsElement || s.knownElements.includes(d.needsElement), text: `kurabilirsin: ${d.name}` });
+    out.push({ id: `yapi_${d.id}`, need: d.skill, visible: s => acik(s, "elisi") && (!d.needsElement || s.knownElements.includes(d.needsElement)), text: _t`kurabilirsin: ${d.name}` });
   for (const sp of cfg.data.spells) if (sp.mastery && (sp.minMastery ?? 0) > 0)
     out.push({ id: `buyu_${sp.id}`, need: { [sp.mastery]: sp.minMastery! }, text: _t`${sp.name} büyüsünü yapabilirsin`,
       visible: s => spellOptions(cfg, { ...s, mana: 999 } as GameState).some(o => o.spell.id === sp.id) });
-  SCAV_SHOTS_AT.forEach((lv, i) => out.push({ id: `harabe_buyu_${i + 2}`, need: { odak: lv }, visible: s => s.knownElements.length > 0,
+  SCAV_SHOTS_AT.forEach((lv, i) => out.push({ id: `harabe_buyu_${i + 2}`, need: { odak: lv }, visible: s => acik(s, "harabe") && s.knownElements.length > 0,
     text: _t`harabede büyüyü üst üste ${i + 2} kez salarsın` }));
   return (cache = out);
 }
@@ -49,6 +55,8 @@ const flag = (id: string) => "esik_" + id;
 /**
  * Yeni aşılan eşikleri işaretler ve döner. Bir kayıtta ilk çağrıldığında o an aşılmış olanları
  * sessizce işaretler (eski kayıt ya da yeni oyun bir yığın bildirimle açılmasın).
+ * Sıra kuralı: oyuncu bir şeyi görmeden "artık yapabilirsin" denmez (görünmeyen eşik, sayfası açılınca söylenir);
+ * zaten başka yoldan edindiği bir şey için de sonradan "artık" denmez (sessizce işaretlenir).
  */
 export function crossedThresholds(cfg: Config, s: GameState): Threshold[] {
   const first = s.story.flags.esik_kuruldu === undefined;
@@ -56,8 +64,10 @@ export function crossedThresholds(cfg: Config, s: GameState): Threshold[] {
   const out: Threshold[] = [];
   for (const t of allThresholds(cfg)) {
     if (s.story.flags[flag(t.id)] !== undefined || !met(s, t)) continue;
+    const known = t.known?.(s) ?? false;
+    if (!first && !known && !t.visible(s)) continue;   // henüz görünmüyor: görününce söylenir
     s.story.flags[flag(t.id)] = s.day;
-    if (!first && t.visible(s)) out.push(t);
+    if (!first && !known) out.push(t);
   }
   return out;
 }
@@ -66,7 +76,7 @@ export function crossedThresholds(cfg: Config, s: GameState): Threshold[] {
 export function nextThreshold(cfg: Config, s: GameState, attr: string): { t: Threshold; at: number } | null {
   let best: { t: Threshold; at: number } | null = null;
   for (const t of allThresholds(cfg)) {
-    const v = t.need[attr]; if (v === undefined || met(s, t) || !t.visible(s)) continue;
+    const v = t.need[attr]; if (v === undefined || met(s, t) || !t.visible(s) || t.known?.(s)) continue;
     if ((s.attrs[attr]?.level ?? 0) >= v) continue;   // bu özellik yetiyor, eksik olan başkası
     if (!best || v < best.at) best = { t, at: v };
   }
