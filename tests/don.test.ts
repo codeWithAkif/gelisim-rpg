@@ -28,6 +28,6 @@ describe("DÖN: dört sahnenin okuduğu tek kural", () => {
   });
   it("final üçüncü seçeneği DÖN bayrağı ister", () => {
     const sec = SCENES.e_final.beats.filter(b => b.t === "sec").pop()!; if (sec.t !== "sec") throw new Error();
-    expect(sec.secenekler.find(o => o.flag === "final_yay")!.gerek).toBe("don_ilk");
+    expect(sec.secenekler.find(o => o.flag === "final_yay")!.gerek).toEqual(["don_ilk", "ikna_tamam"]);   // DÖN çalışmış ve kalabalık inanmış olmalı (engine/final.ts)
   });
 });

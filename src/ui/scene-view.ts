@@ -2,7 +2,7 @@
 // yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnenin kendi sesi. Dokun: satırı tamamla / sonraki.
 // "Geç" sahneyi atlar (ad sorusu, sis oyunu ve açılış kavgası atlanmaz, onlara gelir). Veri: content/scenes.ts.
 import { _t } from "../i18n";
-import { type Scene, type Beat, type Spot, SPEAKERS, sisSides, fill } from "../content/scenes";
+import { type Scene, type Beat, type Spot, SPEAKERS, sisSides, fill, kosul, GEREK_NOT } from "../content/scenes";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
 import { sfx, sceneAmbience, bellCue, stepsBurst, oneShot } from "./feel";
@@ -76,7 +76,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
   /* ---------- seç: dallanan sahne ---------- */
   const choose = (b: Extract<Beat, { t: "sec" }>) => {
     busy = true; tapHint.classList.remove("on");
-    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.prompt)}</p><div class="sc-choices">${b.secenekler.map((o, k) => { const kapali = !!o.gerek && opts.bayrak?.(o.gerek) === false; return `<button class="btn" data-k="${k}" ${kapali ? "disabled" : ""}>${esc(o.ad)}${kapali ? _t(" (önce DÖN'ü çalıştır)") : ""}</button>`; }).join("")}</div></div>`;
+    stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.prompt)}</p><div class="sc-choices">${b.secenekler.map((o, k) => { const eksik = o.gerek ? [o.gerek].flat().filter(g => opts.bayrak?.(g) === false) : []; const kapali = eksik.length > 0; return `<button class="btn" data-k="${k}" ${kapali ? "disabled" : ""}>${esc(o.ad)}${kapali ? ` (${esc(eksik.map(g => GEREK_NOT[g] ?? g).join("; "))})` : ""}</button>`; }).join("")}</div></div>`;
     stage.addEventListener("click", function pick(e) {
       const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]:not([disabled])"); if (!k) return; e.stopPropagation(); stage.removeEventListener("click", pick);
       const o = b.secenekler[+k.dataset.k!]; opts.onChoice?.(o.flag); scene.beats.splice(i + 1, 0, ...o.sonra); busy = false; sfx("page"); next();
@@ -146,6 +146,9 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
     void playKavga(el, { ease: k, oyna: settings().timing, say, speed }).then(iz => { k.bitti(iz); el.classList.remove("kavga"); stage.innerHTML = ""; busy = false; next(); });
   };
 
+  /** koşullu satırlar o an açılır: sahnede az önce yapılan seçim de sayılır */
+  const egerAc = (b: Extract<Beat, { t: "eger" }>) => kosul(b.bayrak, f => opts.bayrak?.(f) ?? false) ? b.beats : b.yoksa ?? [];
+
   function next() {
     if (busy || ended) return;
     if (typing) { clearInterval(typing.timer); typing.node.textContent = typing.full; typing = null; tapHint.classList.add("on"); return; }
@@ -153,6 +156,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
     el.classList.remove("titlecard");
     while (++i < scene.beats.length) {
       const b = scene.beats[i];
+      if (b.t === "eger") { scene.beats.splice(i + 1, 0, ...egerAc(b)); continue; }
       if (b.t === "ses") { sceneAmbience(b.layers); continue; }
       if (b.t === "gorsel") { setArt(b.art, !!b.gece); continue; }
       if (b.t === "tek") { oneShot(b.id, b.vol); continue; }
@@ -174,6 +178,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
       // atla: bir sonraki etkileşime ya da sona (ses ve görsel güncellenir)
       while (++i < scene.beats.length) {
         const b = scene.beats[i];
+        if (b.t === "eger") { scene.beats.splice(i + 1, 0, ...egerAc(b)); continue; }
         if (b.t === "ses") sceneAmbience(b.layers); else if (b.t === "gorsel") setArt(b.art, !!b.gece);
         else if (b.t === "ad") { askName(); return; } else if (b.t === "sec") { choose(b); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
         else if (b.t === "kavga") { kavga(); return; }

@@ -6,6 +6,7 @@ import { Rng } from "./rng";
 import { dayFactor, ledger, financeOpen } from "./finance";
 import { est, heroOf, heroDef, heroStats, gainXp, heroSkill, practice, type Hero } from "./estate";
 import { place, isOpen } from "./travel";
+import { alisCarpan } from "./final";
 import { GOODS, good, TRADE_POSTS, REGION_NAMES, route, CART_CAP, CART_COSTS, PAPERS, paper, FEAST_BONUS, FEAST_COST, type Region } from "../content/trade";
 import { lodgingAt } from "./rest";
 import { yolDoluluk, pusuCarpan, gucCarpan } from "./haydut";
@@ -42,7 +43,7 @@ export function goodValue(s: GameState, r: Region, id: string): number {
   const g = good(id)!; return g.base * g.price[r] * dayFactor(s, TRADE_POSTS[r], "mal:" + id);
 }
 /** Alış: değerin biraz üstü. Satış: biraz altı; aynı maldan çok satınca birim fiyat düşer. */
-export const buyPrice = (s: GameState, r: Region, id: string) => Math.ceil(goodValue(s, r, id) * 1.1 * (hasPaper(s, "lonca") ? 0.9 : 1));
+export const buyPrice = (s: GameState, r: Region, id: string) => Math.ceil(goodValue(s, r, id) * 1.1 * alisCarpan(s, hasPaper(s, "lonca")));   // Lonca üyeliği; final sonrası engine/final.ts
 /** Yolun bu oyuncu için tehlikesi: kendi kervansarayın Karaçam yollarını güvenli kılar. */
 export function routeDanger(s: GameState, a: Region, b: Region): number {
   const r = route(a, b); if (!r) return 0;
