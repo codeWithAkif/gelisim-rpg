@@ -42,8 +42,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   PetType:6, PET_TYPES:12
 - **relics.ts** (41 satır) — Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar. Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
   Relic:7, RELICS:8
-- **scenes.ts** (1242 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
-  MOTTO:7, Voice:9, AmbCue:10, Beat:11, kosul:26, GEREK_NOT:28, acBeats:30, Spot:33, Scene:34, sahneSec:67, SCENES:71, SPEAKERS:1209, sisSides:1229, fill:1241
+- **scenes.ts** (1243 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
+  MOTTO:7, Voice:9, AmbCue:10, Beat:11, kosul:26, GEREK_NOT:28, acBeats:30, Spot:33, Scene:34, sahneSec:67, SCENES:71, SPEAKERS:1210, sisSides:1230, fill:1242
 - **spells.ts** (17 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:7, RELIC_SPELLS:16
 - **story.ts** (245 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
