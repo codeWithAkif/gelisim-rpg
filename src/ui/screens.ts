@@ -19,7 +19,8 @@ import { openSideStories } from "../engine/story";
 import type { Config } from "../engine/config";
 import { type GameState, clock, minutesLeft, minutesToDark, repOf, isNight } from "../engine/state";
 import { DEFERRED_CATEGORIES, lastNight, sinceStart, type GainReport } from "../engine/progression";
-import { questList, npc } from "../engine/quests";
+import { questList, npc, gorevSeti, setIlerleme } from "../engine/quests";
+import { GOREV_SETLERI, type GorevSetId } from "../content/gorev-setleri";
 import { maxHp } from "../engine/combat";
 import { maxMana } from "../engine/derived";
 import { healPower } from "../engine/healing";
@@ -34,7 +35,7 @@ import { fill as fillPet, petType, petMul, moodWord, doing, perksOf, homePets, h
 import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds, isTwoHanded, WEAR_SLOTS, SLOT_NAMES, type GearSlot } from "../engine/gear";
 import { CHAPTERS, ELEMENT_PAGES } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS } from "../content/world";
-import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS } from "./sketch";
+import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
 import { RELICS } from "../content/relics";
 import { REGION_NAMES } from "../content/map";
@@ -45,7 +46,7 @@ import { phase, PHASE_ICONS } from "./daylight";
 import { here, place, activityPlace, activityOpen, activityHere } from "../engine/travel";
 import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
-export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; bodyTab?: string; diyarTab?: string;
+export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
   exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
 
@@ -128,8 +129,9 @@ const STEP_KIND: Record<string, string> = { ana: "Ana hikâye", hikaye: "Yan hik
 export function nextCard(s: GameState): string {
   const n = nextStep(s); if (!n) return "";
   const btn = n.act ? `<button class="btn small ${n.act === "fight" ? "red" : n.act === "show-place" ? "blue" : "primary"}" data-act="${n.act}" data-id="${esc(n.id ?? "")}">${esc(n.button ?? "Git")}</button>` : "";
-  return `<section class="next-card" aria-label="Sıradaki adım"><div class="nc-text"><span class="nc-kind">Sıradaki adım${n.kind ? ` · ${STEP_KIND[n.kind]}` : ""}</span>
-    <b>${esc(n.title)}</b><span class="nc-sub">${esc(n.text)}</span>${n.also ? `<span class="nc-also">Ayrıca · ${STEP_KIND[n.also.kind]}: ${esc(n.also.title)} <i>(isteğe bağlı, Görevler'de)</i></span>` : ""}</div>${btn}</section>`;
+  const sd = n.set ? GOREV_SETLERI[n.set] : null; const ad = n.also?.set ? GOREV_SETLERI[n.also.set] : null;
+  return `<section class="next-card${n.set ? ` set-${n.set}` : ""}" aria-label="Sıradaki adım"${sd ? ` style="--set:${sd.renk}"` : ""}>${n.set ? `<span class="nc-ic">${SET_ICONS[n.set]}</span>` : ""}<div class="nc-text"><span class="nc-kind">Sıradaki adım${sd ? ` · ${esc(sd.ad)}` : n.kind ? ` · ${STEP_KIND[n.kind]}` : ""}</span>
+    <b>${esc(n.title)}</b><span class="nc-sub">${esc(n.text)}</span>${n.also ? `<span class="nc-also">Ayrıca · ${n.also.set ? SET_ICONS[n.also.set] : ""}${esc(ad?.ad ?? STEP_KIND[n.also.kind])}: ${esc(n.also.title)} <i>(isteğe bağlı, Görevler'de)</i></span>` : ""}</div>${btn}</section>`;
 }
 
 /* ---------------- Defter (bilgi) ---------------- */
@@ -436,7 +438,7 @@ function dailyCards(cfg: Config, s: GameState): string {
       : r.here && r.have ? `<button class="btn small primary" data-act="deliver" data-id="${r.def.id}">Ver</button>`
       : r.here ? `<span class="muted tiny">Çantanda yeterince yok.</span>`
       : `<button class="btn small blue" data-act="show-place" data-id="${r.place}">${esc(place(r.place)?.name ?? "")} · haritada göster</button>`;
-    return `<div class="entry${r.done ? " done" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(r.npcName)}</span><span class="kind-chip k-gunluk">Günlük</span></div>
+    return `<div class="entry${r.done ? " done" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(r.npcName)}</span>${setChip("gunluk")}</div>
       <p style="margin:0">"${esc(r.def.text)}"</p><div class="want">${want}</div><div class="row"><span class="rl">${r.def.money} bakır${r.def.gift ? " ve hediye" : ""} · güven</span>${act}</div></div>`;
   }).join("")}<p class="muted tiny" style="margin:0">İstekler her sabah yenilenir.</p></section>`;
 }
@@ -445,14 +447,19 @@ function dailyCards(cfg: Config, s: GameState): string {
 export { questKind, type QuestKind } from "../engine/quests";
 import { questKind, type QuestKind } from "../engine/quests";
 export const KIND_NAMES: Record<QuestKind, string> = { ana: "Ana hikâye", hikaye: "Yan hikâye", yan: "Yan görev" };
-const kindChip = (k: QuestKind) => `<span class="kind-chip k-${k}">${KIND_NAMES[k]}</span>`;
+/** Görevin set etiketi: simge, setin adı; dizilerde kısa tanım ve ilerleme (2/5). */
+export function setChip(set: GorevSetId, ilerleme?: { bitti: number; toplam: number }): string {
+  const d = GOREV_SETLERI[set]; const dizi = set === "gk" || set === "so" || set === "gz";
+  return `<span class="set-chip set-${set}" style="--set:${d.renk}">${SET_ICONS[set]}<b>${esc(d.ad)}</b>${dizi ? `<i>${esc(d.alt)}${ilerleme ? ` · ${ilerleme.bitti}/${ilerleme.toplam}` : ""}</i>` : ""}</span>`;
+}
 
 /** Defter'in Görevler sayfası: açık, biten ve sıradaki işler; günlük istekler. */
 export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): string {
   const left = Math.floor(minutesLeft(s));
   const kindOrder = { ana: 0, hikaye: 1, yan: 2 } as const; const stOrder = { aktif: 0, yeni: 1, kilitli: 2, bitti: 3 } as const;
   const localFirst = (q: { def: { at: string } }) => (PLACES.find(p => p.id === q.def.at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
-  const all = questList(s).sort((a, b) => stOrder[a.status] - stOrder[b.status] || localFirst(a) - localFirst(b) || kindOrder[questKind(a.def)] - kindOrder[questKind(b.def)]);
+  const setF = ui.jobSet && ui.jobSet !== "hepsi" ? ui.jobSet : null;
+  const all = questList(s).filter(q => !setF || gorevSeti(q.def) === setF).sort((a, b) => stOrder[a.status] - stOrder[b.status] || localFirst(a) - localFirst(b) || kindOrder[questKind(a.def)] - kindOrder[questKind(b.def)]);
   const open = all.filter(q => q.status === "aktif" || q.status === "yeni");
   const closed = all.filter(q => q.status === "bitti");
   const next = all.filter(q => q.status === "kilitli");
@@ -471,20 +478,24 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
     const reward = q.status === "bitti"
       ? `<div class="hand green" style="color:var(--green)">Ödül: ${esc(q.def.rewards.note)}</div>`
       : `<div style="font-size:14px" class="muted">${esc(giver?.name ?? "")} · ${esc(imp?.name ?? "")} iş. Ödülü verenin imkânı kadar olur.</div>`;
-    return `<div class="entry"><div class="entry-head"><span class="entry-title">${esc(q.def.title)}</span><span class="entry-meta">${q.status === "bitti" ? "tamamlandı" : q.status === "aktif" ? "üstlendin" : q.status === "kilitli" ? "kilitli" : "yeni"}</span></div>
-      <div class="chips" style="margin:0 0 2px">${kindChip(kind)}</div>
+    const set = gorevSeti(q.def);
+    return `<div class="entry set-entry" style="--set:${GOREV_SETLERI[set].renk}"><div class="entry-head"><span class="entry-title">${SET_ICONS[set]}${esc(q.def.title)}</span><span class="entry-meta">${q.status === "bitti" ? "tamamlandı" : q.status === "aktif" ? "üstlendin" : q.status === "kilitli" ? "kilitli" : "yeni"}</span></div>
+      <div class="chips" style="margin:0 0 2px">${setChip(set, set === "gk" || set === "so" || set === "gz" ? setIlerleme(s, set) : undefined)}</div>
       <div class="person">${personPic(g, 40)}<div><div class="nm" style="font-size:19px">${esc(g.name)}</div><div class="rl">${esc(g.role)}</div></div></div>
       <p style="margin:0">${esc(q.def.text)}</p>${reward}
       ${q.status === "bitti" ? `<div class="row"><button class="btn small" data-act="replay-quest" data-id="${q.def.id}">Tekrar oyna (deneme)</button></div>` : ""}
       ${q.status === "kilitli" ? `<div class="lock">${esc(q.reason ?? "")}</div>` : ""}<div class="row">${action}</div></div>`;
   };
   const tabs: [string, string, number][] = [["acik", "Açık işler", open.length], ["biten", "Biten işler", closed.length], ["sonraki", "Sonraki iş", next.length]];
+  const setler = (["ana", "gk", "so", "gz", "hikaye", "yan"] as GorevSetId[]).filter(id => questList(s).some(q => q.status !== "kilitli" && gorevSeti(q.def) === id));
+  const suzgec = setler.length > 1 ? `<div class="set-filter" role="group" aria-label="Görev seti">${[["hepsi", "Hepsi"] as const, ...setler.map(id => [id, GOREV_SETLERI[id].ad] as const)].map(([id, ad]) =>
+    `<button class="${(ui.jobSet ?? "hepsi") === id ? "on" : ""}" data-act="jobset" data-id="${id}" title="${esc(ad)}" aria-label="${esc(ad)}" style="--set:${id === "hepsi" ? "var(--ink)" : GOREV_SETLERI[id as GorevSetId].renk}">${id === "hepsi" ? "Hepsi" : SET_ICONS[id]}</button>`).join("")}</div>` : "";
   const seg = `<div class="seg" role="tablist">${tabs.map(([id, n, c]) => `<button role="tab" class="${tab === id ? "on" : ""}" data-act="jobtab" data-id="${id}" aria-selected="${tab === id}">${n}${c ? ` <small>${c}</small>` : ""}</button>`).join("")}</div>`;
   const empty = (m: string) => `<p class="muted" style="margin:0">${m}</p>`;
   const body = tab === "biten" ? `<section class="sec">${closed.map(card).join("") || empty("Henüz bitirdiğin bir iş yok.")}</section>`
     : tab === "sonraki" ? `<section class="sec"><p class="muted tiny" style="margin:0">Henüz açılmamış işler. Önce yazan işi bitirince bunlar açılır.</p>${next.map(card).join("") || empty("Bilinen başka iş yok; insanlarla konuştukça yenileri çıkar.")}</section>`
     : `<section class="sec"><p class="muted tiny" style="margin:0">${s.region && s.region !== "taspinar" ? "Önce bulunduğun yerin işleri." : "Önemli iş, veren için değerli bir şey demektir."}</p>${open.map(card).join("") || empty("Şu an açık bir iş yok. Köyü dolaş, insanlarla tanış.")}</section>${dailyCards(cfg, s)}`;
-  return `<section class="sec"><h2>Görevler</h2></section>${seg}${body}`;
+  return `<section class="sec"><h2>Görevler</h2></section>${seg}${suzgec}${body}`;
 }
 
 /** Pazar: Çanta'nın bir sekmesi. Pazarın olduğu yerde alış-satış, değilse en yakın pazara yönlendirme. */

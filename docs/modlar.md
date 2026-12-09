@@ -37,6 +37,11 @@ Her mod için üç soru:
 - Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.
 - Yol azığı (`azik`): iş başka yerde bitiyorsa veren azığı yola çıkarken bir kez verir (Hasan'ın ekmek-peyniri, `mesaj`).
 
+## Görev setleri ve simgeleri
+- Her iş bir sete ait (`content/gorev-setleri.ts`, `engine/quests.ts` `gorevSeti`): Ana hikâye (kırmızı mühür, kıvılcım), Gece Kedileri · hırsızlar (kara kedi), Sarnıç Okulu · büyücüler (mavi damla, rün), Gülizar'ın kardeşi (mühürlü mektup), Yan hikâye (yaprak-tüy), Yan iş (çekiç), Günlük istek (güneş). Simgeler `ui/sketch.ts` `SET_ICONS`.
+- Diziler kimlik önekiyle tanınır (`gk_`, `so_`, `gz_`); dizinin her işi yan hikâyedir (sonu hayati olsa da ana hikâye sayılmaz). Yeni dizi: önek + `GOREV_SETLERI` + simge.
+- Simge Görevler sayfasında (başlık, set etiketi, dizide ilerleme 2/5, set süzgeci), Sıradaki adım kartında ve yer kartındaki iş satırlarında görünür.
+
 ## Harabeler: kolaydan zora, tükenen sandıklar
 
 Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_SITES`). Korudaki dört harabe:

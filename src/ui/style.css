@@ -893,3 +893,23 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .dv-slot.lock { opacity: .25; border-style: dotted; }
 .dv-slot.sel { box-shadow: 0 0 0 3px var(--red); }
 .dv-canvas { width: 100%; max-width: 280px; height: 190px; touch-action: none; border: 2px dashed var(--ink-soft); border-radius: 10px; background: rgba(255,255,255,.4); display: block; margin: 6px auto; }
+
+/* Görev setleri: her setin simgesi ve rengi (content/gorev-setleri.ts, ui/sketch.ts SET_ICONS) */
+.set-ic { width: 22px; height: 22px; flex: none; vertical-align: -5px; }
+.set-chip { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 4px; border: 1.5px solid var(--set); border-radius: 10px 12px 9px 12px; background: var(--paper-2); background: color-mix(in srgb, var(--set) 10%, var(--paper)); line-height: 1.1; }
+.set-chip b { font-family: var(--f-hand); font-size: 16px; color: var(--set); }
+.set-chip i { font-style: normal; font-size: 12px; color: var(--ink-soft); }
+.set-chip.set-ana { background: var(--set); } .set-chip.set-ana b { color: var(--paper); }
+.entry.set-entry { border-left: 4px solid var(--set); }
+.entry.set-entry .entry-title { display: inline-flex; align-items: center; gap: 6px; }
+.entry.set-entry .entry-title .set-ic { width: 26px; height: 26px; }
+.set-filter { display: flex; gap: 6px; padding: 6px 12px 0; flex-wrap: wrap; }
+.set-filter button { min-width: 40px; height: 36px; display: grid; place-items: center; padding: 0 8px; border: 1.5px solid var(--ink-soft); border-radius: 9px 12px 8px 12px; background: var(--paper-2); font-family: var(--f-hand); font-size: 16px; color: var(--ink); cursor: pointer; }
+.set-filter button .set-ic { width: 24px; height: 24px; }
+.set-filter button.on { border-color: var(--set); border-width: 2.5px; background: var(--paper); background: color-mix(in srgb, var(--set) 14%, var(--paper)); }
+.next-card[style*="--set"] { border-color: var(--set); }
+.next-card[style*="--set"] .nc-kind { color: var(--set); }
+.next-card .nc-ic .set-ic { width: 34px; height: 34px; }
+.nc-also .set-ic { width: 16px; height: 16px; vertical-align: -3px; margin-right: 2px; }
+.here-act .set-badge .set-ic { width: 26px; height: 26px; }
+.here-act[style*="--set"] { border-left: 3px solid var(--set); }
