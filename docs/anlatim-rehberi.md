@@ -10,8 +10,14 @@ Kurgunun kaynağı `docs/hikaye-omurgasi.md`: kim neyi saklıyor, okur neyi hang
 
 - **Birinci tekil şahıs, bir iç sesle.** Anlatıcı oyuncunun kendisi ve bir şey istiyor: annesini bulmak, neden gittiğini sormak.
   Her büyük sahnede en az bir iç ses satırı olsun ("Annem bunu kaç yaşında öğrendi? Bana neden öğretmedi?"). Annenin cümleleri onun el yazısıyla (ayrı biçim).
-- **Kısa cümle, değişen ritim.** Bir satır telefonda en çok iki satır. Ama hepsi aynı uzunlukta olmasın: kısa satır vurur,
-  arada bir uzun ve nefesli satır dinlendirir. Aynı kalıpla biten sahneler ("Sert biri. Ama ekmeği sıcaktı.") yan yana gelmesin.
+- **Roman dili: bağlı, nefesli cümle.** Anlatı satırı özet değil, an yaşatır. Algı, hareket ve düşünce tek cümlede akar;
+  Türkçenin bağlama ekleri (-ken, -ip, -erek, -dığında, -dıkça, -ince), virgül ve noktalı virgül kullanılır.
+  "Gözümü açtım. Başımda yaşlı bir yüz." değil: "Gözümü açtığımda sırtımın altında soğuk bir taş vardı; başucuma çömelmiş yaşlı bir adam feneri yüzüme tutmuş…"
+  Her sahnede anlatı satırlarının çoğu bu türden olsun; kısa satır yalnız vurmak için, seyrek gelir ("Gelmedi.").
+- **Uzunluk ekrana göre.** Bir vuruş telefonda resmin alt yarısını geçmesin: anlatı satırı en çok ~220 karakter
+  (`tests/scenes.test.ts` denetler). Daha uzun düşünceyi iki vuruşa böl, ama cümleyi özete indirme.
+- **Konuşma kişinin sesiyle.** Roman dili anlatıcı içindir; konuşanlar kendi gibi konuşur (Hasan kısa, köy dilinde).
+- **Kalıpla bitirme.** Sahne ya da satır hazır bir vecizeyle kapanmaz ("Sert biri. Ama ekmeği sıcaktı."); bir görüntüyle ya da soruyla kapanır.
 - **Göster, sonuç çıkarma.** "Korktum" yerine "Hasan sabaha kadar fenerini söndürmedi." İpucundan sonra anlatıcı sonucu söylemez
   ("Isı yok olmaz. Bir yere gider." gibi satırlar yok); sonucu okur çıkarır ya da bir karakter yarısını söyler.
 - **Her sahne bir şeyi değiştirir.** Bir ilişki, bir bilgi ya da bir karar. Soru bırakmak tek başına yetmez.

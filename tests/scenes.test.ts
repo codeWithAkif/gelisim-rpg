@@ -72,3 +72,10 @@ test("sahneler oyun kılavuzu değil: menü yolu ve kural açıklaması sahnede 
   for (const m of CHAPTERS.flatMap(c => c.milestones).filter(m => m.scene)) expect(m.text.includes("→"), `${m.id}: menü yolu text yerine not'ta olmalı`).toBe(false);
   for (const id of ["t_gece", "kivilcim", "mektup"]) expect(b1.milestones.find(m => m.id === id)!.not, id).toBeTruthy();
 });
+
+test("sahne satırı telefonda resmin yarısını kapatmaz: anlatı, konuşma ve inceleme metni en çok 220 karakter (docs/anlatim-rehberi.md)", () => {
+  for (const [id, sc] of Object.entries(SCENES)) for (const b of tum(sc.beats)) {
+    const yazi = b.t === "metin" || b.t === "soz" ? [b.text] : b.t === "incele" ? b.spots.map(x => x.text) : [];
+    for (const y of yazi) expect(y.length, `${id}: ${y.slice(0, 40)}…`).toBeLessThanOrEqual(220);
+  }
+});
