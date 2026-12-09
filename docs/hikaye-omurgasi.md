@@ -105,5 +105,6 @@ Her dizi kendi içinde başlar, bir yerde kıvrılır, biter ve bir kadim eşya 
 | Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Çalınan kor taşları ısı vermez, çeker; ambarın kapısını Kedilere Lonca'nın kendisi açmış | Taşlar Ocak hesabının parçası: ısı yoksuldan çekilip yukarı gider; aracının defterinde Taşpınar'daki sayımcının payı | Kedi pençesi |
 | Sarnıç Okulu (büyücüler okulu) | Karaçam sarnıcı → Ardıç Kül mahallesi | Muhbir en sevilen öğrenci Toprak; ona para veren adam "en soğuk elleri" arıyor | Sungur açık hesabı (oyuncuyu) arıyor; Toprak oyuncuyu da söylemiş | Derya'nın tebeşiri |
 | Gülizar'ın kardeşi | Ayazkale, kule içinden sonra | Ilgaz donarak değil okla ölmüş; okçu Lonca'nın gümrükçüsü | Lonca annenin mektuplarını yıllarca durdurmuş; on bir mektup oyuncuya yazılmış | Annenin mektupları |
+| Ahitler (taslak, `docs/ahitler.md`) | Bölüm 1'den final sonrasına, her bölümde iki-üç ahit | Bütün kadim büyüleri tek kişi, ilk Ölçer Temür yapmış; sevdiği Ilgın hâlâ kuzeyde Kış'a ninni söylüyor | Temür'ün ateş ahdi: ateş yalnız verileni yakar; Ocak bu ahdi bozunca Kış uyanır, kışlar uzar | Her ahit bir kadim güç büyüsü; sonunda Ölçülmez |
 
 Seçimler (`YAN_SECIM`): gk_durust/gk_casus, gk_derya/gk_selim, so_alev/so_birak, so_affet/so_kov. Kazanç ve dostluk verir, bir kez işlenir.
