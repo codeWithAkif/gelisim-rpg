@@ -61,8 +61,9 @@ export function istekler(): Istek[] {
 }
 
 const bolgesi = (place: string) => PLACES.find(p => p.id === place)?.region;
-/** Bölümün görevleri: işin yeri o bölgede, tekrarlanmayan. */
-export const bolumGorevleri = (b: Bolum) => QUESTS.filter(q => !q.repeatable && bolgesi(q.at) === b.bolge);
+/** Bölümün görevleri: işin yeri o bölgede, tekrarlanmayan. Ahitler (ah_) sayılmaz: bölüme değil büyünün kullanımına
+ *  bağlı açılır, bölümler boyunca yayılır ve para işi değildir (docs/ahitler.md). */
+export const bolumGorevleri = (b: Bolum) => QUESTS.filter(q => !q.repeatable && !q.id.startsWith("ah_") && bolgesi(q.at) === b.bolge);
 const kadar = (s: GameState, gorev: number) => { for (const g of GOREVLER) if (g.no <= gorev && !s.story.reached.includes(g.tas)) s.story.reached.push(g.tas); };
 
 /** Bir para işinin ortalaması (bakır): harabe ve nöbet botla gerçekten oynanır; buluntular yarı değerinden satılır. Önbellekli. */

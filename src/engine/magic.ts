@@ -30,6 +30,13 @@ export const SPELL_FX: Record<string, Fx> = {
   sarmasik: { root: 2, tur: "sarmasik" },
   karga_surusu: { blind: 2, tur: "karga" },
   yer_kiliclari: { stun: 1, tur: "kilic" },
+  gol_uyanisi: { push: 2, tur: "su" },
+  suru_hucumu: { push: 2, stun: 1, tur: "ruzgar" },
+  firtina_yagmuru: { chain: true },
+  dagin_ofkesi: { ignite: true, stun: 1 },
+  ahdin_alevi: { ignite: true },
+  kis_ninnisi: { slow: 4, tur: "buz" },
+  olculmez: { chain: true, ignite: true, slow: 2, stun: 1 },
 };
 // sentezden çıkan büyülerin etkileri
 Object.assign(SPELL_FX, synthSpells().fx);

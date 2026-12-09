@@ -8,6 +8,9 @@ export interface Boya { tur: string; x: number; y: number; r: number; t0: number
 export const BOYALI = new Set(["buz", "su", "kaya", "ruzgar", "perde", "camur", "sarmasik", "karga", "kilic"]);
 /** Kadim büyüler: atılmaz, hedefin yerinde belirir (sarmaşık ve kılıç yerden çıkar, karga sürüsü gökten iner). */
 export const YERINDE = new Set(["sarmasik", "karga", "kilic"]);
+/** Ahdi tamamlanan kadim büyü türleri (engine/ahit.ts tamamTurler): görünüşleri değişir. Dört sahne de buradan okur. */
+export const AHIT_TAMAM = new Set<string>();
+export function ahitGorunus(turler: string[]) { AHIT_TAMAM.clear(); for (const t of turler) AHIT_TAMAM.add(t); }
 export const boyaSure = (tur: string) => tur === "perde" ? PERDE.sure * 1000 : tur === "sarmasik" ? 1500 : tur === "camur" ? 1300 : tur === "karga" ? 1200 : tur === "kilic" ? 950 : tur === "ruzgar" ? 850 : tur === "kaya" ? 800 : 700;
 const rnd = (seed: number, i: number) => { const j = Math.sin(seed * 12.9898 + i * 78.233) * 43758.5453; return j - Math.floor(j); };
 const rgba = (hex: string, a: number) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
@@ -167,6 +170,10 @@ function sarmasik(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) 
   g.strokeStyle = rgba(renk.koyu, 0.5); g.lineWidth = 1.4;
   for (let i = 0; i < 5; i++) { const a = rnd(b.seed, i) * Math.PI * 2, L = r * grow * (0.5 + rnd(b.seed, i + 5) * 0.5);
     g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a + 0.5) * L * 0.6, y + Math.sin(a + 0.5) * L * 0.25, x + Math.cos(a) * L, y + Math.sin(a) * L * 0.42); g.stroke(); }
+  // ahit tamam: ardıç "tut ama sıkma" demişti; halkanın içi ılık bir ışıkla dolar
+  const ahit = AHIT_TAMAM.has("sarmasik");
+  if (ahit) { const gl = g.createRadialGradient(x, y - r * 0.15, 0, x, y - r * 0.15, r * 0.6 * grow + 1); gl.addColorStop(0, "rgba(255,236,170,.55)"); gl.addColorStop(1, "rgba(255,236,170,0)");
+    g.fillStyle = gl; g.beginPath(); g.ellipse(x, y - r * 0.15, r * 0.6 * grow + 1, r * 0.32 * grow + 1, 0, 0, Math.PI * 2); g.fill(); }
   // dolanan halka
   g.strokeStyle = renk.ana; g.lineWidth = 2.4; g.beginPath(); g.ellipse(x, y - r * 0.15, r * 0.45 * grow, r * 0.18 * grow, 0, Math.PI * 0.1, Math.PI * (0.1 + 1.9 * grow)); g.stroke();
   const N = 6;
@@ -178,6 +185,8 @@ function sarmasik(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) 
     g.strokeStyle = renk.ana; g.lineWidth = 1.8; g.stroke();
     // uçta kıvrım
     g.beginPath(); g.arc(tx + r * 0.06, ty, r * 0.07 * grow, Math.PI, Math.PI * 2.6); g.stroke();
+    if (ahit && grow >= 1) { g.fillStyle = "#F4E7B8"; for (let j = 0; j < 4; j++) { const a2 = j * Math.PI / 2 + now / 900; g.beginPath(); g.arc(tx + Math.cos(a2) * 2.2, ty + Math.sin(a2) * 2.2, 1.6, 0, Math.PI * 2); g.fill(); }
+      g.fillStyle = "#C98F2E"; g.beginPath(); g.arc(tx, ty, 1.2, 0, Math.PI * 2); g.fill(); }
     // yapraklar
     for (let j = 1; j <= 2; j++) { const u = j / 3; const lx = bx + (tx - bx) * u + (j % 2 ? -1 : 1) * r * 0.08, ly = by + (ty - by) * u;
       g.save(); g.translate(lx, ly); g.rotate((j % 2 ? -0.7 : 0.7)); g.fillStyle = renk.acik; g.strokeStyle = renk.koyu; g.lineWidth = 0.9;
@@ -192,10 +201,12 @@ function karga(g: CanvasRenderingContext2D, b: Boya, k: number, now: number) {
   const N = 11;
   for (let i = 0; i < N; i++) {
     const a = (i / N) * Math.PI * 2 + k * 7 * (i % 2 ? 1 : -0.8) + rnd(b.seed, i);
-    const rr = r * (0.35 + rnd(b.seed, i + 20) * 0.5); const hgt = r * (0.5 + rnd(b.seed, i + 40) * 0.5) + dive * r * 3;
+    const ak = i === 0, bas = ak && AHIT_TAMAM.has("karga");
+    const rr = bas ? r * 0.25 : r * (0.35 + rnd(b.seed, i + 20) * 0.5); const hgt = (bas ? r * 1.1 : r * (0.5 + rnd(b.seed, i + 40) * 0.5)) + dive * r * 3;
     const bx = x + Math.cos(a) * rr, by = y - hgt + Math.sin(a) * rr * 0.45;
-    const flap = Math.sin(now / 55 + i * 1.7); const w = r * 0.16, dir = Math.cos(a + Math.PI / 2) > 0 ? 1 : -1;
+    const flap = Math.sin(now / 55 + i * 1.7); const w = r * (bas ? 0.24 : 0.16), dir = Math.cos(a + Math.PI / 2) > 0 ? 1 : -1;
     g.globalAlpha = inA * outA; g.strokeStyle = renk.koyu; g.lineWidth = 2.2;
+    if (ak) { g.strokeStyle = "#F4EFE4"; g.lineWidth = bas ? 3 : 2.4; g.beginPath(); g.moveTo(bx - w, by - w * 0.6 * flap); g.quadraticCurveTo(bx - w * 0.4, by - w * 0.2, bx, by); g.quadraticCurveTo(bx + w * 0.4, by - w * 0.2, bx + w, by - w * 0.6 * flap); g.stroke(); g.strokeStyle = renk.koyu; g.lineWidth = 1; }
     g.beginPath(); g.moveTo(bx - w, by - w * 0.6 * flap); g.quadraticCurveTo(bx - w * 0.4, by - w * 0.2, bx, by); g.quadraticCurveTo(bx + w * 0.4, by - w * 0.2, bx + w, by - w * 0.6 * flap); g.stroke();
     g.fillStyle = renk.koyu; g.beginPath(); g.ellipse(bx + dir * w * 0.15, by + 1, w * 0.3, w * 0.18, 0, 0, Math.PI * 2); g.fill();
   }
@@ -221,6 +232,9 @@ function kilic(g: CanvasRenderingContext2D, b: Boya, k: number) {
     g.beginPath(); g.moveTo(px - w, py); g.lineTo(px - w, py - h * 0.82); g.lineTo(px, py - h); g.lineTo(px + w, py - h * 0.82); g.lineTo(px + w, py); g.closePath(); g.fill(); g.stroke();
     g.strokeStyle = "rgba(255,255,255,.85)"; g.lineWidth = 1; g.beginPath(); g.moveTo(px - w * 0.3, py - 1); g.lineTo(px - w * 0.3, py - h * 0.8); g.stroke();
     g.strokeStyle = renk.koyu; g.beginPath(); g.moveTo(px, py); g.lineTo(px, py - h * 0.85); g.stroke();
+    if (AHIT_TAMAM.has("kilic") && up > 0.6) { const gy = py - h * 0.04; g.strokeStyle = "#7A5A2A"; g.lineWidth = 2.6; g.beginPath(); g.moveTo(px - w * 2.1, gy); g.lineTo(px + w * 2.1, gy); g.stroke();
+      g.strokeStyle = renk.koyu; g.lineWidth = 1; g.beginPath(); g.moveTo(px - w * 2.1, gy); g.lineTo(px + w * 2.1, gy); g.stroke();
+      if (kk > 0.25 && kk < 0.5) { g.strokeStyle = "rgba(255,248,220,.9)"; g.lineWidth = 1.2; const tx = px, ty = py - h; for (let j = 0; j < 4; j++) { const a = j * Math.PI / 2 + Math.PI / 4; g.beginPath(); g.moveTo(tx + Math.cos(a) * 2, ty + Math.sin(a) * 2); g.lineTo(tx + Math.cos(a) * 6, ty + Math.sin(a) * 6); g.stroke(); } } }
     // savrulan toprak parçaları
     if (kk < 0.35) { g.fillStyle = "rgba(90,66,40,.8)"; for (let j = 0; j < 3; j++) { const a = -Math.PI / 2 + (rnd(b.seed, i * 3 + j) - 0.5) * 2; const d = sz * kk * 3;
       g.beginPath(); g.arc(px + Math.cos(a) * d, py - w + Math.sin(a) * d + d * d / (sz * 2), 1.6, 0, Math.PI * 2); g.fill(); } }

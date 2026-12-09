@@ -5,6 +5,7 @@ import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { spellSequence } from "./synthesis";
 import { dovmeBuyu, dovmeEslesme } from "./tattoo";
+import { ahitGuc } from "./ahit";
 
 export const ESIK = [0, 10, 30, 70];            // Sv1..Sv4 için gereken puan
 export const SV_MAX = 4;
@@ -39,7 +40,8 @@ export const buyuSv = (s: GameState, id: string) => svOf(buyuPuan(s, id));
 /** Seviyenin açtığı yetenekler (Sv2'den başlar). */
 export const acikYetenek = (s: GameState, id: string): Yetenek[] => yetenekler(id).slice(0, buyuSv(s, id) - 1).map(y => y.id);
 export const yetenekVar = (s: GameState, id: string, y: Yetenek) => acikYetenek(s, id).includes(y);
-export const buyuGuc = (s: GameState, id: string) => (1 + SV_GUC * (buyuSv(s, id) - 1)) * dovmeBuyu(s, id);
+/** Büyünün gücü: seviyesi, dövmesi ve tamamlanan ahdi (engine/ahit.ts). */
+export const buyuGuc = (s: GameState, id: string) => (1 + SV_GUC * (buyuSv(s, id) - 1)) * dovmeBuyu(s, id) * ahitGuc(s, id);
 export const buyuDolma = (s: GameState, id: string) => 1 - SV_DOLMA * (buyuSv(s, id) - 1);
 /** Bir atış kaydeder; temiz çizim (kalite ≥ 0,8) çift puan. Seviye atlarsa bekleyen kartlara yazar. */
 export function buyuKaydet(s: GameState, id: string, kalite?: number, adet = 1): number | undefined {

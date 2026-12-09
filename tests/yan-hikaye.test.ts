@@ -34,12 +34,13 @@ test("Gece Kedileri, Sarnıç Okulu ve Gülizar'ın kardeşi baştan sona oynan�
   const s0 = newGame(cfg, 11); s0.introDone = true; expect(questList(s0).some(q => q.def.id === "gk_kese")).toBe(false);
   for (const id of ["gk_kese", "gk_sinav", "gk_ambar", "gk_soguk", "gk_son"]) finish(s, id);
   expect(s.relics).toContain("kedi_pencesi");
-  for (const id of ["so_ders", "so_melek", "so_baskin", "so_toprak", "so_tasima"]) finish(s, id);
+  for (const id of ["so_ders", "so_sicak", "so_melek", "so_baskin", "so_toprak", "so_ocak", "so_tasima"]) finish(s, id);
   expect(s.relics).toContain("derya_tebesiri");
   for (const id of ["gz_gecit", "gz_ok", "gz_mektup"]) finish(s, id);
   expect(s.relics).toContain("annenin_mektuplari");
-  for (const m of yanSayfalar) expect(s.story.reached, m.id).toContain(m.id);
-  expect(YAN_QUESTS.every(q => (s.quests[q.id]?.count ?? 0) > 0)).toBe(true);
+  // Ahitler kendi testinde oynanır (tests/ahitler.test.ts).
+  for (const m of yanSayfalar.filter(m => !m.id.startsWith("ah_"))) expect(s.story.reached, m.id).toContain(m.id);
+  expect(YAN_QUESTS.filter(q => !q.id.startsWith("ah_")).every(q => (s.quests[q.id]?.count ?? 0) > 0)).toBe(true);
 });
 
 test("yan seçimler bir kez işlenir ve dostluğu değiştirir", () => {
