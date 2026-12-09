@@ -56,7 +56,7 @@ export const TASPINAR_QUESTS: QuestDef[] = [
   Q("t_demir", "t_degirmen", { title: _t("Lonca'nın iğneleri"), giverNpc: "kemal", at: "demirhane", minutes: 90, doneText: _t("Körüğü çevir"),
     text: _t("Demirci Kemal Lonca'nın siparişine yetişemiyor; körüğü tek başına çevirmek zor. Öğleden sonra körüğü çevir."),
     rewards: { items: { deri: 1 }, money: 4, note: _t("Kemal silahını taşa vurup biledi: \"Kör demir kurdu güldürür. Fena değilsin.\"") },
-    afterText: _t("Kemal sayımcı için dövme iğnesi döküyor. Boş kolumu gördü: \"Pazar günü kolunu sar. Yanık de.\"") }),
+    afterText: _t("Kemal ocağın başında sayımcı için dövme iğnesi döküyordu; boş kolumu görünce elindeki çekici indirdi: \"Pazar günü kolunu sar. Yanık de.\"") }),
   Q("t_boya", "t_demir", { requires: ["b_agil"], teslim: true, title: _t("Mor mürekkep"), giverNpc: "nuri", at: "koru", minutes: 60, doneText: _t("Çiçek topla"),
     text: _t("Ressam Nuri mürekkep için mor çiçek istiyor. Koruda ve dere kenarında topla."),
     rewards: { items: { elma: 2 }, money: 3, note: _t("Nuri çiçeklere uzun uzun baktı: \"Tam aradığım renk.\"") },
@@ -96,7 +96,7 @@ export const TASPINAR_QUESTS: QuestDef[] = [
   Q("t_hazirlik", "kopek", { title: _t("Kazık yontmak"), giverNpc: "kemal", at: "demirhane", minutes: 90, doneText: _t("Kazık yont"),
     text: _t("Akyele'nin inine gitmeden önce Kemal'in yonttuğu kazıkları al ve ucunu sivrilt."),
     rewards: { items: { ip: 1 }, money: 4, note: _t("Kemal kazıkları bir demete bağladı, yanına bir deri kolluk koydu: \"Dönersen anlatırsın.\"") },
-    afterText: _t("Kemal sana deri bir kolluk verdi: \"Mürekkep üç gün durur. Deri ömür boyu. Çırak olabilirsin. Önce dön.\"") }),
+    afterText: _t("Kemal sana deri bir kolluk uzattı: \"Mürekkep üç gün durur. Deri ömür boyu. Çırak olabilirsin. Önce dön.\"") }),
   // Kurt baskınları: köy işlerinin arasında, yeni hazırlığı hemen sınayan kısa savaşlar (engine/hazirlik.ts BASKINLAR). Sıradaki iş baskından sonra açılır.
   Q("b_kapi", "t_firin", { title: _t("Fırının kapısı"), giverNpc: "fadime", at: "koy_meydani", minutes: 60, night: true, battle: { enemies: ["kurt", "kurt"], map: "patika" },
     text: _t("Gece biri fırının kapısını tırmalıyor. Fadime közü harlamış, seni çağırıyor: iki kurt meydana kadar inmiş."),

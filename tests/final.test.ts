@@ -41,7 +41,7 @@ describe("kanıtlar finali değiştirir", () => {
     expect(son.t === "sec" && son.secenekler.find(o => o.flag === "final_yay")!.gerek).toEqual(["don_ilk", "ikna_tamam"]);
     const inan = metinler(acBeats(SCENES.e_final.beats, f => f === "ikna_tamam")).join(" ");
     const inanma = metinler(acBeats(SCENES.e_final.beats, () => false)).join(" ");
-    expect(inan).toMatch(/kılıcını yere bıraktı/); expect(inanma).not.toMatch(/kılıcını yere bıraktı/); expect(inanma).toMatch(/Demeyişleri onun yanındaydı/);
+    expect(inan).toMatch(/kılıcını yere bıraktı/); expect(inanma).not.toMatch(/kılıcını yere bıraktı/); expect(inanma).toMatch(/demeyişleri, onun yanındaydı/);
   });
   it("her doğru kanıt sonrasında bir satır ve bir kural bırakır; Kül Ana'nın dostluğu bir kez artar", () => {
     for (const id of ["e_sonra_ertele", "e_sonra_hesap", "e_sonra_yay"]) {
