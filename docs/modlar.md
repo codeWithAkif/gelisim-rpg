@@ -365,6 +365,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
 | Nişan önizlemesi | her sahnede | atılan büyüde ok ve düşeceği yer; duvarda çizgi |
+| Kadim büyüler | `content/spells.ts` `KADIM_KIND` (nöbet, harabe), `engine/magic.ts` `SPELL_FX` (altıgen, barikat) | sarmaşık, karga, kılıç yerinde belirir; ahitlerin yeni yedi büyüsü var olan türü kullanır (su, rüzgâr, şimşek, ateş, buz) ve o türün kuralıyla atılır ya da düşer. Ahdi tamamlanan büyü 1,25 kat güçlü (`engine/ahit.ts`), görünüşü `ui/spell-paint.ts` `AHIT_TAMAM` |
 
 Yeni büyü ya da mekanik eklerken: önce bu tabloya bak, dört sahneyi de tara, ortak yere koy, her sahne için test yaz.
 Tek sahnede yapılan bir şey tutarsızlıktır; sonradan düzeltmek eklemekten pahalıdır.

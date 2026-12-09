@@ -1,8 +1,10 @@
 // Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar.
 //  Gece Kedileri (Karaçam, hırsızlar loncası): yoksula kor taşı çalan hırsızlar; taşlar mahalleyi daha çok üşütür,
 //    ambarın kapısını onlara açan Lonca'nın kendisidir. Defterde Yaren'in hanı ve sayımcının payı çıkar.
-//  Sarnıç Okulu (Karaçam → Ardıç, büyücüler okulu): Derya dövmesiz çocuklara rün öğretir. Muhbir en sevilen öğrencidir;
-//    ona para veren adam "en soğuk elleri" arıyordur: Sungur'un açık hesap araması.
+//  Sarnıç Okulu (Karaçam → Ardıç, büyücüler okulu): Derya dövmesiz çocuklara yanmış Temür Evi'nden kalan ödev defteriyle
+//    rün öğretir; sarnıç sıcaktır, çünkü dibinde Derya'nın Sungur'un eski ödevinden kurduğu, yukarıdaki evlerden ısı çeken
+//    gizli bir ocak vardır. Muhbir Toprak'ın donan ninesinin evi de onun üstündedir. Okul sonunda Temür Evi'ne taşınır.
+//  Ahitler (content/ahitler.ts): ilk Ölçer Temür'ün dokuz ahdi; eşya görevle bulunur, büyü kullanılınca hikâyesi açılır.
 //  Gülizar'ın kardeşi (Ayazkale): geçitte donan Ilgaz okla vurulmuş; arabasında annemin bana yazdığı on bir mektup.
 // Kurgu: docs/hikaye-omurgasi.md. Yazım: docs/anlatim-rehberi.md. Yalnız tür alır (döngüsel bağımlılık olmasın).
 import { _t } from "../i18n";

@@ -290,6 +290,8 @@ const setSvg = (d: string) => `<svg class="set-ic" viewBox="0 0 24 24" aria-hidd
 export const SET_ICONS: Record<string, string> = {
   // ana hikâye: kırmızı mühür, içinde kıvılcım (Bölüm 1: Kıvılcım)
   ana: setSvg('<path d="M12 2.5l2.2 1.6 2.7-.3 1.1 2.5 2.4 1.3-.4 2.7 1.4 2.3-1.9 1.9.1 2.7-2.6.8-1.4 2.3-2.6-.8-2.4 1.4-1.9-1.9-2.7.1-.6-2.7-2.3-1.4.9-2.5-1-2.5 2.2-1.5.3-2.7 2.7-.4 1.5-2.3z" fill="#9E3423"/><path d="M12 7c.4 2 2.6 3 2.6 5.6A2.6 2.6 0 0 1 12 15.3a2.6 2.6 0 0 1-2.6-2.7c0-1.3.8-2 1.3-2.6.2 1 .8 1.4 1.1 1.4C11.6 10 11.4 8.6 12 7z" fill="#F2C14E" stroke="#5A1A10" stroke-width="1"/>'),
+  // Ahitler (ilk Ölçer'in kadim büyüleri): mor mühür üstünde terazi, altında tutan iki el
+  ah: setSvg('<circle cx="12" cy="12" r="9.5" fill="#5B3A6E"/><path d="M12 5.5v11M7 8h10M7 8l-2.2 4.6h4.4zM17 8l-2.2 4.6h4.4z" fill="none" stroke="#F2E3C0" stroke-width="1.2"/><path d="M4.8 12.6a2.2 1.2 0 0 0 4.4 0M14.8 12.6a2.2 1.2 0 0 0 4.4 0" fill="#F2C14E" stroke="#F2E3C0" stroke-width=".9"/><path d="M8.5 19.5c1.2-1.4 2.2-2 3.5-2s2.3.6 3.5 2" fill="none" stroke="#F2E3C0" stroke-width="1.2"/>'),
   // Gece Kedileri (hırsızlar loncası): kara kedi başı, sarı gözler
   gk: setSvg('<path d="M4.5 20.5V10L5.8 3.5l4 4.2h4.4l4-4.2 1.3 6.5v10.5z" fill="#3B3340"/><path d="M8 12.8c.8-.7 1.8-.7 2.4 0-.6.8-1.6.8-2.4 0zM13.6 12.8c.6-.7 1.6-.7 2.4 0-.8.8-1.8.8-2.4 0z" fill="#F2C14E" stroke="#F2C14E" stroke-width=".8"/><path d="M11.3 15.6h1.4l-.7.8z" fill="#C98F8F" stroke="none"/><path d="M3 15.5l4 .6M3.5 18l3.6-.6M21 15.5l-4 .6M20.5 18l-3.6-.6" stroke="#8C8292" stroke-width=".9"/>'),
   // Sarnıç Okulu (büyücüler): mavi su damlası, içinde parlayan rün

@@ -83,6 +83,8 @@ import { playScene } from "./scene-view";
 import { hasRelic, grantRelic } from "../engine/relics";
 import { SCENES, sahneSec } from "../content/scenes";
 import { buyuResimleriCiz } from "./buyu-resim";
+import { ahitGorunus } from "./spell-paint";
+import { tamamTurler } from "../engine/ahit";
 import { CHAPTERS } from "../content/story";
 import { crossedThresholds } from "../engine/thresholds";
 
@@ -128,7 +130,7 @@ export function startApp(root: HTMLElement) {
   function render(keepScroll = true) {
     syncTabs();
     const y = main.scrollTop;
-    applyDaylight(s.minute); syncAmbience();
+    applyDaylight(s.minute); syncAmbience(); ahitGorunus(tamamTurler(s));
     root.querySelector("#statusSlot")!.innerHTML = statusBar(cfg, s);
     if (mapApi) { mapState = mapApi.state(); mapApi = undefined; }
     main.classList.toggle("map-mode", tab === "harita");

@@ -38,8 +38,8 @@ Dokuz ahit ve bir boş sayfa. Her ahit bir **güç büyüsü** verir; sonlara do
 |---|---|---|---|---|---|---|---|
 | 1 | Kara tüy | Kargalar | Taşpınar, uçurumdaki karga yuvası (1) | Yayladaki kuru ağaç (1–2) | Karga sürüsü (var) | Hava | Kargaların dostlarının gözünü koruması |
 | 2 | Yaşlı ardıç kökü | En yaşlı ardıç | Koru (1) | Koru ve Ardıç (2–4) | Sarmaşık bağı (var) | Toprak | Kırk gece avuçta tutulan tohum |
-| 3 | Göl taşı | Kuruyan göl | Karaçam'ın kuzeyindeki göl yatağı (2) | Aynı yer, bent kalıntısı (2) | Göl uyanışı | Su | Bendin yıkıldığı gün yükselen su |
-| 4 | Paslı kabza | Geçidi tutan bölük | Karaçam ile geçit arasındaki taş tabya (2) | Tabya ve Ayazkale (2–3) | Yerden kılıçlar (var) | Toprak | Yeraltındaki bölüğün selam durması |
+| 3 | Göl taşı | Kuruyan göl | Taşpınar, değirmenin yukarısındaki göl yatağı (2) | Aynı yer, bent kalıntısı (2) | Göl uyanışı | Su | Bendin yıkıldığı gün yükselen su |
+| 4 | Paslı kabza | Geçidi tutan bölük | Geçit yolundaki taş tabya (2) | Tabya ve Ayazkale (2–3) | Yerden kılıçlar (var) | Toprak | Yeraltındaki bölüğün selam durması |
 | 5 | Kurt dişi | Kurtlar | Geçidin kurt inleri (3) | Geçit köyü (3) | Sürü hücumu | Toprak + hava | Sürünün bir çocuğu evine taşıdığı gece |
 | 6 | Gök çivisi | Fırtına | Ayazkale'nin üstündeki tepe (3) | Aynı tepe (3) | Fırtına yağmuru | Şimşek + hava | Serbest kalan fırtınanın sevinci |
 | 7 | Dağ yüreği | Dağ | Ayazkale'nin eski madenleri (3) | Madenci köyü (3–4) | Dağın öfkesi | Toprak + ateş | Çöküş günü dağın öfkesi |
@@ -98,7 +98,7 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 ## 3. Göl taşı: Ilgın
 
-**Bulmak.** Karaçam'ın kuzeyinde kurumuş bir göl yatağı. Her yıl aynı gece, kurumuş dipten bir kadın sesinin duyulduğu söylenir. Oyuncu o gece oraya gider; ses bir yöne çağırır, dipte uyuyan şeyler uyanır. Sesin kesildiği yerde, yosun tutmuş, hâlâ ıslak bir taş. Taş avuçta hiç kurumaz.
+**Bulmak.** Taşpınar'da, değirmenin yukarısında kurumuş bir göl yatağı. Her yıl aynı gece, kurumuş dipten bir kadın sesinin duyulduğu söylenir. Oyuncu o gece oraya gider; ses bir yöne çağırır, dipte uyuyan şeyler uyanır. Sesin kesildiği yerde, yosun tutmuş, hâlâ ıslak bir taş. Taş avuçta hiç kurumaz.
 
 **Kullanmak.** Su sütunu her yükselişte bir an, sanki bir şeyi dinler gibi durur.
 
@@ -115,7 +115,7 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 ## 4. Paslı kabza: yüz kırk üç gün
 
-**Bulmak.** Karaçam ile geçit arasında, yolcuların uğramadığı yıkık bir taş tabya. Söylenti: geceleri orada demirin şarkı söylediği, otun bin yıldır bitmediği. Oyuncu tabyanın içine iner; yeraltında kemerli bir dehliz, eski siperler, ve oyuncuyu düşman sanıp saldıran zırhlı gölgeler. En dipte, bir taşın içine saplı, kırık kılıcından yalnızca kabzası kalmış bir silah. Kabzayı çekince gölgeler durur, bir an oyuncuya bakar, kaybolur.
+**Bulmak.** Geçide çıkan yolun kenarında, yolcuların uğramadığı yıkık bir taş tabya. Söylenti: geceleri orada demirin şarkı söylediği, otun bin yıldır bitmediği. Oyuncu tabyanın içine iner; yeraltında kemerli bir dehliz, eski siperler, ve oyuncuyu düşman sanıp saldıran zırhlı gölgeler. En dipte, bir taşın içine saplı, kırık kılıcından yalnızca kabzası kalmış bir silah. Kabzayı çekince gölgeler durur, bir an oyuncuya bakar, kaybolur.
 
 **Kullanmak.** Kabzanın içinde yüz kırk üç çentik var. Kılıçlar her çıkışta bir an oyuncuya doğru eğilir. Kılıçlardan birinin üstünde, ancak yakından okunan bir ad: "Tuğrul".
 
@@ -234,7 +234,17 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 3. Kurt dişi ve Dağ yüreği.
 4. İlk kor (ana hikâyenin Bölüm 4'üyle birlikte), sonra final sonrası Ilgın'ın saç teli ve boş sayfa.
 
+## Kodda
+
+- İçerik `src/content/ahitler.ts` (AHITLER, görevler, sayfalar, sahneler); kural `src/engine/ahit.ts`.
+- Bulma görevi bir bölüm taşından sonra açılır; hikâye görevleri `ah_<id>_cagri` sayfasından sonra, yani eşya elde ve büyünün
+  kullanım puanı (`buyuPuan`) `AHIT_ESIK` = 8 olunca. Son görev bitince ahit tamamdır: büyü `AHIT_GUC` = 1,25 kat güçlenir
+  (`buyugelisim.ts buyuGuc`), kılıç, karga ve sarmaşığın görünüşü değişir (`ui/spell-paint.ts AHIT_TAMAM`).
+- Yeni yedi büyü var olan türleri kullanır (su, rüzgâr, şimşek, ateş, buz); dört sahnede o türün kuralıyla çalışır
+  (`content/spells.ts KADIM_KIND`, `engine/magic.ts SPELL_FX`).
+- Defterde "Ahitler" sayfası; görev listesinde "Ahitler" seti (`ah_` öneki). Para akışı hesabı ahit görevlerini saymaz.
+- Test: `tests/ahitler.test.ts` bütün ahitleri baştan sona oynar.
+
 ## Açık kararlar
 
 - Söz Evi bugün hâlâ var mı? Lonca'nın içinde, ezberi saklayan bir kol olarak yaşıyor olabilir. (Öneri: Cilt 2'ye bırak.)
-- Sayılar (mana, hasar, süre, kullanım eşiği) dengeyle birlikte koda geçerken belirlenecek.

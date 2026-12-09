@@ -42,6 +42,8 @@ import { besinYazi, bugunBesin } from "../engine/besin";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
 import { RELICS } from "../content/relics";
+import { AHITLER } from "../content/ahitler";
+import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
 import { COLLECTIBLES, COLL_KIND_NAMES, type CollKind } from "../content/explore";
@@ -141,6 +143,21 @@ export function nextCard(s: GameState): string {
 }
 
 /* ---------------- Defter (bilgi) ---------------- */
+/** Defterin Ahitler sayfası: ilk Ölçer Temür'ün ahitleri. Bulunan eşyanın büyüsü, kullanılınca çağrısı, öğrenilince karşı tarafı ve sözü. */
+function ahitlerPage(cfg: Config, s: GameState): string {
+  const say = ahitSayac(s);
+  const satir = AHITLER.filter(a => !a.bosSayfa || ahitBulundu(s, a)).map(a => {
+    if (!ahitBulundu(s, a)) return `<div class="page-sheet ahit-yok"><div class="ttl">?</div><p class="muted tiny" style="margin:0">${_t("Bu sayfa boş; ahdin nişanı henüz bulunmadı.")}</p></div>`;
+    const buyu = esc(cfg.spell.get(a.buyu)?.name ?? a.buyu);
+    if (a.bosSayfa) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${_t("Karşı tarafı yazılmamış bir ahit. Mürekkebi hâlâ ıslak.")}</p><p class="tiny" style="margin:0">${buyu}</p><p class="hand red" style="margin:0">${_t("Hâlâ yazıyor mu acaba?")}</p></div>`;
+    const durum = ahitTamam(s, a) ? `<p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand green tiny" style="margin:0">${_t("Ahit tamam: büyü güçlendi.")}</p>`
+      : ahitCagri(s, a) ? `<p class="hand" style="margin:0">${_t("Eşya çağırıyor. Hikâyesi Görevler'de.")}</p>`
+      : `<p class="muted tiny" style="margin:0">${_t("Büyüyü kullandıkça eşya sana hikâyesini anlatmaya başlar.")}</p>`;
+    return `<div class="page-sheet" style="border-left-color:#5B3A6E"><div class="ttl">${esc(a.ad)} · <span class="tiny">${buyu}</span></div>${durum}</div>`;
+  }).join("");
+  return `<section class="sec"><h2>${_t("Ahitler")}</h2><p class="muted tiny" style="margin:0">${_t`İlk Ölçer Temür'ün ahitleri: ${say.bulunan}/${say.toplam} bulundu, ${say.tamam} tamam.`}</p>${satir}</section>`;
+}
+
 export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = {}): string {
   const rep = Math.floor(repOf(s, s.region, "taninirlik"));
   const region = s.region ?? "taspinar";
@@ -171,6 +188,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   if (yerSayisi(s) > 0) pages.push({ title: _t("Dövmeler"), html: dovmePage(s, ui) });
   if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
   if (relics.length) pages.push({ title: _t("Kadim"), html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
+  if (AHITLER.some(a => ahitBulundu(s, a))) pages.push({ title: _t("Ahitler"), html: ahitlerPage(cfg, s) });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
       ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
@@ -517,7 +535,7 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
       ${q.status === "kilitli" ? `<div class="lock">${esc(q.reason ?? "")}</div>` : ""}<div class="row">${action}</div></div>`;
   };
   const tabs: [string, string, number][] = [["acik", _t("Açık işler"), open.length], ["biten", _t("Biten işler"), closed.length], ["sonraki", _t("Sonraki iş"), next.length]];
-  const setler = (["ana", "gk", "so", "gz", "hikaye", "yan"] as GorevSetId[]).filter(id => questList(s).some(q => q.status !== "kilitli" && gorevSeti(q.def) === id));
+  const setler = (["ana", "ah", "gk", "so", "gz", "hikaye", "yan"] as GorevSetId[]).filter(id => questList(s).some(q => q.status !== "kilitli" && gorevSeti(q.def) === id));
   const suzgec = setler.length > 1 ? `<div class="set-filter" role="group" aria-label="${_t("Görev seti")}">${[["hepsi", _t("Hepsi")] as const, ...setler.map(id => [id, GOREV_SETLERI[id].ad] as const)].map(([id, ad]) =>
     `<button class="${(ui.jobSet ?? "hepsi") === id ? "on" : ""}" data-act="jobset" data-id="${id}" title="${esc(ad)}" aria-label="${esc(ad)}" style="--set:${id === "hepsi" ? "var(--ink)" : GOREV_SETLERI[id as GorevSetId].renk}">${id === "hepsi" ? esc(ad) : SET_ICONS[id]}</button>`).join("")}</div>` : "";
   const seg = `<div class="seg" role="tablist">${tabs.map(([id, n, c]) => `<button role="tab" class="${tab === id ? "on" : ""}" data-act="jobtab" data-id="${id}" aria-selected="${tab === id}">${n}${c ? ` <small>${c}</small>` : ""}</button>`).join("")}</div>`;
