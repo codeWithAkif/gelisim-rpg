@@ -5,7 +5,8 @@ import { barikatAcik, BARIKAT_KILIT } from "./encounter";
 import { isaretlerAt, okunabilir } from "./okuma";
 import type { Config } from "./config";
 import type { GameState } from "./state";
-import { barikatYapildi, questList, npc, questKind, KIND_ORDER } from "./quests";
+import { barikatYapildi, questList, npc, questKind, KIND_ORDER, gorevSeti, adimSeti } from "./quests";
+import type { GorevSetId } from "../content/gorev-setleri";
 import { minutesLeft } from "./state";
 import { canSearch, dailyRequests } from "./explore";
 import { activityPlace, place } from "./travel";
@@ -33,17 +34,18 @@ import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_
 export interface PlaceAction {
   act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
+  set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
 /** Bulunduğun yerde yapılabilecekler, önem sırasıyla. */
 export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceAction[] {
   const out: PlaceAction[] = [];
   const qs = questList(s);
   for (const q of qs) if (q.status === "aktif" && q.def.at === placeId)
-    out.push({ disabled: q.def.id === "t_barikat" && !barikatYapildi(s) ? _t("Önce El işi'nden kazık barikatı yap") : undefined, act: q.def.battle || q.def.siege ? "fight" : "walk", id: q.def.id, label: q.def.siege ? _t`Savun: ${q.def.title}` : q.def.battle ? _t`Savaş: ${q.def.title}` : `${q.def.doneText ?? _t("Yap")}: ${q.def.title}`, sub: q.def.siege ? _t("Dalga dalga saldırı; önce barikat kurarsın.") : q.def.battle ? _t("Göğüs göğüse, barikat ya da gizlenerek.") : `${q.def.minutes} dk`, primary: true });
+    out.push({ disabled: q.def.id === "t_barikat" && !barikatYapildi(s) ? _t("Önce El işi'nden kazık barikatı yap") : undefined, act: q.def.battle || q.def.siege ? "fight" : "walk", set: gorevSeti(q.def), id: q.def.id, label: q.def.siege ? _t`Savun: ${q.def.title}` : q.def.battle ? _t`Savaş: ${q.def.title}` : `${q.def.doneText ?? _t("Yap")}: ${q.def.title}`, sub: q.def.siege ? _t("Dalga dalga saldırı; önce barikat kurarsın.") : q.def.battle ? _t("Göğüs göğüse, barikat ya da gizlenerek.") : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
-    out.push({ act: "accept", id: q.def.id, label: _t`İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
+    out.push({ act: "accept", set: gorevSeti(q.def), id: q.def.id, label: _t`İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
   if (acik(s, "istek")) for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
-    out.push({ act: "deliver", id: r.def.id, label: _t`${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : _t("Çantanda yeterince yok") });
+    out.push({ act: "deliver", set: "gunluk", id: r.def.id, label: _t`${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : _t("Çantanda yeterince yok") });
   if (FINDS[placeId] && acik(s, "kesif")) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: _t`Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
   if (MARKETS[placeId]) out.push({ act: "market", id: placeId, label: MARKETS[placeId].name, sub: "Al, sat" });
   // kervan ticareti: ticaret yerinde yük alıp kervan yollarsın
@@ -105,16 +107,16 @@ export function nextHint(s: GameState): PlaceAction | null {
 }
 
 /** Defter'in üstündeki "Sıradaki adım": tek cümle ve tek düğme. */
-export interface NextStep { title: string; text: string; act?: PlaceAction["act"]; id?: string; button?: string; kind?: "ana" | "hikaye" | "yan" | "uyku";
+export interface NextStep { title: string; text: string; act?: PlaceAction["act"]; id?: string; button?: string; kind?: "ana" | "hikaye" | "yan" | "uyku"; set?: GorevSetId;
   /** Aynı anda süren ikinci iplik (ör. ana hedefin yanında yan hikâye): kafa karışmasın diye adıyla gösterilir. */
-  also?: { title: string; kind: "ana" | "hikaye" | "yan" } }
+  also?: { title: string; kind: "ana" | "hikaye" | "yan"; set?: GorevSetId } }
 export function nextStep(s: GameState): NextStep | null {
   const r = stepCore(s);
   // ana iş gösterilirken süren bir yan hikâye varsa kartın altında adıyla anılır
   if (r && r.kind === "ana" && !r.also) {
     const side = questList(s).find(v => (v.status === "aktif" || v.status === "yeni") && questKind(v.def) === "hikaye" && v.def.title !== r.title);
-    if (side) r.also = { title: side.def.title, kind: "hikaye" };
-    else { const ss = openSideStories(s)[0]; if (ss) r.also = { title: ss.title, kind: "hikaye" }; }
+    if (side) r.also = { title: side.def.title, kind: "hikaye", set: gorevSeti(side.def) };
+    else { const ss = openSideStories(s)[0]; if (ss) r.also = { title: ss.title, kind: "hikaye", set: adimSeti(ss) }; }
   }
   return r;
 }
@@ -124,7 +126,7 @@ function stepCore(s: GameState): NextStep | null {
   // teslim bekleyen iş: önce işi verene dön, ödülünü al
   const tz = (s.teslim ?? []).map(t => QUESTS.find(q => q.id === t.id)).find(d => d && NPC_PLACE[d.giverNpc] && NPC_PLACE[d.giverNpc] !== s.location);
   if (tz && !s.journey) { const g = npc(tz.giverNpc), yer = NPC_PLACE[tz.giverNpc];
-    return { title: tz.title, text: _t`İş bitti. ${g.name} ödülünü verecek: ${place(yer)?.name ?? ""} tarafına dön.`, act: "show-place", id: yer, button: _t("Haritada göster"), kind: questKind(tz) }; }
+    return { title: tz.title, text: _t`İş bitti. ${g.name} ödülünü verecek: ${place(yer)?.name ?? ""} tarafına dön.`, act: "show-place", id: yer, button: _t("Haritada göster"), kind: questKind(tz), set: gorevSeti(tz) }; }
   const local = (at: string) => (place(at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
   const open = questList(s).filter(q => q.status === "aktif" || q.status === "yeni")
     .sort((a, b) => (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1) || KIND_ORDER[questKind(a.def)] - KIND_ORDER[questKind(b.def)] || local(a.def.at) - local(b.def.at));
@@ -132,28 +134,28 @@ function stepCore(s: GameState): NextStep | null {
   const m0 = nextMilestone(s);
   const side = open.find(v => questKind(v.def) !== "ana");
   if (m0?.go && !s.journey && !open.some(v => questKind(v.def) === "ana"))
-    return { title: m0.title, text: m0.hint, act: m0.go.act, id: m0.go.id, button: m0.go.button, kind: "ana",
-      also: side ? { title: side.def.title, kind: questKind(side.def) } : undefined };
+    return { title: m0.title, text: m0.hint, act: m0.go.act, id: m0.go.id, button: m0.go.button, kind: "ana", set: adimSeti(m0),
+      also: side ? { title: side.def.title, kind: questKind(side.def), set: gorevSeti(side.def) } : undefined };
   const q = open[0];
   if (q) {
-    const kind = questKind(q.def); const giverAt = NPC_PLACE[q.def.giverNpc]; const g = npc(q.def.giverNpc);
-    if (s.journey) return { title: q.def.title, text: _t`Yoldasın: ${place(s.journey.to)?.name ?? ""} tarafına gidiyorsun.`, kind };
+    const kind = questKind(q.def), set = gorevSeti(q.def); const giverAt = NPC_PLACE[q.def.giverNpc]; const g = npc(q.def.giverNpc);
+    if (s.journey) return { title: q.def.title, text: _t`Yoldasın: ${place(s.journey.to)?.name ?? ""} tarafına gidiyorsun.`, kind, set };
     if (q.status === "yeni") return giverAt === s.location
-      ? { title: q.def.title, text: _t`${g.name} burada. İşi üstlen.`, act: "accept", id: q.def.id, button: _t("Üstlen"), kind }
-      : { title: q.def.title, text: _t`${g.name} ile konuş: ${place(giverAt)?.name ?? ""}.`, act: "show-place", id: giverAt, button: _t("Haritada göster"), kind };
+      ? { title: q.def.title, text: _t`${g.name} burada. İşi üstlen.`, act: "accept", id: q.def.id, button: _t("Üstlen"), kind, set }
+      : { title: q.def.title, text: _t`${g.name} ile konuş: ${place(giverAt)?.name ?? ""}.`, act: "show-place", id: giverAt, button: _t("Haritada göster"), kind, set };
     // parayla alınan belge gerekiyorsa önce o
     if (q.def.needPaper && !hasPaper(s, q.def.needPaper)) { const pp = paper(q.def.needPaper)!;
       return s.money >= pp.cost
-        ? { title: _t`Önce: ${pp.name}`, text: _t`${pp.seller} satıyor (${pp.cost} bakır): ${place(pp.place)?.name ?? ""}.`, act: s.location === pp.place ? "paper" : "show-place", id: s.location === pp.place ? pp.id : pp.place, button: s.location === pp.place ? _t("Satın al") : _t("Haritada göster"), kind }
-        : { title: _t`Önce: ${pp.name}`, text: _t`${pp.cost} bakır gerekir; cebinde ${s.money} var. Kervanla ticaret yap, adamlarını işe yolla.`, act: "show-place", id: pp.place, button: _t("Kâtibi göster"), kind }; }
-    if (q.def.at !== s.location) return { title: q.def.title, text: _t`${place(q.def.at)?.name ?? ""} tarafına git.`, act: "show-place", id: q.def.at, button: _t("Haritada göster"), kind };
+        ? { title: _t`Önce: ${pp.name}`, text: _t`${pp.seller} satıyor (${pp.cost} bakır): ${place(pp.place)?.name ?? ""}.`, act: s.location === pp.place ? "paper" : "show-place", id: s.location === pp.place ? pp.id : pp.place, button: s.location === pp.place ? _t("Satın al") : _t("Haritada göster"), kind, set }
+        : { title: _t`Önce: ${pp.name}`, text: _t`${pp.cost} bakır gerekir; cebinde ${s.money} var. Kervanla ticaret yap, adamlarını işe yolla.`, act: "show-place", id: pp.place, button: _t("Kâtibi göster"), kind, set }; }
+    if (q.def.at !== s.location) return { title: q.def.title, text: _t`${place(q.def.at)?.name ?? ""} tarafına git.`, act: "show-place", id: q.def.at, button: _t("Haritada göster"), kind, set };
     if (q.def.id === "t_barikat" && !barikatYapildi(s))
-      return { title: q.def.title, text: _t("Önce kazık barikatı yap: Çanta → El işi. Veli malzemeyi verdi; kurtlara yaptığın kadar barikatla girersin."), kind };
+      return { title: q.def.title, text: _t("Önce kazık barikatı yap: Çanta → El işi. Veli malzemeyi verdi; kurtlara yaptığın kadar barikatla girersin."), kind, set };
     const fight = !!(q.def.battle || q.def.siege);
     return { title: q.def.title, text: fight ? (q.def.siege ? _t("Buradasın. Savunmaya hazırlan.") : _t("Buradasın. Savaşa hazırlan.")) : _t`Buradasın. ${q.def.doneText ?? _t("İşi yap")} (${q.def.minutes} dk).`,
-      act: fight ? "fight" : "walk", id: q.def.id, button: fight ? _t("Hazırlan") : (q.def.doneText ?? _t("Yap")), kind };
+      act: fight ? "fight" : "walk", id: q.def.id, button: fight ? _t("Hazırlan") : (q.def.doneText ?? _t("Yap")), kind, set };
   }
   const m = m0;
-  if (m?.go && !s.journey) return { title: m.title, text: m.hint, act: m.go.act, id: m.go.id, button: m.go.button, kind: "ana" };
+  if (m?.go && !s.journey) return { title: m.title, text: m.hint, act: m.go.act, id: m.go.id, button: m.go.button, kind: "ana", set: adimSeti(m) };
   return m ? { title: m.title, text: m.hint ?? _t("Defterin bir sonraki sayfası seni bekliyor.") } : null;
 }

@@ -18,6 +18,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   CollKind:5, Collectible:6, COLLECTIBLES:12, COLL_KIND_NAMES:30, Find:33, FINDS:34, RelicFind:44, RELIC_FINDS:45, FINDS_PER_DAY:50, SEARCH_MINUTES:51, RequestDef:54, REQUESTS:55, REQUESTS_PER_DAY:66
 - **gear.ts** (88 satır) — Giyim ve silah kuşamı: hangi eşya nereye takılır, ne kadar korur, neyi güçlendirir. Baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), 
   WearPart:7, GearMeta:8, GEAR:18, GEAR_CRAFTS:76
+- **gorev-setleri.ts** (19 satır) — Görev setleri: hangi hikâyeyi takip ettiğin bir bakışta anlaşılsın. Her setin adı, kısa tanımı ve rengi; simgesi ui/sketch.ts SET_ICONS. Yan hikâye dizileri (ya
+  GorevSetId:4, GorevSeti:5, GOREV_SETLERI:6, DIZI_ONEK:16, diziOf:18
 - **guides.ts** (44 satır) — İlk girişte kısa öğütler: barikat, gizlenme, harabe ve Ölçer işi. Sayfa sayfa gösterilir, bir kez. Kim söylüyor, hangi portreyle. Savaştaki adım adım dersler (H
   Guide:4, GUIDES:5
 - **hunt.ts** (10 satır) — Av: hikâyeden bağımsız, istediğin zaman çıkıp yabanda dövüşmek (altıgen savaş, barikat ya da gizlenme). Yalnız vahşi yerlerde; her sefer biraz zaman ve enerji a
@@ -63,8 +65,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
 
 ## src/engine
 
-- **actions.ts** (160 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
-  PlaceAction:33, placeActions:38, nextHint:98, NextStep:108, nextStep:111
+- **actions.ts** (162 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+  PlaceAction:34, placeActions:40, nextHint:100, NextStep:110, nextStep:113
 - **at.ts** (43 satır) — At: pahalı alınır, her gece yem ister. Atla yolculuk kısa sürer ve az yorar; basılan kervana yalnız atlı yetişir. Yemsiz kalan at önce koşmaz, sonra kaçar. Saf 
   AtDurum:8, atVar:9, atHazir:11, atAlabilir:13, atAl:20, atSat:26, atGece:34, atHiz:42
 - **bag.ts** (184 satır) — Çevre büyüsü: ısı bağları. Saf kural dosyası (DOM yok); dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur. Fikir: çevreden çekilen g
@@ -133,8 +135,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   SPELL_FX:20, baseElements:39, hexRange:45, hexArea:46, SpellOption:49, spellOptions:51, areaHexes:76, SpellPreview:82, previewSpell:83, castSpell:112, failedCast:209, kilitliBuyular:216, kilitliHtml:219, BAG_MENZIL_HEX:225, hexDugumler:228, hexDugumAt:240, hexBagKur:245, hexBagDenetle:249
 - **minioyun.ts** (94 satır) — İşe göre küçük oyunların saf kuralları (DOM yok): kütük yarma, iz sürme, yavaş yaklaşma, denge. Çizim ve dokunma ui/minigame.ts içinde; burada puan ve adım kura
   Nokta:4, Kutuk:8, BUDAK_R:9, kutukUret:11, YarmaNeden:17, yarmaPuani:19, IzTur:40, IZ_BENZER:42, Catal:44, catallar:45, izPuani:53, Yaklas:58, YAKLAS:59, yaklasBasla:60, yaklasAdim:62, yaklasPuani:76, Denge:79, DENGE:80, dengeBasla:81, dengeAdim:83, dengePuani:93
-- **nobet.ts** (744 satır)
-  NFIELD:35, TOWER:36, NobetSite:40, NOBET_SITES:42, nobetSite:48, NobetSave:51, nobetSave:53, OK_STOK:59, OK_YARDIM:61, kuleGirisi:63, okStok:64, okYardimi:65, StatId:68, ATIS_TAVAN:70, HASAR_ADIM:73, buyuHasar:75, STAT_NAMES:76, upgradeCost:77, Card:80, CARDS:81, NFoe:110, Shot:111, NFx:112, Nobet:120, Bar:149, Trap:150, BAR_LEN:151, createNobet:153, statValue:173, buyUpgrade:174, availableCards:184, rerollCards:207, canCallWave:217, callWave:218, SUPPLIES:223, useSupply:224, pickCard:228, placePet:250, petGuard:255, SpellKind:257 … (+35)
+- **nobet.ts** (748 satır)
+  NFIELD:35, TOWER:36, NobetSite:40, NOBET_SITES:42, nobetSite:48, NobetSave:51, nobetSave:53, OK_STOK:59, OK_YARDIM:61, kuleGirisi:63, okStok:64, okYardimi:65, StatId:68, ATIS_TAVAN:70, atisTavanda:72, HASAR_ADIM:75, buyuHasar:77, STAT_NAMES:78, upgradeCost:79, Card:82, CARDS:83, NFoe:112, Shot:113, NFx:114, Nobet:122, Bar:152, Trap:153, BAR_LEN:154, createNobet:156, statValue:176, buyUpgrade:177, availableCards:187, rerollCards:210, canCallWave:220, callWave:221, SUPPLIES:226, useSupply:227, pickCard:231, placePet:253, petGuard:258 … (+36)
 - **notlar.ts** (14 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:8, notListesi:13
 - **okuma.ts** (24 satır) — Dünyayı okuma: bulunduğun yerdeki rün işaretini okursun. Maddeleri bilmiyorsan okuyamazsın. Saf TS.
@@ -145,8 +147,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Pet:9, petType:11, fill:14, companion:18, homePets:19, homeSlots:21, petMul:25, moodWord:29, perksOf:30, doing:32, tickPets:42, Act:57, feed:58, caress:69, play:76, rename:87, canAdopt:93, adopt:101, swapWithHome:109, sendHome:116, release:123
 - **progression.ts** (147 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
   DEFERRED_CATEGORIES:15, GainReport:18, applyGain:21, ActivityCheck:37, canDoActivity:39, ActivityResult:62, doActivity:65, realUse:83, summarize:91, SleepReport:97, sleep:101, lastNight:132, sinceStart:134, eat:139
-- **quests.ts** (134 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
-  npc:16, QuestView:18, questList:19, barikatYapildi:33, acceptQuest:35, RewardReport:51, completeQuest:52, teslimGerek:74, teslimBurada:78, teslimEt:82, isEnerji:112, walkQuest:114, itemName:128, QuestKind:131, questKind:132, KIND_ORDER:133
+- **quests.ts** (144 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
+  npc:17, QuestView:19, questList:20, barikatYapildi:34, acceptQuest:36, RewardReport:52, completeQuest:53, teslimGerek:75, teslimBurada:79, teslimEt:83, isEnerji:113, walkQuest:115, itemName:129, QuestKind:132, questKind:134, gorevSeti:136, adimSeti:138, setIlerleme:140, KIND_ORDER:143
 - **relics.ts** (23 satır) — Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
   hasRelic:8, grantRelic:10
 - **rest.ts** (116 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
@@ -218,7 +220,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (926 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (927 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:94
 - **art.ts** (62 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, structPic:29, motherPic:35, placePic:41, spriteHtml:50, petArt:55
@@ -252,14 +254,14 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   KazikRenk:3, kazikCiz:12
 - **lightning.ts** (81 satır) — Şimşek efekti: kırılan ana hat + dallar, üç katman parlama, vuruş patlaması, kıvılcım. Geometri saf ve tohumludur (test edilir); çizim canvas'a eklemeli (lighte
   Pt:3, Bolt:4, bolt:16, chain:29, skyBolt:35, BoltFx:37, boltLife:40, drawBolt:42, Impact:51, impact:52, drawImpact:55, chainFx:69, skyFx:75
-- **map-view.ts** (292 satır) — Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
-  MapHooks:99, mountMap:108
+- **map-view.ts** (293 satır) — Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
+  MapHooks:100, mountMap:109
 - **minigame.ts** (927 satır) — Mini oyunlar: çalışma oturumunda "odak turu". Her iş kendine benzer bir oyunla oynanır (~20 sn), sonuç 0–1. Kolaylık (ease) karakterin becerisinden gelir: pence
   MiniOpts:20, playMini:872
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
   availableTracks:11, playMusic:36
-- **nobet-view.ts** (550 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:34, openNobet:67, openNobetHub:549
+- **nobet-view.ts** (556 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:34, openNobet:67, openNobetHub:555
 - **olcer-view.ts** (87 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:13, openOlcer:86
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
@@ -270,8 +272,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:125, openScavHub:673
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (701 satır)
-  UiState:52, gainList:59, Vital:69, vitals:70, Alert:81, alerts:82, DARK_WARN_MIN:95, timeNote:97, statusBar:106, nextCard:132, defterScreen:140, vucutScreen:263, cantaScreen:296, calisScreen:379, sessionSheet:425, KIND_NAMES:475, gorevlerPage:479, pazarSection:533, runeSvg:604
+- **screens.ts** (714 satır)
+  UiState:53, gainList:60, Vital:70, vitals:71, Alert:82, alerts:83, DARK_WARN_MIN:96, timeNote:98, statusBar:107, nextCard:133, defterScreen:144, vucutScreen:267, cantaScreen:300, calisScreen:383, sessionSheet:429, KIND_NAMES:479, setChip:481, gorevlerPage:487, pazarSection:546, runeSvg:617
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).
@@ -280,8 +282,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Settings:3, BoolSetting:4, settings:9, saveSettings:14, applySettings:15, animScale:19, dilSec:27
 - **siege-view.ts** (354 satır)
   openSiege:353
-- **sketch.ts** (287 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
-  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, humanSketch:90, bodySketch:112, ICONS:161, itemIcon:173, VITAL_ICONS:239, ACT_ICONS:250, STRUCT_ICONS:281
+- **sketch.ts** (306 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
+  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, humanSketch:90, bodySketch:112, ICONS:161, itemIcon:173, VITAL_ICONS:239, ACT_ICONS:250, STRUCT_ICONS:281, SET_ICONS:290
 - **spell-paint.ts** (259 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
   Boya:6, BOYALI:8, YERINDE:10, boyaSure:11, boyaEkle:15, boyaCiz:19, Ucus:122, UCUS:124, ucusSure:125, ucusEkle:128, ucusNokta:133, ucusCiz:137
 - **stealth-view.ts** (192 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi

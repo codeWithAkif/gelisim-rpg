@@ -221,7 +221,7 @@ export function startApp(root: HTMLElement) {
     return true;
   }
   /** Çalışırken yalnız bakmak serbest; bir şey yapmak (yola çıkmak, savaşmak, uyumak...) bitmesini bekler. */
-  const VIEW_ONLY = new Set(["pick", "bagpage", "bodytab", "invtab", "diyartab", "jobtab", "show-place", "back-map", "study", "menu", "market"]);
+  const VIEW_ONLY = new Set(["pick", "bagpage", "bodytab", "invtab", "diyartab", "jobtab", "jobset", "show-place", "back-map", "study", "menu", "market"]);
   function busy(): boolean {
     if (!s.session) return false;
     toast(_t("Çalışıyorsun. Bitmesini bekle ya da çalışmayı açıp yarıda bırak.")); sfx("bad"); return true;
@@ -524,6 +524,7 @@ export function startApp(root: HTMLElement) {
       }
       case "back-map": tab = "harita"; sfx("page"); render(false); break;
       case "jobtab": ui.jobTab = id as UiState["jobTab"]; sfx("page"); render(false); break;
+      case "jobset": ui.jobSet = id; sfx("tap"); render(false); break;
       case "deliver": {
         const r = deliverRequest(cfg, s, id);
         if (!r.ok) { toast(r.reason ?? ""); break; }

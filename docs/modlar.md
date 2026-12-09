@@ -76,6 +76,11 @@ Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri se
 - Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.
 - Yol azığı (`azik`): iş başka yerde bitiyorsa veren azığı yola çıkarken bir kez verir (Hasan'ın ekmek-peyniri, `mesaj`).
 
+## Görev setleri ve simgeleri
+- Her iş bir sete ait (`content/gorev-setleri.ts`, `engine/quests.ts` `gorevSeti`): Ana hikâye (kırmızı mühür, kıvılcım), Gece Kedileri · hırsızlar (kara kedi), Sarnıç Okulu · büyücüler (mavi damla, rün), Gülizar'ın kardeşi (mühürlü mektup), Yan hikâye (yaprak-tüy), Yan iş (çekiç), Günlük istek (güneş). Simgeler `ui/sketch.ts` `SET_ICONS`.
+- Diziler kimlik önekiyle tanınır (`gk_`, `so_`, `gz_`); dizinin her işi yan hikâyedir (sonu hayati olsa da ana hikâye sayılmaz). Yeni dizi: önek + `GOREV_SETLERI` + simge.
+- Simge Görevler sayfasında (başlık, set etiketi, dizide ilerleme 2/5, set süzgeci), Sıradaki adım kartında ve yer kartındaki iş satırlarında görünür.
+
 ## Harabeler: kolaydan zora, tükenen sandıklar
 
 Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_SITES`). Korudaki dört harabe:
@@ -145,6 +150,8 @@ Uzun dayanmanın karşılığı (güç değil, gelişim, bilgi, ün ve para):
 - Bir kulede ilk kez 10, 20, 30. dalgayı geçmek o bölgede tanınırlık ve güven verir (bir kez).
 - Kese dalgayla belirgin büyür (yaylada 30 dalga ≈ 100 bakır; handa iki katı).
 
+- **Kurulum molası:** nöbette bir yapı (barikat, tuzak) seçince zaman durur (`Nobet.insa`); dalga sürerken de kurulur, geri alınır. "Devam" ya da seçili yapıya yeniden dokunmak oyunu sürdürür.
+- **Atış hızı tavanı görünür:** tavana (`ATIS_TAVAN`) varınca yükseltme düğmesi "en hızlı" yazar ve kapanır (`atisTavanda`); önceden açık görünüp basınca hiçbir şey olmuyordu.
 ## Barikat hazırlık ister (akif'in kuralı)
 Barikat yalnız düşmana sen gittiğinde seçilir (iş, av, haydut baskını): kazık çakacak vaktin olur. Yolda üstüne gelirlerse (yol pususu) barikat kapalıdır ("Üstüne geldiler; kazık çakacak vakit yok."); göğüs göğüse ya da gizlenip kaçarak karşılanır. Kural `engine/encounter.ts` `modeOptions` (`BARIKAT_BASKIN`).
 

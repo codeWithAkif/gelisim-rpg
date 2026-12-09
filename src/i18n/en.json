@@ -5049,5 +5049,21 @@
 "<div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:22px\">{0}</span><span class=\"hpbar\">{1} · {2} sn</span></div>{3}{4}\n        <div class=\"row\"><button class=\"btn primary\" data-b=\"cast\" {5}>Büyüyü yap</button><button class=\"btn\" data-b=\"cancel\">Vazgeç</button>{6}</div>": "<div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:22px\">{0}</span><span class=\"hpbar\">{1} · {2} s</span></div>{3}{4}\n        <div class=\"row\"><button class=\"btn primary\" data-b=\"cast\" {5}>Cast the spell</button><button class=\"btn\" data-b=\"cancel\">Never mind</button>{6}</div>",
 "<button class=\"btn small\" data-b=\"bag-coz\" style=\"color:#7A2E1A\">Bağı çöz</button>": "<button class=\"btn small\" data-b=\"bag-coz\" style=\"color:#7A2E1A\">Undo link</button>",
 "<span class=\"hand\">{0}</span><button class=\"btn small\" data-s=\"disarm\">Vazgeç</button>{1}": "<span class=\"hand\">{0}</span><button class=\"btn small\" data-s=\"disarm\">Cancel</button>{1}",
-"<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Bağı çöz</button>": "<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Undo link</button>"
+"<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Bağı çöz</button>": "<button class=\"btn small\" data-s=\"coz\" style=\"color:#7A2E1A\">Undo link</button>",
+"Kıvılcım: annemin izi": "Spark: my mother's trail",
+"Hırsızlar loncası": "Thieves' guild",
+"Büyücüler okulu": "School of mages",
+"Kendi içinde biten hikâye": "A story complete in itself",
+"Yan iş": "Side job",
+"Tekrarlanan ya da küçük iş": "Repeatable or small job",
+"Günlük istek": "Daily request",
+"Her sabah yenilenir": "Renewed every morning",
+"en hızlı": "fastest",
+"<button class=\"btn small primary\" data-bdone>Devam</button>": "<button class=\"btn small primary\" data-bdone>Continue</button>",
+"Oyun durdu: kur ya da geri al, bitince Devam.": "Game paused: build or pick up, then Continue.",
+"Bir yapı seç: oyun durur, kurarsın.": "Pick a structure: the game pauses while you build.",
+"Sıradaki adım": "Next step",
+"<div class=\"nc-text\"><span class=\"nc-kind\">Sıradaki adım{0}</span>\n    <b>{1}</b><span class=\"nc-sub\">{2}</span>{3}</div>{4}</section>": "<div class=\"nc-text\"><span class=\"nc-kind\">Next step{0}</span>\n    <b>{1}</b><span class=\"nc-sub\">{2}</span>{3}</div>{4}</section>",
+"<div class=\"entry{0}\"><div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:19px\">{1}</span>{2}</div>\n      <p style=\"margin:0\">\"{3}\"</p><div class=\"want\">{4}</div><div class=\"row\"><span class=\"rl\">{5} bakır{6} · güven</span>{7}</div></div>": "<div class=\"entry{0}\"><div class=\"entry-head\"><span class=\"entry-title\" style=\"font-size:19px\">{1}</span>{2}</div>\n      <p style=\"margin:0\">\"{3}\"</p><div class=\"want\">{4}</div><div class=\"row\"><span class=\"rl\">{5} coppers{6} · trust</span>{7}</div></div>",
+"Görev seti": "Quest set"
 }

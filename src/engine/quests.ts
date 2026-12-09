@@ -11,6 +11,7 @@ import { applyGain, type GainReport } from "./progression";
 import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
+import { diziOf, type GorevSetId } from "../content/gorev-setleri";
 import { isinHazirligi } from "./hazirlik";
 
 export function npc(id: string) { return NPCS.find(n => n.id === id)!; }
@@ -129,5 +130,14 @@ export function itemName(cfg: Config, id: string) { return GAME_ITEMS[id]?.name 
 
 /** Görevin türü: neyi takip edeceğin anlaşılsın. */
 export type QuestKind = "ana" | "hikaye" | "yan";
-export const questKind = (def: { importance: string; repeatable?: boolean; story?: boolean }): QuestKind => def.importance === "hayati" || def.story ? "ana" : def.repeatable || def.importance === "basit" ? "yan" : "hikaye";
+// yan hikâye dizisinin her işi (ilki basit, sonu hayati olsa da) yan hikâyedir: set karışmasın
+export const questKind = (def: { id?: string; importance: string; repeatable?: boolean; story?: boolean }): QuestKind => def.id && diziOf(def.id) ? "hikaye" : def.importance === "hayati" || def.story ? "ana" : def.repeatable || def.importance === "basit" ? "yan" : "hikaye";
+/** İşin seti (hangi hikâyeyi takip ettiğin): dizi önekiyle, yoksa türüyle. Simgesi ui/sketch.ts SET_ICONS. */
+export const gorevSeti = (def: { id: string; importance: string; repeatable?: boolean; story?: boolean }): GorevSetId => diziOf(def.id) ?? questKind(def);
+/** Hikâye adımının seti: dizi adımıysa dizisi, yan adımsa yan hikâye, değilse ana hikâye. */
+export const adimSeti = (m: { id: string; side?: boolean }): GorevSetId => diziOf(m.id) ?? (m.side ? "hikaye" : "ana");
+/** Setteki işlerden kaçı bitti (yalnız diziler için anlamlı). */
+export function setIlerleme(s: GameState, set: GorevSetId): { bitti: number; toplam: number } {
+  const qs = QUESTS.filter(q => gorevSeti(q) === set); return { bitti: qs.filter(q => s.quests[q.id]?.status === "bitti").length, toplam: qs.length };
+}
 export const KIND_ORDER: Record<QuestKind, number> = { ana: 0, hikaye: 1, yan: 2 };
