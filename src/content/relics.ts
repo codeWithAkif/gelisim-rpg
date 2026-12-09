@@ -22,18 +22,18 @@ export const RELICS: Record<string, Relic> = {
     boosts: { mekansal: 4, gorus: 2, odak: 1 },
   },
   ardic_koku: {
-    id: "ardic_koku", name: _t("Yaşlı ardıç kökü"), source: _t("Koru"),
-    desc: _t("Kendiliğinden kıvrılan bir kök. Toprağa dokundurunca sarmaşıklar uyanıyor. Yeni büyü: Sarmaşık bağı."),
+    id: "ardic_koku", name: _t("Yaşlı ardıç kökü"), source: _t("Meşe korusu"),
+    desc: _t("Kendiliğinden kıvrılan bir kök; avuca dolanır, bırakmaz. Sarmaşıkları bağladığını sıkmıyor, yalnızca tutuyor. Yeni büyü: Sarmaşık bağı."),
     boosts: { toprak_buyu: 3, cevresel: 1 },
   },
   kara_tuy: {
-    id: "kara_tuy", name: _t("Kara tüy"), source: _t("Keşif"),
-    desc: _t("Bir karganın bıraktığı tüy. Islık çalınca uzaklardan kanat sesleri geliyor. Yeni büyü: Karga sürüsü."),
+    id: "kara_tuy", name: _t("Kara tüy"), source: _t("Uçurumdaki karga yuvası"),
+    desc: _t("Sapına küçük bir terazi kazınmış kara bir tüy. Islık çalınca uzaklardan kanat sesleri geliyor; sürünün içinde hep aynı ak kanatlı karga var. Yeni büyü: Karga sürüsü."),
     boosts: { hava_buyu: 3, isitme: 1 },
   },
   pasli_kabza: {
-    id: "pasli_kabza", name: _t("Paslı kabza"), source: _t("Keşif"),
-    desc: _t("Eski bir savaştan kalma kabza. Yere vurunca toprak kılıç gibi sivriliyor. Yeni büyü: Yerden yükselen kılıçlar."),
+    id: "pasli_kabza", name: _t("Paslı kabza"), source: _t("Geçit yolundaki tabya"),
+    desc: _t("Kırık bir kılıçtan kalan paslı kabza. Tutacağının içinde yüz kırk üç çentik var. Yeni büyü: Yerden yükselen kılıçlar."),
     boosts: { toprak_buyu: 2, kilic: 1, ust_govde: 1 },
   },
 };

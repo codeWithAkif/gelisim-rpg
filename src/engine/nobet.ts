@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { KADIM_KIND } from "../content/spells";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat, etkiKat, type Yetenek } from "./buyugelisim";
 // Nöbet (sonsuz kule savunması): kulenin tepesindesin, menziline gireni kendiliğinden vurursun.
 // Düşenlerden kırıntı (bakır kırıntısı) toplanır; onunla nöbet boyunca hasar, atış hızı, can,
@@ -267,7 +268,7 @@ export const SPELL_KIND: Record<string, { kind: SpellKind; mul: number; r: numbe
   ates_topu: { kind: "ates", mul: 3, r: 12, cd: 9 }, magma_akintisi: { kind: "ates", mul: 4.5, r: 16, cd: 16 },
   buz_duvari: { kind: "buz", mul: 0.8, r: 16, cd: 15 }, camur_tuzagi: { kind: "camur", mul: 0.4, r: 17, cd: 12 },
   simsek_zinciri: { kind: "simsek", mul: 3.5, r: 14, cd: 18 }, elektrik_golu: { kind: "simsek", mul: 2.2, r: 12, cd: 12 }, yildirim_firtinasi: { kind: "simsek", mul: 5.5, r: 26, cd: 30 },
-  sarmasik: { kind: "sarmasik", mul: 0.6, r: 18, cd: 14 }, karga_surusu: { kind: "karga", mul: 0.5, r: 26, cd: 20 }, yer_kiliclari: { kind: "kilic", mul: 4, r: 5, cd: 16 },
+  ...KADIM_KIND,
 };
 /** Nöbete hangi büyülerle girilir: defterinde sayfası olan, ustalığı yeten, nöbette karşılığı olanlar. */
 function startSpells(cfg: Config, s: GameState): Nobet["spells"] {

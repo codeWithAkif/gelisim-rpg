@@ -11,6 +11,7 @@ import type { Milestone } from "./story";
 import type { Scene, Beat } from "./scenes";
 import type { GameState } from "../engine/state";
 import type { SecimEtki } from "./taspinar";
+import { AHIT_QUESTS, AHIT_RELICS, AHIT_SECIM, AHIT_MILESTONES, AHIT_SCENES, AHIT_SPEAKERS } from "./ahitler";
 
 // teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
 const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
@@ -46,15 +47,20 @@ export const YAN_QUESTS: QuestDef[] = [
     battle: { enemies: ["haydut", "haydut"], map: "kervan_yolu" },
     rewards: { money: 12, relics: ["kedi_pencesi"], note: _t("Aracının defteri senin elinde. Sırma bir kedi pençesi kolye taktı boynuna: \"Kedilerin borcu.\"") } }),
 
-  // Sarnıç Okulu
+  // Sarnıç Okulu: Derya'nın gizli okulu sıcaktır, çünkü dibinde yukarıdaki evlerden ısı çeken küçük bir ocak vardır.
+  // Muhbir Toprak, ninesinin donan evi için taş alır; ninesini donduran da okulun ocağıdır. Okul sonunda Ardıç'ta yanmış Temür Evi'ne taşınır.
   Y({ id: "so_ders", after: "k_derya", title: _t("Sarnıçtaki ders"), giverNpc: "derya", importance: "basit", minutes: 60, at: "karacam_sarnic", doneText: _t("Derse gir"),
     oyun: { kind: "hafiza", ad: _t("Rünleri eşle"), beceri: "hafiza" },
     text: _t("Derya bir sabah elimden tutup beni sarnıcın içerisine götürdü: \"Sarnıçta yalnız değilim. Kolu boş çocuklar var. Bugün onlara sen ders ver; ateşi nasıl topladığını göster.\""),
     rewards: { money: 2, gains: { hafiza: 0.8, hitabet: 0.8 }, note: _t("Çocuklar avucunun ışığına bakıp sustu. Derya ilk kez güldü.") } }),
-  Y({ id: "so_melek", after: "so_ders", title: _t("Kayıp öğrenci"), giverNpc: "derya", importance: "onemli", minutes: 45, at: "karacam_lonca", doneText: _t("Melek'i bul"),
+  Y({ id: "so_sicak", after: "so_ders", title: _t("Sıcak sarnıç"), giverNpc: "derya", importance: "onemli", minutes: 45, at: "karacam_sarnic", doneText: _t("Sıcaklığın izini sür"),
+    oyun: { kind: "iz", ad: _t("Sıcak taşların izi"), beceri: "cevresel" },
+    text: _t("Yukarıda Karaçam'ın sokakları kar içindeyken sarnıcın kemerleri bir fırının içi gibi ılık; çocuklar yalınayak dolaşıyor. Bu sıcaklık bir yerden geliyor olmalı."),
+    rewards: { gains: { cevresel: 0.8, analiz: 0.6 }, note: _t("Sıcaklığın izi sarnıcın en dibindeki kilitli bir demir kapıda bitti. Derya seni oradan uzaklaştırdı.") } }),
+  Y({ id: "so_melek", after: "so_sicak", title: _t("Melek'in evi"), giverNpc: "derya", importance: "onemli", minutes: 45, at: "karacam_lonca", doneText: _t("Melek'i bul"),
     oyun: { kind: "kosu", ad: _t("Kalabalığı yar"), beceri: "kardiyo" },
-    text: _t("Okulun en hırslısı Melek o sabah derse gelmedi; Derya'nın yüzü bembeyazdı: \"Lonca bugün dövme kapısını açtı.\""),
-    rewards: { gains: { hitabet: 1, insan_okuma: 0.6 }, note: _t("Melek'i kapının önündeki kuyruktan çektin. Elini bırakmadı.") } }),
+    text: _t("Okulun en hırslısı Melek o sabah derse gelmedi; Derya'nın yüzü bembeyazdı: \"Lonca bugün dövme kapısını açtı. Melek'in babası deponun hamalı.\""),
+    rewards: { gains: { hitabet: 1, insan_okuma: 0.6 }, note: _t("Melek'i dövme kapısının önündeki kuyrukta buldun.") } }),
   Y({ id: "so_baskin", after: "so_melek", title: _t("Sarnıç baskını"), giverNpc: "derya", importance: "onemli", night: true, minutes: 90, at: "karacam_sarnic",
     text: _t("Muhafızlar, okuldan başka kimsenin bilmediği gizli kapıdan sarnıca iniyorlar; çocuklar arkada saklanırken muhafızları sen karşıla."),
     battle: { enemies: ["muhafiz", "muhafiz"], map: "depo" },
@@ -63,9 +69,13 @@ export const YAN_QUESTS: QuestDef[] = [
     oyun: { kind: "iz", ad: _t("İzleri oku"), beceri: "insan_okuma", tema: "insan" },
     text: _t("Baskın gecesi ağlamayan tek çocuk, Derya'nın en sevdiği öğrencisi Toprak'tı; akşam onun hanın arka kapısına gittiğini görmüşler."),
     rewards: { gains: { insan_okuma: 1, analiz: 0.6 }, note: _t("Toprak'ın cebinde üç kor taşı ve katlanmış bir kâğıt vardı.") } }),
-  Y({ id: "so_tasima", after: "d_kul", title: _t("Okulu taşımak"), giverNpc: "kulana", importance: "onemli", minutes: 60, at: "ardic_kul", doneText: _t("Okulu kur"),
+  Y({ id: "so_ocak", after: "so_toprak", title: _t("Sarnıcın dibi"), giverNpc: "derya", importance: "hayati", night: true, minutes: 60, at: "karacam_sarnic", doneText: _t("Demir kapıyı aç"),
+    oyun: { kind: "mum", ad: _t("Kilidin dişleri"), beceri: "el_becerisi" },
+    text: _t("Toprak seni ninesinin evine götürdü: sarnıcın tam üstünde, duvarlarının içi kırağı tutmuş bir ev. Ev, aşağıdaki kilitli demir kapıya doğru soğuyor."),
+    rewards: { money: 3, gains: { analiz: 0.8, irade: 0.8 }, note: _t("Demir kapının ardında küçük bir ocak vardı; okulu ısıtan, yukarıdaki evleri donduran.") } }),
+  Y({ id: "so_tasima", after: "d_kul", requires: ["so_ocak"], title: _t("Okulu taşımak"), giverNpc: "kulana", importance: "onemli", minutes: 60, at: "ardic_kul", doneText: _t("Okulu kur"),
     oyun: { kind: "odun", ad: _t("Yıkıntıyı temizle"), beceri: "ust_govde" },
-    text: _t("Karaçam artık güvenli olmadığından Derya okulun çocuklarıyla Ardıç'a gelmek istiyor; Kül Ana yıkıntıların arasında bir yer gösterdi: \"Çatısı yok ama ateşi var.\""),
+    text: _t("Karaçam artık güvenli olmadığından ve sarnıç ocaksız soğuduğundan Derya okulun çocuklarıyla Ardıç'a gelmek istiyor; Kül Ana yıkıntıların arasında bir yer gösterdi: \"Çatısı yok ama ateşi var.\""),
     rewards: { money: 4, relics: ["derya_tebesiri"], note: _t("Derya sana tebeşirini verdi: \"Artık öğretmen sensin.\"") } }),
 
   // Gülizar'ın kardeşi
@@ -82,10 +92,13 @@ export const YAN_QUESTS: QuestDef[] = [
     rewards: { relics: ["annenin_mektuplari"], note: _t("On bir mektup. Her biri bir yıl. Hepsini defterinin arasına koydun.") } }),
 ];
 
+YAN_QUESTS.push(...AHIT_QUESTS);   // ahitler (content/ahitler.ts)
+
 /* ---------- kadim eşyalar ---------- */
 export const YAN_RELICS = {
   kedi_pencesi: { id: "kedi_pencesi", name: _t("Kedi pençesi"), source: _t("Gece Kedileri"), desc: _t("Sırma'nın boynundan çıkardığı gümüş bir pençe. Takanın adımı hafifler, eli titremez."), boosts: { el_becerisi: 3, aldatma: 2, gorus: 2 } },
   derya_tebesiri: { id: "derya_tebesiri", name: _t("Derya'nın tebeşiri"), source: _t("Sarnıç Okulu"), desc: _t("Yarısı kırık bir tebeşir. Bir teraziyi kaç kez çizdiğini kimse bilmiyor. Elinde düşüncen berraklaşır."), boosts: { analiz: 3, hafiza: 2, mana: 2 } },
+  ...AHIT_RELICS,
   annenin_mektuplari: { id: "annenin_mektuplari", name: _t("Annenin mektupları"), source: _t("Kar geçidi"), desc: _t("On bir yıl, on bir mektup. Hiçbiri sana ulaşmadı; hepsi şimdi defterinin arasında. Okuyan korkmaz."), boosts: { irade: 3, stres: 3, hafiza: 1 } },
 };
 
@@ -99,10 +112,12 @@ export const YAN_SECIM: Record<string, SecimEtki> = {
   so_birak: { gains: { insan_okuma: 0.6 }, metin: _t("Kararı Melek'e bıraktın: İnsan okuma gelişti.") },
   so_affet: { gains: { irade: 0.5 }, dost: { derya: 0.5 }, metin: _t("Toprak'ı affettin: İrade gelişti.") },
   so_kov: { gains: { analiz: 0.4 }, dost: { derya: 1 }, metin: _t("Kararı Derya'ya bıraktın: Derya ile dostluk +1.") },
+  ...AHIT_SECIM,
 };
 
 /* ---------- hikâye sayfaları (yan) ---------- */
-export const YAN_MILESTONES: Record<"b2" | "b3" | "b4", Milestone[]> = {
+export const YAN_MILESTONES: Record<"b1" | "b2" | "b3" | "b4", Milestone[]> = {
+  b1: [],
   b2: [
     { id: "gk_kese", side: true, after: "k_selim", title: _t("Gece Kedileri"), hint: _t("Selim'in dükkânının önünde biri keseni kesecek; peşinden git."), reached: s => done(s, "gk_kese"), scene: "gk_kese",
       text: _t("Kesemi kesen çocuğun peşinden damlara çıktım ve Gece Kedileri'ni buldum; başları Sırma, Lonca'dan çaldığını yoksula dağıttığını söylüyor.") },
@@ -115,13 +130,17 @@ export const YAN_MILESTONES: Record<"b2" | "b3" | "b4", Milestone[]> = {
     { id: "gk_son", side: true, after: "gk_soguk", title: _t("Kedinin hesabı"), hint: _t("Gece hanın avlusunda aracının adamlarını yen (Sırma)."), reached: s => done(s, "gk_son"), scene: "gk_son",
       text: _t("Aracının defterinde Lonca'nın mührü, Yaren'in hanından giden arabalar ve Taşpınar'daki sayımcının payı yazılıydı; ambarın kapısını Kedilere Lonca'nın kendisi açmıştı.") },
     { id: "so_ders", side: true, after: "k_derya", title: _t("Sarnıç Okulu"), hint: _t("Sarnıçta Derya'nın öğrencilerine ders ver."), reached: s => done(s, "so_ders"), scene: "so_ders",
-      text: _t("Derya sarnıçta kolu boş çocuklara gizlice rün öğretiyordu; onlara ateşi nasıl topladığımı gösterdim, Toprak da çizdiğim rünü bir kerede kopyaladı.") },
-    { id: "so_melek", side: true, after: "so_ders", title: _t("Kayıp öğrenci"), hint: _t("Lonca'nın dövme kapısında Melek'i bul (Derya)."), reached: s => done(s, "so_melek"), scene: "so_melek",
-      text: _t("Melek dövme kuyruğunda bekliyordu; güç istiyordu, Lonca da gücü hızlı veriyordu.") },
+      text: _t("Derya sarnıçta kolu boş çocuklara gizlice rün öğretiyordu; elindeki defter, yanmış Temür Evi'nden kalan eski bir ödev defteriydi.") },
+    { id: "so_sicak", side: true, after: "so_ders", title: _t("Sıcak sarnıç"), hint: _t("Sarnıcın sıcaklığının nereden geldiğini bul (Derya)."), reached: s => done(s, "so_sicak"), scene: "so_sicak",
+      text: _t("Sarnıcın sıcaklığı en dipteki kilitli bir demir kapıdan geliyordu. Derya \"Oraya inme,\" dedi; ilk kez benden bir şey saklıyordu.") },
+    { id: "so_melek", side: true, after: "so_sicak", title: _t("Kayıp öğrenci"), hint: _t("Lonca'nın dövme kapısında Melek'i bul (Derya)."), reached: s => done(s, "so_melek"), scene: "so_melek",
+      text: _t("Melek dövme kuyruğundaydı; babası Lonca deposunun hamalıydı ve dövmeli bir kızın ailesine Lonca kış boyu kömür veriyordu.") },
     { id: "so_baskin", side: true, after: "so_melek", title: _t("Sarnıç baskını"), hint: _t("Sarnıca inen muhafızları durdur (Derya)."), reached: s => done(s, "so_baskin"), scene: "so_baskin",
-      text: _t("Muhafızlar sarnıcın gizli kapısını biliyorlardı, demek ki biri onlara söylemişti; o gece ağlamayan tek çocuk Toprak'tı.") },
+      text: _t("Muhafızlar gizli kapıyı biliyordu. Herkes Lonca'nın kapısından dönen Melek'e baktı; o gece ağlamayan tek çocuk ise Toprak'tı.") },
     { id: "so_toprak", side: true, after: "so_baskin", title: _t("Muhbir"), hint: _t("Toprak'ı hanın arka kapısında bul (Derya)."), reached: s => done(s, "so_toprak"), scene: "so_toprak",
-      text: _t("Muhbir Toprak'tı. Ona taş veren adam dövmesiz çocukların ellerini yoklatıp en soğuk ellerin kimde olduğunu arıyordu; Toprak beni de söylemişti.") },
+      text: _t("Muhbir Toprak'tı. Ninesinin evi sarnıcın tam üstündeydi ve okul açıldığından beri her kış biraz daha soğuyordu; Lonca'nın taşı için okulu satmıştı.") },
+    { id: "so_ocak", side: true, after: "so_toprak", title: _t("Sarnıcın dibi"), hint: _t("Sarnıcın dibindeki demir kapıyı aç (Derya)."), reached: s => done(s, "so_ocak"), scene: "so_ocak",
+      text: _t("Demir kapının ardında Derya'nın gizli ocağı vardı; Sungur'un eski bir ödevinden kurulmuştu, okulu ısıtıyor, yukarıdaki evleri donduruyordu.") },
   ],
   b3: [
     { id: "gz_gecit", side: true, after: "a_iceride", title: _t("Gülizar'ın kardeşi"), hint: _t("Kar geçidinde Ilgaz'ın arabasını bul (Gülizar)."), reached: s => done(s, "gz_gecit"), scene: "gz_gecit",
@@ -132,10 +151,12 @@ export const YAN_MILESTONES: Record<"b2" | "b3" | "b4", Milestone[]> = {
       text: _t("On bir mektup, her yıl için bir tane, hepsi bana yazılmış; annem her yıl yazmış.") },
   ],
   b4: [
-    { id: "so_tasima", side: true, after: "so_toprak", title: _t("Okulu taşımak"), hint: _t("Kül mahallesinde okula yer aç (Kül Ana)."), reached: s => done(s, "so_tasima"), scene: "so_tasima",
-      text: _t("Okul Kül mahallesine taşındığında Derya tebeşirini bana verdi; Toprak ilk dersi en önde oturup dinledi.") },
+    { id: "so_tasima", side: true, after: "so_ocak", title: _t("Okulu taşımak"), hint: _t("Kül mahallesinde yanmış Temür Evi'ni temizle (Kül Ana)."), reached: s => done(s, "so_tasima"), scene: "so_tasima",
+      text: _t("Okul, Derya'nın annemle birlikte okuduğu yanmış Temür Evi'ne taşındı. Derya tebeşirini bana verdi; ilk dersi en önde oturup Toprak dinledi.") },
   ],
 };
+
+for (const k of ["b1", "b2", "b3", "b4"] as const) YAN_MILESTONES[k].push(...AHIT_MILESTONES[k]);
 
 /* ---------- sahneler ---------- */
 const m = (text: string, center = false): Beat => ({ t: "metin", text, center });
@@ -145,6 +166,7 @@ const soz = (who: string, text: string): Beat => ({ t: "soz", who, text });
 export const YAN_SPEAKERS: Record<string, { name: string; portrait?: string }> = {
   toprak: { name: "Toprak" }, // dil:yok (kişi adı; "toprak" öğesiyle karışmasın)
   sirma: { name: _t("Kedi Sırma") }, cocuk: { name: _t("Kedi yavrusu") }, melek: { name: _t("Melek") }, arac: { name: _t("Aracı") },
+  ...AHIT_SPEAKERS,
 };
 
 export const YAN_SCENES: Record<string, Scene> = {
@@ -227,62 +249,131 @@ export const YAN_SCENES: Record<string, Scene> = {
   so_ders: { id: "so_ders", beats: [
     { t: "ses", layers: [{ id: "dere", vol: 0.35 }] },
     { t: "gorsel", art: "hikaye_k_derya" },
-    m(_t("Sarnıcın en kuru kemerinin altında beş çocuk oturuyordu; kollarında dövme yoktu, ellerinde de tebeşir vardı.")),
+    m(_t("Sarnıcın en kuru kemerinin altında beş çocuk oturuyordu; kollarında dövme yoktu, ellerinde tebeşir vardı, ayakları çıplaktı.")),
+    m(_t("Yukarıda Karaçam'ın sokakları dizlere kadar kardı. Burada ise taşlar ılıktı, nefesim buhar olmuyordu.")),
     soz("derya", _t("Bu çocuklar Lonca'nın sayımından kaçtı. Burada sayı yok. Ders var.")),
+    m(_t("Derya dizinin üstünde eski bir defter tutuyordu; kapağı yanıktı, köşeleri kömür gibi kararmıştı.")),
+    soz("derya", _t("Temür Evi'nden kalan tek defter. Yanmadan önce orada okudum. Derslerimi hâlâ bundan veriyorum.")),
     m(_t("Avucumu açtım; nefes al, topla, bırakma. Avucumda bir ateş böceği kadar ışık belirdi.")),
-    m(_t("Çocuklar bir anda sustular; içlerinden biri, en küçüğü, elini ışığa uzattı ve geri çekmedi.")),
+    m(_t("Çocuklar bir anda sustular; içlerinden en küçüğü elini ışığa uzattı ve geri çekmedi.")),
     soz("melek", _t("Lonca'nın dövmesi bundan büyük alev verir. Benim kuzenim bir ahırı yakar.")),
     soz("derya", _t("Verir. Sonra her gün bir yerden alır. Kimden aldığını söylemez.")),
     m(_t("Kenarda oturan bir oğlan, Toprak, benim çizdiğim rünü tebeşirle duvara kopyaladı; bir kerede, kusursuz.")),
     soz("derya", _t("Toprak benim en iyi öğrencim. Konuşmaz; bakar.")),
+    { t: "incele", prompt: _t("Derya'nın yanık defterine bakıyorum."), spots: [
+      { x: 0.32, y: 0.45, label: _t("Sol sayfa"), text: _t("İnce, eğik bir yazı: \"Aldığını geri ver. Ödev: bir ocağı söndürmeden ısısını bir eve taşı, sonra geri getir.\" Altında: L.") },
+      { x: 0.68, y: 0.45, label: _t("Sağ sayfa"), text: _t("Sert, bastırılmış bir yazı: \"Isı bir yerde azsa başka yerde çoktur. Ödev: çoğu aza çek.\" Altında: S.") },
+      { x: 0.5, y: 0.8, label: _t("Kenar"), text: _t("Sayfanın kenarına çocuksu bir el iki ismin arasına küçük bir terazi çizmiş.") },
+    ] },
+    m(_t("İki ödev aynı derste verilmiş, iki öğrenci iki ayrı yoldan gitmişti. Hangisinin doğru olduğunu defter söylemiyordu.")),
+    m(_t("Ders bitince sarnıcın suyuna baktım; kıyısında, ılık taşların arasında, ince bir kırağı halkası vardı.")),
+  ] },
+  so_sicak: { id: "so_sicak", beats: [
+    { t: "ses", layers: [{ id: "dere", vol: 0.25 }] },
+    { t: "gorsel", art: "yer_karacam_sarnic" },
+    m(_t("Sıcaklık bir su gibi akıyordu; elimi taşlara koyup onu izledim, kemerden kemere, merdivenden aşağı, sarnıcın en dibine.")),
+    m(_t("Orada su yoktu. Pas tutmuş, kilitli bir demir kapı vardı, ve kapının taşları elimi yakacak kadar sıcaktı.")),
+    m(_t("Kapının üstündeki kemerde ise tavandan buz sarkıyordu; sıcağın tam üstünde bir avuç kış.")),
+    { t: "bekle", ms: 800 },
+    soz("derya", _t("Oraya inme.")),
+    m(_t("Derya arkamdaydı; ne zaman geldiğini duymamıştım. Elindeki fener titriyordu.")),
+    soz("sen", _t("Kapının ardında ne var?")),
+    soz("derya", _t("Çocukların yalınayak dolaşabilmesi. Bu kadarını bil, yeter.")),
+    m(_t("Derya'yı tanıdığımdan beri ilk kez benden bir şey saklıyordu; yüzüne bakınca, kendinden de sakladığını anladım.")),
   ] },
   so_melek: { id: "so_melek", beats: [
     { t: "ses", layers: [{ id: "carsi", vol: 0.55 }] },
     { t: "gorsel", art: "yer_karacam_lonca" },
-    m(_t("Lonca'nın kapısının önünde uzun bir kuyruk vardı; on iki yaşına basmış çocuklar, yanlarında elleri omuzlarında anneleri.")),
+    m(_t("Lonca'nın kapısının önünde uzun bir kuyruk vardı; on iki yaşına basmış çocuklar, yanlarında, elleri omuzlarında anneleri.")),
     m(_t("Melek kuyruğun ortasındaydı, tek başına; kolunu şimdiden dirseğine kadar sıvamıştı.")),
+    m(_t("Kapının yanındaki tahtada yazıyordu: \"Dövmeli çocuğun hanesine kış boyu kömür. Lonca'nın lütfu.\"")),
+    soz("melek", _t("Babam depoda hamal. Sırtı tutmuyor artık. Bu kış kömürümüz yok.")),
     soz("melek", _t("Gitme deme. Sen kolay söylersin. Senin ateşin var.")),
     { t: "sec", prompt: _t("Melek'e ne dersin?"), secenekler: [
-      { ad: _t("Avucunda alevi göster."), flag: "so_alev", sonra: [m(_t("Avucumu açtım; alev küçüktü, ama benimdi.")), soz("sen", _t("Bu kimseden almıyor. Yavaş gelir. Gidince geri gelmez."))] },
+      { ad: _t("Avucunda alevi göster."), flag: "so_alev", sonra: [m(_t("Avucumu açtım; alev küçüktü, ama benimdi.")), soz("sen", _t("Bu kimseden almıyor. Yavaş gelir. Gidince geri gelmez.")), soz("melek", _t("Yavaş gelen ateşle bu kış donarız."))] },
       { ad: _t("Kararı ona bırak."), flag: "so_birak", sonra: [soz("sen", _t("Karar senin. Ama dövmeden sonra bir daha dövmesiz olamazsın.")), m(_t("Melek dönüp kuyruğa baktı; kuyruk ona bakmadı."))] },
     ] },
-    m(_t("Melek kuyruktan çıkıp elimi tuttu, ve sarnıcın kapısına varana kadar bir kez bile bırakmadı.")),
+    m(_t("Kuyruk bir adım ilerledi. Melek de ilerledi. Sonra durdu, ve bir sonraki adımı atmadı.")),
+    m(_t("Kuyruktan çıkıp elimi tuttu, ve sarnıcın kapısına varana kadar bir kez bile bırakmadı.")),
     soz("melek", _t("Yarın belki. Bugün değil.")),
+    m(_t("Kapının önündeki bir muhafız gidişimizi izledi; Melek'in yüzünü bir kâğıda bakıp bakıp ezberliyordu.")),
   ] },
   so_baskin: { id: "so_baskin", beats: [
     { t: "ses", layers: [{ id: "dere", vol: 0.3 }] },
-    { t: "gorsel", art: "yer_karacam_sarnic" },
+    { t: "gorsel", art: "yer_karacam_sarnic", gece: true },
     m(_t("Muhafızlar geri çekildi; biri giderken gizli kapının taşına bastı, nerede olduğunu çok iyi biliyordu.")),
     m(_t("O kapıyı okuldan başka kimse bilmiyordu.")),
     soz("derya", _t("Biri söyledi.")),
-    m(_t("Çocuklar Derya'nın eteğine sarılmış ağlıyorlardı; Melek bile.")),
-    m(_t("Toprak ise kenarda duruyordu; gözleri kupkuruydu, elleri de ceplerindeydi.")),
+    m(_t("Bütün gözler aynı anda Melek'e döndü. Dün Lonca'nın kapısındaydı; herkes görmüştü.")),
+    soz("melek", _t("Ben değildim. Ben kuyruktan çıktım. Ben... siz gördünüz.")),
+    m(_t("Kimse bir şey demedi. Bir çocuk minderini Melek'in yanından çekip başka bir duvarın dibine götürdü.")),
+    m(_t("Melek Derya'nın eteğine sarılıp hıçkıra hıçkıra ağladı; Derya onu itmedi, ama saçını da okşamadı.")),
+    m(_t("Toprak ise kenarda duruyordu; gözleri kupkuruydu, elleri ceplerindeydi, bakışları da kimseye değil, yukarıya, tavana dönüktü.")),
   ] },
   so_toprak: { id: "so_toprak", beats: [
     { t: "ses", layers: [{ id: "gece", vol: 0.4 }] },
     { t: "gorsel", art: "yer_karacam_han", gece: true },
-    m(_t("Hanın arka kapısında Toprak'ı buldum; cebinden üç kor taşı çıkarıp bana uzattı.")),
-    soz("toprak", _t("Ninem için. Her baskından sonra üç taş.")),
+    m(_t("Hanın arka kapısında Toprak'ı buldum; beni görünce kaçmadı. Cebinden üç kor taşı çıkarıp bana uzattı.")),
+    soz("toprak", _t("Ninem için. Her söylediğim şey için üç taş.")),
+    soz("toprak", _t("Melek değildi. Ben söyledim. Onu da söyleyecektim, yarın.")),
     m(_t("Sonra katlanmış bir kâğıt çıkardı; yazısı iri iri, bir emir gibiydi.")),
     m(_t("\"Dövmesiz çocukların ellerini yokla. En soğuk eller kimin? Bildir. Vezir'in emri.\""), true),
     soz("toprak", _t("En soğuk eller seninkiydi. Seni de söyledim.")),
     { t: "bekle", ms: 1000 },
-    m(_t("Taşpınar'daki sayımcının defteri aklıma geldi, soğuk nerede başlarsa diyordu; bu da aynı aramaydı.")),
+    soz("sen", _t("Neden?")),
+    soz("toprak", _t("Ninemin evi sarnıcın tam üstünde. Okul açıldığından beri her kış biraz daha soğuyor.")),
+    soz("toprak", _t("Taşı ocağın yanına koyuyorum, ısıtmıyor. Duvarlar içeriden kırağı tutuyor. Ninem artık yataktan kalkmıyor.")),
+    m(_t("Sarnıcın sıcaklığını düşündüm; dipteki demir kapıyı, kapının üstünde sarkan buzu. Isı bir yerde çoksa...")),
     { t: "sec", prompt: _t("Toprak'a ne yaparsın?"), secenekler: [
       { ad: _t("Affederim, okula dönsün."), flag: "so_affet", sonra: [soz("sen", _t("Ninene taşı ben bulurum. Isı vermeyen taşı değil.")), m(_t("Toprak o gün ilk kez ağladı."))] },
-      { ad: _t("Derya'ya bırakırım."), flag: "so_kov", sonra: [soz("sen", _t("Kararı Derya verir.")), m(_t("Derya onu kovmadı; ama bir daha en ön sıraya oturtmadı."))] },
+      { ad: _t("Derya'ya bırakırım."), flag: "so_kov", sonra: [soz("sen", _t("Kararı Derya verir. Ama önce ninenin evini görmek istiyorum.")), m(_t("Toprak başını salladı; korkmuyordu, yorgundu."))] },
     ] },
-    soz("derya", _t("Okul burada kalamaz. Karaçam artık bizi biliyor.")),
+    soz("toprak", _t("Gel. Ninemin evinin duvarına elini koy. Ne olduğunu sen söyle.")),
+  ] },
+  so_ocak: { id: "so_ocak", beats: [
+    { t: "ses", layers: [{ id: "ruzgar", vol: 0.4 }] },
+    { t: "gorsel", art: "yer_karacam", gece: true },
+    m(_t("Toprak'ın ninesinin evi bir mezar kadar sessizdi. Yaşlı kadın üç battaniyenin altındaydı, nefesi pencereyi buğuluyordu.")),
+    m(_t("Duvara elimi koydum. Isı duvardan akıp gidiyordu; yukarı değil, dışarı değil, aşağı, toprağın içine, sarnıca doğru.")),
+    m(_t("Komşu evde de aynıydı; ondan sonrakinde de. Sarnıcın üstündeki bütün sokak, aşağıdaki bir şeye doğru soğuyordu.")),
+    { t: "gorsel", art: "yer_karacam_sarnic", gece: true },
+    m(_t("Demir kapının kilidi eskiydi, ama dişleri inceydi; Derya'nın tebeşiriyle aynı ince elden çıkmıştı.")),
+    m(_t("Kapı açıldı. İçeride, bir fırın büyüklüğünde, taştan bir ocak yanıyordu; odun yoktu, kömür yoktu, alevi ise maviydi.")),
+    m(_t("Ocağın çevresine, yere, duvara, tavana rünler çizilmişti; hepsi içeriye, aleve dönük, hepsi alan, hiçbiri veren değil.")),
+    { t: "incele", prompt: _t("Ocağın başındayım."), spots: [
+      { x: 0.3, y: 0.4, label: _t("Rünler"), text: _t("Duvardaki rünlerden biri yanık defterin sağ sayfasındakinin aynısı: \"Çoğu aza çek.\" S.'nin ödevi.") },
+      { x: 0.65, y: 0.6, label: _t("Alev"), text: _t("Mavi alevin içinde, çok uzaklardan geliyormuş gibi, bir öksürük sesi; yukarıdaki evlerden birinin.") },
+      { x: 0.5, y: 0.85, label: _t("Kül"), text: _t("Ocağın dibinde küçük bir tebeşir parçası; yarısı kırık, Derya'nınki.") },
+    ] },
+    soz("derya", _t("Ben yaptım.")),
+    m(_t("Derya kapının eşiğindeydi; bu sefer feneri yoktu. Yüzünü mavi alev aydınlatıyordu.")),
+    soz("derya", _t("İlk kış iki çocuk donarak öldü. Bu sarnıçta, benim dersimde. Ertesi gün defteri açtım, Sungur'un ödevini buldum.")),
+    soz("sen", _t("S. Sungur muydu?")),
+    soz("derya", _t("Temür Evi'nde aynı sırada oturduk. O ödevi en iyi o yapardı. Şimdi Lonca'nın Ocağı da o ödevin büyüğü.")),
+    soz("derya", _t("Yukarıdaki evleri biliyordum. Biraz, dedim. Az bir şey. Çocuklar donmasın yeter.")),
+    m(_t("Toprak arkamızdaydı. Ocağa baktı, sonra Derya'ya baktı. Hiçbir şey demedi; bakar, demişti Derya, konuşmaz.")),
+    soz("toprak", _t("Ninem.")),
+    m(_t("Derya dizlerinin üstüne çöktü. Elini ocağın ağzına koydu, ve rünleri birer birer, tersinden, sildi.")),
+    m(_t("Mavi alev küçüldü, sarardı, söndü. Sarnıcın taşları bir nefes içinde soğudu; yukarıda bir yerde bir pencere açıldı.")),
+    soz("derya", _t("Annenin ödevi bunun tersiydi. Aldığını geri ver. Ben yanlış sayfayı ezberlemişim.")),
+    m(_t("O gece çocukları ben ısıttım; avucumdan, yavaş yavaş, kimseden almadan. Az geldi. Ama yetti.")),
   ] },
   so_tasima: { id: "so_tasima", beats: [
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.3 }] },
     { t: "gorsel", art: "yer_ardic_kul" },
-    m(_t("Kül mahallesinde çatısı çökmüş bir ev bulduk; yıkıntıyı hep birlikte temizledik, ilk ateşi de Kül Ana yaktı.")),
-    m(_t("Derya beş çocukla geldi; Melek'in kolu hâlâ boştu.")),
-    soz("kulana", _t("Yangından beri bu duvarların arasında kimse bir şey öğrenmedi. İyi ki geldiniz.")),
-    m(_t("Toprak duvara ilk rünü çizdi; bu kez kimseye söylemeden, gizlice değil, herkesin gözü önünde.")),
-    soz("derya", _t("Tebeşirimi al. Yarısı kırık. Bundan sonra yarısını sen taşı.")),
-    m(_t("Okulun yeni yerindeki ilk dersini ben verdim; konusu, aldığını geri vermekti.")),
+    m(_t("Kül Ana bizi Kül mahallesinin en dibine, kapısı kemerli, çatısı çökmüş, isten kapkara bir yapıya götürdü.")),
+    soz("kulana", _t("Temür Evi. Yangından beri içinde kimse bir şey öğrenmedi.")),
+    m(_t("Derya eşikte durdu; içeri girmedi. Sonra ayakkabılarını çıkardı, çocuklar gibi, ve yalınayak girdi.")),
+    m(_t("Yıkıntıyı hep birlikte temizledik; kirişlerin altından kararmış sıralar çıktı, sıraların birinin üstünde iki harf kazınmıştı.")),
+    m(_t("L. ve S. Aralarında, çocuksu bir elle, küçük bir terazi."), true),
+    soz("derya", _t("Ben çizdim onu. Ortada otururdum. İkisi de beni severdi; ben ikisini de.")),
+    soz("derya", _t("L. annendi. Mektuplarının hepsini o sıranın üstünde yazmayı öğrendi.")),
+    m(_t("Elimi sıraya koydum; ahşap soğuktu, ama altında, çok derinde, bir yerde, eski bir ısı vardı. Kimseden alınmamış.")),
+    { t: "eger", bayrak: "so_affet", beats: [ m(_t("Toprak sıranın yanına bir minder serdi; ninesi Ardıç'a onunla birlikte gelmişti, yanaklarına renk gelmişti.")) ] },
+    m(_t("Melek'in kolu hâlâ boştu. Kalabalığın arasından ilk o geçip ocağın başına oturdu; Lonca'nın kömürü olmadan bir kış geçirmişlerdi.")),
+    m(_t("İlk ateşi Kül Ana yaktı, odunla, eski usul. Derya tebeşirini çıkardı; yarısı kırıktı, ocağın dibinde bulduğum parçayla birleşti.")),
+    soz("derya", _t("Al. Bundan sonra dersi sen ver. Ben yanlış sayfadan öğrettim; sen doğrusunu öğret.")),
+    m(_t("Okulun yeni yerindeki ilk dersimi verdim; konusu, aldığını geri vermekti. Toprak en öndeydi. Bu kez konuştu.")),
   ] },
 
   /* ---- Gülizar'ın kardeşi ---- */
@@ -324,3 +415,4 @@ export const YAN_SCENES: Record<string, Scene> = {
     m(_t("Mektupları defterimin sayfalarının arasına koydum; defter ilk kez, elimde, ağırlaştı.")),
   ] },
 };
+Object.assign(YAN_SCENES, AHIT_SCENES);

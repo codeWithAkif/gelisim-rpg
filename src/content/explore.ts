@@ -42,11 +42,8 @@ export const FINDS: Record<string, Find[]> = {
 /** Bir yerde günde en çok kaç kez bir şey bulunur (bitkiler tükenir, hayvanlar kaçar). */
 /** Kadim çağrıları öğreten eşyalar: yalnız bu yerlerde, vadiyi biraz tanıyınca, nadiren çıkar. */
 export interface RelicFind { relic: string; places: string[]; minCollected: number; chance: number; night?: boolean; text: string }
-export const RELIC_FINDS: RelicFind[] = [
-  { relic: "ardic_koku", places: ["koru"], minCollected: 2, chance: 22, text: _t("Devrilmiş yaşlı bir ardıcın kökü avucuna dolandı; bırakmadı. Kökün üstünde annenin defterindeki işaret oyulmuş.") },
-  { relic: "kara_tuy", places: ["yayla", "dere"], minCollected: 3, chance: 22, text: _t("Bir karga tepende üç kez döndü, önüne kapkara bir tüy bıraktı. Tüy rüzgârsız havada titriyor.") },
-  { relic: "pasli_kabza", places: ["koy_meydani", "dere"], minCollected: 4, chance: 20, text: _t("Toprağın içinden paslı bir kılıç kabzası çıktı. Tutunca ayağının altındaki toprak titredi.") },
-];
+// Ahit eşyaları (kara tüy, ardıç kökü, paslı kabza…) artık rastgele bulunmaz; her biri kendi görevinde bulunur (content/ahitler.ts).
+export const RELIC_FINDS: RelicFind[] = [];
 export const FINDS_PER_DAY = 3;
 export const SEARCH_MINUTES = 20;
 
