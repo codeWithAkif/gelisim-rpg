@@ -1,5 +1,7 @@
 // Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin;
 // çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, yağmur). Dinlenmek enerji verir ama acıktırır.
+import { _t } from "../i18n";
+import { yolUyku } from "./yol";
 import { restHealBonus } from "./healing";
 import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, minutesLeft, log } from "./state";
@@ -17,13 +19,13 @@ const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.que
 /** Konaklanabilecek yerler: kim misafir eder, ne ister, ne kadar dinlendirir. */
 export interface Lodging { place: string; name: string; host: string; cost: number; quality: number; unlock: (s: GameState) => string | null; free?: (s: GameState) => boolean }
 export const LODGINGS: Lodging[] = [
-  { place: "yayla", name: "Hasan'ın ağılındaki saman", host: "Hasan", cost: 0, quality: 0.9, unlock: s => done(s, "mesaj") ? null : "Hasan seni henüz tanımıyor" },
-  { place: "zehra_evi", name: "Zehra'nın misafir odası", host: "Zehra", cost: 0, quality: 1.05, unlock: s => done(s, "annenin_izi") ? null : "Zehra kapısını yabancıya açmıyor" },
-  { place: "koy_meydani", name: "Muhtarlığın köy odası", host: "Muhtar Ayşe", cost: 2, quality: 1, unlock: s => done(s, "mesaj") ? null : "Muhtar seni henüz tanımıyor", free: s => done(s, "kurt") },
-  { place: "karacam_han", name: "Yaren'in hanında oda", host: "Yaren", cost: 4, quality: 1, unlock: () => null, free: s => stake(s, "han") > 0 },
-  { place: "karacam_sarnic", name: "Derya'nın köşesi", host: "Derya", cost: 0, quality: 0.85, unlock: s => done(s, "sarnic") ? null : "Sarnıçta kimseyi tanımıyorsun" },
-  { place: "ayaz_mutfak", name: "Gülizar'ın kileri", host: "Gülizar", cost: 0, quality: 0.95, unlock: s => done(s, "mutfak") ? null : "Gülizar sana henüz güvenmiyor" },
-  { place: "ardic_kul", name: "Kül Ana'nın ateş başı", host: "Kül Ana", cost: 0, quality: 0.95, unlock: s => done(s, "kul_ana") ? null : "Kül Ana seni tanımıyor" },
+  { place: "yayla", name: _t("Hasan'ın ağılındaki saman"), host: _t("Hasan"), cost: 0, quality: 0.9, unlock: s => done(s, "mesaj") ? null : _t("Hasan seni henüz tanımıyor") },
+  { place: "zehra_evi", name: _t("Zehra'nın misafir odası"), host: _t("Zehra"), cost: 0, quality: 1.05, unlock: s => done(s, "annenin_izi") ? null : _t("Zehra kapısını yabancıya açmıyor") },
+  { place: "koy_meydani", name: _t("Muhtarlığın köy odası"), host: _t("Muhtar Esme"), cost: 2, quality: 1, unlock: s => done(s, "mesaj") ? null : _t("Muhtar seni henüz tanımıyor"), free: s => done(s, "kurt") },
+  { place: "karacam_han", name: _t("Yaren'in hanında oda"), host: _t("Yaren"), cost: 4, quality: 1, unlock: () => null, free: s => stake(s, "han") > 0 },
+  { place: "karacam_sarnic", name: _t("Derya'nın köşesi"), host: _t("Derya"), cost: 0, quality: 0.85, unlock: s => done(s, "sarnic") ? null : _t("Sarnıçta kimseyi tanımıyorsun") },
+  { place: "ayaz_mutfak", name: _t("Gülizar'ın kileri"), host: _t("Gülizar"), cost: 0, quality: 0.95, unlock: s => done(s, "mutfak") ? null : _t("Gülizar sana henüz güvenmiyor") },
+  { place: "ardic_kul", name: _t("Kül Ana'nın ateş başı"), host: _t("Kül Ana"), cost: 0, quality: 0.95, unlock: s => done(s, "kul_ana") ? null : _t("Kül Ana seni tanımıyor") },
 ];
 export const lodgingAt = (placeId: string) => LODGINGS.find(l => l.place === placeId);
 
@@ -38,16 +40,16 @@ export interface SleepOption { kind: SleepKind; name: string; quality: number; c
 export function sleepOptions(s: GameState): SleepOption[] {
   const out: SleepOption[] = [];
   const home = homeBed(s); const l = lodgingAt(s.location);
-  if (home) out.push({ kind: "lodging", name: home.name, quality: home.quality, cost: 0, risk: 0, ok: true, note: "Kendi evin: güvenli, parasız, iyi dinlenirsin." });
+  if (home) out.push({ kind: "lodging", name: home.name, quality: home.quality, cost: 0, risk: 0, ok: true, note: _t("Kendi evin: güvenli, parasız, iyi dinlenirsin.") });
   else if (l) {
     const lock = l.unlock(s); const cost = l.free?.(s) ? 0 : l.cost;
-    out.push({ kind: "lodging", name: l.name, quality: l.quality, cost, risk: 0, ok: !lock && s.money >= cost, reason: lock ?? (s.money < cost ? `${cost} bakır gerekir` : undefined),
-      note: `${l.host} seni misafir eder. Güvenli${cost ? `, ${cost} bakır` : ", parasız"}.` });
+    out.push({ kind: "lodging", name: l.name, quality: l.quality, cost, risk: 0, ok: !lock && s.money >= cost, reason: lock ?? (s.money < cost ? _t`${cost} bakır gerekir` : undefined),
+      note: _t`${l.host} seni misafir eder. Güvenli${cost ? _t`, ${cost} bakır` : _t(", parasız")}.` });
   }
   const r = campRisk(s);
   const tent = (s.inventory.cadir ?? 0) > 0;
-  out.push({ kind: "tent", name: "Çadır kur", quality: 0.8, cost: 0, risk: r * 0.7, ok: tent, reason: tent ? undefined : "Çadırın yok (pazarda satılır)", note: "Yağmur ve rüzgâr keser; hırsız ve kurt yine gelebilir." });
-  out.push({ kind: "open", name: "Açıkta uyu", quality: 0.65, cost: 0, risk: r, ok: true, note: "Kötü dinlenirsin; gece başına bir şey gelebilir." });
+  out.push({ kind: "tent", name: _t("Çadır kur"), quality: 0.8, cost: 0, risk: r * 0.7, ok: tent, reason: tent ? undefined : _t("Çadırın yok (pazarda satılır)"), note: _t("Yağmur ve rüzgâr keser; hırsız ve kurt yine gelebilir.") });
+  out.push({ kind: "open", name: _t("Açıkta uyu"), quality: 0.65, cost: 0, risk: r, ok: true, note: _t("Kötü dinlenirsin; gece başına bir şey gelebilir.") });
   return out;
 }
 /** Kampın tehlikesi: köpek havlar, ateş hayvanları uzak tutar. */
@@ -62,9 +64,9 @@ export interface NightEvent { id: "hirsiz" | "kurt" | "soguk" | "yagmur"; text: 
 export interface SleepResult { report: SleepReport; option: SleepOption; event?: NightEvent; hpBefore: number; pet: string[]; estate: string[] }
 /** Uyur: yer kalitesi dinlenmeyi, kamp tehlikesi geceyi belirler. */
 export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult | { error: string } {
-  if (s.journey) return { error: "Yoldayken uyuyamazsın" };
-  const opt = sleepOptions(s).find(o => o.kind === kind); if (!opt) return { error: "Burada böyle uyuyamazsın" };
-  if (!opt.ok) return { error: opt.reason ?? "Olmaz" };
+  if (s.journey) return { error: _t("Yoldayken uyuyamazsın") };
+  const opt = sleepOptions(s).find(o => o.kind === kind); if (!opt) return { error: _t("Burada böyle uyuyamazsın") };
+  if (!opt.ok) return { error: opt.reason ?? _t("Olmaz") };
   const rng = new Rng((s.seed * 9973 + s.day * 7919 + s.location.length * 131) | 0);
   s.money -= opt.cost;
   let event: NightEvent | undefined; let quality = opt.quality;
@@ -77,16 +79,18 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
     if (id === "soguk" && hasRelic(s, "kor_tasi")) id = "kurt";      // kor taşı ısıtır
     if (id === "hirsiz") {
       const lost = Math.min(s.money, rng.int(3, 9));
-      if (lost > 0) { s.money -= lost; event = { id, text: `Gece biri heybeni karıştırdı: ${lost} bakır gitti.` }; }
-      else event = { id, text: "Gece biri heybeni karıştırdı ama alacak bir şey bulamadı." };
+      if (lost > 0) { s.money -= lost; event = { id, text: _t`Gece biri heybeni karıştırdı: ${lost} bakır gitti.` }; }
+      else event = { id, text: _t("Gece biri heybeni karıştırdı ama alacak bir şey bulamadı.") };
     } else if (id === "kurt") {
       const dmg = rng.int(4, 9); s.hp = Math.max(1, (s.hp || maxHp(cfg, s)) - dmg); quality *= 0.6;
-      event = { id, text: s.pet ? `Gece bir kurt yaklaştı; ${s.pet.name} havlayıp kovaladı ama sen de yara aldın (−${dmg} can).` : `Gece bir kurt saldırdı; kovalayana kadar yaralandın (−${dmg} can). Uykun bölündü.` };
-    } else if (id === "soguk") { quality *= 0.5; event = { id, text: "Gece ayaz bastırdı; titremekten uyuyamadın." }; }
-    else { quality *= 0.7; s.satiety = Math.max(0, s.satiety - 8); event = { id, text: "Gece sağanak bastırdı; sırılsıklam uyandın." }; }
+      event = { id, text: s.pet ? _t`Gece bir kurt yaklaştı; ${s.pet.name} havlayıp kovaladı ama sen de yara aldın (−${dmg} can).` : _t`Gece bir kurt saldırdı; kovalayana kadar yaralandın (−${dmg} can). Uykun bölündü.` };
+    } else if (id === "soguk") { quality *= 0.5; event = { id, text: _t("Gece ayaz bastırdı; titremekten uyuyamadın.") }; }
+    else { quality *= 0.7; s.satiety = Math.max(0, s.satiety - 8); event = { id, text: _t("Gece sağanak bastırdı; sırılsıklam uyandın.") }; }
   }
   const hpBefore = s.hp;
   const report = sleep(cfg, s, quality);
+  // yolun bedeli: uyku yarayı kapatır; ıslak giysiyle konak dışında uyuyan üşür (engine/yol.ts)
+  const islak = yolUyku(s, kind === "lodging"); if (islak && !event) event = { id: "soguk", text: islak };
   // can: iyi uykuda çok, kötüsünde az toparlanır
   const m = maxHp(cfg, s); s.hp = Math.min(m, Math.round((s.hp || m) + m * (0.6 * Math.min(1, quality) + restHealBonus(s))));
   if (event) log(s, event.text, "warn");
@@ -98,9 +102,9 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
 export interface RestResult { minutes: number; energy: number; satiety: number; mana: number }
 /** Bir süre oturup dinlenmek: enerji ve mana döner, ama zaman geçer ve acıkırsın. Konakta daha iyi dinlenirsin. */
 export function rest(cfg: Config, s: GameState, minutes: number): RestResult | { error: string } {
-  if (s.journey) return { error: "Yoldayken dinlenemezsin" };
-  if (s.session) return { error: "Çalışırken olmaz" };
-  const m = Math.min(minutes, minutesLeft(s)); if (m < 10) return { error: "Gecenin sonu; artık uyuman lazım" };
+  if (s.journey) return { error: _t("Yoldayken dinlenemezsin") };
+  if (s.session) return { error: _t("Çalışırken olmaz") };
+  const m = Math.min(minutes, minutesLeft(s)); if (m < 10) return { error: _t("Gecenin sonu; artık uyuman lazım") };
   const h = m / 60; const l = lodgingAt(s.location); const good = !!homeBed(s) || (!!l && !l.unlock(s));
   const e0 = s.energy, f0 = s.satiety, mana0 = s.mana;
   s.energy = Math.min(100, s.energy + h * (good ? 14 : 10) * (s.satiety < 15 ? 0.5 : 1));

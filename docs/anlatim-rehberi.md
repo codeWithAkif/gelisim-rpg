@@ -63,8 +63,8 @@ Bir iş bitince ödül penceresi yerine sahne oynasın istiyorsan işe `scene: "
 ## Bölüm 1 örneği
 
 Açılış (yangın gecesi annemin buz gibi elleri, dağdaki çoban, "Sen geldin geleli böyle") → sis → Hasan ("On iki yıl önce, bir kış") →
-**Muhtara haber** (pınarda Sungur'un fermanı; Ayşe fermanı söküp saklar) → **Ağılda nöbet** (gece, inceleme: donmuş kuzu, kurtlar içeri girmemiş) →
-Hasan pusuyu öğretir → **Kurt avı** (savaş) → kaçan kurt dönüp bana bakar, "Bir şeyin peşindeler" → Ayşe: annenin izi.
+**Muhtara haber** (pınarda Sungur'un fermanı; Esme fermanı söküp saklar) → **Ağılda nöbet** (gece, inceleme: donmuş kuzu, kurtlar içeri girmemiş) →
+Hasan pusuyu öğretir → **Kurt avı** (savaş) → kaçan kurt dönüp bana bakar, "Bir şeyin peşindeler" → Esme: annenin izi.
 Her adım bir soru bırakır; rütbe ve ev ancak annenin izi bulununca gelir.
 
 Sonrası: Zehra (soğuk ellerim, okunmayan yaprak) → ATEŞ yaprağı ağılın ateşinde açılır → ilk kıvılcım (sevinç, Elif, üç kuzu; defter annemin eliyle

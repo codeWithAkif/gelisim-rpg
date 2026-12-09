@@ -13,6 +13,7 @@ function beat(b: Beat, ind = ""): string[] {
     case "sec": return [`${ind}> **SEÇİM: ${b.prompt}**`, ...b.secenekler.flatMap(o => [`${ind}> - *${o.ad}*${o.gerek ? ` (şart: ${o.gerek})` : ""}`, ...o.sonra.flatMap(x => beat(x, ind + ">   "))])];
     case "sis": return [`${ind}> *(Ses oyunu: sisin içinde yönünü bul)*`];
     case "ad": return [`${ind}> *(Oyuncu adını yazar)*`];
+    case "kavga": return [`${ind}> *(Oynanır: dağ yolunda kurtlarla kavga; kaç ve vur, kazanılmaz)*`];
     default: return [];
   }
 }

@@ -1,4 +1,5 @@
 // Keşif: etrafı aramak, koleksiyon, günlük istekler ve gezdikçe açılan harita (DOM yok).
+import { _t } from "../i18n";
 import { dostArttir } from "./dostluk";
 import type { Config } from "./config";
 import { petMul } from "./pet";
@@ -51,12 +52,12 @@ export function searchInfo(s: GameState, place = s.location): { left: number; fi
   return { left: Math.max(0, FINDS_PER_DAY + (s.pet ? 1 : 0) - (t?.found[place] ?? 0)), finds: FINDS[place]?.length ?? 0 };
 }
 export function canSearch(s: GameState): { ok: boolean; reason?: string } {
-  if (!FINDS[s.location]) return { ok: false, reason: "Burada aranacak bir şey yok" };
-  if (s.session) return { ok: false, reason: "Çalışırken olmaz" };
-  if (s.journey) return { ok: false, reason: "Yoldasın" };
-  if (minutesLeft(s) < SEARCH_MINUTES) return { ok: false, reason: "Çok geç oldu; artık uyu" };
-  if (s.energy < 3) return { ok: false, reason: "Çok yorgunsun" };
-  if (searchInfo(s).left <= 0) return { ok: false, reason: "Bugün burada bulunacak bir şey kalmadı" };
+  if (!FINDS[s.location]) return { ok: false, reason: _t("Burada aranacak bir şey yok") };
+  if (s.session) return { ok: false, reason: _t("Çalışırken olmaz") };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın") };
+  if (minutesLeft(s) < SEARCH_MINUTES) return { ok: false, reason: _t("Çok geç oldu; artık uyu") };
+  if (s.energy < 3) return { ok: false, reason: _t("Çok yorgunsun") };
+  if (searchInfo(s).left <= 0) return { ok: false, reason: _t("Bugün burada bulunacak bir şey kalmadı") };
   return { ok: true };
 }
 /** Bulma şansı (%): ilgili duyu ve gözlemle artar. */
@@ -92,7 +93,7 @@ export function collectFind(cfg: Config, s: GameState, pickId: string, rng = new
   // nadir: vadiyi iyi tanıyan biri, çamurda annenin pusulasını bulabilir
   if (!hasRelic(s, "olcer_pusulasi") && ["dere", "yayla"].includes(s.location) && collected(s).size >= 6 && rng.chance(30)) {
     const relic = grantRelic(cfg, s, "olcer_pusulasi", gains)!;
-    return { ok: true, gains, relic, text: "Ayağın çamurda sert bir şeye takıldı. Pirinçten bir pusula; kapağında annenin işareti." };
+    return { ok: true, gains, relic, text: _t("Ayağın çamurda sert bir şeye takıldı. Pirinçten bir pusula; kapağında annenin işareti.") };
   }
   // kadim çağrılar: bazı yerlerde, bir kez, nadiren bir büyü öğreten eşya çıkar
   for (const rf of RELIC_FINDS) {
@@ -111,8 +112,8 @@ export function collectFind(cfg: Config, s: GameState, pickId: string, rng = new
   let count = 0, dropped = 0;
   if (c.item) { count = c.kind === "bitki" ? rng.int(1, 2) : 1; dropped = addItem(cfg, s, c.item, count); }
   if (c.kind === "hayvan") applyGain(cfg, s, "iz_surme", 0.03, gains);
-  const text = c.item ? `${c.name} buldun${count > 1 ? ` (${count})` : ""}.${dropped ? " Çantanda yer yoktu; bıraktın." : ""}` : `${c.name} gördün.`;
-  if (first) log(s, `Deftere yeni sayfa: ${c.name}.`, "info");
+  const text = c.item ? _t`${c.name} buldun${count > 1 ? ` (${count})` : ""}.${dropped ? _t(" Çantanda yer yoktu; bıraktın.") : ""}` : _t`${c.name} gördün.`;
+  if (first) log(s, _t`Deftere yeni sayfa: ${c.name}.`, "info");
   return { ok: true, found: c, first, count, dropped, gains, text };
 }
 
@@ -130,7 +131,7 @@ export function searchHere(cfg: Config, s: GameState): SearchResult {
   for (const f of pool) { r -= f.w; if (r <= 0) { pick = f; break; } }
   applyGain(cfg, s, pick.sense, 0.04, gains); applyGain(cfg, s, "analiz", 0.02, gains);
   if (!pick || !rng.chance(findChance(s, pick.sense))) {
-    return { ok: true, gains, text: night ? "Karanlıkta pek bir şey seçemedin." : "Uzun uzun baktın ama gözüne bir şey çarpmadı." };
+    return { ok: true, gains, text: night ? _t("Karanlıkta pek bir şey seçemedin.") : _t("Uzun uzun baktın ama gözüne bir şey çarpmadı.") };
   }
   return collectFind(cfg, s, pick.id, rng, gains, true);
 }
@@ -155,15 +156,15 @@ export function dailyRequests(s: GameState): RequestView[] {
 }
 export function deliverRequest(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; text?: string } {
   const v = dailyRequests(s).find(r => r.def.id === id);
-  if (!v) return { ok: false, reason: "Böyle bir istek yok" };
-  if (v.done) return { ok: false, reason: "Bunu zaten getirdin" };
-  if (!v.here) return { ok: false, reason: `${v.npcName} burada değil` };
-  if (!v.have) return { ok: false, reason: "Çantanda yeterince yok" };
+  if (!v) return { ok: false, reason: _t("Böyle bir istek yok") };
+  if (v.done) return { ok: false, reason: _t("Bunu zaten getirdin") };
+  if (!v.here) return { ok: false, reason: _t`${v.npcName} burada değil` };
+  if (!v.have) return { ok: false, reason: _t("Çantanda yeterince yok") };
   for (const [k, n] of Object.entries(v.def.want)) removeItem(s, k, n);
   s.money += v.def.money;
   for (const [k, n] of Object.entries(v.def.gift ?? {})) addItem(cfg, s, k, n);
   addRep(s, s.region, "taninirlik", v.def.rep); addRep(s, s.region, "guven", v.def.rep);
   s.requests!.done.push(id); dostArttir(s, v.def.npc, 1);
-  log(s, `${v.npcName}: "${v.def.thanks}" (+${v.def.money} bakır)`, "quest");
+  log(s, _t`${v.npcName}: "${v.def.thanks}" (+${v.def.money} bakır)`, "quest");
   return { ok: true, text: v.def.thanks };
 }

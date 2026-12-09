@@ -1,5 +1,6 @@
 // Config editöründen gelen oyun config'inin tipleri ve hızlı erişim indeksleri.
 import raw from "../config/oyun-config.json";
+import { _t } from "../i18n";
 import { EXTRA_SPELLS } from "../content/spells";
 import { synthSpells } from "../content/synthesis";
 import { EXTRA_ATTRS } from "../content/attrs";
@@ -75,5 +76,18 @@ export class Config {
 }
 
 // editörde olmayan kadim çağrılar (src/content/spells.ts) config'e eklenir
-const merged = raw as unknown as GameConfig;
+// Editörden gelen adlar ve açıklamalar oyuncuya görünür: geçerli dile çevrilir (src/i18n). Kimlikler (id) değişmez.
+const YEREL = ["name", "desc", "effect"] as const;
+function yerel<T extends object>(x: T): T {
+  const o = { ...x } as Record<string, unknown>;
+  for (const k of YEREL) if (typeof o[k] === "string" && o[k]) o[k] = _t(o[k] as string);
+  return o as T;
+}
+function yerelConfig(c: GameConfig): GameConfig {
+  const L = <T extends object>(a: T[]) => a.map(yerel);
+  return { ...c, attributeCategories: L(c.attributeCategories), environmentCategories: L(c.environmentCategories), attributes: L(c.attributes), activities: L(c.activities),
+    derived: L(c.derived), environment: L(c.environment), elements: L(c.elements), combos: L(c.combos), spells: L(c.spells), items: L(c.items),
+    reputation: { dimensions: L(c.reputation.dimensions), questImportance: L(c.reputation.questImportance), givers: L(c.reputation.givers) } };
+}
+const merged = yerelConfig(raw as unknown as GameConfig);
 export const config = new Config({ ...merged, attributes: [...merged.attributes, ...EXTRA_ATTRS.filter(x => !merged.attributes.some(y => y.id === x.id))], spells: [...merged.spells, ...EXTRA_SPELLS.filter(x => !merged.spells.some(y => y.id === x.id)), ...synthSpells().spells] });

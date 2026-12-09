@@ -1,3 +1,4 @@
+import { GOREVLER, hedefGuc, gorevNo, GUC_OZELLIKLERI, GUC_OLCEK } from "../src/engine/curve";
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
@@ -26,6 +27,16 @@ describe("dövme sistemi", () => {
     const s = at("k_selim"); dovmeYaptir(s, "lonca"); const id = dovmeler(s)[0].id;
     s.story.reached.push("a_merdiven"); expect(dovmeSil(s, id).ok).toBe(false);
     s.story.reached.push("d_varis"); expect(dovmeSil(s, id).ok).toBe(true); expect(dovmeler(s).length).toBe(0);
+  });
+  it("Lonca kalıbı Ayazkale'de söner: güç hedef eğriyle düşer, kendi rününü seçen kaybetmez", () => {
+    const s = at("k_selim"); for (let i = 0; i < 3; i++) dovmeYaptir(s, "lonca");
+    // eski G16 (a_iceride) hedef güç 15: özellikler + üç kalıp buna otursun
+    const kadar = (tas: string) => { s.story.reached = []; for (const g of GOREVLER) { s.story.reached.push(g.tas); if (g.tas === tas) break; } };
+    kadar("a_iceride"); const ort = 10 + (hedefGuc(gorevNo(s)) - 1 - 9) / GUC_OLCEK; for (const id of GUC_OZELLIKLERI) s.attrs[id] = { level: ort, pending: 0, peak: ort, lastUsedDay: s.day };
+    expect(oyuncuGucu(cfg, s)).toBeCloseTo(hedefGuc(gorevNo(s)), 0); const c0 = dovmeCarpan(s);
+    for (const tas of ["a_merdiven", "a_anne", "a_ocak", "d_varis", "d_kul"]) { kadar(tas); expect(Math.abs(oyuncuGucu(cfg, s) - hedefGuc(gorevNo(s))), tas).toBeLessThan(1.5); }
+    expect(dovmeCarpan(s)).toBeLessThan(c0);
+    const k = at("k_selim"); dovmeYaptir(k, "kendi"); const kg = dovmeGuc(k, dovmeler(k)[0]); k.story.reached.push("a_ocak"); expect(dovmeGuc(k, dovmeler(k)[0])).toBe(kg);
   });
   it("uyku Lonca borcunu yazar", () => {
     const s = at("k_selim"); dovmeYaptir(s, "lonca"); s.borc = 0; sleep(cfg, s); expect(s.borc ?? 0).toBeGreaterThan(0);

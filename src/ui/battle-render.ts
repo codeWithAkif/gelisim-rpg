@@ -1,5 +1,6 @@
 // Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar.
 // Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+import { _t } from "../i18n";
 import { TERRAIN, ENEMIES, type Terrain } from "../content/world";
 import type { Unit, Weather, XY } from "../engine/combat";
 import { animScale } from "./settings";
@@ -7,6 +8,8 @@ import { artUrl } from "./art";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import type { Renk } from "../engine/spellfx";
+import type { DugumTur } from "../engine/bag";
+import { bagCizgisi, dugumHalkasi, kiragi, cekisCiz, type Cekis } from "./bag-ciz";
 
 const SQ3 = Math.sqrt(3);
 const TAU = Math.PI * 2;
@@ -23,11 +26,15 @@ export interface MapView {
   units: Unit[];
   sight?: { at: XY; range: number } | null;    // görüş dışı karartılır
   torchLit?: boolean;
+  frost?: Record<string, number>;              // ısısı çekilip donmuş canlılar (engine/bag.ts)
 }
 export interface Overlay {
   reach?: Set<string>; threat?: Map<string, number>; range?: Set<string>; area?: Set<string>;
   markers?: { at: XY; label: string; active?: boolean }[]; unknown?: XY[];
   selected?: string | null; hiddenUnits?: Set<string>; trapMode?: boolean;
+  bonds?: { from: XY; to: XY }[];               // çevre büyüsünün ısı bağları: from → to akar
+  nodes?: { at: XY; tur: DugumTur; secili?: boolean }[];   // bağ kurarken bağlanabilen şeyler
+  drag?: { from: XY; to: [number, number] };     // sürüklenen bağ: düğümden parmağa (tuval pikseli)
 }
 interface DS { x: number; y: number; face: number; alpha: number; lying: number; offX: number; offY: number; flash: number; walk: number; pose?: "defend" | "swing" | "leap" }
 interface Floater { x: number; y: number; text: string; color: string; size: number; t0: number; dur: number }
@@ -137,8 +144,8 @@ export class MapRenderer {
       if (!beast) { const nx = -dy / L, ny = dx / L; this.slashes.push({ x1: hx - nx * this.size * 0.7 - dx / L * this.size * 0.3, y1: hy - ny * this.size * 0.7, x2: hx + nx * this.size * 0.7 + dx / L * this.size * 0.3, y2: hy + ny * this.size * 0.7, t0: performance.now(), color: res.crit ? "#9E3423" : "#2A2722" }); }
       if (res.crit) this.zoom = { x: hx, y: hy, t0: performance.now(), k: 0.28 };
     }
-    const txt = !res.hit ? "ıska" : `${res.crit ? "Kritik! " : ""}−${res.dmg}`;
-    this.float(b.x, b.y - this.size * 0.9, (res.ambush && res.hit ? "Pusu! " : "") + txt, !res.hit ? "#8B8270" : res.crit || wolf ? "#9E3423" : "#2A2722", res.crit ? 1.7 : res.hit ? 1.2 : 1);
+    const txt = !res.hit ? _t("ıska") : `${res.crit ? _t("Kritik! ") : ""}−${res.dmg}`;
+    this.float(b.x, b.y - this.size * 0.9, (res.ambush && res.hit ? _t("Pusu! ") : "") + txt, !res.hit ? "#8B8270" : res.crit || wolf ? "#9E3423" : "#2A2722", res.crit ? 1.7 : res.hit ? 1.2 : 1);
     if (res.crit) await this.wait(170); // vuruş anı kısa bir duraksama
     // 3) geri çekilme
     const ox = a.offX, oy = a.offY;
@@ -184,6 +191,11 @@ export class MapRenderer {
     if (!ok) { await this.tween(200, t => { d.offX = Math.sin(t * Math.PI * 3) * 3; }); d.offX = 0; return; }
     await this.tween(240, t => { const e = ease(t); d.x = ax + (b.cx - ax) * e; d.y = ay + (b.cy - ay) * e - Math.sin(t * Math.PI) * this.size * 0.25; });
   }
+  /** Sürüye dönen kurt: kenardaki yerinde yeniden belirir. */
+  async animAppear(u: Unit) {
+    const d = this.dsOf(u); const c = this.center(u.x, u.y); d.x = c.cx; d.y = c.cy; d.lying = 0;
+    await this.tween(450, t => { d.alpha = t; });
+  }
   async animFlee(uid: string, awayFrom: { x: number; y: number }) {
     const d = this.ds.get(uid); if (!d) return;
     const dx = d.x - awayFrom.x, dy = d.y - awayFrom.y, L = Math.hypot(dx, dy) || 1;
@@ -195,6 +207,8 @@ export class MapRenderer {
     await this.tween(500, t => { d.lying = t; });
     await this.tween(700, t => { d.alpha = 1 - t * 0.75; });
   }
+  /** Bağlı büyünün güç çekişi (ui/bag-ciz.ts); dört sahnede aynı. */
+  cekisler: Cekis[] = [];
   float(x: number, y: number, text: string, color: string, size = 1) {
     this.floaters.push({ x, y, text, color, size, t0: performance.now(), dur: 1100 });
   }
@@ -283,11 +297,16 @@ export class MapRenderer {
         const t = v.tiles[y][x]; const { cx, cy } = this.center(x, y); const k = x + "," + y;
         this.props(t, cx, cy, sz, x * 31 + y * 17);
         if (v.walls[k]) this.iceWall(cx, cy, sz);
+        if (v.frost?.[k]) kiragi(c, cx, cy - (t === "agac" ? this.size * 0.5 : 0), sz * 0.6);
         if (v.fire[k] && !this.hiddenFire.has(k)) this.flames(cx, cy, sz, x + y * 7);
       }
       for (const u of (unitsByRow.get(y) ?? []).sort((a, b) => this.dsOf(a).x - this.dsOf(b).x)) this.unit(u);
     }
-    // 3) işaretler
+    // 3) işaretler; çevre bağları (bağ kurarken halkalar)
+    for (const n of o.nodes ?? []) { const { cx, cy } = this.center(...n.at); dugumHalkasi(c, cx, cy, sz * 0.7, n.tur, this.now, n.secili); }
+    for (const g of o.bonds ?? []) { const a = this.center(...g.from), b = this.center(...g.to); bagCizgisi(c, a.cx, a.cy - this.size * 0.3, b.cx, b.cy - this.size * 0.3, this.now, Math.max(0.8, this.size / 26)); }
+    cekisCiz(c, this.cekisler, this.now, Math.max(1, this.size / 22));
+    if (o.drag) { const a = this.center(...o.drag.from); bagCizgisi(c, a.cx, a.cy - this.size * 0.3, o.drag.to[0], o.drag.to[1], this.now, Math.max(0.8, this.size / 26), true); }
     for (const m of o.markers ?? []) this.flag(m.at, m.label, !!m.active);
     for (const u of o.unknown ?? []) { const { cx, cy } = this.center(...u); c.font = `700 ${Math.round(this.size * 0.9)}px Caveat, cursive`; c.fillStyle = "rgba(158,52,35,.85)"; c.textAlign = "center"; c.fillText("?", cx, cy); }
     // 4) görüş dışı karartma, gece, sis
@@ -438,7 +457,7 @@ export class MapRenderer {
     c.beginPath(); c.moveTo(L, 0); c.lineTo(L - 6, -5); c.lineTo(L - 6, 5); c.closePath(); c.fillStyle = "#2E4C7A"; c.fill();
     for (let i = 0; i < strength; i++) { c.beginPath(); c.moveTo(-L + 3 + i * 5, 0); c.lineTo(-L + i * 5, -6); c.stroke(); }
     c.restore();
-    c.font = "600 11px Alegreya, serif"; c.fillStyle = "#2E4C7A"; c.textAlign = "center"; c.fillText("rüzgâr", x, y + 32);
+    c.font = "600 11px Alegreya, serif"; c.fillStyle = "#2E4C7A"; c.textAlign = "center"; c.fillText(_t("rüzgâr"), x, y + 32);
   }
 
   private unit(u: Unit) {
@@ -534,7 +553,7 @@ export class MapRenderer {
     c.strokeStyle = "#2A2722"; c.lineWidth = 0.8; c.strokeRect(x - w / 2 - 1, top - 1, w + 2, 5);
     if (u.side === "enemy") {
       const def = ENEMIES[u.def!]; void def;
-      const tag = !u.alert ? "z" : u.scared ? "korkmuş" : "";
+      const tag = !u.alert ? "z" : u.scared ? _t("korkmuş") : "";
       const extra = u.slowed > 0 ? " topal" : "";
       if (tag || extra) { c.font = `700 ${Math.round(12 * k)}px Caveat, cursive`; c.textAlign = "center"; c.fillStyle = !u.alert ? "#2E4C7A" : "#9E3423"; c.fillText((tag + extra).trim(), x, top - 4); }
     } else if (u.defending) { c.font = `700 ${Math.round(12 * k)}px Caveat, cursive`; c.textAlign = "center"; c.fillStyle = "#2E4C7A"; c.fillText("savunmada", x, top - 4); }

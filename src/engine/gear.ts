@@ -1,15 +1,18 @@
 // Kuşam: baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), yay.
 // İki elli silah sol eli de kaplar. Yay ayrı yuvadadır: kılıçla birlikte taşınır.
 // Korumalar toplanır; takılar ve bazı giysiler özelliklere düz ek verir. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { GAME_ITEMS, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR } from "../content/world";
 import { GEAR, type GearMeta } from "../content/gear";
+import { bilemePay } from "./hazirlik";
+import { ustaPay } from "./usta";
 
 export type GearSlot = "head" | "armor" | "legs" | "hands" | "trinket1" | "trinket2" | "weapon" | "offhand" | "bow";
 export const WEAR_SLOTS: GearSlot[] = ["head", "armor", "legs", "hands", "trinket1", "trinket2"];
 export const HAND_SLOTS: GearSlot[] = ["weapon", "offhand", "bow"];
-export const SLOT_NAMES: Record<GearSlot, string> = { head: "Baş", armor: "Üst", legs: "Alt", hands: "Eller", trinket1: "Takı", trinket2: "Takı", weapon: "Sağ el", offhand: "Sol el", bow: "Yay" };
+export const SLOT_NAMES: Record<GearSlot, string> = { head: _t("Baş"), armor: _t("Üst"), legs: _t("Alt"), hands: _t("Eller"), trinket1: _t("Takı"), trinket2: _t("Takı"), weapon: _t("Sağ el"), offhand: _t("Sol el"), bow: _t("Yay") };
 const PART_SLOT = { bas: "head", govde: "armor", alt: "legs", el: "hands" } as const;
 
 /** Eşyanın kuşam bilgisi (tanımlı değilse türünden çıkarılır). */
@@ -43,7 +46,8 @@ const dmgOf = (cfg: Config, id: string) => GAME_ITEMS[id]?.damage ?? CONFIG_WEAP
 export interface WeaponSet { dmg: number; crit: number; name: string; dual: boolean; twoHanded: boolean; acc: number; shield: boolean }
 /** Elindekiler: tek silah, iki silah (sol el yarım vurur, isabet biraz düşer), iki elli ya da kalkanlı. */
 /** Demircilik bilen silahının ağzını bakımlı tutar: yakın dövüş silahı vuruşu seviye 100'de +%25. */
-export const honeMul = (s: GameState) => 1 + (s.attrs.demircilik?.level ?? 0) / 400;
+/** Bileme: demircilik bilgisi ve Kemal'in bilediği silah (hazirlik.ts). Dört sahne silahı weaponSet'ten okur. */
+export const honeMul = (s: GameState) => 1 + (s.attrs.demircilik?.level ?? 0) / 400 + bilemePay(s) + ustaPay(s);
 export function weaponSet(cfg: Config, s: GameState): WeaponSet {
   const w = s.equipped.weapon, o = s.equipped.offhand;
   const nm = (id: string) => GAME_ITEMS[id]?.name ?? cfg.item.get(id)?.name ?? id;
@@ -73,10 +77,10 @@ export function slotsFor(id: string): GearSlot[] {
 }
 /** Kuşan: yuva verilmezse en uygun boş yuva. İki elli silah sol eli boşaltır; sol ele bir şey alınca iki elli bırakılır. */
 export function equipGear(s: GameState, id: string, slot?: GearSlot): { ok: boolean; reason?: string; slot?: GearSlot } {
-  const can = slotsFor(id); if (!can.length) return { ok: false, reason: "Bu kuşanılmaz" };
+  const can = slotsFor(id); if (!can.length) return { ok: false, reason: _t("Bu kuşanılmaz") };
   const free = (k: GearSlot) => !s.equipped[k];
   const have = (s.inventory[id] ?? 0) - wornIds(s).filter(x => x === id).length;
-  if (have <= 0) return { ok: false, reason: "Takılı olmayan bir tane yok" };
+  if (have <= 0) return { ok: false, reason: _t("Takılı olmayan bir tane yok") };
   let k = slot && can.includes(slot) ? slot : can.find(free) ?? can[0];
   if (k === "offhand" && isTwoHanded(s.equipped.weapon)) s.equipped.weapon = undefined;
   if (k === "weapon" && isTwoHanded(id)) s.equipped.offhand = undefined;

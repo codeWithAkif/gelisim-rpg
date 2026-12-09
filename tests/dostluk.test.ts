@@ -25,7 +25,7 @@ test("büyü keşfedilince tepki başlar: korkan az öder, uzaklaşan indirimi k
   dostArttir(s, "kemal", 6); expect(dersUcreti(s, kemal)).toBe(1); expect(tepki(s, "kemal")).toBeUndefined();
   s.story.reached.push("kivilcim");
   expect(dersUcreti(s, kemal)).toBe(2); expect(tepki(s, "ayse")).toBe("korku");
-  acceptQuest(s, "mesaj"); const para0 = s.money; completeQuest(cfg, s, "t_pazar"); expect(s.money - para0).toBe(2);   // Ayşe: 4 → 2
+  acceptQuest(s, "mesaj"); const para0 = s.money; completeQuest(cfg, s, "t_pazar"); expect(s.money - para0).toBe(2);   // Esme: 4 → 2
   dostArttir(s, "nuri", 2); expect(dostluk(s, "nuri")).toBe(3); dostArttir(s, "hasan", 2); expect(dostluk(s, "hasan")).toBe(2);
   for (const k of Object.keys(BUYU_TEPKI)) expect(TEPKI_METIN[BUYU_TEPKI[k]], k).toBeTruthy();
 });

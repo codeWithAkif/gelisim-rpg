@@ -32,6 +32,45 @@ Her mod için üç soru:
 | Finans (ortaklık) | Ertelendi | Ortaklıklar Karaçam'a varınca açılır. Pazarda satış her zaman açık. |
 | Evcil hayvan | Tut, küçük | Köpek ve şahin yetenekleri kuşatmada işler. |
 
+## Kademeli açılım (odak)
+Oyuncu ilk dakikalarda yalnız hikâyeyi, çalışmayı ve kavgayı görür. Öteki sistemler silinmedi; her biri kendi hikâye anında açılır ve o an deftere bir kez "Yeni sayfa" olarak işlenir. Kural tek yerde: `engine/unlocks.ts` (`UNLOCKS`, `kademe: true`; arayüz ve yer kartı `acik(s, id)` sorar).
+
+| Sistem | Açıldığı an | Nerede görünür |
+|---|---|---|
+| Av | Sürünün bekçisi (ilk kurt kavgası) | Yer kartı: Ava çık |
+| Etrafı ara + Koleksiyon | Annenin izi (Zehra) | Yer kartı, Defter → Koleksiyon |
+| Harabeler | Soğuyan fırın (koruda dal) | Koru kartı |
+| Günlük istekler | Donan oluk | Yer kartı, Defter → Görevler |
+| El işi | Lonca'nın iğneleri (Kemal) | Çanta → El işi |
+| Nöbet | Veli'nin barikatı | Yayla kartı |
+| İşareti oku | İlk element (Ateş) | Yer kartı |
+| Ev kur, adam tut | Diyar açılınca (Köy dostu) | Yer kartı |
+
+Pazar, evcil, Ölçer işi, Diyar, ortaklık ve işletme zaten kendi anlarında açılıyordu. **Eski kayıtlar:** yeni oyun `acilim_v1` bayrağıyla başlar; bu bayrağı olmayan ve açılışı geçmiş kayıtta (`save.ts` → `acilimGoc`) bütün kademeli sistemler açık sayılır, tanıtım penceresi çıkmaz.
+
+## Köyün hazırlıkları (Bölüm 1, büyüsüz dönem)
+Güçsüz başlarsın; büyü 17. görevde gelir. O zamana kadar köy işleri seni kurtlara karşı **emekle** güçlendirir: her iş, teşekkürü alınınca kalıcı bir hazırlık bırakır (`engine/hazirlik.ts`, sayılar yalnız orada). Görev kartı işi almadan önce, ödül penceresi iş bitince hazırlığı yazar; savaş hazırlığı ekranı elindekileri sayar.
+
+| İş | Kimden | Hazırlık | Nerede işler |
+|---|---|---|---|
+| Soğuyan fırın | Fadime | Fırının közü: meşale bedava | Altıgen savaşın hazırlığı (meşale yalnız orada var) |
+| Lonca'nın iğneleri | Kemal | Bilenmiş silah: hasar +%15 | Dört sahne (`gear.ts` `honeMul` → `weaponSet`) |
+| Çeşme oluğu | Veli | Fazla kazık: +1 | İlk barikat, kuşatma, nöbet (`engineering.ts` `kazikSayisi`) |
+| Kaybolan keçi | Hasan | İz okuma: keşif zaman ve enerji almaz | Altıgen savaşın hazırlığı |
+| El merhemi | Zehra | İki yara merhemi | Eşya; dört sahnede aynı iyileştirme kuralı |
+
+**Kurt baskınları** (`b_kapi`, `b_agil`, `b_bahce`; `hazirlik.ts` `BASKINLAR`): köy işlerinin arasına giren kısa savaşlar. Her biri hemen önceki işin hazırlığını sınar; sıradaki köy işi baskından sonra açılır (`requires`). Görev kartı "Sınanan hazırlık: … ✓ / (sende yok)" yazar. Ana görev sayısı (25) ve eğri numaraları değişmez; baskınlar kilometre taşı değildir.
+
+| Baskın | Ne zaman | Savaş | Sınanan |
+|---|---|---|---|
+| Fırının kapısı | Fırından sonra | Gece, iki kurt, patika | Fırının közü |
+| Gündüz baskını | Kemal'den sonra | Gündüz, iki kurt, mera | Bilenmiş silah |
+| Şifacının bahçesi | Zehra'dan sonra | Gece, iki kurt, patika | İz okuma, merhem |
+
+Ölçü savaşları (saf oyuncu: bekler, yanına geleni vurur; kaçınma oyununu, savunmayı ve araziyi kullanmaz, gerçek oyuncu belirgin daha iyidir): Sürünün bekçisi ~%28, Fırının kapısı (köz, meşale) ~%30, Gündüz baskını ~%35, Şifacının bahçesi ~%39, Gece gezintisi ~%36; kazananın canı ~%25–30 kalır. **İlk barikat** (G15, üç dalga 2/3/4 kurt) tek kazıkla ~%28, Veli'nin kazığı ve bilemeyle ~%52. Hedef: gerçek oyuncu kıl payı kazanır, hata yaparsa kaybeder.
+
+**Erken kurtlar (oyuncu geri bildirimi: baştaki savaşlar kolaydı):** (1) erken zayıflık kalktı (`curve.ts` `ERKEN_ZAYIF` = 1), kurtlar baştan tam güçte, dört sahne; (2) ilk sefer yazıldığı kadar kurt gelir, gece fazlası yalnız tekrarlarda (`encounter.ts` `rollFoes`; eskiden ilk sefer bir eksik gelebiliyordu); (3) sürü baskısı: oyuncunun yanında başka bir kurt varken ısıran kurdun isabeti +8 (`curve.ts` `suruIsabet`, yalnız bir yandaş sayılır), barikat ve altıgen savaş aynı; (4) kurdun ısırığı canı gibi zorlukla büyür (altıgen ve barikat aynı); (5) **Gerçekçi kurt** (oyuncu isteği, ayrıntı aşağıda "Gerçekçi kurt").
+
 ## Görev teslimi ve yol azığı
 - İş, veren başka yerdeyken biterse (görevde `teslim: true`) öğrendiklerin ve kadim eşya hemen gelir; teşekkür (itibar, eşya, para, dostluk, köpek) işi verenin yanına dönünce verilir (`engine/quests.ts` `teslimEt`). İşin hikâye sahnesi de orada, teslimden sonra oynar (teslim bekleyen iş `done` sayılmaz).
 - Teslimli işler: kurt_izi, akyele, t_firin, t_boya, t_keci, t_un, kervan, saray_yolu, gk_ambar, gk_son. "Sıradaki adım" teslim bekleyen işi önce gösterir.
@@ -69,6 +108,8 @@ Bir yerde birden çok harabe olabilir (`src/engine/scavenge.ts` içindeki `SCAV_
 - 4 tekrarda tavan yapar.
 
 Oyuncunun gücü yalnızca karakterden gelir; tekrar yalnızca düşmanı artırır.
+
+**Kurt saldırısı (barikat):** yanına yapışan kurt 1,2 sn'de bir ısırır (insan düşman 1,9 sn). Yanında duran her başka kurt isabeti +8 artırır (sürü: biri oyalar, öbürü ısırır). Kurdun hasarı da canı gibi eğri zorluğuyla büyür. Sürü dalganın %80'i düşünce kaçar (önceden %60). Değerler `KURT_ISIRIK`, `SURU_ISABET`, `MORAL_ESIK`; test `tests/siege.test.ts` "kurt: yanına yapışınca ısırır". Bu yüzden Ağıl gecesi 3/3/4, Mutfak kapısındaki kar kurtları 2'şer.
 Nöbet kulesi görselleri (`kule_*.webp`) sonsuz nöbetin giriş penceresinde.
 
 ## Sonsuz nöbet (geri geldi)
@@ -82,6 +123,11 @@ hedefe dokunana kadar zaman durur.
 **Ok tek başına yetmez (`nobet.ts` `ATIS_TAVAN`, `HASAR_ADIM`, `BUYU_ADIM`):** atış hızı en çok 1,5 ok/sn (yükseltme ×1,06, "Hasar için hız" kartı ×1,10; tavanda yükseltme açılmaz).
 Hasar yükseltmesi oku ve kılıcı ×1,09, büyüyü ve çizilen şeridi ayrıca ×1,04 daha güçlendirir (`buyuHasar`). Bot ölçümü (yayla, 6 koşu):
 büyüsüz dengeli ~14 dalga, büyüyle ~18; yalnız atış hızına yüklenen büyüsüz ~7, büyüyle ~10 (önce büyüsüz 24 dalgaya çıkılıyordu).
+
+**Oklar kulenin malı (`nobet.ts` `OK_STOK`, `OK_YARDIM`):** yay oyuncunun çantasındaki okları harcamaz; kulenin sınırlı stoğundan atar (çift ok kartı atış başına iki ok yer).
+Stok bitince yay susar (yakın dövüş ve büyü sürer). Nöbet sürerken ortalama 11 sn'de bir köyden biri (yaylada Kemal) koşarak gelir ve birkaç ok getirir.
+Aynı kulede her yeni nöbette başlangıç stoğu (30, 36, 42… en çok 90) ve getirilen ok (8-12, 10-14… en çok 30) artar; giriş sayısı `NobetSave.giris`.
+Bot ölçümü: ilk girişte orta/iyi oyuncunun nöbet geliri ~%10 düşer, üçüncü girişten sonra stok neredeyse hiç bitmez.
 
 **Kulenin dibi (`content/kule-cizim.ts`):** kule motorda bir yer noktasıdır (`TOWER`, yarıçap 7); resim tabanından bu noktaya oturur
 (`taban`), kahraman resmin üst katında durur (`ust`), ok ve büyü onun elinden çıkar görünür. Kurtların dayandığı yer kesik çizgili halkayla
@@ -106,6 +152,11 @@ Uzun dayanmanın karşılığı (güç değil, gelişim, bilgi, ün ve para):
 
 - **Kurulum molası:** nöbette bir yapı (barikat, tuzak) seçince zaman durur (`Nobet.insa`); dalga sürerken de kurulur, geri alınır. "Devam" ya da seçili yapıya yeniden dokunmak oyunu sürdürür.
 - **Atış hızı tavanı görünür:** tavana (`ATIS_TAVAN`) varınca yükseltme düğmesi "en hızlı" yazar ve kapanır (`atisTavanda`); önceden açık görünüp basınca hiçbir şey olmuyordu.
+## Barikat hazırlık ister (akif'in kuralı)
+Barikat yalnız düşmana sen gittiğinde seçilir (iş, av, haydut baskını): kazık çakacak vaktin olur. Yolda üstüne gelirlerse (yol pususu) barikat kapalıdır ("Üstüne geldiler; kazık çakacak vakit yok."); göğüs göğüse ya da gizlenip kaçarak karşılanır. Kural `engine/encounter.ts` `modeOptions` (`BARIKAT_BASKIN`).
+
+## Altıgen haritalar her sefer başka
+Yol pususu ve av: bölgeye göre (Taşpınar yayla, Karaçam koru, Ardıç bayırı, Ayazkale kar) her sefer yeni harita üretilir; içinde hep ağaç, su ve kaya olur (çevre büyüsünün kaynakları), kapalı köşe çıkmaz. Görev haritaları elle çizildiği gibi kalır ama her sefer otlar oynar, bir iki ağaç/kaya belirir, yön adı geçmeyenler aynalanır (`mera`, `kervan_yolu` aynalanmaz). Aynı gün aynı iş aynı haritada. Kural `engine/harita-uret.ts` (`haritaOf`, `seferlik`); harita aramak için `MAPS[...]` yerine `haritaOf` kullan.
 
 ## Av (hikâyeden bağımsız savaş)
 
@@ -285,6 +336,15 @@ komşusundan ısı alır: ısı kaybolmaz, bir yere toplanır (Soğuk Ocak'ın k
 
 Sonraki adım (karar bekliyor): bu kural savaşa ve Soğuk Ocak bölümüne taşınacak mı, mevcut büyü kartlarının yerine mi geçecek?
 
+## Çevre bağları (ısı yönü; kural `engine/bag.ts`)
+- Çizginin yönü ısının yönüdür. Buz büyüsü: benden kaynağa (kaynak tutuşur). Diğer bütün büyüler: kaynaktan bana (canlı kaynak donar ya da kurur).
+- Zincirin ucu bedeli öder: canlı (ağaç, ot) zarar görür ve "iz" bırakır; büyük (su, kaya, kar, çamur) bedeli yutar, kapasitesi biter; yanıcı (yağ, barut) ısı gelince tutuşur; düşman (3. bağ) yanar ya da yavaşlar.
+- Bağ düğmesi yok (akif): önce büyü seçilir/çizilir, sonra istersen iki şeye sırayla dokunursun: ilk dokunduğun seçilir, ikincisine bağ kurulur, aynı şeye yeniden dokunmak seçimi kaldırır, boşa dokunmak sıradan atıştır (`bagDokun`). Sürükleme denendi, zor bulundu. Senden başlayan bağ yalnız buzda; düşmana dokunmak hep atış. Harabede büyü seçimi olmadığı için suya/fıçıya dokunarak başlanır, seçiliyken zaman durur. "Bağı çöz" (altıgen, barikat, nöbette Vazgeç'in yerinde) kurulan bağları kaldırır; vazgeçince ve her bağlı büyüden sonra bağlar çözülür. Mana yetmese de büyü seçilir; bağ kurarsan çevreden çeker.
+- Güç görünür: bağlı atışta ısı zincirden akar, "×2" yazar (`ui/bag-ciz.ts` `cekisCiz`); atılan top iri ve parlak uçar (`spell-paint.ts` `guclu`).
+- Bağlı büyü mana harcamaz, gücü ×2 (`CEVRE_GUC`). Bağ sayısı hikâyeyle açılır: `kivilcim` 1, `mektup` 2, `e_kendi` 3 ve düşmana bağ.
+- Dört sahne aynı kuralı kullanır (`hexBagKur`, `siegeBagKur`, `nobetBagKur`, `scavBagKur`); çizim `ui/bag-ciz.ts`. Gerçek zamanlı sahnelerde bağ kurarken zaman durur.
+- Eski VER/TUT/BAĞLA/EĞER/DÖN işlemleri kaldırıldı; "Borç" oyuncuya "İz" diye görünür.
+
 ## Dondurma kuralı (kaldırıldı)
 
 Yeni mod eklenmez kuralı iki bilinçli istisnayla kaldırıldı: kervan ticareti (finans ve adamlar) ve büyü sentezi.
@@ -300,7 +360,7 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Nasıl uygulanır | `engine/siege.ts` `spellAim` | duvar yere çizilir; top, fırlatma ve zincir kahramandan ileri atılır; gerisi hedefe dokunarak |
 | Şimşek | `engine/spellfx.ts` `boltStyle` | **zincir** kahramanın elinden çıkar, hedeften hedefe atlar; **yıldırım** üstten aşağı düşer; duvar biçimi şerit olarak kalır |
 | Ateş | `ui/fire-fx.ts` | alev çizimi ortak; yanma: tutuşur, birkaç saniye belirli hasar yer |
-| Atılan top | `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider; düştüğü yerdeki görüntü, sayılar ve tepkiler top inince çıkar (harabe yandan görünüşte, kendi uçuşu var) |
+| Atılan top | motor `engine/spellfx.ts` `ucusSn`, `ucar`; çizim `ui/spell-paint.ts` `ucusEkle` (altıgen savaşta `battle-render` `animProjectile`) | ok gibi düz değil, top gibi kavis çizer, yerde gölgesi gider. **Vuruş da top inince olur:** barikat ve nöbette motor topu havada tutar (`inis` kuyruğu), düşmanlar ancak top yere inince vurulur ve ölür; çizim motorun verdiği süreyi kullanır (harabe yandan görünüşte, kendi uçuşu var) |
 | Kazık barikat | `engine/siege.ts` `placeBarricade`, `engine/nobet.ts` `placeBarLine`; çizim `ui/kazik-ciz.ts` | sürükleyerek çizilir (yön ve boy çizgiden, nöbette 5-20 birim); iki kütük, düşmana eğik sivri kazıklar; hasar aldıkça kazık eksilir. Kısa dokunuş kurulu olanı kaldırır |
 | Madde türü | `engine/spellfx.ts` `fxKind`, `ui/spell-paint.ts` | su iter, rüzgâr savurur, kaya sersemletir, perde bulut; çizim ve renk ortak |
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
@@ -331,7 +391,7 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 - **Denge borcu** (`engine/borc.ts`): kademe 3/8/15; harabe baskınına +1 düşman/kademe, kademe 2'de kurtlu sahnelerde +1 kurt (`borcKurtVar`); uyku 0,5, temiz savunma 2 öder.
 - **Dövme** (`engine/tattoo.ts`): yer G4→1, G12→3, G22→6, final→8; Lonca kalıbı +3 güç ama günde 0,7 borç, G17–19'da silinemez; kendi rünün yavaş artar, borçsuz.
 - **Eğri** (`engine/curve.ts`): 32 görev (`GOREVLER`), `zorlukOlcek` (düşman canı), `gucCarpan` (can ve hasar), G23+ eski yerler ×0,7, mikro güç (G20–22), DÖN `e_kendi` ile açılır.
-- **Bölüm 5** (`content/story.ts` b5): e_kayit … e_sonra; **kenar notları** (`content/notlar.ts`), **rün adlandırma** (`engine/kendirun.ts`).
+- **Bölüm 5** (`content/story.ts` b5): e_kayit … e_sonra; **kenar notları** (`content/notlar.ts`).
 - **BAĞLA / EĞER** (`engine/kaynak.ts`, yalnız çevre kaynağıyla): BAĞLA alanı ×1,3 ve borcu ×1,2; EĞER hedef ıslak/yanıksa ×1,7, değilse ×0,85. Dört sahne `egerMul` ve `alanCarpan` okur.
 - **Yem** (harabe): peynir (en çok 2) bırakılır; yakındaki kurtlar 5 sn oyalanır (boss ve insanlar değil).
 - **Sahne seçimi**: `Beat { t: "sec" }`; Bölüm 5 finalinde üç iddia (Sungur'u kanıtla çürütme) ve ocağı kapat / dengeyi kur seçimi.
@@ -343,7 +403,57 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 
 ## DÖN ve final seçimleri
 - **DÖN** (`engine/don.ts`, `engine/kaynak.ts`): e_kendi sonrası, çevre kaynağıyla Büyüler sayfasında seçilir. İki VER ile borç sıfırsa (dengeli) güç ×1,5 ve alan %25 büyür; VER yetmezse borç ×2. Dört sahne `kaynakGuc`, `castBorc` ve `alanCarpan` üzerinden aynı kuralı okur. İlk dengeli atış `don_ilk` bayrağını yazar: eğri güç endeksine +6 (G22) ve kendi rün dövmesinin tavanı ×1,5 (G23).
-- **Final**: üç seçenek: ertele, borcu kendi hesabıma yaz, borcu herkese yay. Üçüncüsü `don_ilk` bayrağı ister, yoksa kapalı görünür. Ana cümle ("Hiçbir şey yoktan çıkmaz…") yalnız açılışta ve finalde annenin sesiyle duyulur.
+- **Final**: üç seçenek: ertele, borcu kendi hesabıma yaz, borcu herkese yay. Üçüncüsü `don_ilk` ve `ikna_tamam` bayraklarını ister, yoksa kapalı görünür ve nedeni yazar (`GEREK_NOT`). Ana cümle yalnız açılışta ve finalde annenin sesiyle duyulur.
+- **Kanıt ve ikna** (`engine/final.ts`): Sungur'un üç iddiasına doğru kanıt (`kanit_N_dogru`) ve Ayazkale sofrasından alınan mektup (`sofra_mektup`) ikna puanıdır. 2 ve üstü `ikna_tamam` yazar (`engine/secim.ts` `finalSecimIsle`): kalabalık inanır, muhafızlar kılıç bırakır, Sungur yargılanır; yoksa kalabalık Sungur'un yanında susar, Sungur kaçırılır.
+- **Sonrası** (`engine/final.ts`, kurallar finalden önce hiçbir şeyi değiştirmez): ertele borç erimesini yarıya indirir; kendi hesabın fazladan kurdu bir kademe geciktirir (`kurtKademe`); yay büyünün yazdığı borcu yarıya indirir. Kayıt kanıtı pazarda alışı %10 ucuzlatır (Lonca üyeliğiyle üst üste binmez); kayıtsız yay %15 pahalılaştırır. Rün kanıtı borç erimesine +yarım ekler; sayfa kanıtı Kül Ana dostluğunu +2 yapar. "Sonrası" sahnesinden sonra kenar notu (`finalOzet`) bunları düz yazar.
+- **Büyük seçimler geri döner**: sahnelerde `{ t: "eger", bayrak, beats, yoksa }` koşullu satırdır. Bölüm 3 (sofra, aşağı köy, defterin sesi), Gece Kedileri, Sarnıç Okulu ve Taşpınar konuşması finalde (`e_final`) ve sonrasında (`SONRA_IZ`) birer satırla geri döner; `tests/final.test.ts` her seçimin bir yerde geri döndüğünü denetler. Seçimli sahneler kilometre taşına bağlıdır; iş sahneleri de aynı `sahneOpts` ile oynar, seçim her yerde kaydedilir.
 
 ## Kurallar yavaş açılır
 `engine/kaynak.ts` `KURAL_ACILIS`: VER (Annenin mektubu), TUT ve kelime çözücü (Su), BAĞLA (Annem), EĞER (O gece), DÖN (Kendi rünün). Kilitliyken kural dört sahnede de etkisizdir ve Büyüler sayfasında düğmesi görünmez; sayfada "yeni kural açılacak" notu çıkar. Açılışlar kilometre taşı metinlerinde söylenir.
+
+## Ekonomi (iyi oynayan daha çok kazanır)
+
+Kural: para oyuncunun becerisiyle ve emeğiyle gelsin; oturup beklemek oynamaktan az getirsin. Test `tests/ekonomi.test.ts`.
+
+- **Savaşın temizliği** (`encounter.ts` `BASARI`, `basariPayi`): görev savaşında giden can / en yüksek can ≤ %15 "Temiz iş" ×1,4; ≤ %40 "İyi iş" ×1,15; ≤ %75 ×1; fazlası "Ucu ucuna" ×0,7 (ödülün en az 1 bakırı kalır). Küçük ödüllerde fark en az 5 bakır üstünden hesaplanır. Altıgen savaş, barikat ve gizlenme aynı kuralı kullanır; harabe baskınındaki "Temiz savunma" aynı eşiklerdedir.
+- **Temiz baskın** (`haydut.ts` `kampBosalt`): haydut yatağının kesesi de aynı kuralla ölçeklenir (baskında giden can / en yüksek can). Geç bölümlerin para kaynağı olduğu için beceri ödülü oraya da taşınır.
+- **Temiz dalga** (`nobet.ts`): nöbette her beş dalgalık kese, o beş dalgada kulenin aldığı yara / kulenin en yüksek canı ile aynı eşiklerde ölçeklenir. Uzun dayanan zaten çok kazanır; temiz dayanan daha da çok.
+- **Ortaklıklar** (`finance.ts`): beklenen getiri yaklaşık yarıya indi; getiri ortakla dostluğa göre ×0,6–1,4 (`ortakCarpan`). Pencerede günlük getiri ve pusu/kötü geceyi hesaba katan "Beklenen" görünür. Dostluk 5'te dördünün en çok parayla toplamı günde ~11 bakır.
+- **Kervan planı** (`trade.ts` `beklenenKar`): "Pususuz kâr" yanında pusuyu ve korumaların gücünü hesaba katan "Beklenen" kâr. Taşpınar → Karaçam tek araba deri: korumasız ~−2, iki muhafızla ~+12. Kâr etmeyecek seferde uyarı çıkar.
+- **Ayazkale kapı önü tezgâhı** (`gear.ts`, Bölüm 3): Kürk kalpak (koruma 3, 34 bakır) ve Kar çizmesi (koruma 3, 42 bakır), ayrıca azık. Önceden Bölüm 3'te para harcanacak tezgâh yoktu.
+- **Usta işi** (`usta.ts`): Kemal'in demirhanesinde silah dört kademe yeniden dövülür (60/120/200/300 bakır, her biri kalıcı +%5 hasar, Karaçam, Kar geçidi, Ardıç ve Defterin planından sonra açılır). Silah çarpanına (`gear.ts` `honeMul`) girer, dört sahne aynı.
+
+### Bütün oyunun para akışı (`tools/para-akisi.ts`, `tests/para-akisi.test.ts`)
+Oyun baştan sona bir bütçe olarak oynanır: görev ödülleri gerçek `completeQuest` ile (savaşın temizliği dahil), harabe ve nöbet gelirleri botlarla gerçekten oynanarak (`tools/harabe-bot.ts`, `tools/nobet-bot.ts`), haydut kesesi, kervan (`planCaravan`) ve ortaklık (`ortakBeklenen`) motorun kendi kurallarıyla. Harcama: bölümün istek listesi (kuşam, usta işi, belge, ev, hayvan, araba); liste bitince artan para Zengin sofraya gider. Üç oyuncu tipi: zayıf, orta, iyi (`PROFIL`).
+- Tablo: `npx vite-node tools/ekonomi.ts` (`--beceri orta`, `--json x.json`).
+- Varsayımlar: bölümde geçen gün (30 / 16 / 14 / 28), günde bir para işi, günde bir ekmek ve beceriye göre sargı. Gerçek oyuncu verisi gelince `BOLUMLER` güncellenir.
+- Bantlar: hiçbir bölümde zorunlu belge için ek gün beklenmez ve parasız gün ≤ 3 (meteliksiz değil); Bölüm 2'den sonra her oyuncunun alamadığı bir şey kalır, orta oyuncu bütün isteklerin %30–80'ini alır (zırh mı usta mı); bölüm sonundaki para bir sonraki bölümün isteklerinin yarısını ve biriktirilen sıradaki isteği geçmez (parayla yüzülmez); iyi oynayan her bölümde zayıftan en az 1,5 kat kazanır ve savaşın temizliği her bölümde işler; ortaklık geliri oynayarak kazanılanın yarısından az.
+- Ölçüm (temiz baskın, temiz dalga ve Ayazkale tezgâhıyla): bölüm gelirleri zayıf 223 / 214 / 128 / 531, orta 426 / 297 / 247 / 795, iyi 580 / 376 / 467 / 1243 bakır. Bölüm 1'de para harabeden, Bölüm 2–4'te nöbetten gelir; görev parası her bölümde gelirin %10–30'u.
+- Bilinen boşluk: Ayazkale'den yalnız Karaçam'a kürk (6 muhafızla), Ardıç'tan hiçbir yöne kârlı kervan yolu yok; geç oyunda ticaret zayıf.
+
+## Görev içi küçük oyunlar (alakalı oyun)
+Kural ve puan `engine/minioyun.ts` (DOM yok), çizim `ui/minigame.ts`. Görev oyunu `tema` taşıyabilir (`dal`, `buz`, `yont`, `otlar`, `keci`, `kurt`, `insan`, `yavru`, `cuval`, `terazi`, `araba`); tema yalnız söz ve ipucunu değiştirir, kural aynı.
+- **Kütük yarma (derinleşti):** 7 kütük, lif yönü, budak (budağa vuran puan kaybeder), kenara vurma cezası, kısa vuruş cezası; büyük kütük iki vuruş ister; yol gösterici çizgi yalnız ilk iki kütükte; zaman çubuğu. Yeni eşlemelerde kullanılmaz.
+- **İz sürme (`iz`):** çatallarda doğru izi seç (keçi, kurt, insan, karaca, köpek birbirine benzer, `IZ_BENZER`). Keçi kaçtı, kurt izi, okçunun izi, toprak izi.
+- **Yaklaşma (`yaklas`):** ürkek hayvana sessizce yaklaş, bakınca dur (`YAKLAS`). Köpek yavrusu.
+- **Denge (`denge`):** iğneyi bölgede tut, parmak kaymanın tersine (`DENGE`). Un çuvalı, terazi, arabalar.
+- Eşlemeler: fırın odunu dal toplama, değirmen oluğu buz kırma, hazırlık kazık yontma, otlar ayıklama.
+
+## Yolun yaptırımları (`engine/yol.ts`)
+Yolda verilen kararlar iz bırakır (`s.yol`):
+- **Kaybedilen yol savaşı:** eşyalardan biri düşer, yara kalır (azami can ×0.8, uyuyunca geçer), +60 dk (`KAYIP`). "Sıyrıldın" sonu hariç.
+- **Islanma:** sağanakta devam edersen ilk uykuda enerji −15, soğuk geceyse ayaz (`ISLAK`).
+- **Köye varış:** emaneti teslim eden güven +1 / onur +0.5; bakırı alanın %50 ihtimalle 6 gün içinde güveni −0.5; yaşlıya yardım eden ekmek ve tanınırlık alır. "Yolun hatırası" penceresi gösterir.
+- **Geri kaçılan kurt:** aynı yolda 3 sefer kalır, karşılaşma ağırlığı 4 (`KURT_KALIR`, `KURT_AGIRLIK`).
+- Seçimden önce risk yazılır (`secimRiski`, ör. "%35 geri kaçış").
+
+## Gerçekçi kurt (dört sahne)
+Hedef: sopayla isabet ~%40–50, kurt yapışınca ~%70–80; kurt canı yarıya inince kaçabilir ama oraya kanlar içinde varılır. Küçük oyunlar sonucu biraz değiştirir, belirleyici değildir.
+- **Kurt isabeti** 72 (kar kurdu 76, Akyele 68): kaçınma ~5 ile ~%67, yanında ikinci kurt +8, arkadan dalma +12 (tavan %92).
+- **Kanama** (`curve.ts` `KANAMA`): her ısırık 2 kanama biriktirir (en çok 6); altıgen savaşta her tur, barikatta her 3 sn 1 can. Zırh kanamayı keser (`kanamaPayi`: her 3 koruma bir pay; deri takım ~0, zincir 0).
+- **Zırh** ısırığı en çok yarıya indirir (`zirhliIsirik`, `ZIRH_TABAN` 0,5): kurt kol ve bacağa saldırır. İnsan düşmanda eski kural (düz çıkarma).
+- **Arkadan dalma** (`ARKADAN`, `arkadanMi`): iki kurt oyuncunun iki ayrı yanındaysa (yan yana değiller) ısıran kurdun isabeti +12, hasarı ×1,3. Ağaca, kayaya ya da dereye yaslanan oyuncuya dalınamaz (`yaslandi`). Barikatta yok: kazıklar arkanı korur.
+- **Kaçış** (`KACIS`): kurt %40 canda, sürü bozulunca ya da ateşten ürkünce %50 canda kaçar; kaçan kurt sürü dövüşürken 2 tur sonra bir kez döner ve bu kez kaçmaz (`DONUS_TUR`).
+- **Küçük oyunların payı** (`timing.ts`): kaçış oyunu isabeti en çok 12 puan düşürür, hasarı ×0,85'e indirir; kesik oyunu isabeti en çok 10 puan artırır, hasarı ×1,15. Kusursuz kesik (≥ 0,95) kurdu sindirir: %10 erken kaçar (`KACIS.kesik`). Zayıf noktadan geçen kesik ya da burna nişan bir tur sersemletir.
+- Barikatta ısırık aralığı 1,8 sn (`KURT_ISIRIK`).
+- Ölçüm (Fırının kapısı, gece, 2 kurt, meşale atılmış, 300 savaş; kazanma / kazanınca kalan can): değnek oyunsuz %14 / %28, orta %27 / %37, iyi %54 / %42; bıçak orta %49; balta orta %65; dedenin kılıcı orta %75; bıçak + kalkan orta %70; değnek + deri takım orta %66; kılıç + zincir zırh orta %94.

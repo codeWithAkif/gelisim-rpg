@@ -1,3 +1,4 @@
+import { _t } from "../i18n";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat, etkiKat, type Yetenek } from "./buyugelisim";
 // Nöbet (sonsuz kule savunması): kulenin tepesindesin, menziline gireni kendiliğinden vurursun.
 // Düşenlerden kırıntı (bakır kırıntısı) toplanır; onunla nöbet boyunca hasar, atış hızı, can,
@@ -8,7 +9,8 @@ import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat
 // Saf simülasyon: stepNobet(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
 import { getiren, ULAK_HIZ } from "../content/nobet-yardim";
 import { zorlukOlcek, gucCarpan } from "./curve";
-import { kaynakGuc, castBorc, egerSecili, egerMul, alanCarpan, type Eger } from "./kaynak";
+import { kaynakGuc, cevredenMi } from "./kaynak";
+import { yeniAg, arenaCevre, ARENA_MENZIL, duzUzak, bagKur, bagDenetle, bedelOde, CEVRE_GUC, DUSMAN_YANMA, DUSMAN_DONMA, type BagAg, type Dugum } from "./bag";
 import { borcEkle } from "./borc";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
@@ -17,15 +19,16 @@ import { DAY_MINUTES, addRep } from "./state";
 import { applyGain, realUse, type GainReport } from "./progression";
 import { maxHp } from "./combat";
 import { Rng } from "./rng";
+import { basari, basariPayi } from "./encounter";
 import { ENEMIES } from "../content/world";
 import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
-import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK } from "./engineering";
+import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK, kazikSayisi } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroDef, heroStats } from "./estate";
 
@@ -37,17 +40,29 @@ export const TOWER = { x: 50, y: 65, r: 7 };
 export interface NobetSite { place: string; name: string; foes: string[]; boss: string; unlock: (s: GameState) => string | null; ground: "cayir" | "kar" | "tas"; purse: { money: number; items: string[] } }
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 export const NOBET_SITES: NobetSite[] = [
-  { place: "yayla", name: "Yayla gözetleme kulesi", foes: ["kurt"], boss: "akyele", ground: "cayir", purse: { money: 3, items: ["deri", "peynir", "ekmek", "ok"] }, unlock: s => done(s, "kurt") ? null : "Önce Hasan'ın kurt derdine yardım et" },
-  { place: "karacam_han", name: "Han kulesi", foes: ["haydut", "kurt"], boss: "muhafiz", ground: "tas", purse: { money: 6, items: ["ok", "deri", "ekmek"] }, unlock: s => done(s, "kervan") ? null : "Önce Selim'in kervanını koru" },
-  { place: "ayaz_mutfak", name: "Ayazkale suru", foes: ["kar_kurdu", "muhafiz"], boss: "kayhan", ground: "kar", purse: { money: 8, items: ["ekmek", "deri", "ok"] }, unlock: s => done(s, "mutfak") ? null : "Önce Gülizar'ın mutfağında çalış" },
-  { place: "ardic_kul", name: "Kül mahallesi damı", foes: ["muhafiz", "haydut"], boss: "sungur", ground: "tas", purse: { money: 10, items: ["ok", "peynir", "deri"] }, unlock: s => done(s, "kul_ana") ? null : "Önce Kül Ana'yı dinle" },
+  { place: "yayla", name: _t("Yayla gözetleme kulesi"), foes: ["kurt"], boss: "akyele", ground: "cayir", purse: { money: 3, items: ["deri", "peynir", "ekmek", "ok"] }, unlock: s => done(s, "kurt") ? null : _t("Önce Hasan'ın kurt derdine yardım et") },
+  { place: "karacam_han", name: _t("Han kulesi"), foes: ["haydut", "kurt"], boss: "muhafiz", ground: "tas", purse: { money: 6, items: ["ok", "deri", "ekmek"] }, unlock: s => done(s, "kervan") ? null : _t("Önce Selim'in kervanını koru") },
+  { place: "ayaz_mutfak", name: _t("Ayazkale suru"), foes: ["kar_kurdu", "muhafiz"], boss: "kayhan", ground: "kar", purse: { money: 8, items: ["ekmek", "deri", "ok"] }, unlock: s => done(s, "mutfak") ? null : _t("Önce Gülizar'ın mutfağında çalış") },
+  { place: "ardic_kul", name: _t("Kül mahallesi damı"), foes: ["muhafiz", "haydut"], boss: "sungur", ground: "tas", purse: { money: 10, items: ["ok", "peynir", "deri"] }, unlock: s => done(s, "kul_ana") ? null : _t("Önce Kül Ana'yı dinle") },
 ];
 export const nobetSite = (place: string) => NOBET_SITES.find(x => x.place === place);
 
 /* ---------- rekor: kalıcı olan yalnız bu ---------- */
-export interface NobetSave { best: Record<string, number>; runs: number; fame?: Record<string, number> }   // fame: ün getirmiş en yüksek eşik
+export interface NobetSave { best: Record<string, number>; runs: number; fame?: Record<string, number>; giris?: Record<string, number> }   // fame: ün getirmiş en yüksek eşik; giris: o kulede kaç nöbet tutuldu
 const NOBET_REGION: Record<string, string> = { yayla: "taspinar", karacam_han: "karacam", ayaz_mutfak: "ayazkale", ardic_kul: "ardic" };
 export function nobetSave(s: GameState): NobetSave { const n = (s.nobet ??= { best: {}, runs: 0 }); n.best ??= {}; n.runs ??= 0; return n; }
+
+/* ---------- kulenin okları ---------- */
+// Oklar kulenin malı: oyuncunun çantasındaki oklardan harcanmaz. Stok sınırlı; nöbet sürerken köyden biri
+// ara ara koşarak birkaç ok getirir. Aynı kulede her yeni nöbette başlangıç stoğu da getirilen ok da artar.
+/** Başlangıç stoğu: ilk girişte taban, her girişte artis kadar daha (tavana dek). */
+export const OK_STOK = { taban: 30, artis: 6, tavan: 90 };
+/** Ok yardımı: ortalama her aralik saniyede bir gelir; az..cok ok getirir, her girişte artis kadar daha. */
+export const OK_YARDIM = { aralik: 11, az: 8, cok: 12, artis: 2, tavan: 30 };
+/** Bu kulede daha önce kaç nöbet tutuldu. */
+export const kuleGirisi = (s: GameState, place: string) => s.nobet?.giris?.[place] ?? 0;
+export const okStok = (giris: number) => Math.min(OK_STOK.tavan, OK_STOK.taban + OK_STOK.artis * giris);
+export function okYardimi(giris: number): [number, number] { const e = OK_YARDIM.artis * giris; return [Math.min(OK_YARDIM.tavan, OK_YARDIM.az + e), Math.min(OK_YARDIM.tavan, OK_YARDIM.cok + e)]; }
 
 /* ---------- nöbet içi yükseltmeler (kırıntı ile) ---------- */
 export type StatId = "dmg" | "rate" | "hp" | "regen" | "range";
@@ -60,37 +75,37 @@ const hizla = (n: Nobet, k: number) => { n.rate = Math.min(ATIS_TAVAN, n.rate * 
 export const HASAR_ADIM = 1.09, BUYU_ADIM = 1.04;
 /** Büyünün ve yere çizilen şeridin taban gücü. */
 export const buyuHasar = (n: Nobet) => n.dmg * Math.pow(BUYU_ADIM, n.lv.dmg);
-export const STAT_NAMES: Record<StatId, string> = { dmg: "Hasar", rate: "Atış hızı", hp: "Can", regen: "Yenilenme", range: "Menzil" };
+export const STAT_NAMES: Record<StatId, string> = { dmg: _t("Hasar"), rate: _t("Atış hızı"), hp: _t("Can"), regen: _t("Yenilenme"), range: _t("Menzil") };
 export const upgradeCost = (lvl: number) => Math.round(3 * Math.pow(1.32, lvl) + lvl);
 
 /* ---------- kartlar (defter sayfaları) ---------- */
 export interface Card { id: string; name: string; desc: string; max: number; need?: (s: GameState) => boolean; bow?: boolean; spell?: boolean; forSpell?: string }   // forSpell: o büyü elinde olmadan çıkmaz
 export const CARDS: Card[] = [
-  { id: "cift", name: "Çift ok", desc: "Her atışta bir ok daha, yakındaki ikinci düşmana.", max: 3, bow: true },
-  { id: "delici", name: "Delici uç", desc: "Ok ilk düşmanı delip arkasındakine de geçer.", max: 2, bow: true },
-  { id: "ates", name: "Ateşli ok", desc: "Vurduğun düşman birkaç saniye yanar.", max: 3, need: s => s.knownElements.includes("el_ates"), bow: true },
-  { id: "zincir", name: "Zincir şimşek", desc: "Her beşinci atış yakındaki üç düşmana sıçrar.", max: 3, need: s => s.knownElements.includes("el_simsek"), bow: true },
-  { id: "buz", name: "Ayaz halkası", desc: "Kuleye yakın düşmanlar yavaşlar.", max: 3, need: s => s.knownElements.includes("el_ayaz") },
-  { id: "kazik", name: "Kazık halkası", desc: "Kuleye dayanan düşman her saniye hasar alır.", max: 3 },
-  { id: "kopek", name: "Karabaş", desc: "Karabaş daha sert ısırır, daha uzağı kollar.", max: 3, need: s => !!s.pet },
-  { id: "kritik", name: "Zayıf nokta", desc: "Kritik şansı +%8, kritik hasarı artar.", max: 3 },
-  { id: "kan", name: "Kurt postu", desc: "Her öldürdüğün düşman bir parça can verir.", max: 3 },
-  { id: "kese", name: "Dolu kese", desc: "Düşenlerden %30 daha çok kırıntı.", max: 3 },
-  { id: "diken", name: "Dikenli sur", desc: "Sura vuran, vurduğunun yarısını geri yer.", max: 2 },
-  { id: "restorasyon", name: "Restorasyon", desc: "Kule yenilenmesi +%25.", max: 4 },
-  { id: "sans", name: "Şans", desc: "Kritik şansı +%5.", max: 3 },
-  { id: "gorus", name: "Görüş", desc: "Menzil +%8.", max: 3, bow: true },
-  { id: "ofke", name: "Öfke", desc: "Hasar +%8.", max: 4 },
-  { id: "hiz_hasar", name: "Hasar için hız", desc: "Atış hızı +%10, hasar −%4.", max: 3 },
-  { id: "hasar_hiz", name: "Hız için hasar", desc: "Hasar +%15, atış hızı −%4.", max: 3 },
+  { id: "cift", name: _t("Çift ok"), desc: _t("Her atışta bir ok daha, yakındaki ikinci düşmana."), max: 3, bow: true },
+  { id: "delici", name: _t("Delici uç"), desc: _t("Ok ilk düşmanı delip arkasındakine de geçer."), max: 2, bow: true },
+  { id: "ates", name: _t("Ateşli ok"), desc: _t("Vurduğun düşman birkaç saniye yanar."), max: 3, need: s => s.knownElements.includes("el_ates"), bow: true },
+  { id: "zincir", name: _t("Zincir şimşek"), desc: _t("Her beşinci atış yakındaki üç düşmana sıçrar."), max: 3, need: s => s.knownElements.includes("el_simsek"), bow: true },
+  { id: "buz", name: _t("Ayaz halkası"), desc: _t("Kuleye yakın düşmanlar yavaşlar."), max: 3, need: s => s.knownElements.includes("el_ayaz") },
+  { id: "kazik", name: _t("Kazık halkası"), desc: _t("Kuleye dayanan düşman her saniye hasar alır."), max: 3 },
+  { id: "kopek", name: _t("Karabaş"), desc: _t("Karabaş daha sert ısırır, daha uzağı kollar."), max: 3, need: s => !!s.pet },
+  { id: "kritik", name: _t("Zayıf nokta"), desc: _t("Kritik şansı +%8, kritik hasarı artar."), max: 3 },
+  { id: "kan", name: _t("Kurt postu"), desc: _t("Her öldürdüğün düşman bir parça can verir."), max: 3 },
+  { id: "kese", name: _t("Dolu kese"), desc: _t("Düşenlerden %30 daha çok kırıntı."), max: 3 },
+  { id: "diken", name: _t("Dikenli sur"), desc: _t("Sura vuran, vurduğunun yarısını geri yer."), max: 2 },
+  { id: "restorasyon", name: _t("Restorasyon"), desc: _t("Kule yenilenmesi +%25."), max: 4 },
+  { id: "sans", name: _t("Şans"), desc: _t("Kritik şansı +%5."), max: 3 },
+  { id: "gorus", name: _t("Görüş"), desc: _t("Menzil +%8."), max: 3, bow: true },
+  { id: "ofke", name: _t("Öfke"), desc: _t("Hasar +%8."), max: 4 },
+  { id: "hiz_hasar", name: _t("Hasar için hız"), desc: _t("Atış hızı +%10, hasar −%4."), max: 3 },
+  { id: "hasar_hiz", name: _t("Hız için hasar"), desc: _t("Hasar +%15, atış hızı −%4."), max: 3 },
   // büyüye özel: yalnız o büyü elindeyse çıkar
-  { id: "top_guc", name: "Kızgın top", desc: "Ateş topu %25 daha çok vurur.", max: 3, forSpell: "ates_topu" },
-  { id: "top_alan", name: "Geniş patlama", desc: "Ateş topunun alanı %15 büyür.", max: 3, forSpell: "ates_topu" },
-  { id: "top_hiz", name: "Çabuk top", desc: "Ateş topu %20 daha çabuk dolar.", max: 3, forSpell: "ates_topu" },
-  { id: "duvar_uzun", name: "Uzun şerit", desc: "Ateş duvarı %20 daha uzun çizilir.", max: 3, forSpell: "sy_el_ates_duvar" },
-  { id: "duvar_kor", name: "Kor şerit", desc: "Ateş duvarı %25 daha çok yakar ve bir saniye daha uzun kalır.", max: 3, forSpell: "sy_el_ates_duvar" },
-  { id: "duvar_hiz", name: "Çabuk duvar", desc: "Ateş duvarı %20 daha çabuk dolar.", max: 3, forSpell: "sy_el_ates_duvar" },
-  { id: "nefes", name: "Derin nefes", desc: "Bütün büyüler %20 daha çabuk dolar.", max: 3, spell: true },
+  { id: "top_guc", name: _t("Kızgın top"), desc: _t("Ateş topu %25 daha çok vurur."), max: 3, forSpell: "ates_topu" },
+  { id: "top_alan", name: _t("Geniş patlama"), desc: _t("Ateş topunun alanı %15 büyür."), max: 3, forSpell: "ates_topu" },
+  { id: "top_hiz", name: _t("Çabuk top"), desc: _t("Ateş topu %20 daha çabuk dolar."), max: 3, forSpell: "ates_topu" },
+  { id: "duvar_uzun", name: _t("Uzun şerit"), desc: _t("Ateş duvarı %20 daha uzun çizilir."), max: 3, forSpell: "sy_el_ates_duvar" },
+  { id: "duvar_kor", name: _t("Kor şerit"), desc: _t("Ateş duvarı %25 daha çok yakar ve bir saniye daha uzun kalır."), max: 3, forSpell: "sy_el_ates_duvar" },
+  { id: "duvar_hiz", name: _t("Çabuk duvar"), desc: _t("Ateş duvarı %20 daha çabuk dolar."), max: 3, forSpell: "sy_el_ates_duvar" },
+  { id: "nefes", name: _t("Derin nefes"), desc: _t("Bütün büyüler %20 daha çabuk dolar."), max: 3, spell: true },
 ];
 
 /* ---------- durum ---------- */
@@ -98,27 +113,40 @@ export interface NFoe { civiT?: number; wet?: number; id: number; def: string; x
 export interface Shot { x: number; y: number; tx: number; ty: number; target: number; dmg: number; crit: boolean; pierce: number; burn: boolean; hit: number[] }
 export type NFx =
   | { k: "hit"; x: number; y: number; dmg: number; crit: boolean } | { k: "die"; x: number; y: number; coins: number; boss: boolean }
-  | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
-  | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number };
+  | { k: "hurt"; dmg: number; x?: number; y?: number } | { k: "zap"; pts: [number, number][] } | { k: "wave"; n: number; boss: boolean } | { k: "card" } | { k: "reward"; wave: number; loot: Loot; ad?: string } | { k: "spell"; id: SpellId; kind: SpellKind; x: number; y: number; r: number; x2?: number; y2?: number; hits: number[]; pts?: [number, number][]; from?: [number, number]; wall?: boolean } | { k: "bite"; x: number; y: number }
+  | { k: "ucus"; id: SpellId; kind: SpellKind; from: [number, number]; x: number; y: number; dur: number; guclu?: boolean }
+  | { k: "oklar"; n: number; kim: string } | { k: "okbitti" }
+  | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number }
+  | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
+  | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 export interface Nobet {
-  eg?: Eger;                                       // EĞER duruşu (engine/kaynak.ts)
+  ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  cevre?: Dugum[];                                 // kulenin çevresi: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
+  donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
+  kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
+  durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
-  borcYeni?: number;                               // nöbette atılan büyülerin yazdığı borç (bitince işlenir)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
   insa?: boolean;                                  // kurulum molası: oyuncu yapı seçince zaman durur, dalga sürerken de kurar
   site: NobetSite; phase: "play" | "card" | "over"; time: number; wave: number; waveLeft: number; spawnT: number; breakT: number;
   hp: number; maxHp: number; regen: number; dmg: number; rate: number; range: number; crit: number;
   lv: Record<StatId, number>; rerolls: number; coins: number; cards: Record<string, number>; offer: string[];
   page: number; pageNeed: number; fireCd: number; shotsFired: number;
+  oklar: number; okYardim: [number, number]; okT: number; okRng: Rng;   // kulenin ok stoğu, yardımın getirdiği aralık, sıradaki yardıma kalan süre; ayrı zar (dalgaların zarını bozmasın)
+  okcu?: { x: number; y: number; kim: string; ok: number };      // köyden ok getiren koşuyor
   ulak?: { x: number; y: number; kim: string; offer: string[] };    // sayfa dolunca köyden biri yardımı kuleye koşarak getirir
   getiren?: { kim: string; ne: Record<string, string> };   // ne: "demir uçlu oklar getirdim, Kemal yolladı"   // kart seçeneklerini kim getirdi, her biri ne
-  echo?: { t: number; id: SpellId; x: number; y: number }[]; spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
+  echo?: { t: number; id: SpellId; x: number; y: number }[];
+  inis?: { t: number; id: SpellId; x: number; y: number; mul: number }[];   // havadaki toplar: yere inince vurur
+  spells: Record<SpellId, NSpell>; kullan?: Record<string, number>;
   bow: boolean; melee: number; meleeCd: number; meleeFx: number;      // yay varsa uzaktan atar; yanına gelene eldeki silahla vurur
   civi: number; prep: boolean; bars: Bar[]; traps: Trap[]; petBond: number;          // hazırlık: yapılar kurulur, "başla" denince dalgalar gelir
   helpers: { id: string; name: string; role: string; cd: number; dmg: number; a: number }[];
   pet?: { x: number; y: number; hx: number; hy: number; cd: number; lv: number; wx: number; wy: number; wt: number }; // wx/wy: boşta gezindiği nokta
   loot: Loot; rewarded: number; lines: NLine[]; foes: NFoe[]; shots: Shot[]; fx: NFx[]; nextId: number; seed: number; rng: Rng;
   stats: { kills: number; shots: number; bosses: number; dmgTaken: number; coins: number; cards: number; skills: number; bossDefs?: string[] };
+  /** son ödül dalgasında alınan toplam yara (temiz dalga ölçüsü) */
+  dmgMark?: number;
 }
 
 export interface Bar { id: number; x: number; y: number; a: number; len: number; hp: number; max: number }
@@ -131,12 +159,13 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
   const dmg = (6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10) * gucCarpan(cfg, s);
   const rng = new Rng(seed);
   return {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), eg: egerSecili(s), site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s), ag: yeniAg(), cevre: arenaCevre(site.ground, TOWER.x, TOWER.y), donmus: [], durum: s, site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
     hp, maxHp: hp, regen: 0.3, dmg: dmg, rate: (0.9 + lvA(s, "refleks") / 80) * (1 + pm("cabuk") * 0.05), range: (30 + lvA(s, "gorus") / 8) * (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 10 ? 1.1 : 1), crit: 0.05 + lvA(s, "okculuk") / 400 + pm("keskin") * 0.02 + (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 75 ? 0.1 : 0),
     bow: hasBow(s), melee: (weaponSet(cfg, s).dmg + lvA(s, "ust_govde") / 10) * (1 + pm("guc") * 0.08), meleeCd: 0, meleeFx: 0,
-    civi: civiHasar(s), prep: owned(s, "kazik_barikat") + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
+    civi: civiHasar(s), prep: kazikSayisi(s) + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
     lv: { dmg: 0, rate: 0, hp: 0, regen: 0, range: 0 }, rerolls: 2, coins: 8 + pm("miras") * 6, cards: {}, offer: [],
     page: 0, pageNeed: 6, fireCd: 0, shotsFired: 0,
+    oklar: okStok(kuleGirisi(s, site.place)), okYardim: okYardimi(kuleGirisi(s, site.place)), okT: OK_YARDIM.aralik, okRng: new Rng(seed + 7919),
     spells: startSpells(cfg, s), helpers: partyHeroes(s).map((h, i) => ({ id: h.id, name: heroDef(h.id)!.name, role: heroDef(h.id)!.role, cd: 0.6 + i * 0.4, dmg: (heroStats(h).dmg[0] + heroStats(h).dmg[1]) / 2, a: Math.PI * (0.62 + i * 0.28) })), pet: s.pet ? { x: TOWER.x, y: TOWER.y + 16, hx: TOWER.x, hy: TOWER.y + 16, cd: 0, lv: 1, wx: TOWER.x, wy: TOWER.y + 16, wt: 0 } : undefined,
     loot: { money: 0, items: {} }, rewarded: 0, lines: [], foes: [], shots: [], fx: [], nextId: 1, seed, rng,
     stats: { kills: 0, shots: 0, bosses: 0, dmgTaken: 0, coins: 0, cards: 0, skills: 0 },
@@ -169,7 +198,7 @@ function offerCards(s: GameState, n: Nobet, out = pickOffer(s, n)) {
 /** Kartların getiren ağzından satırı: başkası yolladıysa adı da söylenir. */
 function neOf(n: Nobet) {
   const g = n.getiren; if (!g) return;
-  g.ne = Object.fromEntries(n.offer.map(id => { const x = getiren(n.site.place, id); return [id, `${x.ne} getirdim${x.kim !== g.kim ? `, ${x.kim} yolladı` : ""}`]; }));
+  g.ne = Object.fromEntries(n.offer.map(id => { const x = getiren(n.site.place, id); return [id, _t`${x.ne} getirdim${x.kim !== g.kim ? _t`, ${x.kim} yolladı` : ""}`]; }));
 }
 /** Sayfa doldu: köyden biri sahanın kenarından kuleye koşar; varınca getirdiklerinden birini seçersin. */
 function sendUlak(s: GameState, n: Nobet) {
@@ -246,7 +275,7 @@ function startSpells(cfg: Config, s: GameState): Nobet["spells"] {
   for (const o of spellOptions(cfg, { ...s, mana: 999 } as GameState)) {
     if (!o.ok) continue; const info = SPELL_KIND[o.spell.id] ?? scavSpellInfo(cfg, o.spell.id); if (!info) continue;
     const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-    out[o.spell.id] = { kb: castBorc(s, o.spell.manaCost), id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanCarpan(s) * alanKat(acikYetenek(s, o.spell.id)), bolt: boltStyle(cfg, o.spell.id), yet: acikYetenek(s, o.spell.id) };
+    out[o.spell.id] = { id: o.spell.id, kind: info.kind, name: o.spell.name, cd: 3 + Object.keys(out).length * 1.5, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, o.spell.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, o.spell.id), r: info.r * alanKat(acikYetenek(s, o.spell.id)), bolt: boltStyle(cfg, o.spell.id), yet: acikYetenek(s, o.spell.id) };
   }
   return out;
 }
@@ -262,7 +291,7 @@ export function addNobetSpell(cfg: Config, s: GameState, n: Nobet, id: string): 
   const o = spellOptions(cfg, { ...s, mana: 999 } as GameState).find(x => x.spell.id === id && x.ok); if (!o) return false;
   const info = SPELL_KIND[id] ?? scavSpellInfo(cfg, id); if (!info) return false;
   const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0;
-  n.spells[id] = { kb: castBorc(s, o.spell.manaCost), id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanCarpan(s) * alanKat(acikYetenek(s, id)), bolt: boltStyle(cfg, id), yet: acikYetenek(s, id) };
+  n.spells[id] = { id, kind: info.kind, name: o.spell.name, cd: 0, max: info.cd * Math.max(0.6, 1 - m / 120) * buyuDolma(s, id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, id), r: info.r * alanKat(acikYetenek(s, id)), bolt: boltStyle(cfg, id), yet: acikYetenek(s, id) };
   return true;
 }
 export const spellReady = (n: Nobet, id: SpellId) => !!n.spells[id] && n.spells[id].cd <= 0 && n.phase === "play" && !n.prep;
@@ -278,18 +307,29 @@ export function throwLanding(tx: number, ty: number): { x: number; y: number } {
   const dx = tx - TOWER.x, dy = ty - (TOWER.y - 6), d = Math.hypot(dx, dy) || 1; const k = Math.min(1, THROW_RANGE / d);
   return { x: TOWER.x + dx * k, y: TOWER.y - 6 + dy * k };
 }
-export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki = false): boolean {
-  const sp = n.spells[id]; if (!sp || (sp.cd > 0 && !yanki) || n.phase !== "play" || n.prep) return false;
+export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki = false, indi = false): boolean {
+  const sp0 = n.spells[id]; if (!sp0 || (sp0.cd > 0 && !yanki) || n.phase !== "play" || n.prep) return false;
   if (tx === undefined && !n.foes.length) return false;
-  if (!yanki) { n.borcYeni = (n.borcYeni ?? 0) + (sp.kb ?? 0); buyuSay(n.kullan ??= {}, id); }
+  if (!yanki) buyuSay(n.kullan ??= {}, id);
+  // çevre: bağ kurulmuşsa büyü iki kat vurur, bedeli zincirin ucu öder (engine/bag.ts)
+  const cev = !yanki && (nobetBagDenetle(n), cevredenMi(n.ag, sp0.kind)); const sp = cev ? { ...sp0, mul: sp0.mul * CEVRE_GUC } : sp0;
+  if (cev) nobetBedel(n, sp0.kind, buyuHasar(n) * sp.mul);
   let from: [number, number] | undefined;
-  if (tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
+  if (!indi && tx !== undefined && ty !== undefined && nobetAim(n, id) === "throw") { const l = throwLanding(tx, ty); tx = l.x; ty = l.y; from = [TOWER.x, TOWER.y - 6]; }
   const top = bounces(sp.kind); const yet = sp.yet ?? [];
   const R = sp.r * (top && yet.includes("patlama") ? PATLAMA_R : 1); const c = tx !== undefined && ty !== undefined ? { x: tx, y: ty } : crowdCenter(n, R); const hits: number[] = [];
   // büyü gelişimi: top art arda ikinci kez çıkar (iki hedefte en yakın başka düşmana)
   if (!yanki && top && yet.includes("cift")) {
     const o = yet.includes("iki_hedef") ? n.foes.filter(f => Math.hypot(f.x - c.x, f.y - c.y) > R).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0] : undefined;
     (n.echo ??= []).push({ t: ECHO_DELAY, id, x: o ? o.x : c.x, y: o ? o.y : c.y });
+  }
+  // atılan top havada uçar; düşmanlar ancak top yere inince vurulur (stepNobet indirir)
+  if (from && ucar(sp.kind)) {
+    const dur = ucusSn(Math.hypot(c.x - from[0], c.y - from[1]));
+    (n.inis ??= []).push({ t: dur, id, x: c.x, y: c.y, mul: sp.mul });
+    n.fx.push({ k: "ucus", id, kind: sp.kind, from, x: c.x, y: c.y, dur, guclu: cev });
+    if (!yanki) { sp0.cd = sp0.max; n.stats.skills++; }
+    return true;
   }
   const inR = (f: NFoe, r = R) => Math.hypot(f.x - c.x, f.y - c.y) < r;
   let x2: number | undefined, y2: number | undefined, fx0 = c.x, fy0 = c.y;
@@ -338,30 +378,30 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
   // sekme: ateş ve buz topu çarptığı yerden bir kez sekip en yakın ikinci düşmana vurur
   if (bounces(sp.kind) && hits.length) {
     const nxt = n.foes.filter(f => !hits.includes(f.id) && Math.hypot(f.x - c.x, f.y - c.y) < R + BOUNCE_RANGE).sort((a, b) => Math.hypot(a.x - c.x, a.y - c.y) - Math.hypot(b.x - c.x, b.y - c.y))[0];
-    if (nxt) { hits.push(nxt.id); n.fx.push({ k: "combo", tag: "Sekti!", x: nxt.x, y: nxt.y }); if (sp.kind === "ates") nxt.burn = Math.max(nxt.burn, 2); else nxt.slow = Math.max(nxt.slow, 2.5); spellHit(n, nxt, sp.kind, buyuHasar(n) * sp.mul * BOUNCE_MUL); }
+    if (nxt) { hits.push(nxt.id); n.fx.push({ k: "combo", tag: _t("Sekti!"), x: nxt.x, y: nxt.y }); if (sp.kind === "ates") nxt.burn = Math.max(nxt.burn, 2); else nxt.slow = Math.max(nxt.slow, 2.5); spellHit(n, nxt, sp.kind, buyuHasar(n) * sp.mul * BOUNCE_MUL); }
   }
   n.fx.push({ k: "spell", id, kind: sp.kind, x: fx0, y: fy0, r: sp.kind === "kilic" ? 5 : R, x2, y2, hits, pts, from });
-  if (!yanki) { sp.cd = sp.max; n.stats.skills++; }
+  if (!yanki) { sp0.cd = sp0.max; n.stats.skills++; }
   return true;
 }
 /** Yere çizilen duvar (ateş duvarı, buz ve taş duvarı): patlamaz; çizilen şerit süresince üstünden geçeni etkiler.
  * Ateş duvarı geçeni tutuşturur ve o yanmaya devam eder; buz dondurur; taş yavaşlatır. */
 export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
-  const sp = n.spells[id]; if (!sp || sp.cd > 0 || n.phase !== "play" || n.prep) return { ok: false, reason: "Büyü hazır değil" };
-  const yet = sp.yet ?? [];
+  const sp0 = n.spells[id]; if (!sp0 || sp0.cd > 0 || n.phase !== "play" || n.prep) return { ok: false, reason: _t("Büyü hazır değil") };
+  const yet = sp0.yet ?? []; nobetBagDenetle(n); const cev = cevredenMi(n.ag, sp0.kind); const sp = cev ? { ...sp0, mul: sp0.mul * CEVRE_GUC } : sp0;
   const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], sp.len ?? wallLen(id), yet.includes("serbest"), yet.includes("halka"));
-  if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return { ok: false, reason: "Daha uzun çiz" };
+  if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return { ok: false, reason: _t("Daha uzun çiz") };
   for (const [ax, ay, bx, by] of segs) {
     const vx = bx - ax, vy = by - ay; const u = Math.max(0, Math.min(1, ((TOWER.x - ax) * vx + (TOWER.y - ay) * vy) / ((vx * vx + vy * vy) || 1)));
-    if (!ring && Math.hypot(TOWER.x - (ax + vx * u), TOWER.y - (ay + vy * u)) < TOWER.r + 3) return { ok: false, reason: "Kendi üstüne kuramazsın" };
+    if (!ring && Math.hypot(TOWER.x - (ax + vx * u), TOWER.y - (ay + vy * u)) < TOWER.r + 3) return { ok: false, reason: _t("Kendi üstüne kuramazsın") };
   }
   const fire = !!SPELL_FX[id]?.ignite || sp.kind === "ates"; const kind: NLine["kind"] = fire ? "ates" : sp.kind === "buz" ? "buz" : "yavas";
-  const dur = (sp.dur ?? 7) * (yet.includes("kalici") ? KALICI_CARPAN : 1); buyuSay(n.kullan ??= {}, id);
+  const dur = (sp.dur ?? 7) * (yet.includes("kalici") ? KALICI_CARPAN : 1); buyuSay(n.kullan ??= {}, id); if (cev) nobetBedel(n, sp0.kind, buyuHasar(n) * sp.mul);
   for (const [ax, ay, bx, by] of segs) {
     n.lines.push({ id: n.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, mul: sp.mul, hit: [] });
     n.fx.push({ k: "spell", id, kind: sp.kind, x: ax, y: ay, r: 0, x2: bx, y2: by, hits: [], wall: true });
   }
-  sp.cd = sp.max; n.stats.skills++;
+  sp0.cd = sp0.max; n.stats.skills++;
   return { ok: true };
 }
 const segDistN = (px: number, py: number, l: { x1: number; y1: number; x2: number; y2: number }) => {
@@ -386,7 +426,7 @@ function stepLines(n: Nobet, dt: number) {
 /* ---------- yapılar: hazırladığın barikat ve tuzaklar ---------- */
 export interface StructLeft { barikat: number; traps: { id: string; n: number }[] }
 export function structLeft(s: GameState, n: Nobet): StructLeft {
-  return { barikat: owned(s, "kazik_barikat") - n.bars.length, traps: trapsOwned(s).map(t => ({ id: t.id, n: t.n - n.traps.filter(x => x.type === t.id).length })) };
+  return { barikat: kazikSayisi(s) - n.bars.length, traps: trapsOwned(s).map(t => ({ id: t.id, n: t.n - n.traps.filter(x => x.type === t.id).length })) };
 }
 /** Kurulum: nöbet başlamadan ya da dalgalar arası, ortada düşman yokken. */
 export const canPlaceNow = (n: Nobet) => n.phase === "play" && (n.prep || !!n.insa || (n.foes.length === 0 && n.waveLeft === 0));
@@ -399,14 +439,14 @@ export function placeBar(s: GameState, n: Nobet, x: number, y: number): boolean 
 /** Barikatı çizerek kur (barikat savaşındaki gibi): iki uç arası, en kısa BAR_MIN, en uzun BAR_MAX; kule üstüne ya da menzil dışına kurulmaz. */
 export const BAR_MIN = 5, BAR_MAX = 20;
 export function placeBarLine(s: GameState, n: Nobet, x1: number, y1: number, x2: number, y2: number): { ok: boolean; reason?: string } {
-  if (!canPlaceNow(n)) return { ok: false, reason: "Dalga sürerken kurulamaz" };
-  if (structLeft(s, n).barikat <= 0) return { ok: false, reason: "Barikatın kalmadı" };
-  let L = Math.hypot(x2 - x1, y2 - y1); if (L < BAR_MIN) return { ok: false, reason: "Sürükleyerek çiz" };
+  if (!canPlaceNow(n)) return { ok: false, reason: _t("Dalga sürerken kurulamaz") };
+  if (structLeft(s, n).barikat <= 0) return { ok: false, reason: _t("Barikatın kalmadı") };
+  let L = Math.hypot(x2 - x1, y2 - y1); if (L < BAR_MIN) return { ok: false, reason: _t("Sürükleyerek çiz") };
   if (L > BAR_MAX) { const k = BAR_MAX / L; x2 = x1 + (x2 - x1) * k; y2 = y1 + (y2 - y1) * k; L = BAR_MAX; }
   const mx = (x1 + x2) / 2, my = (y1 + y2) / 2; const a = Math.atan2(y2 - y1, x2 - x1);
   const b = { x: mx, y: my, a, len: L };
-  if (segDist(TOWER.x, TOWER.y, b as Bar) < TOWER.r + 3) return { ok: false, reason: "Kulenin üstüne kurulmaz" };
-  if (Math.hypot(mx - TOWER.x, my - TOWER.y) > 50) return { ok: false, reason: "Kuleden çok uzak" };
+  if (segDist(TOWER.x, TOWER.y, b as Bar) < TOWER.r + 3) return { ok: false, reason: _t("Kulenin üstüne kurulmaz") };
+  if (Math.hypot(mx - TOWER.x, my - TOWER.y) > 50) return { ok: false, reason: _t("Kuleden çok uzak") };
   const max = 45 * barricadeMul(s) * (L / BAR_LEN) ** 0.5;
   n.bars.push({ id: n.nextId++, ...b, hp: max, max }); return { ok: true };
 }
@@ -471,7 +511,7 @@ function spellHit(n: Nobet, f: NFoe, kind: string, dmg: number) {
   if (c?.quench) { f.burn = 0; f.wet = 0; }
   if (wets(kind)) f.wet = WET_SECS;
   if (c) n.fx.push({ k: "combo", tag: c.tag, x: f.x, y: f.y });
-  hurt(n, f, dmg * (c?.mul ?? 1) * egerMul(n.eg, st), false);
+  hurt(n, f, dmg * (c?.mul ?? 1), false);
 }
 function hurt(n: Nobet, f: NFoe, dmg: number, crit: boolean, quiet = false) {
   if (f.hp <= 0) return;
@@ -486,6 +526,13 @@ function hurt(n: Nobet, f: NFoe, dmg: number, crit: boolean, quiet = false) {
 }
 
 /* ---------- zaman ---------- */
+/** Havadaki top yere indi: vuruş ve etkiler şimdi, düştüğü yerde işler. */
+function indir(n: Nobet, e: { id: SpellId; x: number; y: number; mul: number }) {
+  const sp = n.spells[e.id]; if (!sp) return;
+  const m = sp.mul; sp.mul = e.mul; useSpell(n, e.id, e.x, e.y, true, true); sp.mul = m;
+}
+/** Havadaki bütün topları hemen indir (denemeler için). */
+export function hepsiIner(n: Nobet) { const l = n.inis ?? []; n.inis = []; for (const e of l) indir(n, e); }
 export function stepNobet(s: GameState, n: Nobet, dt: number) {
   if (n.phase !== "play") return;
   if (n.prep) return;                                  // kurulum bitmeden dalgalar gelmez
@@ -493,14 +540,20 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   dt = Math.min(dt, 0.05); n.time += dt;
   if (n.echo?.length) for (const e of n.echo) { e.t -= dt; if (e.t <= 0) { const sp = n.spells[e.id]; if (sp) { const m = sp.mul; sp.mul = m * ECHO_MUL; useSpell(n, e.id, e.x, e.y, true); sp.mul = m; } } }
   if (n.echo) n.echo = n.echo.filter(e => e.t > 0);
+  if (n.inis?.length) for (const e of n.inis) if ((e.t -= dt) <= 0) indir(n, e);
+  if (n.inis) n.inis = n.inis.filter(e => e.t > 0);
   n.hp = Math.min(n.maxHp, n.hp + n.regen * dt);
   for (const sp of Object.values(n.spells)) sp.cd = Math.max(0, sp.cd - dt);
   // dalga
   if (n.waveLeft <= 0 && !n.foes.length) {
     if (n.wave > 0 && isBossWave(n.wave) && n.rewarded < n.wave) {
-      const r = milestoneReward(n.site, n.wave, n.rng); n.loot.money += r.money;
+      const r = milestoneReward(n.site, n.wave, n.rng);
+      // temiz dalga (encounter.ts BASARI, dört sahneyle aynı eşikler): son beş dalgada kulenin aldığı yara / en yüksek can kesenin parasını ölçekler
+      const kayip = (n.stats.dmgTaken - (n.dmgMark ?? 0)) / Math.max(1, n.maxHp); n.dmgMark = n.stats.dmgTaken;
+      r.money = Math.max(1, r.money + basariPayi(r.money, kayip)); const b = basari(kayip); const ad = b && b.carpan !== 1 ? b.ad : undefined;
+      n.loot.money += r.money;
       for (const [k, v] of Object.entries(r.items)) n.loot.items[k] = (n.loot.items[k] ?? 0) + v;
-      n.fx.push({ k: "reward", wave: n.wave, loot: r }); n.rewarded = n.wave;
+      n.fx.push({ k: "reward", wave: n.wave, loot: r, ...(ad ? { ad } : {}) }); n.rewarded = n.wave;
     }
     if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = waveSize(n.wave) + (n.borcK && !isBossWave(n.wave) && n.site.foes.includes("kurt") ? 1 : 0); n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
       for (const b of n.bars) b.hp = Math.min(b.max, b.hp + b.max * 0.5);       // dalga arasında barikatlar onarılır, tuzaklar yeniden kurulur
@@ -577,9 +630,10 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   // atış (yalnız yay varsa)
   n.fireCd -= dt;
   const inRange = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= n.range).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y));
-  if (n.bow && n.fireCd <= 0 && inRange.length) {
+  if (n.bow && n.oklar > 0 && n.fireCd <= 0 && inRange.length) {
     n.fireCd = 1 / n.rate; n.shotsFired++; n.stats.shots++;
-    const targets = inRange.slice(0, 1 + (n.cards.cift ?? 0));
+    const targets = inRange.slice(0, Math.min(n.oklar, 1 + (n.cards.cift ?? 0)));
+    n.oklar -= targets.length; if (n.oklar <= 0) n.fx.push({ k: "okbitti" });
     for (const t of targets) {
       const crit = n.rng.next() < n.crit; const dmg = n.dmg * (crit ? 1.8 + (n.cards.kritik ?? 0) * 0.25 : 1) * (0.9 + n.rng.next() * 0.2);
       n.shots.push({ x: TOWER.x, y: TOWER.y - 6, tx: t.x, ty: t.y, target: t.id, dmg, crit, pierce: n.cards.delici ?? 0, burn: !!n.cards.ates, hit: [] });
@@ -604,6 +658,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
     }
     n.shots = n.shots.filter(x => x !== sh);
   }
+  okYardimAdimi(n, dt);
   // defter sayfası doldu mu
   const need = n.pageNeed;
   if (n.page >= need && !n.ulak) { n.page -= need; n.pageNeed = Math.round(n.pageNeed * 1.35 + 2); sendUlak(s, n); }
@@ -612,14 +667,27 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
     if (d <= ULAK_HIZ * dt + 1) { const av = availableCards(s, n).map(c => c.id); const o = u.offer.filter(id => av.includes(id)); offerCards(s, n, o.length ? o : undefined); n.ulak = undefined; } else { u.x += dx / d * ULAK_HIZ * dt; u.y += dy / d * ULAK_HIZ * dt; } }
 }
 
+/** Köyden ok yardımı: dalgalar sürerken ara ara biri koşarak gelir, varınca getirdiği ok kulenin stoğuna eklenir. */
+function okYardimAdimi(n: Nobet, dt: number) {
+  if (!n.bow) return;
+  if (!n.okcu && (n.okT -= dt) <= 0) {
+    const [az, cok] = n.okYardim; const side = n.okRng.next() < 0.5 ? 0 : 1;
+    n.okcu = { x: side ? NFIELD.w - 4 : 4, y: NFIELD.h - 4, kim: getiren(n.site.place, "cift").kim, ok: az + Math.floor(n.okRng.next() * (cok - az + 1)) };
+    n.okT = OK_YARDIM.aralik * (0.75 + n.okRng.next() * 0.5);
+  }
+  const u = n.okcu; if (!u) return;
+  const dx = TOWER.x - u.x, dy = TOWER.y + TOWER.r - u.y, d = Math.hypot(dx, dy);
+  if (d <= ULAK_HIZ * dt + 1) { n.oklar += u.ok; n.fx.push({ k: "oklar", n: u.ok, kim: u.kim }); n.okcu = undefined; }
+  else { u.x += dx / d * ULAK_HIZ * dt; u.y += dy / d * ULAK_HIZ * dt; }
+}
+
 /** Nöbet bitince: rekor, kese, gerçek kullanım gelişimi, zaman ve yorgunluk. */
 export interface NobetResult { gains: GainReport; wave: number; best: boolean; prev: number; minutes: number; loot: Loot; dropped: Record<string, number>; notes: string[] }
 export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   const save = nobetSave(s);
-  if (n.borcYeni) borcEkle(s, n.borcYeni);
   buyuBosalt(s, n.kullan);
   const wave = Math.max(0, n.wave - (n.waveLeft > 0 || n.foes.length ? 1 : 0)); // tamamlanan dalga
-  save.runs++;
+  save.runs++; (save.giris ??= {})[n.site.place] = kuleGirisi(s, n.site.place) + 1;
   s.money += n.loot.money; const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(n.loot.items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
   const prev = save.best[n.site.place] ?? 0; const best = wave > prev; if (best) save.best[n.site.place] = wave;
@@ -633,13 +701,13 @@ export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   for (const def of n.stats.bossDefs ?? []) {
     const d = ENEMIES[def]; if (!d) continue; const key = d.anatomyOf ?? def; const seen = (s.journal[key] ??= []);
     const wp = d.weakPoints.find(w => !seen.includes(w.id)); if (!wp) continue;
-    seen.push(wp.id); notes.push(`${d.name} düşerken bir yeri açık kaldı: ${wp.name}. Gözlemler'e yazdın.`);
+    seen.push(wp.id); notes.push(_t`${d.name} düşerken bir yeri açık kaldı: ${wp.name}. Gözlemler'e yazdın.`);
   }
   // rekor eşikleri: bir kulede ilk kez 10, 20, 30. dalgayı geçmek ün getirir (güç değil, tanınırlık ve güven)
   const region = NOBET_REGION[n.site.place] ?? "taspinar"; const fame = (save.fame ??= {}); const had = fame[n.site.place] ?? 0;
   for (const t of [10, 20, 30]) if (wave >= t && had < t) {
     addRep(s, region, "taninirlik", t / 5); addRep(s, region, "guven", t / 10); fame[n.site.place] = t;
-    notes.push(`"${n.site.name} ${t} dalga tuttu" diye anlatıyorlar: tanınırlık +${t / 5}, güven +${t / 10}.`);
+    notes.push(_t`"${n.site.name} ${t} dalga tuttu" diye anlatıyorlar: tanınırlık +${t / 5}, güven +${t / 10}.`);
   }
   const minutes = 30 + wave * 6;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
@@ -648,10 +716,32 @@ export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
 }
 export const NOBET_ENERGY = 20;
 export function canStartNobet(s: GameState, place: string): { ok: boolean; reason?: string } {
-  const site = nobetSite(place); if (!site) return { ok: false, reason: "Burada nöbet tutulmaz" };
+  const site = nobetSite(place); if (!site) return { ok: false, reason: _t("Burada nöbet tutulmaz") };
   const lock = site.unlock(s); if (lock) return { ok: false, reason: lock };
-  if (s.journey) return { ok: false, reason: "Yoldasın" };
-  if (s.energy < NOBET_ENERGY) return { ok: false, reason: "Nöbet için çok yorgunsun" };
-  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: "Çok geç; önce uyu" };
+  if (s.journey) return { ok: false, reason: _t("Yoldasın") };
+  if (s.energy < NOBET_ENERGY) return { ok: false, reason: _t("Nöbet için çok yorgunsun") };
+  if (DAY_MINUTES - s.minute < 60) return { ok: false, reason: _t("Çok geç; önce uyu") };
   return { ok: true };
+}
+
+/* ---------- çevre büyüsü: nöbette ısı bağları (kural engine/bag.ts; altıgen savaş, barikat ve harabe aynı) ---------- */
+/** Nöbette mana yok: bağ büyüyü iki kat vurdurur, bedeli zincirin ucu öder. İz atış anında oyun durumuna yazılır. */
+export function nobetDugumler(n: Nobet): Dugum[] {
+  return [{ id: "ben", cins: "ben", x: TOWER.x, y: TOWER.y }, ...(n.cevre ?? []).filter(d => !n.donmus?.includes(d.id)),
+    ...n.foes.filter(f => f.hp > 0).map(f => ({ id: "f" + f.id, cins: "dusman" as const, x: f.x, y: f.y }))];
+}
+export function nobetBagKur(s: GameState, n: Nobet, a: string, b: string) { n.ag ??= yeniAg(); return bagKur(s, n.ag, nobetDugumler(n), a, b, duzUzak, ARENA_MENZIL); }
+export function nobetBagDenetle(n: Nobet) { return n.ag ? bagDenetle(n.ag, nobetDugumler(n), duzUzak, ARENA_MENZIL) : 0; }
+function nobetBedel(n: Nobet, kind: string, dmg: number) {
+  const s = n.durum; if (!s || !n.ag) return;
+  const bd = bedelOde(s, n.ag, nobetDugumler(n), kind); if (!bd) return; const d = bd.dugum;
+  n.fx.push({ k: "cekis", yol: bd.yol, yon: bd.yon });
+  if (bd.tur === "canli" || bd.tur === "yanici") {
+    if (bd.etki === "don" || bd.etki === "kurur") { if (bd.tur === "canli") { (n.donmus ??= []).push(d.id); if (bd.etki === "kurur") (n.kurumus ??= []).push(d.id); } }
+    else n.lines.push({ id: n.nextId++, x1: d.x - 5, y1: d.y, x2: d.x + 5, y2: d.y, t: 8, max: 8, kind: "ates", mul: 0.5, hit: [] });
+  } else if (bd.tur === "dusman") {
+    const f = n.foes.find(x => "f" + x.id === d.id);
+    if (f) { if (bd.etki === "tutus") { hurt(n, f, dmg * DUSMAN_YANMA, false); f.burn = Math.max(f.burn, 3.5); } else f.slow = Math.max(f.slow, DUSMAN_DONMA * 2); }
+  }
+  n.fx.push({ k: "bag", x: d.x, y: d.y, etki: bd.tur === "buyuk" || (bd.tur === "yanici" && bd.etki === "don") ? "yut" : bd.etki, metin: bd.metin });
 }

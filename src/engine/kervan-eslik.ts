@@ -1,5 +1,6 @@
 // Eşlik: oyuncu kervanla birlikte yola çıkar. Kervan oyuncunun adımıyla (arabalar yüzünden daha yavaş) yürür;
 // yolda pusu olursa haydutları oyuncu karşılar. Varınca yük orada satılır; geri dönersen kervan da döner. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { minutesLeft } from "./state";
@@ -27,8 +28,8 @@ export function eslikPlan(cfg: Config, s: GameState, to: Region, cargo: Record<s
   const minutes = Math.round(tp.minutes * ESLIK_YAVAS);
   if (!p.ok) return { ...p, minutes };
   if (!tp.ok && !/varamazsın/.test(tp.reason ?? "")) return { ...p, ok: false, reason: tp.reason, minutes };
-  if (minutes > minutesLeft(s)) return { ...p, ok: false, reason: `Arabalarla ${Math.round(minutes / 60)} saat sürer; bugün yetişmez, önce uyu`, minutes };
-  if (s.energy < tp.energy * 1.2 + 10) return { ...p, ok: false, reason: "Kervanla yürüyecek gücün yok", minutes };
+  if (minutes > minutesLeft(s)) return { ...p, ok: false, reason: _t`Arabalarla ${Math.round(minutes / 60)} saat sürer; bugün yetişmez, önce uyu`, minutes };
+  if (s.energy < tp.energy * 1.2 + 10) return { ...p, ok: false, reason: _t("Kervanla yürüyecek gücün yok"), minutes };
   return { ...p, minutes };
 }
 /** Kervanı yükle ve onunla yola çık. */
@@ -58,12 +59,12 @@ export function kervanlaGit(cfg: Config, s: GameState, to: Region, cargo: Record
 export function eslikPusuSonuc(s: GameState, sonuc: "won" | "lost" | "birak"): string {
   const c = eslikKervan(s); if (!c) return "";
   c.pusuOldu = true; c.yarali = [...c.guards];
-  if (sonuc === "won") { c.durum = "puskurttu"; c.not = "Haydutlar yolu kesti; kervanı sen savundun."; return "Arabalar sağlam; yük yerinde."; }
+  if (sonuc === "won") { c.durum = "puskurttu"; c.not = _t("Haydutlar yolu kesti; kervanı sen savundun."); return _t("Arabalar sağlam; yük yerinde."); }
   const frac = sonuc === "birak" ? 0.3 : 0.55; let lost = 0;
   for (const [id, k] of Object.entries(c.cargo)) { const l = Math.round(k * frac); c.cargo[id] = k - l; lost += l; }
   c.durum = "yagmalandi"; c.kayip = (c.kayip ?? 0) + lost;
-  c.not = sonuc === "birak" ? `Pusuda bir arabayı bıraktın; ${lost} denk gitti.` : `Haydutlar ağır bastı; ${lost} denk yükle kaçtılar.`;
-  return sonuc === "birak" ? `${lost} denk yük haydutlarda kaldı.` : `Haydutlar ${lost} denk yükle kaçtı.`;
+  c.not = sonuc === "birak" ? _t`Pusuda bir arabayı bıraktın; ${lost} denk gitti.` : _t`Haydutlar ağır bastı; ${lost} denk yükle kaçtılar.`;
+  return sonuc === "birak" ? _t`${lost} denk yük haydutlarda kaldı.` : _t`Haydutlar ${lost} denk yükle kaçtı.`;
 }
 /** Yolculuk bitince: varış yerindeysen yük satılır; geri döndüysen mal aldığın yere geri verilir. */
 export function eslikVaris(s: GameState): CaravanReport | null {
@@ -76,8 +77,8 @@ export function eslikVaris(s: GameState): CaravanReport | null {
   // geri dönüş: kervan seninle döner, mal satıcısına geri verilir (muhafız ücreti geri gelmez)
   const t = tradeOf(s); t.caravans = t.caravans.filter(x => x !== c);
   const back = Math.round(c.paid * (1 - (c.kayip ? 0.5 : 0)));
-  s.money += back; ledger(s, `Kervan geri döndü: mal ${REGION_NAMES[c.from]}'a geri verildi`, back);
+  s.money += back; ledger(s, _t`Kervan geri döndü: mal ${REGION_NAMES[c.from]}'a geri verildi`, back);
   for (const id of c.guards) { const h = heroOf(s, id); if (h && h.status === "gorevde") h.status = "evde"; }
-  const text = `Kervanla geri döndün; malı geri verdin (${back} bakır).${c.ucret ? ` Muhafız ücreti (${c.ucret}) gitti.` : ""}`;
+  const text = _t`Kervanla geri döndün; malı geri verdin (${back} bakır).${c.ucret ? _t` Muhafız ücreti (${c.ucret}) gitti.` : ""}`;
   return { id: c.id, kind: "varis", text, profit: back - c.paid - (c.ucret ?? 0), lost: c.kayip ?? 0, sold: back };
 }

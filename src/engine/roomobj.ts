@@ -1,6 +1,7 @@
 // Harabe taktiği: oda nesneleri ve kurt sürüsü. Saf kural dosyası (DOM yok); işleyiş scavenge.ts içinde.
 // Oyuncunun odayı okuması beklenir: avize, barut ve yağ/çamur/su fıçıları vardır; ok ya da büyüyle vurulunca ya da yanan bir şey değince tepki verir.
 // Not yok: nesneler çizimden tanınır, oyuncu keşfeder.
+import { _t } from "../i18n";
 import type { Rng } from "./rng";
 
 export type ObjKind = "avize" | "barut" | "yag" | "camur" | "su";
@@ -10,11 +11,11 @@ export type ZoneKind = "yag" | "camur" | "su" | "ates" | "buz";
 export interface Zone { id: number; kind: ZoneKind; x: number; floor: number; r: number; t: number; pow?: number }
 
 export const OBJ_INFO: Record<ObjKind, { name: string; hint: string; high: boolean }> = {
-  avize: { name: "Avize", hint: "ipini vur: düşer", high: true },
-  barut: { name: "Barut fıçısı", hint: "ok ya da ateş: patlar", high: false },
-  yag: { name: "Yağ fıçısı", hint: "kaydırır, ateşle yanar", high: false },
-  camur: { name: "Çamur fıçısı", hint: "yavaşlatır", high: false },
-  su: { name: "Su fıçısı", hint: "ıslatır: şimşek iyi, ateş kötü", high: false },
+  avize: { name: _t("Avize"), hint: _t("ipini vur: düşer"), high: true },
+  barut: { name: _t("Barut fıçısı"), hint: _t("ok ya da ateş: patlar"), high: false },
+  yag: { name: _t("Yağ fıçısı"), hint: _t("kaydırır, ateşle yanar"), high: false },
+  camur: { name: _t("Çamur fıçısı"), hint: _t("yavaşlatır"), high: false },
+  su: { name: _t("Su fıçısı"), hint: _t("ıslatır: şimşek iyi, ateş kötü"), high: false },
 };
 
 export const AVIZE_R = 9, AVIZE_MUL = 5, AVIZE_ROOT = 2.2, AVIZE_PLAYER = 0.15;       // düşünce: yarıçap, hasar (oyuncu hasarı × çarpan), sersemletme, oyuncuya can oranı
@@ -101,4 +102,4 @@ export function raidPlan(seed: number, wave: number, floors: number): { side: -1
 export const RAID_PLANNED = 0.75;        // baskındaki düşmanların bu oranı planlanan yerden gelir, kalanı rastgele
 /** Baskın bitince oyuncunun kaybı (can oranı): ≤ CLEAN_LOSS "temiz savunma" (tam ödül), ≤ OK_LOSS "savundun" (yarım), fazlası ödülsüz. */
 export const CLEAN_LOSS = 0.15, OK_LOSS = 0.4;
-export const raidBonus = (tier: number, wave: number, loss: number) => { const full = Math.max(2, Math.round((6 + 4 * tier) * (1 + 0.15 * wave) * 0.4));   /* harabe bakırı bilerek az (LOOT_MONEY) */ return loss <= CLEAN_LOSS ? { label: "Temiz savunma", money: full } : loss <= OK_LOSS ? { label: "Savundun", money: Math.round(full / 2) } : null; };
+export const raidBonus = (tier: number, wave: number, loss: number) => { const full = Math.max(2, Math.round((6 + 4 * tier) * (1 + 0.15 * wave) * 0.4));   /* harabe bakırı bilerek az (LOOT_MONEY) */ return loss <= CLEAN_LOSS ? { label: _t("Temiz savunma"), money: full } : loss <= OK_LOSS ? { label: _t("Savundun"), money: Math.round(full / 2) } : null; };

@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
-import { createSiege, placeBarricade, startWave, step, shoot, cast, siegeSpells, restBetween, finishSiege, SIEGES, ARENA, placePet, escalate, guardOf, MAX_ESCALATION, type Siege } from "../src/engine/siege";
+import { createSiege, placeBarricade, startWave, step, shoot, cast, siegeSpells, restBetween, finishSiege, SIEGES, ARENA, placePet, escalate, guardOf, MAX_ESCALATION, KURT_ISIRIK, PLAYER_R, type Siege } from "../src/engine/siege";
 
 const CX = ARENA.w / 2, CY = ARENA.h / 2;
 /** Basit oyuncu: en yakın düşmana ok atar, büyü hazırsa kalabalığa atar. */
@@ -102,8 +102,9 @@ test("savunmada büyü: ateş duvarı çizilen şerit boyunca yanar, buz duvarı
   expect(sg.barricades.length).toBe(b0 + 1); expect(sg.barricades[b0].kind).toBe("buz");
   expect(castWall(cfg, s, sg, "buz_duvari", cx - 10, cy + 25, cx + 10, cy + 25).ok).toBe(false);   // dolmadı
   expect(castThrow(cfg, s, sg, "ates_topu", cx, cy - 200)).toBe(true);
-  const f = sg.fx.filter(e => e.k === "cast").pop() as { y: number; from?: [number, number] };
+  const f = sg.fx.filter(e => e.k === "ucus").pop() as { y: number; from?: [number, number] };
   expect(f.from).toEqual([cx, cy]); expect(cy - f.y).toBeLessThanOrEqual(62.01);   // menzil kadar
+  expect(sg.fx.some(e => e.k === "cast" && e.spell === "ates_topu")).toBe(false);   // top havada: henüz vuruş yok
 });
 
 test("ateşe giren kurt tutuşur ve birkaç saniye belirli hasar alır (şansa bağlı değil)", async () => {
@@ -134,4 +135,19 @@ test("büyü taktiği (barikat): ateş topu ikinci düşmana sekip vurur; ısla�
   for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = 0; sg.mana = 99; const w = mk(CX + 30, CY + 4); w.wetT = 5; w.burnT = 2; sg.foes = [w];
   expect(cast(cfg, s, sg, "ates_topu", w.x, w.y)).toBe(true);
   expect(w.burnT).toBe(0); expect(sg.fx.some(e => e.k === "combo" && e.tag === "Buhar")).toBe(true);
+});
+
+/** Yanına yapışmış kurtlar: oyuncuya kendi sürelerinde ısırır; sürü birlikteyken daha sık tutturur. */
+function yapisik(kac: number, sure = 30): { isirik: number; tutan: number } {
+  const s = newGame(cfg, 5); const sg = createSiege(cfg, s, SIEGES.ogretici, 9);
+  sg.phase = "fight"; sg.queue = []; sg.hp = sg.maxHp = 1e6;
+  for (let i = 0; i < kac; i++) { const a = i / kac * Math.PI * 2;
+    sg.foes.push({ id: sg.nextId++, def: "kurt", x: CX + Math.cos(a) * (PLAYER_R + 3), y: CY + Math.sin(a) * (PLAYER_R + 3), hp: 1e6, max: 1e6, speed: 0, dmg: [2, 3], atkCd: 0, slowT: 0, stunT: 0, burnT: 0, side: 1, r: 3.2, human: false }); }
+  let tutan = 0; for (let t = 0; t < sure * 10; t++) { sg.fx = []; step(cfg, s, sg, 0.1); tutan += sg.fx.filter(f => f.k === "hurt" && !f.kan).length; }
+  return { isirik: sure / KURT_ISIRIK * kac, tutan };
+}
+test("kurt: yanına yapışınca ısırır, sürü birlikteyken daha çok tutturur", () => {
+  const tek = yapisik(1), uc = yapisik(3);
+  expect(tek.tutan).toBeGreaterThan(tek.isirik * 0.3);                 // tek kurt da gerçekten ısırıyor
+  expect(uc.tutan / uc.isirik).toBeGreaterThan(tek.tutan / tek.isirik); // sürü bonusu
 });

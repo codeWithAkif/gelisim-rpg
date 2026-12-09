@@ -1,5 +1,6 @@
 // Harabede kurt çeşitleri: her biri farklı hızda, dayanıklılıkta ve saldırı şeklinde.
 // Saf veri ve küçük yardımcılar (DOM yok); harabe motoru (scavenge.ts) kullanır, çizim sprite adını buradan türetir.
+import { _t } from "../i18n";
 export type FoeKind = "hizli" | "agir" | "kalin";
 export interface FoeKindDef {
   name: string; note: string;
@@ -13,9 +14,9 @@ export interface FoeKindDef {
   tag: string;                               // düşmanın üstündeki küçük yazı rengi
 }
 export const FOE_KINDS: Record<FoeKind, FoeKindDef> = {
-  hizli: { name: "Yırtıcı", note: "Hızlı ve çevik; uzaktan sıçrar. Az canı var.", hp: 0.6, speed: 1.55, dmg: 0.75, wind: 0.22, cd: 1.1, scale: 0.85, resist: 1, lunge: true, fps: 13, tint: "sepia(.5) saturate(1.4) brightness(1.15)", tag: "#E8B93A" },
-  agir: { name: "Ağır kurt", note: "Yavaş ama çok sert vurur; vuruşu geç gelir, atılıp kaçmak kolaydır.", hp: 2.3, speed: 0.6, dmg: 1.9, wind: 0.85, cd: 2.4, scale: 1.3, resist: 1, fps: 6, tint: "brightness(.6) saturate(.7)", tag: "#E0583A" },
-  kalin: { name: "Kalın postlu", note: "Yakın vuruş ve ok az işler; büyü ve yanma tam vurur.", hp: 1.6, speed: 0.9, dmg: 1, wind: 0.45, cd: 1.5, scale: 1.0, resist: 0.55, fps: 8.5, tint: "brightness(.85) saturate(.4) contrast(1.1)", tag: "#8FB6D9" },
+  hizli: { name: _t("Yırtıcı"), note: _t("Hızlı ve çevik; uzaktan sıçrar. Az canı var."), hp: 0.6, speed: 1.55, dmg: 0.75, wind: 0.22, cd: 1.1, scale: 0.85, resist: 1, lunge: true, fps: 13, tint: "sepia(.5) saturate(1.4) brightness(1.15)", tag: "#E8B93A" },
+  agir: { name: _t("Ağır kurt"), note: _t("Yavaş ama çok sert vurur; vuruşu geç gelir, atılıp kaçmak kolaydır."), hp: 2.3, speed: 0.6, dmg: 1.9, wind: 0.85, cd: 2.4, scale: 1.3, resist: 1, fps: 6, tint: "brightness(.6) saturate(.7)", tag: "#E0583A" },
+  kalin: { name: _t("Kalın postlu"), note: _t("Yakın vuruş ve ok az işler; büyü ve yanma tam vurur."), hp: 1.6, speed: 0.9, dmg: 1, wind: 0.45, cd: 1.5, scale: 1.0, resist: 0.55, fps: 8.5, tint: "brightness(.85) saturate(.4) contrast(1.1)", tag: "#8FB6D9" },
 };
 const WOLVES = new Set(["kurt", "kar_kurdu"]);
 /** Çeşit ihtimali derinleşme seviyesiyle artar. roll: 0–1 arası zar. Yalnız kurtlarda. */

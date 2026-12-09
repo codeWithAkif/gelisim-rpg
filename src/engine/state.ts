@@ -1,4 +1,5 @@
 // Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { Session } from "./session";
 import type { Journey } from "./journey";
@@ -49,7 +50,7 @@ export interface GameState {
   mana: number;
   notlar?: Record<string, number>;             // defterin kenar notları: id → düştüğü gün (engine/notlar.ts)
   dovmeler?: { id: number; kalip: "lonca" | "kendi"; gun: number; yer?: string; els?: string[]; form?: string }[]; dovmeSeq?: number;   // engine/tattoo.ts
-  adlar?: Record<string, string>;              // büyü kimliği → senin verdiğin ad (engine/kendirun.ts)
+  adlar?: Record<string, string>;              // eski kayıtlarda kalan büyü adları (adlandırma kaldırıldı; kullanılmaz)
   eger?: "c_islak" | "c_yanik"; bagla?: boolean; don?: boolean;   // rün cümlesi duruşu (engine/kaynak.ts)
   tut?: boolean; ver?: number;                 // rün cümlesi duruşu: TUT ve VER sayısı (engine/kaynak.ts)
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
@@ -78,12 +79,15 @@ export interface GameState {
   ledger?: { day: number; text: string; amount: number }[];         // hesap defteri
   trade?: import("./trade").TradeState;           // kervan ticareti: arabalar, yoldaki kervanlar (engine/trade.ts)
   feast?: number;
+  besin?: { day: number } & import("./besin").Besin;   // bugün yenen besleyici yiyecekler (engine/besin.ts)
+  yol?: import("./yol").YolHafiza;              // yolda yapılan seçimlerin hatırası ve bedeli (engine/yol.ts)
+  usta?: number;                               // Kemal'in usta işi kademesi (engine/usta.ts)
   at?: import("./at").AtDurum;                   // at: adı, alındığı gün, kaç gece yemsiz (engine/at.ts)
   deney?: Record<string, number>;               // yarım kalan deneyler: büyü → biriken kavrayış (engine/synthesis.ts)
   haydut?: Record<string, number>;              // haydut yatağı → boşaltıldığı gün (engine/haydut.ts)
   spellbook?: string[];
   buyuPuan?: Record<string, number>; buyuKart?: string[];   // büyü gelişimi (engine/buyugelisim.ts)
-  nobet?: { best: Record<string, number>; runs: number; fame?: Record<string, number> };   // sonsuz nöbet: yalnız rekorlar (geçici güçlenmeler nöbette kalır)                           // keşfedilen büyüler (sentez; engine/synthesis.ts)                                 // zengin sofranın kurulduğu gün: o gece uykuda gelişim fazla
+  nobet?: { best: Record<string, number>; runs: number; fame?: Record<string, number>; giris?: Record<string, number> };   // sonsuz nöbet: yalnız rekorlar (geçici güçlenmeler nöbette kalır)                           // keşfedilen büyüler (sentez; engine/synthesis.ts)                                 // zengin sofranın kurulduğu gün: o gece uykuda gelişim fazla
   log: LogEntry[];
 }
 
@@ -97,8 +101,8 @@ export function newGame(cfg: Config, seed = Date.now() % 2147483647): GameState 
     version: SAVE_VERSION, seed, day: 1, minute: 60, energy: 90, satiety: 70, money: 6,
     region: "taspinar", location: "yayla", attrs, rep: {}, inventory: { ekmek: 1, degnek: 1, bez_torba: 1 },
     equipped: { weapon: "degnek", bag: "bez_torba" }, familiarity: { degnek: 30 }, quests: {}, metNpcs: [],
-    hp: 0, journal: {}, name: "Yolcu", introDone: false, knownElements: [], mana: -1,
-    story: { reached: [], flags: {} }, log: [], seen: ["yayla", "zehra_evi", "koru"], collection: {},
+    hp: 0, journal: {}, name: _t("Yolcu"), introDone: false, knownElements: [], mana: -1,
+    story: { reached: [], flags: { acilim_v1: 1 } }, log: [], seen: ["yayla", "zehra_evi", "koru"], collection: {},
   };
   return s;
 }
@@ -117,7 +121,7 @@ export function migrate(cfg: Config, s: GameState): GameState {
   s.location ??= "koy_meydani"; // eski kayıtlar köyde
   if (!s.equipped.bag) { s.equipped.bag = "bez_torba"; s.inventory.bez_torba = (s.inventory.bez_torba ?? 0) + 1; }
   normalizeGear(s);
-  s.name ??= "Yolcu";
+  s.name ??= _t("Yolcu");
   // eski kayıtlar: açılışı zaten geçmiş say
   s.introDone ??= true;
   s.knownElements ??= [];

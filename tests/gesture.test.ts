@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { swipeOf, dirScore, slashScore, runeScore, recognize, RUNES, spellRunes, castQuality, type P } from "../src/engine/gesture";
+import { swipeOf, dirScore, slashScore, runeScore, recognize, RUNES, spellRunes, castQuality, ornekKacis, ornekKesik, type P } from "../src/engine/gesture";
 import { createBattle, player, enemies, playerPush, pushChance } from "../src/engine/combat";
 import { castSpell, previewSpell } from "../src/engine/magic";
 
@@ -91,4 +91,21 @@ test("12 işaret (6 element, 6 biçim) birbirine karışmaz: her şablon kendini
     const best = recognize(pts, ids); expect(best.id, id).toBe(id); expect(best.q, id).toBeGreaterThan(0.6);
     const second = recognize(pts, ids.filter(x => x !== id)); expect(second.q, `${id} ~ ${second.id}`).toBeLessThan(best.q - 0.15);
   }
+});
+
+test("el gösterimindeki örnek hareketler oyunun ölçüsüyle doğru sayılır", async () => {
+  const { KAVGA } = await import("../src/engine/ilk-kavga");
+  for (const a of KAVGA) {
+    if (a.k !== "kac") continue;
+    const sw = swipeOf(ornekKacis(a.from, 170, 136, 100));
+    // dodgePrompt'taki gibi: kurttan uzağa dik yön en iyisi
+    const away = (a.from + 180) % 360;
+    expect(Math.max(dirScore(sw, away + 90, 40, 35), dirScore(sw, away - 90, 40, 35))).toBeGreaterThan(0.55);
+  }
+  const k = ornekKesik(150, 100, 300);
+  const body = [{ x: 150, y: 100, r: 30 }];
+  expect(slashScore(k, body, undefined, 1).q).toBeGreaterThan(0.55);
+  // açığın tam ortasından geçer
+  const mx = (k[0].x + k[1].x) / 2, my = (k[0].y + k[1].y) / 2;
+  expect(Math.hypot(mx - 150, my - 100)).toBeLessThan(1);
 });

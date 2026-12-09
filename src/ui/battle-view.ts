@@ -1,5 +1,8 @@
 // Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler.
 // Motor her eylemde olay üretir; burada sırayla canlandırılır, bitince panel güncellenir.
+import { cekisEkle } from "./bag-ciz";
+import { haritaOf } from "../engine/harita-uret";
+import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import {
@@ -9,16 +12,16 @@ import {
   playerDefend, canThrowTorch, throwTorch, key, WIND_NAMES, incomingAttack, hasBow, previewShot, playerShoot,
 } from "../engine/combat";
 import { slashPrompt, dodgePrompt, runePrompt, pushPrompt, bowPrompt, castDrawPrompt } from "./gesture-view";
-import { synthesize, cizimDeneyi } from "../engine/synthesis";
-import { ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
-import type { FormId } from "../content/synthesis";
+import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { spellRunes } from "../engine/gesture";
 import { settings } from "./settings";
 import { sfx, buzz } from "./feel";
 import { TERRAIN, ENEMIES, MAPS } from "../content/world";
 import { esc, wolfSketch, humanSketch } from "./sketch";
-import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast } from "../engine/magic";
+import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast, hexDugumler, hexDugumAt, hexBagKur, hexBagDenetle, BAG_MENZIL_HEX } from "../engine/magic";
+import { cevreAcik, bagSiniri, onizleMetni, CINS, bagDokun, isiYonu } from "../engine/bag";
+import { cevredenMi } from "../engine/kaynak";
 import { MapRenderer } from "./battle-render";
 import { boltStyle, fxKind, buyuRenk } from "../engine/spellfx";
 import { BOYALI, YERINDE } from "./spell-paint";
@@ -36,11 +39,12 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
   let aim: string | undefined;
   let stance: Stance = "normal";
   let mode: Mode = { k: "normal" };
+  let bagSec: string | undefined;   // bağ için önce dokunulan şey (engine/bag.ts bagDokun); bağ düğmesi yok
   let busy = false;
 
   const el = document.createElement("div");
-  el.className = "battle"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Savaş");
-  el.innerHTML = `<div class="battle-top"><h2>${esc(MAPS[sc.mapId]?.name ?? "Savaş")}</h2><span class="hand" id="bInfo"></span></div>
+  el.className = "battle"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Savaş"));
+  el.innerHTML = _t`<div class="battle-top"><h2>${esc(haritaOf(sc.mapId)?.name ?? _t("Savaş"))}</h2><span class="hand" id="bInfo"></span></div>
     <div class="battle-canvas"><canvas aria-label="Savaş haritası"></canvas><button class="map-help" id="bHelp" aria-label="Harita işaretleri">?</button></div>
     <div class="battle-panel" id="bPanel"></div>`;
   document.body.appendChild(el);
@@ -71,9 +75,9 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     if (!line) { bubble.innerHTML = ""; shown = ""; return; }
     if (shown === line.text) return;   // aynı öğüt: balon yeniden çizilmesin (canlandırma baştan başlamasın)
     shown = line.text;
-    const who = hasan ? "Hasan" : "Zehra"; const pic = artUrl(hasan ? "portre_hasan" : "portre_zehra");
+    const who = hasan ? _t("Hasan") : _t("Zehra"); const pic = artUrl(hasan ? "portre_hasan" : "portre_zehra");
     bubble.dataset.who = hasan ? "hasan" : "zehra";
-    bubble.innerHTML = `${pic ? `<img src="${pic}" alt="">` : ""}<div class="coach-body"><div class="coach-who hand">${who}</div><p>${esc(line.text)}</p>
+    bubble.innerHTML = _t`${pic ? `<img src="${pic}" alt="">` : ""}<div class="coach-body"><div class="coach-who hand">${who}</div><p>${esc(line.text)}</p>
       <div class="coach-row">${line.button ? `<button class="btn small primary" data-c="ok">${esc(line.button)}</button>` : ""}<button class="coach-skip" data-c="skip">Dersi geç</button></div></div>`;
   }
   function coachEv(ev: CoachEvent) {
@@ -99,9 +103,16 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     const sightR = sightRange(cfg, s, b);
     R.view = {
       w: b.w, h: b.h, tiles: b.tiles, fire: b.fire, walls: b.walls, traps: b.traps, weather: b.weather, night: b.night,
-      wind: b.wind, units: b.units, sight: sightR < 50 ? { at: [p.x, p.y], range: sightR } : null, torchLit: b.night && b.torch.has && !b.torch.thrown,
+      wind: b.wind, units: b.units, sight: sightR < 50 ? { at: [p.x, p.y], range: sightR } : null, torchLit: b.night && b.torch.has && !b.torch.thrown, frost: b.frost,
     };
     const over: typeof R.over = { selected };
+    // çevre bağları: her zaman görünür; bağ kurarken bağlanabilenler halkalanır
+    hexBagDenetle(b); const dg = hexDugumler(b); const at = (id: string) => { const d = dg.find(x => x.id === id); return d ? [d.x, d.y] as XY : undefined; };
+    over.bonds = (b.ag?.baglar ?? []).map(g => ({ from: at(g.a), to: at(g.b) })).filter((g): g is { from: XY; to: XY } => !!g.from && !!g.to);
+    // büyü seçiliyken bağlanabilenler halkalanır; bir şey seçiliyken menzildekiler (bağ düğmesi yok, engine/bag.ts bagDokun)
+    if (mode.k === "spell" && cevreAcik(s)) { const sec = bagSec; const from = sec ? dg.find(d => d.id === sec) : undefined;
+      over.nodes = dg.filter(d => d.cins !== "ben" && (!from || dist(d.x, d.y, from.x, from.y) <= BAG_MENZIL_HEX) && (d.cins !== "dusman" || bagSiniri(s) >= 3) || d.id === sec || (d.cins === "ben" && !!from))
+        .map(d => ({ at: [d.x, d.y] as XY, tur: CINS[d.cins].tur, secili: d.id === sec })); }
     if (b.phase === "player" && !busy) {
       if (mode.k === "normal") { over.reach = new Set(reachable(b, p, p.moveLeft).keys()); over.threat = threatMap(cfg, s, b); }
       if (mode.k === "spell") {
@@ -134,7 +145,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         case "move": sfx("step"); await R.animMove(e.uid, e.path); break;
         case "shoot": {
           sfx("whoosh"); await R.animProjectile(e.from, e.to, "ok");
-          if (e.hit) { R.flash(e.target); sfx(e.crit ? "crit" : "hit"); buzz(e.crit ? "medium" : "light"); R.floatAt(e.target, `${e.crit ? "Kritik! " : ""}−${e.dmg}`, "#9E3423"); } else { sfx("miss"); R.floatAt(e.target, "ıska", "#8B8270"); }
+          if (e.hit) { R.flash(e.target); sfx(e.crit ? "crit" : "hit"); buzz(e.crit ? "medium" : "light"); R.floatAt(e.target, `${e.crit ? _t("Kritik! ") : ""}−${e.dmg}`, "#9E3423"); } else { sfx("miss"); R.floatAt(e.target, _t("ıska"), "#8B8270"); }
           await R.wait(200); break;
         }
         case "attack": {
@@ -145,7 +156,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         }
         case "cast": {
           const sp = cfg.spell.get(e.spell)!;
-          if (e.fizzle) { R.floatAt("p", "büyü dağıldı", "#8B8270"); await R.wait(400); break; }
+          if (e.fizzle) { R.floatAt("p", _t("büyü dağıldı"), "#8B8270"); await R.wait(400); break; }
           const cold = sp.sources.some(x => x.id.includes("ayaz") || x.id.includes("buz"));
           const bs = boltStyle(cfg, e.spell);
           if (bs === "sky") { sfx("thunder"); buzz("heavy"); R.sky(e.hits.map(h => h.uid)); await R.wait(300); }
@@ -157,14 +168,17 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           await R.wait(250); break;
         }
         case "ignite": R.showFire(key(...e.at)); await R.wait(120); break;
-        case "burn": R.flash(e.uid); R.floatAt(e.uid, `yanıyor −${e.dmg}`, "#C2571E"); await R.wait(300); break;
-        case "flee": R.floatAt(e.uid, "kaçıyor!", "#2E4C7A"); await R.animFlee(e.uid, pPos()); break;
+        case "cekis": { cekisEkle(R.cekisler, e.yol.map(h => { const q = R.center(...h); return [q.cx, q.cy - R.size * 0.3] as [number, number]; }), e.yon, performance.now()); sfx("perfect"); buzz("medium"); await R.wait(380); break; }
+        case "bag": { const c0 = R.center(...e.at); R.float(c0.cx, c0.cy - 18, e.etki === "don" ? _t("dondu") : e.etki === "tutus" ? _t("tutuştu") : e.etki === "kurur" ? _t("kurudu") : _t("yuttu"), e.etki === "don" ? "#3C6E8C" : e.etki === "tutus" ? "#C2571E" : e.etki === "kurur" ? "#7A5A2E" : "#2E6486"); sfx(e.etki === "tutus" ? "whoosh" : "tap"); await R.wait(300); break; }
+        case "burn": R.flash(e.uid); R.floatAt(e.uid, `${e.kan ? _t("kanıyor") : _t("yanıyor")} −${e.dmg}`, e.kan ? "#9E3423" : "#C2571E"); await R.wait(300); break;
+        case "flee": R.floatAt(e.uid, _t("kaçıyor!"), "#2E4C7A"); await R.animFlee(e.uid, pPos()); break;
         case "down": await R.animDown(e.uid); break;
+        case "donus": { const u = b.units.find(x => x.uid === e.uid); if (u) { sfx("hurt"); await R.animAppear(u); R.floatAt(e.uid, _t("döndü!"), "#9E3423"); await R.wait(300); } break; }
         case "push":
           await R.animPush(e.uid, e.to, e.ok);
-          R.floatAt(e.uid, !e.ok ? "direndi" : e.into === "ateş" ? "ateşe!" : e.into === "dere" ? "dereye!" : e.into === "çamur" ? "çamura!" : "geri!", e.ok ? "#2E4C7A" : "#8B8270");
+          R.floatAt(e.uid, !e.ok ? _t("direndi") : e.into === "ateş" ? _t("ateşe!") : e.into === "dere" ? _t("dereye!") : e.into === "çamur" ? _t("çamura!") : _t("geri!"), e.ok ? "#2E4C7A" : "#8B8270");
           await R.wait(200); break;
-        case "trap": R.flash(e.uid); R.floatAt(e.uid, `tuzak! −${e.dmg}`, "#9E3423"); await R.wait(350); break;
+        case "trap": R.flash(e.uid); R.floatAt(e.uid, _t`tuzak! −${e.dmg}`, "#9E3423"); await R.wait(350); break;
         case "alert": R.floatAt(e.uid, "!", "#9E3423"); await R.wait(250); break;
         case "throw": await R.animProjectile(e.from, e.to, "ates"); R.showFire(key(...e.to)); break;
         case "defend": R.floatAt("p", "savunma", "#2E4C7A"); await R.wait(250); break;
@@ -176,7 +190,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
 
   function info() {
     const p = player(b);
-    el.querySelector("#bInfo")!.textContent = `${b.night ? "gece" : "gündüz"}, ${b.weather === "yagmur" ? "yağmur" : b.weather === "sis" ? "sis" : "açık"} · tur ${b.turn} · can ${p.hp}/${p.maxHp}${s.knownElements.length ? ` · mana ${Math.floor(s.mana)}` : ""}`;
+    el.querySelector("#bInfo")!.textContent = _t`${b.night ? "gece" : _t("gündüz")}, ${b.weather === "yagmur" ? _t("yağmur") : b.weather === "sis" ? "sis" : _t("açık")} · tur ${b.turn} · can ${p.hp}/${p.maxHp}${s.knownElements.length ? _t` · mana ${Math.floor(s.mana)}` : ""}`;
   }
 
   function renderPanel() {
@@ -190,52 +204,55 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     let body = "";
     if (mode.k === "spell") {
       const sp = cfg.spell.get(mode.id)!;
-      let pv = `<p class="muted tiny">Kırmızı kesikli altıgenlerden hedefi seç (menzil ${hexRange(sp)}).</p>`;
+      let pv = _t`<p class="muted tiny">Kırmızı kesikli altıgenlerden hedefi seç (menzil ${hexRange(sp)}).</p>`;
       if (mode.target) {
         const v = previewSpell(cfg, s, b, mode.id, mode.target[0], mode.target[1]);
-        pv = `<div class="odds"><span>İsabet <b>%${Math.round(v.hit)}</b></span><span>Bozulma <b>%${Math.round(v.fizzle)}</b></span><span>Hasar <b>${v.dmg[0]}–${v.dmg[1]}</b></span>${v.envPct ? `<span>Ortam <b>${v.envPct > 0 ? "+" : ""}${Math.round(v.envPct)}%</b></span>` : ""}</div>
-          <div class="muted tiny">${v.targets.length ? `Hedefte: ${v.targets.map(t => esc(t.name)).join(", ")}. ` : "Hedefte kimse yok. "}${esc(sp.effect ?? "")}</div>`;
+        pv = _t`<div class="odds"><span>İsabet <b>%${Math.round(v.hit)}</b></span><span>Bozulma <b>%${Math.round(v.fizzle)}</b></span><span>Hasar <b>${v.dmg[0]}–${v.dmg[1]}</b></span>${v.envPct ? _t`<span>Ortam <b>${v.envPct > 0 ? "+" : ""}${Math.round(v.envPct)}%</b></span>` : ""}</div>
+          <div class="muted tiny">${v.targets.length ? _t`Hedefte: ${v.targets.map(t => esc(t.name)).join(", ")}. ` : _t("Hedefte kimse yok. ")}${esc(sp.effect ?? "")}</div>`;
       }
-      body = `<div class="entry-head"><span class="entry-title" style="font-size:22px">${esc(sp.name)}</span><span class="hpbar">${sp.manaCost ?? 0} mana · ${sp.castTime ?? 1} sn</span></div>${pv}
-        <div class="row"><button class="btn primary" data-b="cast" ${!mode.target ? "disabled" : ""}>Büyüyü yap</button><button class="btn" data-b="cancel">Vazgeç</button></div>`;
+      const cev = onizleMetni(b.ag, hexDugumler(b), fxKind(SPELL_FX[sp.id]));
+      const azMana = s.mana < (sp.manaCost ?? 0);
+      body = _t`<div class="entry-head"><span class="entry-title" style="font-size:22px">${esc(sp.name)}</span><span class="hpbar">${cev ? _t("çevreden") : _t`${sp.manaCost ?? 0} mana`} · ${sp.castTime ?? 1} sn</span></div>${cev ? `<p class="tiny" style="margin:0;color:#7A2E1A">${esc(cev)}</p>` : cevreAcik(s) ? `<p class="tiny" style="margin:0;color:#7A2E1A">${esc(azMana ? _t("Manan yetmiyor: çevreden çek.") : "")} ${isiYonu(fxKind(SPELL_FX[sp.id])) === "disari" ? _t("Bağ: kendine, sonra ağaca dokun.") : _t("Bağ: ağaca, sonra kendine dokun.")}</p>` : ""}${pv}
+        <div class="row"><button class="btn primary" data-b="cast" ${!mode.target || (!cev && azMana) ? "disabled" : ""}>Büyüyü yap</button><button class="btn" data-b="cancel">Vazgeç</button>${b.ag?.baglar.length || bagSec ? _t`<button class="btn small" data-b="bag-coz" style="color:#7A2E1A">Bağı çöz</button>` : ""}</div>`;
     } else if (mode.k === "torch") {
-      body = `<div class="entry-title" style="font-size:22px">Meşaleyi fırlat</div><p class="muted tiny">İki altıgene kadar bir yeri seç. Kuru ot ve ağaç kolay tutuşur; yağmurda söner.</p>
+      body = _t`<div class="entry-title" style="font-size:22px">Meşaleyi fırlat</div><p class="muted tiny">İki altıgene kadar bir yeri seç. Kuru ot ve ağaç kolay tutuşur; yağmurda söner.</p>
         <div class="row"><button class="btn" data-b="cancel">Vazgeç</button></div>`;
     } else if (tgt) {
       const d = ENEMIES[tgt.def!]; const known = knownWeakPoints(cfg, s, d.id); const pv = previewAttack(cfg, s, b, tgt, aim, stance);
       const adj = dist(p.x, p.y, tgt.x, tgt.y) === 1;
       const parts = pv.critParts.sort((a, c) => c.amount - a.amount).slice(0, 4).map(x => `${x.name} ${x.amount >= 0 ? "+" : ""}${x.amount.toFixed(1)}`).join(" · ");
       const pt = pushTarget(b, tgt);
-      body = `<div class="foe">${d.species === "insan" ? humanSketch({ marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false }) : wolfSketch({ detail: s.attrs.analiz?.level ?? 0, marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false, seed: tgt.uid.length * 13 })}
+      body = _t`<div class="foe">${d.species === "insan" ? humanSketch({ marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false }) : wolfSketch({ detail: s.attrs.analiz?.level ?? 0, marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false, seed: tgt.uid.length * 13 })}
         <div><div class="entry-head"><span class="entry-title" style="font-size:22px">${esc(tgt.name)}</span><span class="hpbar">${tgt.alert ? "" : "habersiz · "}can ${tgt.hp}/${tgt.maxHp}</span></div>
         <div class="odds"><span>İsabet <b>%${Math.round(pv.hit)}</b></span><span>Kritik <b>%${Math.round(pv.crit)}</b></span><span>Hasar <b>${pv.dmg[0]}–${pv.dmg[1]}</b></span></div>
         <div class="muted tiny">Kritik: ${esc(parts)}</div></div></div>
         ${known.length ? `<div class="row">${known.map(w => `<button class="btn small ${aim === w.id ? "primary" : "red"}" data-aim="${w.id}">${esc(w.name)}</button>`).join("")}</div>` : ""}
         <div class="actions">
-          <button class="btn primary" data-b="attack" ${!adj || !can ? "disabled" : ""}>${aim ? "Nişanlı vur" : "Saldır"}</button>
+          <button class="btn primary" data-b="attack" ${!adj || !can ? "disabled" : ""}>${aim ? _t("Nişanlı vur") : _t("Saldır")}</button>
           <button class="btn ${stance === "guclu" ? "primary" : ""}" data-b="stance" ${!can ? "disabled" : ""} title="İsabet −15, hasar ×1,5, daha yorucu">Güçlü</button>
           <button class="btn" data-b="push" ${!adj || !can ? "disabled" : ""}>İt %${Math.round(pushChance(cfg, s, b, tgt))}${adj && !pt.blocked ? ` → ${esc(pt.into)}` : ""}</button>
           <button class="btn blue" data-b="observe" ${!can ? "disabled" : ""}>Gözle</button>
-          ${hasBow(s) ? (() => { const sv = previewShot(cfg, s, b, tgt); return `<button class="btn" data-b="shoot" ${sv.ok && can ? "" : "disabled"}>Ok at${sv.ok ? ` %${Math.round(sv.hit)}` : ""} · ${s.inventory.ok ?? 0} ok</button>`; })() : ""}
+          ${hasBow(s) ? (() => { const sv = previewShot(cfg, s, b, tgt); return _t`<button class="btn" data-b="shoot" ${sv.ok && can ? "" : "disabled"}>Ok at${sv.ok ? ` %${Math.round(sv.hit)}` : ""} · ${s.inventory.ok ?? 0} ok</button>`; })() : ""}
         </div>
-        ${hasBow(s) && !previewShot(cfg, s, b, tgt).ok && can ? `<p class="muted tiny" style="margin:0">Ok: ${esc(previewShot(cfg, s, b, tgt).reason ?? "")}${previewShot(cfg, s, b, tgt).reason === "Menzil dışı" ? ` (en çok ${5} altıgen)` : ""}</p>` : ""}
-        ${!adj ? `<p class="muted tiny" style="margin:0">Vurmak ya da itmek için yanına git.</p>` : ""}`;
+        ${hasBow(s) && !previewShot(cfg, s, b, tgt).ok && can ? _t`<p class="muted tiny" style="margin:0">Ok: ${esc(previewShot(cfg, s, b, tgt).reason ?? "")}${previewShot(cfg, s, b, tgt).reason === _t("Menzil dışı") ? _t` (en çok ${5} altıgen)` : ""}</p>` : ""}
+        ${!adj ? _t`<p class="muted tiny" style="margin:0">Vurmak ya da itmek için yanına git.</p>` : ""}`;
     } else {
-      body = `<p class="muted tiny" style="margin:0">Mavi taralı altıgenlere dokunarak yürü, düşmana dokunarak incele. Kırmızı gölge: düşmanın bir sonraki turda saldırabileceği yer.${b.night || b.weather === "sis" ? " Görüşün kısıtlı." : ""}</p>`;
+      body = _t`<p class="muted tiny" style="margin:0">Mavi taralı altıgenlere dokunarak yürü, düşmana dokunarak incele. Kırmızı gölge: düşmanın bir sonraki turda saldırabileceği yer.${b.night || b.weather === "sis" ? _t(" Görüşün kısıtlı.") : ""}</p>`;
     }
-    const spells = spellOptions(cfg, s);
+    const spells = spellOptions(cfg, s, b.ag);
+    const secilir = (id: string) => spellOptions(cfg, cevreAcik(s) ? { ...s, mana: 999 } as GameState : s, b.ag).find(o => o.spell.id === id)?.ok;   // manan yetmese de seçilir: bağ kurarsan çevreden çeker
     // zamanlama oyunları açıksa büyü aklından çizilir (dizi gösterilmez); kapalıysa listeden seçilir
     const drawMode = settings().timing && s.knownElements.length > 0;
     const known = spells.filter(o => o.ok).map(o => o.spell.name);
-    const tools = mode.k === "normal" ? `<div class="actions">
-      ${drawMode ? `<button class="btn small blue" data-b="draw" ${!can ? "disabled" : ""}>Büyü çiz · mana ${Math.floor(s.mana)}</button>`
-        : spells.map(o => `<button class="btn small blue" data-spell="${esc(o.spell.id)}" ${!o.ok || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
-      ${b.torch.has && !b.torch.thrown ? `<button class="btn small" data-b="torch" ${!can ? "disabled" : ""}>Meşale at</button>` : ""}
+    const tools = mode.k === "normal" ? _t`<div class="actions">
+      ${drawMode ? _t`<button class="btn small blue" data-b="draw" ${!can ? "disabled" : ""}>Büyü çiz · mana ${Math.floor(s.mana)}</button>`
+        : spells.map(o => `<button class="btn small blue" data-spell="${esc(o.spell.id)}" ${!secilir(o.spell.id) || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${cevredenMi(b.ag, fxKind(SPELL_FX[o.spell.id])) ? _t("çevreden ×2") : o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
+      ${b.torch.has && !b.torch.thrown ? _t`<button class="btn small" data-b="torch" ${!can ? "disabled" : ""}>Meşale at</button>` : ""}
       <button class="btn small" data-b="defend" ${!can ? "disabled" : ""}>Savun</button>
-    </div>${drawMode && known.length ? `<p class="muted tiny" style="margin:0">Bildiklerin: ${esc(known.slice(0, 8).join(", "))}${known.length > 8 ? ` ve ${known.length - 8} büyü daha` : ""}. Dizileri defterinde.</p>` : ""}` : "";
-    panel.innerHTML = `${log}${body}${tools}
-      <div class="row" style="justify-content:space-between"><span class="muted tiny">${esc(terr.name)} · hareket ${p.moveLeft}${b.wind.strength ? ` · rüzgâr ${WIND_NAMES[b.wind.dir]}` : ""}</span>
-      <span class="row"><button class="btn small" data-b="end" ${busy || b.phase !== "player" ? "disabled" : ""}>Turu bitir</button>${atEdge ? `<button class="btn small red" data-b="flee" ${busy ? "disabled" : ""}>Geri çekil</button>` : ""}</span></div>`;
+    </div>${drawMode && known.length ? _t`<p class="muted tiny" style="margin:0">Bildiklerin: ${esc(known.slice(0, 8).join(", "))}${known.length > 8 ? _t` ve ${known.length - 8} büyü daha` : ""}. Dizileri defterinde.</p>` : ""}` : "";
+    panel.innerHTML = _t`${log}${body}${tools}
+      <div class="row" style="justify-content:space-between"><span class="muted tiny">${esc(terr.name)} · hareket ${p.moveLeft}${b.wind.strength ? _t` · rüzgâr ${WIND_NAMES[b.wind.dir]}` : ""}</span>
+      <span class="row"><button class="btn small" data-b="end" ${busy || b.phase !== "player" ? "disabled" : ""}>Turu bitir</button>${atEdge ? _t`<button class="btn small red" data-b="flee" ${busy ? "disabled" : ""}>Geri çekil</button>` : ""}</span></div>`;
   }
 
   async function after() {
@@ -250,7 +267,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     busy = true; renderPanel();
     await R.wait(200);
     const inc = settings().timing ? incomingAttack(cfg, s, b) : null;
-    if (inc) { b.dodgeQ = await dodgePrompt(stage(), { foe: inc.def, from: screenAngle(inc.to, inc.from), ease: skillEase(s, "refleks") * 0.7 + skillEase(s, "esneklik") * 0.3, tip: coach === "kac" ? "Hasan: çalımına kanma. Havadayken parmağını yana kaydır." : undefined }); coachEv("kacis"); }
+    if (inc) { b.dodgeQ = await dodgePrompt(stage(), { foe: inc.def, from: screenAngle(inc.to, inc.from), ease: skillEase(s, "refleks") * 0.7 + skillEase(s, "esneklik") * 0.3, tip: coach === "kac" ? _t("Hasan: çalımına kanma. Havadayken parmağını yana kaydır.") : undefined }); coachEv("kacis"); }
     enemyTurn(cfg, s, b); busy = false; coachEv("tur_bitti");
     await play();
     if (!b.units.some(u => u.uid === selected && u.hp > 0 && !u.fled)) selected = enemies(b)[0]?.uid ?? null;
@@ -270,7 +287,17 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
 
   canvas.addEventListener("pointerup", e => {
     if (busy || b.phase !== "player") return;
-    const hex = R.pick(e.clientX, e.clientY); if (!hex) return;
+    const hex = R.pick(e.clientX, e.clientY);
+    if (mode.k === "spell" && cevreAcik(s)) {   // büyü seçiliyken iki şeye sırayla dokunmak bağ kurar
+      const r = bagDokun(bagSec, hex ? hexDugumAt(b, hex[0], hex[1]) : undefined, fxKind(SPELL_FX[mode.id])); bagSec = undefined;
+      if (r.k === "sec") { bagSec = r.id; sfx("tap"); renderPanel(); return; }
+      if (r.k === "birak") { sfx("tap"); renderPanel(); return; }
+      if (r.k === "kur") { const k = hexBagKur(s, b, r.a, r.b);
+        if (k.ok) { sfx("perfect"); buzz("light"); const yon = (b.ag!.baglar.at(-1)!.b === "ben") ? _t("ısı sana akıyor: ateş büyüsü buradan beslenir") : (b.ag!.baglar.at(-1)!.a === "ben" ? _t("ısın oraya akıyor: buz büyüsü buradan beslenir") : _t("zincir uzadı")); b.log.unshift(_t`Bağ kuruldu; ${yon}.`); }
+        else { sfx("bad"); b.log.unshift(k.neden); }
+        persist(); renderPanel(); return; }
+    }
+    if (!hex) return;
     const p = player(b);
     if (mode.k === "spell") {
       const sp = cfg.spell.get(mode.id)!;
@@ -303,7 +330,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         if (settings().timing) {
           busy = true; const wp = aim ? ENEMIES[tgt.def!].weakPoints.find(w => w.id === aim) : undefined;
           q = await slashPrompt(stage(), { foe: tgt.def!, aimName: wp?.name, aimAt: wp?.at, aimArtAt: wp?.artAt, detail: s.attrs.analiz?.level ?? 10, ease: skillEase(s, "refleks") * 0.5 + skillEase(s, "kilic") * 0.5,
-            tip: coach === "vur" ? "Hasan: sarı açık parlayınca, parmağını içinden hızla geçir." : undefined });
+            tip: coach === "vur" ? _t("Hasan: sarı açık parlayınca, parmağını içinden hızla geçir.") : undefined });
           busy = false;
         }
         playerAttack(cfg, s, b, tgt, aim, stance, q); stance = "normal"; coachEv("saldir"); after();
@@ -311,7 +338,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       case "stance": stance = stance === "guclu" ? "normal" : "guclu"; renderPanel(); break;
       case "push": if (tgt) void (async () => {
         let q: number | undefined; const p = player(b);
-        if (settings().timing) { busy = true; const pt = pushTarget(b, tgt); q = await pushPrompt(stage(), { dir: screenAngle([p.x, p.y], [tgt.x, tgt.y]), ease: skillEase(s, "ust_govde"), into: pt.into && pt.into !== "çayır" ? pt.into : undefined }); busy = false; }
+        if (settings().timing) { busy = true; const pt = pushTarget(b, tgt); q = await pushPrompt(stage(), { dir: screenAngle([p.x, p.y], [tgt.x, tgt.y]), ease: skillEase(s, "ust_govde"), into: pt.into && pt.into !== TERRAIN.cayir.name.toLowerCase() ? pt.into : undefined }); busy = false; }
         playerPush(cfg, s, b, tgt, q); after();
       })(); break;
       case "shoot": if (tgt) void (async () => {
@@ -328,22 +355,19 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       case "observe": if (tgt) { observe(cfg, s, b, tgt); after(); } break;
       case "draw": void (async () => {
         spellEv("acildi"); busy = true; renderPanel();
-        const allowed = [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r)), ...FORM_RUNES];
+        const allowed = cizimIsaretleri(cfg, s);
         const lv = Math.max(...s.knownElements.map(e => s.attrs[{ el_ates: "ates" }[e] ?? e.replace("el_", "") + "_buyu"]?.level ?? 0), 0);
-        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? (okundu(s, "is_yayla") ? "Çoban taşındaki diziyi çiz." : "Önce yaylada çoban taşını oku.") : undefined });
+        const res = await castDrawPrompt(stage(), { allowed, ease: skillEase(s, "odak"), limitMs: 9000 + Math.min(6000, lv * 150), tip: spellCoach === "ciz" ? (okundu(s, "is_yayla") ? _t("Çoban taşındaki diziyi çiz.") : _t("Önce yaylada çoban taşını oku.")) : undefined, kadim: { hemen: r => kadimHemen(cfg, s, r), dugme: kadimDiziler(cfg, s).length > 0 } });
         busy = false;
         if (!res) { spellEv("vazgecti"); renderPanel(); return; }
-        const form = res.runes[res.runes.length - 1]?.startsWith("f_") ? res.runes[res.runes.length - 1].slice(2) as FormId : undefined;
-        const els = res.runes.filter(r => !r.startsWith("f_"));
-        if (!form) { failedCast(s, b, res.timeout ? "Zaman doldu; biçimi çizemedin." : "Biçimsiz büyü dağıldı."); spellEv("sondu"); sfx("bad"); after(); return; }
-        const r = synthesize(s, els, form);
-        if (!r.ok) { failedCast(s, b, r.reason ?? ""); spellEv("sondu"); sfx("bad"); after(); return; }
-        const sp = cfg.spell.get(r.spellId!)!;
-        const dk = cizimDeneyi(s, r.spellId!);
+        const r = cizimdenBuyu(cfg, s, res.runes);
+        if (!r.ok) { failedCast(s, b, res.timeout && !res.runes[res.runes.length - 1]?.startsWith("f_") ? _t("Zaman doldu; biçimi çizemedin.") : r.reason); spellEv("sondu"); sfx("bad"); after(); return; }
+        const sp = cfg.spell.get(r.spellId)!;
+        const dk = cizimDeneyi(s, r.spellId);
         if (dk.tutmadi) { failedCast(s, b, dk.tutmadi); spellEv("sondu"); sfx("bad"); persist(); after(); return; }
-        if (dk.yeni) { sfx("perfect"); buzz("heavy"); b.log.unshift(`Yeni büyü: ${sp.name}! Deftere yazdın.`); persist(); }
-        const opt = spellOptions(cfg, s).find(o => o.spell.id === r.spellId);
-        if (!opt?.ok) { failedCast(s, b, `${sp.name}: ${opt?.reason ?? "yapamadın"}.`); spellEv("sondu"); sfx("bad"); after(); return; }
+        if (dk.yeni) { sfx("perfect"); buzz("heavy"); b.log.unshift(_t`Yeni büyü: ${sp.name}! Deftere yazdın.`); persist(); }
+        const opt = spellOptions(cfg, cevreAcik(s) ? { ...s, mana: 999 } as GameState : s, b.ag).find(o => o.spell.id === r.spellId);
+        if (!opt?.ok) { failedCast(s, b, `${sp.name}: ${opt?.reason ?? _t("yapamadın")}.`); spellEv("sondu"); sfx("bad"); after(); return; }
         spellEv("cizildi");
         const p = player(b); const tg = selected ? unitById(b, selected) : undefined;
         mode = { k: "spell", id: sp.id, q: res.q, target: tg && tg.hp > 0 && !tg.fled && dist(p.x, p.y, tg.x, tg.y) <= hexRange(sp) ? [tg.x, tg.y] : undefined };
@@ -361,14 +385,15 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         }
         castSpell(cfg, s, b, m.id, m.target[0], m.target[1], q); mode = { k: "normal" }; spellEv("yapti"); after();
       })(); break;
-      case "cancel": mode = { k: "normal" }; spellEv("vazgecti"); renderPanel(); break;
+      case "bag-coz": if (b.ag) b.ag.baglar = []; bagSec = undefined; b.log.unshift(_t("Bağları çözdün.")); sfx("tap"); renderPanel(); break;
+      case "cancel": if (mode.k === "spell" && b.ag) b.ag.baglar = []; bagSec = undefined; mode = { k: "normal" }; spellEv("vazgecti"); renderPanel(); break;
       case "end": endTurn(); break;
       case "flee": if (tryFlee(b)) finish(); break;
     }
   });
   el.querySelector("#bHelp")!.addEventListener("click", () => {
     const h = document.createElement("div"); h.className = "modal-bg";
-    h.innerHTML = `<div class="modal"><h2>Haritayı okumak</h2>
+    h.innerHTML = _t`<div class="modal"><h2>Haritayı okumak</h2>
       <p><b class="blue">Mavi tarama</b>: bu tur yürüyebileceğin yerler.</p>
       <p><b class="red">Kırmızı gölge</b>: düşmanların bir sonraki turda saldırabileceği yerler. Ne kadar koyu, o kadar çok düşman.</p>
       <p><b>z</b>: düşman seni henüz fark etmedi. Fark edilmeden yanına varırsan pusu kurarsın: isabet +15, kritik +25. Gizlenip yaklaştıysan ilk vuruşun iki kat.</p>

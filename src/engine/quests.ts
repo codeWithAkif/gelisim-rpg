@@ -1,6 +1,7 @@
 // Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
+import { _t } from "../i18n";
 import type { Config } from "./config";
-import { type Bonus, bonusMoney } from "./encounter";
+import { type Bonus, bonusMoney, basari } from "./encounter";
 import { type GameState, addRep, log, repOf, DAY_MINUTES, NIGHT_START } from "./state";
 import { NPCS, QUESTS, GAME_ITEMS, type QuestDef } from "../content/world";
 import { addItem } from "./inventory";
@@ -11,6 +12,7 @@ import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 import { diziOf, type GorevSetId } from "../content/gorev-setleri";
+import { isinHazirligi } from "./hazirlik";
 
 export function npc(id: string) { return NPCS.find(n => n.id === id)!; }
 
@@ -21,9 +23,9 @@ export function questList(s: GameState): QuestView[] {
     if (def.retiredBy && s.quests[def.retiredBy]?.status === "bitti") return { def, status: "bitti" as const };
     if (st === "bitti" && !def.repeatable) return { def, status: "bitti" };
     if (st === "aktif") return { def, status: "aktif" };
-    if (def.siege && def.id !== "t_barikat" && !s.story.reached.includes("t_barikat")) return { def, status: "kilitli", reason: "Önce Veli'den barikat kurmayı öğren" };
+    if (def.siege && def.id !== "t_barikat" && !s.story.reached.includes("t_barikat")) return { def, status: "kilitli", reason: _t("Önce Veli'den barikat kurmayı öğren") };
     const missing = (def.requires ?? []).filter(r => s.quests[r]?.status !== "bitti");
-    if (missing.length) return { def, status: "kilitli", reason: "Önce: " + missing.map(m => QUESTS.find(q => q.id === m)?.title).join(", ") };
+    if (missing.length) return { def, status: "kilitli", reason: _t("Önce: ") + missing.map(m => QUESTS.find(q => q.id === m)?.title).join(", ") };
     return { def, status: "yeni" };
   });
 }
@@ -36,10 +38,10 @@ export function acceptQuest(s: GameState, id: string): string | undefined {
   s.quests[id] = { ...s.quests[id], status: "aktif" };
   if (id === "t_barikat" && !s.quests[id]?.count && !s.story.flags.barikat_malzeme) {   // Veli ilk barikatın malzemesini verir; kazığı sen yaparsın
     s.story.flags.barikat_malzeme = s.day; for (const [k, n] of Object.entries({ odun: 6, ip: 3, demir_parca: 1 })) s.inventory[k] = (s.inventory[k] ?? 0) + n;
-    log(s, "Veli kazık için odun, ip ve demir parçası verdi. Çanta → El işi'nden kazık barikatı yap.", "quest");
+    log(s, _t("Veli kazık için odun, ip ve demir parçası verdi. Çanta → El işi'nden kazık barikatı yap."), "quest");
   }
   if (!s.metNpcs.includes(def.giverNpc)) s.metNpcs.push(def.giverNpc);
-  log(s, `${npc(def.giverNpc).name}: "${def.title}" işini üstlendin.`, "quest");
+  log(s, _t`${npc(def.giverNpc).name}: "${def.title}" işini üstlendin.`, "quest");
   // yol azığı: iş başka yerde bitiyorsa veren eline yola çıkarken verir; bir kez
   if (def.azik && !s.quests[id]?.count && !s.story.flags["azik_" + id]) {
     s.story.flags["azik_" + id] = s.day; for (const [k, n] of Object.entries(def.azik.items)) s.inventory[k] = (s.inventory[k] ?? 0) + n;
@@ -47,7 +49,7 @@ export function acceptQuest(s: GameState, id: string): string | undefined {
   }
 }
 
-export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number; teslim?: { kim: string; yer: string } }
+export interface RewardReport { items: Record<string, number>; money: number; rep: number; note: string; dropped: Record<string, number>; gains: GainReport; relics: Relic[]; after?: string; bonus?: string; dost?: { ad: string; n: number; toplam: number }; puan?: number; teslim?: { kim: string; yer: string }; hazirlik?: { ad: string; etki: string } }
 export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bonus, puan?: number): RewardReport {
   const def = QUESTS.find(q => q.id === id)!;
   const count = (s.quests[id]?.count ?? 0) + 1;
@@ -64,8 +66,8 @@ export function completeQuest(cfg: Config, s: GameState, id: string, bonus?: Bon
   if (teslimGerek(s, def)) {
     (s.teslim ??= []).push({ id, bonus, puan });
     const yer = NPC_PLACE[def.giverNpc]; const giver = npc(def.giverNpc);
-    log(s, `İş bitti. ${giver.name} ${place(yer)?.name ?? ""} tarafında bekliyor; ödülünü oraya varınca alırsın.`, "quest");
-    return { puan, items: {}, money: 0, rep: 0, note: `${giver.name} burada değil. Ödülün onda: ${place(yer)?.name ?? ""} tarafına dönünce teslim edersin.`, dropped: {}, gains, relics, after, teslim: { kim: giver.name, yer: place(yer)?.name ?? "" } };
+    log(s, _t`İş bitti. ${giver.name} ${place(yer)?.name ?? ""} tarafında bekliyor; ödülünü oraya varınca alırsın.`, "quest");
+    return { puan, items: {}, money: 0, rep: 0, note: _t`${giver.name} burada değil. Ödülün onda: ${place(yer)?.name ?? ""} tarafına dönünce teslim edersin.`, dropped: {}, gains, relics, after, teslim: { kim: giver.name, yer: place(yer)?.name ?? "" } };
   }
   return { ...tesekkur(cfg, s, def, count, bonus), puan, gains, relics, after };
 }
@@ -97,12 +99,14 @@ function tesekkur(cfg: Config, s: GameState, def: QuestDef, count: number, bonus
   const extra = bonus ? bonusMoney(def.rewards.money ?? 0, bonus) : 0;
   const para = Math.round((def.rewards.money ?? 0) * (tepki(s, def.giverNpc) === "korku" ? 0.5 : 1));
   s.money += para + extra;
-  const bonusText = extra ? `${bonus!.night ? "Gece işi" : "Beklenenden kalabalıktı"}${bonus!.night && bonus!.extraFoes ? ", üstelik kalabalık" : ""}: +${extra} bakır.` : undefined;
-  if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: "Karabaş", bond: 5 };
+  const neden = [bonus?.night ? _t("Gece işi") : "", bonus?.extraFoes ? _t("beklenenden kalabalıktı") : "", basari(bonus?.kayip)?.ad ?? ""].filter(Boolean).join(", ");
+  const bonusText = extra && neden ? _t`${neden.charAt(0).toUpperCase()}${neden.slice(1)}: ${extra > 0 ? "+" : "−"}${Math.abs(extra)} bakır.` : undefined;
+  if (def.rewards.pet && !s.pet) s.pet = { id: def.rewards.pet, name: _t("Karabaş"), bond: 5 };
   const dostOnce = dostluk(s, def.giverNpc); const dostSon = dostArttir(s, def.giverNpc, def.repeatable ? 0.5 : def.importance === "hayati" ? 3 : 2);
   const giver = npc(def.giverNpc);
-  log(s, `${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? "Burada"} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
-  return { dost: { ad: giver.name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, bonus: bonusText };
+  log(s, _t`${giver.name} teşekkür etti. ${def.rewards.note} ${REGION_NAMES[s.region as keyof typeof REGION_NAMES] ?? _t("Burada")} tanınırlığın ${Math.floor(repOf(s, s.region, "taninirlik"))}.`, "quest");
+  const hz = count === 1 ? isinHazirligi(def.id) : undefined;
+  return { dost: { ad: giver.name, n: +(dostSon - dostOnce).toFixed(1), toplam: +dostSon.toFixed(1) }, items, money: para + extra, rep, note: def.rewards.note, dropped, bonus: bonusText, ...(hz ? { hazirlik: { ad: hz.ad, etki: hz.etki } } : {}) };
 }
 
 /** Görevin enerji bedeli: iş uzadıkça yorar (60 dk ≈ 28, 90 dk ≈ 37); günde 2–3 iş sonrası uyku gerekir. */
@@ -110,14 +114,14 @@ export const isEnerji = (def: { minutes: number }) => Math.round(10 + def.minute
 /** Savaşsız görevi yerinde bitirir (yolculuk ayrıca haritadan yapılır). */
 export function walkQuest(cfg: Config, s: GameState, id: string, puan?: number): RewardReport | { error: string } {
   const def = QUESTS.find(q => q.id === id)!;
-  if (s.journey) return { error: "Yoldasın" };
+  if (s.journey) return { error: _t("Yoldasın") };
   // gece işi: gündüz başlanırsa akşam beklenir (gece yarısına doğru başlar)
   if (def.night) {
     const startAt = Math.max(s.minute, NIGHT_START + 180);
-    if (DAY_MINUTES - startAt < def.minutes) return { error: "Bu gece için çok geç; yarın akşam gel" };
+    if (DAY_MINUTES - startAt < def.minutes) return { error: _t("Bu gece için çok geç; yarın akşam gel") };
     s.satiety = Math.max(0, s.satiety - (startAt - s.minute) / 60 * 3); s.minute = startAt;
   }
-  if (DAY_MINUTES - s.minute < def.minutes) return { error: "Bugün buna vakit yok" };
+  if (DAY_MINUTES - s.minute < def.minutes) return { error: _t("Bugün buna vakit yok") };
   s.minute += def.minutes; s.energy = Math.max(0, s.energy - isEnerji(def)); s.satiety = Math.max(0, s.satiety - 3);
   return completeQuest(cfg, s, id, undefined, puan);
 }

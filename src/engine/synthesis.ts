@@ -2,23 +2,27 @@
 // Keşif: yeni bir hücre ilk kez başarıyla yapılınca deftere yazılır (s.spellbook). Deney: savaş dışında,
 // mana ve zaman harcayarak dener; doğru dizi kavrayış biriktirir (birkaç denemede açılır), yanlışı söner (ipucu)
 // ya da elinde patlar. DOM yok.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES } from "./state";
 import { MOTHER_PAGES, motherPage, type MotherPage } from "../content/mother-pages";
 import { ISARETLER } from "../content/okuma";
+import { RELIC_SPELLS } from "../content/spells";
+import { hasRelic } from "./relics";
+import { spellRunes, ELEMENT_RUNES, FORM_RUNES } from "./gesture";
 import { MATTERS, FORMS, CLASHES, BOOK_CELLS, formMismatch, generateSpell, matter, form, type Matter, type FormId } from "../content/synthesis";
 
 export const elementName = (cfg: Config, id: string) => cfg.element.get(id)?.name ?? id;
 
 /** Çizilen element işaretlerinden madde (sıra önemsiz). */
 export function matterOf(els: string[]): { matter?: Matter; reason?: string } {
-  if (!els.length) return { reason: "Önce maddenin işaretlerini çiz." };
-  if (new Set(els).size !== els.length) return { reason: "Aynı işareti iki kez çizdin; madde koyulaşmaz, dağılır." };
+  if (!els.length) return { reason: _t("Önce maddenin işaretlerini çiz.") };
+  if (new Set(els).size !== els.length) return { reason: _t("Aynı işareti iki kez çizdin; madde koyulaşmaz, dağılır.") };
   const key = [...els].sort().join("|");
   const m = MATTERS.find(x => x.els.join("|") === key); if (m) return { matter: m };
   if (els.length === 2 && CLASHES[key]) return { reason: CLASHES[key] };
-  return { reason: els.length > 3 ? "Bu kadar işareti aynı anda tutamazsın." : "Bu karışımı kimse dengeleyemez; işaretler birbirini itiyor." };
+  return { reason: els.length > 3 ? _t("Bu kadar işareti aynı anda tutamazsın.") : _t("Bu karışımı kimse dengeleyemez; işaretler birbirini itiyor.") };
 }
 /** Hücrenin büyüsü: kitaptaki büyü ya da kuraldan çıkan. */
 export function cellSpellId(m: Matter, f: FormId): string | null {
@@ -37,15 +41,18 @@ export function synthesize(s: GameState, els: string[], f: FormId): SynthResult 
   const mo = matterOf(els); if (!mo.matter) return { ok: false, reason: mo.reason };
   const m = mo.matter;
   const missing = m.els.filter(e => !s.knownElements.includes(e));
-  if (missing.length) return { ok: false, matter: m, form: f, reason: "Defterinde bu işaretin sayfası yok." };
-  if (f === "firlat" && !s.knownElements.includes("el_hava")) return { ok: false, matter: m, form: f, reason: "Fırlatmak için havanın sayfası gerekir." };
+  if (missing.length) return { ok: false, matter: m, form: f, reason: _t("Defterinde bu işaretin sayfası yok.") };
+  if (f === "firlat" && !s.knownElements.includes("el_hava")) return { ok: false, matter: m, form: f, reason: _t("Fırlatmak için havanın sayfası gerekir.") };
   const mis = formMismatch(m, f); if (mis) return { ok: false, matter: m, form: f, reason: mis };
-  const id = cellSpellId(m, f); if (!id) return { ok: false, matter: m, form: f, reason: "Bu biçim bu maddeyle olmuyor." };
+  const id = cellSpellId(m, f); if (!id) return { ok: false, matter: m, form: f, reason: _t("Bu biçim bu maddeyle olmuyor.") };
   return { ok: true, spellId: id, matter: m, form: f };
 }
 /** Deftere yazar; yeni mi? */
 export function discover(s: GameState, spellId: string): boolean {
-  s.spellbook ??= []; if (s.spellbook.includes(spellId)) return false; s.spellbook.push(spellId); return true;
+  s.spellbook ??= []; if (s.spellbook.includes(spellId)) return false; s.spellbook.push(spellId);
+  // Sungur'un mührü bulunduktan sonra kendi bulduğun ilk büyü: "Kendi rünün" sayfası (content/story.ts e_kendi)
+  if (s.story.reached.includes("e_sungur")) s.story.flags.kendiBuyu ??= s.day;
+  return true;
 }
 export const discovered = (s: GameState) => s.spellbook ?? [];
 
@@ -74,31 +81,31 @@ export function deneyKazanc(s: GameState): number {
 }
 export interface ExperimentResult { kind: "yeni" | "ilerledi" | "bilinen" | "soner" | "patladi"; text: string; spellId?: string; hp?: number; ilerleme?: { now: number; total: number } }
 export function experiment(cfg: Config, s: GameState, els: string[], f: FormId): ExperimentResult | { error: string } {
-  if (!s.knownElements.length) return { error: "Defterinde büyü sayfası yok" };
-  if (s.journey) return { error: "Yoldayken deney yapılmaz" };
-  if (s.mana < EXPERIMENT.mana) return { error: `Mana yetmiyor (${Math.floor(s.mana)}/${EXPERIMENT.mana})` };
-  if (s.minute + EXPERIMENT.minutes > DAY_MINUTES) return { error: "Gün bitiyor; önce uyu" };
+  if (!s.knownElements.length) return { error: _t("Defterinde büyü sayfası yok") };
+  if (s.journey) return { error: _t("Yoldayken deney yapılmaz") };
+  if (s.mana < EXPERIMENT.mana) return { error: _t`Mana yetmiyor (${Math.floor(s.mana)}/${EXPERIMENT.mana})` };
+  if (s.minute + EXPERIMENT.minutes > DAY_MINUTES) return { error: _t("Gün bitiyor; önce uyu") };
   const r = synthesize(s, els, f);
-  if (r.ok && (s.spellbook ?? []).includes(r.spellId!)) return { kind: "bilinen", spellId: r.spellId, text: `${cfg.spell.get(r.spellId!)?.name ?? "Bu büyü"}: bunu zaten biliyorsun.` };
+  if (r.ok && (s.spellbook ?? []).includes(r.spellId!)) return { kind: "bilinen", spellId: r.spellId, text: _t`${cfg.spell.get(r.spellId!)?.name ?? _t("Bu büyü")}: bunu zaten biliyorsun.` };
   s.mana -= EXPERIMENT.mana; s.minute += EXPERIMENT.minutes;
   if (r.ok) {
     const id = r.spellId!; const total = deneyBedeli(s, id);
     const now = Math.min(total, deneyIlerleme(s, id) + deneyKazanc(s)); (s.deney ??= {})[id] = now;
     if (now < total) return { kind: "ilerledi", spellId: id, ilerleme: { now, total },
-      text: `Avucunda bir şey şekillendi, sonra dağıldı. Yol bu; ama henüz tutamıyorsun (kavrayış ${now}/${total}).${isaretOkundu(s, id) ? "" : " Bu dizinin rün işaretini bir yerde okursan çok daha çabuk kavrarsın."}` };
+      text: _t`Avucunda bir şey şekillendi, sonra dağıldı. Yol bu; ama henüz tutamıyorsun (kavrayış ${now}/${total}).${isaretOkundu(s, id) ? "" : _t(" Bu dizinin rün işaretini bir yerde okursan çok daha çabuk kavrarsın.")}` };
     discover(s, id); delete s.deney![id]; const sp = cfg.spell.get(id);
-    return { kind: "yeni", spellId: id, ilerleme: { now, total }, text: `${sp?.name ?? "Yeni bir büyü"}! Bu sefer avucunda durdu. Deftere yazdın.` };
+    return { kind: "yeni", spellId: id, ilerleme: { now, total }, text: _t`${sp?.name ?? _t("Yeni bir büyü")}! Bu sefer avucunda durdu. Deftere yazdın.` };
   }
   // birbirini iten işaretler ya da tutulamayan karışım elde patlar
-  if (!r.matter) { const dmg = 3; s.hp = Math.max(1, (s.hp || 1) - dmg); return { kind: "patladi", hp: dmg, text: `${r.reason} İşaretler avucunda patladı (−${dmg} can).` }; }
-  return { kind: "soner", text: `Söndü. ${r.reason}` };
+  if (!r.matter) { const dmg = 3; s.hp = Math.max(1, (s.hp || 1) - dmg); return { kind: "patladi", hp: dmg, text: _t`${r.reason} İşaretler avucunda patladı (−${dmg} can).` }; }
+  return { kind: "soner", text: _t`Söndü. ${r.reason}` };
 }
 /** Savaşta bilinmeyen bir diziyi çizmek de bir denemedir (dört sahnede aynı kural): kavrayış biriktirir,
  *  bedel dolmadan büyü tutmaz. Bilinen büyüde hiçbir şey yapmaz. */
 export function cizimDeneyi(s: GameState, spellId: string): { yeni: boolean; tutmadi?: string } {
   if (!spellId.startsWith("sy_") || (s.spellbook ?? []).includes(spellId)) return { yeni: false };
   const total = deneyBedeli(s, spellId); const now = Math.min(total, deneyIlerleme(s, spellId) + deneyKazanc(s));
-  if (now < total) { (s.deney ??= {})[spellId] = now; return { yeni: false, tutmadi: `Şekillendi ama tutmadı; bu diziyi henüz kavramadın (${now}/${total}).` }; }
+  if (now < total) { (s.deney ??= {})[spellId] = now; return { yeni: false, tutmadi: _t`Şekillendi ama tutmadı; bu diziyi henüz kavramadın (${now}/${total}).` }; }
   discover(s, spellId); if (s.deney) delete s.deney[spellId]; return { yeni: true };
 }
 /** Bütün geçerli hücrelerin sayısı (defterin "kaç büyü var" sayacı). */
@@ -114,4 +121,28 @@ export const pagesWaiting = (s: GameState) => MOTHER_PAGES.filter(p => s.story.r
 export function takePage(s: GameState, id: string): MotherPage | null {
   const p = motherPage(id); if (!p || pageFound(s, id) || s.location !== p.place || !s.story.reached.includes(p.after)) return null;
   s.story.flags["sayfa_" + id] = s.day; return p;
+}
+
+/* ---------- çizimden büyü: dört savaş sahnesi (altıgen savaş, barikat, nöbet, harabe) aynı kuralı kullanır ---------- */
+/** Kadim büyüler (eşyayla gelir) biçimsizdir: kaynağının işareti tek başına çizilir (karga sürüsü: Girdap). */
+export function kadimDiziler(cfg: Config, s: GameState): { id: string; runes: string[] }[] {
+  return Object.entries(RELIC_SPELLS).filter(([, r]) => hasRelic(s, r)).map(([id]) => ({ id, runes: spellRunes(cfg, cfg.spell.get(id)?.sources.map(x => x.id) ?? []) })).filter(k => k.runes.length > 0);
+}
+/** Çizim alanında tanınacak işaretler: bilinen maddeler, kadim büyülerin işaretleri ve biçimler. */
+export function cizimIsaretleri(cfg: Config, s: GameState): string[] {
+  const k = new Set(kadimDiziler(cfg, s).flatMap(x => x.runes));
+  return [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r) || k.has(r)), ...FORM_RUNES];
+}
+const ayniDizi = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
+/** Çizilen işaretler kendiliğinden bir kadim büyü mü: maddesini bilmiyorsan başka bir büyünün başı olamaz, çizim hemen biter.
+ * Maddeyi biliyorsan (sonradan biçim de eklenebilir) çizim "Bitir" ile biter. */
+export function kadimHemen(cfg: Config, s: GameState, runes: string[]): boolean {
+  return kadimDiziler(cfg, s).some(k => ayniDizi(k.runes, runes) && !k.runes.every(r => s.knownElements.includes(r)));
+}
+/** Çizilen işaret dizisinin büyüsü: son işaret biçimse sentez, biçim yoksa kadim büyü. */
+export function cizimdenBuyu(cfg: Config, s: GameState, runes: string[]): { ok: true; spellId: string; kadim: boolean } | { ok: false; reason: string } {
+  const son = runes[runes.length - 1];
+  if (son?.startsWith("f_")) { const r = synthesize(s, runes.filter(x => !x.startsWith("f_")), son.slice(2) as FormId); return r.ok ? { ok: true, spellId: r.spellId!, kadim: false } : { ok: false, reason: r.reason ?? _t("Bu dizi bir büyü etmiyor.") }; }
+  const k = kadimDiziler(cfg, s).find(x => ayniDizi(x.runes, runes));
+  return k ? { ok: true, spellId: k.id, kadim: true } : { ok: false, reason: _t("Biçimsiz büyü dağıldı.") };
 }

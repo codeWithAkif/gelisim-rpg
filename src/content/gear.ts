@@ -1,6 +1,7 @@
 // Giyim ve silah kuşamı: hangi eşya nereye takılır, ne kadar korur, neyi güçlendirir.
 // Baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), iki elli silahlar;
 // yay ayrı taşınır (normal silahla birlikte).
+import { _t } from "../i18n";
 import { GAME_ITEMS, CRAFTS, MARKETS, type GameItem, type Craft } from "./world";
 
 export type WearPart = "bas" | "govde" | "alt" | "el" | "taki";
@@ -28,31 +29,34 @@ export const GEAR: Record<string, GearMeta> = {
 /** Yeni giyim, silah ve takılar. */
 const NEW_ITEMS: GameItem[] = [
   // baş
-  { id: "yun_bork", name: "Yün börk", slot: "Zırh", armor: 1, price: 4, desc: "Kulakları örten kalın yün başlık. Ayazda iş görür." },
-  { id: "deri_baslik", name: "Deri başlık", slot: "Zırh", armor: 2, price: 9, desc: "Sertleştirilmiş deri; kafaya inen sopayı yumuşatır." },
-  { id: "demir_migfer", name: "Demir miğfer", slot: "Zırh", armor: 4, price: 30, desc: "Ağır ve sağlam. Görüşü biraz daraltır." },
+  { id: "yun_bork", name: _t("Yün börk"), slot: "Zırh", armor: 1, price: 4, desc: _t("Kulakları örten kalın yün başlık. Ayazda iş görür.") },
+  { id: "deri_baslik", name: _t("Deri başlık"), slot: "Zırh", armor: 2, price: 9, desc: _t("Sertleştirilmiş deri; kafaya inen sopayı yumuşatır.") },
+  { id: "demir_migfer", name: _t("Demir miğfer"), slot: "Zırh", armor: 4, price: 30, desc: _t("Ağır ve sağlam. Görüşü biraz daraltır.") },
   // alt
-  { id: "yun_salvar", name: "Yün şalvar", slot: "Zırh", armor: 1, price: 5, desc: "Bol, sıcak, dizde dikişli." },
-  { id: "deri_tozluk", name: "Deri tozluk", slot: "Zırh", armor: 2, price: 12, desc: "Baldırı dişten ve dikenden korur." },
+  { id: "yun_salvar", name: _t("Yün şalvar"), slot: "Zırh", armor: 1, price: 5, desc: _t("Bol, sıcak, dizde dikişli.") },
+  { id: "deri_tozluk", name: _t("Deri tozluk"), slot: "Zırh", armor: 2, price: 12, desc: _t("Baldırı dişten ve dikenden korur.") },
   // eller
-  { id: "deri_eldiven", name: "Deri eldiven", slot: "Zırh", armor: 1, price: 6, desc: "Isırgan da toplanır, kılıç da tutulur." },
-  { id: "demir_eldiven", name: "Demir zırhlı eldiven", slot: "Zırh", armor: 2, price: 22, desc: "Parmak boğumlarında demir pullar." },
+  { id: "deri_eldiven", name: _t("Deri eldiven"), slot: "Zırh", armor: 1, price: 6, desc: _t("Isırgan da toplanır, kılıç da tutulur.") },
+  { id: "demir_eldiven", name: _t("Demir zırhlı eldiven"), slot: "Zırh", armor: 2, price: 22, desc: _t("Parmak boğumlarında demir pullar.") },
   // takılar
-  { id: "kemik_kolye", name: "Kurt dişi kolye", slot: "Takı", price: 8, desc: "İpe dizilmiş kurt dişleri. Takanı sert gösterir; içini de sertleştirir." },
-  { id: "bakir_yuzuk", name: "Bakır yüzük", slot: "Takı", price: 10, desc: "Ardıç işi, iç yüzünde bir dua yazılı. Dikkati toplar." },
-  { id: "nazar_boncugu", name: "Nazar boncuğu", slot: "Takı", price: 3, desc: "Mavi cam göz. İnanırsan korkuyu azaltır." },
-  { id: "gumus_kupe", name: "Gümüş küpe", slot: "Takı", price: 18, desc: "İnce işçilik. Kulağın her sesi daha iyi seçiyor sanki." },
+  { id: "kemik_kolye", name: _t("Kurt dişi kolye"), slot: "Takı", price: 8, desc: _t("İpe dizilmiş kurt dişleri. Takanı sert gösterir; içini de sertleştirir.") },
+  { id: "bakir_yuzuk", name: _t("Bakır yüzük"), slot: "Takı", price: 10, desc: _t("Ardıç işi, iç yüzünde bir dua yazılı. Dikkati toplar.") },
+  { id: "nazar_boncugu", name: _t("Nazar boncuğu"), slot: "Takı", price: 3, desc: _t("Mavi cam göz. İnanırsan korkuyu azaltır.") },
+  { id: "gumus_kupe", name: _t("Gümüş küpe"), slot: "Takı", price: 18, desc: _t("İnce işçilik. Kulağın her sesi daha iyi seçiyor sanki.") },
   // silahlar
-  { id: "hancer", name: "Hançer", slot: "Silah", damage: 5, critBonus: 6, price: 10, desc: "Kısa, sivri. Sol elde ikinci silah olarak iyi gider." },
-  { id: "odun_baltasi", name: "Odun baltası", slot: "Silah", damage: 9, price: 14, desc: "İki elle savrulur. Yavaş ama ağır." },
-  { id: "mizrak", name: "Av mızrağı", slot: "Silah", damage: 8, critBonus: 4, price: 16, desc: "İki elle tutulur; uzun sapı kurdu uzakta tutar." },
-  { id: "agac_kalkan", name: "Ağaç kalkan", slot: "Silah", price: 8, desc: "Deri kaplı yuvarlak kalkan. Sol ele takılır." },
+  { id: "hancer", name: _t("Hançer"), slot: "Silah", damage: 5, critBonus: 6, price: 10, desc: _t("Kısa, sivri. Sol elde ikinci silah olarak iyi gider.") },
+  { id: "odun_baltasi", name: _t("Odun baltası"), slot: "Silah", damage: 9, price: 14, desc: _t("İki elle savrulur. Yavaş ama ağır.") },
+  { id: "mizrak", name: _t("Av mızrağı"), slot: "Silah", damage: 8, critBonus: 4, price: 16, desc: _t("İki elle tutulur; uzun sapı kurdu uzakta tutar.") },
+  { id: "agac_kalkan", name: _t("Ağaç kalkan"), slot: "Silah", price: 8, desc: _t("Deri kaplı yuvarlak kalkan. Sol ele takılır.") },
   // eşsizler: harabelerin 5. derinlik seviyesinde mühürlü sandıktan çıkar (engine/scavenge.ts SITE_REWARDS); satılmaz
-  { id: "cobanin_cizmesi", name: "Çobanın çizmesi", slot: "Zırh", armor: 2, price: 60, desc: "Çamurda yürümek için yağlanmış eski çizme. Harabede çamur seni yavaşlatmaz." },
-  { id: "bekcibasi_kilici", name: "Bekçibaşının kılıcı", slot: "Silah", damage: 11, critBonus: 4, price: 90, desc: "Hep nemli, hiç kurumayan bir kılıç. Harabede vurduğun düşman ıslanır; ıslağa şimşek ve buz daha çok işler." },
-  { id: "komurlesmis_yay", name: "Kömürleşmiş yay", slot: "Silah", damage: 7, price: 90, desc: "Köşkün yangınından sağ kalmış. Harabede attığın ok ikinci bir düşmana sekip vurur." },
-  { id: "sarnic_feneri", name: "Sarnıç feneri", slot: "Takı", price: 70, desc: "Kısık, hiç sönmeyen bir ışık. Harabede karanlık seni bunaltmaz, bekçiler yakından uyanır." },
-  { id: "kul_maskesi", name: "Kül maskesi", slot: "Zırh", armor: 2, price: 80, desc: "Kül Ana'nın torunlarının duman için taktığı bez maske. Harabede duman aramanı yavaşlatmaz." },
+  { id: "cobanin_cizmesi", name: _t("Çobanın çizmesi"), slot: "Zırh", armor: 2, price: 60, desc: _t("Çamurda yürümek için yağlanmış eski çizme. Harabede çamur seni yavaşlatmaz.") },
+  { id: "bekcibasi_kilici", name: _t("Bekçibaşının kılıcı"), slot: "Silah", damage: 11, critBonus: 4, price: 90, desc: _t("Hep nemli, hiç kurumayan bir kılıç. Harabede vurduğun düşman ıslanır; ıslağa şimşek ve buz daha çok işler.") },
+  { id: "komurlesmis_yay", name: _t("Kömürleşmiş yay"), slot: "Silah", damage: 7, price: 90, desc: _t("Köşkün yangınından sağ kalmış. Harabede attığın ok ikinci bir düşmana sekip vurur.") },
+  { id: "sarnic_feneri", name: _t("Sarnıç feneri"), slot: "Takı", price: 70, desc: _t("Kısık, hiç sönmeyen bir ışık. Harabede karanlık seni bunaltmaz, bekçiler yakından uyanır.") },
+  // Ayazkale kapı önü tezgâhı (Bölüm 3): soğuğa göre kuşam; Karaçam derisinden iyi, Ardıç demirinden hafif
+  { id: "kurk_kalpak", name: _t("Kürk kalpak"), slot: "Zırh", armor: 3, price: 34, desc: _t("Kar kurdu kürkünden, kulaklı. Ayazkale nöbetçileri bunu çıkarmaz.") },
+  { id: "kar_cizmesi", name: _t("Kar çizmesi"), slot: "Zırh", armor: 3, price: 42, desc: _t("Keçe astarlı, kaymaz tabanlı. Karda ayağın üşümez, adımın şaşmaz.") },
+  { id: "kul_maskesi", name: _t("Kül maskesi"), slot: "Zırh", armor: 2, price: 80, desc: _t("Kül Ana'nın torunlarının duman için taktığı bez maske. Harabede duman aramanı yavaşlatmaz.") },
 ];
 for (const it of NEW_ITEMS) GAME_ITEMS[it.id] = it;
 Object.assign(GEAR, {
@@ -65,6 +69,7 @@ Object.assign(GEAR, {
   agac_kalkan: { shield: true, armor: 2, dodge: 4 },
   cobanin_cizmesi: { part: "alt", dodge: 3, bonus: { refleks: 1 } }, bekcibasi_kilici: { hands: 1 }, komurlesmis_yay: { bow: true },
   sarnic_feneri: { part: "taki", bonus: { gorus: 2, cevresel: 1 } }, kul_maskesi: { part: "bas", bonus: { irade: 1, stres: 1 } },
+  kurk_kalpak: { part: "bas", bonus: { stres: 1 } }, kar_cizmesi: { part: "alt", dodge: 1, bonus: { refleks: 0.5 } },
 } satisfies Record<string, GearMeta>);
 
 /** Elle yapılanlar ve nerede satıldıkları content/world.ts içinde (CRAFTS, MARKETS). */
@@ -78,3 +83,5 @@ CRAFTS.push(...GEAR_CRAFTS);
 MARKETS.koy_meydani.items.push("yun_bork", "yun_salvar", "nazar_boncugu", "agac_kalkan", "odun_baltasi");
 MARKETS.karacam.items.push("deri_baslik", "deri_eldiven", "deri_tozluk", "hancer", "mizrak", "bakir_yuzuk", "kemik_kolye");
 MARKETS.ardic_kul.items.push("demir_migfer", "demir_eldiven", "gumus_kupe");
+// Ayazkale: kalenin kapısında küçük bir tezgâh; yol azığı ve soğuğa göre kuşam (Bölüm 3'te para harcanacak yer)
+MARKETS.ayazkale = { name: _t("Kapı önü tezgâhı"), items: ["ekmek", "sargi_bezi", "yara_merhemi", "ok", "kurk_kalpak", "kar_cizmesi"] };

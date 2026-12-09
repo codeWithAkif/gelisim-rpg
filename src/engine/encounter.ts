@@ -1,6 +1,7 @@
 // Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır.
 // Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağını seçer:
 // göğüs göğüse (altıgen taktik savaş), barikat kur (dalga savunması), gizlen (sız, pusu kur ya da kaç).
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { isNight } from "./state";
 import { Rng } from "./rng";
@@ -19,27 +20,41 @@ export function encounterSeed(s: GameState, key: string): number {
 
 /**
  * Bu sefer kaç düşman çıkıyor. Lider (büyük düşman) hep oradadır; sürü/devriye sayısı oynar:
- * ilk seferinde en çok yazılan kadar, sonrakilerde bir eksik ya da bir fazla. Gece bir fazla gelir.
+ * ilk seferinde tam yazılan kadar, sonrakilerde bir eksik ya da bir fazla; tekrarlarda gece bir fazla gelir.
  */
 export function rollFoes(s: GameState, ids: string[], key: string): string[] {
   const rng = new Rng(encounterSeed(s, key));
   const bosses = ids.filter(isBoss), regular = ids.filter(i => !isBoss(i));
   if (!regular.length) return [...ids];
   const first = (s.quests[key]?.count ?? 0) === 0;
-  let n = regular.length + rng.int(-1, first ? 0 : 1);
-  if (isNight(s)) n += 1;
+  // ilk sefer yazıldığı kadar gelir (eskiden bir eksik gelebiliyordu, ilk savaşlar bu yüzden kolaydı); gece fazlası tekrarlarda
+  let n = first ? regular.length : regular.length + rng.int(-1, 1);
+  if (isNight(s) && !first) n += 1;
   n = Math.max(1, Math.min(regular.length + 2, n));
   const out = Array.from({ length: n }, (_, i) => regular[i] ?? rng.pick(regular));
   return [...bosses, ...out];
 }
 
-/** Gece işinin ve fazladan düşmanın getirisi: daha çok para ve tanınırlık. */
-export interface Bonus { night: boolean; extraFoes: number }
-export function bonusOf(s: GameState, base: string[], actual: string[]): Bonus {
-  return { night: isNight(s), extraFoes: Math.max(0, actual.length - base.length) };
+/** Gece işinin, fazladan düşmanın ve savaşın temizliğinin getirisi: daha çok (ya da daha az) para ve tanınırlık. */
+export interface Bonus { night: boolean; extraFoes: number; kayip?: number }
+/** Savaşın temizliği para ödülünü ölçekler: kayıp = savaşta giden can / en yüksek can. Dört sahne (altıgen, barikat, gizlenme, harabe baskını)
+ *  aynı eşikleri kullanır; harabedeki "Temiz savunma" (scavenge.ts raidBonus) da %15 / %40'tır. İyi oynayan daha çok kazanır. */
+export const BASARI: readonly { en: number; carpan: number; ad: string }[] = [
+  { en: 0.15, carpan: 1.4, ad: _t("Temiz iş") }, { en: 0.4, carpan: 1.15, ad: _t("İyi iş") }, { en: 0.75, carpan: 1, ad: "" }, { en: Infinity, carpan: 0.7, ad: _t("Ucu ucuna") },
+];
+export const basari = (kayip?: number) => kayip === undefined ? null : BASARI.find(b => kayip <= b.en)!;
+/** Küçük ödüllerde de fark hissedilsin: başarı payı en az 5 bakırlık ödül üstünden hesaplanır. */
+export const BASARI_TABAN = 5;
+export function basariPayi(baseMoney: number, kayip?: number): number {
+  const b = basari(kayip); if (!b || b.carpan === 1 || baseMoney <= 0) return 0;
+  const v = Math.round(Math.max(BASARI_TABAN, baseMoney) * (b.carpan - 1));
+  return b.carpan > 1 ? Math.max(1, v) : Math.max(-(baseMoney - 1), Math.min(-1, v));   // ucu ucuna: ödülün en az 1 bakırı kalır
+}
+export function bonusOf(s: GameState, base: string[], actual: string[], kayip?: number): Bonus {
+  return { night: isNight(s), extraFoes: Math.max(0, actual.length - base.length), ...(kayip === undefined ? {} : { kayip }) };
 }
 export function bonusMoney(baseMoney: number, b: Bonus): number {
-  return (b.night ? Math.max(2, Math.ceil(baseMoney * 0.6)) : 0) + b.extraFoes * 2;
+  return (b.night ? Math.max(2, Math.ceil(baseMoney * 0.6)) : 0) + b.extraFoes * 2 + basariPayi(baseMoney, b.kayip);
 }
 
 /* ---------- savaş şekilleri ---------- */
@@ -56,17 +71,21 @@ export function stealthGoal(ids: string[], ctx: Context): "sizma" | "pusu" | "ka
 }
 /** Barikat savaş modu, Dülger Veli'den "İlk barikat" öğrenilene dek kapalı (dört sahne: kuşatma, nöbet, harabe kapısı, devriye). */
 export const barikatAcik = (s: GameState) => s.story.reached.includes("t_barikat");
-export const BARIKAT_KILIT = "Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).";
+export const BARIKAT_KILIT = _t("Önce Dülger Veli'den barikat kurmayı öğren (Veli'nin barikatı işi).");
+/** Barikat hazırlık ister: düşmana sen gidiyorsan (iş, av) kazık çakacak vaktin olur; yolda üstüne gelirlerse
+ *  (baskın) olmaz, göğüs göğüse ya da gizlenerek karşılanır. akif'in kuralı. */
+export const BARIKAT_BASKIN = _t("Üstüne geldiler; kazık çakacak vakit yok.");
 export function modeOptions(s: GameState, ids: string[], ctx: Context): ModeOption[] {
+  const baskin = ctx === "yol";
   const human = ids.some(isHuman); const goal = stealthGoal(ids, ctx);
-  const tired = s.energy < 15 ? "Bu yorgunlukla olmaz; dinlen." : undefined;
+  const tired = s.energy < 15 ? _t("Bu yorgunlukla olmaz; dinlen.") : undefined;
   return [
-    { id: "yakin", name: "Göğüs göğüse", desc: "Araziyi oku, nereden gireceğini seç, sırayla vuruş.", outcome: "Hepsini yenersen iş biter.", ok: !tired, reason: tired },
-    { id: "barikat", name: "Barikat kur", desc: `Kazık çak, ${s.pet ? "köpeğini yerleştir, " : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
-      outcome: ctx === "yol" ? "Atlatırsan yoluna devam edersin." : "Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir.", ok: !tired && barikatAcik(s), reason: !barikatAcik(s) ? BARIKAT_KILIT : tired },
-    { id: "gizlen", name: goal === "kacis" ? "Gizlenip kaç" : goal === "sizma" ? "Gizlenip sız" : "Gizlenip pusu kur",
-      desc: human ? "Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç." : "Rüzgârın altından git; kurtlar gözden önce kokunu alır.",
-      outcome: goal === "kacis" ? "Görünmeden geçersen savaş olmaz." : goal === "sizma" ? "Görünmeden içeri girersen iş savaşsız biter." : "Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar.",
+    { id: "yakin", name: _t("Göğüs göğüse"), desc: _t("Araziyi oku, nereden gireceğini seç, sırayla vuruş."), outcome: _t("Hepsini yenersen iş biter."), ok: !tired, reason: tired },
+    { id: "barikat", name: _t("Barikat kur"), desc: _t`Kazık çak, ${s.pet ? _t("köpeğini yerleştir, ") : ""}dalga dalga gelenleri ok ve büyüyle karşıla.`,
+      outcome: _t("Dalgaları kırarsan iş biter. Barikat görünce yenileri de gelir."), ok: !tired && barikatAcik(s) && !baskin, reason: !barikatAcik(s) ? BARIKAT_KILIT : baskin ? BARIKAT_BASKIN : tired },
+    { id: "gizlen", name: goal === "kacis" ? _t("Gizlenip kaç") : goal === "sizma" ? _t("Gizlenip sız") : _t("Gizlenip pusu kur"),
+      desc: human ? _t("Muhafızların bakışından uzak dur; çalıların ardından, duvar diplerinden geç.") : _t("Rüzgârın altından git; kurtlar gözden önce kokunu alır."),
+      outcome: goal === "kacis" ? _t("Görünmeden geçersen savaş olmaz.") : goal === "sizma" ? _t("Görünmeden içeri girersen iş savaşsız biter.") : _t("Görünmeden yaklaşırsan savaş, onlar seni fark etmeden başlar."),
       ok: true },
   ];
 }

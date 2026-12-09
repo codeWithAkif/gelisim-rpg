@@ -1,4 +1,5 @@
 // Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
+import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { PLACES, ROADS, type Place } from "../content/map";
@@ -106,7 +107,7 @@ const LEVELS: Record<string, (s: GameState) => View> = {
 };
 
 export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: MapHooks, saved?: { view?: View; sel?: string; folded?: boolean }): { state: () => { view: View; sel?: string; folded?: boolean }; refresh: () => void } {
-  host.innerHTML = `<div class="map-wrap"><svg class="map-svg" aria-label="Harita"><g class="terrain">${terrain()}</g><g class="dyn"></g></svg>
+  host.innerHTML = _t`<div class="map-wrap"><svg class="map-svg" aria-label="Harita"><g class="terrain">${terrain()}</g><g class="dyn"></g></svg>
     <div class="map-zoom"><button data-z="koy">Köy</button><button data-z="vadi">Vadi</button><button data-z="ulke">Ülke</button></div>
     <div class="map-card" id="mapCard"></div></div>`;
   const svg = host.querySelector<SVGSVGElement>("svg")!; const dyn = host.querySelector<SVGGElement>(".dyn")!;
@@ -174,8 +175,8 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
       if (!locked || regionLabels) out += `<text x="${p.x}" y="${p.y + icon * 0.95}" font-size="${fs * (locked ? 1.3 : 1)}" text-anchor="middle" class="map-label">${esc(locked ? p.name + " ?" : p.name)}</text>`;
     }
     if (view.w > 700) {
-      out += `<circle cx="${VILLAGE[0]}" cy="${VILLAGE[1]}" r="${10 * k}" fill="#F3ECDA" stroke="#2A2722" stroke-width="1.4" vector-effect="non-scaling-stroke"/><text x="${VILLAGE[0]}" y="${VILLAGE[1] + 24 * k}" font-size="${fs * 1.3}" text-anchor="middle" class="map-label">Taşpınar vadisi</text>`;
-      out += `<text x="314" y="202" font-size="${fs * 1.6}" text-anchor="middle" class="map-label faint">Kuzey Dağları</text><text x="146" y="1234" font-size="${fs * 1.4}" text-anchor="middle" class="map-label faint">Tuz Denizi</text>`;
+      out += _t`<circle cx="${VILLAGE[0]}" cy="${VILLAGE[1]}" r="${10 * k}" fill="#F3ECDA" stroke="#2A2722" stroke-width="1.4" vector-effect="non-scaling-stroke"/><text x="${VILLAGE[0]}" y="${VILLAGE[1] + 24 * k}" font-size="${fs * 1.3}" text-anchor="middle" class="map-label">Taşpınar vadisi</text>`;
+      out += _t`<text x="314" y="202" font-size="${fs * 1.6}" text-anchor="middle" class="map-label faint">Kuzey Dağları</text><text x="146" y="1234" font-size="${fs * 1.4}" text-anchor="middle" class="map-label faint">Tuz Denizi</text>`;
     }
     // oyuncu
     const me = walker ?? { x: place(s.location)!.x, y: place(s.location)!.y };
@@ -189,7 +190,7 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
   /** Buradayken yapılabilecekler: kart üzerinden doğrudan. */
   function hereActions(): string {
     const st = nextStep(s);
-    const top = st ? `<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div>${st.act && (st.act !== "show-place" || st.id) ? `<button class="btn small blue" ${st.act === "show-place" ? `data-sel="${esc(st.id ?? "")}"` : `data-act="${st.act}" data-id="${esc(st.id ?? "")}"`}>${esc(st.act === "show-place" ? "Git" : st.button ?? "Tamam")}</button>` : ""}</div>` : "";
+    const top = st ? _t`<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div>${st.act && (st.act !== "show-place" || st.id) ? `<button class="btn small blue" ${st.act === "show-place" ? `data-sel="${esc(st.id ?? "")}"` : `data-act="${st.act}" data-id="${esc(st.id ?? "")}"`}>${esc(st.act === "show-place" ? _t("Git") : st.button ?? _t("Tamam"))}</button>` : ""}</div>` : "";
     const body = hereActions0();
     return top ? `<div class="here-acts">${top}</div>${body}` : body;
   }
@@ -197,20 +198,20 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     const acts = placeActions(cfg, s, s.location);
     if (!acts.length) {
       const n = nextHint(s);
-      return `<p class="hand blue" style="margin:0">Burada şu an yapacak başka bir şey yok.</p>${n ? `<div class="here-act next"><div><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div>${n.id ? `<button class="btn small blue" data-sel="${n.id}">Haritada göster</button>` : ""}</div>` : ""}`;
+      return _t`<p class="hand blue" style="margin:0">Burada şu an yapacak başka bir şey yok.</p>${n ? `<div class="here-act next"><div><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div>${n.id ? _t`<button class="btn small blue" data-sel="${n.id}">Haritada göster</button>` : ""}</div>` : ""}`;
     }
     const n = acts.some(x => x.primary) ? null : nextHint(s);
-    const nextRow = n && n.id ? `<div class="here-act next">${ACT_ICONS["show-place"]}<div class="grow"><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div><button class="btn small blue" data-sel="${n.id}">Göster</button></div>` : "";
+    const nextRow = n && n.id ? _t`<div class="here-act next">${ACT_ICONS["show-place"]}<div class="grow"><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div><button class="btn small blue" data-sel="${n.id}">Göster</button></div>` : "";
     return `<div class="here-acts">${nextRow}${acts.map(x => `<div class="here-act${x.primary ? " main" : ""}${x.set ? ` set-${x.set}` : ""}"${x.set ? ` style="--set:${GOREV_SETLERI[x.set].renk}"` : ""}>${x.set ? `<span class="set-badge" title="${esc(GOREV_SETLERI[x.set].ad)}">${SET_ICONS[x.set]}</span>` : ACT_ICONS[x.act] ?? ""}<div class="grow"><b>${esc(x.label)}</b>${x.sub ? `<div class="tiny muted">${esc(x.sub)}</div>` : ""}${x.disabled ? `<div class="tiny red">${esc(x.disabled)}</div>` : ""}</div>
-      <button class="btn small ${x.primary ? "red" : x.act === "accept" ? "primary" : ""}" data-act="${x.act}" data-id="${esc(x.id)}" ${x.disabled ? "disabled" : ""}>${x.act === "accept" ? "Üstlen" : x.act === "fight" ? "Hazırlan" : x.act === "walk" ? "Yap" : x.act === "deliver" ? "Ver" : x.act === "search" ? "Ara" : x.act === "market" ? "Aç" : x.act === "partner" ? "Görüş" : x.act === "sleep" ? "Seç" : x.act === "pet-adopt" ? "Al" : x.act === "hire" ? "Tut" : x.act === "house" ? "Kur" : x.act === "study" ? "Aç" : "Başla"}</button></div>`).join("")}</div>`;
+      <button class="btn small ${x.primary ? "red" : x.act === "accept" ? "primary" : ""}" data-act="${x.act}" data-id="${esc(x.id)}" ${x.disabled ? "disabled" : ""}>${x.act === "accept" ? _t("Üstlen") : x.act === "fight" ? _t("Hazırlan") : x.act === "walk" ? _t("Yap") : x.act === "deliver" ? _t("Ver") : x.act === "search" ? _t("Ara") : x.act === "market" ? _t("Aç") : x.act === "partner" ? _t("Görüş") : x.act === "sleep" ? _t("Seç") : x.act === "pet-adopt" ? "Al" : x.act === "hire" ? _t("Tut") : x.act === "house" ? _t("Kur") : x.act === "study" ? _t("Aç") : _t("Başla")}</button></div>`).join("")}</div>`;
   }
   function renderCard() {
     if (s.journey) {
       const j = s.journey; const now = Date.now(); const f = journeyProgress(s, now);
-      card.innerHTML = `<div class="entry-head"><span class="entry-title">${j.back ? "Geri dönüyorsun" : "Yoldasın"}: ${esc(place(j.to)!.name)}</span><span class="entry-meta">${fmtDur(journeyLeftMs(s, now))} kaldı</span></div>
+      card.innerHTML = _t`<div class="entry-head"><span class="entry-title">${j.back ? _t("Geri dönüyorsun") : _t("Yoldasın")}: ${esc(place(j.to)!.name)}</span><span class="entry-meta">${fmtDur(journeyLeftMs(s, now))} kaldı</span></div>
         <div class="gb big"><div class="gf" style="width:${(f * 100).toFixed(1)}%;background:var(--green)"></div></div>
-        <p class="muted tiny" style="margin:0">${j.pausedAt !== undefined ? "Yolda bir şey oldu; karar vermeni bekliyor." : `Oyunda ${Math.round(j.minutes)} dk yol. Yolda bir şey çıkarsa sen karar verene kadar beklersin.`}</p>
-        ${j.back ? "" : `<div class="row"><button class="btn small" data-back="1">Geri dön</button></div>`}`;
+        <p class="muted tiny" style="margin:0">${j.pausedAt !== undefined ? _t("Yolda bir şey oldu; karar vermeni bekliyor.") : _t`Oyunda ${Math.round(j.minutes)} dk yol. Yolda bir şey çıkarsa sen karar verene kadar beklersin.`}</p>
+        ${j.back ? "" : _t`<div class="row"><button class="btn small" data-back="1">Geri dön</button></div>`}`;
       return;
     }
     if (!sel) { card.innerHTML = ""; return; }
@@ -219,7 +220,7 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     const known = (id: string) => s.metNpcs.includes(id);
     const quests = QUESTS.filter(q => q.at === sel && (s.quests[q.id]?.status === "aktif"));
     if (!isOpen(p, s)) {
-      card.innerHTML = `<div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${esc(p.chapter ?? "")}</span></div><p class="tiny" style="margin:0">${esc(p.desc)}</p><p class="muted tiny" style="margin:0">Henüz buraya gidemezsin.</p>`;
+      card.innerHTML = _t`<div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${esc(p.chapter ?? "")}</span></div><p class="tiny" style="margin:0">${esc(p.desc)}</p><p class="muted tiny" style="margin:0">Henüz buraya gidemezsin.</p>`;
       return;
     }
     const plan = at ? null : planTravel(cfg, s, sel);
@@ -227,14 +228,14 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     card.classList.toggle("here", at); card.classList.toggle("folded", folded);
     card.innerHTML = at
       // buradayken: önce yapılabilecekler, sonra yer bilgisi
-      ? `<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">buradasın${folded ? ` · ${placeActions(cfg, s, s.location).length} seçenek` : ""} <span class="fold-btn" aria-label="${folded ? "Aç" : "Küçült"}">${folded ? "▴" : "▾"}</span></span></div>
+      ? _t`<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">buradasın${folded ? _t` · ${placeActions(cfg, s, s.location).length} seçenek` : ""} <span class="fold-btn" aria-label="${folded ? _t("Aç") : _t("Küçült")}">${folded ? "▴" : "▾"}</span></span></div>
         ${hereActions()}
         ${peopleRow}
         <details class="place-more"><summary class="tiny muted">Bu yer hakkında</summary>${placePic(sel, p.name, "art-thumb")}<p class="tiny" style="margin:0">${esc(p.desc)}</p></details>`
-      : `${(() => { const pic = folded ? "" : placePic(sel, p.name, "art-thumb"); return pic ? `<div class="pic-go">${pic}<button class="btn primary go-fab" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""; })()}<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${plan ? `${plan.minutes} dk yol` : ""} <span class="fold-btn">${folded ? "▴" : "▾"}</span></span></div>
+      : `${(() => { const pic = folded ? "" : placePic(sel, p.name, "art-thumb"); return pic ? _t`<div class="pic-go">${pic}<button class="btn primary go-fab" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""; })()}<div class="entry-head fold-head" data-fold="1"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${plan ? _t`${plan.minutes} dk yol` : ""} <span class="fold-btn">${folded ? "▴" : "▾"}</span></span></div>
         <p class="tiny" style="margin:0">${esc(p.desc)}</p>${peopleRow}
-        ${(() => { const acts = placeActions(cfg, s, sel); return acts.length ? `<p class="tiny" style="margin:0"><b>Orada:</b> ${acts.slice(0, 3).map(x => esc(x.label)).join(" · ")}${acts.length > 3 ? " …" : ""}</p>` : ""; })()}
-        ${folded || !placePic(sel, p.name, "art-thumb") ? `<div class="row"><button class="btn primary" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""}${plan && !plan.ok ? `<div class="row"><span class="lock">${esc(plan.reason ?? "")}</span></div>` : ""}`;
+        ${(() => { const acts = placeActions(cfg, s, sel); return acts.length ? _t`<p class="tiny" style="margin:0"><b>Orada:</b> ${acts.slice(0, 3).map(x => esc(x.label)).join(" · ")}${acts.length > 3 ? " …" : ""}</p>` : ""; })()}
+        ${folded || !placePic(sel, p.name, "art-thumb") ? _t`<div class="row"><button class="btn primary" data-go="${sel}" ${plan?.ok && !busy ? "" : "disabled"}>Git</button></div>` : ""}${plan && !plan.ok ? `<div class="row"><span class="lock">${esc(plan.reason ?? "")}</span></div>` : ""}`;
   }
 
   /* ---------- sürükle, kıstır, tekerlek ---------- */

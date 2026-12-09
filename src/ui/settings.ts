@@ -1,4 +1,5 @@
 // Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
+import { DIL_ANAHTAR } from "../i18n";
 export interface Settings { anim: "yavas" | "normal" | "hizli" | "kapali"; text: "normal" | "buyuk"; notify: boolean; sound: boolean; ambient: boolean; music: boolean; haptic: boolean; timing: boolean; rotate: boolean }
 export type BoolSetting = "notify" | "sound" | "ambient" | "music" | "haptic" | "timing" | "rotate";
 const KEY = "gelisim-ayarlar";
@@ -20,4 +21,10 @@ export function animScale(): number {
   const a = settings().anim;
   if (a === "kapali" || (reduced && a === "normal")) return 0;
   return a === "yavas" ? 1.6 : a === "hizli" ? 0.55 : 1;
+}
+
+/** Dili değiştirir ve oyunu yeniden yükler: metinler açılışta bir kez çevrilir (src/i18n). Kayıt dile bağlı değil. */
+export function dilSec(d: string) {
+  try { localStorage.setItem(DIL_ANAHTAR, d); } catch { /* yok */ }
+  location.reload();
 }

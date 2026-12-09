@@ -1,6 +1,7 @@
 // Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu.
 // Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin ortasındaki şeyi alırsın.
 // Keskin gözlü olan (görüş, koku, kulak, gözlem) küçük şeyleri daha kolay seçer ve daha geniş merceğe sahip olur.
+import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import type { Find } from "../content/explore";
@@ -29,8 +30,8 @@ export function openSeek(cfg: Config, s: GameState, placeId: string, placeName: 
   }
   const decoys: Decoy[] = Array.from({ length: 16 }, () => ({ x: 0.05 + rng.next() * 0.9, y: 0.08 + rng.next() * 0.86, r: 5 + rng.next() * 6, k: rng.int(0, 2) }));
 
-  const el = document.createElement("div"); el.className = "siege seek"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Etrafa bak");
-  el.innerHTML = `<div class="siege-top"><div class="siege-title hand">${esc(placeName)}: etrafa bak</div><div class="hand seek-count" id="skCount">0/${hidden.length}</div></div>
+  const el = document.createElement("div"); el.className = "siege seek"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Etrafa bak"));
+  el.innerHTML = _t`<div class="siege-top"><div class="siege-title hand">${esc(placeName)}: etrafa bak</div><div class="hand seek-count" id="skCount">0/${hidden.length}</div></div>
     <div class="siege-stage"><canvas></canvas></div>
     <div class="siege-panel"><p class="tiny" style="margin:0" id="skHint">Merceği parmağınla gezdir; saklı şeyler büyüyünce parmağını kaldır.</p>
       <div class="seek-list" id="skList"></div>
@@ -99,7 +100,7 @@ export function openSeek(cfg: Config, s: GameState, placeId: string, placeName: 
     let best: Hidden | null = null, bd = 1e9;
     for (const h of hidden) { if (h.found) continue; const p = pos(h.x, h.y); const d = Math.hypot(p.x - lp.x, p.y - lp.y); if (d < bd) { bd = d; best = h; } }
     if (best && bd < 18 + sharp * 0.15) {
-      best.found = true; sfx("perfect"); buzz("medium"); renderList(); hint.textContent = `${best.name} buldun!`;
+      best.found = true; sfx("perfect"); buzz("medium"); renderList(); hint.textContent = _t`${best.name} buldun!`;
       if (hidden.every(h => h.found)) { setTimeout(() => finish(), 700); }
     } else { sfx("tap"); }
   });

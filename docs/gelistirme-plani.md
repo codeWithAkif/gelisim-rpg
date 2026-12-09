@@ -3,7 +3,7 @@
 Bu belge bir plandır; kodlama henüz başlamadı. Her faz ayrı bir sürüm olarak yayınlanır. Kararlar bu konuşmalarda alındı.
 
 ## Verilmiş kararlar
-1. **Lonca dövmeleri kilitlenir** (silinmez). Oyuncunun para ve malzeme verip yaptırdığı dövme boşa gitmez. Güç kaybı G17–19'da kilitlenmeyle olur; G22'den sonra borçsuz biçimde yeniden açılır.
+1. **Lonca dövmeleri kilitlenir** (silinmez). Oyuncunun para ve malzeme verip yaptırdığı dövme boşa gitmez. Güç kaybı G17–19'da kilitlenmeyle olur: kalıp gücünü Büyük Ocak'tan çektiği için Ayazkale'de söner (`tattoo.ts` `LONCA_SONME`: gücün %55'i, %45'i, %20'si kalır; büyü çarpanı da aynı oranda). Üç kalıplı oyuncunun gücü 15 → 11 → 10 → 8 iner (`tests/tattoo.test.ts`). Kendi rününü seçen bu kaybı yaşamaz. G22'den sonra borçsuz biçimde yeniden açılır.
 2. **Görev sayısı 32.** Dağılım: Bölüm 1 → 8, Bölüm 2 → 8, Bölüm 3 → 6, Bölüm 4 → 10. Mevcut kilometre taşları (varis … d_bahar, ~31) buna uydurulur; yan hikâye taşlarından bir kısmı birleşir.
 3. **AI en sonda ve isteğe bağlı.** Çekirdek sistem (rün dili, rün stüdyosu, dövmeler) AI olmadan tam çalışır.
 4. `docs/modlar.md` içindeki "kalıcı güçlenme eklenmez" kuralı **yalnız harabe için** geçerlidir; dövme sınırlı bir istisnadır (sınırlı yer, silmek bedelli).
@@ -25,13 +25,15 @@ Dünya, rünlerle yazılan kurallarla işliyor. Isı Loncası çocuklara 12 yaş
 - Mektuplar ve notlar da aynı dilde ("Karaçam'daki Lonca kayıt defterine bak. Neden gittiğimi orada anlarsın.").
 
 ## Güç ve zorluk eğrisi (hedef; `engine/curve.ts` bunu denetleyecek)
-Zorluk / Güç: G1–3: 4/1 · G4: 4/5 · G5: 4/5 · G6: 5/5 · G7: 6/5 · G8: 7/5 · G9: 8/6 · G10: 9/7 · G11: 10/7 · **G12: 11/14** · G13: 12/14 · G14: 13/15 · G15: 15/15 · G16: 16/15 · **G17: 17/10** · G18: 18/9 · **G19: 19/5** · G20: 20/**6** · G21: 20/**8** · G22: 20/**14** · **G23: 21/30** · G24: 22/30 · G25: 23/30 · G26: 24/30 · G27: 25/30 · G28: 26/30 · G29: 27/31 · G30: 28/31 · G31: 29/32 · G32: 31/32.
+Zorluk / Güç: G1–3: 4/1 · G4: 4/5 · G5: 4/5 · G6: 5/5 · G7: 6/5 · G8: 7/5 · G9: 8/6 · G10: 9/7 · G11: 10/7 · **G12: 11/14** · G13: 12/14 · G14: 13/15 · G15: 15/15 · G16: 16/15 · **G17: 16/11** · G18: 16/10 · **G19: 16/8** · G20: 16/**9** · G21: 17/**10** · G22: 18/**14** · **G23: 21/30** · G24: 22/30 · G25: 23/30 · G26: 24/30 · G27: 25/30 · G28: 26/30 · G29: 27/31 · G30: 28/31 · G31: 29/32 · G32: 31/32.
+
+Güç kaybı sırasında dünya bekler (0.1.19x dengesi): zorluk G16'nın 16'sında durur, güç 8'e iner; eski tabloda fark −14'tü ve botla bu görevler neredeyse geçilmiyordu.
 
 Düz çizgi sorununu çözmek için G20–22'de güç artık sabit değil (kalın değerler): her görevde küçük, gerçek ilerleme olur.
-- G20: annenin ilk deney sayfası (5 → 6)
-- G21: yeni bir rün parçası bulunur (6 → 8)
-- G22: ilk kez kendi DÖN'ünü çalıştırırsın (8 → 14)
-- G23: DÖN dövmeye yazılır (14 → 30). 5 → 30 sıçraması üç adıma yayılır.
+- G20: annenin ilk deney sayfası (8 → 9)
+- G21: yeni bir rün parçası bulunur (9 → 10)
+- G22: ilk kez kendi DÖN'ünü çalıştırırsın (10 → 14)
+- G23: DÖN dövmeye yazılır (14 → 30). 8 → 30 sıçraması üç adıma yayılır.
 
 Güç yükselişleri hikâyeye bağlı: G12 kolay yol (Lonca kalıpları, borç gizli), G17–19 güç kaybı oyuncunun kendi seçimi (kalıplar kilitlenir), G23 gerçek güç (borçsuz, kendi rünü).
 

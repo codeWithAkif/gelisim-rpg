@@ -1,9 +1,10 @@
 // Zamanlama ve mini oyun hesapları (DOM yok).
 // Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler:
 // refleksi yüksek karakterde savuşturma penceresi geniştir, ressamın çizgi toleransı büyüktür.
+import { _t } from "../i18n";
 import type { GameState } from "./state";
 
-export type MiniKind = "kosu" | "yuzme" | "odun" | "tirmanma" | "dans" | "ezgi" | "ocak" | "mum" | "isaret" | "savustur" | "kesme" | "ayikla" | "yay" | "cizgi" | "hafiza";
+export type MiniKind = "kosu" | "yuzme" | "odun" | "tirmanma" | "dans" | "ezgi" | "ocak" | "mum" | "isaret" | "savustur" | "kesme" | "ayikla" | "yay" | "cizgi" | "hafiza" | "iz" | "yaklas" | "denge";
 
 /** Hangi çalışma hangi mini oyunla oynanır: her iş kendine benzer. */
 const MINI_OF: Record<string, MiniKind> = {
@@ -18,11 +19,11 @@ const MINI_OF: Record<string, MiniKind> = {
 /** Mini oyunu kolaylaştıran özellik. */
 const EASE_ATTR: Record<MiniKind, string> = {
   kosu: "kardiyo", yuzme: "nefes", odun: "ust_govde", tirmanma: "kavrama", dans: "esneklik", ezgi: "hafiza", ocak: "refleks",
-  mum: "odak", isaret: "odak", savustur: "refleks", kesme: "kilic", ayikla: "hafiza", yay: "gorus", cizgi: "el_becerisi", hafiza: "hafiza",
+  mum: "odak", isaret: "odak", savustur: "refleks", kesme: "kilic", ayikla: "hafiza", yay: "gorus", cizgi: "el_becerisi", hafiza: "hafiza", iz: "iz_surme", yaklas: "irade", denge: "core",
 };
 export const MINI_NAMES: Record<MiniKind, string> = {
-  kosu: "Patika koşusu", yuzme: "Kulaç", odun: "Balta", tirmanma: "Tutamak", dans: "Adım", ezgi: "Ezgi", ocak: "Örs",
-  mum: "Mum", isaret: "İşaret", savustur: "Savuştur", kesme: "Havada kes", ayikla: "Ot ayıklama", yay: "Yay", cizgi: "Çizgi", hafiza: "Hafıza",
+  kosu: _t("Patika koşusu"), yuzme: _t("Kulaç"), odun: _t("Balta"), tirmanma: _t("Tutamak"), dans: _t("Adım"), ezgi: _t("Ezgi"), ocak: _t("Örs"),
+  mum: _t("Mum"), isaret: _t("İşaret"), savustur: _t("Savuştur"), kesme: _t("Havada kes"), ayikla: _t("Ot ayıklama"), yay: _t("Yay"), cizgi: _t("Çizgi"), hafiza: _t("Hafıza"), iz: _t("İz sürme"), yaklas: _t("Yavaş yaklaş"), denge: _t("Denge"),
 };
 export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[actId]; }
 
@@ -34,23 +35,23 @@ export function skillEase(s: GameState, attr: string): number {
 export function miniEase(s: GameState, kind: MiniKind): number { return skillEase(s, EASE_ATTR[kind]); }
 
 /* ---------- tek dokunuşluk zamanlama ---------- */
-export interface Grade { q: number; label: "Tam an!" | "İyi" | "Geç kaldın" | "Erken" | "Kaçırdın" }
+export interface Grade { q: number; label: string }   // Tam an!, İyi, Geç kaldın, Erken, Kaçırdın (çevrilmiş)
 /**
  * offset: hedef andan sapma (pencerenin dışında 1'e yaklaşan oransal değer, işaretli: eksi = erken).
  * win: "iyi" sayılan yarı genişlik (aynı birimde).
  */
 export function grade(offset: number, win: number): Grade {
   const a = Math.abs(offset);
-  if (a <= win * 0.35) return { q: 1, label: "Tam an!" };
-  if (a <= win) return { q: 0.9 - 0.3 * (a - win * 0.35) / (win * 0.65), label: "İyi" };
-  if (a <= win * 2) return { q: 0.3, label: offset < 0 ? "Erken" : "Geç kaldın" };
-  return { q: 0, label: "Kaçırdın" };
+  if (a <= win * 0.35) return { q: 1, label: _t("Tam an!") };
+  if (a <= win) return { q: 0.9 - 0.3 * (a - win * 0.35) / (win * 0.65), label: _t("İyi") };
+  if (a <= win * 2) return { q: 0.3, label: offset < 0 ? _t("Erken") : _t("Geç kaldın") };
+  return { q: 0, label: _t("Kaçırdın") };
 }
 
 /** Hedef noktaların taban büyüklük payı (yeni oyuncuya biraz daha geniş başlar; refleksle gelen büyüme üstüne biner). */
 export const HEDEF_PAY = 1.25;
 /** Mini oyun skoru (0–1) isabet ihtimalini bu kadar puan etkiler: kaçınmada düşürür (en çok 50 puan), saldırıda artırır (en çok 30 puan). */
-export const DODGE_MINI_ISABET = 25, ATTACK_MINI_ISABET = 15;
+export const DODGE_MINI_ISABET = 12, ATTACK_MINI_ISABET = 10;   // oyuncu isteği: mini oyun sonucu biraz değiştirsin, belirleyici olmasın
 /** Saldırı zamanlaması: halka hedefe oturduğunda dokun. Pencere silah becerisi ve refleksle genişler. */
 export function attackWindow(s: GameState): number {
   const w = s.equipped.weapon; const fam = w ? (s.familiarity[w] ?? 0) : 0;
@@ -63,11 +64,11 @@ export function attackWindow(s: GameState): number {
  */
 export function attackTimingMods(q?: number): { hit: number; crit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, crit: 0, dmg: 1 };
-  if (q > 1) return { hit: 40, crit: 45, dmg: 1.5 };   // hassas noktadan geçen kesik / kafaya ok: zor ama yıkıcı
+  if (q > 1) return { hit: 15, crit: 25, dmg: 1.3 };   // hassas noktadan geçen kesik / kafaya ok: zor ama güçlü
   const hit = Math.max(3, Math.round(q * ATTACK_MINI_ISABET));   // özellik farkından gelen isabet ihtimaline mini oyun skoru eklenir
-  if (q >= 0.95) return { hit, crit: 12, dmg: 1.3 };
-  if (q >= 0.6) return { hit, crit: Math.round(6 * q), dmg: 1.15 };
-  return { hit, crit: 0, dmg: 1.1 };
+  if (q >= 0.95) return { hit, crit: 8, dmg: 1.15 };
+  if (q >= 0.6) return { hit, crit: Math.round(4 * q), dmg: 1.1 };
+  return { hit, crit: 0, dmg: 1.05 };
 }
 /** Savunma zamanlaması: kurt atıldığında doğru anda kaçmak. */
 export function dodgeWindow(s: GameState): number {
@@ -81,9 +82,9 @@ export function dodgeMods(q?: number): { hit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, dmg: 1 };
   // isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru × DODGE_MINI_ISABET puan düşer (skor 7/10 → 35 puan)
   const hit = Math.round(Math.min(1, q) * DODGE_MINI_ISABET);
-  if (q >= 0.95) return { hit, dmg: 0.75 };
-  if (q >= 0.6) return { hit, dmg: 0.85 };
-  return { hit, dmg: 0.9 };
+  if (q >= 0.95) return { hit, dmg: 0.85 };
+  if (q >= 0.6) return { hit, dmg: 0.9 };
+  return { hit, dmg: 0.95 };
 }
 export const dodgeMod = (q?: number) => dodgeMods(q).hit;
 

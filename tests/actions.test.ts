@@ -5,11 +5,12 @@ import { newGame } from "../src/engine/state";
 import { placeActions, nextHint } from "../src/engine/actions";
 import { acceptQuest } from "../src/engine/quests";
 
-test("yaylada: Hasan'ın işi üstlenilir, arama yapılır, tırmanma çalışılır", () => {
+test("yaylada: Hasan'ın işi üstlenilir, tırmanma çalışılır; arama Zehra'dan sonra açılır", () => {
   const s = newGame(cfg, 1);
   const a = placeActions(cfg, s, "yayla");
   expect(a.find(x => x.act === "accept")?.id).toBe("mesaj");
-  expect(a.some(x => x.act === "search")).toBe(true);
+  expect(a.some(x => x.act === "search")).toBe(false);
+  s.story.reached.push("iz"); expect(placeActions(cfg, s, "yayla").some(x => x.act === "search")).toBe(true); s.story.reached.pop();
   expect(a.some(x => x.act === "session-pick" && x.id === "tirmanma")).toBe(true);
   acceptQuest(s, "mesaj");
   expect(placeActions(cfg, s, "yayla").some(x => x.act === "accept" && x.id === "mesaj")).toBe(false);
@@ -20,7 +21,7 @@ test("yaylada: Hasan'ın işi üstlenilir, arama yapılır, tırmanma çalışı
   expect(m.some(x => x.act === "market")).toBe(true);
 });
 
-test("yol azığı: Hasan ekmekle peyniri iş alınırken verir, Ayşe'ye varınca değil; bir kez", async () => {
+test("yol azığı: Hasan ekmekle peyniri iş alınırken verir, Esme'ye varınca değil; bir kez", async () => {
   const { acceptQuest, completeQuest } = await import("../src/engine/quests");
   const { newGame } = await import("../src/engine/state"); const { config } = await import("../src/engine/config");
   const s = newGame(config, 7); const e0 = s.inventory.ekmek ?? 0, p0 = s.inventory.peynir ?? 0;

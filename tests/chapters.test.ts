@@ -28,7 +28,7 @@ test("içerik tutarlı: görev yerleri, verenler, haritalar, düşmanlar, ödül
   for (const r of Object.values(RELICS)) for (const a of Object.keys(r.boosts)) expect(cfg.attr.get(a), r.id + a).toBeTruthy();
   for (const p of PLACES) if (p.unlock) expect(milestones.has(p.unlock), p.id).toBe(true);
   for (const m of Object.values(MAPS)) { const w = m.rows[0].length; for (const r of m.rows) expect(r.length).toBe(w); }
-  expect(foeWords(["muhafiz"]).pl).toBe("muhafızlar"); expect(foeWords(["kayhan", "muhafiz"]).one).toBe("muhafız");
+  expect(foeWords(["muhafiz"]).pl).toBe("muhafızlar"); expect(foeWords(["kayhan", "muhafiz"]).one).toBe("bir muhafız");
 });
 
 /** Bir görevi sırayla: kabul, (savaşsa kazanılmış say), bitir, hikâyeyi ilerlet. */
@@ -55,10 +55,15 @@ test("bölüm 2 → 3 → 4: yerler açılır, elementler öğrenilir, hikâye b
   expect(isOpen(ak, s)).toBe(true); expect(currentChapter(s).id).toBe("b3");
 
   arrive(s, "ayaz_gecit"); finish(s, "gecit");
-  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false); finish(s, "yardim_kervani"); finish(s, "gizli_merdiven");
+  arrive(s, "ayaz_mutfak"); finish(s, "mutfak"); expect(isOpen(place("ayaz_kule")!, s)).toBe(false);
+  expect(questList(s).some(q => q.def.id === "yardim_kervani")).toBe(false);   // önce beyin sofrası
+  finish(s, "sofra"); expect(s.story.reached).toContain("a_sofra"); finish(s, "yardim_kervani");
+  expect(questList(s).some(q => q.def.id === "gizli_merdiven")).toBe(false);   // önce aşağı köy
+  finish(s, "asagi_koy"); expect(s.story.reached).toContain("a_koy"); finish(s, "gizli_merdiven");
   expect(isOpen(place("ayaz_kule")!, s)).toBe(true);
   finish(s, "kule"); expect(s.knownElements).toContain("el_ayaz"); expect(s.relics).toContain("annenin_kalemi");
-  finish(s, "anne_gece"); finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
+  finish(s, "anne_gece"); expect(questList(s).some(q => q.def.id === "soguk_ocak")).toBe(false);   // önce kilidin hesabı
+  finish(s, "kilit_hesabi"); expect(s.story.reached).toContain("a_ses"); finish(s, "soguk_ocak"); expect(isOpen(ar, s)).toBe(true); expect(currentChapter(s).id).toBe("b4");
 
   arrive(s, "ardic"); advanceStory(s);
   arrive(s, "ardic_kul"); finish(s, "kul_ana"); expect(s.knownElements).toContain("el_simsek");
@@ -103,7 +108,7 @@ test("bölüm sonu savaşları: hazırlıksıza çok zor, bölüme göre gelişm
 test("sıradaki adım: Ateş çalışması bir göreve bağlı değil ama ana hikâye o; yan hikâye altta adıyla anılır", () => {
   const s = newGame(cfg, 5); s.introDone = true;
   const tan = ["t_firin","t_degirmen","t_demir","t_boya","t_dulger","t_keci","t_otlar","t_pazar","t_un","t_barikat","t_gece"];
-  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", ...tan]) s.quests[q] = { status: "bitti", count: 1 };
+  for (const q of ["mesaj", "agil_nobet", "kurt", "annenin_izi", "b_kapi", "b_agil", "b_bahce", ...tan]) s.quests[q] = { status: "bitti", count: 1 };
   s.story.reached = ["varis", "ilk_is", "donmus_kuzu", "suru", "iz", ...tan]; s.knownElements = ["el_ates"]; s.day = 11;
   s.minute = 120; s.energy = 100;
   const n = nextStep(s)!;

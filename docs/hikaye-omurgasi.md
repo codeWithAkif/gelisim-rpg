@@ -36,24 +36,39 @@ Kitabın sonunda iki sorunun cevabı aynı çıkar: **ben.**
 | --- | --- | --- | --- | --- |
 | 1 · Taşpınar | Kuzuları ne öldürüyor? (kurt değil, soğuk) | Defterime kim yazıyor? Ben buraya daha önce geldim mi? | Kuzeyde bir şey ısıyı çekiyor | Zehra: "Annen yalnız gelmemişti. Kucağında bir çocuk vardı." Mektup: "aramızda." |
 | 2 · Karaçam | Annem nerede? (Ayazkale, yaşıyor) | Annem neden geri dönmedi? Annem kiminle çalıştı? | "Aramızda" olan Yaren (tebeşir, mektuplar) | Lonca kayıtları annemin el yazısıyla; altta Sungur'un mührü. Selim: "Annen onun yanında çalışırdı." |
-| 3 · Ayazkale | Annem neden beni bıraktı? (yarım: "Kolunda dövme yoktu.") | Defterin sesi kime çalışıyor? Sungur benden ne istiyor? | Kötü olan Kayhan | Gerçek annem: "Defterdeki sesi dinleme. O, on iki yıl önceki ben." |
+| 3 · Ayazkale | Annem neden beni bıraktı? (yarım: "Kolunda dövme yoktu.") | Defterin sesi kime çalışıyor? Sungur benden ne istiyor? ("Vezir anneyi değil, çocuğu istiyor.") | Kötü olan Kayhan | Gerçek annem: "Defterdeki sesi dinleme. O, on iki yıl önceki ben." |
 | 4 · Ardıç | Borcu kim ödeyecek? (her plan beni gösteriyor) | Cilt 2'nin kapısı | Sungur'un çocukları kullanması | Kül Ana o geceyi anlatır: "Bir kadın çocuğunu ateşin ortasına taşıdı. Yangın söndü." Final seçimi. |
 
 Final Bölüm 4'te olur. Bugünkü Bölüm 5 (Eksik Rün) sahneleri Bölüm 4'ün içine erir; ayrı bir bölüm olarak kalmaz.
+
+## Bölüm 3'ün akışı (8 görev)
+
+Kar geçidi → Kalenin içinde → **Beyin sofrası** → (yardım kervanı) → **Aşağı köy** → Gizli merdiven → Annem → (annemle bir gece) → **Defterin sesi** → Soğuk Ocak.
+Kalın olanlar yeni; her biri bir büyük seçim taşır ve seçim finalde geri döner (`engine/final.ts`, `docs/modlar.md` "DÖN ve final seçimleri"):
+
+| Görev | Ne olur | Seçim | Sonra |
+| --- | --- | --- | --- |
+| Beyin sofrası | Sungur'un elçisi Kayhan'a: "Vezir anneyi değil, çocuğu istiyor. Anne bir kilit, çocuk bir hesap." | Mektubu al (Gülizar bedel öder) / sus | Mektup finalde dördüncü kanıt; Gülizar'ın bileği, sonrasında "Ödeştik." |
+| Aşağı köy | Yardım kervanının taşları köyü ısıtır, kurtları çağırır; gece savunması | Taşları topla, köyü kendin ısıt / taşlar kalsın | Finalde Sungur bu seçimi kendi hesabına çeker ya da çürütülür; sonrasında köyün kışı |
+| Defterin sesi | Kilidin hesabından sonra defter annemin eski eliyle yazar: "Çocuğu Ardıç'a götür." | Anneme göster / sakla | Soğuk Ocak'ta annemin sözü, defterin planı sayfası, finalde sesin son cümlesi |
 
 ## Final seçimi (değişmedi, anlamı değişti)
 
 - **Ertele:** Annem kilidi taşımaya devam eder. Oyuncu bedeli annesine bırakır.
 - **Kendi hesabıma yaz:** Herkesin planladığını, bu kez bilerek ve kendi isteğiyle yapmak.
 - **Herkese yay (DÖN):** Borcun taşıyıcısı olan çocuk, borcun yazarı olur. Yasaklı rünle bedel paylaşılır.
+  Borcu paylaşacak olanlar önce inanmalı: bu seçenek DÖN'ün yanında kalabalığın ikna olmasını ister (iki doğru kanıt; sofradaki mektup da sayılır).
+- Kanıtlar: Sungur'un üç iddiasının her birine bir doğru kanıt var. Doğru kanıt sonrasında dünyada kalır: kayıtlar Lonca'nın payını kaldırır,
+  rün okulun çocuklarına DÖN'ü öğretir, annemin sayfaları Ardıç'ta annemin adını temizler.
 
 ## İkinci okumada anlam değiştiren satırlar (Bölüm 1)
 
 | Satır | İlk okuma | İkinci okuma |
 | --- | --- | --- |
+| Açılış kavgası: kurt göğsüme basar, ısırmaz, bekler; ısırık yanmaz, donar | Kurtlar garip | Kurtlar borcun peşinde; soğuk oyuncudan |
 | "Üç gündür dağdan iniyorum." / Hasan: "Üç gecedir gözüme uyku girmiyor." | İki ayrı bilgi | Kırağı oyuncuyla birlikte geldi |
 | Hasan: "Bunu bir kez görmüştüm. On iki yıl önce, bir kış." | Eski bir felaket | Oyuncu çocukken buradaydı |
-| Ayşe: "Seni bir yerden tanıyor gibiyim." | Anneye benziyor | Çocukken yüzünü görmüştü |
+| Esme: "Seni bir yerden tanıyor gibiyim." | Anneye benziyor | Çocukken yüzünü görmüştü |
 | Kırağı oyuncunun sırtını verdiği duvarda | Tesadüf | Soğuk oyuncudan çekiliyor |
 | Hasan: "Bu kurtlar aç değil. Bir şeyin peşindeler." | Kuzeydeki bir güç | Oyuncunun borcunun peşindeler |
 | Kor taşı avuçta ısınıp soğuyor | Taş garip | Isı oyuncuya geçiyor |
@@ -68,7 +83,7 @@ Final Bölüm 4'te olur. Bugünkü Bölüm 5 (Eksik Rün) sahneleri Bölüm 4'ü
 | Annem (Leyla) | Çocuğunu ve ülkeyi aynı anda kurtarmak | Çocuğunun yüzüne bakıp gerçeği söylemekten | Yangının hesabını kendisinin yazdığını | Planını bırakır, seçimi çocuğuna bırakır |
 | Defterin sesi | Planı tamamlamak | Hiçbir şeyden; o bir hesap | Kendisinin bir kopya olduğunu | Oyuncu onu siler ya da korur (Faz 8) |
 | Hasan | Sürüsünü korumak | Kuzu kaybetmekten, eski kıştan | O kışı hatırladığını | Gerçeği öğrenince yine de oyuncuya kapısını açar |
-| Muhtar Ayşe | Köyü dedikodudan ve Lonca'dan korumak | Lonca'nın köye gelmesinden | Annemi ve çocuğu o kış köyden çıkardığını | Bölüm 4'ten sonra oyuncuya köyün anahtarını verir |
+| Muhtar Esme | Köyü dedikodudan ve Lonca'dan korumak | Lonca'nın köye gelmesinden | Annemi ve çocuğu o kış köyden çıkardığını | Bölüm 4'ten sonra oyuncuya köyün anahtarını verir |
 | Şifacı Zehra | Annemin emanetini doğru zamanda vermek | Erken söylerse çocuğun kaçmasından | Mektubun gerçek anlamını | Sırrını açar, bedelini köyle paylaşır |
 | Hancı Yaren | Kızını geri almak | Kızının saçının gelmediği aydan | Arabaları işaretlediğini, annemin mektuplarını taşıdığını | Hem hain hem postacı; kızını kurtaran oyuncuya borçlanır |
 | Tüccar Selim | Kâr ve dürüst bir hesap | Loncanın onu silmesinden | Annemin Sungur'la çalıştığını bildiğini | İlk kez bir şeyi kârsız yapar |

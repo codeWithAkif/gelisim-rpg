@@ -1,6 +1,7 @@
 // Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe).
 // Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILDIRIM üstten aşağı düşer.
 // Tek kural burada; sahneler yalnız bu kurala göre çizer. Yeni büyü eklerken önce buraya bak.
+import { _t } from "../i18n";
 import type { Config } from "./config";
 import { baseElements } from "./magic";
 import { spellSequence, matterOf } from "./synthesis";
@@ -32,6 +33,12 @@ export const WET_SECS = 6;
 export const ECHO_MUL = 0.6;
 export const ECHO_DELAY = 0.45;
 export const PATLAMA_R = 1.4;
+/** Kuleden/kahramandan ileri atılan büyü (top, fırlatma) kavis çizerek uçar; hasar ve etkiler ancak yere inince işler.
+ * Uçuş süresi (sn) alan birimiyle uzaklığa göre; çizim de aynı süreyi kullanır (barikat ve nöbet aynı kural). */
+export const UCUS_SN = { birim: 0.0045, en: 0.24, cok: 0.52 };
+export const ucusSn = (d: number) => Math.max(UCUS_SN.en, Math.min(UCUS_SN.cok, d * UCUS_SN.birim));
+/** Uçmayan türler: şimşek elden çakar, sarmaşık/karga/kılıç olduğu yerde belirir. */
+export const ucar = (kind: string) => !["simsek", "sarmasik", "karga", "kilic"].includes(kind);
 export const BOUNCE_MUL = 0.6;
 export const BOUNCE_RANGE = 16;      // harabe/nöbet/barikat birimi; altıgen savaşta 2 altıgen
 export const BOUNCE_HEX = 2;
@@ -40,9 +47,9 @@ export interface Combo { mul: number; tag: string; quench?: boolean }
 export const wets = (kind: string) => kind === "buz" || kind === "camur" || kind === "su";
 export const bounces = (kind: string) => kind === "ates" || kind === "buz";
 export function combo(kind: string, st: FoeState): Combo | null {
-  if (kind === "simsek" && st.wet) return { mul: 1.7, tag: "İletken!" };
-  if (kind === "ates" && st.wet) return { mul: 0.6, tag: "Buhar", quench: true };
-  if (kind === "buz" && st.burn) return { mul: 1.5, tag: "Çatlama!" };
+  if (kind === "simsek" && st.wet) return { mul: 1.7, tag: _t("İletken!") };
+  if (kind === "ates" && st.wet) return { mul: 0.6, tag: _t("Buhar"), quench: true };
+  if (kind === "buz" && st.burn) return { mul: 1.5, tag: _t("Çatlama!") };
   return null;
 }
 /** Etki bayraklarından büyü türü (altıgen savaş ve barikatta SPELL_FX bayrakları var, tür yok). */

@@ -180,7 +180,9 @@ describe("hikâye", () => {
     expect(s.knownElements).not.toContain("el_ates");        // yaprak mühürlü: tanışma görevleri boyunca büyü yok
     s.attrs.ates.level = 5; s.story.flags.buyuluZafer = 1;
     expect(advanceStory(s)).toHaveLength(0);                   // tanışma görevleri bitmeden büyü yok
-    s.quests.t_gece = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["t_gece", "kivilcim", "ates_kurt"]);
+    s.quests.t_gece = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["t_gece", "kivilcim"]);
+    expect(advanceStory(s)).toHaveLength(0);                   // eski büyülü zafer sayılmaz: "Aynı gece" işi beklenir
+    s.quests.ates_gece = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["ates_kurt"]);
     expect(s.knownElements).toContain("el_ates");            // yaprak gece ateşinde açılır
     expect(advanceStory(s)).toHaveLength(0);                   // büyü en erken 11. günde
     s.quests.akyele = { status: "bitti", count: 1 }; expect(advanceStory(s).map(m => m.id)).toEqual(["suru_basi"]);

@@ -39,10 +39,15 @@ describe("anahtar kelime çözücü", () => {
     expect(cevir(mk(), "bir şey yap").ok).toBe(false); expect(cevir(mk(), "ateş").hata).toMatch(/biçim/);
     expect(cevir(mk(), "top").hata).toMatch(/madde/);
   });
-  it("operatörler yalnız çevre kaynağı açıkken işler; etkiyi motor hesaplar", () => {
+  it("çevre kıvılcımdan sonra AL olur; eski operatörler (BAĞLA, VER…) artık cümleye girmez", () => {
     const s = mk(); const kapali = cevir(s, "çevreden ateş topu"); expect(kapali.ok).toBe(true); expect(kapali.derleme!.borc).toBe(0);
     s.story.reached.push("kivilcim", "mektup", "k_derya", "a_anne", "d_kul");
-    const acik = cevir(s, "çevreden ateş topu bağla"); expect(acik.derleme!.borc).toBeGreaterThan(0); expect(acik.derleme!.olcek).toBe(2);
-    expect(acik.derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top", "BAGLA"]));
+    const acik = cevir(s, "çevreden ateş topu bağla"); expect(acik.derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top"]));
+  });
+  it("İngilizce kelimeleri de tanır (büyük harf I dahil)", () => {
+    const c = cevir(mk(), "Cast a FIRE BOLT!"); expect(c.ok).toBe(true); expect(c.els).toEqual(["el_ates"]); expect(c.bicim).toBe("top");
+    expect(cevir(mk(), "a wall of ICE and water").els.sort()).toEqual(["el_ayaz", "el_su"]);
+    const s = mk(); s.story.reached.push("kivilcim", "mektup", "k_derya", "a_anne", "d_kul");
+    expect(cevir(s, "fire bolt from the surroundings, bind").derleme).toEqual(derle(["AL", "k_cevre", "el_ates", "f_top"]));
   });
 });
