@@ -31,7 +31,8 @@ import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { OBJ_INFO } from "../engine/roomobj";
-import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit, buyuSesi, atisSesi } from "./feel";
+import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit, buyuSesi, atisSesi, kalp } from "./feel";
+import { ekranYon } from "../engine/ses";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 
 const imgCache = new Map<string, HTMLImageElement | null>();
@@ -507,10 +508,10 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         const near = n.foes.filter(q => q.floor === f.floor && Math.abs(q.x - f.x) < f.r && Math.abs(q.x - f.x) > 1).slice(0, 3).map(q => [X(q.x), gy(q.floor) - 8 * sc()] as Pt);
         if (f.bolt === "chain") { const fx = chainFx([[X(n.px), gy(n.floor) - 12 * sc()], [ix, iy], ...near], seed, now, sc() * 4); bolts.push(...fx.bolts); bimpacts.push(...fx.impacts); }
         else { const fx = skyFx([[ix, iy], ...near], -10, seed, now, sc() * 5); bolts.push(...fx.bolts); bimpacts.push(...fx.impacts); }
-        buyuSesi("simsek"); buzz("heavy"); shake = 8;
-      } else if (f.k === "spell" && BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), gy(f.floor), f.r * sc() * 0.5, buyuRenk(f.sid ?? "", f.kind), now, true); buyuSesi(f.kind); buzz("heavy"); shake = f.kind === "kaya" ? 9 : 5;
-      } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); buyuSesi(f.kind); buzz("heavy"); shake = 8; }
-      if (f.k === "bite") sfx("bite");
+        buyuSesi("simsek", ekranYon(X(f.x), W)); buzz("heavy"); shake = 8;
+      } else if (f.k === "spell" && BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), gy(f.floor), f.r * sc() * 0.5, buyuRenk(f.sid ?? "", f.kind), now, true); buyuSesi(f.kind, ekranYon(X(f.x), W)); buzz("heavy"); shake = f.kind === "kaya" ? 9 : 5;
+      } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); buyuSesi(f.kind, ekranYon(X(f.x), W)); buzz("heavy"); shake = 8; }
+      if (f.k === "bite") sfx("bite", ekranYon(X(f.x), W));
       if (f.k === "bosswarn") { sfx("bad"); buzz("light"); }
       if (f.k === "lunge") { sfx("whoosh"); shake = Math.max(shake, 4); }
       if (f.k === "slam") { sfx("thunk"); shake = Math.max(shake, 9); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: "rgba(224,88,58," }); }
@@ -654,6 +655,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
 
   /* ---------- döngü ---------- */
   function end() {
+    kalp(null);
     if (ended) return; ended = true; cancelAnimationFrame(raf); window.removeEventListener("resize", layout); ro.disconnect(); harabeAudio(false); void lockPortrait();
     const r = finishScav(cfg, s, n); persist(); sfx(r.result === "exit" ? "win" : "lose"); setTimeout(() => { el.remove(); onEnd(r); }, 350);
   }
@@ -663,6 +665,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     harabeSteps(!paused && n.moving && !n.climbing);
     popFx(); shake = Math.max(0, shake - 0.5);
     if (n.phase === "over") { end(); return; }
+    kalp(n.hp / n.maxHp);
     draw(now); hud(); raf = requestAnimationFrame(loop);
   };
   layout(); void lockLandscape(); harabeAudio(true, site.foes.includes("kurt")); tip.hidden = false; tip.textContent = _t`${site.name}. Bekçiler uyuyor; yaklaşırsan uyanırlar. Kutunun yanında dur: kendiliğinden arar.`; setTimeout(() => { tip.hidden = true; }, 4500);

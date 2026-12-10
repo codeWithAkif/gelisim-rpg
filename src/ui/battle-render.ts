@@ -1,5 +1,6 @@
 // Savaş haritası çizici: eğik (3/4) bakış, ayakta duran figürler, arazi nesneleri ve canlandırmalar.
 // Savaş ekranı ve hazırlık ekranı aynı çiziciyi kullanır.
+import { ekranYon } from "../engine/ses";
 import { _t } from "../i18n";
 import { TERRAIN, ENEMIES, type Terrain } from "../content/world";
 import type { Unit, Weather, XY } from "../engine/combat";
@@ -176,6 +177,8 @@ export class MapRenderer {
     await this.wait(380 * animScale());
   }
   /** tur ve renk verilirse (buz, su, kaya, rüzgâr, perde) top o maddenin renginde uçar, düştüğü yerde türünün çizimi açılır (ui/spell-paint.ts). */
+  /** Altıgenin ekrandaki yerinden stereo yön (engine/ses.ts ekranYon). */
+  yon(h: XY): number { return ekranYon(this.center(...h).cx, this.canvas.getBoundingClientRect().width); }
   async animProjectile(from: XY, to: XY, kind: Projectile["kind"], tur?: string, renk?: Renk, alan = 1) {
     const a = this.center(...from), b = this.center(...to);
     const p: Projectile = { from: { x: a.cx, y: a.cy - this.size * 0.5 }, to: { x: b.cx, y: b.cy - this.size * 0.2 }, t0: performance.now(), dur: (kind === "ok" ? 300 : 450) * animScale(), kind, renk };

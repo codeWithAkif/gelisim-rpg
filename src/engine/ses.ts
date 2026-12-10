@@ -69,3 +69,29 @@ export function calabilir(simdi: number, son: number | undefined, calan: number)
 export function kayitSec(k: Kayit, r: number): string {
   const hepsi = [k.ses, ...(k.alt ?? [])]; return hepsi[Math.min(hepsi.length - 1, Math.floor(r * hepsi.length))];
 }
+
+/* ---------- ses düzeyi, kalp atışı, boğukluk, yön ---------- */
+/** Üç ses kanalı; her birinin düzeyi ayarlardan (0–100) gelir. Arayüz tonları efekt kanalındadır. */
+export type SesKanal = "efekt" | "ortam" | "muzik";
+/** Ayar değeri (0–100) → kazanç. Kulak gürlüğü logaritmik duyar; kare eğri kaydırgacı eşit adımlı hissettirir. */
+export function duzeyKazanc(yuzde: number | undefined): number {
+  const v = Math.max(0, Math.min(100, yuzde ?? 100)) / 100; return v * v;
+}
+
+/** Can bu oranın altına inince kalp duyulur ve dünya boğuklaşır. */
+export const KALP_ESIK = 0.3;
+export interface KalpDurumu { aralik: number; gur: number; bogukHz: number }
+/** Canın oranına (0..1) göre kalp atışı: can azaldıkça hızlanır (70 → 130 vuruş/dk) ve gürleşir; efekt ve ortam
+ *  sesleri alçak geçiren süzgeçle boğuklaşır (4000 → 900 Hz), müzik değişmez. Eşiğin üstünde ya da ölünce null. */
+export function kalpDurumu(oran: number | null | undefined): KalpDurumu | null {
+  if (oran === null || oran === undefined || !(oran > 0) || oran >= KALP_ESIK) return null;
+  const t = 1 - oran / KALP_ESIK;   // 0 eşikte, 1 ölüme yakın
+  return { aralik: 60 / (70 + t * 60), gur: 0.35 + t * 0.45, bogukHz: Math.round(4000 - t * 3100) };
+}
+
+/** Ekrandaki yer (0 sol … 1 sağ) → stereo yön. Tam yana atılmaz (kulaklıkta rahatsız eder): en çok ±0,6. */
+export const YON_EN_COK = 0.6;
+export function ekranYon(x: number, genislik: number): number {
+  if (!(genislik > 0) || !Number.isFinite(x)) return 0;
+  return Math.max(-1, Math.min(1, (x / genislik) * 2 - 1)) * YON_EN_COK;
+}

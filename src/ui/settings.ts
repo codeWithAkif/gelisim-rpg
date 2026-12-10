@@ -1,9 +1,11 @@
 // Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
 import { DIL_ANAHTAR } from "../i18n";
-export interface Settings { anim: "yavas" | "normal" | "hizli" | "kapali"; text: "normal" | "buyuk"; notify: boolean; sound: boolean; ambient: boolean; music: boolean; haptic: boolean; timing: boolean; rotate: boolean }
+export interface Settings { anim: "yavas" | "normal" | "hizli" | "kapali"; text: "normal" | "buyuk"; notify: boolean; sound: boolean; ambient: boolean; music: boolean; haptic: boolean; timing: boolean; rotate: boolean; volEfekt: number; volOrtam: number; volMuzik: number }
+/** Ses kanallarının düzeyi (0–100). */
+export type VolSetting = "volEfekt" | "volOrtam" | "volMuzik";
 export type BoolSetting = "notify" | "sound" | "ambient" | "music" | "haptic" | "timing" | "rotate";
 const KEY = "gelisim-ayarlar";
-const DEF: Settings = { anim: "normal", text: "normal", notify: true, sound: true, ambient: true, music: true, haptic: true, timing: true, rotate: true };
+const DEF: Settings = { anim: "normal", text: "normal", notify: true, sound: true, ambient: true, music: true, haptic: true, timing: true, rotate: true, volEfekt: 100, volOrtam: 100, volMuzik: 100 };
 let cache: Settings | null = null;
 
 export function settings(): Settings {
