@@ -95,7 +95,7 @@ export function buyuSesi(tur: BuyuTuru | "other" | undefined, yon = 0) {
 /** Atılan büyünün havalanışı (vuruş sesi ayrıca iniş anında gelir); ateş topu uçuş süresine (sn) göre uğuldar. */
 export function atisSesi(tur?: BuyuTuru | "other", sn?: number) { if (settings().sound && !kayitCal(atisKaydi(tur, sn))) sfx("whoosh"); }
 
-export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw" | "ok" | "bite";
+export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw" | "ok" | "bite" | "defter";
 /** yon: -0,6 sol … 0,6 sağ (engine/ses.ts ekranYon); yalnız kayıtlı seslerde uygulanır. */
 export function sfx(k: Sfx, yon = 0) {
   if (!settings().sound) return;
@@ -107,7 +107,8 @@ export function sfx(k: Sfx, yon = 0) {
     case "thunk": tone(120, 60, 0.2, 0.55, "sine"); hiss(0.12, 0.35, 600, 0.7, 0, "lowpass"); break;
     case "clang": tone(1250, 1200, 0.5, 0.18, "triangle"); tone(1880, 1820, 0.35, 0.1, "sine", 0.01); hiss(0.05, 0.2, 4000, 1); break;
     case "splash": hiss(0.35, 0.22, 1400, 0.6); hiss(0.2, 0.12, 3200, 1, 0.05); break;
-    case "page": hiss(0.22, 0.18, 2600, 0.6); hiss(0.12, 0.1, 5000, 0.8, 0.08); break;
+    case "page": hiss(0.12, 0.1, 3200, 0.4); break;
+    case "defter": hiss(0.22, 0.18, 2600, 0.6); hiss(0.12, 0.1, 5000, 0.8, 0.08); break;
     case "step": hiss(0.08, 0.16, 500, 1.2, 0, "lowpass"); break;
     case "beat": tone(180, 90, 0.12, 0.35, "sine"); hiss(0.05, 0.08, 3000, 1); break;
     case "hit": tone(160, 60, 0.18, 0.45, "sine"); hiss(0.1, 0.3, 1200, 0.8); break;
