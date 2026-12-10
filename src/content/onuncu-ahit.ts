@@ -94,6 +94,7 @@ export const ONUNCU_SCENES: Record<string, Scene> = Object.fromEntries([
     m(_t("Ardıçtepe karanlıktı; tek bir pencere bile yanmıyordu. Muhtar Gülbahar kapısını üç kez sürgüledikten sonra beni içeri aldı.")),
     soz("gulbahar", _t("Gece yarısı gelir. Kocaman. Gözleri iki kor. Avcılarımız bile çıkmıyor artık, yay tutan elleri titriyor.")),
     soz("gulbahar", _t("Sen yabancısın, seni tanımaz. Belki dinler. Belki de dinlemez.")),
+    { t: "tek", id: "olay_kapi_gicirti", vol: 0.55 },
     m(_t("Gece yarısı karın üstünde ayak sesleri duydum; ağır, yumuşak, acele etmeyen. Sonra bir ahır kapısı gıcırdadı.")),
     m(_t("Pencereden baktım: gümüş tüylü, uzun kuyruklu, bir atın boyunda bir yırtıcı, burnunu bir ahırın eşiğine dayamış, kokluyordu.")),
     m(_t("Başını kaldırıp bana baktı. Gözlerinde öfke yoktu. Acele vardı."), true),

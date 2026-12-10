@@ -49,9 +49,24 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `efekt_sayfa.ogg` | Paper Page Flip | OnlyOz | https://freesound.org/people/OnlyOz/sounds/828802/ |
 | `efekt_isirik.ogg` | Low dog growl | randbsoundbites | https://freesound.org/people/randbsoundbites/sounds/829986/ |
 | `efekt_savrul.ogg` | whoosh.wav | lartti | https://freesound.org/people/lartti/sounds/511593/ |
+| `olay_tekerlek.ogg` | Cidade - Charretes passando 04.WAV | Edulacava | https://freesound.org/people/Edulacava/sounds/453401/ |
+| `olay_damla.ogg` | cave dripping.mp3 | AKkingStudio | https://freesound.org/people/AKkingStudio/sounds/580931/ |
+| `olay_tebesir.ogg` | 20131209_chalk on a table_OlympusLS10_xy.wav | Soundscape_Leuphana | https://freesound.org/people/Soundscape_Leuphana/sounds/210294/ |
+| `olay_kilic_dusme.ogg` | Sword Clash (yankı eklendi) | loudernoises | https://freesound.org/people/loudernoises/sounds/334169/ |
+| `olay_yangin.ogg` | Bonfire | forfie | https://freesound.org/people/forfie/sounds/364992/ |
+| `olay_kapi_vurus.ogg` | Toc toc (knocking on wooden door) | aoimotion | https://freesound.org/people/aoimotion/sounds/728289/ |
+| `olay_saz.ogg` | saz-riff.wav | lopopopooo | https://freesound.org/people/lopopopooo/sounds/558938/ |
+| `olay_harlama.ogg` | Basic Fire Whoosh 2 | LookIMadeAThing | https://freesound.org/people/LookIMadeAThing/sounds/260555/ |
+| `olay_kapi_gicirti.ogg` | Heavy Door Creaking_05.wav | rambler52 | https://freesound.org/people/rambler52/sounds/455324/ |
+| `olay_islik.ogg` | human_whistle (iki kez) | 833510117 | https://freesound.org/people/833510117/sounds/789966/ |
+| `olay_cekic.ogg` | hammering or knocking sound + Outside Hammer (karışım) | deraj, sgrowe | https://freesound.org/people/deraj/sounds/202231/ , https://freesound.org/people/sgrowe/sounds/342542/ |
+| `olay_ors.ogg` | Blacksmith Hammer + Metal Plate Hit 5 (sırayla üç kez) | Kastenfrosch, loganzsound | https://freesound.org/people/Kastenfrosch/sounds/521972/ , https://freesound.org/people/loganzsound/sounds/784156/ |
 
 Yeni bir ortam sesi eklerken: `ortam_<ad>.ogg` adıyla buraya koy, `src/engine/soundscape.ts` içindeki
 `ambientPlan`'a ekle ve bu tabloya kaynağını yaz.
 
 Yeni bir efekt eklerken: `efekt_<ad>.ogg` adıyla buraya koy (opus, mono, 48 kHz; baştaki sessizlik kesik, en çok 3 sn),
 `src/engine/ses.ts` içinde bir olaya bağla ve bu tabloya kaynağını yaz. `tests/ses.test.ts` her bağlı kaydın dosyasını arar.
+
+Hikâye anlarının sesleri `olay_<ad>.ogg` adıyla durur ve sahneye `{ t: "tek", id: "olay_<ad>" }` ile girer
+(öneri listesi `docs/hikaye-sesleri.md`); `tests/hikaye-sesleri.test.ts` dosyasını ve kaynağını arar.
