@@ -453,6 +453,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     m(_t("Komşu evde de aynıydı; ondan sonrakinde de. Sarnıcın üstündeki bütün sokak, aşağıdaki bir şeye doğru soğuyordu.")),
     { t: "gorsel", art: "yer_karacam_sarnic", gece: true },
     m(_t("Demir kapının kilidi eskiydi, ama dişleri inceydi; Derya'nın tebeşiriyle aynı ince elden çıkmıştı.")),
+    { t: "tek", id: "olay_kapi_gicirti", vol: 0.8 },
     m(_t("Kapı açıldı. İçeride, bir fırın büyüklüğünde, taştan bir ocak yanıyordu; odun yoktu, kömür yoktu, alevi ise maviydi.")),
     m(_t("Ocağın çevresine, yere, duvara, tavana rünler çizilmişti; hepsi içeriye, aleve dönük, hepsi alan, hiçbiri veren değil.")),
     { t: "incele", prompt: _t("Ocağın başındayım."), spots: [
@@ -507,6 +508,7 @@ export const YAN_SCENES: Record<string, Scene> = {
   gz_ok: { id: "gz_ok", beats: [
     { t: "ses", layers: [{ id: "kar", vol: 0.2 }] },
     { t: "gorsel", art: "yer_ayaz_mutfak" },
+    { t: "tek", id: "olay_harlama", vol: 0.7 },
     m(_t("Gülizar oku uzun uzun elinde tuttu; ağlamadı, kalkıp ocağın ateşini harladı.")),
     soz("gulizar", _t("Kırmızı tüy gümrükçünün. Geçidin ağzında beratı soran adam.")),
     soz("gulizar", _t("Kardeşim kervan sürmüyordu sadece. Bir şey kaçırıyordu. Hep gülerdi.")),

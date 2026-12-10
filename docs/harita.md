@@ -40,21 +40,21 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Not:6, NOTLAR:7
 - **okuma.ts** (13 satır) — Dünyayı okuma: yerlerde taşa, ağaca, duvara kazınmış rün işaretleri. Kaynağı okuyabilmek için işaretteki maddeleri bilmek gerekir. Okuyunca kısa bir not düşer v
   Isaret:4, ISARETLER:5, isaret:12
-- **onuncu-ahit.ts** (145 satır) — 10. Ahd (docs/onuncu-ahit.md): oyuncunun kendi ahdi. Ana hikâyeden bağımsız, Taşpınar'da başlayan bir yan dizi. Ardıçtepe'ye her gece Karakoncolos iner; aslında
+- **onuncu-ahit.ts** (146 satır) — 10. Ahd (docs/onuncu-ahit.md): oyuncunun kendi ahdi. Ana hikâyeden bağımsız, Taşpınar'da başlayan bir yan dizi. Ardıçtepe'ye her gece Karakoncolos iner; aslında
   ONUNCU_NPCS:13, ONUNCU_NPC_PLACE:16, ONUNCU_SPEAKERS:17, ONUNCU_RELICS:22, ONUNCU_QUESTS:28, ilkAhitTamam:46, ONUNCU_MILESTONES:49, ONUNCU_SCENES:82
 - **pets.ts** (26 satır) — Evcil hayvan türleri: kim ne iş görür, nereden alınır. Köpek hikâyeden (Hasan), diğerleri yavru olarak alınır. Savaşta kullanılan istatistikler ENEMIES içine de
   PetType:6, PET_TYPES:12
 - **relics.ts** (41 satır) — Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar. Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
   Relic:7, RELICS:8
-- **scenes.ts** (1253 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
-  MOTTO:7, Voice:9, AmbCue:10, Beat:11, kosul:26, GEREK_NOT:28, acBeats:30, Spot:33, Scene:34, sahneSec:67, SCENES:71, SPEAKERS:1220, sisSides:1240, fill:1252
+- **scenes.ts** (1259 satır) — Sahneler: hikâyenin büyük anları sinema gibi anlatılır (karanlık, şeritler, satır satır yazı, yavaş yakınlaşan görsel, sahnenin kendi sesi). Yalnız veri; oynatı
+  MOTTO:7, Voice:9, AmbCue:10, Beat:11, kosul:26, GEREK_NOT:28, acBeats:30, Spot:33, Scene:34, sahneSec:67, SCENES:71, SPEAKERS:1226, sisSides:1246, fill:1258
 - **spells.ts** (46 satır) — Kadim çağrılar: element sayfasıyla değil, kadim bir eşyayı bulunca öğrenilen büyüler. Editörde karşılıkları yok; config'e buradan eklenir. Kaynak element yalnız
   EXTRA_SPELLS:8, RELIC_SPELLS:36, KADIM_KIND:39
 - **story.ts** (245 satır) — Ana hikâye: açılış sayfaları, bölümler ve kilometre taşları.  Kurgunun tek kaynağı docs/hikaye-omurgasi.md (gizli gerçek, bölüm bölüm açılan sorular, karakter k
   IntroPage:14, INTRO:15, Milestone:22, Perde:40, Chapter:41, CHAPTERS:47, ELEMENT_PAGES:237
 - **synthesis.ts** (159 satır) — Büyü sentezi: madde × biçim. "Büyü dua değil, hesap." Bir büyünün gücü maddenin fiziğinden gelir. Madde: annenin elementleri ve birleşimleri (birleşimler config
   FormId:8, Form:9, FORMS:10, form:18, Matter:21, MATTERS:24, matter:49, CLASHES:51, BuyuTuru:57, Fx:58, MADDE_TURU:60, turFx:68, formMismatch:76, BOOK_CELLS:86, SIGNATURES:92, generateSpell:119, synthSpells:150
-- **taspinar-sahne.ts** (191 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
+- **taspinar-sahne.ts** (194 satır) — Taşpınar sahneleri (Bölüm 1, G6–G25): köylüler tek bir hikâyede buluşur. Lonca'nın sayımcısı dövmesizleri saymaya gelir; köy beni saklar, biri ihbar eder. Kurgu
   TASPINAR_SPEAKERS:16, TASPINAR_SCENES:21
 - **taspinar.ts** (132 satır) — Taşpınar akışı (Bölüm 1, 25 görev): köylüler tek hikâyede buluşur (Lonca'nın sayımcısı); büyü 17. görevde. Günler enerji bitince uyumakla kendiliğinden geçer; g
   Oyun:8, TASPINAR_OYUN:9, TASPINAR_KAZANC:28, TASPINAR_NPCS:37, TASPINAR_NPC_PLACE:42, TASPINAR_QUESTS:47, SecimEtki:121, SECIM_ETKI:122
@@ -64,7 +64,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   TravelEventDef:4, TRAVEL_EVENTS:9
 - **world.ts** (295 satır)
   ItemKind:9, GameItem:10, GAME_ITEMS:24, Craft:63, CRAFTS:65, SHOP:71, MARKETS:73, CONFIG_PRICES:79, CONFIG_WEAPON_DAMAGE:82, CONFIG_ARMOR:83, Npc:85, NPCS:86, teacherOf:94, Terrain:96, TerrainInfo:97, TERRAIN:98, WeakPoint:109, FoeWords:110, WOLF_WORDS:111, EnemyDef:112, ENEMIES:119, AMBUSH_MAP:139, QuestDef:141, QUESTS:163, MapStart:225, BattleMap:226, MAPS:228, MAP_CHARS:288
-- **yan-hikaye.ts** (534 satır) — Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar. Gece Kedileri (Karaçam, hırsızlar loncası): yo
+- **yan-hikaye.ts** (536 satır) — Yan hikâye dizileri: kendi içinde başlayan, kıvrılan ve biten, ödül veren hikâyeler. Ana hikâyeye zemin hazırlar. Gece Kedileri (Karaçam, hırsızlar loncası): yo
   YAN_NPCS:23, YAN_NPC_PLACE:27, YAN_QUESTS:31, YAN_RELICS:115, YAN_SECIM:124, YAN_MILESTONES:141, YAN_SPEAKERS:195, YAN_SCENES:202
 
 ## src/engine

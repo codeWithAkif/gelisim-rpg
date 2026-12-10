@@ -25,6 +25,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     m(_t("Fırının kapısı ardına kadar açıktı; Fadime tezgâhın başında, kollarını dirseğine kadar hamura gömmüş, yüzü unlu, kaşları çatık, beni görmezden geliyordu.")),
     soz("fadime", _t("Dal getirdin mi? Islak olmasın.")),
     soz("sen", _t("Kuru. Koruda topladım.")),
+    { t: "tek", id: "olay_harlama", vol: 0.8 },
     m(_t("Getirdiğim dallardan birini dizinde kırıp kokladı, sonra ocağa attı; alev bir an harlanıp yükseldi, ardından nedense yarısına kadar sindi.")),
     soz("fadime", _t("Kırk yıldır bu fırın böyle soğumadı. Bu hafta oldu. Hamur kabarmıyor.")),
     soz("fadime", _t("Pazar günü Lonca'nın sayımcısı gelecek. Ekmeğin yarısını o yer, yarısını atı.")),
@@ -42,6 +43,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
     m(_t("Bu köyde teşekkürü böyle ediyorlar, bir dilim peynirle; sormak istemedikleri şeyi de aynı peynirle sormadan geçiyorlar.")),
   ]),
   t_demir: S("t_demir", [
+    { t: "tek", id: "olay_ors", vol: 0.6 },
     m(_t("Demirhanenin içi bunaltıcı derecede sıcaktı, duvarları yılların isiyle kapkara; örsün üstünde ince, sivri iğneler sıra sıra dizilmişti.")),
     soz("kemal", _t("Körüğü çevir. Soru sorma.")),
     m(_t("Bütün bir öğleden sonra körüğü çevirdim, ta ki kollarım omuzlarıma kadar yanıp sızlayana dek.")),
@@ -127,6 +129,7 @@ export const TASPINAR_SCENES: Record<string, Scene> = {
   t_barikat: S("t_barikat", [
     m(_t("Veli meydanda kazıkları yan yana yere dizmişti; uçlarını sivriltmiş, kenarlarını kalın iplerle birbirine bağlamıştı.")),
     soz("veli", _t("Barikat üç şeyden olur: kazık, ip, sabır. Kazığı eğik dik, kurt üstüne atlamasın.")),
+    { t: "tek", id: "olay_cekic", vol: 0.75 },
     m(_t("Birlikte bir sıra kurduk; çekiçlerin sesinden başka ses yoktu, bir süre ikimiz de konuşmadık.")),
     soz("veli", _t("Sayımcıya ben söyledim. Kurtlar seninle aynı hafta geldi. Korktum.")),
     soz("sen", _t("Biliyorum.")),
