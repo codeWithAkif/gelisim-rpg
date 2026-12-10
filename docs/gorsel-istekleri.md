@@ -96,11 +96,11 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 
 | Görsel | Sonuç | Not |
 |---|---|---|
-| dusman_irbis | kullanılır | Ensede ok var, sola bakıyor. Eksik: kor gözler, kürkte dört renk izi, topal ön ayak (savaşta küçük çizildiği için şart değil) |
+| dusman_irbis | **yeniden** | Sıradan kar leoparı gibi; daha fantastik tarifle yeniden (aşağıda) |
 | dusman_avcibasi, dusman_avci, dusman_koylu | tam | yay, sadak, bıçak, ip ve kanca, dirgen ve meşale hepsi var |
 | esya_yavru_* (4) | tam | renkler, buz saçağı, taş, kıvılcım doğru |
 | hikaye_ah_on_soylenti | tam | sırtta iki kor göz var; Hasan'ın keçe külahı ve çizgili aba portresiyle uyumlu |
-| hikaye_ah_on_irbis | tam | taş gözyaşı havada değil yerde; sorun değil |
+| hikaye_ah_on_irbis | **yeniden** | Anne yeni tarifle aynı görünsün diye (aşağıda) |
 | hikaye_ah_on_avci | **yeniden** | Beş yavru çizilmiş (dört kafes + kafes dışında yaralı yavru). Hikâyede dört yavru var ve en küçüğü dördüncüsü, Çakın. Kahverengi yavrunun taş yığını da yok |
 | hikaye_ah_on_kefaret | tam | |
 
@@ -111,6 +111,29 @@ Bunu tek resim olarak üret; `python3 tools/gorsel-bol.py <resim> hikaye_ah_on_a
 ```
 A single square storybook illustration, no text, no frame. Hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highland village in winter.
 A hidden cellar under a barn, lit by wall torches; villagers with pitchforks and torches coming down a wooden ladder behind. Exactly four small iron cages and exactly four snow leopard cubs, one cub per cage, no other animals: first cage, a cub with ember-red fur heating its bars until they spark; second cage, a pale ice-blue cub whose bars are coated in frost; third cage, a stocky brown cub standing on top of a small pile of stones it has stacked inside its cage; fourth cage, in the corner, the smallest cub, yellow-grey fur with faint sparks, lying still on its side with a broken arrow in its flank. Worry and urgency.
+```
+
+## İrbis Ana daha fantastik (yeniden)
+
+İlk çizimde sıradan bir kar leoparı gibi duruyor. Aynı karakter tarifi iki resimde de kullanılır ki savaşta ve hikâyede aynı
+yaratık görünsün. Yavrular (Grup 2) zaten anne tarifindeki dört elementi taşıyor.
+
+### `dusman_irbis` (tek resim, kare, beyaz zemin)
+
+`python3 tools/gorsel-bol.py <resim> dusman_irbis`
+
+```
+A single full-body creature drawing on a plain pure white background, side view facing LEFT, whole body visible and centered, no ground shadow, no text. Style: hand-drawn ink line art with watercolor wash, muted earthy palette with glowing accents, Anatolian folklore, storybook fantasy illustration.
+Mother Irbis, an ancient mythical snow leopard spirit the size of a horse, called Karakoncolos by frightened villagers. Long silver-white fur that turns to drifting frost-mist at the edges, a thick mane of frosted fur around the neck and shoulders, an extremely long tail that fades into swirling snow and smoke at the tip. Her rosettes are not ordinary spots but faint glowing rune-like markings in four colours: ember red along the back, ice blue on the shoulders with small icicles hanging from the fur, earth brown on the haunches like veins of stone, pale yellow lightning crackling along the tail. Eyes glowing like two embers. A broken hunter's arrow lodged in the nape of her neck. She limps slightly on the right forefoot. Gaunt and tired from searching, mouth closed, majestic and sorrowful rather than monstrous.
+```
+
+### `hikaye_ah_on_irbis` (tek resim, kare)
+
+`python3 tools/gorsel-bol.py <resim> hikaye_ah_on_irbis`
+
+```
+A single square storybook illustration, no text, no frame. Hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette with glowing accents, Anatolian highland village in winter at night, folklore fantasy.
+A snowy village lane beside a barn door. Mother Irbis, an ancient mythical snow leopard spirit the size of a horse, lies dying on the snow: long silver-white fur fading into frost-mist at the edges, a frosted mane, a very long tail dissolving into swirling snow, faint glowing rune-like markings in four colours (ember red, ice blue, earth brown, pale lightning yellow) dimming on her coat, a broken arrow in the nape of her neck. Her ember eyes are turned toward the barn door. Villagers with torches and pitchforks stand in a half circle, nobody striking. A single tear falling from her eye freezes in the air into a small stone with four colours swirling inside. Grief and silence, breath steaming.
 ```
 
 ## Benim tarafım (resim gelince)
