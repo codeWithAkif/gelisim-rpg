@@ -3,7 +3,7 @@
 Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-6> [--kuru]
 Gruplar docs/gorsel-istekleri.md ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
 - sahne: hücre ölçüye göre ortadan kırpılır (en-boy), sonra boyutlanır.
-- kesik: beyaz zemin şeffaf olur, boşluk kırpılır, en büyük kenar sınıra sığdırılır.
+- kesik: kenardan bağlı beyaz zemin şeffaf olur (figür içindeki beyaz kalır), boşluk kırpılır, en büyük kenar sınıra sığdırılır.
 """
 import sys, os
 from PIL import Image, ImageChops
@@ -34,12 +34,37 @@ def sahne(c, olcu):
     return c.convert("RGB").resize(olcu, Image.LANCZOS)
 
 def kesik(c, sinir, esik=236):
+    """Yalnız kenardan bağlı beyaz zemin silinir; figürün içindeki beyaz (kar, kürk) kalır."""
     c = c.convert("RGBA"); px = c.load(); W, H = c.size
+    acik = lambda x, y: min(px[x, y][:3]) >= esik - 24
+    zemin = bytearray(W * H); yigin = [(x, y) for x in range(W) for y in (0, H - 1)] + [(x, y) for y in range(H) for x in (0, W - 1)]
+    while yigin:
+        x, y = yigin.pop()
+        if zemin[y * W + x] or not acik(x, y): continue
+        zemin[y * W + x] = 1
+        if x > 0: yigin.append((x - 1, y))
+        if x < W - 1: yigin.append((x + 1, y))
+        if y > 0: yigin.append((x, y - 1))
+        if y < H - 1: yigin.append((x, y + 1))
+    # kapalı boşluklar (yay ile kiriş arası, kol arası): saf beyaz ve yeterince büyükse o da zemin; kürkün gölgeli beyazı kalır
+    saf = lambda x, y: min(px[x, y][:3]) >= 247
+    gorulen = bytearray(W * H)
+    for y0 in range(H):
+        for x0 in range(W):
+            if zemin[y0 * W + x0] or gorulen[y0 * W + x0] or not saf(x0, y0): continue
+            parca, yigin = [], [(x0, y0)]
+            while yigin:
+                x, y = yigin.pop()
+                if gorulen[y * W + x] or zemin[y * W + x] or not saf(x, y): continue
+                gorulen[y * W + x] = 1; parca.append((x, y))
+                yigin += [(x + dx, y + dy) for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)) if 0 <= x + dx < W and 0 <= y + dy < H]
+            if len(parca) >= 120:
+                for x, y in parca: zemin[y * W + x] = 1
     for y in range(H):
         for x in range(W):
+            if not zemin[y * W + x]: continue
             r, g, b, a = px[x, y]; m = min(r, g, b)
-            if m >= esik: px[x, y] = (r, g, b, 0)
-            elif m >= esik - 24: px[x, y] = (r, g, b, int(255 * (esik - m) / 24))   # yumuşak kenar
+            px[x, y] = (r, g, b, 0 if m >= esik else int(255 * (esik - m) / 24))   # yumuşak kenar
     bb = c.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
     if bb: c = c.crop((max(0, bb[0] - 4), max(0, bb[1] - 4), min(W, bb[2] + 4), min(H, bb[3] + 4)))
     k = sinir / max(c.size)
