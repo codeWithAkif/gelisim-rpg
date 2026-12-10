@@ -192,6 +192,10 @@ h3 { font-size: 22px; }
 .perde { font-family: var(--f-hand); font-size: 22px; margin: 8px 0 0; }
 .page-sheet { border-left: 3px double var(--red); padding: 4px 0 4px 12px; }
 .page-sheet .ttl { font-family: var(--f-hand); font-size: 24px; font-weight: 700; }
+.yavru-sira { display: flex; gap: 6px; align-items: flex-end; justify-content: space-between; margin-top: 4px; }
+.yavru-sira figure { margin: 0; flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.yavru-sira img { max-width: 100%; object-fit: contain; }
+.yavru-sira figcaption { line-height: 1.15; margin-top: 2px; }
 .spellbar { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* savaş: hamleler ve yardım */

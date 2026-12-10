@@ -44,7 +44,7 @@ import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art"
 import { RELICS } from "../content/relics";
 import { AHITLER } from "../content/ahitler";
 import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
-import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
+import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
 import { ilkAhitTamam } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
@@ -147,6 +147,7 @@ export function nextCard(s: GameState): string {
 /* ---------------- Defter (bilgi) ---------------- */
 /** Defterin Ahitler sayfası: ilk Ölçer Temür'ün ahitleri. Bulunan eşyanın büyüsü, kullanılınca çağrısı, öğrenilince karşı tarafı ve sözü. */
 /** 10. Ahd satırı: oyuncunun kendi ahdi (engine/onuncu.ts). Kefaret ve rün bekleyen adımın düğmesi burada da durur. */
+const YAVRU_RESIM: Record<string, string> = { ates: "koz", su: "sacak", toprak: "yamac", simsek: "cakin" };
 function onuncuSatir(cfg: Config, s: GameState): string {
   const bitti = (q: string) => (s.quests[q]?.count ?? 0) > 0;
   const zayif = (s.journal.irbis ?? []).length;
@@ -156,8 +157,9 @@ function onuncuSatir(cfg: Config, s: GameState): string {
     const sv = yavruSeviye(s);
     ic = `<p class="hand blue" style="margin:0">${esc(_t("İrbis Ana"))}: “${esc(_t("Yavrularıma bak. Onlar da sana bakacak."))}”</p>
       <div class="row" style="gap:10px;align-items:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-label="${esc(_t("Kendi rünün"))}"><polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="tiny" style="margin:0">${esc(_t`Yavrular ${yavruBoy(s)}; büyünün gücü ×${yavruGuc(s).toFixed(2)}. Aynı anda ${sv} yavru gelir.`)}</p></div>
-      <p class="tiny muted" style="margin:0">${YAVRULAR.map(y => esc(`${y.ad} (${y.el})`)).join(" · ")}</p>`;
+      <p class="tiny" style="margin:0;flex:1;min-width:0">${esc(_t`Yavrular ${yavruBoy(s)}; büyünün gücü ×${yavruGuc(s).toFixed(2)}. Aynı anda ${sv} yavru gelir.`)}</p></div>
+      <div class="yavru-sira">${YAVRULAR.map(y => { const url = artUrl("esya_yavru_" + YAVRU_RESIM[y.id]); const h = Math.round(30 + 26 * (yavruGuc(s) - YAVRU_GUC.en) / (YAVRU_GUC.cok - YAVRU_GUC.en));   // yavrular günle büyür
+        return `<figure>${url ? `<img src="${url}" style="height:${h}px" alt="">` : ""}<figcaption class="tiny">${esc(y.ad)}<br><span class="muted">${esc(y.el)}</span></figcaption></figure>`; }).join("")}</div>`;
   } else if (bitti(AH10.ahit)) ic = `<p class="hand" style="margin:0">${esc(_t("Defterin boş sayfası bekliyor: rünü sen çizeceksin."))}</p><button class="btn small primary" data-act="ah10-run">${esc(_t("Rününü çiz"))}</button>`;
   else if (bitti(AH10.avci) && s.story.flags.ah_on_kefaret === undefined) ic = `<p class="hand" style="margin:0">${esc(_t("En küçük yavru ölüyor. Bir kadim eşya onu tutabilir."))}</p><button class="btn small primary" data-act="ah10-kefaret">${esc(_t("Bir eşya ver"))}</button>`;
   else if (bitti(AH10.irbis)) ic = `<p class="hand" style="margin:0">${esc(_t("Karakoncolos bir anneymiş. Yavruları hâlâ bir yerde."))}</p>`;
