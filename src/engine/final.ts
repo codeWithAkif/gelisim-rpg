@@ -29,12 +29,12 @@ export function borcErimeCarpan(s: GameState): number {
   const y = sonra(s); if (!y) return 1;
   return (y === "ertele" ? 0.5 : 1) + (var_(s.story.flags, "kanit_2_dogru") ? 0.5 : 0);
 }
-/** Büyünün yazdığı borca çarpan. Yay: DÖN borcu herkese paylaştırır (yarı). */
+/** Büyünün yazdığı borca çarpan. Yay: üçüncü bağ borcu herkese paylaştırır (yarı). */
 export const borcYazCarpan = (s: GameState) => sonra(s) === "yay" ? 0.5 : 1;
 /** Kurt gelen sahnelerde fazladan kurt bu borç kademesinden başlar. Kendi hesabına yazınca kurtlar dağa döner: bir kademe geç gelir. */
 export const kurtKademe = (s: GameState) => sonra(s) === "hesap" ? 3 : 2;
 /** Pazarda alış fiyatına çarpan. Kayıt kanıtı: Lonca'nın on iki yılı açığa çıktı, Lonca payı kalktı (Lonca üyeliği gibi, üst üste binmez).
- *  Yay, kayıtlar gösterilmeden: yasak rünü yazdın, Lonca sana pahalı satar. */
+ *  Yay, kayıtlar gösterilmeden: yasak bağı kurdun, Lonca sana pahalı satar. */
 export function alisCarpan(s: GameState, loncaUyesi: boolean): number {
   const y = sonra(s); const kayit = !!y && var_(s.story.flags, "kanit_1_dogru");
   return (loncaUyesi || kayit ? 0.9 : 1) * (y === "yay" && !kayit ? 1.15 : 1);
@@ -48,8 +48,8 @@ export function finalOzet(s: GameState): string | undefined {
   if (y === "hesap") out.push(_t("Kendi hesabın: kurtlar dağa döndü. Fazladan kurt artık yalnız tehlikeli borçta gelir."));
   if (y === "yay") out.push(_t("Herkese yay: büyünün yazdığı borç yarıya indi."));
   if (var_(f, "kanit_1_dogru")) out.push(_t("Lonca'nın kayıtları açığa çıktı: pazarda alış %10 ucuz."));
-  else if (y === "yay") out.push(_t("Lonca yasak rünü unutmadı: pazarda alış %15 pahalı."));
-  if (var_(f, "kanit_2_dogru")) out.push(_t("Okulun çocukları DÖN'ü öğrendi: borç her gün biraz daha hızlı eriyor."));
+  else if (y === "yay") out.push(_t("Lonca yasak bağı unutmadı: pazarda alış %15 pahalı."));
+  if (var_(f, "kanit_2_dogru")) out.push(_t("Okulun çocukları ısıyı geri vermeyi öğrendi: borç her gün biraz daha hızlı eriyor."));
   if (var_(f, "kanit_3_dogru")) out.push(_t("Ardıç annemin sayfalarını dinledi: Kül Ana ile dostluk arttı."));
   return out.join(" ");
 }

@@ -28,14 +28,18 @@ export const EXTRA_SPELLS: Spell[] = [
   { id: "olculmez", name: _t("Ölçülmez"), mastery: "simsek_buyu", minMastery: 0, manaCost: 40, castTime: 2.6, range: 30, area: 10, damage: 45, duration: 0, focusNeed: 28,
     effect: _t("Bütün elementler aynı anda çıkar: yakar, dondurur, sersemletir, sıçrar. Nasıl çalıştığı ölçülemiyor."),
     sources: [{ id: "el_ates", amount: 1 }, { id: "el_su", amount: 1 }, { id: "el_toprak", amount: 1 }, { id: "el_hava", amount: 1 }, { id: "el_simsek", amount: 1 }] },
+  // 10. Ahd (docs/onuncu-ahit.md): işaretini oyuncu kendisi çizer (engine/onuncu.ts KENDI_RUN). Bedelsiz; gücü yavrular büyüdükçe artar.
+  { id: "yavrular", name: _t("Yavrular"), mastery: "irade", minMastery: 0, manaCost: 0, castTime: 1.6, range: 25, area: 5, damage: 30, duration: 0, focusNeed: 14,
+    effect: _t("İrbis Ana'nın yavruları gelir; her biri kendi elementiyle saldırır, ikisi birlikte gelince büyüleri birleşir."), sources: [{ id: "kendi_run", amount: 1 }] },
 ];
 /** Büyü → onu öğreten kadim eşya. */
 export const RELIC_SPELLS: Record<string, string> = { sarmasik: "ardic_koku", karga_surusu: "kara_tuy", yer_kiliclari: "pasli_kabza",
-  gol_uyanisi: "gol_tasi", suru_hucumu: "kurt_disi", firtina_yagmuru: "gok_civisi", dagin_ofkesi: "dag_yuregi", ahdin_alevi: "ilk_kor", kis_ninnisi: "ilgin_sac_teli", olculmez: "bos_sayfa" };
+  gol_uyanisi: "gol_tasi", suru_hucumu: "kurt_disi", firtina_yagmuru: "gok_civisi", dagin_ofkesi: "dag_yuregi", ahdin_alevi: "ilk_kor", kis_ninnisi: "ilgin_sac_teli", olculmez: "bos_sayfa", yavrular: "annenin_gozyasi" };
 /** Kadim büyülerin nöbet ve harabe karşılığı (tür, hasar çarpanı, yarıçap, dolma süresi). İki sahne de buradan okur. */
 export const KADIM_KIND: Record<string, { kind: BuyuTuru; mul: number; r: number; cd: number }> = {
   sarmasik: { kind: "sarmasik", mul: 0.6, r: 18, cd: 14 }, karga_surusu: { kind: "karga", mul: 0.5, r: 26, cd: 20 }, yer_kiliclari: { kind: "kilic", mul: 4, r: 5, cd: 16 },
   gol_uyanisi: { kind: "su", mul: 3.2, r: 16, cd: 16 }, suru_hucumu: { kind: "ruzgar", mul: 3.5, r: 20, cd: 18 }, firtina_yagmuru: { kind: "simsek", mul: 5, r: 22, cd: 24 },
   dagin_ofkesi: { kind: "ates", mul: 5, r: 16, cd: 20 }, ahdin_alevi: { kind: "ates", mul: 6, r: 22, cd: 26 }, kis_ninnisi: { kind: "buz", mul: 1.5, r: 26, cd: 22 },
   olculmez: { kind: "simsek", mul: 6.5, r: 24, cd: 30 },
+  yavrular: { kind: "kaya", mul: 3, r: 18, cd: 20 },   // nöbet ve harabe her atışta yavruların parçalarını ayrı ayrı salar (engine/onuncu.ts yavruPlan)
 };

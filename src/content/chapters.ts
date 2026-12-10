@@ -71,6 +71,24 @@ export const CHAPTER_ENEMIES: Record<string, EnemyDef> = {
   sungur: { id: "sungur", name: _t("Vezir Sungur"), ...HUMAN, hp: 95, damage: [7, 12], move: 3, evasion: 18, accuracy: 74, armor: 3, scale: 1.15, tint: "hue-rotate(250deg) saturate(.6) brightness(.9)",
     words: { one: _t("Vezir Sungur"), pl: _t("Sungur'un muhafızları"), rest: _t("ocağın başında"), hunt: _t("seni bekliyor"), den: _t("ocağa") },
     desc: _t("Kralın gölgesi. Büyük Ocak'ı annenle birlikte kurdu; yangından sonra suçu Ölçerlere yükledi. Bir kış daha kimse donmasın istiyor; bedelini kimin ödeyeceği umurunda değil.") },
+  // 10. Ahd (content/onuncu-ahit.ts): İrbis Ana zayıf noktalarını yalnız yenilgilerle ele verir (engine/onuncu.ts IRBIS_IZ sırası).
+  irbis: { id: "irbis", name: _t("Karakoncolos"), species: "hayvan", hp: 150, damage: [7, 13], move: 5, evasion: 22, accuracy: 78, armor: 2, scale: 1.55, tint: "brightness(1.45) saturate(.2)",
+    words: { one: _t("Karakoncolos"), pl: _t("Karakoncolos"), rest: _t("ahırların arasında dolanıyor"), hunt: _t("kapı kapı ahırları yokluyor"), den: _t("ahırlara") },
+    desc: _t("Köylülerin Karakoncolos dediği, kış geceleri ahırları yoklayan kocaman, gümüş tüylü bir yırtıcı. Hayvanlara dokunmuyor; bir şey arıyor."),
+    weakPoints: [
+      { id: "sag_on_ayak", name: _t("Sağ ön ayak (topal)"), need: { analiz: 60 }, critBonus: 8, effect: "slow", at: [0.3, 0.8], artAt: [0.28, 0.76] },
+      { id: "gogus", name: _t("Göğüs (kükremeden önce açılır)"), need: { analiz: 60 }, critBonus: 16, at: [0.32, 0.55], artAt: [0.3, 0.55] },
+      { id: "ense_oku", name: _t("Ensedeki ok ucu"), need: { analiz: 60 }, critBonus: 12, effect: "bleed", at: [0.4, 0.32], artAt: [0.4, 0.35] },
+      { id: "sol_goz", name: _t("Sol göz"), need: { analiz: 60 }, critBonus: 20, at: [0.12, 0.4], artAt: [0.08, 0.38] },
+    ] },
+  avci: { id: "avci", name: _t("Avcı"), ...HUMAN, hp: 22, damage: [3, 7], move: 3, evasion: 16, accuracy: 64, armor: 1, tint: "hue-rotate(60deg) saturate(.6) brightness(.8)",
+    words: { one: _t("bir avcı"), pl: _t("avcılar"), rest: _t("ahırın dibinde bekliyor"), hunt: _t("yayları gergin"), den: _t("ahıra") },
+    desc: _t("Ardıçtepe'nin avcıları. Yavruları kafese koyup ovaya satacaklardı; kürkü değerli, dişi daha değerli.") },
+  avcibasi: { id: "avcibasi", name: _t("Avcı Bayram"), ...HUMAN, hp: 60, damage: [5, 10], move: 3, evasion: 18, accuracy: 70, armor: 3, scale: 1.12, tint: "hue-rotate(40deg) saturate(.5) brightness(.75)",
+    words: { one: _t("Avcı Bayram"), pl: _t("Bayram'ın avcıları"), rest: _t("ahırın başında"), hunt: _t("seni bekliyor"), den: _t("ahıra") },
+    desc: _t("Köyün en iyi avcısı. Yavruları o yakaladı; anasının ensesindeki ok onun okuydu.") },
+  koylu: { id: "koylu", name: _t("Köylü"), ...HUMAN, weakPoints: [], hp: 16, damage: [2, 5], move: 3, evasion: 10, accuracy: 55, armor: 0, tint: "sepia(.5) brightness(.95)",
+    desc: _t("Ardıçtepe'nin köylüleri: dirgen, tırpan, meşale.") },
 };
 // kurt zayıf noktaları kar kurduna da geçer (aynı anatomi)
 

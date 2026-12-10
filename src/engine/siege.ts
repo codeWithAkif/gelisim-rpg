@@ -17,6 +17,7 @@ import { spellOptions, SPELL_FX } from "./magic";
 import { spellSequence } from "./synthesis";
 import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, type WPt } from "./spellfx";
 import { Rng } from "./rng";
+import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc } from "./onuncu";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
 import { weaponSet, totalArmor, hasBow } from "./gear";
 import { config } from "./config";
@@ -49,6 +50,7 @@ export type SiegeFx =
   | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 
 export interface Siege {
+  yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
   donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
@@ -215,6 +217,15 @@ export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: n
 
 export function cast(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y: number, thrown = false): boolean {
   const sp = pay(cfg, s, sg, id); if (!sp) return false;
+  if (id === YAVRU_ID) {   // 10. Ahd: gelen her yavrunun parçası kendi türüyle aynı noktaya (engine/onuncu.ts)
+    const plan = yavruPlan(yavruSeviye(s), sg.seed + sg.stats.casts * 7919); const guc = yavruGuc(s);
+    sg.fx.push({ k: "combo", tag: plan.ad, x, y });
+    for (const pc of plan.parcalar) {
+      castCore(cfg, s, sg, "yv_" + pc.kind, x, y, false, { ...sp, dmg: sp.dmg * pc.mul * guc }, 1);   // su parçası (fırtına) SPELL_FX.yv_su ile düşmanları ortaya çeker
+    }
+    if (plan.yuksel) { sg.yuksek = YUKSEL.sn; sg.fx.push({ k: "combo", tag: _t("Kaya sütunu!"), x: CX, y: CY }); }
+    return true;
+  }
   const fx = SPELL_FX[id] ?? {};
   // büyü gelişimi (engine/buyugelisim.ts): top büyüleri art arda ikinci kez çıkar; ikincisi en yakın başka düşmana gidebilir
   if (!fx.wall && !fx.chain && spellAim(id) !== "at") {
@@ -267,7 +278,8 @@ function castCore(cfg: Config, s: GameState, sg: Siege, id: string, x: number, y
     if (fx.stun) f.stunT = Math.max(f.stunT, fx.stun * 1.2 * ek);
     if (fx.ignite && !quenched.has(f)) ignite(f, Math.max(2, Math.round(sp.dmg * 0.15)));   // hayvanlar ateşten ürküp KACIS.urkmus canda kaçar; ıslağa ateş buhar olur
     // su iter (vurduğu yerden), rüzgâr savurur (senden uzağa); ikisi de alanın içinde kalır
-    if (fx.push && f.hp > 0) { const [px, py] = kind === "ruzgar" ? itilmis(f.x, f.y, CX, CY, ITME * fx.push) : itilmis(f.x, f.y, x, y, ITME * fx.push); f.x = Math.max(2, Math.min(ARENA.w - 2, px)); f.y = Math.max(2, Math.min(ARENA.h - 2, py)); }
+    if (fx.push && f.hp > 0) { const pd = fx.push < 0 ? -Math.min(ITME * -fx.push, Math.hypot(f.x - x, f.y - y) * 0.8) : ITME * fx.push;   // eksi itme: ortaya çeker (fırtına)
+      const [px, py] = kind === "ruzgar" ? itilmis(f.x, f.y, CX, CY, pd) : itilmis(f.x, f.y, x, y, pd); f.x = Math.max(2, Math.min(ARENA.w - 2, px)); f.y = Math.max(2, Math.min(ARENA.h - 2, py)); }
   }
   const cf = sg.fx.find(e => e.k === "cast" && e.spell === id && e.x === x && e.y === y) as Extract<SiegeFx, { k: "cast" }> | undefined;
   const bs = boltStyle(cfg, id);
@@ -292,6 +304,7 @@ function damage(sg: Siege, f: Foe, dmg: number, by: "ok" | "kilic" | "buyu" | "k
 export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   if (sg.phase !== "fight") return;
   dt = Math.min(dt, 0.1); sg.time += dt;
+  if ((sg.yuksek ?? 0) > 0) sg.yuksek = Math.max(0, sg.yuksek! - dt);
   const rng = new Rng(sg.seed + Math.floor(sg.time * 60));
   // gelişmiş büyünün art arda ikinci atışı (bedeli ilkinde ödendi)
   for (const e of sg.echo) { e.t -= dt; if (e.t <= 0) { const sp = siegeSpells(cfg, { ...s, mana: 999 } as GameState, sg).find(q => q.id === e.id); if (sp) castCore(cfg, s, sg, e.id, e.x, e.y, e.thrown, sp, e.mul); } }
@@ -336,7 +349,8 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
     // köpek önündeyse onunla dövüşür
     const pet = sg.pet && !sg.pet.down && Math.hypot(sg.pet.x - f.x, sg.pet.y - f.y) < f.r + 3.5 ? sg.pet : null;
     if (L <= PLAYER_R + f.r) {
-      if (f.atkCd <= 0) {
+      if (f.atkCd <= 0 && (sg.yuksek ?? 0) > 0) f.atkCd = 0.6;   // kaya sütununun üstündesin: dişleri sana ulaşmıyor
+      else if (f.atkCd <= 0) {
         // sürü: yanındaki her kurt isabeti artırır (biri oyalar, öbürü ısırır); kurdun hasarı da can gibi zorlukla büyür
         const d = ENEMIES[f.def]; const dodge = 8 + ((s.attrs.refleks?.level ?? 10) - 10) * 1.2;
         const yanda = f.human ? 0 : sg.foes.filter(o => o !== f && o.hp > 0 && !o.human && Math.hypot(o.x - CX, o.y - CY) <= PLAYER_R + o.r + 1).length;

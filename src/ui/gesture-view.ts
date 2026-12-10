@@ -442,3 +442,39 @@ export function bowPrompt(host: HTMLElement, o: { foe?: string; range: number; w
     requestAnimationFrame(draw);
   });
 }
+
+/* ---------- 10. Ahd: kendi rününü çiz ---------- */
+/** Boş bir defter sayfası: oyuncu kendi şeklini üç kez çizer. denetle üç çizimi tartar; tutarlıysa şablon döner, değilse yeniden. Vazgeçilirse null. */
+export function kendiRunPrompt(host: HTMLElement, denetle: (cizimler: P[][]) => { ok: true; sablon: [number, number][] } | { ok: false; neden: string }): Promise<[number, number][] | null> {
+  return new Promise(resolve => {
+    const [W, H] = stageSize(host, 1);
+    const L = layer(host, "rune", _t("Kendi rününü çiz"), W, H);
+    const lbl = L.el.querySelector<HTMLElement>(".qt-label")!;
+    const res = L.el.querySelector<HTMLElement>(".qt-result")!;
+    const row = document.createElement("div"); row.className = "row cast-row";
+    row.innerHTML = `<button class="btn small" data-c="sil">${_t("Baştan")}</button><button class="btn small" data-c="vazgec">${_t("Sonra çizerim")}</button>`; L.box.after(row);
+    const tip = document.createElement("div"); tip.className = "gx-tip"; tip.textContent = _t("Tek çizgiyle, aklında tutabileceğin bir şekil. Aynı şekli üç kez, aynı yönde çiz."); lbl.after(tip);
+    let cizimler: P[][] = []; let trail: P[] = []; let done = false;
+    const draw = () => {
+      if (done) return; const g = L.g; g.clearRect(0, 0, W, H);
+      cizimler.forEach(c => inkTrail(g, c, L.blue, 0.35));
+      if (trail.length) inkTrail(g, trail, L.ink);
+      requestAnimationFrame(draw);
+    };
+    const bitir = (v: [number, number][] | null) => { if (done) return; done = true; void L.close(v ? 900 : 200).then(() => resolve(v)); };
+    const say = () => { lbl.textContent = _t`Kendi rününü çiz: ${cizimler.length + 1}/3`; };
+    track(L.cv, pts => { trail = pts; if (pts.length % 5 === 0) sfx("draw"); }, pts => {
+      trail = []; cizimler.push(pts); sfx("spark");
+      if (cizimler.length < 3) { say(); return; }
+      const r = denetle(cizimler);
+      if (r.ok) { res.textContent = _t("Rün tuttu. Bu işaret artık senin."); res.dataset.q = "1"; sfx("perfect"); buzz("medium"); bitir(r.sablon); return; }
+      res.textContent = r.neden; res.dataset.q = "0"; sfx("bad"); cizimler = []; say();
+    });
+    row.addEventListener("click", e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>("[data-c]"); if (!b) return; e.stopPropagation();
+      if (b.dataset.c === "sil") { cizimler = []; res.textContent = ""; say(); sfx("tap"); }
+      if (b.dataset.c === "vazgec") bitir(null);
+    });
+    say(); requestAnimationFrame(draw);
+  });
+}

@@ -44,6 +44,8 @@ import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art"
 import { RELICS } from "../content/relics";
 import { AHITLER } from "../content/ahitler";
 import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
+import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
+import { ilkAhitTamam } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
 import { COLLECTIBLES, COLL_KIND_NAMES, type CollKind } from "../content/explore";
@@ -144,9 +146,30 @@ export function nextCard(s: GameState): string {
 
 /* ---------------- Defter (bilgi) ---------------- */
 /** Defterin Ahitler sayfası: ilk Ölçer Temür'ün ahitleri. Bulunan eşyanın büyüsü, kullanılınca çağrısı, öğrenilince karşı tarafı ve sözü. */
+/** 10. Ahd satırı: oyuncunun kendi ahdi (engine/onuncu.ts). Kefaret ve rün bekleyen adımın düğmesi burada da durur. */
+function onuncuSatir(cfg: Config, s: GameState): string {
+  const bitti = (q: string) => (s.quests[q]?.count ?? 0) > 0;
+  const zayif = (s.journal.irbis ?? []).length;
+  let ic: string;
+  if (s.kendiRun?.length) {
+    const pts = s.kendiRun.map(([x, y]) => `${(3 + x * 34).toFixed(1)},${(3 + y * 34).toFixed(1)}`).join(" ");
+    const sv = yavruSeviye(s);
+    ic = `<p class="hand blue" style="margin:0">${esc(_t("İrbis Ana"))}: “${esc(_t("Yavrularıma bak. Onlar da sana bakacak."))}”</p>
+      <div class="row" style="gap:10px;align-items:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-label="${esc(_t("Kendi rünün"))}"><polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <p class="tiny" style="margin:0">${esc(_t`Yavrular ${yavruBoy(s)}; büyünün gücü ×${yavruGuc(s).toFixed(2)}. Aynı anda ${sv} yavru gelir.`)}</p></div>
+      <p class="tiny muted" style="margin:0">${YAVRULAR.map(y => esc(`${y.ad} (${y.el})`)).join(" · ")}</p>`;
+  } else if (bitti(AH10.ahit)) ic = `<p class="hand" style="margin:0">${esc(_t("Defterin boş sayfası bekliyor: rünü sen çizeceksin."))}</p><button class="btn small primary" data-act="ah10-run">${esc(_t("Rününü çiz"))}</button>`;
+  else if (bitti(AH10.avci) && s.story.flags.ah_on_kefaret === undefined) ic = `<p class="hand" style="margin:0">${esc(_t("En küçük yavru ölüyor. Bir kadim eşya onu tutabilir."))}</p><button class="btn small primary" data-act="ah10-kefaret">${esc(_t("Bir eşya ver"))}</button>`;
+  else if (bitti(AH10.irbis)) ic = `<p class="hand" style="margin:0">${esc(_t("Karakoncolos bir anneymiş. Yavruları hâlâ bir yerde."))}</p>`;
+  else ic = `<p class="hand" style="margin:0">${esc(_t`Ardıçtepe'de Karakoncolos. Bildiğin zayıf noktaları: ${zayif}/${IRBIS_IZ.length}.`)}</p>${(s.journal.irbis ?? []).map(id => `<p class="tiny" style="margin:0">· ${esc(IRBIS_IPUCU[IRBIS_IZ.indexOf(id as typeof IRBIS_IZ[number])] ?? "")}</p>`).join("")}`;
+  return `<div class="page-sheet" style="border-left-color:#3A5E7A"><div class="ttl">${esc(_t("10. Ahd"))} · <span class="tiny">${esc(cfg.spell.get("yavrular")?.name ?? "")}</span></div>${ic}</div>`;
+}
 function ahitlerPage(cfg: Config, s: GameState): string {
   const say = ahitSayac(s);
-  const satir = AHITLER.filter(a => !a.bosSayfa || ahitBulundu(s, a)).map(a => {
+  const satir = AHITLER.filter(a => (!a.bosSayfa || ahitBulundu(s, a)) && (!a.kendi || ilkAhitTamam(s))).map(a => {
+    if (a.kendi) return onuncuSatir(cfg, s);
+    const ver = kefaretEsya(s);
+    if (ver === a.nisan) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand muted tiny" style="margin:0">${esc(_t("Kefaret: bir yavru için sözünü son kez tuttu ve sustu."))}</p><p class="tiny muted" style="margin:0">${esc(KEFARET_VEDA[a.nisan]?.[1] ?? "")}</p></div>`;
     if (!ahitBulundu(s, a)) return `<div class="page-sheet ahit-yok"><div class="ttl">?</div><p class="muted tiny" style="margin:0">${_t("Bu sayfa boş; ahdin nişanı henüz bulunmadı.")}</p></div>`;
     const buyu = esc(cfg.spell.get(a.buyu)?.name ?? a.buyu);
     if (a.bosSayfa) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${_t("Karşı tarafı yazılmamış bir ahit. Mürekkebi hâlâ ıslak.")}</p><p class="tiny" style="margin:0">${buyu}</p><p class="hand red" style="margin:0">${_t("Hâlâ yazıyor mu acaba?")}</p></div>`;

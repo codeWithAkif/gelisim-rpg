@@ -35,7 +35,7 @@ test("bütün ahitler sırayla bulunur, kullanılır, öğrenilir ve büyüyü g
   const s = newGame(cfg, 21); s.introDone = true;
   s.story.reached = ["kivilcim", "ates_kurt", "k_varis", "k_defter", "a_gecit", "a_iceride", "a_koy", "d_kul", "d_bahar", "e_sonra"];
   advanceStory(s);
-  for (const a of AHITLER.filter(a => !a.bosSayfa)) {
+  for (const a of AHITLER.filter(a => !a.bosSayfa && !a.kendi)) {
     finish(s, `ah_${a.id}_bul`);
     expect(s.relics, a.id).toContain(a.nisan);
     // Kullanmadan hikâye açılmaz.

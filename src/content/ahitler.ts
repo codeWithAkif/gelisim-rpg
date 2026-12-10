@@ -19,6 +19,7 @@ export interface Ahit {
   karsi: string;          // ahdin karşı tarafı (defterde hikâye bitince yazılır)
   ani: string;            // defterde tek satırlık anı
   bosSayfa?: boolean;     // sayaca girmez: karşı tarafı yazılmamış ahit
+  kendi?: boolean;        // sayaca girmez: oyuncunun kendi ahdi (10. Ahd, content/onuncu-ahit.ts)
 }
 export const AHITLER: Ahit[] = [
   { id: "tuy", ad: _t("Kara tüy"), nisan: "kara_tuy", buyu: "karga_surusu", son: "ah_tuy_3", tur: "karga", karsi: _t("Kargalar"), ani: _t("Gözümüz senin gözün.") },
@@ -30,6 +31,7 @@ export const AHITLER: Ahit[] = [
   { id: "dag", ad: _t("Dağ yüreği"), nisan: "dag_yuregi", buyu: "dagin_ofkesi", son: "ah_dag_3", karsi: _t("Dağ"), ani: _t("Ölçtün, ama kurtaramadın.") },
   { id: "kor", ad: _t("İlk kor"), nisan: "ilk_kor", buyu: "ahdin_alevi", son: "ah_kor_3", karsi: _t("Ateş"), ani: _t("Yalnızca sana verileni yak.") },
   { id: "sac", ad: _t("Ilgın'ın saç teli"), nisan: "ilgin_sac_teli", buyu: "kis_ninnisi", son: "ah_sac_2", karsi: _t("Kış"), ani: _t("Susarsa Kış uyanacaktı.") },
+  { id: "on", ad: _t("Annenin gözyaşı"), nisan: "annenin_gozyasi", buyu: "yavrular", son: "ah_on_ahit", karsi: _t("İrbis Ana"), ani: _t("Yavrularıma bak. Onlar da sana bakacak."), kendi: true },
   { id: "bos", ad: _t("Boş sayfa"), nisan: "bos_sayfa", buyu: "olculmez", son: "ah_bos", karsi: _t("Yazılmamış"), ani: _t("Hâlâ yazıyor mu acaba?"), bosSayfa: true },
 ];
 
@@ -837,6 +839,7 @@ const SAHNE_3: [string, Scene][] = [
     m(_t("Duvara dokunduğum anda şarkı bir an, yalnızca bir an, durdu. Kuzeyde bir yerde buz çatırdadı.")),
     m(_t("Sonra şarkı yeniden başladı; ama bu kez bir notası değişmişti, sanki biri, çok uzakta, bir an başını çevirip birini görmüştü.")),
     m(_t("Ilgın'ı kurtaramazdım. Bu kışta kimse kurtaramazdı. Kış ninnisi, onun ninnisiydi; her şeyi yavaşlatıp uyutan.")),
+    m(_t("Şarkısı inceydi; Ocak her kış ateşe verilmeyeni yaktırdıkça biraz daha inceliyordu. Uzayan kış, bozulan ahit, susmaya yüz tutan bir ses: hepsi aynı hesaptı.")),
   ]),
 
   /* ---- Boş sayfa ---- */

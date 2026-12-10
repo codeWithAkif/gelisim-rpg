@@ -27,6 +27,6 @@ export function tamamTurler(s: GameState): string[] {
 }
 /** Defterin Ahitler sayfası: bulunan ve tamamlanan sayısı. */
 export function ahitSayac(s: GameState): { bulunan: number; tamam: number; toplam: number } {
-  const say = AHITLER.filter(a => !a.bosSayfa);
+  const say = AHITLER.filter(a => !a.bosSayfa && !a.kendi);
   return { bulunan: say.filter(a => ahitBulundu(s, a)).length, tamam: say.filter(a => ahitTamam(s, a)).length, toplam: say.length };
 }

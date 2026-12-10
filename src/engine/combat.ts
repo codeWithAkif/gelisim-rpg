@@ -7,6 +7,7 @@ import { _t, basHarf } from "../i18n";
 import { zorlukOlcek, gucCarpan, suruIsabet, KANAMA, ARKADAN, kanamaPayi, zirhliIsirik } from "./curve";
 import { yaraCarpan } from "./yol";
 import { yeniAg, type BagAg } from "./bag";
+import { GOREV, IRBIS, KOYLU_ORAN, KOYLU_SAYI, YUKSEL } from "./onuncu";
 import { borcKurtVar } from "./borc";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
@@ -73,6 +74,8 @@ export interface Battle {
   torch: { has: boolean; thrown: boolean };
   flock: XY;
   questId?: string;
+  yuksek?: number;   // 10. Ahd: toprak yavrusunun kaya sütunu; kalan tur (yakın dövüşçü ulaşamaz, menzil ve isabet artar)
+  koylu?: boolean;   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
 }
 
 /* ---------- altıgen geometri (odd-r ofset) ---------- */
@@ -285,6 +288,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
     stats: { attacks: 0, hits: 0, crits: 0, observed: 0, dmgTaken: 0, moves: 0, casts: 0, castMastery: {}, ambushes: 0, pushes: 0 }, questId,
     fire: {}, walls: {}, traps, trapInfo, torch: { has: plan.torch, thrown: false }, flock: m.flock, firstStrike: !!plan.surprise,
   };
+  if (questId === GOREV.avci) koyluEkle(b, KOYLU_SAYI);   // avcılara karşı köy baştan yanında
   startPlayerTurn(cfg, s, b);
   const W = foeWords(enemyIds);
   const opening = plan.surprise ? _t`Sürünerek yanına kadar geldin; ${W.pl} seni fark etmedi. İlk vuruşun iki kat.` : plan.ambushed ? _t`${cap(W.one)} yolunu kesti; gözünü senden ayırmıyor.` : night ? _t`Gece; ${W.pl} ${W.hunt}.` : _t`Gündüz; ${W.pl} ${W.rest}, seni fark etmediler.`;
@@ -636,6 +640,21 @@ export function tickEnvironment(b: Battle, rng: Rng): string[] {
   return out;
 }
 
+/** 10. Ahd: Ardıçtepe köylüleri (dirgen, meşale) oyuncunun yanına müttefik olarak gelir. */
+export function koyluEkle(b: Battle, n: number): number {
+  const p = player(b); let k = 0;
+  const bos = (x: number, y: number) => inside(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks && !b.units.some(u => u.hp > 0 && !u.fled && u.x === x && u.y === y);
+  const yerler: XY[] = [...neighbors(b, p.x, p.y), ...neighbors(b, p.x, p.y).flatMap(([x, y]) => neighbors(b, x, y))].filter(([x, y]) => bos(x, y));
+  for (const [x, y] of yerler) { if (k >= n) break; if (!bos(x, y)) continue; const d = ENEMIES.koylu; b.units.push({ uid: "k" + (b.units.length + k), side: "ally", def: "koylu", name: d.name, x, y, hp: d.hp, maxHp: d.hp, moveLeft: 0, acted: false, slowed: 0 }); k++; }
+  b.koylu = true; return k;
+}
+/** İrbis'i tek başına yarı cana indirdiysen köy kapılarını açar (bir kez). */
+function koyluKatilir(s: GameState, b: Battle): string | null {
+  if (b.questId !== GOREV.irbis || b.koylu) return null;
+  const e = enemies(b).find(u => u.def === IRBIS); if (!e || e.hp > e.maxHp * KOYLU_ORAN) return null;
+  koyluEkle(b, KOYLU_SAYI); s.story.flags.ah_on_yari ??= s.day;
+  return _t("Kapılar açıldı: Ardıçtepe'nin köylüleri dirgen ve meşaleyle koşarak geldi. Onu yarı yarıya sen indirmiştin; artık yalnız değilsin.");
+}
 function checkEnd(b: Battle) {
   if (player(b).hp <= 0) b.phase = "lost";
   else if (enemies(b).length === 0) b.phase = "won";
@@ -673,6 +692,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
   b.phase = "enemy"; const rng = new Rng(b.seed); const p = player(b);
   const out: string[] = tickEnvironment(b, rng);
   out.push(...suruyeDonus(b));
+  { const k = koyluKatilir(s, b); if (k) out.push(k); }
   if ((p.kanama ?? 0) > 0 && p.hp > 0) { p.kanama!--; p.hp = Math.max(0, p.hp - 1); b.stats.dmgTaken += 1; b.events.push({ k: "burn", uid: p.uid, dmg: 1, kan: true }); out.push(_t("Yaran kanıyor: 1 can.")); }
   checkEnd(b);
   if (b.phase === "enemy") { allyTurn(cfg, s, b, rng, out); checkEnd(b); if ((b.phase as Battle["phase"]) === "won") { b.seed = rng.seed; out.forEach(t => b.log.unshift(t)); return out; } }
@@ -714,6 +734,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
     if ((e.wet ?? 0) > 0) e.wet!--;
     if ((e.rooted ?? 0) > 0) e.rooted!--;
     const blind = (e.blind ?? 0) > 0; if (blind) e.blind!--;
+    if (e.alert && dist(e.x, e.y, p.x, p.y) === 1 && (b.yuksek ?? 0) > 0) { out.push(_t`${e.name} kaya sütununa atıldı ama sana ulaşamadı.`); continue; }
     if (e.alert && dist(e.x, e.y, p.x, p.y) === 1) {
       const ctx = ctxAt(cfg, s, b, p, d.species);
       const dodge = derived(cfg, s, "kacinma", ctx).value + totalDodge(s);
@@ -748,6 +769,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
     }
   }
   b.seed = rng.seed; out.forEach(t => b.log.unshift(t)); b.dodgeQ = undefined;
+  if ((b.yuksek ?? 0) > 0) b.yuksek!--;
   b.turn++; checkEnd(b);
   if (b.phase === "enemy") startPlayerTurn(cfg, s, b);
   return out;
@@ -774,7 +796,8 @@ function allyTurn(cfg: Config, s: GameState, b: Battle, rng: Rng, out: string[])
     const d = ENEMIES[e.def!];
     const hit = rng.chance(Math.max(15, Math.min(90, hs ? hs.accuracy - d.evasion : 55 + bond / 4 - d.evasion)));
     let dmg = 0;
-    if (hit && hs) { dmg = Math.max(1, rng.int(hs.dmg[0], hs.dmg[1]) - d.armor); e.hp = Math.max(0, e.hp - dmg); e.alert = true; out.push(_t`${a.name} vurdu: ${e.name}, ${dmg} hasar.` + moraleCheck(b, e)); }
+    if (hit && a.def === "koylu") { dmg = Math.max(1, rng.int(2, 5) - d.armor); e.hp = Math.max(0, e.hp - dmg); e.alert = true; out.push(_t`${a.name} dirgenle vurdu: ${e.name}, ${dmg} hasar.` + moraleCheck(b, e)); }
+    else if (hit && hs) { dmg = Math.max(1, rng.int(hs.dmg[0], hs.dmg[1]) - d.armor); e.hp = Math.max(0, e.hp - dmg); e.alert = true; out.push(_t`${a.name} vurdu: ${e.name}, ${dmg} hasar.` + moraleCheck(b, e)); }
     else if (hit) { dmg = Math.max(1, Math.round((rng.int(2, 4) + Math.floor(bond / 30)) * petMul(s))); e.hp = Math.max(0, e.hp - dmg); e.alert = true; b.stats.petHits = (b.stats.petHits ?? 0) + 1; out.push(_t`${a.name} ısırdı: ${e.name}, ${dmg} hasar.` + moraleCheck(b, e)); }
     else out.push(hs ? _t`${a.name} ıskaladı.` : _t`${a.name} havladı, ${e.name} geri sıçradı.`);
     b.events.push({ k: "attack", uid: a.uid, target: e.uid, hit, crit: false, dmg });
@@ -791,11 +814,12 @@ export function previewShot(cfg: Config, s: GameState, b: Battle, target: Unit):
   const base = { hit: 0, crit: 0, dmg: [0, 0] as [number, number], range: d };
   if (!hasBow(s)) return { ok: false, reason: _t("Yayın yok"), ...base };
   if (!(s.inventory.ok ?? 0)) return { ok: false, reason: _t("Okun kalmadı"), ...base };
-  if (d > BOW_RANGE) return { ok: false, reason: _t("Menzil dışı"), ...base };
+  const yuk = (b.yuksek ?? 0) > 0;   // kaya sütununun üstünden daha uzağa, daha iyi nişan
+  if (d > BOW_RANGE + (yuk ? YUKSEL.menzilHex : 0)) return { ok: false, reason: _t("Menzil dışı"), ...base };
   if (!visible(cfg, s, b, target)) return { ok: false, reason: _t("Göremiyorsun"), ...base };
   if (p.acted) return { ok: false, reason: _t("Bu tur hamle yaptın"), ...base };
   const ed = ENEMIES[target.def!];
-  const hit = Math.max(5, Math.min(92, 38 + okc * 1.3 + (gor - 10) * 0.5 - (d - 1) * 6 - ed.evasion * 0.6 - (b.weather === "yagmur" ? 10 : 0) - b.wind.strength * 4 - (b.night && !b.torch.has ? 15 : 0)));
+  const hit = Math.max(5, Math.min(92, 38 + okc * 1.3 + (gor - 10) * 0.5 - (d - 1) * 6 - ed.evasion * 0.6 - (b.weather === "yagmur" ? 10 : 0) - b.wind.strength * 4 - (b.night && !b.torch.has ? 15 : 0) + (yuk ? YUKSEL.isabet : 0)));
   const crit = Math.max(0, Math.min(60, 4 + okc * 0.6));
   const lo = 4 + Math.floor(okc / 10), hi = 7 + Math.floor(okc / 8);
   return { ok: true, hit, crit, dmg: [Math.max(1, lo - ed.armor), Math.max(1, hi - ed.armor)], range: d };

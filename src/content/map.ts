@@ -23,6 +23,8 @@ export const PLACES: Place[] = [
   { id: "nuri_evi", name: _t("Nuri'nin evi"), x: 463, y: 727, region: "taspinar", icon: "ev", desc: _t("Derenin yanında, pencereleri büyük bir ev. İçeriden yağlı boya kokusu gelir.") },
   { id: "dere", name: _t("Dere kenarı"), x: 463, y: 772, region: "taspinar", icon: "dere", desc: _t("Soğuk, berrak bir dere. Yüzmek için derin bir göl yeri var.") },
   { id: "koru", name: _t("Meşe korusu"), x: 543, y: 597, region: "taspinar", icon: "koru", desc: _t("Sık meşeler, devrik kütükler. Odun kesmek ve avlanmak için.") },
+  // 10. Ahd (content/onuncu-ahit.ts): yaylanın öbür yanı; ilk ahit tamamlanınca açılır
+  { id: "ardictepe", name: _t("Ardıçtepe"), x: 398, y: 526, region: "taspinar", icon: "ev", unlock: "ah_on_soylenti", desc: _t("Yaylanın öbür yanında on beş hanelik bir köy. Ardıçlar arasında taş evler; geceleri kapılar üç kez sürgülenir.") },
 ];
 
 export interface Road { a: string; b: string; pts: [number, number][]; kind?: "patika" | "yol" }
@@ -35,6 +37,7 @@ export const ROADS: Road[] = [
   { a: "yayla", b: "zehra_evi", kind: "patika", pts: via("yayla", "zehra_evi") },
   { a: "zehra_evi", b: "koy_meydani", kind: "patika", pts: via("zehra_evi", "koy_meydani") },
   { a: "yayla", b: "koru", kind: "patika", pts: via("yayla", "koru") },
+  { a: "yayla", b: "ardictepe", kind: "patika", pts: via("yayla", "ardictepe") },
   { a: "koru", b: "demirhane", kind: "patika", pts: via("koru", "demirhane") },
   { a: "koy_meydani", b: "demirhane", kind: "yol", pts: via("koy_meydani", "demirhane") },
   { a: "koy_meydani", b: "nuri_evi", kind: "yol", pts: via("koy_meydani", "nuri_evi") },

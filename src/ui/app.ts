@@ -80,6 +80,9 @@ import { currentChapter } from "../engine/story";
 import { advanceStory } from "../engine/story";
 import { newUnlocks } from "../engine/unlocks";
 import { playScene } from "./scene-view";
+import { kendiRunPrompt } from "./gesture-view";
+import { GOREV as AH10, irbisYenilgi, kefaretAdaylari, kefaretOde, KEFARET_VEDA, runDenetle, kendiRunuKaydet } from "../engine/onuncu";
+import { RELICS } from "../content/relics";
 import { hasRelic, grantRelic } from "../engine/relics";
 import { SCENES, sahneSec } from "../content/scenes";
 import { buyuResimleriCiz } from "./buyu-resim";
@@ -256,10 +259,36 @@ export function startApp(root: HTMLElement) {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast(_t("Kadim kor taşı artık sende.")); persist(); render(); }
         if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
+        // 10. Ahd: yavru ölürken bir kadim eşya verilir; ahitten sonra rün çizilir (engine/onuncu.ts)
+        if (m.id === AH10.avci && s.story.flags.ah_on_kefaret === undefined) { kefaretSec(() => playScenes(k + 1)); return; }
+        if (m.id === AH10.ahit && !s.kendiRun?.length) { runCiz(() => playScenes(k + 1)); return; }
         playScenes(k + 1);
       });
     };
     playScenes(0);
+  }
+  /** 10. Ahd kefareti: en küçük yavruyu yaşatmak için bir kadim eşya seçilir; eşya eski ahdini son kez tutar ve gider. */
+  function kefaretSec(after: () => void) {
+    if (s.story.flags.ah_on_kefaret !== undefined) { after(); return; }
+    const ad = kefaretAdaylari(s);
+    const ver = (r: string | null) => {
+      if (!kefaretOde(s, r)) return; persist(); render(); sfx("page");
+      const veda = r ? KEFARET_VEDA[r] : [_t("Verecek kadim bir eşyam yoktu. Bütün gece yavrunun başında oturup yarasını elimle bastırdım; sabaha karşı nefesi düzeldi.")];
+      playScene({ id: "kefaret_veda", beats: veda.map((t, i) => ({ t: "metin", text: t, center: i === veda.length - 1 })) }, sahneOpts(), () => storyTick(after));
+    };
+    if (!ad.length) { ver(null); return; }
+    modal(_t`<p class="hand muted" style="margin:0">Kefaret</p><h2>Hangi eşyayı verirsin?</h2><p style="margin:0">En küçük yavru ölüyor. Eşya eski ahdini son kez tutacak, sonra susacak; büyüsü de onunla gidecek. Bu geri alınmaz.</p>`,
+      [...ad.map(r => ({ label: RELICS[r]?.name ?? r, fn: () => ver(r) })), { label: _t("Biraz düşüneyim"), fn: () => after() }]);
+  }
+  /** 10. Ahd: boş sayfaya oyuncunun kendi rünü; üç tutarlı çizim şablon olur. */
+  function runCiz(after: () => void) {
+    const host = document.createElement("div"); host.className = "minigame"; document.body.appendChild(host);   // tam ekran, üst şeridin üstünde
+    void kendiRunPrompt(host, c => runDenetle(c)).then(sablon => {
+      host.remove();
+      if (sablon) { kendiRunuKaydet(s, sablon); persist(); render(); toast(_t("Rünün deftere işlendi. Yavrular büyüsü artık senin.")); }
+      else toast(_t("Rününü sonra Defter → Ahitler'den çizebilirsin."));
+      after();
+    });
   }
   /** Sahneden sonra gelen kenar notları (oyunun kuralı): her biri ayrı, kısa bir pencere. */
   function showNotes(notes: string[], after: () => void) {
@@ -459,6 +488,8 @@ export function startApp(root: HTMLElement) {
         persist(); render(); break;
       }
       case "menu": persist(); openTitle(); break;
+      case "ah10-kefaret": kefaretSec(() => storyTick()); break;
+      case "ah10-run": runCiz(() => storyTick()); break;
       case "search": doSearch(); break;
       case "sell": {
         const r = sell(cfg, s, id);
@@ -779,6 +810,7 @@ export function startApp(root: HTMLElement) {
         const hp0 = s.hp; const kayip = () => Math.max(0, hp0 - s.hp) / Math.max(1, maxHp(cfg, s));
         const siegeEnd = (won: boolean, gains: Record<string, number>, foes?: string[], hs: string[] = []) => {
           let extra = heroLinesHtml(afterBattle(s, hs, won ? "won" : "lost"));
+          if (!won && id === AH10.irbis) extra = _t`<p class="hand blue" style="margin:0">Köylüler seni bir kapının arkasına çekti. Defterin kenarına: ${esc(irbisYenilgi(s))}</p>` + extra;
           if (won) { const r = completeQuest(cfg, s, id, foes ? bonusOf(s, q.battle!.enemies, foes, kayip()) : bonusOf(s, [], [], kayip())); extra = _t`<h3>Ödül</h3>${rewardHtml(r)}`; }
           persist(); render();
           modal(_t`<h2>${won ? _t("Savunma tuttu") : _t("Savunma düştü")}</h2><p class="lede">${won ? _t("Son dalga da çekildi.") : _t("Geri çekilmek zorunda kaldın. Dinlen, kazıkları daha iyi yerleştir, yeniden dene.")}</p>
@@ -804,6 +836,8 @@ export function startApp(root: HTMLElement) {
             if (Object.keys(r.dropped).length) toast(_t("Çantan doluydu; bazı ödülleri taşıyamadın."));
             extra = _t`<h3>Ödül</h3>${rewardHtml(r)}`; if (r.relics.length) sfx("perfect");
           }
+          // 10. Ahd: Karakoncolos'a her yenilgi bir zayıf noktasını deftere yazar; ölmezsin, köylüler seni içeri çeker
+          if (o.result !== "won" && id === AH10.irbis) extra = _t`<p class="hand blue" style="margin:0">Köylüler seni bir kapının arkasına çekti. Defterin kenarına: ${esc(irbisYenilgi(s))}</p>` + extra;
           persist(); render();
           const boss = id === "akyele"; const home = q.giverNpc === "hasan";
           modal(_t`<h2>${o.result === "won" ? (big ? _t`${esc(ENEMIES[big].name)} düştü` : _t`${esc(cap(W.pl))} dağıldı`) : o.result === "fled" ? _t("Geri çekildin") : _t("Yenildin")}</h2>
