@@ -101,9 +101,9 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 | esya_yavru_* (4) | tam | renkler, buz saçağı, taş, kıvılcım doğru |
 | hikaye_ah_on_soylenti | tam | sırtta iki kor göz var; Hasan'ın keçe külahı ve çizgili aba portresiyle uyumlu |
 | hikaye_ah_on_irbis | tam (2. çizim) | düşman resmiyle aynı işaretler, kor gözde yaş, ahır kapısına bakıyor; taş yerde |
-| hikaye_ah_on_avci | **yeniden** | Beş yavru çizilmiş (dört kafes + kafes dışında yaralı yavru). Hikâyede dört yavru var ve en küçüğü dördüncüsü, Çakın. Kahverengi yavrunun taş yığını da yok |
+| hikaye_ah_on_avci (1. deneme) | yanlıştı | beş yavru çizilmişti; hikâye metni de beş yavru diyordu, düzeltildi |
 | hikaye_ah_on_kefaret | tam | |
-| hikaye_ah_on_avci (2. deneme) | **yeniden** | Yine beş yavru (eski ızgara istemi). Aşağıdaki tek resim istemi kullanılmalı |
+| hikaye_ah_on_avci (3. deneme) | tam | dört kafes, dört yavru; kızıl demir kızdırıyor, mavi buzda, kahverengi taşta, en küçüğü Çakın kıvılcımlar içinde okla yaralı |
 | hikaye_ah_on_ahit | tam | rün, dört renkli taş, pencereden dört yavru, sırtta mezar |
 | hikaye_gk_kese | tam | |
 | hikaye_gk_tebesir | tam | |
