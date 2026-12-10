@@ -9,6 +9,8 @@ import { HEROES } from "../src/content/estate";
 import { PET_TYPES } from "../src/content/pets";
 import { STRUCTURES } from "../src/content/engineering";
 import { FOE_KINDS } from "../src/engine/foekinds";
+import { YAVRULAR } from "../src/engine/onuncu";
+import { RELICS } from "../src/content/relics";
 const ANIM_SEKANS: Record<string, unknown> = JSON.parse(readFileSync(new URL("../src/content/anim-sekanslar.json", import.meta.url), "utf8"));   // tools/gifer-al.py ile kayıtlı sayfalar
 
 // Görsel dosya adları ada göre eşleşir; yanlış yazılan ad oyunda sessizce eskize döner.
@@ -25,7 +27,7 @@ test("her görsel bilinen bir kişi, yer ya da eşyaya ait ve küçük boyutlu",
     if (kind === "harabe") expect(/^(oda_(koru|karacam_sarnic|ardic_kul)|merdiven|kilit_kapi|kapi_acik|cikis|sandik|dolap|fici|cuval|raf|yatak|ocak|kasa|tas_nis|soba|anahtar|silah_(pasli_kilic|eski_mizrak|civili_sopa|kemik_balta|avci_yayi|kisa_yay))$/.test(id), f).toBe(true);
     if (kind === "vucut") expect(id, f).toMatch(/^(insan|deri)$/);
     if (kind === "yer") expect(PLACES.some(p => p.id === id), f).toBe(true);
-    if (kind === "esya") expect(items.has(id) || id === "mesale", f).toBe(true); // meşale savaş hazırlığında
+    if (kind === "esya") expect(items.has(id) || id === "mesale" || !!RELICS[id] || YAVRULAR.some(y => y.resim === id), f).toBe(true); // meşale savaş hazırlığında; kadim eşya ve 10. Ahd yavruları
     if (kind === "hikaye") expect(INTRO.some(p => p.art === id) || id === "defter" || CHAPTERS.some(c => c.milestones?.some(m => m.id === id)), f).toBe(true);
     expect(statSync(`${DIR}/${f}`).size, f).toBeLessThan(kind === "anim" || kind === "vucut" ? 320_000 : 200_000);
   }

@@ -41,7 +41,7 @@ onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son 
 5. **Gözyaşı.** Yaratık düşer, gözünden yaş gelir. Zihne mesaj: yavruların sesi, karanlık bir ahır, kafesler, "satılacaklar".
    Gözyaşları içinde ölür; gözyaşı donup taşa döner: Annenin gözyaşı.
 6. **Avcılar.** Ahırın altındaki gizli bölme. Köyün avcıları silahlı bekler; ikinci büyük savaş, köylüler oyuncunun yanında.
-7. **Kayıp (kefaret).** Dört kafes, dört yavru. En küçüğü avcıların okuyla yaralı, ölmek üzere; şifacı: "Bunu ancak eski bir güç tutar."
+7. **Kayıp (kefaret).** Dört kafes, dört yavru. En küçüğü (Çakın, şimşek yavrusu) avcıların okuyla yaralı, ölmek üzere; şifacı: "Bunu ancak eski bir güç tutar."
    Neden kayıp: Temür'ün ahitlerinde karşı taraf hep kurtarılmıştı, ahit kurtarılanın teşekkürüydü. Biz anneyi kurtarmadık,
    öldürdük; yavrular bize bir şey borçlu değil, borçlu olan biziz. İki taraf da vermeden ahit olmaz: ana hayatını ve gözyaşını
    verdi, biz de veririz. Oyuncu bir kadim eşyasını seçip yaraya bastırır; eşyanın eski ahdi son bir kez kendi sözüyle tutulur,

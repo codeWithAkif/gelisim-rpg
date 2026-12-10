@@ -192,6 +192,10 @@ h3 { font-size: 22px; }
 .perde { font-family: var(--f-hand); font-size: 22px; margin: 8px 0 0; }
 .page-sheet { border-left: 3px double var(--red); padding: 4px 0 4px 12px; }
 .page-sheet .ttl { font-family: var(--f-hand); font-size: 24px; font-weight: 700; }
+.yavru-sira { display: flex; gap: 6px; align-items: flex-end; justify-content: space-between; margin-top: 4px; }
+.yavru-sira figure { margin: 0; flex: 1; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+.yavru-sira img { max-width: 100%; object-fit: contain; }
+.yavru-sira figcaption { line-height: 1.15; margin-top: 2px; }
 .spellbar { display: flex; gap: 6px; flex-wrap: wrap; }
 
 /* savaş: hamleler ve yardım */
@@ -379,6 +383,8 @@ body, .status, .tabs, main, .modal, .battle, .battle-panel, .plan-panel, .sessio
 .relic-card { position: relative; display: flex; gap: 12px; align-items: center; padding: 12px; border: 2px solid #B8862E; border-radius: 10px 4px 10px 4px; background: linear-gradient(135deg, rgba(232,184,74,.18), transparent); animation: relicIn .9s ease-out; overflow: hidden; flex: none; min-height: min-content; }
 .relic-card h3 { margin: 0; }
 .relic-glow { flex: none; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle, #FFE7A0 0%, #F0A040 45%, rgba(200,80,30,0) 72%); animation: relicPulse 1.6s ease-in-out infinite alternate; }
+.relic-glow.has-art { width: 56px; height: 56px; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, rgba(255,231,160,.9) 0%, rgba(240,160,64,.35) 50%, rgba(200,80,30,0) 72%); }
+.relic-glow.has-art img { max-width: 44px; max-height: 50px; object-fit: contain; }
 @keyframes relicIn { from { transform: scale(.85); opacity: 0; filter: brightness(2); } to { transform: none; opacity: 1; filter: none; } }
 @keyframes relicPulse { from { transform: scale(.85); opacity: .7; } to { transform: scale(1.1); opacity: 1; } }
 

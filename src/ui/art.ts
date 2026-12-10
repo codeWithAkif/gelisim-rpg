@@ -25,6 +25,12 @@ export function itemPic(id: string, size = 44): string {
   return `<img class="art-item" src="${url}" width="${size}" height="${size}" alt="" loading="lazy">`;
 }
 
+/** Kadim eşya kartının simgesi: esya_<id> resmi varsa parlayan resim, yoksa parlama dairesi. */
+export function relicPic(id: string): string {
+  const url = ART["esya_" + id];
+  return url ? `<div class="relic-glow has-art"><img src="${url}" alt="" loading="lazy"></div>` : `<div class="relic-glow"></div>`;
+}
+
 /** Yapı (barikat, tuzak) resmi: varsa çizimi, yoksa boş (çağıran eskizi kullanır). */
 export function structPic(id: string, size = 56): string {
   const url = ART["yapi_" + id];

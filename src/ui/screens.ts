@@ -40,11 +40,11 @@ import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS, GAME_ITEMS } from "../content/world";
 import { besinYazi, bugunBesin } from "../engine/besin";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS } from "./sketch";
-import { personPic, itemPic, motherPic, artUrl, petArt, structPic } from "./art";
+import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
 import { AHITLER } from "../content/ahitler";
 import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
-import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
+import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
 import { ilkAhitTamam } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
@@ -156,8 +156,9 @@ function onuncuSatir(cfg: Config, s: GameState): string {
     const sv = yavruSeviye(s);
     ic = `<p class="hand blue" style="margin:0">${esc(_t("İrbis Ana"))}: “${esc(_t("Yavrularıma bak. Onlar da sana bakacak."))}”</p>
       <div class="row" style="gap:10px;align-items:center"><svg width="40" height="40" viewBox="0 0 40 40" aria-label="${esc(_t("Kendi rünün"))}"><polyline points="${pts}" fill="none" stroke="var(--blue)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <p class="tiny" style="margin:0">${esc(_t`Yavrular ${yavruBoy(s)}; büyünün gücü ×${yavruGuc(s).toFixed(2)}. Aynı anda ${sv} yavru gelir.`)}</p></div>
-      <p class="tiny muted" style="margin:0">${YAVRULAR.map(y => esc(`${y.ad} (${y.el})`)).join(" · ")}</p>`;
+      <p class="tiny" style="margin:0;flex:1;min-width:0">${esc(_t`Yavrular ${yavruBoy(s)}; büyünün gücü ×${yavruGuc(s).toFixed(2)}. Aynı anda ${sv} yavru gelir.`)}</p></div>
+      <div class="yavru-sira">${YAVRULAR.map(y => { const url = artUrl("esya_" + y.resim); const h = Math.round(30 + 26 * (yavruGuc(s) - YAVRU_GUC.en) / (YAVRU_GUC.cok - YAVRU_GUC.en));   // yavrular günle büyür
+        return `<figure>${url ? `<img src="${url}" style="height:${h}px" alt="">` : ""}<figcaption class="tiny">${esc(y.ad)}<br><span class="muted">${esc(y.el)}</span></figcaption></figure>`; }).join("")}</div>`;
   } else if (bitti(AH10.ahit)) ic = `<p class="hand" style="margin:0">${esc(_t("Defterin boş sayfası bekliyor: rünü sen çizeceksin."))}</p><button class="btn small primary" data-act="ah10-run">${esc(_t("Rününü çiz"))}</button>`;
   else if (bitti(AH10.avci) && s.story.flags.ah_on_kefaret === undefined) ic = `<p class="hand" style="margin:0">${esc(_t("En küçük yavru ölüyor. Bir kadim eşya onu tutabilir."))}</p><button class="btn small primary" data-act="ah10-kefaret">${esc(_t("Bir eşya ver"))}</button>`;
   else if (bitti(AH10.irbis)) ic = `<p class="hand" style="margin:0">${esc(_t("Karakoncolos bir anneymiş. Yavruları hâlâ bir yerde."))}</p>`;
@@ -210,7 +211,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   if (s.knownElements.length) pages.push({ title: _t("Büyüler"), html: spellsPage(cfg, s, ui) });
   if (yerSayisi(s) > 0) pages.push({ title: _t("Dövmeler"), html: dovmePage(s, ui) });
   if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
-  if (relics.length) pages.push({ title: _t("Kadim"), html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card"><div class="relic-glow"></div><div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
+  if (relics.length) pages.push({ title: _t("Kadim"), html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card">${relicPic(r.id)}<div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
   if (AHITLER.some(a => ahitBulundu(s, a))) pages.push({ title: _t("Ahitler"), html: ahitlerPage(cfg, s) });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
