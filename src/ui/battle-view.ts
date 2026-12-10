@@ -162,7 +162,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           if (bs === "sky") { buyuSesi("simsek"); buzz("heavy"); R.sky(e.hits.map(h => h.uid)); await R.wait(300); }
           else if (bs === "chain") { buyuSesi("simsek"); buzz("heavy"); R.zap(e.hits.map(h => h.uid), e.from); await R.wait(260); }
           else if (YERINDE.has(fxKind(SPELL_FX[e.spell]))) { const tur = fxKind(SPELL_FX[e.spell]); buyuSesi(tur); await R.animYerinde(e.to, tur, buyuRenk(e.spell, tur), sp.area ?? 1); buzz("medium"); }
-          else { const tur = fxKind(SPELL_FX[e.spell]); atisSesi(); await R.animProjectile(e.from, e.to, tur === "ates" ? "ates" : cold || tur === "buz" ? "buz" : "genel", tur, BOYALI.has(tur) ? buyuRenk(e.spell, tur) : undefined, sp.area ?? 1); buyuSesi(tur); buzz("medium"); }
+          else { const tur = fxKind(SPELL_FX[e.spell]); atisSesi(tur, 0.45); await R.animProjectile(e.from, e.to, tur === "ates" ? "ates" : cold || tur === "buz" ? "buz" : "genel", tur, BOYALI.has(tur) ? buyuRenk(e.spell, tur) : undefined, sp.area ?? 1); buyuSesi(tur); buzz("medium"); }
           for (const [x, y] of areaHexes(b, sp, e.to[0], e.to[1])) R.showFire(key(x, y));
           for (const h of e.hits) { R.flash(h.uid); R.floatAt(h.uid, `−${h.dmg}`, "#9E3423"); }
           await R.wait(250); break;

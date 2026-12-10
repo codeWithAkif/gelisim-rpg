@@ -494,7 +494,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = n.fx.splice(0);
     for (const f of batch) {
-      if (f.k === "ucus") atisSesi();
+      if (f.k === "ucus") atisSesi(f.kind, f.dur);
       if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed, f.guclu);
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }

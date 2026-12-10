@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import { settings } from "./settings";
 import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
-import { DUNYA_SESI, ATIS_SESI, buyuKaydi, perdeOyna, calabilir, type Kayit } from "../engine/ses";
+import { DUNYA_SESI, atisKaydi, buyuKaydi, perdeOyna, calabilir, kayitSec, type Kayit } from "../engine/ses";
 import type { BuyuTuru } from "../engine/spellfx";
 
 let ctx: AudioContext | null = null;
@@ -66,7 +66,7 @@ function efektleriCoz(c: AudioContext) {
 }
 /** Kaydı çalar; çözülmemişse false döner (çağıran üretilmiş sese düşer). Yığılmayı engine/ses.ts calabilir sınırlar. */
 function kayitCal(k: Kayit): boolean {
-  const c = ac(); const buf = efektBuf.get(k.ses); if (!c || !master || !buf) return false;
+  const c = ac(); const buf = efektBuf.get(kayitSec(k, Math.random())) ?? efektBuf.get(k.ses); if (!c || !master || !buf) return false;
   if (!calabilir(c.currentTime, sonCalis.get(k.ses), calan)) return true;
   sonCalis.set(k.ses, c.currentTime); calan++;
   const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = perdeOyna(Math.random());
@@ -78,8 +78,8 @@ export function buyuSesi(tur: BuyuTuru | "other" | undefined) {
   if (!settings().sound) return;
   const k = buyuKaydi(tur); if (!kayitCal(k)) sfx(tur === "ates" ? "fire" : tur === "simsek" ? "thunder" : tur === "su" || tur === "buz" ? "splash" : "thunk");
 }
-/** Atılan büyünün havalanışı (vuruş sesi ayrıca iniş anında gelir). */
-export function atisSesi() { if (settings().sound && !kayitCal(ATIS_SESI)) sfx("whoosh"); }
+/** Atılan büyünün havalanışı (vuruş sesi ayrıca iniş anında gelir); ateş topu uçuş süresine (sn) göre uğuldar. */
+export function atisSesi(tur?: BuyuTuru | "other", sn?: number) { if (settings().sound && !kayitCal(atisKaydi(tur, sn))) sfx("whoosh"); }
 
 export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw" | "ok" | "bite";
 export function sfx(k: Sfx) {
