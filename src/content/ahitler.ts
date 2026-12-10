@@ -836,6 +836,7 @@ const SAHNE_3: [string, Scene][] = [
     soz("temur", _t("Seni geri alacağım. Bir yolu var. Her şeyin bir yolu var, ben onu ölçeceğim.")),
     m(_t("Ilgın şarkısını kesmeden ona gülümsedi."), true),
     { t: "gorsel", art: "hikaye_kar", gece: true },
+    { t: "tek", id: "efekt_buz", vol: 0.6 },
     m(_t("Duvara dokunduğum anda şarkı bir an, yalnızca bir an, durdu. Kuzeyde bir yerde buz çatırdadı.")),
     m(_t("Sonra şarkı yeniden başladı; ama bu kez bir notası değişmişti, sanki biri, çok uzakta, bir an başını çevirip birini görmüştü.")),
     m(_t("Ilgın'ı kurtaramazdım. Bu kışta kimse kurtaramazdı. Kış ninnisi, onun ninnisiydi; her şeyi yavaşlatıp uyutan.")),

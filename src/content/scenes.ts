@@ -364,6 +364,7 @@ export const SCENES: Record<string, Scene> = {
     ] },
     { t: "eger", bayrak: "ikna_tamam", beats: [
       m(_t("Kül Ana ağır ağır ayağa kalktı; arkasındakiler de, birer birer, onunla birlikte kalktı.")),
+      { t: "tek", id: "olay_kilic_dusme", vol: 0.85 },
       m(_t("Muhafızlardan biri kılıcını yere bıraktı; demirin taşa çarpan sesi dehlizde yankılandı. Sonra bir tane daha.")),
     ], yoksa: [
       m(_t("Kalabalık kıpırdandı; Sungur'un sesi, benimkinden çok daha emin çıkıyordu.")),
@@ -608,6 +609,7 @@ export const SCENES: Record<string, Scene> = {
   kervan_once: { id: "kervan_once", beats: [
     { t: "ses", layers: [{ id: "ruzgar", vol: 0.5 }, { id: "gece", vol: 0.35 }] },
     { t: "gorsel", art: "hikaye_yol", gece: true },
+    { t: "tek", id: "olay_tekerlek", vol: 0.7 },
     m(_t("Kervan şafakla birlikte şehirden çıktı; tekerlekler donmuş karın üstünde gıcırdayarak ilerliyor.")),
     m(_t("İşaretli araba en arkada geliyor; ben de içinde, sepetlerin arasına sıkışmış, nefesimi tutarak bekliyorum.")),
     m(_t("Taşların turuncu ışığı yüzüme vuruyor; ama ısıtmıyor, tersine, iliklerime kadar üşütüyor.")),
@@ -641,6 +643,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "dere", vol: 0.15 }] },
     { t: "gorsel", art: null },
     m(_t("Sarnıcın yosunlu merdivenleri karanlık suya doğru iniyordu; daha ilk basamakta, rüzgâr olmadığı hâlde mumum söndü.")),
+    { t: "tek", id: "olay_damla", vol: 0.8 },
     m(_t("Zifiri karanlıkta, bir yerlerden, sabırla, damla damla su damlıyordu.")),
     { t: "sis", tur: "damla" },
     { t: "ses", layers: [{ id: "dere", vol: 0.45 }] },
@@ -673,6 +676,7 @@ export const SCENES: Record<string, Scene> = {
     m(_t("Bir an suyun damlaması kesildi sandım; oysa kesilen benim nefesimdi.")),
     soz("sen", _t("Öbürü?")),
     soz("derya", _t("Lonca'nın deposunda kayıt defteri var. Getir. Kendin gör. Benden duyarsan inanmazsın.")),
+    { t: "tek", id: "olay_tebesir", vol: 0.9 },
     m(_t("Tebeşir terazinin tam ortasında, okun üstünde kırıldı; Derya yere düşen parçaları toplamadı.")),
   ] },
 
@@ -970,6 +974,7 @@ export const SCENES: Record<string, Scene> = {
   a_ocak: { id: "a_ocak", beats: [
     { t: "ses", layers: [{ id: "kar", vol: 0.3 }] },
     { t: "gorsel", art: "hikaye_a_ocak" },
+    { t: "tek", id: "efekt_buz", vol: 0.9 },
     m(_t("Mavi ışık titredi, bir cam gibi çatladı, sonra sustu.")),
     { t: "ses", layers: [] },
     { t: "bekle", ms: 1000 },

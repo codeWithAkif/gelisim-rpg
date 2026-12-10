@@ -49,9 +49,16 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `efekt_sayfa.ogg` | Paper Page Flip | OnlyOz | https://freesound.org/people/OnlyOz/sounds/828802/ |
 | `efekt_isirik.ogg` | Low dog growl | randbsoundbites | https://freesound.org/people/randbsoundbites/sounds/829986/ |
 | `efekt_savrul.ogg` | whoosh.wav | lartti | https://freesound.org/people/lartti/sounds/511593/ |
+| `olay_tekerlek.ogg` | Cidade - Charretes passando 04.WAV | Edulacava | https://freesound.org/people/Edulacava/sounds/453401/ |
+| `olay_damla.ogg` | cave dripping.mp3 | AKkingStudio | https://freesound.org/people/AKkingStudio/sounds/580931/ |
+| `olay_tebesir.ogg` | 20131209_chalk on a table_OlympusLS10_xy.wav | Soundscape_Leuphana | https://freesound.org/people/Soundscape_Leuphana/sounds/210294/ |
+| `olay_kilic_dusme.ogg` | Sword Clash (yankı eklendi) | loudernoises | https://freesound.org/people/loudernoises/sounds/334169/ |
 
 Yeni bir ortam sesi eklerken: `ortam_<ad>.ogg` adıyla buraya koy, `src/engine/soundscape.ts` içindeki
 `ambientPlan`'a ekle ve bu tabloya kaynağını yaz.
 
 Yeni bir efekt eklerken: `efekt_<ad>.ogg` adıyla buraya koy (opus, mono, 48 kHz; baştaki sessizlik kesik, en çok 3 sn),
 `src/engine/ses.ts` içinde bir olaya bağla ve bu tabloya kaynağını yaz. `tests/ses.test.ts` her bağlı kaydın dosyasını arar.
+
+Hikâye anlarının sesleri `olay_<ad>.ogg` adıyla durur ve sahneye `{ t: "tek", id: "olay_<ad>" }` ile girer
+(öneri listesi `docs/hikaye-sesleri.md`); `tests/hikaye-sesleri.test.ts` dosyasını ve kaynağını arar.

@@ -244,6 +244,9 @@ export function bellCue(pan: number, kind: "can" | "damla" = "can") {
 /* ---------- harabe: ürkütücü müzik, ayak sesi, uluma (src/assets/ses/harabe_*.ogg) ---------- */
 const HARABE_FILES = import.meta.glob("../assets/ses/harabe_*.ogg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 for (const [path, url] of Object.entries(HARABE_FILES)) ORTAM[path.split("/").pop()!.replace(/\.ogg$/, "")] = url;
+// hikâye anlarının tek seferlik sesleri (olay_*) ve sahnede yeniden kullanılan efektler (efekt_*): tam adlarıyla (content/scenes.ts { t: "tek" })
+const OLAY_FILES = import.meta.glob("../assets/ses/olay_*.ogg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+for (const [path, url] of Object.entries({ ...OLAY_FILES, ...EFEKT_FILES })) ORTAM[path.split("/").pop()!.replace(/\.ogg$/, "")] = url;
 type HarabeAudio = { music?: AudioBufferSourceNode; steps?: AudioBufferSourceNode; stepGain: GainNode; out: GainNode; mout: GainNode; timer?: number };
 let harabe: HarabeAudio | null = null;
 const harabeNow = (): HarabeAudio | null => harabe;

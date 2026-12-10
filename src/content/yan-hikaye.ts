@@ -273,6 +273,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     m(_t("Arkamızda bir pencere açıldı; Nar başını uzattı, gözleri şişmişti, elinde sıcak bir tas çorba vardı.")),
     soz("nar", _t("Fındık, dur. Dedeme yemek getiriyorum, hep getiririm. Kâğıtları ben...")),
     soz("findik", _t("Lonca'nın kedisi.")),
+    { t: "tek", id: "olay_tebesir", vol: 0.9 },
     m(_t("Fındık cebinden Nar'ın ona verdiği tebeşiri çıkardı ve kırdı; iki yarısını kiremidin üstüne bıraktı ve bir kez bile dönüp bakmadan damlardan uzaklaştı.")),
     m(_t("O gece Kediler toplandı. Sırma, Nar'ın bir daha damlara çıkmayacağını söyledi; kimse karşı çıkmadı. Nar'ın pençe işareti cevapsız kaldı.")),
     { t: "bekle", ms: 900 },
