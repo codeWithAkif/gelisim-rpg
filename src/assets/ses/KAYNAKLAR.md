@@ -60,7 +60,7 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `olay_kapi_gicirti.ogg` | Heavy Door Creaking_05.wav | rambler52 | https://freesound.org/people/rambler52/sounds/455324/ |
 | `olay_islik.ogg` | human_whistle (iki kez) | 833510117 | https://freesound.org/people/833510117/sounds/789966/ |
 | `olay_cekic.ogg` | hammering or knocking sound + Outside Hammer (karışım) | deraj, sgrowe | https://freesound.org/people/deraj/sounds/202231/ , https://freesound.org/people/sgrowe/sounds/342542/ |
-| `olay_ors.ogg` | Blacksmith Hammer + Metal Plate Hit 5 (sırayla üç kez) | Kastenfrosch, loganzsound | https://freesound.org/people/Kastenfrosch/sounds/521972/ , https://freesound.org/people/loganzsound/sounds/784156/ |
+| `olay_ors.ogg` | Blacksmith Hammer + Metal Plate Hit 5 (A bir kez, B üç kez) | Kastenfrosch, loganzsound | https://freesound.org/people/Kastenfrosch/sounds/521972/ , https://freesound.org/people/loganzsound/sounds/784156/ |
 
 Yeni bir ortam sesi eklerken: `ortam_<ad>.ogg` adıyla buraya koy, `src/engine/soundscape.ts` içindeki
 `ambientPlan`'a ekle ve bu tabloya kaynağını yaz.
