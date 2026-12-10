@@ -391,6 +391,7 @@ export const SCENES: Record<string, Scene> = {
   e_sonra: { id: "e_sonra", beats: [
     { t: "ses", layers: [{ id: "dere", vol: 0.4 }, { id: "koyun", vol: 0.25 }] },
     { t: "gorsel", art: "hikaye_d_bahar" },
+    { t: "tek", id: "olay_kus_2", vol: 0.5 },
     m(_t("Ertesi gün ne kar yağdı ne yağmur; gök, yıllardır ilk kez, yalnızca gökyüzü gibiydi.")),
     m(_t("Hava olması gerektiği gibiydi; kayısılar çiçek tuttu, kurtlar da dağlara, ait oldukları yere döndü.")),
     ...ELIF_MEKTUP,
@@ -415,6 +416,7 @@ export const SCENES: Record<string, Scene> = {
     { t: "gorsel", art: "hikaye_d_bahar" },
     m(_t("Annem kilitten çıktı; Taşpınar'a, yan yana yürüyerek, birlikte döndük.")),
     m(_t("Her sabah avuçlarım buz gibi uyanıyorum; borç artık, bilerek, benim hesabımda.")),
+    { t: "tek", id: "olay_kus_2", vol: 0.5 },
     m(_t("Ama kış geri çekildi; kayısılar çiçek tuttu, kurtlar da dağlara döndü.")),
     ...SONRA_IZ,
     ...ELIF_MEKTUP,

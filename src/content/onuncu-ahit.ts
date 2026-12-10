@@ -91,9 +91,12 @@ export const ONUNCU_SCENES: Record<string, Scene> = Object.fromEntries([
   ]),
   sc("ah_on_ilk_gece", [
     ses("gece", 0.5), gor("yer_ardictepe", true),
+    { t: "tek", id: "olay_surgu", vol: 0.7 },
     m(_t("Ardıçtepe karanlıktı; tek bir pencere bile yanmıyordu. Muhtar Gülbahar kapısını üç kez sürgüledikten sonra beni içeri aldı.")),
     soz("gulbahar", _t("Gece yarısı gelir. Kocaman. Gözleri iki kor. Avcılarımız bile çıkmıyor artık, yay tutan elleri titriyor.")),
     soz("gulbahar", _t("Sen yabancısın, seni tanımaz. Belki dinler. Belki de dinlemez.")),
+    { t: "tek", id: "olay_kar_ayak", vol: 0.7 },
+    { t: "bekle", ms: 1800 },
     { t: "tek", id: "olay_kapi_gicirti", vol: 0.55 },
     m(_t("Gece yarısı karın üstünde ayak sesleri duydum; ağır, yumuşak, acele etmeyen. Sonra bir ahır kapısı gıcırdadı.")),
     m(_t("Pencereden baktım: gümüş tüylü, uzun kuyruklu, bir atın boyunda bir yırtıcı, burnunu bir ahırın eşiğine dayamış, kokluyordu.")),
@@ -101,6 +104,7 @@ export const ONUNCU_SCENES: Record<string, Scene> = Object.fromEntries([
   ]),
   sc("ah_on_gozyasi", [
     ses("gece", 0.3), gor("yer_ardictepe", true),
+    { t: "tek", id: "olay_nefes", vol: 0.6 },
     m(_t("Karakoncolos dizlerinin üstüne çöktü; köylülerin dirgenleri hâlâ havadaydı, ama kimse vurmadı. Nefesi karın üstünde buhar olup yükseliyordu.")),
     m(_t("Başını Avcı Bayram'ın ahırına çevirdi ve bir kez, çok alçak, bir anne kedinin yavrusunu çağırdığı gibi seslendi.")),
     { t: "gorsel", art: null }, { t: "bekle", ms: 800 },
@@ -114,6 +118,7 @@ export const ONUNCU_SCENES: Record<string, Scene> = Object.fromEntries([
   ]),
   sc("ah_on_ahir", [
     ses("gece", 0.4), gor("yer_ardictepe", true),
+    { t: "tek", id: "olay_yay_gerilme", vol: 0.7 },
     m(_t("Bayram'ın ahırının samanlarının altında bir kapak vardı. Kapağı kaldırınca aşağıdan bir yavru sesi geldi, sonra bir yay gerildi.")),
     soz("bayram", _t("Bu köy benim avımla kış geçiriyor, Gülbahar. Ovada bir yavrunun kürkü bir yıllık ekmek.")),
     soz("gulbahar", _t("Anasını kapımıza sen getirdin. Bir yıl boyunca her gece.")),

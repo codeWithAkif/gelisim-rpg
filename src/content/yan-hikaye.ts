@@ -294,6 +294,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "gece", vol: 0.5 }, { id: "ruzgar", vol: 0.2 }] },
     { t: "gorsel", art: "yer_karacam", gece: true },
     m(_t("Kâtip gece yarısı Lonca'nın arka kapısından çıktı; bastonunu kapının yanına bıraktı, ve bastonsuz, bir genç gibi bir saçağa tutunup dama çıktı.")),
+    { t: "tek", id: "olay_kedi_islik", vol: 0.7 },
     m(_t("Damların üstünde durdu ve ıslık çaldı; üç uzun, bir kısa. Kedilerin ıslığı.")),
     m(_t("Bir bacanın arkasından Sırma çıktı. Beni izlemiş olmalıydı. Yüzü bir çocuğunki gibiydi.")),
     soz("sirma", _t("Tekir.")),
@@ -345,6 +346,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     { t: "ses", layers: [{ id: "carsi", vol: 0.5 }] },
     { t: "gorsel", art: "yer_karacam_lonca" },
     m(_t("Lonca'nın adamları yere serildiğinde meydan kalabalıktı; Aşağı mahalle, ilk kez gündüz, ilk kez yüzleri açık, Kedilerin arkasındaydı.")),
+    { t: "tek", id: "olay_kalabalik", vol: 0.6 },
     m(_t("Sırma Lonca'nın kapısının önüne çıktı ve türküyü söyledi; bu kez ıslık değil, sözleriyle. Kalabalığın yarısı ikinci kıtada ona katıldı.")),
     { t: "eger", bayrak: "gk_gunduz", beats: [
       m(_t("Ambarın kapısı ardına kadar açıldı; taşlar gündüz, sayılarak, herkesin gözü önünde dağıtıldı. Nar her sandığı bir tahtaya yazdı, Fındık da okudu.")),
@@ -470,6 +472,7 @@ export const YAN_SCENES: Record<string, Scene> = {
     m(_t("Toprak arkamızdaydı. Ocağa baktı, sonra Derya'ya baktı. Hiçbir şey demedi; bakar, demişti Derya, konuşmaz.")),
     soz("toprak", _t("Ninem.")),
     m(_t("Derya dizlerinin üstüne çöktü. Elini ocağın ağzına koydu, ve rünleri birer birer, tersinden, sildi.")),
+    { t: "tek", id: "olay_sonme", vol: 0.8 },
     m(_t("Mavi alev küçüldü, sarardı, söndü. Sarnıcın taşları bir nefes içinde soğudu; yukarıda bir yerde bir pencere açıldı.")),
     soz("derya", _t("Annenin ödevi bunun tersiydi. Aldığını geri ver. Ben yanlış sayfayı ezberlemişim.")),
     m(_t("O gece çocukları ben ısıttım; avucumdan, yavaş yavaş, kimseden almadan. Az geldi. Ama yetti.")),

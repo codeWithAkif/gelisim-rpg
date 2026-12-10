@@ -1,8 +1,6 @@
 # Hikâye anlarına tek seferlik sesler
 
-**Durum:** ana hikâye ve bunlarla aynı sesi kullanan yerler oyunda (dinlenip seçildi). Tel kopması çıkarıldı
-(uygun kayıt yok); çatlama buz büyüsünün sesini, kılıç düşmesi yankılı kılıç çarpışmasını kullanır. Yan hikâyeler
-(16 hariç), ahitler ve 10. Ahd'in kalan sesleri sırada.
+**Durum:** listedeki sesler oyunda (dinlenip seçildi). Tel kopması çıkarıldı; çatlama buz büyüsünün sesini, kılıç düşmesi yankılı kılıç çarpışmasını, uzak gök gürültüsü süzülmüş şimşek sesini kullanır; bendin yarılması göçük ve su kayıtlarının karışımıdır. İkinci kuş sesi sonlarda (ertesi sabah) çalar.
 
 147 sahne tarandı. Kural: insan sesi ve konuşma yok; bir sahnede en çok bir-iki ses, ki özel kalsın.
 Sesler sahne verisine `{ t: "tek", id }` satırıyla girer (oynatıcı `ui/scene-view.ts`, çalan `ui/feel.ts` `oneShot`).
