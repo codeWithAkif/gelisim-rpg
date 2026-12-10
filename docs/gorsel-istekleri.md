@@ -1,162 +1,98 @@
-# Görsel istekleri: Gece Kedileri, 10. Ahd (Sürüm 0.1.227)
+# Görsel istekleri: Gece Kedileri ve 10. Ahd (Sürüm 0.1.227)
 
-Her görselin bir **dosya adı** (oyun onu bu adla arar), **boyutu** ve İngilizce **istemi** var (görsel üreticiler İngilizceyle
-daha iyi sonuç veriyor). Üretip bana dosya adıyla gönder; `src/assets/art/`'a koyup webp'ye çeviririm.
-Görseli olmayan yerde oyun bugün eskiz gösteriyor ya da görsel göstermiyor; hiçbiri oyunu bekletmiyor.
+**6 istem, her biri tek resimde 4 görsel (2×2).** Kutudaki metni olduğu gibi kopyalayıp görsel üreticiye yapıştır; ortak
+stil her istemin içinde zaten var. Çıkan resmi bana "Grup N" diye gönder; ben dörde bölüp oyuna koyarım:
+`python3 tools/gorsel-bol.py <resim> <N>` (sıra: sol üst, sağ üst, sol alt, sağ alt).
 
-Öncelik: **1** hemen fark edilir · **2** güzelleştirir · **3** sonra bağlanır (kod işi gerekir).
+- **Resim boyu:** Grup 1 ve 2 kare (ör. 1024×1024). Grup 3-6 **dikey 2:3** (ör. 1024×1536); hikâye resimleri dikey olduğu
+  için kare gelirse çok kırpılır.
+- **Beyaz zeminli olanlar** (düşmanlar, yavrular, taş): zemin düz beyaz kalsın, ben şeffaf yaparım.
+- **Hücreler birbirine karışmasın:** istemde ince boşluk istedim; bir sahne iki hücreye taşarsa o grubu yeniden üret.
 
-## Ortak stil (her istemin sonuna ekle)
-
-Mevcut görsellerle aynı olsun diye:
-
-- **Yer ve hikâye sahneleri:** `Hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture and slightly ragged edges, muted earthy palette (ochre, sage, slate blue, rust), Anatolian highland village, late medieval, storybook illustration, no text, no border.`
-- **Portre:** aynı stil, `head and shoulders, three-quarter view, soft village background blurred in watercolor, square composition, no text.`
-- **Düşman (savaş):** `Full body, side view facing LEFT, ink line art with light watercolor, plain pure white background, no shadow on the ground, no text, centered, whole figure visible.`
-  (Hayvanlar sola bakar, mevcut kurt gibi. Arka plan beyaz olsun, ben şeffaf yaparım.)
-- **Eşya:** `Single object, ink line art with watercolor, plain pure white background, centered, no text.`
+**GIF gerekmiyor.** Yeni düşmanlar yalnız altıgen savaşta çıkıyor ve orada düşmanlar durağan resimle çiziliyor (kurt gibi
+yürüme/saldırı sayfası yalnız harabe ve nöbette var). Yavrular büyüde kodla çizilen efekt olarak geliyor. İleride İrbis'i
+harabeye ya da nöbete koyarsak o zaman Gifer akışıyla (`docs/gorsel-is-akisi.md`) yürüme ve saldırı sayfası isterim.
 
 ---
 
-## 10. Ahd
+## Grup 1: düşmanlar (kare, beyaz zemin)
 
-### 1. `yer_ardictepe.webp`: Ardıçtepe (öncelik 1)
-Boyut: 364×478 (dikey, 3:4). Haritada yerin resmi; 10. Ahd sahnelerinin hepsi şimdilik yayla resmini kullanıyor, bu gelince onu kullanacak.
+Oyunda: `dusman_irbis`, `dusman_avcibasi`, `dusman_avci`, `dusman_koylu` (köylü savaşta senin yanında).
 
-> A small mountain village of about fifteen low stone houses scattered among dark juniper trees on the far side of a high
-> plateau, winter dusk, snow on the roofs and paths, heavy wooden doors with iron bolts, a few barns with straw-covered
-> roofs, one barn larger than the others at the edge of the village, a juniper-covered ridge above the houses, cold blue
-> evening light, a quiet and uneasy mood, not a single window lit.
+```
+A 2x2 grid of four separate character drawings on a plain pure white background, each figure alone in its own cell with clear white space between cells, no borders, no text, no ground shadows. Every figure is full body, side view facing LEFT, whole figure visible and centered in its cell. Style: hand-drawn ink line art with light watercolor wash, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands, storybook illustration.
+Top-left: a huge snow-leopard-like mother predator the size of a horse, long thick tail, silver-grey fur with faint traces of four colours in the coat (ember red, ice blue, earth brown, pale lightning yellow), powerful but gaunt from searching, slightly limping on the right forefoot, a broken arrowhead stuck in the nape of her neck, eyes like two embers, mouth closed; haste and grief rather than rage, majestic and sad, not monstrous.
+Top-right: a broad-shouldered village hunter in his forties, short dark beard, fur-lined leather coat, drawing a recurve bow with an arrow nocked, quiver on his back, skinning knife at the belt, hard and greedy expression.
+Bottom-left: a young village hunter, wool cap, sheepskin vest, simple short bow held ready, nervous stance, homespun clothes, a coil of rope and an iron cage hook at his belt.
+Bottom-right: an Anatolian highland villager holding a wooden pitchfork and a burning torch, wool coat, felt boots, determined but a little frightened.
+```
 
-### 2. `portre_gulbahar.webp`: Muhtar Gülbahar (öncelik 1)
-Boyut: 320×320. Ardıçtepe'nin muhtarı, görevleri veren kişi.
+## Grup 2: dört yavru (kare, beyaz zemin)
 
-> Portrait of a stern but kind Anatolian village headwoman in her late fifties, weathered face, grey hair under a dark
-> wool headscarf tied at the nape, thick brown felt vest over a homespun dress, a heavy iron key ring at her belt, tired
-> watchful eyes as if she hasn't slept well for a year, juniper trees and a stone house in the background.
+Oyunda: `esya_yavru_koz`, `esya_yavru_sacak`, `esya_yavru_yamac`, `esya_yavru_cakin`. Defter → Ahitler'de yavruların
+büyüdüğünü göstermek için; gelince bağlarım (bugün kullanılmıyor).
 
-### 3. `dusman_irbis.webp`: Karakoncolos / İrbis Ana (öncelik 1)
-Boyut: yaklaşık 640×420, beyaz zemin. Tekrar tekrar dövüşülen büyük düşman; köylü korkusuyla "canavar", aslında yorgun bir anne.
+```
+A 2x2 grid of four separate snow leopard cub drawings on a plain pure white background, each cub alone in its own cell with clear white space between cells, no borders, no text, no ground shadows. Every cub is full body, side view facing LEFT, centered. Same breed and same size for all four, cute but wild, big paws, thick tails. Style: hand-drawn ink line art with light watercolor wash, muted earthy palette, storybook illustration.
+Top-left: a cub with ember-red fur and softly glowing paws, tiny sparks around its feet.
+Top-right: a cub with pale ice-blue fur and tiny icicles on its whiskers and tail tip.
+Bottom-left: a stocky earth-brown cub standing proudly on a small pile of stones.
+Bottom-right: a yellow-grey cub with bristling fur crackling with small lightning sparks.
+```
 
-> A huge snow leopard–like mother predator the size of a horse, long thick tail, silver-grey fur with faint traces of four
-> colours in the coat (ember red, ice blue, earth brown, pale yellow lightning), powerful but gaunt from searching, slightly
-> limping on the right forefoot, a broken arrowhead stuck in the nape of the neck, eyes like two embers, mouth closed, the
-> look is haste and grief rather than rage. Majestic and sad, not monstrous.
+## Grup 3: 10. Ahd hikâye resimleri (dikey 2:3)
 
-### 4. `dusman_avcibasi.webp`: Avcı Bayram (öncelik 2)
-Boyut: yaklaşık 290×480, beyaz zemin.
+Oyunda: `hikaye_ah_on_soylenti`, `hikaye_ah_on_irbis`, `hikaye_ah_on_avci`, `hikaye_ah_on_kefaret` (aşama açılınca deftere gelir).
 
-> A broad-shouldered village hunter in his forties, short dark beard, fur-lined leather coat, a recurve bow drawn with an
-> arrow nocked, quiver of arrows with the same broken-tip style, a skinning knife at the belt, hard and greedy expression.
+```
+A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), Anatolian highland village in winter, late medieval.
+Top-left: night on a high plateau; an old shepherd in a felt cap and a striped wool cloak and a young traveller stand by a small fire, wind bending the flames, both looking at a dark ridge far away where two ember-like eyes are barely visible.
+Top-right: a snowy village lane at night; a huge silver-furred snow-leopard-like mother predator lies dying on the snow, head turned toward a barn door; villagers with torches and pitchforks stand in a half circle, nobody striking; a single tear falling from her eye freezes in the air into a small stone with four colours swirling inside. Grief and silence, breath steaming.
+Bottom-left: a hidden cellar under a barn, lit by torches; four small iron cages with four cubs: one with ember-red fur heating its bars until they spark, one coating its bars with frost, one standing on a pile of stones it stacked, one with bristling fur crackling with tiny lightning; in the corner the smallest grey cub lies still with a broken arrow in its side; villagers coming down a ladder behind.
+Bottom-right: inside a warm stone village house, an old midwife kneels beside a tiny wounded cub wrapped in cloth; a traveller's hand lays an old glowing relic on the wound and the relic's light fades as the cub breathes again; village children watch from the doorway, a bowl of milk on the floor. Tender and bittersweet.
+```
 
-### 5. `dusman_avci.webp`: Avcı (öncelik 2)
-Boyut: yaklaşık 290×480, beyaz zemin.
+## Grup 4: onuncu ahit ve Gece Kedileri'nin üç önemli anı (dikey 2:3)
 
-> A young village hunter, wool cap, sheepskin vest, simple short bow held ready, nervous stance, plain homespun clothes,
-> a coil of rope and an iron cage hook at the belt.
+Oyunda: `hikaye_ah_on_ahit`, `hikaye_gk_kese`, `hikaye_gk_tebesir`, `hikaye_gk_son`.
 
-### 6. `dusman_koylu.webp`: Ardıçtepe köylüsü (öncelik 2)
-Boyut: yaklaşık 290×480, beyaz zemin. Savaşta oyuncunun yanında (müttefik), aynı resim üç köylü için kullanılır.
+```
+A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian setting.
+Top-left: an open notebook on a wooden table, its blank page holding a single freshly drawn rune that glows faintly; beside it a small tear-shaped stone with four colours swirling inside; through the window behind, four snow leopard cubs (red, blue, brown, yellow-grey) play in the snow among juniper trees, and a grave marked with juniper branches stands on the ridge.
+Top-right: night rooftops of a crowded stone trading town; a barefoot 11-year-old boy in a patched jacket leaps between roofs clutching a stolen coin purse; a hooded young woman in a black cloak waits by a chimney marked with a chalk cat paw.
+Bottom-left: seen through a lit clerk's window at night: a neat 11-year-old girl with braided hair and inky fingers writes names in a big ledger by candlelight; outside on the windowsill the same street boy stares in, a broken piece of chalk falling from his hand. Betrayal, misunderstanding.
+Bottom-right: morning sunlight over the town square; a band of ragged children walks openly in daylight for the first time, the hooded young woman singing at their front; on a chimney the street boy and the braided girl each draw a chalk cat paw side by side, smiling.
+```
 
-> An Anatolian highland villager holding a wooden pitchfork and a burning torch, wool coat, felt boots, determined and a
-> little frightened, ready to help.
+## Grup 5: Gece Kedileri (dikey 2:3)
 
-### 7. `hikaye_ah_on_soylenti.webp`: Yaylanın öbür yanı (öncelik 2)
-Boyut: 480×720 (dikey, 2:3). Aşama açılınca deftere gelen resim.
+Oyunda: `hikaye_gk_sinav`, `hikaye_gk_ambar`, `hikaye_gk_tekir`, `hikaye_gk_yangin`.
 
-> Night on the plateau; an old shepherd in a felt cap (Hasan) and a young traveller stand by a small fire looking toward a
-> dark ridge far away; on the ridge, barely visible, two ember-like eyes. Wind blowing the fire sideways.
+```
+A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian stone trading town at night. Recurring characters: a barefoot 11-year-old street boy in a patched jacket with chalk in his pocket; a neat 11-year-old girl with braided hair and inky fingers; an old guild clerk with round spectacles.
+Top-left: a dim guild warehouse office at night, its door left unlocked and slightly open, a heavy brass seal on the clerk's desk lit by moonlight; on the roof outside the window the boy and the girl whisper together.
+Top-right: children carrying small sacks out of a guild granary at night into a poor lower district; the boy hands the first sack to the girl, who is teaching him to count on her fingers.
+Bottom-left: the old clerk sits alone on a rooftop at night beside a chimney with a faded chalk cat paw, an old ledger on his knees, looking down at the warehouse whose door he has left open.
+Bottom-right: an old chest opened in a dusty attic: soot-stained papers, a list of seven children's names, a small burnt wooden cat; faintly in the background, a memory of burning houses and the clerk, younger, carrying a child out of the smoke.
+```
 
-### 8. `hikaye_ah_on_irbis.webp`: Annenin gözyaşı (öncelik 1)
-Boyut: 480×720.
+## Grup 6: Ardıçtepe, Gülbahar, çetele, gözyaşı taşı (dikey 2:3)
 
-> In a snowy village lane at night, the great silver predator lies on the snow, head turned toward a barn door; villagers
-> with torches and pitchforks stand in a half circle, nobody striking; a single tear falling from her eye freezes in the
-> air into a small stone with four colours turning inside. Grief, silence, steam of breath.
+Oyunda: `yer_ardictepe` (haritadaki yer resmi; 10. Ahd sahneleri bugün yayla resmini kullanıyor, gelince bunu kullanır),
+`portre_gulbahar` (görevleri veren muhtar), `hikaye_gk_cetele`, `esya_annenin_gozyasi` (eşya; gelince Defter'e bağlarım).
 
-### 9. `hikaye_ah_on_avci.webp`: Dört kafes (öncelik 1)
-Boyut: 480×720.
-
-> A hidden cellar under a barn lit by torches; four small iron cages with four cubs: one with glowing ember-red fur
-> heating its bars until they spark, one coating its bars with frost, one standing on a little pile of stones it has
-> stacked, one with bristling fur crackling with tiny lightning; in the corner the smallest cub lies still with a broken
-> arrow in its side. Villagers coming down the ladder behind.
-
-### 10. `hikaye_ah_on_kefaret.webp`: Kefaret (öncelik 2)
-Boyut: 480×720.
-
-> Inside a warm village house, an old midwife kneels by a tiny wounded cub wrapped in cloth; the traveller's hand lays an
-> old glowing relic on the wound; the relic's light fades as the cub's breath returns. Children watching from the door,
-> a bowl of milk on the floor. Tender, bittersweet.
-
-### 11. `hikaye_ah_on_ahit.webp`: Onuncu ahit (öncelik 1)
-Boyut: 480×720.
-
-> An open notebook on a wooden table, a blank page with a single freshly drawn rune glowing faintly; beside it a small
-> stone tear with four colours inside; behind, through the window, four cubs playing in the snow among junipers and a
-> grave marked with juniper branches on the ridge.
-
-### 12. `esya_annenin_gozyasi.webp`: Annenin gözyaşı (öncelik 3)
-Boyut: 160×160, beyaz zemin.
-
-> A small tear-shaped stone, translucent like frozen water, with four coloured swirls turning inside it (ember red, ice
-> blue, earth brown, pale lightning yellow), a faint inner glow, resting on its own.
-
-(Kadim eşyalar bugün resimle gösterilmiyor; bu ve aşağıdaki eşyalar gelince Defter'de göstermeyi bağlarım.)
-
-### 13. `yavrular_sayfa.webp`: Dört yavru (öncelik 3)
-Boyut: 640×640, 2×2, beyaz zemin. Defter → Ahitler'de yavruların büyüdüğünü göstermek için (gelince bağlarım).
-
-> Four snow leopard cubs in a 2x2 grid, each a separate full-body drawing facing left: top-left Köz, ember-red fur with
-> glowing paws; top-right Saçak, pale blue fur with tiny icicles on the whiskers; bottom-left Yamaç, brown stocky cub
-> standing on a stone; bottom-right Çakın, yellow-grey bristling fur with small sparks. Cute but wild.
+```
+A 2x2 grid of four separate vertical panels, each portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands.
+Top-left: a small mountain village of about fifteen low stone houses scattered among dark juniper trees on the far side of a high plateau, winter dusk, snow on roofs and paths, heavy wooden doors with iron bolts, straw-roofed barns with one larger barn at the village edge, a juniper ridge above, cold blue evening light, uneasy and quiet, not a single window lit.
+Top-right: head-and-shoulders portrait, three-quarter view, of a stern but kind village headwoman in her late fifties, weathered face, grey hair under a dark wool headscarf tied at the nape, brown felt vest over a homespun dress, a heavy iron key ring at her belt, tired watchful eyes as if she has not slept well for a year, juniper trees and a stone house softly blurred behind her; keep the face in the middle of the panel.
+Bottom-left: close-up of a wooden tally board covered in carved notches, held in a boy's dirty hands on a rooftop at dawn, a stub of chalk beside it.
+Bottom-right: on a plain pure white background with no paper texture and no shadow: a single small tear-shaped stone, translucent like frozen water, with four coloured swirls turning inside (ember red, ice blue, earth brown, pale lightning yellow) and a faint inner glow, centered.
+```
 
 ---
 
-## Gece Kedileri
+## Benim tarafım (resim gelince)
 
-Dizinin sahneleri şimdilik Karaçam ve Lonca resimlerini kullanıyor. Aşama resimleri (480×720) deftere gelir.
-Karakterler: **Fındık** (Aşağı mahalleli, 11-12 yaşında, yamalı ceket, cebinde tebeşir, çevik sokak çocuğu), **Nar**
-(Yukarı mahalleli, aynı yaşta, temiz yünlü elbise, örgülü saç, mürekkepli parmaklar), **Sırma** (Kedilerin başı, genç kadın,
-kara pelerin), **Tekir Usta** (Lonca kâtibi, yaşlı, gözlüklü, Nar'ın dedesi). Kedilerin işareti bacalara tebeşirle çizilen
-kedi pençesi.
-
-### 14. `hikaye_gk_kese.webp`: Gece Kedileri (öncelik 2)
-> Night rooftops of a crowded stone trading town (Karaçam), a barefoot boy in a patched jacket (Fındık) leaping between
-> roofs with a stolen coin purse, a hooded young woman (Sırma) waiting by a chimney marked with a chalk cat paw.
-
-### 15. `hikaye_gk_sinav.webp`: Kedinin sınavı (öncelik 3)
-> A dim guild warehouse office at night, an unlocked door slightly open, a heavy brass seal on a clerk's desk lit by
-> moonlight; on the roof outside the window, two children whispering: a street boy and a neat girl with braided hair.
-
-### 16. `hikaye_gk_ambar.webp`: Ambar gecesi (öncelik 3)
-> Children of the Night Cats carrying sacks out of a guild granary at night into a poor lower district; the street boy
-> hands the first small sack to the braided girl, who is teaching him to count on her fingers.
-
-### 17. `hikaye_gk_cetele.webp`: Çentikler (öncelik 3)
-> Close-up of a wooden tally board covered in carved notches, held by a boy's dirty hands on a rooftop at dawn, a piece of
-> chalk beside it.
-
-### 18. `hikaye_gk_tebesir.webp`: Kırık tebeşir (öncelik 1)
-> Seen through a clerk's window at night: the braided girl writing names in a ledger by candlelight; outside on the
-> windowsill the street boy stares in, a broken piece of chalk falling from his hand. Betrayal and misunderstanding.
-
-### 19. `hikaye_gk_tekir.webp`: Damdaki ihtiyar (öncelik 2)
-> An old clerk with spectacles (Tekir) sitting alone on a rooftop at night beside a chimney with a faded chalk cat paw,
-> an old ledger on his knees, looking down at the guild warehouse whose door he has left open.
-
-### 20. `hikaye_gk_yangin.webp`: İs Gecesi (öncelik 2)
-> An old chest opened in a dusty attic: soot-stained papers, a list of seven children's names, a small burnt wooden cat;
-> in the soft background, a faded memory of burning houses and an old man carrying a child out of the smoke.
-
-### 21. `hikaye_gk_son.webp`: Gün ışığında (öncelik 1)
-> Morning sunlight in the town square, the Night Cats walking in daylight for the first time, the hooded young woman
-> singing; on a chimney the street boy and the braided girl each draw a chalk cat paw side by side, smiling.
-
----
-
-## Gönderirken
-
-- Dosya adını aynen kullan (`yer_ardictepe.png` olsa da olur, uzantıyı ben çeviririm).
-- Düşman ve eşyada zemin düz beyaz olsun; gölge düşürmesin.
-- Hareketli görsel (yavruların yürüyüşü gibi) istersen Gifer akışıyla gelir (`docs/gorsel-is-akisi.md`); bu liste durağan resimler.
+1. `python3 tools/gorsel-bol.py <resim> <grup> --kuru` ile ölçüleri denerim, sonra `--kuru` olmadan yazarım.
+2. `tests/art.test.ts` adları denetler; Grup 2 ve taş için Defter'e küçük bir bağlantı eklerim.
+3. Bölünen parçalardan biri kötü çıkarsa o tek görseli ayrı istemle isterim.

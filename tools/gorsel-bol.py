@@ -1,0 +1,59 @@
+#!/usr/bin/env python3
+"""2×2 ızgara görseli dört parçaya böler ve src/assets/art/ altına oyunun aradığı adlarla webp yazar.
+Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-6> [--kuru]
+Gruplar docs/gorsel-istekleri.md ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
+- sahne: hücre ölçüye göre ortadan kırpılır (en-boy), sonra boyutlanır.
+- kesik: beyaz zemin şeffaf olur, boşluk kırpılır, en büyük kenar sınıra sığdırılır.
+"""
+import sys, os
+from PIL import Image, ImageChops
+
+GRUPLAR = {
+    1: [("dusman_irbis", "kesik", 640), ("dusman_avcibasi", "kesik", 480), ("dusman_avci", "kesik", 480), ("dusman_koylu", "kesik", 480)],
+    2: [("esya_yavru_koz", "kesik", 320), ("esya_yavru_sacak", "kesik", 320), ("esya_yavru_yamac", "kesik", 320), ("esya_yavru_cakin", "kesik", 320)],
+    3: [("hikaye_ah_on_soylenti", "sahne", (480, 720)), ("hikaye_ah_on_irbis", "sahne", (480, 720)), ("hikaye_ah_on_avci", "sahne", (480, 720)), ("hikaye_ah_on_kefaret", "sahne", (480, 720))],
+    4: [("hikaye_ah_on_ahit", "sahne", (480, 720)), ("hikaye_gk_kese", "sahne", (480, 720)), ("hikaye_gk_tebesir", "sahne", (480, 720)), ("hikaye_gk_son", "sahne", (480, 720))],
+    5: [("hikaye_gk_sinav", "sahne", (480, 720)), ("hikaye_gk_ambar", "sahne", (480, 720)), ("hikaye_gk_tekir", "sahne", (480, 720)), ("hikaye_gk_yangin", "sahne", (480, 720))],
+    6: [("yer_ardictepe", "sahne", (364, 478)), ("portre_gulbahar", "sahne", (320, 320)), ("hikaye_gk_cetele", "sahne", (480, 720)), ("esya_annenin_gozyasi", "kesik", 160)],
+}
+
+def hucreler(im, pay=0.012):
+    """Dört hücre; aradaki çizgi ya da boşluk kalmasın diye kenarlardan biraz içeri."""
+    W, H = im.size; out = []
+    for j in range(2):
+        for i in range(2):
+            x0, y0, x1, y1 = W * i // 2, H * j // 2, W * (i + 1) // 2, H * (j + 1) // 2
+            px, py = int((x1 - x0) * pay), int((y1 - y0) * pay)
+            out.append(im.crop((x0 + px, y0 + py, x1 - px, y1 - py)))
+    return out
+
+def sahne(c, olcu):
+    w, h = olcu; r = w / h; cw, ch = c.size
+    if cw / ch > r: nw = int(ch * r); c = c.crop(((cw - nw) // 2, 0, (cw - nw) // 2 + nw, ch))
+    else: nh = int(cw / r); c = c.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))
+    return c.convert("RGB").resize(olcu, Image.LANCZOS)
+
+def kesik(c, sinir, esik=236):
+    c = c.convert("RGBA"); px = c.load(); W, H = c.size
+    for y in range(H):
+        for x in range(W):
+            r, g, b, a = px[x, y]; m = min(r, g, b)
+            if m >= esik: px[x, y] = (r, g, b, 0)
+            elif m >= esik - 24: px[x, y] = (r, g, b, int(255 * (esik - m) / 24))   # yumuşak kenar
+    bb = c.getchannel("A").point(lambda v: 255 if v > 20 else 0).getbbox()
+    if bb: c = c.crop((max(0, bb[0] - 4), max(0, bb[1] - 4), min(W, bb[2] + 4), min(H, bb[3] + 4)))
+    k = sinir / max(c.size)
+    return c.resize((max(1, round(c.width * k)), max(1, round(c.height * k))), Image.LANCZOS) if k < 1 else c
+
+def main():
+    a = [x for x in sys.argv[1:] if not x.startswith("--")]; kuru = "--kuru" in sys.argv
+    if len(a) != 2 or int(a[1]) not in GRUPLAR: print(__doc__); sys.exit(1)
+    im = Image.open(a[0]); hedef = os.path.join(os.path.dirname(__file__), "..", "src", "assets", "art")
+    for (ad, tur, olcu), c in zip(GRUPLAR[int(a[1])], hucreler(im)):
+        o = sahne(c, olcu) if tur == "sahne" else kesik(c, olcu)
+        yol = os.path.join(hedef, ad + ".webp")
+        if not kuru: o.save(yol, "WEBP", quality=86, method=6)
+        print(f"{'(kuru) ' if kuru else ''}{ad}.webp {o.size[0]}×{o.size[1]}")
+
+if __name__ == "__main__":
+    main()
