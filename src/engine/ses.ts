@@ -1,0 +1,57 @@
+// Kayıtlı efekt sesleri: hangi olay hangi kaydı çalar (src/assets/ses/efekt_<ad>.ogg, kaynaklar KAYNAKLAR.md).
+// Kural tek yerde: bir büyü türü dört savaş sahnesinde de (altıgen, barikat, nöbet, harabe) vuruş anında aynı sesi çıkarır;
+// atılan büyü havalanırken ayrıca savrulma sesi gelir. Kayıt yüklenmemişse ui/feel.ts eski üretilmiş sese döner.
+import type { BuyuTuru } from "./spellfx";
+
+export interface Kayit { ses: string; vol: number }
+
+/** Büyü türü → vuruş anındaki kayıt. Sessiz kayıtlar (buz, su) biraz yüksek çalınır ki hepsi aynı gürlükte dursun. */
+export const BUYU_SESI: Record<BuyuTuru, Kayit> = {
+  ates: { ses: "ates", vol: 0.8 },
+  simsek: { ses: "simsek", vol: 0.75 },
+  buz: { ses: "buz", vol: 1 },
+  camur: { ses: "camur", vol: 0.9 },
+  sarmasik: { ses: "sarmasik", vol: 0.85 },
+  karga: { ses: "karga", vol: 0.8 },
+  kilic: { ses: "kilic", vol: 0.75 },
+  su: { ses: "su", vol: 0.95 },
+  kaya: { ses: "kaya", vol: 0.8 },
+  ruzgar: { ses: "ruzgar", vol: 0.8 },
+  perde: { ses: "perde", vol: 0.75 },
+};
+/** Türü bilinmeyen büyü tok bir darbeyle düşer. */
+export const BILINMEYEN_BUYU: Kayit = { ses: "tok", vol: 0.8 };
+/** Atılan büyünün (ve okun) havalanışı. */
+export const ATIS_SESI: Kayit = { ses: "savrul", vol: 0.55 };
+
+export function buyuKaydi(tur: BuyuTuru | "other" | undefined): Kayit {
+  return tur && tur !== "other" && tur in BUYU_SESI ? BUYU_SESI[tur] : BILINMEYEN_BUYU;
+}
+
+/** Genel dünya sesleri (ui/feel.ts sfx adları) → kayıt. Arayüz tonları (tap, good, win…) üretilmiş kalır. */
+export const DUNYA_SESI: Record<string, Kayit> = {
+  hit: { ses: "vurus", vol: 0.7 },
+  crit: { ses: "kritik", vol: 0.85 },
+  miss: { ses: "iska", vol: 0.6 },
+  hurt: { ses: "yara", vol: 0.6 },
+  clang: { ses: "metal", vol: 0.6 },
+  thunk: { ses: "tok", vol: 0.75 },
+  coin: { ses: "para", vol: 0.8 },
+  page: { ses: "sayfa", vol: 0.85 },
+  fire: { ses: "ates", vol: 0.75 },
+  thunder: { ses: "simsek", vol: 0.7 },
+  splash: { ses: "su", vol: 0.85 },
+  whoosh: { ses: "savrul", vol: 0.55 },
+  ok: { ses: "ok", vol: 0.6 },
+  bite: { ses: "isirik", vol: 0.7 },
+};
+
+/** Art arda aynı kayıt makine gibi durmasın: her çalışta perde ±%6 oynar (r 0..1). */
+export function perdeOyna(r: number): number { return 0.94 + r * 0.12; }
+
+/** Aynı anda en çok bu kadar kayıt çalar; aynı kayıt bu süreden (sn) sık başlamaz (hızlı nöbette yığılmasın). */
+export const EN_COK_SES = 8;
+export const AYNI_SES_ARA = 0.06;
+export function calabilir(simdi: number, son: number | undefined, calan: number): boolean {
+  return calan < EN_COK_SES && (son === undefined || simdi - son >= AYNI_SES_ARA);
+}

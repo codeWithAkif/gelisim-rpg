@@ -31,7 +31,7 @@ import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
 import { buyuRenk } from "../engine/spellfx";
 import { OBJ_INFO } from "../engine/roomobj";
-import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit } from "./feel";
+import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit, buyuSesi, atisSesi } from "./feel";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 
 const imgCache = new Map<string, HTMLImageElement | null>();
@@ -499,7 +499,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (f.k === "hurt") { shake = Math.max(shake, 5); sfx("hurt"); buzz("light"); }
       if (f.k === "alarm") { tip.hidden = false; tip.textContent = f.human ? _t("Seni fark ettiler! Islık çalıp ötekileri çağırdılar.") : _t("Kurtlar seni fark etti! Uluyarak arkadaşlarını çağırdılar."); setTimeout(() => { tip.hidden = true; }, 3200); if (!f.human) howl(); sfx("beat"); buzz("heavy"); shake = 6; }
       if (f.k === "raid") { tip.hidden = false; tip.textContent = f.last ? _t`Son baskın! ${f.n} düşman geliyor` : _t`Baskın! ${f.n} düşman geliyor`; setTimeout(() => { tip.hidden = true; }, 2200); sfx("beat"); buzz("medium"); }
-      if (f.k === "shot") { shots.push({ a: f.from, b: f.to, floor: f.floor, toFloor: f.toFloor, t: now }); sfx("whoosh"); }
+      if (f.k === "shot") { shots.push({ a: f.from, b: f.to, floor: f.floor, toFloor: f.toFloor, t: now }); sfx("ok"); }
       if (f.k === "trap") { rings.push({ x: f.x, floor: f.floor, t: now, r: 14, color: "rgba(241,193,74," }); sfx("thunk"); pops.push({ x: f.x, floor: f.floor, t: now, text: _t("Tuzak!"), color: "#F1C14A" }); }
       if (f.k === "spell" && f.bolt) {
         // şimşek: zincir kahramanın elinden hedeften hedefe; yıldırım üstten aşağı (barikat, nöbet ve altıgen savaşla aynı kural)
@@ -507,10 +507,10 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
         const near = n.foes.filter(q => q.floor === f.floor && Math.abs(q.x - f.x) < f.r && Math.abs(q.x - f.x) > 1).slice(0, 3).map(q => [X(q.x), gy(q.floor) - 8 * sc()] as Pt);
         if (f.bolt === "chain") { const fx = chainFx([[X(n.px), gy(n.floor) - 12 * sc()], [ix, iy], ...near], seed, now, sc() * 4); bolts.push(...fx.bolts); bimpacts.push(...fx.impacts); }
         else { const fx = skyFx([[ix, iy], ...near], -10, seed, now, sc() * 5); bolts.push(...fx.bolts); bimpacts.push(...fx.impacts); }
-        sfx("thunder"); buzz("heavy"); shake = 8;
-      } else if (f.k === "spell" && BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), gy(f.floor), f.r * sc() * 0.5, buyuRenk(f.sid ?? "", f.kind), now, true); sfx(f.kind === "kaya" ? "thunk" : "whoosh"); buzz("heavy"); shake = f.kind === "kaya" ? 9 : 5;
-      } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); sfx("crit"); buzz("heavy"); shake = 8; }
-      if (f.k === "bite") sfx("hit");
+        buyuSesi("simsek"); buzz("heavy"); shake = 8;
+      } else if (f.k === "spell" && BOYALI.has(f.kind)) { boyaEkle(boyalar, f.kind, X(f.x), gy(f.floor), f.r * sc() * 0.5, buyuRenk(f.sid ?? "", f.kind), now, true); buyuSesi(f.kind); buzz("heavy"); shake = f.kind === "kaya" ? 9 : 5;
+      } else if (f.k === "spell") { rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: f.kind === "buz" ? "rgba(159,211,232," : f.kind === "ates" ? "rgba(230,110,50," : "rgba(160,140,255," }); buyuSesi(f.kind); buzz("heavy"); shake = 8; }
+      if (f.k === "bite") sfx("bite");
       if (f.k === "bosswarn") { sfx("bad"); buzz("light"); }
       if (f.k === "lunge") { sfx("whoosh"); shake = Math.max(shake, 4); }
       if (f.k === "slam") { sfx("thunk"); shake = Math.max(shake, 9); buzz("heavy"); rings.push({ x: f.x, floor: f.floor, t: now, r: f.r, color: "rgba(224,88,58," }); }
@@ -566,7 +566,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const manual = Math.hypot(a.dx, a.dy) > AIM_MIN; const av = manual ? { dx: a.dx, dy: a.dy } : undefined;
     // sürüklemenin ters yönü: ok gibi geriye çekip bırakınca ters yöne fırlar
     const rv = av ? { dx: -av.dx, dy: -av.dy } : undefined;
-    if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("whoosh"); closeWheel(); } else sfx("bad"); }
+    if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { atisSesi(); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("ok"); closeWheel(); } else sfx("bad"); }
   };
   for (const host of aimHosts) { host.addEventListener("pointerup", aimEnd); host.addEventListener("pointercancel", () => { aim = null; }); }
   // dönen menü: ana düğmeye dokun, dört seçenek yelpaze gibi açılır (büyü 1, büyü 2, ok, tuzak)

@@ -32,7 +32,7 @@ import { itemInfo } from "../engine/inventory";
 import { esc } from "./sketch";
 import { GAME_ITEMS } from "../content/world";
 export const lootText = (l: Loot) => [l.money ? _t`${l.money} bakır` : "", ...Object.entries(l.items).map(([k, v]) => `${GAME_ITEMS[k]?.name ?? k}${v > 1 ? " ×" + v : ""}`)].filter(Boolean).join(", ");
-import { sfx, buzz } from "./feel";
+import { sfx, buzz, buyuSesi, atisSesi } from "./feel";
 import { quad, drawQuad, walkFrame, bowFrame, gait } from "./anim";
 import { chain, chainFx, skyFx, skyBolt, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 
@@ -205,8 +205,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     const kd = n.spells[id].kind; const wasWall = nobetAim(n, id) === "wall";
     if (!ok) { sfx("bad"); return false; }
     arm(null);
-    sfx(kd === "simsek" ? "spark" : kd === "kilic" ? "clang" : kd === "karga" ? "whoosh" : kd === "ates" ? "fire" : kd === "buz" ? "splash" : "thunk");
-    if (kd !== "karga" && !wasWall) sfx("crit"); buzz(wasWall ? "medium" : "heavy"); shake = wasWall ? 2 : kd === "sarmasik" || kd === "camur" ? 4 : 10;
+    buzz(wasWall ? "medium" : "heavy"); shake = wasWall ? 2 : kd === "sarmasik" || kd === "camur" ? 4 : 10;
     return true;
   }
   function castAt(x: number, y: number) { const id = armed!; afterCast(id, useSpell(n, id, x, y)); }
@@ -495,6 +494,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = n.fx.splice(0);
     for (const f of batch) {
+      if (f.k === "ucus") atisSesi();
       if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed, f.guclu);
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
@@ -506,16 +506,17 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         sfx("spark"); if (speed === 1) sfx("thunder");
       }
       if (f.k === "spell" && f.from && (f.kind === "simsek" || f.kind === "kilic")) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
+      if (f.k === "spell") buyuSesi(f.kind);
       if (f.k === "spell" && f.wall) { pops.push({ x: f.x, y: f.y - 8, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 }); }
       else if (f.k === "spell") {
         if (f.kind === "simsek") {
           const pts = f.pts?.length ? f.pts : [[f.x, f.y] as [number, number]]; const seed = (now | 0) % 9973;
           if (n.spells[f.id]?.bolt === "chain") {
             // zincir şimşek: kulenin tepesindeki kahramanın elinden hedeften hedefe
-            const px: Pt[] = [[X(TOWER.x), Y(elY())], ...pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt)]; const fx = chainFx(px, seed, now, scale * 5); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 0.7; sfx("thunder");
+            const px: Pt[] = [[X(TOWER.x), Y(elY())], ...pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt)]; const fx = chainFx(px, seed, now, scale * 5); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 0.7;
           } else {
             // yıldırım: üstten aşağı, her vurulana ayrı
-            const fx = skyFx(pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt), -10, seed, now, scale * 6); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 1; sfx("thunder");
+            const fx = skyFx(pts.map(([x, y]) => [X(x), Y(y) - scale * 2] as Pt), -10, seed, now, scale * 6); bolts.push(...fx.bolts); impacts.push(...fx.impacts); whiteFlash = 1;
           }
         }
         else if (f.kind === "kilic") { boyaEkle(boyalar, "kilic", X(f.x), Y(f.y), scale * 5, buyuRenk(f.id, "kilic"), now, false, [X(f.x2 ?? f.x), Y(f.y2 ?? f.y)]); shake = Math.max(shake, 5); }
@@ -525,7 +526,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       }
       if (f.k === "oklar") { pops.push({ x: TOWER.x, y: TOWER.y + 12, t: now, text: _t`+${f.n} ok · ${f.kim}`, color: "#8A5A10", big: true, dur: 1600 }); sfx("coin"); }
       if (f.k === "okbitti") { pops.push({ x: TOWER.x, y: TOWER.y - 18, t: now, text: _t("Ok bitti! Yardım yolda"), color: C("--red"), big: true, dur: 1800 }); sfx("bad"); buzz("light"); }
-      if (f.k === "bite" && speed === 1) sfx("hit");
+      if (f.k === "bite" && speed === 1) sfx("bite");
       if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
       if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }
       if (f.k === "cekis") { cekisEkle(cekisler, f.yol.map(d => [X(d.x), Y(d.y) - scale * 2] as [number, number]), f.yon, now); whiteFlash = Math.max(whiteFlash, 0.25); buzz("medium"); sfx("perfect"); }
