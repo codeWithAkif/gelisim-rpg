@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { tanidikDurum } from "../engine/tanidik";
 import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
 import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
@@ -185,8 +186,8 @@ function ahitlerPage(cfg: Config, s: GameState): string {
 export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = {}): string {
   const rep = Math.floor(repOf(s, s.region, "taninirlik"));
   const region = s.region ?? "taspinar";
-  const people = NPCS.filter(n => (n.region ?? "taspinar") === region || s.metNpcs.includes(n.id)).map(n => {
-    const known = s.metNpcs.includes(n.id) || rep >= (n.minRep ?? 0);
+  const people = NPCS.filter(n => tanidikDurum(s, n, rep, region) !== "gizli").map(n => {
+    const known = tanidikDurum(s, n, rep, region) === "tanidik";
     return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? _t` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;

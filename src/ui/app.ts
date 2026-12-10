@@ -166,12 +166,16 @@ export function startApp(root: HTMLElement) {
     ui.page = Math.min(ui.page ?? 0, leaves.length - 1);
     track.scrollLeft = ui.page * track.clientWidth; leaves[ui.page].scrollTop = leafY;
     const mark = () => { tabs.forEach((b, i) => b.classList.toggle("on", i === ui.page)); tabs[ui.page!]?.scrollIntoView({ block: "nearest", inline: "nearest" }); };
-    let tm = 0;
+    // sayfa yarıyı geçtiği anda sekme ve ses değişir (kaydırma bitmesi beklenmez);
+    // sekmeye basınca ses hemen çalar, kayarken aradan geçen sayfalar sessiz kalır
+    let hedef = -1, tm = 0;
     track.addEventListener("scroll", () => {
-      clearTimeout(tm);
-      tm = window.setTimeout(() => { const p = Math.round(track.scrollLeft / track.clientWidth); if (p !== ui.page) { ui.page = p; sfx("page"); mark(); } }, 80);
-    });
-    tabs.forEach((b, i) => b.addEventListener("click", () => { ui.page = i; mark(); track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); }));
+      const p = Math.round(track.scrollLeft / track.clientWidth);
+      clearTimeout(tm); tm = window.setTimeout(() => { hedef = -1; }, 120);
+      if (hedef >= 0) return;
+      if (p !== ui.page && p >= 0 && p < leaves.length) { ui.page = p; sfx("defter"); mark(); }
+    }, { passive: true });
+    tabs.forEach((b, i) => b.addEventListener("click", () => { if (i === ui.page) return; hedef = i; ui.page = i; sfx("defter"); mark(); track.scrollTo({ left: i * track.clientWidth, behavior: "smooth" }); }));
     mark();
   }
   /** Bir değer eşiğin altına ilk düştüğünde uyarı; düzelince yeniden kurulur. */

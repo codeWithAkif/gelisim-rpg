@@ -191,6 +191,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   advanceStory:10, openSideStories:33, currentChapter:37, nextMilestone:40
 - **synthesis.ts** (151 satır) — Büyü sentezi kuralları: çizilen element işaretlerinden madde, son işaretten biçim; ikisinden büyü. Keşif: yeni bir hücre ilk kez başarıyla yapılınca deftere yaz
   elementName:17, matterOf:20, cellSpellId:29, spellSequence:33, SynthResult:39, synthesize:41, discover:52, discovered:58, EXPERIMENT:63, KAVRAYIS:64, isaretOkundu:66, deneyBedeli:70, deneyIlerleme:77, deneyKazanc:79, ExperimentResult:83, experiment:84, cizimDeneyi:106, cellCount:113, pageFound:116, pageSolved:117, pagesAt:119, pagesWaiting:121, takePage:122, kadimDiziler:129, cizimIsaretleri:134, kadimHemen:141, cizimdenBuyu:145
+- **tanidik.ts** (14 satır) — Defterdeki Tanıdıklar: kim görünür, kim tanınır. Kural tek yerde (ui/screens.ts defterScreen okur). - Tanıştığın kişi (metNpcs: görev verdi, sahnede karşılaştın
+  TanidikDurum:8, tanidikDurum:9
 - **tattoo.ts** (93 satır) — Dövme sistemi (Faz 5): rünleri derine yazarsın. Yer sayısı hikâyeyle açılır; iki kalıp vardır. · Lonca kalıbı: hızlı güç, ama her gün dünyaya borç yazar; G17–19
   Kalip:13, Dovme:14, YERLER:16, ELEMENT_RENK:22, renkOf:23, DOVMECI_YER:24, FIYAT:25, SILME_FIYAT:26, LONCA_GUC:27, yerSayisi:30, dovmeler:34, bosYer:35, loncaKilitli:37, dovmeYaptir:39, dovmeSil:54, LONCA_SONME:64, loncaSonme:65, dovmeGuc:69, toplamDovmeGuc:73, dovmeCarpan:75, DOVME_ELEMENT:77, dovmeEslesme:78, dovmeBuyu:90, dovmeGun:92
 - **thresholds.ts** (99 satır) — Eşikler: bir özellik belli bir seviyeye gelince açılan somut şey. Yeni kural yok; oyunda zaten var olan kapılar (zayıf noktalar, el işi, yapılar, büyüler, harab
@@ -230,7 +232,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (963 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (967 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:99
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
@@ -246,8 +248,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   darkness:22, phase:30, PHASE_ICONS:39, applyDaylight:48
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
-- **feel.ts** (345 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
-  woodHit:58, buyuSesi:91, atisSesi:96, Sfx:98, sfx:100, Buzz:150, buzz:151, ambientAvailable:169, ambience:216, sceneAmbience:224, bellCue:231, harabeAudio:254, travelSteps:269, stepsBurst:283, harabeSteps:288, howl:290, oneShot:296, audioOut:301, kalp:317, unlockAudio:334, note:340
+- **feel.ts** (346 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
+  woodHit:58, buyuSesi:91, atisSesi:96, Sfx:98, sfx:100, Buzz:151, buzz:152, ambientAvailable:170, ambience:217, sceneAmbience:225, bellCue:232, harabeAudio:255, travelSteps:270, stepsBurst:284, harabeSteps:289, howl:291, oneShot:297, audioOut:302, kalp:318, unlockAudio:335, note:341
 - **fire-fx.ts** (28 satır) — Mürekkep ve sulu boya alev: barikat savaşında, nöbette ve ateş şeritlerinde aynı çizim. Sıcak hale, kavrulmuş toprak, titreşen dört alev dili, sarı öz; ara ara 
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
@@ -282,8 +284,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:126, openScavHub:676
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (756 satır)
-  UiState:57, gainList:64, Vital:74, vitals:75, Alert:86, alerts:87, DARK_WARN_MIN:100, timeNote:102, statusBar:111, nextCard:137, defterScreen:185, vucutScreen:309, cantaScreen:342, calisScreen:425, sessionSheet:471, KIND_NAMES:521, setChip:523, gorevlerPage:529, pazarSection:588, runeSvg:659
+- **screens.ts** (757 satır)
+  UiState:58, gainList:65, Vital:75, vitals:76, Alert:87, alerts:88, DARK_WARN_MIN:101, timeNote:103, statusBar:112, nextCard:138, defterScreen:186, vucutScreen:310, cantaScreen:343, calisScreen:426, sessionSheet:472, KIND_NAMES:522, setChip:524, gorevlerPage:530, pazarSection:589, runeSvg:660
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).

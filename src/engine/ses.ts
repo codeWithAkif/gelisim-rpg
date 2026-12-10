@@ -46,7 +46,7 @@ export const DUNYA_SESI: Record<string, Kayit> = {
   clang: { ses: "metal", vol: 0.6 },
   thunk: { ses: "tok", vol: 0.75 },
   coin: { ses: "para", vol: 0.8 },
-  page: { ses: "sayfa", vol: 0.85 },
+  defter: { ses: "sayfa", vol: 0.85 },   // yalnız defter sayfası çevrilince; öbür tıklamalar "page" (hafif hışırtı)
   fire: { ses: "ates", vol: 0.75 },
   thunder: { ses: "simsek", vol: 0.7 },
   splash: { ses: "su", vol: 0.85 },
