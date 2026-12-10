@@ -306,7 +306,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = sg.fx.splice(0);
     for (const f of batch) {
-      if (f.k === "ucus") { atisSesi(); const tur = fxKind(SPELL_FX[f.spell]); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
+      if (f.k === "ucus") { const tur = fxKind(SPELL_FX[f.spell]); atisSesi(f.fire ? "ates" : tur, f.dur); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
       if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });

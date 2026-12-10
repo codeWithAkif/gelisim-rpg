@@ -566,7 +566,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const manual = Math.hypot(a.dx, a.dy) > AIM_MIN; const av = manual ? { dx: a.dx, dy: a.dy } : undefined;
     // sürüklemenin ters yönü: ok gibi geriye çekip bırakınca ters yöne fırlar
     const rv = av ? { dx: -av.dx, dy: -av.dy } : undefined;
-    if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { atisSesi(); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("ok"); closeWheel(); } else sfx("bad"); }
+    if (a.kind === "spell") { if (castSpell(n, rv, a.which)) { atisSesi((a.which === 2 ? n.spell2 : n.spell)?.kind); closeWheel(); } else sfx("bad"); } else { if (shootArrow(n, rv)) { sfx("ok"); closeWheel(); } else sfx("bad"); }
   };
   for (const host of aimHosts) { host.addEventListener("pointerup", aimEnd); host.addEventListener("pointercancel", () => { aim = null; }); }
   // dönen menü: ana düğmeye dokun, dört seçenek yelpaze gibi açılır (büyü 1, büyü 2, ok, tuzak)

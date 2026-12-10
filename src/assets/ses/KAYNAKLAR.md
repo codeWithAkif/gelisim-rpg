@@ -23,7 +23,10 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `harabe_ayak.ogg` | Footsteps on hollow wood | florianreichelt | https://freesound.org/people/florianreichelt/sounds/459970/ |
 | `harabe_uluma.ogg` | Wolf howl | NaturesTemper | https://freesound.org/people/NaturesTemper/sounds/398430/ |
 | `harabe_muzik.ogg` | terror ambience.mp3 | burning-mir | https://freesound.org/people/burning-mir/sounds/155142/ |
-| `efekt_ates.ogg` | Fireball | NearTheAtmoshphere | https://freesound.org/people/NearTheAtmoshphere/sounds/683179/ |
+| `efekt_ates.ogg` | Fire Magic | qubodup | https://freesound.org/people/qubodup/sounds/442872/ |
+| `efekt_ates_2.ogg` | Fire 3 - Rpg | colorsCrimsonTears | https://freesound.org/people/colorsCrimsonTears/sounds/563536/ |
+| `efekt_ates_ucus_kisa.ogg` | Light Fire Sound.wav | Wdomino | https://freesound.org/people/Wdomino/sounds/507724/ |
+| `efekt_ates_ucus_uzun.ogg` | Combust.wav | GrimGrum | https://freesound.org/people/GrimGrum/sounds/412558/ |
 | `efekt_su.ogg` | Big Water Splash | qubodup | https://freesound.org/people/qubodup/sounds/442773/ |
 | `efekt_buz.ogg` | Iceball | NearTheAtmoshphere | https://freesound.org/people/NearTheAtmoshphere/sounds/683180/ |
 | `efekt_buz_2.ogg` | Ice Magic Arrow_type 01 | lotteria001 | https://freesound.org/people/lotteria001/sounds/709888/ |
