@@ -14,6 +14,7 @@ import type { Scene, Beat } from "./scenes";
 import type { GameState } from "../engine/state";
 import type { SecimEtki } from "./taspinar";
 import { AHIT_QUESTS, AHIT_RELICS, AHIT_SECIM, AHIT_MILESTONES, AHIT_SCENES, AHIT_SPEAKERS } from "./ahitler";
+import { ONUNCU_QUESTS, ONUNCU_RELICS, ONUNCU_MILESTONES, ONUNCU_SCENES, ONUNCU_SPEAKERS, ONUNCU_NPCS, ONUNCU_NPC_PLACE } from "./onuncu-ahit";
 
 // teslim bekleyen iş henüz bitmiş sayılmaz: sahnesi işi verenin yanında, ödülle birlikte oynar
 const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
@@ -22,7 +23,8 @@ const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.qu
 export const YAN_NPCS: Npc[] = [
   { id: "sirma", name: _t("Kedi Sırma"), role: _t("Gece Kedileri'nin başı"), region: "karacam", giver: "koylu", note: _t("Damlarda yaşar, kapıdan girmez. Lonca'dan çaldığını yoksula dağıttığını söyler.") },
 ];
-export const YAN_NPC_PLACE: Record<string, string> = { sirma: "karacam" };
+YAN_NPCS.push(...ONUNCU_NPCS);   // 10. Ahd (content/onuncu-ahit.ts)
+export const YAN_NPC_PLACE: Record<string, string> = { sirma: "karacam", ...ONUNCU_NPC_PLACE };
 
 /* ---------- görevler ---------- */
 const Y = (o: QuestDef): QuestDef => o;
@@ -59,7 +61,7 @@ export const YAN_QUESTS: QuestDef[] = [
     rewards: { gains: { hafiza: 0.8, irade: 0.6 }, note: _t("Kâğıtlardan bir türkünün sözleri çıktı; Kedilerin ıslığının sözleri.") } }),
   Y({ id: "gk_son", after: "gk_yangin", teslim: true, title: _t("Gün ışığında"), giverNpc: "sirma", importance: "hayati", minutes: 90, at: "karacam_lonca",
     text: _t("Kediler ilk kez gündüz, kalabalığın gözü önünde Lonca'nın kapısına gidiyor; Lonca'nın adamları da onları bekliyor."),
-    battle: { enemies: ["muhafiz", "muhafiz", "muhafiz"], map: "depo" },
+    battle: { enemies: ["muhafiz", "muhafiz", "muhafiz"], map: "sokak" },
     rewards: { money: 12, relics: ["kedi_pencesi"], note: _t("Sırma bir kedi pençesi kolye taktı boynuna: \"Kedilerin borcu. Bu sefer biz ödedik.\"") } }),
 
   // Sarnıç Okulu: Derya'nın gizli okulu sıcaktır, çünkü dibinde yukarıdaki evlerden ısı çeken küçük bir ocak vardır.
@@ -107,13 +109,14 @@ export const YAN_QUESTS: QuestDef[] = [
     rewards: { relics: ["annenin_mektuplari"], note: _t("On bir mektup. Her biri bir yıl. Hepsini defterinin arasına koydun.") } }),
 ];
 
-YAN_QUESTS.push(...AHIT_QUESTS);   // ahitler (content/ahitler.ts)
+YAN_QUESTS.push(...AHIT_QUESTS, ...ONUNCU_QUESTS);   // ahitler (content/ahitler.ts) ve 10. Ahd (content/onuncu-ahit.ts)
 
 /* ---------- kadim eşyalar ---------- */
 export const YAN_RELICS = {
   kedi_pencesi: { id: "kedi_pencesi", name: _t("Kedi pençesi"), source: _t("Gece Kedileri"), desc: _t("Sırma'nın boynundan çıkardığı gümüş bir pençe. Takanın adımı hafifler, eli titremez."), boosts: { el_becerisi: 3, aldatma: 2, gorus: 2 } },
   derya_tebesiri: { id: "derya_tebesiri", name: _t("Derya'nın tebeşiri"), source: _t("Sarnıç Okulu"), desc: _t("Yarısı kırık bir tebeşir. Bir teraziyi kaç kez çizdiğini kimse bilmiyor. Elinde düşüncen berraklaşır."), boosts: { analiz: 3, hafiza: 2, mana: 2 } },
   ...AHIT_RELICS,
+  ...ONUNCU_RELICS,
   annenin_mektuplari: { id: "annenin_mektuplari", name: _t("Annenin mektupları"), source: _t("Kar geçidi"), desc: _t("On bir yıl, on bir mektup. Hiçbiri sana ulaşmadı; hepsi şimdi defterinin arasında. Okuyan korkmaz."), boosts: { irade: 3, stres: 3, hafiza: 1 } },
 };
 
@@ -182,6 +185,7 @@ export const YAN_MILESTONES: Record<"b1" | "b2" | "b3" | "b4", Milestone[]> = {
 };
 
 for (const k of ["b1", "b2", "b3", "b4"] as const) YAN_MILESTONES[k].push(...AHIT_MILESTONES[k]);
+YAN_MILESTONES.b1.push(...ONUNCU_MILESTONES);   // 10. Ahd Taşpınar'da başlar; ilk ahit tamamlanınca açılır
 
 /* ---------- sahneler ---------- */
 const m = (text: string, center = false): Beat => ({ t: "metin", text, center });
@@ -192,6 +196,7 @@ export const YAN_SPEAKERS: Record<string, { name: string; portrait?: string }> =
   toprak: { name: "Toprak" }, // dil:yok (kişi adı; "toprak" öğesiyle karışmasın)
   sirma: { name: _t("Kedi Sırma") }, findik: { name: _t("Fındık") }, nar: { name: _t("Nar") }, tekir: { name: _t("Tekir Usta") }, melek: { name: _t("Melek") },
   ...AHIT_SPEAKERS,
+  ...ONUNCU_SPEAKERS,
 };
 
 export const YAN_SCENES: Record<string, Scene> = {
@@ -524,4 +529,4 @@ export const YAN_SCENES: Record<string, Scene> = {
     m(_t("Mektupları defterimin sayfalarının arasına koydum; defter ilk kez, elimde, ağırlaştı.")),
   ] },
 };
-Object.assign(YAN_SCENES, AHIT_SCENES);
+Object.assign(YAN_SCENES, AHIT_SCENES, ONUNCU_SCENES);

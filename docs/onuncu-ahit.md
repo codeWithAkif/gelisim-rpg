@@ -90,10 +90,27 @@ onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son 
 ## Tutarlılık
 
 Büyü dört savaş sahnesinde (altıgen, barikat, nöbet, harabe) aynı kuralla çalışır ve aynı görünür. Tek yavru etkileri var olan
-türleri kullanır (ateş, buz, kaya, şimşek); birleşimler çamur, perde, rüzgâr ve şerit kurallarına dayanır. Yeni olan tek mekanik
-toprağın **yükseltmesi**: dört sahnede karşılığı ayrı ayrı tasarlanacak.
+türleri kullanır (ateş, buz, kaya, şimşek); birleşimler çamur, perde, rüzgâr ve su kurallarına dayanır. Yeni olan tek mekanik
+toprağın **yükseltmesi** (`YUKSEL`): altıgende 2 tur kaya sütunu (menzil +1, isabet +15, bitişik düşman ulaşamaz), barikat ve
+harabede 6 sn yakın vuruş değmez, nöbette 6 sn kule yayının menzili ×1,3. Fırtınanın toplaması harabede yok (tek boyut): orada
+yalnız ıslatır. Ayrıntı `docs/modlar.md` "Tutarlılık".
 
-## Açık kararlar
+## Yapılış (kod)
 
-- Köyün adı (Ardıçtepe, Ardıç şehriyle karışabilir).
-- Yükseltmenin nöbet ve harabedeki karşılığı.
+- Kural: `engine/onuncu.ts` (zayıf noktalar `IRBIS_IZ`, köylü oranı, kefaret, kendi rünün, yavru planı, yükselme).
+- İçerik: `content/onuncu-ahit.ts` (Gülbahar, görevler `ah_on_*`, aşamalar, sahneler); yer `content/map.ts` Ardıçtepe
+  (yayladan patika, `ah_on_soylenti` ile açılır); düşmanlar `content/chapters.ts` (irbis, avci, avcibasi, koylu).
+- Savaş: kaybedilen `ah_on_irbis` görevi açık kalır, `irbisYenilgi` sıradaki zayıf noktayı deftere yazar. İrbis yarı cana
+  inince (`KOYLU_ORAN`) üç köylü müttefik gelir; avcı savaşında köylüler baştan yanındadır (`combat.ts` `koyluEkle`).
+- Kefaret: `ah_on_avci` sahnesinden sonra eşya seçilir (`app.ts` `kefaretSec`); eşya ve büyüsü gider, sayfada "son kez tuttu"
+  olarak kalır. Kadim eşyası olmayan oyuncu sözle öder.
+- Rün: `ui/gesture-view.ts` `kendiRunPrompt` üç çizim ister; `runDenetle` annenin işaretlerine benzeyeni ve tutarsızı reddeder.
+  Şablon kayıtta (`s.kendiRun`) durur, açılışta `runeKaydet` ile tanıyıcıya eklenir. Sonra çizilmezse Defter → Ahitler'den.
+- Güç: `yavruGuc` 0,5'ten başlar, ahitten 40 gün sonra 1,5'te durur. Yavru sayısı büyü seviyesi (Sv1–4).
+- Testler `tests/onuncu.test.ts`.
+
+## Kararlar
+
+- Köyün adı Ardıçtepe kaldı (yaylanın öbür yanında, Taşpınar bölgesinde; Ardıç şehri ayrı bölgede).
+- Yükseltmenin dört sahnedeki karşılığı yukarıda.
+- Avcı savaşı: Avcı Bayram ve iki avcı (dehliz haritası üç düşman alır).

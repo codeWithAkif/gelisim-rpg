@@ -11,6 +11,7 @@ import { ISARETLER } from "../content/okuma";
 import { RELIC_SPELLS } from "../content/spells";
 import { hasRelic } from "./relics";
 import { spellRunes, ELEMENT_RUNES, FORM_RUNES } from "./gesture";
+import { kendiRunuYukle } from "./onuncu";
 import { MATTERS, FORMS, CLASHES, BOOK_CELLS, formMismatch, generateSpell, matter, form, type Matter, type FormId } from "../content/synthesis";
 
 export const elementName = (cfg: Config, id: string) => cfg.element.get(id)?.name ?? id;
@@ -126,12 +127,13 @@ export function takePage(s: GameState, id: string): MotherPage | null {
 /* ---------- çizimden büyü: dört savaş sahnesi (altıgen savaş, barikat, nöbet, harabe) aynı kuralı kullanır ---------- */
 /** Kadim büyüler (eşyayla gelir) biçimsizdir: kaynağının işareti tek başına çizilir (karga sürüsü: Girdap). */
 export function kadimDiziler(cfg: Config, s: GameState): { id: string; runes: string[] }[] {
+  kendiRunuYukle(s);   // 10. Ahd: oyuncunun kendi çizdiği rün (Yavrular büyüsünün işareti)
   return Object.entries(RELIC_SPELLS).filter(([, r]) => hasRelic(s, r)).map(([id]) => ({ id, runes: spellRunes(cfg, cfg.spell.get(id)?.sources.map(x => x.id) ?? []) })).filter(k => k.runes.length > 0);
 }
 /** Çizim alanında tanınacak işaretler: bilinen maddeler, kadim büyülerin işaretleri ve biçimler. */
 export function cizimIsaretleri(cfg: Config, s: GameState): string[] {
   const k = new Set(kadimDiziler(cfg, s).flatMap(x => x.runes));
-  return [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r) || k.has(r)), ...FORM_RUNES];
+  return [...ELEMENT_RUNES.filter(r => s.knownElements.includes(r) || k.has(r)), ...[...k].filter(r => !ELEMENT_RUNES.includes(r)), ...FORM_RUNES];
 }
 const ayniDizi = (a: string[], b: string[]) => a.length === b.length && a.every((x, i) => x === b[i]);
 /** Çizilen işaretler kendiliğinden bir kadim büyü mü: maddesini bilmiyorsan başka bir büyünün başı olamaz, çizim hemen biter.

@@ -366,6 +366,8 @@ eklendiyse dördünde de aynı kuralla çalışır. Kurallar tek yerde durur, sa
 | Avuçta zaman | her sahnede | büyü hazırken zaman durur; Vazgeç |
 | Nişan önizlemesi | her sahnede | atılan büyüde ok ve düşeceği yer; duvarda çizgi |
 | Kadim büyüler | `content/spells.ts` `KADIM_KIND` (nöbet, harabe), `engine/magic.ts` `SPELL_FX` (altıgen, barikat) | sarmaşık, karga, kılıç yerinde belirir; ahitlerin yeni yedi büyüsü var olan türü kullanır (su, rüzgâr, şimşek, ateş, buz) ve o türün kuralıyla atılır ya da düşer. Ahdi tamamlanan büyü 1,25 kat güçlü (`engine/ahit.ts`), görünüşü `ui/spell-paint.ts` `AHIT_TAMAM` |
+| Yavrular (10. Ahd) | `engine/onuncu.ts` `yavruPlan` | gelen her yavrunun parçası var olan türle vurur (ateş, buz, kaya, şimşek; birleşimde çamur, su, rüzgâr, perde). Altıgen `magic.ts` `yavruHex`, barikat `siege.ts` `cast` (`SPELL_FX.yv_*`), nöbet `nobet.ts` `useSpell` (geçici parça büyüsü), harabe `scavenge.ts` `castWith` (art arda atış). Fırtınanın **toplaması** (su, `push: -1`) altıgen, barikat ve nöbette var; harabe tek boyutlu olduğundan orada yalnız ıslatır |
+| Yükselme (kaya sütunu) | `engine/onuncu.ts` `YUKSEL` | toprak yavrusu gelince kahraman yükselir: altıgende 2 tur (menzil +1 altıgen, isabet +15, bitişik düşman vuramaz), barikat ve harabede 6 sn (yakın vuruş değmez), nöbette 6 sn kule yayı menzili ×1,3 |
 
 Yeni büyü ya da mekanik eklerken: önce bu tabloya bak, dört sahneyi de tara, ortak yere koy, her sahne için test yaz.
 Tek sahnede yapılan bir şey tutarsızlıktır; sonradan düzeltmek eklemekten pahalıdır.

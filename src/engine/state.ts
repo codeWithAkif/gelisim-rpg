@@ -4,6 +4,7 @@ import type { Config } from "./config";
 import type { Session } from "./session";
 import type { Journey } from "./journey";
 import { normalizeGear } from "./gear";
+import { runeKaydet } from "./gesture";
 import type { Pet } from "./pet";
 import type { Estate } from "./estate";
 
@@ -56,6 +57,7 @@ export interface GameState {
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
   dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
+  kendiRun?: [number, number][];               // 10. Ahd: oyuncunun kendi çizdiği rün (engine/onuncu.ts), 0–1 kutusunda
   story: { reached: string[]; flags: Record<string, number> };
   /** Teslim bekleyen işler: iş bitti ama ödülü veren başka yerde; yanına varınca verir (engine/quests.ts teslimEt). */
   teslim?: { id: string; bonus?: import("./encounter").Bonus; puan?: number }[];
@@ -110,6 +112,7 @@ export function newGame(cfg: Config, seed = Date.now() % 2147483647): GameState 
 /** Config'e sonradan eklenen özellikleri eski kayda ekler. */
 export function migrate(cfg: Config, s: GameState): GameState {
   s.journal ??= {};
+  if (s.kendiRun?.length) runeKaydet("kendi_run", _t("Kendi rünün"), s.kendiRun);   // 10. Ahd: kendi rünün tanıyıcıya (engine/onuncu.ts)
   // eski kayıt (Bölüm 1 sekiz görevliydi): kıvılcımı geçmiş oyuncu tanışma görevlerini yapmış sayılır
   if (s.story?.reached?.includes("kivilcim") && !s.story.reached.includes("t_gece")) {
     for (const id of ["t_firin", "t_degirmen", "t_demir", "t_boya", "t_dulger", "t_keci", "t_otlar", "t_pazar", "t_un", "t_barikat", "t_gece", "t_fisilti"]) {

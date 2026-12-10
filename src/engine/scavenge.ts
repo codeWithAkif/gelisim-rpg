@@ -1,5 +1,6 @@
 import { _t } from "../i18n";
 import { KADIM_KIND } from "../content/spells";
+import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc } from "./onuncu";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, zincirEk, type Yetenek } from "./buyugelisim";
 // Harabe araması: yıkık bir yapıda odaları gezip saklı şeyleri ararsın. Bir yerde kolaydan zora birden çok
 // harabe olabilir (oda, kat, bekçi ve baskın sayısı artar). Yan kesit: yürürsün, merdivenle kat değiştirirsin.
@@ -300,8 +301,9 @@ export interface GItem { id: number; item: string; x: number; floor: number }
 export interface Proj { id: number; kind: SpellKind; sid?: string; x: number; floor: number; dir: 1 | -1; left: number; base: number; r: number; bolt?: BoltStyle | null; bounced?: boolean; y?: number; slope?: number; conf?: boolean; room?: number; nb?: number; ek?: number }   // conf: ateş/buz topu odadan çıkmaz   // y: açılı atışta kat cinsinden yükseklik; slope: x birimi başına kat (yukarı +)   // bolt: şimşek büyüsü zincir mi yıldırım mı (engine/spellfx.ts)
 export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: number; floor: number; t: number }
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
-export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[] }
+export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[]; yv?: { sv: number; guc: number } }
 export interface Scav {
+  yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
@@ -412,7 +414,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
     (load.spells ?? []).forEach((id, i) => { if (!want.some(x => x.id === id)) want.push({ id, q: load.qs?.[i] }); });
     const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState); const slots: SpellSlot[] = [];
     for (const w of want.slice(0, MAX_SPELLS)) { const o = opts.find(x => x.spell.id === w.id && x.ok); const info = scavSpellInfo(cfg, w.id);
-      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1) * alanKat(acikYetenek(s, w.id)), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}) }); } }
+      if (o && info) { const m = o.spell.mastery ? s.attrs[o.spell.mastery]?.level ?? 0 : 0; slots.push({ id: w.id, kind: info.kind, name: o.spell.name, cd: 4, max: 5 * Math.max(0.8, 1 - m / 300) * buyuDolma(s, w.id), r: info.r * (bounces(info.kind) && acikYetenek(s, w.id).includes("patlama") ? PATLAMA_R : 1) * alanKat(acikYetenek(s, w.id)), yet: acikYetenek(s, w.id), mul: info.mul * kaynakGuc(s) * (1 + m / 100) * buyuGuc(s, w.id) * (w.q === undefined ? 1 : 0.8 + 0.4 * w.q), bolt: boltStyle(cfg, w.id), ...(SPELL_FX[w.id]?.wall ? { wall: SPELL_FX[w.id].wall } : {}), ...(w.id === YAVRU_ID ? { yv: { sv: yavruSeviye(s), guc: yavruGuc(s) } } : {}) }); } }
     spell = slots[0]; spell2 = slots[1]; }
   // içeride uyuyan bekçiler: yaklaşınca uyanır (kilitli odada daha güçlüler); girişin hemen yanında olmaz
   const guards: SFoe[] = []; let gid2 = 1; const kr = new Rng(layoutSeed(s, site.id, level) ^ 0x7f4a7c15);
@@ -636,6 +638,13 @@ export function castSpell(n: Scav, aim?: { dx: number; dy: number }, which: 1 | 
   return castWith(n, sp, dir, floor, slope);
 }
 function castWith(n: Scav, sp: SpellSlot, dir: 1 | -1, floor: number, slope: number): boolean {
+  if (sp.yv) {   // 10. Ahd: gelen her yavru kendi türünde bir atış salar, art arda (engine/onuncu.ts)
+    const plan = yavruPlan(sp.yv.sv, Math.floor(n.time * 997) + n.gid); const g = sp.yv.guc;
+    plan.parcalar.forEach((pc, i) => n.spellQ.push({ t: i * 0.28, dir, floor, slope, sp: { ...sp, kind: pc.kind, mul: sp.mul * pc.mul * g, yv: undefined } }));
+    n.fx.push({ k: "combo", tag: plan.ad, x: n.px, floor });
+    if (plan.yuksel) { n.yuksek = YUKSEL.sn; n.fx.push({ k: "combo", tag: _t("Kaya sütunu!"), x: n.px, floor }); }
+    n.fx.push({ k: "cast", kind: plan.parcalar[0].kind, x: n.px, floor }); return true;
+  }
   // odaklı biri büyüyü üst üste 2-3 kez salar
   for (let i = 0; i < n.tr.spellShots; i++) n.spellQ.push({ t: i * 0.32, dir, floor, slope, sp });
   // büyü gelişimi: top art arda ikinci kez çıkar; iki hedefte ikincisi öbür yöne gider (kural engine/spellfx.ts)
@@ -918,7 +927,7 @@ export function stepScav(n: Scav, dt: number) {
   else if (n.slowT > 0) { n.slowT = Math.max(0, n.slowT - dt); dt *= SLOWMO; }   // kurt atlarken sahne biraz yavaşlar (aksiyon anı)
   dt *= TEMPO; n.dashT = Math.max(0, n.dashT - dt); n.dashCd = Math.max(0, n.dashCd - dt); n.dashN = Math.min(DASH_MAX, n.dashN + dt / DASH_REGEN); n.lungeGap = Math.max(0, (n.lungeGap ?? 0) - dt);
   if (n.raidIds.length) n.raidMin = Math.min(n.raidMin, n.hp);
-  n.time += dt; n.atkFx = Math.max(0, n.atkFx - dt); n.castT = Math.max(0, n.castT - dt); n.foundT = Math.max(0, n.foundT - dt);
+  n.time += dt; if ((n.yuksek ?? 0) > 0) n.yuksek = Math.max(0, n.yuksek! - dt); n.atkFx = Math.max(0, n.atkFx - dt); n.castT = Math.max(0, n.castT - dt); n.foundT = Math.max(0, n.foundT - dt);
   // baskın sayacı yalnız bekçiler fark edince işler; baskından sonra 10 sn durur
   if (n.alerted) { if (n.raidHold > 0) n.raidHold = Math.max(0, n.raidHold - dt); else { n.raidT -= dt; if (n.raidT <= 0) spawnRaid(n); } }
   for (const q of [...n.spellQ]) { q.t -= dt; if (q.t <= 0) { n.spellQ = n.spellQ.filter(x => x !== q); launchSpell(n, q); } }
@@ -1076,6 +1085,7 @@ export function stepScav(n: Scav, dt: number) {
     if (Math.abs(d) > reachOf(f)) { f.wind = 0; moveFoe(n, f, n.px, Math.min(Math.abs(d) - (reachOf(f) - 0.5), sp * dt), dt, foeFree(n, f)); }
     else if (!blocked && ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed))) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = STRIKE_TIME + RECOVER_TIME; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
+      if ((n.yuksek ?? 0) > 0) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // kaya sütununun üstündesin: ulaşamaz
       const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }
   separateFoes(n);

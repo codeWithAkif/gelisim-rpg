@@ -14,6 +14,7 @@ import { ENEMIES, TERRAIN, type Terrain } from "../content/world";
 import { RELIC_SPELLS } from "../content/spells";
 import { synthSpells, type Fx } from "../content/synthesis";
 import { hasRelic } from "./relics";
+import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc, type Parca } from "./onuncu";
 import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN, TUR_HASAR, ITME_HEX } from "./spellfx";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
@@ -37,6 +38,10 @@ export const SPELL_FX: Record<string, Fx> = {
   ahdin_alevi: { ignite: true },
   kis_ninnisi: { slow: 4, tur: "buz" },
   olculmez: { chain: true, ignite: true, slow: 2, stun: 1 },
+  yavrular: { tur: "kaya" },
+  // Yavrular büyüsünün parçaları (engine/onuncu.ts): barikat her parçayı bu etkilerle uygular; altıgen savaş yavruHex ile
+  yv_ates: { ignite: true }, yv_buz: { slow: 2, tur: "buz" }, yv_kaya: { stun: 1, tur: "kaya" }, yv_simsek: { chain: true },
+  yv_su: { push: -1, tur: "su" }, yv_camur: { mud: true, slow: 3 }, yv_ruzgar: { push: 2, tur: "ruzgar" }, yv_perde: { blind: 2, slow: 1, tur: "perde" },
 };
 // sentezden çıkan büyülerin etkileri
 Object.assign(SPELL_FX, synthSpells().fx);
@@ -61,7 +66,7 @@ export function spellOptions(cfg: Config, s: GameState, ag?: BagAg): SpellOption
     const relic = RELIC_SPELLS[sp.id];
     // sentez büyüleri ancak keşfedilince bilinir (deney ya da savaşta çizerek); fırlatma hava sayfası ister
     const synth = sp.id.startsWith("sy_");
-    const known = relic ? hasRelic(s, relic) : els.length > 0 && els.every(e => s.knownElements.includes(e))
+    const known = relic ? hasRelic(s, relic) && (sp.id !== YAVRU_ID || !!s.kendiRun?.length) : els.length > 0 && els.every(e => s.knownElements.includes(e))
       && (!synth || ((s.spellbook ?? []).includes(sp.id) && (!sp.id.endsWith("_firlat") || s.knownElements.includes("el_hava"))));
     if (!known) return { spell: sp, known, ok: false, reason: relic ? _t("Kadim eşyası bulunmadı") : _t("Defterinde gereken sayfa yok") };
     const m = mastery(cfg, s, sp), need = sp.minMastery ?? 0;
@@ -90,7 +95,7 @@ export interface SpellPreview { inRange: boolean; hit: number; fizzle: number; d
 export function previewSpell(cfg: Config, s: GameState, b: Battle, spellId: string, tx: number, ty: number): SpellPreview {
   const sp = cfg.spell.get(spellId)!; const p = player(b);
   const m = mastery(cfg, s, sp); const ctx = ctxAt(cfg, s, b, p);
-  const inRange = dist(p.x, p.y, tx, ty) <= hexRange(sp) && !(tx === p.x && ty === p.y);
+  const inRange = dist(p.x, p.y, tx, ty) <= hexRange(sp) + ((b.yuksek ?? 0) > 0 ? YUKSEL.menzilHex : 0) && !(tx === p.x && ty === p.y);
   const area = areaHexes(b, sp, tx, ty);
   const targets = enemies(b).filter(e => area.some(([x, y]) => x === e.x && y === e.y));
   const single = hexArea(sp, b.alanC) === 0;
@@ -145,6 +150,8 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
     if (cevre) parts.push(hexBedel(s, b, kind0, Math.round((pv.dmg[0] + pv.dmg[1]) / 2 * power)));
     const single = hexArea(sp, b.alanC) === 0;
     b.events.push({ k: "cast", spell: sp.id, from, to: [tx, ty], fizzle: false, hits }); // hits aşağıda dolar
+    if (sp.id === YAVRU_ID) parts.push(...yavruHex(s, b, rng, pv, power, tx, ty, hits));
+    else {
     // birleşik tepkiler ve sekme: kural engine/spellfx.ts'te, dört sahnede aynı
     const kind = fxKind(fx); const rain = b.weather === "yagmur";
     const wetTile = (e: Unit) => ["su", "camur"].includes(b.tiles[e.y][e.x]);
@@ -204,12 +211,54 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       }
     }
     if (b.weather === "yagmur" && fx.ignite) parts.push(_t("Yağmur alevi bastırıyor."));
+    }
     text = `${sp.name}! ${parts.filter(Boolean).join(" ") || _t("Boşluğa çarptı.")}`;
   }
   b.seed = rng.seed; b.log.unshift(text);
   detect(b, true);
   if (player(b).hp <= 0) b.phase = "lost"; else if (enemies(b).length === 0) b.phase = "won";
   return text;
+}
+
+/** Yavrular (10. Ahd) altıgen savaşta: her parça hedefin çevresine kendi türüyle vurur; toprak yavrusu seni kaya sütununa kaldırır. */
+function yavruHex(s: GameState, b: Battle, rng: Rng, pv: SpellPreview, power: number, tx: number, ty: number, hits: { uid: string; dmg: number }[]): string[] {
+  const sv = yavruSeviye(s); const plan = yavruPlan(sv, b.seed + b.turn * 7919); const guc = yavruGuc(s);
+  const out: string[] = [plan.ad + "."]; const r = sv >= 3 ? 2 : 1;
+  const alan = (): [number, number][] => { const l: [number, number][] = []; for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (dist(x, y, tx, ty) <= r) l.push([x, y]); return l; };
+  for (const pc of plan.parcalar) out.push(...yavruParca(b, rng, pv, power * guc, pc, tx, ty, alan(), hits));
+  if (plan.yuksel) { b.yuksek = YUKSEL.tur; out.push(_t("Altından bir kaya sütunu yükseldi; yakın dövüşçü sana ulaşamıyor.")); }
+  if (plan.ana) out.push(_t("Yavruların üstünde bir an ananın silueti belirdi."));
+  return out;
+}
+function yavruParca(b: Battle, rng: Rng, pv: SpellPreview, power: number, pc: Parca, tx: number, ty: number, alan: [number, number][], hits: { uid: string; dmg: number }[]): string[] {
+  const out: string[] = []; const k = pc.kind; const rain = b.weather === "yagmur";
+  const hedef = enemies(b).filter(e => alan.some(([x, y]) => x === e.x && y === e.y));
+  for (const e of hedef) {
+    if (pc.topla && e.hp > 0) {   // fırtına: düşmanları ortaya toplar
+      const nx = neighbors(b, e.x, e.y).filter(([x, y]) => dist(x, y, tx, ty) < dist(e.x, e.y, tx, ty) && !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks)[0];
+      if (nx) { e.x = nx[0]; e.y = nx[1]; }
+    }
+    const wet = (e.wet ?? 0) > 0 || ["su", "camur"].includes(b.tiles[e.y][e.x]) || (k === "simsek" && rain);
+    const cb = combo(k, { wet, burn: !!b.fire[e.x + "," + e.y] }); if (cb) out.push(cb.tag);
+    if (wets(k)) e.wet = 3;
+    const dmg = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * pc.mul * (TUR_HASAR[k] ?? 1) * (cb?.mul ?? 1));
+    if (dmg > 0 && e.hp > 0) { e.hp = Math.max(0, e.hp - dmg); out.push(_t`${e.name} ${dmg} hasar aldı.`); hits.push({ uid: e.uid, dmg }); }
+    if (k === "buz") e.slowed = Math.max(e.slowed, 2);
+    if (k === "camur") e.slowed = Math.max(e.slowed, 3);
+    if (k === "perde") { e.blind = Math.max(e.blind ?? 0, 2); e.slowed = Math.max(e.slowed, 1); }
+    if (k === "kaya" && e.hp > 0) e.stunned = Math.max(e.stunned ?? 0, 1);
+    if (k === "ruzgar" && e.hp > 0) itHex(b, e, [tx, ty], 1);
+    if (k === "ates" && !rain && !cb?.quench && ENEMIES[e.def!]?.species === "hayvan") e.scared = true;
+    if (k === "simsek") for (const o of enemies(b)) if (o !== e && dist(o.x, o.y, e.x, e.y) === 1) { const cd = Math.round(dmg * (wet ? 0.8 : 0.5)); o.hp = Math.max(0, o.hp - cd); out.push(_t`Şimşek ${o.name}'e atladı: ${cd}.`); }
+    const m = moraleCheck(b, e); if (m) out.push(m.trim());
+  }
+  for (const [x, y] of alan) {
+    if (TERRAIN[b.tiles[y][x]].blocks || unitAt(b, x, y)?.side === "player") continue;
+    if (k === "ates" && !rain) { b.fire[x + "," + y] = 3; b.events.push({ k: "ignite", at: [x, y] }); }   // köz yeri tutuşturur: alev zeminde kalır
+    if (k === "camur") b.tiles[y][x] = "camur";
+  }
+  if (k === "ates" && rain) out.push(_t("Yağmur alevi bastırıyor."));
+  return out;
 }
 
 /** Çizilen dizi bir büyü etmediyse: tur gider, biraz mana yanar (ezber zorlasın). */

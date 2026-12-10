@@ -96,6 +96,8 @@ const tmpl = new Map<string, { x: number; y: number }[]>();
 function template(id: string) {
   let t = tmpl.get(id); if (!t) { t = normalize(resample(RUNES[id].pts.map(([x, y]) => ({ x, y })), N)); tmpl.set(id, t); } return t;
 }
+/** Oyuncunun kendi çizdiği işareti (10. Ahd) tanıyıcıya ekler ya da yeniler; noktalar 0–1 kutusunda. */
+export function runeKaydet(id: string, name: string, pts: [number, number][]) { RUNES[id] = { name, pts }; tmpl.delete(id); }
 /** Çizimin bir işarete benzerliği 0–1 (iki yönde de çizilebilir). ease: beceri toleransı. */
 export function runeScore(pts: { x: number; y: number }[], id: string, ease = 1): number {
   if (pts.length < 2 || pathLength(pts) < 40) return 0;
