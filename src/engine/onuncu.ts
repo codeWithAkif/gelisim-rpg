@@ -109,9 +109,10 @@ export function kendiRunuKaydet(s: GameState, sablon: [number, number][]) { s.ke
 
 /* ---------- Yavrular büyüsü ---------- */
 export type Yavru = "ates" | "su" | "toprak" | "simsek";
-export const YAVRULAR: { id: Yavru; ad: string; el: string }[] = [
-  { id: "ates", ad: _t("Köz"), el: _t("ateş") }, { id: "su", ad: _t("Saçak"), el: _t("su ve buz") },
-  { id: "toprak", ad: _t("Yamaç"), el: _t("toprak") }, { id: "simsek", ad: _t("Çakın"), el: _t("şimşek") },
+/** resim: Defter'deki görsel esya_yavru_<resim>.webp */
+export const YAVRULAR: { id: Yavru; ad: string; el: string; resim: string }[] = [
+  { id: "ates", ad: _t("Köz"), el: _t("ateş"), resim: "yavru_koz" }, { id: "su", ad: _t("Saçak"), el: _t("su ve buz"), resim: "yavru_sacak" },
+  { id: "toprak", ad: _t("Yamaç"), el: _t("toprak"), resim: "yavru_yamac" }, { id: "simsek", ad: _t("Çakın"), el: _t("şimşek"), resim: "yavru_cakin" },
 ];
 /** Kullanım puanı eşikleri: Sv1 bir yavru, Sv2 iki, Sv3 üç, Sv4 dördü birden. */
 export const YAVRU_ESIK = [0, 10, 30, 70];
