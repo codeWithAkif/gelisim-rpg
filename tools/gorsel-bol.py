@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """2×2 ızgara görseli dört parçaya böler ve src/assets/art/ altına oyunun aradığı adlarla webp yazar.
 Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-6> [--kuru]
+          python3 tools/gorsel-bol.py <resim> <ad> [--kuru]   (tek resim, ör. hikaye_ah_on_avci: bölmeden yazar)
 Gruplar docs/gorsel-istekleri.md ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
 - sahne: ölçü (en, boy) ise hücre ortadan kırpılır; yalnız en verilmişse oranı korunur (hikâye resimleri).
 - kesik: kenardan bağlı beyaz zemin şeffaf olur (figür içindeki beyaz kalır), boşluk kırpılır, en büyük kenar sınıra sığdırılır.
@@ -74,9 +75,11 @@ def kesik(c, sinir, esik=236):
 
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; kuru = "--kuru" in sys.argv
-    if len(a) != 2 or int(a[1]) not in GRUPLAR: print(__doc__); sys.exit(1)
+    tek = {x[0]: x for g in GRUPLAR.values() for x in g}
+    if len(a) != 2 or not ((a[1].isdigit() and int(a[1]) in GRUPLAR) or a[1] in tek): print(__doc__); sys.exit(1)
     im = Image.open(a[0]); hedef = os.path.join(os.path.dirname(__file__), "..", "src", "assets", "art")
-    for (ad, tur, olcu), c in zip(GRUPLAR[int(a[1])], hucreler(im)):
+    isler = zip(GRUPLAR[int(a[1])], hucreler(im)) if a[1].isdigit() else [(tek[a[1]], im)]
+    for (ad, tur, olcu), c in isler:
         o = sahne(c, olcu) if tur == "sahne" else kesik(c, olcu)
         yol = os.path.join(hedef, ad + ".webp")
         if not kuru: o.save(yol, "WEBP", quality=86, method=6)

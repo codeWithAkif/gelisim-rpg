@@ -92,6 +92,27 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 
 ---
 
+## Gelenlerin denetimi (istemle karşılaştırma)
+
+| Görsel | Sonuç | Not |
+|---|---|---|
+| dusman_irbis | kullanılır | Ensede ok var, sola bakıyor. Eksik: kor gözler, kürkte dört renk izi, topal ön ayak (savaşta küçük çizildiği için şart değil) |
+| dusman_avcibasi, dusman_avci, dusman_koylu | tam | yay, sadak, bıçak, ip ve kanca, dirgen ve meşale hepsi var |
+| esya_yavru_* (4) | tam | renkler, buz saçağı, taş, kıvılcım doğru |
+| hikaye_ah_on_soylenti | tam | sırtta iki kor göz var; Hasan'ın keçe külahı ve çizgili aba portresiyle uyumlu |
+| hikaye_ah_on_irbis | tam | taş gözyaşı havada değil yerde; sorun değil |
+| hikaye_ah_on_avci | **yeniden** | Beş yavru çizilmiş (dört kafes + kafes dışında yaralı yavru). Hikâyede dört yavru var ve en küçüğü dördüncüsü, Çakın. Kahverengi yavrunun taş yığını da yok |
+| hikaye_ah_on_kefaret | tam | |
+
+### Yeniden: `hikaye_ah_on_avci` (tek resim, kare)
+
+Bunu tek resim olarak üret; `python3 tools/gorsel-bol.py <resim> hikaye_ah_on_avci` ile bölmeden yazarım.
+
+```
+A single square storybook illustration, no text, no frame. Hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highland village in winter.
+A hidden cellar under a barn, lit by wall torches; villagers with pitchforks and torches coming down a wooden ladder behind. Exactly four small iron cages and exactly four snow leopard cubs, one cub per cage, no other animals: first cage, a cub with ember-red fur heating its bars until they spark; second cage, a pale ice-blue cub whose bars are coated in frost; third cage, a stocky brown cub standing on top of a small pile of stones it has stacked inside its cage; fourth cage, in the corner, the smallest cub, yellow-grey fur with faint sparks, lying still on its side with a broken arrow in its flank. Worry and urgency.
+```
+
 ## Benim tarafım (resim gelince)
 
 1. `python3 tools/gorsel-bol.py <resim> <grup> --kuru` ile ölçüleri denerim, sonra `--kuru` olmadan yazarım.

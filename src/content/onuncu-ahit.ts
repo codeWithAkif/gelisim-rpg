@@ -121,8 +121,8 @@ export const ONUNCU_SCENES: Record<string, Scene> = Object.fromEntries([
   sc("ah_on_yavrular", [
     ses("gece", 0.3), gor("yer_yayla", true),
     m(_t("Dört kafes, dört yavru. Biri kafesinin demirini ısıtmış, kıvılcımlar saçıyordu; biri demiri buzla kaplamıştı.")),
-    m(_t("Biri kafesinin dibine taş yığmış, üstüne çıkmıştı; dördüncüsünün tüyleri diken dikendi, demir her dokunuşunda çıtırdıyordu.")),
-    m(_t("Bir de en küçüğü vardı; köşede, kıpırdamadan. Böğründe kırık bir okun ucu.")),
+    m(_t("Biri kafesinin dibine taş yığmış, üstüne çıkmıştı.")),
+    m(_t("Dördüncüsü en küçükleriydi; köşede kıpırdamıyordu, tüyleri arada bir çıtırdıyordu. Böğründe kırık bir okun ucu.")),
     soz("ebe", _t("Çok kan kaybetmiş. Ot, sargı, dua, hiçbiri tutmaz. Bunu ancak eski bir güç tutar.")),
     m(_t("Temür'ün ahitlerinde karşı taraf hep kurtarılmıştı; ahit, kurtarılanın teşekkürüydü. Ben anneyi kurtarmadım. Öldürdüm.")),
     m(_t("Yavrular bana bir şey borçlu değildi. Borçlu olan bendim. Ana hayatını ve gözyaşını vermişti; şimdi sıra bendeydi."), true),
