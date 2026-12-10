@@ -102,9 +102,9 @@ Her dizi kendi içinde başlar, bir yerde kıvrılır, biter ve bir kadim eşya 
 
 | Dizi | Nerede, ne zaman | Kıvrım | Ana hikâyeye bağı | Ödül |
 |---|---|---|---|---|
-| Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Çalınan kor taşları ısı vermez, çeker; ambarın kapısını Kedilere Lonca'nın kendisi açmış | Taşlar Ocak hesabının parçası: ısı yoksuldan çekilip yukarı gider; aracının defterinde Taşpınar'daki sayımcının payı | Kedi pençesi |
+| Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Lonca her kış yüz sandığı çalınsın diye ayırıyor, isyan çıkmasın diye; kâtip Tekir, Kedilerin kurucusu ve Nar'ın dedesi. İçinde Fındık ile Nar'ın dostluğu: kırık tebeşir, listenin altındaki ad | "Çalınma payı" kâğıdında Sungur'un mührü; Kül Yangını bastırılmış bir isyan, türkü eski Söz Evi'nin | Kedi pençesi |
 | Sarnıç Okulu (büyücüler okulu) | Karaçam sarnıcı → Ardıç, yanmış Temür Evi | Sarnıç kışın sıcak; dipte kilitli demir kapı. Şüphe Melek'e düşer, muhbir Toprak'tır: ninesinin evi sarnıcın üstünde ve her kış soğuyor | Derya'nın gizli ocağı Sungur'un "çoğu aza çek" ödevinden kurulmuş, yukarıdaki evlerden ısı çeker; annemin ödevi tersiydi: "aldığını geri ver". Derya ocağı söndürür, okul annemle Sungur'un okuduğu Temür Evi'ne taşınır | Derya'nın tebeşiri |
 | Gülizar'ın kardeşi | Ayazkale, kule içinden sonra | Ilgaz donarak değil okla ölmüş; okçu Lonca'nın gümrükçüsü | Lonca annenin mektuplarını yıllarca durdurmuş; on bir mektup oyuncuya yazılmış | Annenin mektupları |
 | Ahitler (taslak, `docs/ahitler.md`) | Bölüm 1'den final sonrasına, her bölümde iki-üç ahit | Bütün kadim büyüleri tek kişi, ilk Ölçer Temür yapmış; sevdiği Ilgın hâlâ kuzeyde Kış'a ninni söylüyor | Temür'ün ateş ahdi: ateş yalnız verileni yakar; Ocak bu ahdi bozunca Kış uyanır, kışlar uzar | Her ahit bir kadim güç büyüsü; sonunda Ölçülmez |
 
-Seçimler (`YAN_SECIM`): gk_durust/gk_casus, gk_derya/gk_selim, so_alev/so_birak, so_affet/so_kov. Kazanç ve dostluk verir, bir kez işlenir.
+Seçimler (`YAN_SECIM`): gk_durust/gk_casus, gk_anlat/gk_sus, gk_derya/gk_selim, gk_gunduz/gk_anlasma, so_alev/so_birak, so_affet/so_kov. Kazanç ve dostluk verir, bir kez işlenir.

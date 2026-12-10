@@ -350,7 +350,7 @@ export const SCENES: Record<string, Scene> = {
       soz("sen", _t("\"En soğuk eller kimdeyse Ardıç'a gönder.\" Altında senin mührün.")),
       m(_t("Sungur kâğıttaki mührüne uzun uzun baktı; inkâr etmedi.")),
     ] },
-    { t: "eger", bayrak: ["kanit_1_dogru", "gk_derya"], beats: [m(_t("Derya Karaçam'daki aracının defterini de açtı; Taşpınar'dan Ardıç'a, her sayfada aynı mühür, aynı hesap."))] },
+    { t: "eger", bayrak: ["kanit_1_dogru", "gk_derya"], beats: [m(_t("Derya Kedilerin \"çalınma payı\" kâğıdını da açtı; Taşpınar'dan Ardıç'a, her sayfada aynı mühür, aynı hesap."))] },
     { t: "eger", bayrak: "koy_birak", beats: [
       soz("sungur", _t("Ayazkale'nin köyünde taşları bıraktın. Bir çocuk donmasın diye. Benim hesabım da buydu.")),
       m(_t("Haklıydı; bunu arkamızdaki kalabalık da duydu.")),

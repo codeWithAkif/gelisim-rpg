@@ -32,7 +32,7 @@ test("Gece Kedileri, Sarnıç Okulu ve Gülizar'ın kardeşi baştan sona oynan�
   s.story.reached = [...ana];
   // Ana hikâye kapısı kapalıyken ilk görev görünmez.
   const s0 = newGame(cfg, 11); s0.introDone = true; expect(questList(s0).some(q => q.def.id === "gk_kese")).toBe(false);
-  for (const id of ["gk_kese", "gk_sinav", "gk_ambar", "gk_soguk", "gk_son"]) finish(s, id);
+  for (const id of ["gk_kese", "gk_sinav", "gk_ambar", "gk_cetele", "gk_tebesir", "gk_tekir", "gk_yangin", "gk_son"]) finish(s, id);
   expect(s.relics).toContain("kedi_pencesi");
   for (const id of ["so_ders", "so_sicak", "so_melek", "so_baskin", "so_toprak", "so_ocak", "so_tasima"]) finish(s, id);
   expect(s.relics).toContain("derya_tebesiri");
