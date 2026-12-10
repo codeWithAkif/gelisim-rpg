@@ -282,7 +282,9 @@ export function startApp(root: HTMLElement) {
   }
   /** 10. Ahd: boş sayfaya oyuncunun kendi rünü; üç tutarlı çizim şablon olur. */
   function runCiz(after: () => void) {
-    void kendiRunPrompt(document.body, c => runDenetle(c)).then(sablon => {
+    const host = document.createElement("div"); host.className = "minigame"; document.body.appendChild(host);   // tam ekran, üst şeridin üstünde
+    void kendiRunPrompt(host, c => runDenetle(c)).then(sablon => {
+      host.remove();
       if (sablon) { kendiRunuKaydet(s, sablon); persist(); render(); toast(_t("Rünün deftere işlendi. Yavrular büyüsü artık senin.")); }
       else toast(_t("Rününü sonra Defter → Ahitler'den çizebilirsin."));
       after();
