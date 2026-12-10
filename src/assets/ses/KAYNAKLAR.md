@@ -61,6 +61,22 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `olay_islik.ogg` | human_whistle (iki kez) | 833510117 | https://freesound.org/people/833510117/sounds/789966/ |
 | `olay_cekic.ogg` | hammering or knocking sound + Outside Hammer (karışım) | deraj, sgrowe | https://freesound.org/people/deraj/sounds/202231/ , https://freesound.org/people/sgrowe/sounds/342542/ |
 | `olay_ors.ogg` | Blacksmith Hammer + Metal Plate Hit 5 (A bir kez, B üç kez) | Kastenfrosch, loganzsound | https://freesound.org/people/Kastenfrosch/sounds/521972/ , https://freesound.org/people/loganzsound/sounds/784156/ |
+| `olay_kedi_islik.ogg` | human_whistle (üç uzun, bir kısa) | 833510117 | https://freesound.org/people/833510117/sounds/789966/ |
+| `olay_kalabalik.ogg` | Crowd Cheer 5 | Krizin | https://freesound.org/people/Krizin/sounds/651646/ |
+| `olay_sonme.ogg` | Candle flame flickers, blown out | DeqstersLab | https://freesound.org/people/DeqstersLab/sounds/826338/ |
+| `olay_karga_suru.ogg` | flock of crows.wav | Fenodyrie | https://freesound.org/people/Fenodyrie/sounds/565911/ |
+| `olay_kopek.ogg` | Dogs Barking in Distance_Rural.wav | rvandemark | https://freesound.org/people/rvandemark/sounds/581478/ |
+| `olay_kus.ogg` | Nightingale 23 | qubodup | https://freesound.org/people/qubodup/sounds/854987/ |
+| `olay_kus_2.ogg` | Bird Noise - 8.wav | SpaceJoe | https://freesound.org/people/SpaceJoe/sounds/507269/ |
+| `olay_gocuk.ogg` | Bricks/Stones/Rocks/Gravel Falling | iwanPlays | https://freesound.org/people/iwanPlays/sounds/567249/ |
+| `olay_citirti.ogg` | Fire Crackling - Cozy Campfire & Fireplace SFX | LilMati | https://freesound.org/people/LilMati/sounds/714566/ |
+| `olay_kar_ayak.ogg` | Footsteps_Mountain_Boots_Snow_Walk_Mono.wav | Nox_Sound | https://freesound.org/people/Nox_Sound/sounds/613849/ |
+| `olay_yay_gerilme.ogg` | 38 Tensar Arco.wav | checholio | https://freesound.org/people/checholio/sounds/443818/ |
+| `olay_nefes.ogg` | BORIERO_Nolwen_2020_2021_Monster breathing.wav | iut_Paris8 | https://freesound.org/people/iut_Paris8/sounds/567723/ |
+| `olay_surgu.ogg` | door bolt 5.wav (üç kez) | FenrirFangs | https://freesound.org/people/FenrirFangs/sounds/213996/ |
+| `olay_kiliclar.ogg` | unsheath_sword.wav (altı kez, farklı perdeden) | Qat | https://freesound.org/people/Qat/sounds/107589/ |
+| `olay_gok_uzak.ogg` | Closeup Thunder Strike 01 (süzülüp uzaklaştırıldı) | loganzsound | https://freesound.org/people/loganzsound/sounds/840628/ |
+| `olay_bent.ogg` | Rocks Falling.wav + Water gush; full.wav + Storm Drain.wav + Big Water Splash (karışım) | MTJohnson, HonorHunter, RoofDog, qubodup | https://freesound.org/people/MTJohnson/sounds/426318/ , https://freesound.org/people/HonorHunter/sounds/271668/ , https://freesound.org/people/RoofDog/sounds/79873/ , https://freesound.org/people/qubodup/sounds/442773/ |
 
 Yeni bir ortam sesi eklerken: `ortam_<ad>.ogg` adıyla buraya koy, `src/engine/soundscape.ts` içindeki
 `ambientPlan`'a ekle ve bu tabloya kaynağını yaz.

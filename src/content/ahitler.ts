@@ -348,10 +348,12 @@ const SAHNE_1: [string, Scene][] = [
   /* ---- 1. Kara tüy ---- */
   sc("ah_tuy_bul", [
     ses("ruzgar", 0.5), gor("yer_yayla"),
+    { t: "tek", id: "olay_karga_suru", vol: 0.75 },
     m(_t("Kargalar uçurumun yüzüne yapışmış yuvalarından çığlık çığlığa havalandı; ben bir kayadan ötekine tutunarak yukarı çıktıkça tepemde dönüp yüzüme dalıyorlardı.")),
     m(_t("Yuva, kayanın bir oyuğuna kurulmuştu ve bir hazine gibi parlıyordu: Fadime'nin yüksüğü, Kemal'in iğnesi, Elif'in küpesi, bir sürü cam kırığı, bir de paslı bir yüzük.")),
     m(_t("Hepsinin altında, hiç parlamayan tek şey vardı: kapkara bir tüy. Sapına küçücük bir terazi kazınmıştı.")),
     m(_t("Tüyü avucuma aldığım anda kargalar sustu; uçurumun kenarına dizilip hep birlikte bana baktılar, ve içlerinden biri, kanadının ucu bembeyaz olanı, başını eğdi.")),
+    { t: "tek", id: "efekt_karga", vol: 0.4 },
     m(_t("Aşağı inerken farkında olmadan ıslık çaldım; uzaktan, çok uzaktan kanat sesleri geldi.")),
   ]),
   sc("ah_tuy_cagri", [
@@ -495,6 +497,7 @@ const SAHNE_1: [string, Scene][] = [
     m(_t("Temür bendi buldu, ama yıkamazdı; beyin adamları gece gündüz başında bekliyordu. Bir adamın tek başına vurabileceği bir duvar değildi.")),
     m(_t("Ilgın bunu duyunca yağmur şarkısını bıraktı ve köyün ortasında, Söz Evi'nin bin yıldır yalnızca yas günlerinde söylediği eski bir isyan türküsünü söyledi.")),
     m(_t("Türkü bitmeden köyün bütün erkekleri, kadınları, susuz çocukları ellerinde kazmalarla bendin başına yürüdü.")),
+    { t: "tek", id: "olay_bent", vol: 0.6 },
     m(_t("Temür bendin hangi taşından çatlayacağını ölçmüştü; parmağıyla gösterdi, köylüler o taşa vurdu. Bent ortasından yarıldı, su göğe kadar yükseldi.")),
     m(_t("Göl dolarken su, Ilgın'ın sesini dinler gibi kıyıya kadar geldi; Ilgın ilk kez söylediği bir şeyin işe yaradığını gördü ve güldü.")),
     m(_t("Söz Evi onu bunun için cezalandırdı: eski bir türküyü yerinden başka bir iş için söylediği için, bir yıl boyunca tek bir şarkı söylemesi yasaklandı.")),
@@ -581,6 +584,7 @@ const SAHNE_2: [string, Scene][] = [
     m(_t("Tuğrul'un mektuplarını kardeşine Temür kendi eliyle götürdü. Kardeşi kırk yaşındaydı, ve her bahar geçidin yoluna bakardı.")),
     { t: "gorsel", art: "yer_ayaz_gecit", gece: true },
     m(_t("Ben de fermanı okudum, bin yıl sonra, aynı sözlerle. Sonra adları okudum, birer birer; yetmişincide sesim titredi.")),
+    { t: "tek", id: "olay_kiliclar", vol: 0.7 },
     m(_t("Toprak titredi, ve yerden yetmiş kılıç bir sıra hâlinde yükseldi; ucu göğe, hepsi bana dönük. Selam durdular, sonra yavaşça indiler.")),
     m(_t("Yetmiş kılıç, yetmiş ad; bir daha hiçbiri bir emri beklemeyecekti, ama hepsi bir dostu bekliyordu.")),
   ]),
@@ -598,6 +602,7 @@ const SAHNE_2: [string, Scene][] = [
         m(_t("Üstüne yürüdüm; sürü başı bir kez saldırdı, omzumu yırttı, ama sürüsü yerinden kıpırdamadı.")),
         m(_t("Değneğim kafasına inince geri sıçradı, kanayan ağzıyla karın üstüne bir diş tükürüp sürünün arasına çekildi.")) ] },
     ] },
+    { t: "tek", id: "harabe_uluma", vol: 0.7 },
     m(_t("Dişi avucuma aldığımda sürü hep birlikte uludu; ama ulumaları bir tehdit gibi değil, bir şeyi hatırlar gibiydi.")),
   ]),
   sc("ah_kurt_cagri", [
@@ -620,6 +625,7 @@ const SAHNE_2: [string, Scene][] = [
     ...ani("hikaye_suru"),
     m(_t("Temür zehirli etleri toplamak için ormana girdiğinde bir inin ağzında küçük bir ayak izi gördü; kurt izlerinin arasında, onlarla aynı adımda.")),
     m(_t("İnin içinde, bir dişi kurdun karnına sokulmuş, yavruların arasında uyuyan bir kız vardı; yanakları kırmızıydı, elleri sıcaktı.")),
+    { t: "tek", id: "olay_kopek", vol: 0.6 },
     soz("ayaz", _t("Annem burada. Öbür annem. Bana süt veriyor. Ama dışarıda köpekler bağırıyor, korkuyorum.")),
     m(_t("Dişi kurt başını kaldırıp Temür'e baktı; dişlerini göstermedi. Kız onun sıcaklığıyla bir haftadır kışı geçiriyordu.")),
     m(_t("Temür kızı almadı. Önce kurtların av yollarını ölçtü, köyün sürüsünün otladığı yerle kurtların avladığı yeri iki ayrı çizgiyle ayırdı.")),
@@ -644,9 +650,11 @@ const SAHNE_2: [string, Scene][] = [
   /* ---- 6. Gök çivisi ---- */
   sc("ah_civi_bul", [
     ses("ruzgar", 0.8), gor("yer_ayazkale", true),
+    { t: "tek", id: "efekt_simsek", vol: 0.6 },
     m(_t("Tepeye çıkan yol fırtınanın içinde kayboluyordu; yıldırımlar her birkaç nefeste bir tepenin çıplak kayalarına iniyor, havada yanık taş kokusu kalıyordu.")),
     m(_t("Yıldırımların arasını saydım, bir, iki, üç, ve her üçte bir koştum. Tepede kuş da yoktu ot da; yalnızca ortada bir taş, taşın ortasında bir parıltı.")),
     m(_t("Taşa gökten düşmüş demirden bir çivi çakılmıştı, kolum kadar uzun. Avucumu çivinin başına koyup çektim.")),
+    { t: "tek", id: "olay_gok_uzak", vol: 0.8 },
     m(_t("Fırtına bir an sustu. Rüzgâr durdu, yıldırım durdu, gök bile durdu; sonra uzaktan, çok uzaktan bir gök gürültüsü geldi, ama bu kez tepenin dışından.")),
   ]),
   sc("ah_civi_cagri", [
@@ -673,11 +681,13 @@ const SAHNE_2: [string, Scene][] = [
     m(_t("Temür yıldırımların düşüş aralığını ölçüyordu, dudakları kıpırdayarak: bir, iki, üç. Ilgın onun yanında duanın tersini söylüyordu, fırtınaya bağırarak.")),
     m(_t("İkisi birlikte, yıldırımların arasından koşarak tepeye vardılar. Ilgın fırtınanın ortasında gülüyordu, saçları ıslak, sesi gök gürültüsünü bastırıyordu.")),
     m(_t("Temür hesabını bırakıp ona baktı; yıldırımın nereye düşeceğini o gün ilk kez yanlış ölçtü.")),
+    { t: "tek", id: "efekt_simsek", vol: 0.8 },
     m(_t("Yıldırım yanlarına düştü, ikisi de yere savruldu; ve yerde, ıslak taşların üstünde, kulakları çınlarken ilk kez öpüştüler.")),
     soz("ilgin", _t("Hesabın yanlış çıktı.")),
     soz("temur", _t("Bir kez. İlk kez. Sayıyı tut.")),
     m(_t("Birlikte çiviyi çektiler. Fırtına bin yıl sonra ilk kez tepeden ayrıldı, vadinin üstünde dans eder gibi döndü, ve giderken çiviyi onların avucuna bıraktı.")),
     { t: "gorsel", art: "yer_ayazkale" },
+    { t: "tek", id: "olay_kus", vol: 0.6 },
     m(_t("Fırtına yağmurunun yıldırımları, serbest kalan bir fırtınanın sevinç dansıydı. Tepede, bin yıl sonra, bir kuş öttü.")),
   ]),
 ];
@@ -688,6 +698,7 @@ const SAHNE_3: [string, Scene][] = [
     ses("ruzgar", 0.3), gor("yer_ayaz_kule", true),
     soz("kemal", _t("Dedem derdi ki dağ inler, çünkü bir şey hatırlıyor. Ben dağın bir şey hatırlayacağına inanmam. Ama oraya da inmem.")),
     m(_t("Madenin ağzından aşağı inen raylar paslanmış, kirişler çürümüştü; ben adımımı attıkça dağın içinden derin bir inilti geliyordu.")),
+    { t: "tek", id: "olay_gocuk", vol: 0.8 },
     m(_t("İkinci dönemeçte tavan çöktü. Arkamda yol kapandı, önümde yarıklar açıldı; dağın dibine doğru, taşların düşüşünden kaçarak koştum.")),
     m(_t("En dipte, kor damarının bittiği yerde, kayanın içine gömülü bir taş vardı; hâlâ sıcaktı, ve avucuma alınca iki kez, bir kalp gibi attı.")),
     m(_t("Ben taşı alınca dağ sustu; çöken yol, arkamda, ağır ağır kendiliğinden açıldı.")),
@@ -743,6 +754,7 @@ const SAHNE_3: [string, Scene][] = [
     ses("ruzgar", 0.2), gor("hikaye_d_kul", true),
     soz("kulana", _t("Ocak sustuğundan beri bu mahzenden bir ışık sızıyor. Yangından beri kimse inmedi. Ben de inmedim; dizlerim inmiyor.")),
     m(_t("Yanmış okulun mahzeni bir ocak odasıydı; ortasında yüzyıllardır sönmüş, kenarları kararmış büyük bir ocak, duvarlarında öğrencilerin elleriyle yazılmış sayılar.")),
+    { t: "tek", id: "olay_citirti", vol: 0.6 },
     m(_t("Ocağın külünün içinden bir ses geldi; bir alevin çıtırtısı gibi, ama kelimeleri olan bir çıtırtı.")),
     soz("ates_ses", _t("Bana ne veriyorsun?")),
     { t: "sec", prompt: _t("Ateş, ona ne verdiğini soruyor."), secenekler: [
