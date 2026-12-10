@@ -17,7 +17,8 @@ import { ENEMIES } from "../content/world";
 import type { GainReport } from "../engine/progression";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
-import { sfx, buzz, buyuSesi, atisSesi } from "./feel";
+import { sfx, buzz, buyuSesi, atisSesi, kalp } from "./feel";
+import { ekranYon } from "../engine/ses";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { castDrawPrompt } from "./gesture-view";
@@ -307,7 +308,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     const batch = sg.fx.splice(0);
     for (const f of batch) {
       if (f.k === "ucus") { const tur = fxKind(SPELL_FX[f.spell]); atisSesi(f.fire ? "ates" : tur, f.dur); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
-      if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
+      if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit", ekranYon(f.x, ARENA.w)); } else if (f.by === "ok" || f.by === "civi") sfx("hit", ekranYon(f.x, ARENA.w)); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });
       if (f.k === "die") sfx("thunk");
@@ -316,7 +317,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       if (f.k === "bar" && f.broken) { sfx("clang"); buzz("light"); }
       if (f.k === "cast" && f.from && f.chain) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
       if (f.k === "cast") {
-        buyuSesi(f.chain || f.bolt ? "simsek" : fxKind(SPELL_FX[f.spell]));
+        buyuSesi(f.chain || f.bolt ? "simsek" : fxKind(SPELL_FX[f.spell]), ekranYon(f.x, ARENA.w));
         if (f.chain && f.bolt === "sky") {
           // yıldırım: üstten aşağı, her vurulana ayrı
           const seed = (now | 0) % 9973; const tg: Pt[] = (f.chain.length ? f.chain : [[f.x, f.y] as [number, number]]).map(([x, y]) => [X(x), Y(y) - scale * 3] as Pt);
@@ -336,11 +337,13 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 3);
     if (before === "fight" && sg.phase !== "fight") { renderPanel(); if (sg.phase === "rest") sfx("good"); }
     if ((cdTick += dt) > 0.15) { cdTick = 0; refreshCooldowns(); }
+    kalp(sg.phase === "fight" ? sg.hp / sg.maxHp : null);
     draw(now);
     if ((sg.phase === "won" || sg.phase === "lost") && !ended) { ended = true; setTimeout(finish, 900); }
     raf = requestAnimationFrame(loop);
   };
   function finish() {
+    kalp(null);
     cancelAnimationFrame(raf); ro.disconnect();
     const r = finishSiege(cfg, s, sg); persist(); el.remove();
     sfx(r.won ? "win" : "lose"); if (!r.won) buzz("long");

@@ -32,7 +32,8 @@ import { itemInfo } from "../engine/inventory";
 import { esc } from "./sketch";
 import { GAME_ITEMS } from "../content/world";
 export const lootText = (l: Loot) => [l.money ? _t`${l.money} bakır` : "", ...Object.entries(l.items).map(([k, v]) => `${GAME_ITEMS[k]?.name ?? k}${v > 1 ? " ×" + v : ""}`)].filter(Boolean).join(", ");
-import { sfx, buzz, buyuSesi, atisSesi } from "./feel";
+import { sfx, buzz, buyuSesi, atisSesi, kalp } from "./feel";
+import { ekranYon } from "../engine/ses";
 import { quad, drawQuad, walkFrame, bowFrame, gait } from "./anim";
 import { chain, chainFx, skyFx, skyBolt, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 
@@ -506,7 +507,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
         sfx("spark"); if (speed === 1) sfx("thunder");
       }
       if (f.k === "spell" && f.from && (f.kind === "simsek" || f.kind === "kilic")) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
-      if (f.k === "spell") buyuSesi(f.kind);
+      if (f.k === "spell") buyuSesi(f.kind, ekranYon(f.x, NFIELD.w));
       if (f.k === "spell" && f.wall) { pops.push({ x: f.x, y: f.y - 8, t: now, text: n.spells[f.id]?.name ?? "", color: C("--blue"), dur: 1000 }); }
       else if (f.k === "spell") {
         if (f.kind === "simsek") {
@@ -526,8 +527,8 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       }
       if (f.k === "oklar") { pops.push({ x: TOWER.x, y: TOWER.y + 12, t: now, text: _t`+${f.n} ok · ${f.kim}`, color: "#8A5A10", big: true, dur: 1600 }); sfx("coin"); }
       if (f.k === "okbitti") { pops.push({ x: TOWER.x, y: TOWER.y - 18, t: now, text: _t("Ok bitti! Yardım yolda"), color: C("--red"), big: true, dur: 1800 }); sfx("bad"); buzz("light"); }
-      if (f.k === "bite" && speed === 1) sfx("bite");
-      if (f.k === "melee") { if (speed === 1) sfx("hit"); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
+      if (f.k === "bite" && speed === 1) sfx("bite", ekranYon(f.x, NFIELD.w));
+      if (f.k === "melee") { if (speed === 1) sfx("hit", ekranYon(f.x, NFIELD.w)); pops.push({ x: f.x, y: f.y - 6, t: now, text: _t("vuruş"), color: C("--ink") }); }
       if (f.k === "trap") { sfx("thunk"); pops.push({ x: f.x, y: f.y - 8, t: now, text: _t("Tuzak!"), color: C("--red"), dur: 900 }); }
       if (f.k === "cekis") { cekisEkle(cekisler, f.yol.map(d => [X(d.x), Y(d.y) - scale * 2] as [number, number]), f.yon, now); whiteFlash = Math.max(whiteFlash, 0.25); buzz("medium"); sfx("perfect"); }
       if (f.k === "bag") { pops.push({ x: Math.max(24, Math.min(76, f.x)), y: f.y - 10, t: now, text: f.metin, color: f.etki === "don" ? "#3C6E8C" : f.etki === "tutus" ? "#C2571E" : f.etki === "kurur" ? "#7A5A2E" : "#2E6486", dur: 1600 }); sfx(f.etki === "tutus" ? "fire" : "tap"); }
@@ -540,11 +541,13 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     }
     shake = Math.max(0, shake - real * 30); flash = Math.max(0, flash - real * 3);
     if ((tick += real) > 0.2) { tick = 0; refreshUps(); hud(); }
+    kalp(n.phase === "play" ? n.hp / n.maxHp : null);
     draw(now);
     if (n.phase === "over" && !ended) { ended = true; sfx("lose"); buzz("long"); setTimeout(finish, 1000); }
     raf = requestAnimationFrame(loop);
   };
   function finish() {
+    kalp(null);
     cancelAnimationFrame(raf); ro.disconnect();
     const r = finishNobet(cfg, s, n); persist(); el.remove(); onEnd(r);
   }

@@ -1,6 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
-import { BUYU_SESI, DUNYA_SESI, ATIS_SESI, BILINMEYEN_BUYU, buyuKaydi, kayitSec, atisKaydi, ATES_UCUS, UCUS_ESIK, perdeOyna, calabilir, EN_COK_SES, AYNI_SES_ARA } from "../src/engine/ses";
+import { duzeyKazanc, kalpDurumu, KALP_ESIK, ekranYon, YON_EN_COK, BUYU_SESI, DUNYA_SESI, ATIS_SESI, BILINMEYEN_BUYU, buyuKaydi, kayitSec, atisKaydi, ATES_UCUS, UCUS_ESIK, perdeOyna, calabilir, EN_COK_SES, AYNI_SES_ARA } from "../src/engine/ses";
 import { MADDE_TURU } from "../src/content/synthesis";
 
 const dosya = (ad: string) => `src/assets/ses/efekt_${ad}.ogg`;
@@ -47,6 +47,27 @@ describe("efekt sesleri", () => {
       const s = readFileSync(`src/ui/${f}.ts`, "utf8");
       expect(s, f).toContain("buyuSesi(");
       expect(s, f).toContain("atisSesi(");
+    }
+  });
+  it("ses düzeyi: 100 tam, 0 sessiz, arası kare eğri; eski ayarda (değer yok) tam", () => {
+    expect(duzeyKazanc(100)).toBe(1); expect(duzeyKazanc(0)).toBe(0); expect(duzeyKazanc(50)).toBeCloseTo(0.25);
+    expect(duzeyKazanc(undefined)).toBe(1); expect(duzeyKazanc(140)).toBe(1); expect(duzeyKazanc(-5)).toBe(0);
+  });
+  it("kalp yalnız düşük canda atar; can azaldıkça hızlanır, gürleşir, dünya boğuklaşır", () => {
+    expect(kalpDurumu(null)).toBeNull(); expect(kalpDurumu(KALP_ESIK)).toBeNull(); expect(kalpDurumu(0.9)).toBeNull(); expect(kalpDurumu(0)).toBeNull();
+    const az = kalpDurumu(0.25)!, cokAz = kalpDurumu(0.03)!;
+    expect(cokAz.aralik).toBeLessThan(az.aralik); expect(cokAz.gur).toBeGreaterThan(az.gur); expect(cokAz.bogukHz).toBeLessThan(az.bogukHz);
+    expect(60 / az.aralik).toBeGreaterThanOrEqual(70); expect(60 / cokAz.aralik).toBeLessThanOrEqual(130);
+    expect(cokAz.bogukHz).toBeGreaterThanOrEqual(900);
+  });
+  it("ekrandaki yer sağ-sol yöne çevrilir, tam yana atılmaz", () => {
+    expect(ekranYon(50, 100)).toBe(0); expect(ekranYon(0, 100)).toBeCloseTo(-YON_EN_COK); expect(ekranYon(100, 100)).toBeCloseTo(YON_EN_COK);
+    expect(ekranYon(500, 100)).toBeCloseTo(YON_EN_COK); expect(ekranYon(10, 0)).toBe(0); expect(ekranYon(NaN, 100)).toBe(0);
+  });
+  it("dört savaş sahnesi düşük canı bildirir ve kapanışta susturur", () => {
+    for (const f of ["battle-view", "siege-view", "nobet-view", "scav-view"]) {
+      const s = readFileSync(`src/ui/${f}.ts`, "utf8");
+      expect(s, f).toMatch(/kalp\((?!null)/); expect(s, f).toContain("kalp(null)");
     }
   });
 });

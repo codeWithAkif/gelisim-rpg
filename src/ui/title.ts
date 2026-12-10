@@ -4,7 +4,7 @@ import { dilSec } from "./settings";
 import { art } from "./intro";
 import { MOTTO } from "../content/scenes";
 import { esc } from "./sketch";
-import { settings, saveSettings, type Settings, type BoolSetting } from "./settings";
+import { settings, saveSettings, type Settings, type BoolSetting, type VolSetting } from "./settings";
 import { sfx } from "./feel";
 import { APP_VERSION, APK_URL, lastUpdateStatus, updateLog } from "../update";
 import { currentBackup, decodeBackup, restoreBackup, type BackupInfo } from "../engine/save";
@@ -21,6 +21,9 @@ export function showTitle(o: TitleOpts) {
     `<button class="choice ${settings()[group] === val ? "on" : ""}" data-set="${group}" data-val="${val}"><b>${label}</b></button>`;
   const toggle = (k: BoolSetting, title: string, desc: string) =>
     _t`<section class="sec"><h3>${title}</h3><div class="choices"><button class="choice ${settings()[k] ? "on" : ""}" data-bool="${k}" data-val="1"><b>Açık</b></button><button class="choice ${settings()[k] ? "" : "on"}" data-bool="${k}" data-val="0"><b>Kapalı</b></button></div><p class="muted tiny" style="margin:0">${desc}</p></section>`;
+  // ses düzeyi: üç kanal ayrı ayrı (ui/feel.ts kanallar); kaydırırken anında duyulur
+  const duzey = (k: VolSetting, ad: string) =>
+    `<label class="ses-duzey"><span>${ad}</span><input type="range" min="0" max="100" step="5" value="${settings()[k]}" data-vol="${k}" aria-label="${ad}"><b>${settings()[k]}</b></label>`;
   // dil seçici: her dil kendi adıyla yazılır (dili bilmeyen de bulsun); seçince oyun yeniden yüklenir
   const diller = () => `<div class="choices lang-choices">${DILLER.map(d => `<button class="choice ${dilNe() === d.id ? "on" : ""}" data-dil="${d.id}" lang="${d.id}"><b>${esc(d.ad)}</b></button>`).join("")}</div>`;
   const render = () => {
@@ -47,6 +50,7 @@ export function showTitle(o: TitleOpts) {
       ${toggle("sound", _t("Ses efektleri"), _t("Vuruş, adım, kâğıt hışırtısı."))}
       ${toggle("ambient", _t("Ortam sesi"), _t("Gerçek doğa kayıtları: yaylada rüzgâr ve koyun çanları, derede su, çarşıda kalabalık; gece cırcırböcekleri."))}
       ${toggle("music", _t("Müzik"), _t("Bölge müzikleri (eklendikçe)."))}
+      <section class="sec"><h3>${_t("Ses düzeyi")}</h3>${duzey("volEfekt", _t("Efektler"))}${duzey("volOrtam", _t("Ortam sesi"))}${duzey("volMuzik", _t("Müzik"))}<p class="muted tiny" style="margin:0">${_t("Canın azalınca kalbin duyulur, dünya boğuklaşır.")}</p></section>
       ${toggle("haptic", _t("Titreşim"), _t("Vuruşta, kritikte ve yaralanınca."))}
       ${toggle("rotate", _t("Harabede ekranı yana çevir"), _t("Harabeye girince ekran kendiliğinden yana döner (geniş görünüm); çıkınca yeniden dikey olur. Kapalıysa dikey kalır."))}
       ${toggle("notify", _t("Bildirimler"), _t("Çalışma bitince telefona haber ver."))}
@@ -80,6 +84,14 @@ export function showTitle(o: TitleOpts) {
       <p class="hand red">${esc(o.summary)}</p>
       <div class="intro-foot"><button class="btn" data-x="back">Vazgeç</button><button class="btn red" data-x="wipe">Sil ve baştan başla</button></div></div>`;
   };
+  el.addEventListener("input", e => {
+    const r = (e.target as HTMLElement).closest<HTMLInputElement>("input[data-vol]"); if (!r) return;
+    saveSettings({ ...settings(), [r.dataset.vol!]: +r.value }); const b = r.parentElement?.querySelector("b"); if (b) b.textContent = r.value;
+  });
+  el.addEventListener("change", e => {
+    const r = (e.target as HTMLElement).closest<HTMLInputElement>("input[data-vol]"); if (!r) return;
+    if (r.dataset.vol === "volEfekt") sfx("hit");   // bıraktığında efekt düzeyini duy
+  });
   el.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.dil) { if (b.dataset.dil !== dilNe()) dilSec(b.dataset.dil); return; }

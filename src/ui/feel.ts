@@ -4,16 +4,28 @@
 import { _t } from "../i18n";
 import { settings } from "./settings";
 import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
-import { DUNYA_SESI, atisKaydi, buyuKaydi, perdeOyna, calabilir, kayitSec, type Kayit } from "../engine/ses";
+import { DUNYA_SESI, atisKaydi, buyuKaydi, perdeOyna, calabilir, kayitSec, duzeyKazanc, kalpDurumu, type Kayit } from "../engine/ses";
 import type { BuyuTuru } from "../engine/spellfx";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
+// kanallar: efekt ve ortam boğukluk süzgecinden geçer (düşük canda), müzik doğrudan ana çıkışa gider
+let efektBus: GainNode | null = null, ortamBus: GainNode | null = null, muzikBus: GainNode | null = null, boguk: BiquadFilterNode | null = null;
+function duzeyleriUygula() {
+  const c = ctx; if (!c || !efektBus || !ortamBus || !muzikBus) return; const st = settings();
+  efektBus.gain.setTargetAtTime(duzeyKazanc(st.volEfekt), c.currentTime, 0.05);
+  ortamBus.gain.setTargetAtTime(duzeyKazanc(st.volOrtam), c.currentTime, 0.05);
+  muzikBus.gain.setTargetAtTime(duzeyKazanc(st.volMuzik), c.currentTime, 0.05);
+}
 function ac(): AudioContext | null {
   if (ctx) { if (ctx.state === "suspended") void ctx.resume(); return ctx; }
   try {
     const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); efektleriCoz(ctx);
+    ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    boguk = ctx.createBiquadFilter(); boguk.type = "lowpass"; boguk.frequency.value = 20000; boguk.Q.value = 0.5; boguk.connect(master);
+    efektBus = ctx.createGain(); efektBus.connect(boguk); ortamBus = ctx.createGain(); ortamBus.connect(boguk); muzikBus = ctx.createGain(); muzikBus.connect(master);
+    duzeyleriUygula(); window.addEventListener("gelisim-ayar", duzeyleriUygula);
+    efektleriCoz(ctx);
   } catch { ctx = null; }
   return ctx;
 }
@@ -30,7 +42,7 @@ function tone(f0: number, f1: number, dur: number, vol: number, type: Oscillator
   const t = c.currentTime + delay; const o = c.createOscillator(); const g = c.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  o.connect(g).connect(dest ?? master); o.start(t); o.stop(t + dur + 0.02);
+  o.connect(g).connect(dest ?? efektBus!); o.start(t); o.stop(t + dur + 0.02);
 }
 /** Süzgeçli gürültü patlaması (hışırtı, darbe, alev). */
 function hiss(dur: number, vol: number, freq: number, q = 1, delay = 0, type: BiquadFilterType = "bandpass", dest?: AudioNode) {
@@ -38,7 +50,7 @@ function hiss(dur: number, vol: number, freq: number, q = 1, delay = 0, type: Bi
   const t = c.currentTime + delay; const src = c.createBufferSource(); src.buffer = noise(c);
   const f = c.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
   const g = c.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-  src.connect(f).connect(g).connect(dest ?? master); src.start(t, Math.random()); src.stop(t + dur + 0.02);
+  src.connect(f).connect(g).connect(dest ?? efektBus!); src.start(t, Math.random()); src.stop(t + dur + 0.02);
 }
 
 /** Ahşap kapıya vuruş: alçak tok darbe + kısa çatırtı + hafif gıcırtı. Perde her seferinde biraz değişir (art arda vuruş makine gibi durmaz);
@@ -65,26 +77,29 @@ function efektleriCoz(c: AudioContext) {
   for (const [id, url] of Object.entries(EFEKT)) void fetch(url).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { efektBuf.set(id, buf); }).catch(() => undefined);
 }
 /** Kaydı çalar; çözülmemişse false döner (çağıran üretilmiş sese düşer). Yığılmayı engine/ses.ts calabilir sınırlar. */
-function kayitCal(k: Kayit): boolean {
+function kayitCal(k: Kayit, yon = 0): boolean {
   const c = ac(); const buf = efektBuf.get(kayitSec(k, Math.random())) ?? efektBuf.get(k.ses); if (!c || !master || !buf) return false;
   if (!calabilir(c.currentTime, sonCalis.get(k.ses), calan)) return true;
   sonCalis.set(k.ses, c.currentTime); calan++;
   const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = perdeOyna(Math.random());
-  const g = c.createGain(); g.gain.value = k.vol; src.connect(g).connect(master); src.onended = () => { calan--; }; src.start();
+  const g = c.createGain(); g.gain.value = k.vol; let son: AudioNode = src.connect(g);
+  if (yon) { const p = c.createStereoPanner(); p.pan.value = yon; son = son.connect(p); }
+  son.connect(efektBus!); src.onended = () => { calan--; }; src.start();
   return true;
 }
 /** Büyü vuruşu: türün kendi sesi; dört savaş sahnesi de vuruş anında bunu çağırır (engine/ses.ts BUYU_SESI). */
-export function buyuSesi(tur: BuyuTuru | "other" | undefined) {
+export function buyuSesi(tur: BuyuTuru | "other" | undefined, yon = 0) {
   if (!settings().sound) return;
-  const k = buyuKaydi(tur); if (!kayitCal(k)) sfx(tur === "ates" ? "fire" : tur === "simsek" ? "thunder" : tur === "su" || tur === "buz" ? "splash" : "thunk");
+  const k = buyuKaydi(tur); if (!kayitCal(k, yon)) sfx(tur === "ates" ? "fire" : tur === "simsek" ? "thunder" : tur === "su" || tur === "buz" ? "splash" : "thunk");
 }
 /** Atılan büyünün havalanışı (vuruş sesi ayrıca iniş anında gelir); ateş topu uçuş süresine (sn) göre uğuldar. */
 export function atisSesi(tur?: BuyuTuru | "other", sn?: number) { if (settings().sound && !kayitCal(atisKaydi(tur, sn))) sfx("whoosh"); }
 
 export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw" | "ok" | "bite";
-export function sfx(k: Sfx) {
+/** yon: -0,6 sol … 0,6 sağ (engine/ses.ts ekranYon); yalnız kayıtlı seslerde uygulanır. */
+export function sfx(k: Sfx, yon = 0) {
   if (!settings().sound) return;
-  const kayit = DUNYA_SESI[k]; if (kayit && kayitCal(kayit)) return;
+  const kayit = DUNYA_SESI[k]; if (kayit && kayitCal(kayit, yon)) return;
   switch (k) {
     case "ok": hiss(0.2, 0.2, 1100, 1.5); break;
     case "bite": tone(160, 60, 0.18, 0.45, "sine"); hiss(0.1, 0.3, 1200, 0.8); break;
@@ -171,7 +186,7 @@ function startAmb(key: string, layers: { id: string; vol: number }[], owls: bool
   if (amb && amb.key === key) return;
   stopAmb();
   const c = ac(); if (!c || !master) return;
-  const g = c.createGain(); g.gain.value = 0; g.connect(master); g.gain.setTargetAtTime(AMB_VOL, c.currentTime, 1.2);
+  const g = c.createGain(); g.gain.value = 0; g.connect(ortamBus!); g.gain.setTargetAtTime(AMB_VOL, c.currentTime, 1.2);
   const me: Amb = { gain: g, timer: 0, key, srcs: [] }; amb = me;
   const have = ambientAvailable();
   for (const l of layers.filter(x => have.has(x.id))) void ambBuf(c, l.id).then(buf => {
@@ -222,25 +237,26 @@ export function bellCue(pan: number, kind: "can" | "damla" = "can") {
     if (!buf) return;
     const src = c.createBufferSource(); src.buffer = buf; const p = c.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan));
     const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.12); g.gain.setTargetAtTime(0, t + len - 0.9, 0.22);
-    src.connect(g).connect(p).connect(master!); src.start(t, Math.random() * Math.max(0, buf.duration - len - 0.5), len);
+    src.connect(g).connect(p).connect(efektBus!); src.start(t, Math.random() * Math.max(0, buf.duration - len - 0.5), len);
   });
 }
 
 /* ---------- harabe: ürkütücü müzik, ayak sesi, uluma (src/assets/ses/harabe_*.ogg) ---------- */
 const HARABE_FILES = import.meta.glob("../assets/ses/harabe_*.ogg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
 for (const [path, url] of Object.entries(HARABE_FILES)) ORTAM[path.split("/").pop()!.replace(/\.ogg$/, "")] = url;
-type HarabeAudio = { music?: AudioBufferSourceNode; steps?: AudioBufferSourceNode; stepGain: GainNode; out: GainNode; timer?: number };
+type HarabeAudio = { music?: AudioBufferSourceNode; steps?: AudioBufferSourceNode; stepGain: GainNode; out: GainNode; mout: GainNode; timer?: number };
 let harabe: HarabeAudio | null = null;
 const harabeNow = (): HarabeAudio | null => harabe;
 /** Harabeye girince müzik ve (yürürken açılan) ayak sesi kurulur; çıkınca söner. */
 export function harabeAudio(on: boolean, wolves = false) {
   const c = ac(); if (!c || !master) return;
-  if (!on) { if (harabe) { const h = harabe; harabe = null; clearInterval(h.timer); h.out.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { h.music?.stop(); h.steps?.stop(); } catch { /* */ } h.out.disconnect(); }, 1800); } return; }
+  if (!on) { if (harabe) { const h = harabe; harabe = null; clearInterval(h.timer); h.out.gain.setTargetAtTime(0, c.currentTime, 0.4); h.mout.gain.setTargetAtTime(0, c.currentTime, 0.4); setTimeout(() => { try { h.music?.stop(); h.steps?.stop(); } catch { /* */ } h.out.disconnect(); h.mout.disconnect(); }, 1800); } return; }
   if (harabe || !settings().sound) return;
-  const out = c.createGain(); out.gain.value = 0; out.connect(master); out.gain.setTargetAtTime(1, c.currentTime, 1);
+  const out = c.createGain(); out.gain.value = 0; out.connect(ortamBus!); out.gain.setTargetAtTime(1, c.currentTime, 1);
+  const mout = c.createGain(); mout.gain.value = 0; mout.connect(muzikBus!); mout.gain.setTargetAtTime(1, c.currentTime, 1);
   const stepGain = c.createGain(); stepGain.gain.value = 0; stepGain.connect(out);
-  const me: HarabeAudio = { stepGain, out }; harabe = me;
-  if (settings().music) void ambBuf(c, "harabe_muzik").then(buf => { if (!buf || harabeNow() !== me) return; const src = c.createBufferSource(); src.buffer = buf; src.loop = true; const g = c.createGain(); g.gain.value = 0.28; src.connect(g).connect(out); src.start(0, Math.random() * buf.duration); me.music = src; });
+  const me: HarabeAudio = { stepGain, out, mout }; harabe = me;
+  if (settings().music) void ambBuf(c, "harabe_muzik").then(buf => { if (!buf || harabeNow() !== me) return; const src = c.createBufferSource(); src.buffer = buf; src.loop = true; const g = c.createGain(); g.gain.value = 0.28; src.connect(g).connect(mout); src.start(0, Math.random() * buf.duration); me.music = src; });
   void ambBuf(c, "harabe_ayak").then(buf => { if (!buf || harabeNow() !== me) return; const src = c.createBufferSource(); src.buffer = buf; src.loop = true; src.connect(stepGain); src.start(0, Math.random() * buf.duration); me.steps = src; });
   // kurtlu harabede arada bir uzaktan uluma (fark edilmeden önce de içeride bir şeyler olduğunu söyler)
   if (wolves) me.timer = window.setInterval(() => { if (harabeNow() !== me || Math.random() > 0.08) return; void ambBuf(c, "kurt_uzak").then(buf => { if (!buf || harabeNow() !== me) return; const src = c.createBufferSource(); src.buffer = buf; const p = c.createStereoPanner(); p.pan.value = Math.random() * 1.6 - 0.8; const g = c.createGain(); g.gain.value = 0.5; src.connect(g).connect(p).connect(out); src.start(); }); }, 3000);
@@ -256,30 +272,60 @@ export function travelSteps(on: boolean) {
     if (road) { road.g.gain.setTargetAtTime(1, cc.currentTime, 0.1); return; }
     void ambBuf(cc, "ayak_toprak").then(buf => {
       if (!buf || !roadOn || road) return; const src = cc.createBufferSource(); src.buffer = buf; src.loop = true; const g = cc.createGain(); g.gain.value = 0;
-      src.connect(g).connect(master!); src.start(0, Math.random() * buf.duration); g.gain.setTargetAtTime(1, cc.currentTime, 0.1); road = { src, g };
+      src.connect(g).connect(ortamBus!); src.start(0, Math.random() * buf.duration); g.gain.setTargetAtTime(1, cc.currentTime, 0.1); road = { src, g };
     });
   } else if (road) { const r = road; road = null; r.g.gain.setTargetAtTime(0, cc.currentTime, 0.15); setTimeout(() => { try { r.src.stop(); } catch { /* */ } r.g.disconnect(); }, 800); }
 }
 /** Birkaç adım (sis oyununda doğru yöne yürüyünce). */
 export function stepsBurst() {
   if (!settings().sound) return; const c = ac(); if (!c || !master) return;
-  void ambBuf(c, "ayak_toprak").then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.1, t + 0.05); g.gain.setTargetAtTime(0, t + 1.3, 0.15); src.connect(g).connect(master!); src.start(t, Math.random() * Math.max(0, buf.duration - 2), 1.9); });
+  void ambBuf(c, "ayak_toprak").then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); const t = c.currentTime; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1.1, t + 0.05); g.gain.setTargetAtTime(0, t + 1.3, 0.15); src.connect(g).connect(efektBus!); src.start(t, Math.random() * Math.max(0, buf.duration - 2), 1.9); });
 }
 /** Yürürken ayak sesi duyulur, durunca kesilir. */
 export function harabeSteps(moving: boolean) { const c = ctx; if (!harabe || !c) return; harabe.stepGain.gain.setTargetAtTime(moving ? 0.8 : 0, c.currentTime, moving ? 0.05 : 0.08); }
 /** Kurt uluması: bekçiler fark edince. */
 export function howl() {
   if (!settings().sound) return; const c = ac(); if (!c || !master) return;
-  void ambBuf(c, "harabe_uluma").then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const p = c.createStereoPanner(); p.pan.value = Math.random() * 0.8 - 0.4; const g = c.createGain(); g.gain.value = 0.9; src.connect(g).connect(p).connect(master!); src.start(); });
+  void ambBuf(c, "harabe_uluma").then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const p = c.createStereoPanner(); p.pan.value = Math.random() * 0.8 - 0.4; const g = c.createGain(); g.gain.value = 0.9; src.connect(g).connect(p).connect(efektBus!); src.start(); });
 }
 
 /** Tek seferlik kayıt (sahnelerde: uluma, uzaktan kurtlar…). */
 export function oneShot(id: string, vol = 0.8) {
   if (!settings().sound) return; const c = ac(); if (!c || !master) return;
-  void ambBuf(c, id).then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); g.gain.value = vol; src.connect(g).connect(master!); src.start(); });
+  void ambBuf(c, id).then(buf => { if (!buf) return; const src = c.createBufferSource(); src.buffer = buf; const g = c.createGain(); g.gain.value = vol; src.connect(g).connect(efektBus!); src.start(); });
 }
-/** Ortak ses bağlamı ve ana çıkış (müzik çalar da kullanır). */
-export function audioOut(): { c: AudioContext; out: GainNode } | null { const c = ac(); return c && master ? { c, out: master } : null; }
+/** Ortak ses bağlamı ve müzik kanalı (müzik çalar kullanır; düzeyi ayarlardaki müzik kaydırgacı). */
+export function audioOut(): { c: AudioContext; out: GainNode } | null { const c = ac(); return c && muzikBus ? { c, out: muzikBus } : null; }
+
+/* ---------- düşük can: kalp atışı ve boğukluk ---------- */
+// Savaş sahneleri her karede kalp(can/en çok) der; sahne bitince kalp(null). Kural engine/ses.ts kalpDurumu.
+// Sahne kalp demeyi bırakırsa (kapanış kaçarsa) 1,5 sn sonra kendiliğinden susar.
+let kalpSon = 0, kalpSonraki = 0, kalpZaman = 0;
+let kalpHal: ReturnType<typeof kalpDurumu> = null;
+function kalpVur(c: AudioContext, t: number, gur: number) {
+  // "lup-dup": alçak iki darbe, ikincisi biraz daha hafif
+  for (const [d, v] of [[0, 1], [0.16, 0.7]] as const) {
+    const o = c.createOscillator(); const g = c.createGain(); o.type = "sine";
+    o.frequency.setValueAtTime(62, t + d); o.frequency.exponentialRampToValueAtTime(38, t + d + 0.16);
+    g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, gur * v), t + d + 0.015); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.2);
+    o.connect(g).connect(master!); o.start(t + d); o.stop(t + d + 0.25);   // kalp boğuk süzgeçten geçmez: içeriden gelir
+  }
+}
+export function kalp(oran: number | null) {
+  const c = ctx; if (!c || !boguk) return;
+  const hal = settings().sound ? kalpDurumu(oran) : null; kalpSon = performance.now();
+  if (!!hal !== !!kalpHal || (hal && kalpHal && Math.abs(hal.bogukHz - kalpHal.bogukHz) > 50)) boguk.frequency.setTargetAtTime(hal ? hal.bogukHz : 20000, c.currentTime, 0.25);
+  kalpHal = hal;
+  if (hal && !kalpZaman) { kalpSonraki = c.currentTime + 0.05; kalpZaman = window.setInterval(kalpCiz, 60); }
+}
+function kalpCiz() {
+  const c = ctx; if (!c || !boguk) return;
+  if (!kalpHal || performance.now() - kalpSon > 1500) {
+    if (kalpHal) boguk.frequency.setTargetAtTime(20000, c.currentTime, 0.25);
+    kalpHal = null; clearInterval(kalpZaman); kalpZaman = 0; return;
+  }
+  while (kalpSonraki < c.currentTime + 0.12) { kalpVur(c, Math.max(kalpSonraki, c.currentTime), kalpHal.gur * duzeyKazanc(settings().volEfekt)); kalpSonraki += kalpHal.aralik; }
+}
 
 /** Tarayıcı sesi ilk dokunuştan sonra açar. */
 export function unlockAudio() {

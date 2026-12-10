@@ -209,6 +209,9 @@ h3 { font-size: 22px; }
 .plan .plan-canvas { flex: 0 0 40vh; }
 .plan-panel { flex: 1; overflow-y: auto; border-top: 1.5px solid var(--ink); padding: 12px 14px calc(14px + var(--safe-bottom)); display: flex; flex-direction: column; gap: 16px; background: var(--paper-2); }
 .plan-panel h3 { font-size: 22px; }
+.ses-duzey { display: grid; grid-template-columns: 6.5em 1fr 2.4em; align-items: center; gap: 8px; margin: 4px 0; }
+.ses-duzey input { width: 100%; accent-color: var(--ink-soft); }
+.ses-duzey b { text-align: right; font-variant-numeric: tabular-nums; color: var(--ink-soft); }
 .choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 8px; }
 .choice { text-align: left; border: 1.5px solid var(--pencil); background: rgba(255,255,255,.25); border-radius: 4px 10px 5px 12px / 10px 4px 12px 5px; padding: 8px 10px; display: flex; flex-direction: column; gap: 2px; cursor: pointer; font-size: 14px; }
 .choice b { font-family: var(--f-hand); font-size: 20px; }
