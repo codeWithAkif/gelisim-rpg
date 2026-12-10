@@ -103,6 +103,11 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 | hikaye_ah_on_irbis | tam (2. çizim) | düşman resmiyle aynı işaretler, kor gözde yaş, ahır kapısına bakıyor; taş yerde |
 | hikaye_ah_on_avci | **yeniden** | Beş yavru çizilmiş (dört kafes + kafes dışında yaralı yavru). Hikâyede dört yavru var ve en küçüğü dördüncüsü, Çakın. Kahverengi yavrunun taş yığını da yok |
 | hikaye_ah_on_kefaret | tam | |
+| hikaye_ah_on_avci (2. deneme) | **yeniden** | Yine beş yavru (eski ızgara istemi). Aşağıdaki tek resim istemi kullanılmalı |
+| hikaye_ah_on_ahit | tam | rün, dört renkli taş, pencereden dört yavru, sırtta mezar |
+| hikaye_gk_kese | tam | |
+| hikaye_gk_tebesir | tam | |
+| hikaye_gk_son | tam | bacada iki değil bir pençe (küçük eksik) |
 
 ### Yeniden: `hikaye_ah_on_avci` (tek resim, kare)
 
