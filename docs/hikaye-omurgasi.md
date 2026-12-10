@@ -13,7 +13,7 @@ Kitabın sonunda iki sorunun cevabı aynı çıkar: **ben.**
 ## Gizli gerçek (okur bunu katman katman öğrenir)
 
 1. **Büyük Ocak** ısıyı yoktan üretmez, geleceğin yazlarından ödünç alır. Uzayan kış bu borcun faturasıdır.
-2. Ocak'ın hesabını on üç yıl önce **annem (Ölçer Leyla)** yazdı, **Sungur**'la birlikte. İkisi de ülkeyi kıtlıktan kurtarmak istiyordu.
+2. Ocak'ın hesabını on üç yıl önce **annem (Ölçer Leyla)** yazdı, **Sungur**'la birlikte. İkisi de ülkeyi kıtlıktan kurtarmak istiyordu. Ocak'ın "gelecek yazlardan ödünç alması" ile Temür'ün ateş ahdinin bozulması aynı şeydir: ateşe verilmeyeni yaktırmak. Ahit bozuldukça kuzeyde Ilgın'ın ninnisi incelir, Kış uyanır.
 3. **Ardıç yangını** Ocak'ın ilk denemesiydi. Ödünç alınan ısı bir gecede taştı ve şehri yaktı.
 4. Yangını durdurmak için taşan hesabın bir yere yazılması gerekiyordu. Dövmeli herkesin hesabı Lonca'ya bağlıydı;
    o gece yakındaki tek **açık hesap**, henüz dövmesi olmayan yedi yaşındaki çocuktu. Annem borcun karşılığını **çocuğuna yazdı**. Yangın söndü.
@@ -23,7 +23,7 @@ Kitabın sonunda iki sorunun cevabı aynı çıkar: **ben.**
    Sonra annem kendini **Soğuk Ocak**'a kilitledi. Kilit, Ocak'ın borcunun çocuğa akmasını kesen bir settir.
 7. **Defterin sesi** annemin on iki yıl önceki hâlidir: deftere işlenmiş, kendi kendine yazan bir kopya. O ses hâlâ eski planı izler:
    iş kötüye giderse bütün borcu tek açık hesaba, yani çocuğa yazmak. Defter oyuncuyu adım adım Büyük Ocak'a götürür.
-8. **Sungur** da aynı planı ister. Kötü değil, hesapçıdır: bir kişinin bedeli bir ülkenin kışından ucuzdur.
+8. **Sungur** da aynı planı ister. Kötü değil, hesapçıdır: bir kişinin bedeli bir ülkenin kışından ucuzdur. Yarası: kıtlık kışı küçük kardeşi kapılarının önünde dondu; Temür Evi'nde annemle ve Derya'yla aynı sırada oturdu ve annemi sevdi. Annem "geri ver" yazdı, o "çek".
    Oyuncuyu öldürmek istemez, ona ihtiyacı vardır.
 9. Mektuptaki **"Isıyı çeken biri var. Kuzeyde değil, aramızda."** satırını annem geçen kış Zehra'ya yazdı, Yaren'in kervanıyla gönderdi.
    Bir hain için değil, gelecek çocuğu için yazdı. Zehra'ya giden asıl not şuydu: "Çocuğum geliyor. Isıyı çeken o.
@@ -102,7 +102,7 @@ Her dizi kendi içinde başlar, bir yerde kıvrılır, biter ve bir kadim eşya 
 
 | Dizi | Nerede, ne zaman | Kıvrım | Ana hikâyeye bağı | Ödül |
 |---|---|---|---|---|
-| Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Lonca her kış yüz sandığı çalınsın diye ayırıyor, isyan çıkmasın diye; kâtip Tekir, Kedilerin kurucusu ve Nar'ın dedesi. İçinde Fındık ile Nar'ın dostluğu: kırık tebeşir, listenin altındaki ad | "Çalınma payı" kâğıdında Sungur'un mührü; Kül Yangını bastırılmış bir isyan, türkü eski Söz Evi'nin | Kedi pençesi |
+| Gece Kedileri (hırsızlar loncası) | Karaçam, Selim'den sonra | Lonca her kış yüz sandığı çalınsın diye ayırıyor, isyan çıkmasın diye; kâtip Tekir, Kedilerin kurucusu ve Nar'ın dedesi. İçinde Fındık ile Nar'ın dostluğu: kırık tebeşir, listenin altındaki ad | "Çalınma payı" kâğıdında Sungur'un mührü; İs Gecesi bastırılmış bir isyan, türkü eski Söz Evi'nin | Kedi pençesi |
 | Sarnıç Okulu (büyücüler okulu) | Karaçam sarnıcı → Ardıç, yanmış Temür Evi | Sarnıç kışın sıcak; dipte kilitli demir kapı. Şüphe Melek'e düşer, muhbir Toprak'tır: ninesinin evi sarnıcın üstünde ve her kış soğuyor | Derya'nın gizli ocağı Sungur'un "çoğu aza çek" ödevinden kurulmuş, yukarıdaki evlerden ısı çeker; annemin ödevi tersiydi: "aldığını geri ver". Derya ocağı söndürür, okul annemle Sungur'un okuduğu Temür Evi'ne taşınır | Derya'nın tebeşiri |
 | Gülizar'ın kardeşi | Ayazkale, kule içinden sonra | Ilgaz donarak değil okla ölmüş; okçu Lonca'nın gümrükçüsü | Lonca annenin mektuplarını yıllarca durdurmuş; on bir mektup oyuncuya yazılmış | Annenin mektupları |
 | Ahitler (taslak, `docs/ahitler.md`) | Bölüm 1'den final sonrasına, her bölümde iki-üç ahit | Bütün kadim büyüleri tek kişi, ilk Ölçer Temür yapmış; sevdiği Ilgın hâlâ kuzeyde Kış'a ninni söylüyor | Temür'ün ateş ahdi: ateş yalnız verileni yakar; Ocak bu ahdi bozunca Kış uyanır, kışlar uzar | Her ahit bir kadim güç büyüsü; sonunda Ölçülmez |

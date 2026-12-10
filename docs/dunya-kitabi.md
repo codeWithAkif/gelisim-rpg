@@ -13,13 +13,13 @@ Bu belge, 4 ciltlik seri boyunca hikâyenin ve dünyanın tutarlı kalması içi
 | Denge (alınan bir yere bırakılır) | AL, VER | 1 (Bölüm 1) |
 | Bağ (iki şey birbirine bağlanır) | BAĞLA | 1 (Bölüm 2) |
 | Sıra (önce ne, sonra ne) | EĞER | 1 (Bölüm 3) |
-| Döngü (geri dönen, dolaşan) | DÖN (Lonca'nın yasakladığı rün) | 1 (Bölüm 4) |
+| Döngü (geri dönen, dolaşan) | Üçüncü bağ: bedeli düşmana yıkmak (Lonca'nın yasağı; eski DÖN) | 1 (Bölüm 4) |
 | Yön (taslak) | yön rünleri | 2 |
 | Kayıt (taslak) | kayıt rünleri | 3 |
 | Yazar (taslak) | ilk rünlerin tamamı | 4 |
 
 ## 2. Cilt 1 ve serinin kapısı (kesin)
-Cilt 1 kendi içinde kapanır; final Bölüm 4'tedir (bugünkü Bölüm 5 sahneleri Bölüm 4'e erir). Bölüm 4'te büyük gerçek açıklanır: Büyük Ocak yoktan ısı üretmiyor, geleceğin yazlarının ısısını ödünç alıyor ve uzayan kış bu borcun faturası. Final seçimleri: (1) borcu ertele, (2) borcu kendi hesabına yaz, (3) borcu herkese yay (yalnız DÖN rünüyle). Defterin son sayfasına oyuncunun kendi çizdiği rün yazılır.
+Cilt 1 kendi içinde kapanır; final Bölüm 4'tedir (bugünkü Bölüm 5 sahneleri Bölüm 4'e erir). Bölüm 4'te büyük gerçek açıklanır: Büyük Ocak yoktan ısı üretmiyor, geleceğin yazlarının ısısını ödünç alıyor ve uzayan kış bu borcun faturası. Final seçimleri: (1) borcu ertele, (2) borcu kendi hesabına yaz, (3) borcu herkese yay (yalnız üçüncü bağla, eski DÖN). Defterin son sayfasına oyuncunun kendi çizdiği rün yazılır.
 
 **Kayda geçenler (sonraki ciltlerde sonuç verir):**
 - Final seçimi: `borc_ertele`, `borc_kendine`, `borc_yay`.

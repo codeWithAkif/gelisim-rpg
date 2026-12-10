@@ -837,6 +837,7 @@ const SAHNE_3: [string, Scene][] = [
     m(_t("Duvara dokunduğum anda şarkı bir an, yalnızca bir an, durdu. Kuzeyde bir yerde buz çatırdadı.")),
     m(_t("Sonra şarkı yeniden başladı; ama bu kez bir notası değişmişti, sanki biri, çok uzakta, bir an başını çevirip birini görmüştü.")),
     m(_t("Ilgın'ı kurtaramazdım. Bu kışta kimse kurtaramazdı. Kış ninnisi, onun ninnisiydi; her şeyi yavaşlatıp uyutan.")),
+    m(_t("Şarkısı inceydi; Ocak her kış ateşe verilmeyeni yaktırdıkça biraz daha inceliyordu. Uzayan kış, bozulan ahit, susmaya yüz tutan bir ses: hepsi aynı hesaptı.")),
   ]),
 
   /* ---- Boş sayfa ---- */

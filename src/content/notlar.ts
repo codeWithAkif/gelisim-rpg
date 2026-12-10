@@ -50,7 +50,7 @@ export const NOTLAR: Not[] = [
   { id: "n_elif", ne: s => has(s, "kivilcim"), metin: _t("Elif'i ısıttım. Üç kuzu donarak öldü. İkisini de unutmayacağım.") },
   { id: "n_ertele", ne: s => (s.story.flags.final_ertele ?? 0) > 0, metin: _t("Borcu erteledim. Annem hâlâ kilitli. Zaman kazandım, bedelini bilmiyorum.") },
   { id: "n_final_hesap", ne: s => (s.story.flags.final_hesap ?? 0) > 0, metin: _t("Borcu kendi hesabıma yazdım. Annem özgür. Her kış bir şeyi hatırlayacağım.") },
-  { id: "n_yay", ne: s => (s.story.flags.final_yay ?? 0) > 0, metin: _t("DÖN ile borcu herkese yaydım. Kimse ezilmedi, kimse bunu unutmayacak.") },
+  { id: "n_yay", ne: s => (s.story.flags.final_yay ?? 0) > 0, metin: _t("Üçüncü bağla borcu herkese yaydım. Kimse ezilmedi, kimse bunu unutmayacak.") },
   { id: "n_cocuk", ne: s => has(s, "e_sonra"), metin: _t("Karaçam'daki çocuk kapıma bir kürk bıraktı. İçinde bir not: teşekkür ederim.") },
   { id: "n_anne_ses", ne: s => has(s, "e_sonra"), metin: _t("Annemin sesi defterden okundu: yaz. Yeni sayfalar artık senin.") },
 ];
