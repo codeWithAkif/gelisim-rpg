@@ -96,11 +96,11 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 
 | Görsel | Sonuç | Not |
 |---|---|---|
-| dusman_irbis | **yeniden** | Sıradan kar leoparı gibi; daha fantastik tarifle yeniden (aşağıda) |
+| dusman_irbis | tam (2. çizim) | kor gözler, ensede ok, omuzda buz mavisi ve saçaklar, sırtta kor kırmızısı, kalçada taş kahvesi, kuyrukta şimşek ve duman. Yele ve kenarlarda kırağı sisi hafif kaldı |
 | dusman_avcibasi, dusman_avci, dusman_koylu | tam | yay, sadak, bıçak, ip ve kanca, dirgen ve meşale hepsi var |
 | esya_yavru_* (4) | tam | renkler, buz saçağı, taş, kıvılcım doğru |
 | hikaye_ah_on_soylenti | tam | sırtta iki kor göz var; Hasan'ın keçe külahı ve çizgili aba portresiyle uyumlu |
-| hikaye_ah_on_irbis | **yeniden** | Anne yeni tarifle aynı görünsün diye (aşağıda) |
+| hikaye_ah_on_irbis | tam (2. çizim) | düşman resmiyle aynı işaretler, kor gözde yaş, ahır kapısına bakıyor; taş yerde |
 | hikaye_ah_on_avci | **yeniden** | Beş yavru çizilmiş (dört kafes + kafes dışında yaralı yavru). Hikâyede dört yavru var ve en küçüğü dördüncüsü, Çakın. Kahverengi yavrunun taş yığını da yok |
 | hikaye_ah_on_kefaret | tam | |
 
