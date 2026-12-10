@@ -1,8 +1,11 @@
 // His: ses efektleri, ortam sesi ve titreşim.
-// Sesler dosya değil, WebAudio ile anında üretilir (tamamen offline, paket büyümez).
+// Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı engine/ses.ts);
+// arayüz tonları WebAudio ile anında üretilir. Kayıt henüz çözülmemişse üretilmiş ses çalar (tamamen offline).
 import { _t } from "../i18n";
 import { settings } from "./settings";
 import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
+import { DUNYA_SESI, ATIS_SESI, buyuKaydi, perdeOyna, calabilir, type Kayit } from "../engine/ses";
+import type { BuyuTuru } from "../engine/spellfx";
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
@@ -10,7 +13,7 @@ function ac(): AudioContext | null {
   if (ctx) { if (ctx.state === "suspended") void ctx.resume(); return ctx; }
   try {
     const C = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination);
+    ctx = new C(); master = ctx.createGain(); master.gain.value = 0.55; master.connect(ctx.destination); efektleriCoz(ctx);
   } catch { ctx = null; }
   return ctx;
 }
@@ -51,10 +54,40 @@ export function woodHit(hits = 1, level = 1) {
   for (let i = 1; i < Math.min(hits, 3); i++) { tone(110 * p * low * (1 + i * 0.07), 48, 0.18, 0.3 * v, "sine", i * 0.05); hiss(0.05, 0.2 * v, 900 * p, 0.8, i * 0.05); }
 }
 
-export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw";
+/* ---------- kayıtlı efektler ---------- */
+const EFEKT_FILES = import.meta.glob("../assets/ses/efekt_*.ogg", { eager: true, query: "?url", import: "default" }) as Record<string, string>;
+const EFEKT: Record<string, string> = {};
+for (const [path, url] of Object.entries(EFEKT_FILES)) EFEKT[path.split("/").pop()!.replace(/^efekt_|\.ogg$/g, "")] = url;
+const efektBuf = new Map<string, AudioBuffer>();
+const sonCalis = new Map<string, number>(); let calan = 0;
+/** Bütün efektleri ses bağlamı açılınca bir kez çözer (toplam ~170 KB); ilk vuruşta gecikme olmasın. */
+function efektleriCoz(c: AudioContext) {
+  for (const [id, url] of Object.entries(EFEKT)) void fetch(url).then(r => r.arrayBuffer()).then(b => c.decodeAudioData(b)).then(buf => { efektBuf.set(id, buf); }).catch(() => undefined);
+}
+/** Kaydı çalar; çözülmemişse false döner (çağıran üretilmiş sese düşer). Yığılmayı engine/ses.ts calabilir sınırlar. */
+function kayitCal(k: Kayit): boolean {
+  const c = ac(); const buf = efektBuf.get(k.ses); if (!c || !master || !buf) return false;
+  if (!calabilir(c.currentTime, sonCalis.get(k.ses), calan)) return true;
+  sonCalis.set(k.ses, c.currentTime); calan++;
+  const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = perdeOyna(Math.random());
+  const g = c.createGain(); g.gain.value = k.vol; src.connect(g).connect(master); src.onended = () => { calan--; }; src.start();
+  return true;
+}
+/** Büyü vuruşu: türün kendi sesi; dört savaş sahnesi de vuruş anında bunu çağırır (engine/ses.ts BUYU_SESI). */
+export function buyuSesi(tur: BuyuTuru | "other" | undefined) {
+  if (!settings().sound) return;
+  const k = buyuKaydi(tur); if (!kayitCal(k)) sfx(tur === "ates" ? "fire" : tur === "simsek" ? "thunder" : tur === "su" || tur === "buz" ? "splash" : "thunk");
+}
+/** Atılan büyünün havalanışı (vuruş sesi ayrıca iniş anında gelir). */
+export function atisSesi() { if (settings().sound && !kayitCal(ATIS_SESI)) sfx("whoosh"); }
+
+export type Sfx = "thunk" | "clang" | "splash" | "tap" | "page" | "step" | "hit" | "crit" | "miss" | "hurt" | "whoosh" | "fire" | "good" | "perfect" | "bad" | "beat" | "win" | "lose" | "coin" | "thunder" | "spark" | "draw" | "ok" | "bite";
 export function sfx(k: Sfx) {
   if (!settings().sound) return;
+  const kayit = DUNYA_SESI[k]; if (kayit && kayitCal(kayit)) return;
   switch (k) {
+    case "ok": hiss(0.2, 0.2, 1100, 1.5); break;
+    case "bite": tone(160, 60, 0.18, 0.45, "sine"); hiss(0.1, 0.3, 1200, 0.8); break;
     case "tap": tone(900, 700, 0.05, 0.12, "triangle"); break;
     case "thunk": tone(120, 60, 0.2, 0.55, "sine"); hiss(0.12, 0.35, 600, 0.7, 0, "lowpass"); break;
     case "clang": tone(1250, 1200, 0.5, 0.18, "triangle"); tone(1880, 1820, 0.35, 0.1, "sine", 0.01); hiss(0.05, 0.2, 4000, 1); break;

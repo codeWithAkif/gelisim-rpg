@@ -17,7 +17,7 @@ import { ENEMIES } from "../content/world";
 import type { GainReport } from "../engine/progression";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
-import { sfx, buzz } from "./feel";
+import { sfx, buzz, buyuSesi, atisSesi } from "./feel";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, skyFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { castDrawPrompt } from "./gesture-view";
@@ -138,7 +138,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     if (sg.phase === "fight") {
       if (armed) {
         if (cevreAcik(s)) { basis = p; if (spellAim(armed) !== "at") aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return; }   // dokunuş mu atış mı, parmak kalkınca anlaşılır
-        if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
+        if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) buzz("medium"); arm(null); renderPanel(); return; }
         aimDrag = { x: p.x, y: p.y, cx: p.x, cy: p.y, pts: [[p.x, p.y]] }; return;
       }
       if (Math.hypot(p.x - CX, p.y - CY) < 18) drag = { x: p.x, y: p.y, cx: p.x, cy: p.y, bow: true };
@@ -165,16 +165,16 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
           else sfx("tap");
           renderPanel(); return; }
       }
-      if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) { sfx("fire"); buzz("medium"); } arm(null); renderPanel(); return; }
+      if (spellAim(armed) === "at") { if (cast(cfg, s, sg, armed, p.x, p.y)) buzz("medium"); arm(null); renderPanel(); return; }
     }
     if (aimDrag && armed) {
       const a = aimDrag; aimDrag = null; const id = armed;
       if (spellAim(id) === "wall") {
         const r = castWall(cfg, s, sg, id, a.x, a.y, a.cx, a.cy, a.pts);
-        if (r.ok) { sfx("fire"); buzz("medium"); arm(null); } else pops.push({ x: a.cx, y: a.cy, t: performance.now(), text: r.reason ?? "", color: C("--red") });
+        if (r.ok) { buzz("medium"); arm(null); } else pops.push({ x: a.cx, y: a.cy, t: performance.now(), text: r.reason ?? "", color: C("--red") });
       } else {
         if (Math.hypot(a.cx - CX, a.cy - CY) < 4) { pops.push({ x: CX, y: CY - 8, t: performance.now(), text: _t("İleri doğru sürükle"), color: C("--ink-soft") }); return; }
-        if (castThrow(cfg, s, sg, id, a.cx, a.cy)) { sfx("whoosh"); buzz("medium"); arm(null); }
+        if (castThrow(cfg, s, sg, id, a.cx, a.cy)) { buzz("medium"); arm(null); }
       }
       renderPanel(); return;
     }
@@ -182,7 +182,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     if (d.bow) {
       const dx = d.cx - CX, dy = d.cy - CY, L = Math.hypot(dx, dy);
       if (L > 4) { const r = canShoot(s, sg); if (r) { pops.push({ x: CX, y: CY - 8, t: performance.now(), text: r, color: C("--ink-soft") }); return; }
-        if (shoot(s, sg, Math.atan2(-dy, -dx), Math.min(1, L / 20))) { sfx("whoosh"); buzz("light"); bowSwing = performance.now() + 180; lastShotRight = Math.cos(Math.atan2(-dy, -dx)) > 0; renderPanel(); } }
+        if (shoot(s, sg, Math.atan2(-dy, -dx), Math.min(1, L / 20))) { sfx("ok"); buzz("light"); bowSwing = performance.now() + 180; lastShotRight = Math.cos(Math.atan2(-dy, -dx)) > 0; renderPanel(); } }
       return;
     }
     const r = placeBarricade(s, sg, d.x, d.y, d.cx, d.cy);
@@ -306,7 +306,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = sg.fx.splice(0);
     for (const f of batch) {
-      if (f.k === "ucus") { const tur = fxKind(SPELL_FX[f.spell]); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
+      if (f.k === "ucus") { atisSesi(); const tur = fxKind(SPELL_FX[f.spell]); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
       if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit"); } else if (f.by === "ok" || f.by === "civi") sfx("hit"); }
       if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });
@@ -316,16 +316,17 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
       if (f.k === "bar" && f.broken) { sfx("clang"); buzz("light"); }
       if (f.k === "cast" && f.from && f.chain) streaks.push({ x1: f.from[0], y1: f.from[1], x2: f.x, y2: f.y, t: now });
       if (f.k === "cast") {
+        buyuSesi(f.chain || f.bolt ? "simsek" : fxKind(SPELL_FX[f.spell]));
         if (f.chain && f.bolt === "sky") {
           // yıldırım: üstten aşağı, her vurulana ayrı
           const seed = (now | 0) % 9973; const tg: Pt[] = (f.chain.length ? f.chain : [[f.x, f.y] as [number, number]]).map(([x, y]) => [X(x), Y(y) - scale * 3] as Pt);
-          const fx = skyFx(tg, -10, seed, now, scale * 6); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); sfx("thunder"); wflash = 1; }
+          const fx = skyFx(tg, -10, seed, now, scale * 6); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); wflash = 1; }
         else if (f.chain) {
           // zincir şimşek: kahramanın elinden hedeften hedefe
           const pts: Pt[] = [[X(CX), Y(CY) - scale * 8], ...f.chain.map(([x, y]) => [X(x), Y(y) - scale * 4] as Pt)]; const seed = (now | 0) % 9973;
           if (pts.length < 2) pts.push([X(f.x), Y(f.y)]);
-          const fx = chainFx(pts, seed, now, scale * 5); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); sfx("thunder"); wflash = 0.7; }
-        else if (f.fire) { limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), { color: "255,150,60" })); sfx("fire"); }
+          const fx = chainFx(pts, seed, now, scale * 5); lbolts.push(...fx.bolts); limpacts.push(...fx.impacts); wflash = 0.7; }
+        else if (f.fire) { limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale, (now | 0) % 997, now), { color: "255,150,60" })); }
         else { const tur = fxKind(SPELL_FX[f.spell]);
           if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya" || tur === "kilic") shake = Math.max(shake, 6); }
           else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: tur === "ates" ? "255,150,60" : "150,200,150" })); }
