@@ -18,7 +18,7 @@ onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son 
 |---|---|
 | Başlangıç | Taşpınar'da; ilk ahit tamamlandıktan sonra (oyuncu ahdin ne olduğunu bilsin) |
 | Köy | Yeni köy: **Ardıçtepe** (yaylanın öbür yanı). Yer çizimi gelene kadar yaylanın resmi |
-| Yaratık | **İrbis Ana** (kar leoparı; öneri, kesin değil). Gümüş tüylü, kürkünde dört rengin izi |
+| Yaratık | **İrbis Ana** (kar leoparı). Köylüler ona **Karakoncolos** der: kış geceleri kapı kapı ahırları yokluyor; aslında yavrularını arıyor. Öldüğünde canavar değil, gümüş tüylü, kürkünde dört rengin izi olan bir anne |
 | Dövüş | Altıgen savaş; zayıf nokta ve Gözlemler sistemi orada |
 | Yenmek | Hiçbir bölüm ya da görev şartı yok; yalnız güç, bilgi ve strateji |
 | Kayıp | Kurtarmak için oyuncu bir kadim büyü eşyası verir (kendisi seçer); büyüsüyle birlikte gider |
@@ -41,8 +41,17 @@ onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son 
 5. **Gözyaşı.** Yaratık düşer, gözünden yaş gelir. Zihne mesaj: yavruların sesi, karanlık bir ahır, kafesler, "satılacaklar".
    Gözyaşları içinde ölür; gözyaşı donup taşa döner: Annenin gözyaşı.
 6. **Avcılar.** Ahırın altındaki gizli bölme. Köyün avcıları silahlı bekler; ikinci büyük savaş, köylüler oyuncunun yanında.
-7. **Kayıp.** Dört kafes, dört yavru. Biri yaralı, ölmek üzere. Oyuncu bir kadim eşyasını yarasına bastırır; eşya kül olur.
-   Her eşyanın kısa bir vedası var (kargalar son kez döner ve dağılır, kılıçlar son selamı verir, sarmaşık avucu bırakır…).
+7. **Kayıp (kefaret).** Dört kafes, dört yavru. En küçüğü avcıların okuyla yaralı, ölmek üzere; şifacı: "Bunu ancak eski bir güç tutar."
+   Neden kayıp: Temür'ün ahitlerinde karşı taraf hep kurtarılmıştı, ahit kurtarılanın teşekkürüydü. Biz anneyi kurtarmadık,
+   öldürdük; yavrular bize bir şey borçlu değil, borçlu olan biziz. İki taraf da vermeden ahit olmaz: ana hayatını ve gözyaşını
+   verdi, biz de veririz. Oyuncu bir kadim eşyasını seçip yaraya bastırır; eşyanın eski ahdi son bir kez kendi sözüyle tutulur,
+   sonra tamamlanıp susar (eski dostların son iyiliği):
+   - Kara tüy: kargalar son kez döner, "gözümüz senin gözün" sözünü yavru için tutar; yavru gözünü açar, kargalar dağılır.
+   - Ardıç kökü: sarmaşık yaraya kapanır, tutar ama sıkmaz; kanama durur, kök kurur.
+   - Paslı kabza: yetmiş kılıç son kez kalkıp yavrunun çevresinde selam durur, gömülür ve bir daha kalkmaz.
+   - Göl taşı: taşın suyu yavrunun dudaklarına akar, taş ilk kez kurur.
+   - (öbür eşyalar aynı kuralla: her biri kendi sözünü son kez tutar)
+   Duygu sırası: hırs, suçluluk, bedel, bağışlanma. Bu yüzden en güçlü büyü: bu ahit hediye değil, kefaret.
 8. **Ahit.** Ananın son dileği: "Yavrularıma bak. Onlar da sana bakacak." Köy pişman; yavrulara köy bakar.
    Oyuncu rünü çizer. Defterin Ahitler sayfasına onuncu satır: karşı taraf İrbis Ana, nişan Annenin gözyaşı.
 
@@ -86,6 +95,5 @@ toprağın **yükseltmesi**: dört sahnede karşılığı ayrı ayrı tasarlanac
 
 ## Açık kararlar
 
-- Yaratık kesin değil (öneriler: irbis, ak geyik, dev baykuş).
 - Köyün adı (Ardıçtepe, Ardıç şehriyle karışabilir).
 - Yükseltmenin nöbet ve harabedeki karşılığı.
