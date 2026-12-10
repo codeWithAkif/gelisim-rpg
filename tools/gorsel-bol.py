@@ -2,7 +2,7 @@
 """2×2 ızgara görseli dört parçaya böler ve src/assets/art/ altına oyunun aradığı adlarla webp yazar.
 Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-6> [--kuru]
 Gruplar docs/gorsel-istekleri.md ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
-- sahne: hücre ölçüye göre ortadan kırpılır (en-boy), sonra boyutlanır.
+- sahne: ölçü (en, boy) ise hücre ortadan kırpılır; yalnız en verilmişse oranı korunur (hikâye resimleri).
 - kesik: kenardan bağlı beyaz zemin şeffaf olur (figür içindeki beyaz kalır), boşluk kırpılır, en büyük kenar sınıra sığdırılır.
 """
 import sys, os
@@ -11,10 +11,10 @@ from PIL import Image, ImageChops
 GRUPLAR = {
     1: [("dusman_irbis", "kesik", 640), ("dusman_avcibasi", "kesik", 480), ("dusman_avci", "kesik", 480), ("dusman_koylu", "kesik", 480)],
     2: [("esya_yavru_koz", "kesik", 320), ("esya_yavru_sacak", "kesik", 320), ("esya_yavru_yamac", "kesik", 320), ("esya_yavru_cakin", "kesik", 320)],
-    3: [("hikaye_ah_on_soylenti", "sahne", (480, 720)), ("hikaye_ah_on_irbis", "sahne", (480, 720)), ("hikaye_ah_on_avci", "sahne", (480, 720)), ("hikaye_ah_on_kefaret", "sahne", (480, 720))],
-    4: [("hikaye_ah_on_ahit", "sahne", (480, 720)), ("hikaye_gk_kese", "sahne", (480, 720)), ("hikaye_gk_tebesir", "sahne", (480, 720)), ("hikaye_gk_son", "sahne", (480, 720))],
-    5: [("hikaye_gk_sinav", "sahne", (480, 720)), ("hikaye_gk_ambar", "sahne", (480, 720)), ("hikaye_gk_tekir", "sahne", (480, 720)), ("hikaye_gk_yangin", "sahne", (480, 720))],
-    6: [("yer_ardictepe", "sahne", (364, 478)), ("portre_gulbahar", "sahne", (320, 320)), ("hikaye_gk_cetele", "sahne", (480, 720)), ("esya_annenin_gozyasi", "kesik", 160)],
+    3: [("hikaye_ah_on_soylenti", "sahne", 480), ("hikaye_ah_on_irbis", "sahne", 480), ("hikaye_ah_on_avci", "sahne", 480), ("hikaye_ah_on_kefaret", "sahne", 480)],
+    4: [("hikaye_ah_on_ahit", "sahne", 480), ("hikaye_gk_kese", "sahne", 480), ("hikaye_gk_tebesir", "sahne", 480), ("hikaye_gk_son", "sahne", 480)],
+    5: [("hikaye_gk_sinav", "sahne", 480), ("hikaye_gk_ambar", "sahne", 480), ("hikaye_gk_tekir", "sahne", 480), ("hikaye_gk_yangin", "sahne", 480)],
+    6: [("yer_ardictepe", "sahne", (364, 478)), ("portre_gulbahar", "sahne", (320, 320)), ("hikaye_gk_cetele", "sahne", 480), ("esya_annenin_gozyasi", "kesik", 160)],
 }
 
 def hucreler(im, pay=0.012):
@@ -28,6 +28,8 @@ def hucreler(im, pay=0.012):
     return out
 
 def sahne(c, olcu):
+    if isinstance(olcu, int):   # yalnız genişlik: hücrenin oranı korunur (hikâye resmi defterde 30vh yüksekliğe kırpılır, kare de dikey de olur)
+        return c.convert("RGB").resize((olcu, round(c.height * olcu / c.width)), Image.LANCZOS)
     w, h = olcu; r = w / h; cw, ch = c.size
     if cw / ch > r: nw = int(ch * r); c = c.crop(((cw - nw) // 2, 0, (cw - nw) // 2 + nw, ch))
     else: nh = int(cw / r); c = c.crop((0, (ch - nh) // 2, cw, (ch - nh) // 2 + nh))

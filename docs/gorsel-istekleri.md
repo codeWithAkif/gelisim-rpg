@@ -4,8 +4,9 @@
 stil her istemin içinde zaten var. Çıkan resmi bana "Grup N" diye gönder; ben dörde bölüp oyuna koyarım:
 `python3 tools/gorsel-bol.py <resim> <N>` (sıra: sol üst, sağ üst, sol alt, sağ alt).
 
-- **Resim boyu:** Grup 1 ve 2 kare (ör. 1024×1024). Grup 3-6 **dikey 2:3** (ör. 1024×1536); hikâye resimleri dikey olduğu
-  için kare gelirse çok kırpılır.
+- **Resim boyu:** hepsi kare olabilir (ör. 1024×1024). Hikâye resimleri defterde alçak bir çerçevede (ekranın %30'u)
+  gösterildiği için kare hücre dikeyden daha iyi oturur; araç hücrenin oranını korur. Grup 6'daki Ardıçtepe (3:4) ve
+  portre hücreden ortadan kırpılır.
 - **Beyaz zeminli olanlar** (düşmanlar, yavrular, taş): zemin düz beyaz kalsın, ben şeffaf yaparım.
 - **Hücreler birbirine karışmasın:** istemde ince boşluk istedim; bir sahne iki hücreye taşarsa o grubu yeniden üret.
 
@@ -40,49 +41,49 @@ Bottom-left: a stocky earth-brown cub standing proudly on a small pile of stones
 Bottom-right: a yellow-grey cub with bristling fur crackling with small lightning sparks.
 ```
 
-## Grup 3: 10. Ahd hikâye resimleri (dikey 2:3)
+## Grup 3: 10. Ahd hikâye resimleri (kare olur)
 
 Oyunda: `hikaye_ah_on_soylenti`, `hikaye_ah_on_irbis`, `hikaye_ah_on_avci`, `hikaye_ah_on_kefaret` (aşama açılınca deftere gelir).
 
 ```
-A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), Anatolian highland village in winter, late medieval.
+A square 2x2 grid of four separate storybook illustrations, each panel square and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), Anatolian highland village in winter, late medieval.
 Top-left: night on a high plateau; an old shepherd in a felt cap and a striped wool cloak and a young traveller stand by a small fire, wind bending the flames, both looking at a dark ridge far away where two ember-like eyes are barely visible.
 Top-right: a snowy village lane at night; a huge silver-furred snow-leopard-like mother predator lies dying on the snow, head turned toward a barn door; villagers with torches and pitchforks stand in a half circle, nobody striking; a single tear falling from her eye freezes in the air into a small stone with four colours swirling inside. Grief and silence, breath steaming.
 Bottom-left: a hidden cellar under a barn, lit by torches; four small iron cages with four cubs: one with ember-red fur heating its bars until they spark, one coating its bars with frost, one standing on a pile of stones it stacked, one with bristling fur crackling with tiny lightning; in the corner the smallest grey cub lies still with a broken arrow in its side; villagers coming down a ladder behind.
 Bottom-right: inside a warm stone village house, an old midwife kneels beside a tiny wounded cub wrapped in cloth; a traveller's hand lays an old glowing relic on the wound and the relic's light fades as the cub breathes again; village children watch from the doorway, a bowl of milk on the floor. Tender and bittersweet.
 ```
 
-## Grup 4: onuncu ahit ve Gece Kedileri'nin üç önemli anı (dikey 2:3)
+## Grup 4: onuncu ahit ve Gece Kedileri'nin üç önemli anı (kare olur)
 
 Oyunda: `hikaye_ah_on_ahit`, `hikaye_gk_kese`, `hikaye_gk_tebesir`, `hikaye_gk_son`.
 
 ```
-A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian setting.
+A square 2x2 grid of four separate storybook illustrations, each panel square and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian setting.
 Top-left: an open notebook on a wooden table, its blank page holding a single freshly drawn rune that glows faintly; beside it a small tear-shaped stone with four colours swirling inside; through the window behind, four snow leopard cubs (red, blue, brown, yellow-grey) play in the snow among juniper trees, and a grave marked with juniper branches stands on the ridge.
 Top-right: night rooftops of a crowded stone trading town; a barefoot 11-year-old boy in a patched jacket leaps between roofs clutching a stolen coin purse; a hooded young woman in a black cloak waits by a chimney marked with a chalk cat paw.
 Bottom-left: seen through a lit clerk's window at night: a neat 11-year-old girl with braided hair and inky fingers writes names in a big ledger by candlelight; outside on the windowsill the same street boy stares in, a broken piece of chalk falling from his hand. Betrayal, misunderstanding.
 Bottom-right: morning sunlight over the town square; a band of ragged children walks openly in daylight for the first time, the hooded young woman singing at their front; on a chimney the street boy and the braided girl each draw a chalk cat paw side by side, smiling.
 ```
 
-## Grup 5: Gece Kedileri (dikey 2:3)
+## Grup 5: Gece Kedileri (kare olur)
 
 Oyunda: `hikaye_gk_sinav`, `hikaye_gk_ambar`, `hikaye_gk_tekir`, `hikaye_gk_yangin`.
 
 ```
-A 2x2 grid of four separate vertical storybook illustrations, each panel portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian stone trading town at night. Recurring characters: a barefoot 11-year-old street boy in a patched jacket with chalk in his pocket; a neat 11-year-old girl with braided hair and inky fingers; an old guild clerk with round spectacles.
+A square 2x2 grid of four separate storybook illustrations, each panel square and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style for every panel: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian stone trading town at night. Recurring characters: a barefoot 11-year-old street boy in a patched jacket with chalk in his pocket; a neat 11-year-old girl with braided hair and inky fingers; an old guild clerk with round spectacles.
 Top-left: a dim guild warehouse office at night, its door left unlocked and slightly open, a heavy brass seal on the clerk's desk lit by moonlight; on the roof outside the window the boy and the girl whisper together.
 Top-right: children carrying small sacks out of a guild granary at night into a poor lower district; the boy hands the first sack to the girl, who is teaching him to count on her fingers.
 Bottom-left: the old clerk sits alone on a rooftop at night beside a chimney with a faded chalk cat paw, an old ledger on his knees, looking down at the warehouse whose door he has left open.
 Bottom-right: an old chest opened in a dusty attic: soot-stained papers, a list of seven children's names, a small burnt wooden cat; faintly in the background, a memory of burning houses and the clerk, younger, carrying a child out of the smoke.
 ```
 
-## Grup 6: Ardıçtepe, Gülbahar, çetele, gözyaşı taşı (dikey 2:3)
+## Grup 6: Ardıçtepe, Gülbahar, çetele, gözyaşı taşı (kare olur)
 
 Oyunda: `yer_ardictepe` (haritadaki yer resmi; 10. Ahd sahneleri bugün yayla resmini kullanıyor, gelince bunu kullanır),
 `portre_gulbahar` (görevleri veren muhtar), `hikaye_gk_cetele`, `esya_annenin_gozyasi` (eşya; gelince Defter'e bağlarım).
 
 ```
-A 2x2 grid of four separate vertical panels, each portrait-oriented (2:3) and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands.
+A square 2x2 grid of four separate panels, each panel square and complete on its own, separated by thin cream gaps, no text, no captions, no frames. Style: hand-drawn ink line art with soft watercolor wash on aged cream paper, visible paper texture, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands.
 Top-left: a small mountain village of about fifteen low stone houses scattered among dark juniper trees on the far side of a high plateau, winter dusk, snow on roofs and paths, heavy wooden doors with iron bolts, straw-roofed barns with one larger barn at the village edge, a juniper ridge above, cold blue evening light, uneasy and quiet, not a single window lit.
 Top-right: head-and-shoulders portrait, three-quarter view, of a stern but kind village headwoman in her late fifties, weathered face, grey hair under a dark wool headscarf tied at the nape, brown felt vest over a homespun dress, a heavy iron key ring at her belt, tired watchful eyes as if she has not slept well for a year, juniper trees and a stone house softly blurred behind her; keep the face in the middle of the panel.
 Bottom-left: close-up of a wooden tally board covered in carved notches, held in a boy's dirty hands on a rooftop at dawn, a stub of chalk beside it.
