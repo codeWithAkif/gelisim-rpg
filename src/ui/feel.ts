@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import { settings } from "./settings";
 import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
-import { DUNYA_SESI, ATIS_SESI, buyuKaydi, perdeOyna, calabilir, type Kayit } from "../engine/ses";
+import { DUNYA_SESI, ATIS_SESI, buyuKaydi, perdeOyna, calabilir, kayitSec, type Kayit } from "../engine/ses";
 import type { BuyuTuru } from "../engine/spellfx";
 
 let ctx: AudioContext | null = null;
@@ -66,7 +66,7 @@ function efektleriCoz(c: AudioContext) {
 }
 /** Kaydı çalar; çözülmemişse false döner (çağıran üretilmiş sese düşer). Yığılmayı engine/ses.ts calabilir sınırlar. */
 function kayitCal(k: Kayit): boolean {
-  const c = ac(); const buf = efektBuf.get(k.ses); if (!c || !master || !buf) return false;
+  const c = ac(); const buf = efektBuf.get(kayitSec(k, Math.random())) ?? efektBuf.get(k.ses); if (!c || !master || !buf) return false;
   if (!calabilir(c.currentTime, sonCalis.get(k.ses), calan)) return true;
   sonCalis.set(k.ses, c.currentTime); calan++;
   const src = c.createBufferSource(); src.buffer = buf; src.playbackRate.value = perdeOyna(Math.random());

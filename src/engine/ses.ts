@@ -3,18 +3,19 @@
 // atılan büyü havalanırken ayrıca savrulma sesi gelir. Kayıt yüklenmemişse ui/feel.ts eski üretilmiş sese döner.
 import type { BuyuTuru } from "./spellfx";
 
-export interface Kayit { ses: string; vol: number }
+/** alt: aynı olayın başka kayıtları; her çalışta biri rastgele seçilir (buz: buz kırılması ya da ayaz). */
+export interface Kayit { ses: string; vol: number; alt?: string[] }
 
 /** Büyü türü → vuruş anındaki kayıt. Sessiz kayıtlar (buz, su) biraz yüksek çalınır ki hepsi aynı gürlükte dursun. */
 export const BUYU_SESI: Record<BuyuTuru, Kayit> = {
   ates: { ses: "ates", vol: 0.8 },
   simsek: { ses: "simsek", vol: 0.75 },
-  buz: { ses: "buz", vol: 1 },
+  buz: { ses: "buz", vol: 0.9, alt: ["buz_2"] },
   camur: { ses: "camur", vol: 0.9 },
   sarmasik: { ses: "sarmasik", vol: 0.85 },
   karga: { ses: "karga", vol: 0.8 },
   kilic: { ses: "kilic", vol: 0.75 },
-  su: { ses: "su", vol: 0.95 },
+  su: { ses: "su", vol: 0.85 },
   kaya: { ses: "kaya", vol: 0.8 },
   ruzgar: { ses: "ruzgar", vol: 0.8 },
   perde: { ses: "perde", vol: 0.75 },
@@ -54,4 +55,9 @@ export const EN_COK_SES = 8;
 export const AYNI_SES_ARA = 0.06;
 export function calabilir(simdi: number, son: number | undefined, calan: number): boolean {
   return calan < EN_COK_SES && (son === undefined || simdi - son >= AYNI_SES_ARA);
+}
+
+/** Olayın kayıtlarından birini seçer (r 0..1). */
+export function kayitSec(k: Kayit, r: number): string {
+  const hepsi = [k.ses, ...(k.alt ?? [])]; return hepsi[Math.min(hepsi.length - 1, Math.floor(r * hepsi.length))];
 }
