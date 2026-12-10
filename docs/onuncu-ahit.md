@@ -1,0 +1,91 @@
+# 10. Ahd (taslak)
+
+Oyuncunun kendi ahdi. Temür'ün dokuz ahdinden sonra onuncusu, bu kez oyuncunun eliyle. Ana hikâyeden bağımsız bir yan dizi:
+Taşpınar'da başlar, oyuncu zayıfken yenilemeyen bir düşmanla başlar ve ancak oyuncu yeterince güçlenince biter.
+Görev seti: **10. Ahd** (`ah10_` öneki, Ahitler setinin içinde).
+
+## Öz
+
+Ardıçtepe köyüne her gece bir yaratık iner. Oyuncu onu tekrar tekrar dövüşerek yenmeye çalışır, her yenilgide bir zayıf noktasını
+öğrenir. Sonunda yener; son dövüşte köy de yanında savaşır. Yaratık ölürken gözünden yaş gelir ve oyuncunun zihnine bir mesaj
+gönderir: köyün avcıları yavrularını kaçırmış, satacaklarmış; o yalnızca onları arıyormuş. Gözyaşları içinde ölür.
+Oyuncu ve pişman köy, avcılarla ikinci büyük savaşı verir, dört yavruyu kurtarır. Bir yavru yaralı ve ölmek üzeredir;
+onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son dileği ahdin sözü olur.
+
+## Kararlar
+
+| Konu | Karar |
+|---|---|
+| Başlangıç | Taşpınar'da; ilk ahit tamamlandıktan sonra (oyuncu ahdin ne olduğunu bilsin) |
+| Köy | Yeni köy: **Ardıçtepe** (yaylanın öbür yanı). Yer çizimi gelene kadar yaylanın resmi |
+| Yaratık | **İrbis Ana** (kar leoparı; öneri, kesin değil). Gümüş tüylü, kürkünde dört rengin izi |
+| Dövüş | Altıgen savaş; zayıf nokta ve Gözlemler sistemi orada |
+| Yenmek | Hiçbir bölüm ya da görev şartı yok; yalnız güç, bilgi ve strateji |
+| Kayıp | Kurtarmak için oyuncu bir kadim büyü eşyası verir (kendisi seçer); büyüsüyle birlikte gider |
+| Nişan | **Annenin gözyaşı**: ölen ananın donup taşa dönen gözyaşı |
+| Rün | Oyuncu kendisi çizer; defter boş sayfa açar, şekil üç kez tutarlı çizilince büyünün işareti olur |
+| Büyü | **Yavrular**: çağrılınca yavrular gelir, kendi elementiyle saldırır |
+
+## Akış
+
+1. **Söylenti (Taşpınar).** İlk ahitten sonra Hasan, yaylanın öbür yanındaki Ardıçtepe'de geceleri bir canavarın ağıl dağıttığını anlatır.
+2. **İlk gece.** Yaratık köye iner; dövüş kaçınılmaz ve kaybedilir. Oyuncu zayıf olduğunu ilk kez açıkça görür.
+   İpucu: ağıllara girer ama hayvanları yemez; bir şey arar.
+3. **Yenilgiler (tekrarlanır).** Dövüş her gece açık. Kaybeden ölmez, köyde uyanır (bir gün, biraz can).
+   Her yenilgi Gözlemler'e bir zayıf nokta yazar; örnekler:
+   - Sağ ön ayağı topallıyor.
+   - Ayaz onu yavaşlatıyor.
+   - Kükremeden önce başını geri atıyor; o an göğsü açık.
+   - Hep aynı ahırın kapısına saldırıyor (yavruların yeri; ikinci ipucu).
+4. **Son dövüş.** Oyuncu yaratığı tek başına ilk kez yarı cana indirdiği dövüşte köylüler dirgen ve meşaleyle katılır (müttefik).
+5. **Gözyaşı.** Yaratık düşer, gözünden yaş gelir. Zihne mesaj: yavruların sesi, karanlık bir ahır, kafesler, "satılacaklar".
+   Gözyaşları içinde ölür; gözyaşı donup taşa döner: Annenin gözyaşı.
+6. **Avcılar.** Ahırın altındaki gizli bölme. Köyün avcıları silahlı bekler; ikinci büyük savaş, köylüler oyuncunun yanında.
+7. **Kayıp.** Dört kafes, dört yavru. Biri yaralı, ölmek üzere. Oyuncu bir kadim eşyasını yarasına bastırır; eşya kül olur.
+   Her eşyanın kısa bir vedası var (kargalar son kez döner ve dağılır, kılıçlar son selamı verir, sarmaşık avucu bırakır…).
+8. **Ahit.** Ananın son dileği: "Yavrularıma bak. Onlar da sana bakacak." Köy pişman; yavrulara köy bakar.
+   Oyuncu rünü çizer. Defterin Ahitler sayfasına onuncu satır: karşı taraf İrbis Ana, nişan Annenin gözyaşı.
+
+## Büyü: Yavrular
+
+- Çağrılınca rastgele yavru(lar) gelir. Aynı anda gelen sayı büyünün seviyesiyle artar: Sv1 → 1, Sv2 → 2, Sv3 → 3, Sv4 → 4.
+- İlk başta zayıf; ahdin yapıldığı günden beri geçen gün sayısıyla güçlenir (yavrular büyür), bir tavanı var.
+  Köye uğrayınca yavrular büyümüş görünür.
+- Bedelsiz (kadim büyü).
+
+### Tek yavru
+
+| Yavru | Etki |
+|---|---|
+| Ateş | Bazı yerleri tutuşturur; alev zeminde kalır, üstünden geçen yanar |
+| Su / buz | Buz saçakları fırlatır; vurduğunu ıslatır ve yavaşlatır |
+| Toprak | Engel kurar ve oyuncuyu yükseltir: altından kaya sütunu kalkar, yüksekte menzil ve isabet artar, yakın dövüşçü ulaşamaz |
+| Hava / şimşek | Bazı yerlere yıldırım düşürür; ıslak hedefte zincir olur |
+
+### İki yavru (birleşim)
+
+| İkili | Etki |
+|---|---|
+| Toprak + Ateş | Magma deresi: yerde akan lav şeridi, üstündekini yakar, bir süre akar |
+| Şimşek + Su | Fırtına: alanı ıslatır, düşmanları ortaya toplar, ortaya yıldırım düşer (ıslak, zincir olur) |
+| Ateş + Hava | Alev hortumu: dolaşan ateş girdabı, geçtiği yeri tutuşturur, savurur |
+| Ateş + Su | Kaynar buhar: içindekini haşlar, dışarıdan görüşü kapatır |
+| Su + Toprak | Buz bataklığı: zemin çamur olur, düşman batıp yavaşlar, sonra donar ve yerinde kilitlenir |
+| Toprak + Hava | Kaya yağmuru: rüzgâr kayaları kaldırıp yağdırır, düşen sersemler |
+
+### Üç ve dört
+
+- Sv3: en güçlü ikili birleşim çıkar, üçüncü yavru kendi büyüsüyle eşlik eder.
+- Sv4 (nihai hâl): dördü birden; dört elementin aynı anda döndüğü tek büyü. Bir an yavruların üstünde ananın silueti belirir.
+
+## Tutarlılık
+
+Büyü dört savaş sahnesinde (altıgen, barikat, nöbet, harabe) aynı kuralla çalışır ve aynı görünür. Tek yavru etkileri var olan
+türleri kullanır (ateş, buz, kaya, şimşek); birleşimler çamur, perde, rüzgâr ve şerit kurallarına dayanır. Yeni olan tek mekanik
+toprağın **yükseltmesi**: dört sahnede karşılığı ayrı ayrı tasarlanacak.
+
+## Açık kararlar
+
+- Yaratık kesin değil (öneriler: irbis, ak geyik, dev baykuş).
+- Köyün adı (Ardıçtepe, Ardıç şehriyle karışabilir).
+- Yükseltmenin nöbet ve harabedeki karşılığı.
