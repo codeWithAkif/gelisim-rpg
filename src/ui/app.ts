@@ -75,7 +75,7 @@ import { cevir } from "../engine/cevirmen";
 import type { FormId } from "../content/synthesis";
 import { sleepOptions, sleepAt, rest, type SleepKind } from "../engine/rest";
 import { minutesLeft } from "../engine/state";
-import { itemPic, artUrl } from "./art";
+import { itemPic, artUrl, relicPic } from "./art";
 import { currentChapter } from "../engine/story";
 import { advanceStory } from "../engine/story";
 import { newUnlocks } from "../engine/unlocks";
@@ -724,7 +724,7 @@ export function startApp(root: HTMLElement) {
       const rows = rs.map(r => `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(r.found?.name ?? r.relic?.name ?? "")}</span>${r.first ? _t`<span class="entry-meta">deftere yeni sayfa</span>` : ""}</div>
         <div class="found-pic">${r.found?.item ? itemPic(r.found.item, 56) : ""}</div><p style="margin:0">${esc(r.text)}</p>${r.found && r.first ? `<p class="hand blue" style="margin:0">${esc(r.found.note)}</p>` : ""}</div>`).join("");
       modal(_t`<p class="hand muted" style="margin:0">Etrafa baktın</p><h2>${rs.length} şey buldun</h2>${rows}${gainList(cfg, gains, 3)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => {
-        if (relic?.relic) { sfx("perfect"); buzz("heavy"); modal(_t`<p class="hand red" style="margin:0">Kadim eşya</p><h2>${esc(relic.relic.name)}</h2><div class="relic-card"><div class="relic-glow"></div><p style="margin:0">${esc(relic.text)} ${esc(relic.relic.desc)}</p></div>`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]); }
+        if (relic?.relic) { sfx("perfect"); buzz("heavy"); modal(_t`<p class="hand red" style="margin:0">Kadim eşya</p><h2>${esc(relic.relic.name)}</h2><div class="relic-card">${relicPic(relic.relic.id)}<p style="margin:0">${esc(relic.text)} ${esc(relic.relic.desc)}</p></div>`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]); }
         else storyTick();
       } }]);
     });
@@ -748,7 +748,7 @@ export function startApp(root: HTMLElement) {
       ${r.puan !== undefined ? _t`<p class="hand" style="margin:0">Oyun puanın: <b>%${Math.round(r.puan * 100)}</b>${r.puan >= 0.7 ? _t(" (kazanç arttı)") : ""}</p>` : ""}
       ${r.teslim ? _t`<p class="hand red" style="margin:0">Ödülü ${esc(r.teslim.kim)} verecek: ${esc(r.teslim.yer)} tarafına dön.</p>` : _t`<p class="hand blue" style="margin:0">${items.join(", ")}${items.length ? " · " : ""}tanınırlık +${+r.rep.toFixed(1)}</p>`}
       ${r.dost && r.dost.n > 0 ? _t`<p class="hand" style="margin:0">Dostluk: ${esc(r.dost.ad)} <b>+${r.dost.n}</b> (toplam ${r.dost.toplam}/10)</p>` : ""}
-      ${r.relics.map(x => _t`<div class="relic-card"><div class="relic-glow"></div><div><p class="hand red" style="margin:0">Kadim eşya</p><h3>${esc(x.name)}</h3><p class="tiny" style="margin:0">${esc(x.desc)}</p></div></div>`).join("")}
+      ${r.relics.map(x => _t`<div class="relic-card">${relicPic(x.id)}<div><p class="hand red" style="margin:0">Kadim eşya</p><h3>${esc(x.name)}</h3><p class="tiny" style="margin:0">${esc(x.desc)}</p></div></div>`).join("")}
       ${Object.keys(r.gains).length ? `<h3>${r.relics.length ? _t("Güç sıçraması") : _t("Öğrendiklerin")}</h3>${gainList(cfg, r.gains, 8)}` : ""}`;
   }
   async function doWalk(id: string) {

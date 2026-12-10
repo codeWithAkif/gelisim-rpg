@@ -38,7 +38,8 @@ def sahne(c, olcu):
 
 def kesik(c, sinir, esik=236):
     """Yalnız kenardan bağlı beyaz zemin silinir; figürün içindeki beyaz (kar, kürk) kalır."""
-    c = c.convert("RGBA"); px = c.load(); W, H = c.size
+    c = c.convert("RGBA"); W, H = c.size
+    k0 = int(min(W, H) * 0.05); c = c.crop((k0, k0, W - k0, H - k0)); px = c.load(); W, H = c.size   # hücre çerçevesinin kâğıt çizgisi kalmasın
     acik = lambda x, y: min(px[x, y][:3]) >= esik - 24
     zemin = bytearray(W * H); yigin = [(x, y) for x in range(W) for y in (0, H - 1)] + [(x, y) for y in range(H) for x in (0, W - 1)]
     while yigin:

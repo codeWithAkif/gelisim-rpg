@@ -112,6 +112,10 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 | hikaye_gk_ambar | tam | |
 | hikaye_gk_tekir | tam | ambara değil defterine bakıyor |
 | hikaye_gk_yangin | tam | sandığı Tekir açıyor (oyunda oyuncu açar); sahneyi bozmuyor |
+| yer_ardictepe | tam | 10. Ahd'nin Ardıçtepe sahneleri artık bunu kullanır (söylenti yaylada kalır) |
+| portre_gulbahar | tam | anahtar halkası değil iki anahtar |
+| hikaye_gk_cetele | tam | tebeşir yanında değil elde |
+| esya_annenin_gozyasi | tam | kadim eşya kartlarında parlamanın içinde gösterilir (`ui/art.ts` `relicPic`; resmi olan her kadim eşya böyle görünür) |
 
 ### Yeniden: `hikaye_ah_on_avci` (tek resim, kare)
 
