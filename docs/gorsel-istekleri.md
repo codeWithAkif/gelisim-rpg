@@ -108,6 +108,10 @@ Bottom-right: on a plain pure white background with no paper texture and no shad
 | hikaye_gk_kese | tam | |
 | hikaye_gk_tebesir | tam | |
 | hikaye_gk_son | tam | bacada iki değil bir pençe (küçük eksik) |
+| hikaye_gk_sinav | tam | çocuklar damda değil pencere pervazında |
+| hikaye_gk_ambar | tam | |
+| hikaye_gk_tekir | tam | ambara değil defterine bakıyor |
+| hikaye_gk_yangin | tam | sandığı Tekir açıyor (oyunda oyuncu açar); sahneyi bozmuyor |
 
 ### Yeniden: `hikaye_ah_on_avci` (tek resim, kare)
 
