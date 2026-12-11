@@ -31,7 +31,7 @@ instrumental, no vocals, Anatolian folk, solo kaval and soft bağlama, gentle fr
 A quiet highland village before winter. A lone shepherd's kaval melody over soft bağlama plucking, wind in the grass, a simple pentatonic tune that feels like home and like something already lost. Calm, sparse, never dramatic. No vocals.
 ```
 
-## 2. Karaçam (şart) → `muzik_karacam`
+## 2. Karaçam (şart) → `muzik_karacam` ✅ eklendi (YuE2)
 
 Surlu tüccar şehri, çarşı, han, Isı Loncası; kalabalık ama soğuk bir şehir.
 
@@ -44,7 +44,7 @@ instrumental, no vocals, Ottoman-Anatolian market music, oud and bağlama, darbu
 A walled merchant city in a long winter. Oud and bağlama trade a playful melody over a steady darbuka, with a hint of kanun, like a bazaar where everyone is counting. Under the liveliness there is a cold, watchful tension. No vocals.
 ```
 
-## 3. Ayazkale (şart) → `muzik_ayazkale`
+## 3. Ayazkale (şart) → `muzik_ayazkale` ✅ eklendi (YuE2)
 
 Kar geçidinin tepesinde kale; donmuş kervanlar, soğuk ocak kulesi, kendini kilitlemiş bir anne.
 
@@ -57,7 +57,7 @@ instrumental, no vocals, dark Anatolian folk, ney and low bağlama drone, slow f
 A fortress on a frozen mountain pass. A slow ney melody over a deep bağlama drone, distant heavy drum beats like footsteps in snow. Icy, still and lonely, with a faint warmth hidden inside, like a mother's lullaby behind a locked door. No vocals.
 ```
 
-## 4. Ardıç (şart) → `muzik_ardic`
+## 4. Ardıç (şart) → `muzik_ardic` ✅ eklendi (YuE2)
 
 Bir gecede yanmış başkent; Kül mahallesi, saray avlusu, Ocak'ın dehlizi. Hüzün ve isyan.
 
@@ -96,7 +96,7 @@ instrumental, no vocals, Anatolian folk, very slow, minimal, night, soft ney or 
   Night over the ashes of a burned capital. A slow kemençe phrase, distant and tired, like someone remembering. No vocals.
   ```
 
-## İsteğe bağlı: savaş → `muzik_savas`
+## İsteğe bağlı: savaş → `muzik_savas` ✅ eklendi (YuE2)
 
 Gece savunması (barikat), nöbet ve savaş sırasında çalar.
 

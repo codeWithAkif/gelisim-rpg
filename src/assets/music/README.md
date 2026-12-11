@@ -24,3 +24,7 @@ Dosya yoksa oyun sessiz kalır; ortam sesleri ve annenin ezgisi dosyasız üreti
 | Dosya | Kaynak | Lisans |
 |---|---|---|
 | `muzik_taspinar.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Taşpınar istemi); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, 4 sn çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
+| `muzik_karacam.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Karaçam üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
+| `muzik_ayazkale.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Ayazkale üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
+| `muzik_ardic.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Ardıç üslubu), iki denemeden ikincisi; sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
+| `muzik_savas.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` savaş üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
