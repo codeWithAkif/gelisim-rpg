@@ -21,4 +21,6 @@ Dosya yoksa oyun sessiz kalır; ortam sesleri ve annenin ezgisi dosyasız üreti
 
 ## Kaynaklar
 
-(henüz parça yok)
+| Dosya | Kaynak | Lisans |
+|---|---|---|
+| `muzik_taspinar.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Taşpınar istemi); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, 4 sn çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |

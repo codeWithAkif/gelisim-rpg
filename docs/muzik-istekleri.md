@@ -18,7 +18,7 @@ Her istemin başına bu satır zaten eklendi; yalnız bilgi için:
 instrumental, no vocals, Anatolian folk instruments, bağlama, kaval, ney, frame drum, slow, atmospheric, melancholic, loopable, seamless loop, no fade in, no fade out, 2-3 minutes
 ```
 
-## 1. Taşpınar (şart) → `muzik_taspinar`
+## 1. Taşpınar (şart) → `muzik_taspinar` ✅ eklendi (YuE2, 0.1.241)
 
 Dağ köyü, yayla, koyun sürüsü, kış gelmek üzere; oyunun başladığı ev.
 
@@ -108,6 +108,18 @@ instrumental, no vocals, Anatolian folk battle, davul and zurna, bağlama, fast 
 ```
 Night defence of a village against wolves and raiders. Driving davul and frame drums, a sharp zurna call, fast bağlama strumming. Tense and urgent but not heroic; people protecting their homes. No vocals.
 ```
+
+## YuE2 için kısa üsluplar (Taşpınar böyle üretildi)
+
+YuE2 söz ister; sesi sonra UVR ile ayırıyoruz. Söz kutusu: `[intro]` `[verse] aa aa oo` `[inst]` `[chorus] oo aa` `[inst]` `[outro]`. Dosya adı bölgeyle başlasın (`karacam_1.flac`).
+
+| Dosya | Üslup |
+|---|---|
+| `karacam` | instrumental, Ottoman-Anatolian market music, oud and bağlama, darbuka, kanun, medium-slow, busy but uneasy, turkish folk, middle eastern |
+| `ayazkale` | instrumental, dark Anatolian folk, ney and low bağlama drone, slow frame drum, cold, sparse, haunting, turkish folk, middle eastern |
+| `ardic` | instrumental, Anatolian lament, kemençe and bağlama, ney, slow frame drum, mournful, smoldering, quietly defiant, turkish folk |
+| `savas` | instrumental, Anatolian folk battle, davul and zurna, fast bağlama, fast frame drums, tense, driving, turkish folk |
+| `<bölge>_gece` | instrumental, Anatolian folk, very slow, minimal, night, soft ney or kaval, distant bağlama, no drums, lullaby, turkish folk |
 
 ## Kendi bilgisayarında (ComfyUI) üretmek
 
