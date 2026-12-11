@@ -129,14 +129,15 @@ function stepCore(s: GameState): NextStep | null {
     return { title: tz.title, text: _t`İş bitti. ${g.name} ödülünü verecek: ${place(yer)?.name ?? ""} tarafına dön.`, act: "show-place", id: yer, button: _t("Haritada göster"), kind: questKind(tz), set: gorevSeti(tz) }; }
   const local = (at: string) => (place(at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
   const open = questList(s).filter(q => q.status === "aktif" || q.status === "yeni")
-    .sort((a, b) => (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1) || KIND_ORDER[questKind(a.def)] - KIND_ORDER[questKind(b.def)] || local(a.def.at) - local(b.def.at));
+    .sort((a, b) => (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1) || KIND_ORDER[questKind(a.def)] - KIND_ORDER[questKind(b.def)] || (a.def.repeatable ? 1 : 0) - (b.def.repeatable ? 1 : 0) || local(a.def.at) - local(b.def.at));   // tekrarlanan iş hikâyeyi bekletmez
   // ana hikâyenin sıradaki sayfası bir göreve bağlı değilse (ör. Ateş çalış) ve önde ana görev yoksa, önce o gösterilir
   const m0 = nextMilestone(s);
   const side = open.find(v => questKind(v.def) !== "ana");
   if (m0?.go && !s.journey && !open.some(v => questKind(v.def) === "ana"))
     return { title: m0.title, text: m0.hint, act: m0.go.act, id: m0.go.id, button: m0.go.button, kind: "ana", set: adimSeti(m0),
       also: side ? { title: side.def.title, kind: questKind(side.def), set: gorevSeti(side.def) } : undefined };
-  const q = open[0];
+  // yalnız tekrarlanan işler kaldıysa ve hikâyenin sıradaki sayfası bekliyorsa (Karaçam'a git), önce hikâye gösterilir
+  const q = open.find(v => !v.def.repeatable || v.status === "aktif") ?? (m0 ? undefined : open[0]);
   if (q) {
     const kind = questKind(q.def), set = gorevSeti(q.def); const giverAt = NPC_PLACE[q.def.giverNpc]; const g = npc(q.def.giverNpc);
     if (s.journey) return { title: q.def.title, text: _t`Yoldasın: ${place(s.journey.to)?.name ?? ""} tarafına gidiyorsun.`, kind, set };

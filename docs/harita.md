@@ -69,7 +69,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
 
 ## src/engine
 
-- **actions.ts** (162 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+- **actions.ts** (163 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
   PlaceAction:34, placeActions:40, nextHint:100, NextStep:110, nextStep:113
 - **ahit.ts** (33 satır) — Ahitler: kadim büyülerin kökü (docs/ahitler.md). Her kadim eşya, ilk Ölçer Temür'ün bir ahdinin nişanıdır. Üç adım: eşyayı bulmak (bir görev), büyüyü bir süre k
   AHIT_ESIK:9, AHIT_GUC:11, ahit:14, ahitOfSpell:15, ahitBulundu:16, ahitCagri:18, ahitTamam:19, ahitGuc:21, tamamTurler:25, ahitSayac:29
@@ -203,8 +203,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   CaravanDurum:19, Caravan:20, TradeState:24, tradeOf:26, tradeOpen:29, postAt:31, openPosts:36, goodValue:42, buyPrice:46, routeDanger:48, sellTotal:52, capacity:59, nextCartCost:60, buyCart:61, cartsBusy:70, cartsFree:71, guardPower:76, ambushChance:82, repelNeed:84, routeAmbush:86, routeNeed:89, muhafizUcret:91, CaravanOpt:93, CaravanPlan:94, planCaravan:95, beklenenKar:123, oyuncuGucu:131, sendCaravan:135, CaravanReport:148, satVaris:163, nightlyTrade:185, kurtarmaPlan:219, kurtarmayaGit:235, kurtarmaSonuc:240, hasPaper:252, papersAt:254, buyPaper:255, feastHere:267, feast:272
 - **travel.ts** (96 satır) — Yolculuk: yerler arası en kısa yol, süre ve yorgunluk. Yürümek bacağı ve dayanıklılığı geliştirir.
   place:11, here:12, MIN_PER_UNIT:15, isOpen:18, arrive:20, route:27, TravelPlan:49, planTravel:50, travel:68, activityPlace:80, activityOpen:86, activityHere:91, npcHere:94, peopleAt:95
-- **unlocks.ts** (68 satır) — Sistemlerin kademeli açılışı ve tanıtımı: her sistem kendi hikâye anına kadar görünmez; açıldığı an deftere bir kez "Yeni sayfa" olarak işlenir (arayüzde storyT
-  Unlock:11, UNLOCKS:18, isUnlocked:48, acik:50, ACILIM_BAYRAK:55, acilimGoc:56, newUnlocks:63
+- **unlocks.ts** (70 satır) — Sistemlerin kademeli açılışı ve tanıtımı: her sistem kendi hikâye anına kadar görünmez; açıldığı an deftere bir kez "Yeni sayfa" olarak işlenir (arayüzde storyT
+  Unlock:11, UNLOCKS:20, isUnlocked:50, acik:52, ACILIM_BAYRAK:57, acilimGoc:58, newUnlocks:65
 - **usta.ts** (32 satır) — Usta işi: Demirci Kemal kuşandığın silahı parayla yeniden döver. Geç oyunda biriken para güce dönüşür. Her kademe kalıcı +%5 silah hasarı; kademeler hikâyeyle a
   USTA_YER:8, USTA_KADEME:10, ustaSeviye:16, ustaPay:17, ustaSiradaki:18, ustaYapilir:19, ustaIsi:27
 - **yol.ts** (81 satır) — Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır, yardım edilen yaşlı kadın, ıslak uyku, ge
@@ -232,7 +232,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (981 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (983 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:99
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61

@@ -14,6 +14,8 @@ export interface Unlock {
   kademe?: boolean;
 }
 const vardi = (m: string) => (s: GameState) => s.story.reached.includes(m);
+/** İşin kendisi yapıldı (ödülü işi verende bekliyor olsa da): o işin yerinde görülen şey hemen açılır. */
+const yapildi = (q: string) => (s: GameState) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 
 export const UNLOCKS: Unlock[] = [
   { id: "pazar", title: _t("Pazar"), when: s => !!MARKETS[s.location],
@@ -23,7 +25,7 @@ export const UNLOCKS: Unlock[] = [
     text: _t("Kurtlar yaylada ve koruda dolanıyor. İstediğim zaman ava çıkabilirim: biraz zaman ve enerji alır, deri ve savaşta el alışkanlığı verir. Harita'da yer kartında: Ava çık.") },
   { id: "kesif", kademe: true, title: _t("Etrafa bakmak"), when: vardi("iz"),
     text: _t("Zehra her otun adını biliyor. Gittiğim yerde etrafı ararsam ot, hayvan, eski eşya bulurum; bulduklarım Defter'deki Koleksiyon sayfasına yazılır. Yer kartında: Etrafı ara.") },
-  { id: "harabe", kademe: true, title: _t("Harabeler"), when: vardi("t_firin"),
+  { id: "harabe", kademe: true, title: _t("Harabeler"), when: s => yapildi("t_firin")(s) || vardi("t_firin")(s),   // koruda dal keserken görülür; Fadime'ye dönmek beklenmez
     text: _t("Koruda dal toplarken yıkık bir avcı kulübesi gördüm. Harabelerde sandıklar var, bekçiler de. Koru'nun kartında: Harabeyi ara.") },
   { id: "istek", kademe: true, title: _t("Küçük istekler"), when: vardi("t_degirmen"),
     text: _t("Köylüler artık benden küçük şeyler istiyor: bir tutam ot, bir parça peynir. Her sabah yenilenir; getirirsem bakır ve güven kazanırım. Defter'deki Görevler sayfasında.") },

@@ -15,6 +15,7 @@
 - **Kod haritası:** bir şeyi aramadan önce `docs/harita.md`'ye bak (dosya görevi ve dışa aktarılan adlar, satır numarasıyla); kod değişince `node tools/harita.mjs` ile yenile.
 - **Ekran aracı:** `node tools/ekran.cjs harabe --nesne barut:66,avize:58 --serit ates:76 --kurt 2 --cikti x.png` oyunu telefon boyutunda açıp durumu kurar, görüntü alır ve ölçümleri JSON basar (`--yatay`, `--js "n.hp=1"`, `--site`, `--seviye`). Sunucuyu kendisi açıp kapatır. Görüntüye bakmadan önce JSON ölçümüne bak.
 - **Bot:** `npx vite-node tools/bot.ts -- --site koru_kule --kosu 20 --beceri 0,1` harabeyi ekransız oynatıp çıktı/öldü, süre, can, bakır, atılma tablosu basar (denge ölçümü).
+- **Oyunun akışı:** `npx vite-node tools/akis.ts` bütün oyunu Sıradaki adım ile oynayıp iş, sahne ve yeni sayfa sırasını basar (`docs/oyun-akisi.md`). Görev ya da açılış koşulu değişince bak.
 - **Para akışı:** `npx vite-node tools/ekonomi.ts` bütün oyunu zayıf/orta/iyi oyuncuyla bütçe olarak oynatıp bölüm bölüm gelir, gider, alınamayanlar tablosu basar (`tools/para-akisi.ts`, bantlar `tests/para-akisi.test.ts`). Fiyat ya da ödül değişince bak.
 - **Gifer paketini alma:** `python3 tools/gifer-al.py <paket klasörü>` sayfayı `src/assets/art/`'a koyar, sekansı `src/content/anim-sekanslar.json`'a yazar ve doğrular (`--kuru` yalnız denetler). `tests/art.test.ts` kayıtlı sayfaları kabul eder.
 - **Yalnız `.md` değişiklikleri yayın akışını tetiklemez** (`paths-ignore`), yeni sürüm çıkmaz.
