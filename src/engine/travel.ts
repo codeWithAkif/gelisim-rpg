@@ -7,6 +7,7 @@ import { PLACES, ROADS, NPC_PLACE, ACTIVITY_PLACES, type Place } from "../conten
 import { teacherOf } from "../content/world";
 import { markSeen, isSeen } from "./explore";
 import { atHiz } from "./at";
+import { aciktir, yor } from "./yemek";
 
 export const place = (id: string) => PLACES.find(p => p.id === id);
 export const here = (s: GameState): Place => place(s.location) ?? PLACES[0];
@@ -70,7 +71,7 @@ export function travel(cfg: Config, s: GameState, to: string): { gains: GainRepo
   const h = p.minutes / 60; const gains: GainReport = {};
   applyGain(cfg, s, "bacak", 0.15 * h, gains); applyGain(cfg, s, "kardiyo", 0.1 * h, gains); applyGain(cfg, s, "mekansal", 0.05 * h, gains);
   s.minute = Math.min(DAY_MINUTES, s.minute + p.minutes);
-  s.energy = Math.max(0, s.energy - p.energy); s.satiety = Math.max(0, s.satiety - h * 4);
+  yor(s, p.energy); aciktir(s, h * 4);
   arrive(s, to);
   log(s, _t`Vardın: ${place(to)!.name} (${p.minutes} dk yol).`, "info");
   return { gains, minutes: p.minutes };

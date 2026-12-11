@@ -55,7 +55,7 @@ import { phase, PHASE_ICONS } from "./daylight";
 import { here, place, activityPlace, activityOpen, activityHere } from "../engine/travel";
 import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
-export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar"; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
+export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar" | "mutfak"; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
   exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
 
@@ -92,7 +92,9 @@ export function alerts(cfg: Config, s: GameState): Alert[] {
   if (s.energy < 15) a.push({ id: "en15", level: "red", text: _t("Bitkinsin. Ağır iş yapamazsın; uyuman gerek.") });
   else if (s.energy < 30) a.push({ id: "en30", level: "amber", text: _t("Yorgunsun: çalışmanın verimi düşüyor.") });
   if (s.satiety < 15) a.push({ id: "fd15", level: "red", text: _t("Çok açsın: aç uyursan kasların gelişmez. Çantandan bir şey ye.") });
-  else if (s.satiety < 30) a.push({ id: "fd30", level: "amber", text: _t("Acıktın. Çantandan bir şey ye ya da pazardan al.") });
+  else if (s.satiety < 30) a.push({ id: "fd30", level: "amber", text: acik(s, "mutfak") ? _t("Acıktın. Pişmiş bir yemek uzun tok tutar; atıştırırsan çabuk acıkırsın.") : _t("Acıktın. Çantandan bir şey ye ya da pazardan al.") });
+  // öğün vakti: bir kez hatırlatır (yediysen ya da tok isen susar)
+  if (acik(s, "mutfak") && !tokMu(s)) { const v = ogunVakti(s); const m = mutfakOf(s); if (v && !(m.ogunler?.day === s.day && m.ogunler.yenen.includes(v.id))) a.push({ id: "ogun_" + v.id, level: "amber", text: _t`${v.ad} vakti. Pişmiş bir şey ye: uzun tok tutar, enerjin yavaş biter.` }); }
   if (minutesLeft(s) <= 0) a.push({ id: "day", level: "amber", text: _t("Gün bitti. Üstteki ay düğmesiyle uyu.") });
   return a.sort((x, y) => (x.level === "red" ? 0 : 1) - (y.level === "red" ? 0 : 1));
 }
@@ -125,7 +127,7 @@ export function statusBar(cfg: Config, s: GameState): string {
       <button class="where" data-act="show-place" data-id="${esc(s.journey ? s.journey.to : s.location)}">⌖ ${s.journey ? _t`Yolda → ${esc(place(s.journey.to)?.name ?? "")}` : esc(here(s).name)}</button>
       <div class="money"><span class="coin">${VITAL_ICONS.coin}</span>${s.money}<span class="sr"> bakır</span><button class="sleepbtn ${isNight(s) || s.energy < 25 ? "hot" : ""}" data-act="sleep" aria-label="Uyu ya da dinlen" title="Uyu ya da dinlen">${ICONS.uyku}</button></div>
     </div>
-    ${tn ? `<div class="tnote ${tn.level}">${tn.text}</div>` : ""}
+    ${[tn, mideNotu(s)].map(n => n ? `<div class="tnote ${n.level}">${n.text}</div>` : "").join("")}
     ${s.session ? _t`<button class="sess-pill" data-act="session-open">${s.session.kind === "craft" ? _t("El işin sürüyor") : _t("Çalışıyorsun")} · <b id="sessLeft">${fmtDur(Math.max(0, s.session.durMs - (Date.now() - s.session.startMs)))}</b> <span class="muted">· aç</span></button>` : ""}
     <div class="vitals">${g}</div>
     ${al.length ? `<div class="alert-strip ${al[0].level}" role="status"><b>!</b><span>${esc(al[0].text)}${al.length > 1 ? ` <i>(+${al.length - 1})</i>` : ""}</span></div>` : ""}
@@ -397,7 +399,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
       <div class="chips">${needs}${Object.entries(c.skill).map(([a, v]) => `<span class="chip">${esc(cfg.attr.get(a)?.name ?? a)} ${v}</span>`).join("")}</div>
       ${chk.ok ? _t`<div class="row" style="margin-top:6px"><button class="btn small" data-act="craft" data-id="${esc(c.id)}">Başla</button></div>` : `<div class="lock">${esc(chk.reason ?? "")}</div>`}</div></div></div>`;
   }).join("");
-  const segs = ([["envanter", _t("Envanter")], ["techizat", _t("Teçhizat")], ["elisi", _t("El işi")], ["pazar", _t("Pazar")]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")));
+  const segs = ([["envanter", _t("Envanter")], ["techizat", _t("Teçhizat")], ["elisi", _t("El işi")], ["mutfak", _t("Mutfak")], ["pazar", _t("Pazar")]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")) && (id !== "mutfak" || acik(s, "mutfak")));
   const bp = segs.some(([id]) => id === ui.bagPage) ? ui.bagPage! : "envanter";
   const seg = `<div class="seg" role="tablist">${segs.map(([id, n]) => `<button role="tab" class="${bp === id ? "on" : ""}" data-act="bagpage" data-id="${id}" aria-selected="${bp === id}">${n}</button>`).join("")}</div>`;
   const header = (title: string, right: string) => _t`<section class="sec"><div class="entry-head"><h1>${title}</h1><span class="hand">${right}</span></div>
@@ -411,6 +413,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
       <p class="muted tiny" style="margin:0">${esc(itemInfo(cfg, bagOf(s)).name)} ${itemInfo(cfg, bagOf(s)).capacity} göz${pouchesOf(s).map(p => ` + ${esc(itemInfo(cfg, p).name)} ${pouchSlots(cfg, p)}`).join("")} = <b>${cap} göz</b>. Boştaki bir çantayı ana çantaya dikersen kendi gözünün ancak %${Math.round(POUCH_SHARE * 100)}'ını katar.</p></section>
     <section class="sec inv-detail">${detail}</section></div>`;
   if (bp === "pazar") return `<div class="page">${seg}${pazarSection(cfg, s)}</div>`;
+  if (bp === "mutfak") return `<div class="page">${seg}${mutfakSection(cfg, s)}</div>`;
   if (bp === "elisi") return `<div class="page">${seg}${header(_t("El işi"), "")}
     ${craftingSection(cfg, s, crafts)}</div>`;
   return `<div class="page">${seg}${header(_t("Envanter"), _t`${st.length}/${cap} göz`)}
@@ -753,4 +756,49 @@ function riddlesHtml(s: GameState): string {
     <p class="hand blue" style="margin:0">${esc(p.riddle)}</p>${ok ? _t`<p class="tiny green" style="margin:0">Çözdün.</p>` : ""}</div>`; }).join("");
   return _t`<section class="sec"><h2>Annenin bilmeceleri <span class="muted tiny">${found.filter(p => pageSolved(s, p)).length}/${MOTHER_PAGES.length}</span></h2>${rows}
     ${waiting.length ? _t`<p class="tiny muted" style="margin:0">Bekleyen sayfa: ${waiting.map(p => esc(p.giver)).join(", ")}. Haritada yerine git.</p>` : ""}</section>`;
+}
+
+/* ---------------- Mutfak (Çanta sayfası): öğünler, ocak, tarifler ---------------- */
+import { OGUNLER, ogunVakti, tokMu, atlananOgun, mutlak, TOKLUK, mutfakOf, ocakBurada, kampKurabilir, pisirebilir, tarifAcik, kaliteAdi, elAliskanligi } from "../engine/yemek";
+import { TARIFLER, KAMP, KAP_ADI, type AdimTur } from "../content/yemek";
+const saatYaz = (m: number) => m >= 60 ? _t`${Math.floor(m / 60)} sa ${Math.round(m % 60)} dk` : _t`${Math.round(m)} dk`;
+export const ADIM_ADI: Record<AdimTur, string> = { dogra: _t("doğra"), yogur: _t("yoğur"), ac: _t("aç"), ekle: _t("ekle"), kavur: _t("kavur"), karistir: _t("karıştır"), kaynat: _t("kaynat"), cevir: _t("çevir") };
+/** Üst şeritteki kısa mide notu: tok musun, öğün vakti mi, öğün atlandı mı. */
+export function mideNotu(s: GameState): { text: string; level: "" | "warn" } | null {
+  if (!acik(s, "mutfak")) return null;
+  const m = mutfakOf(s); const yenen = m.ogunler?.day === s.day ? m.ogunler.yenen : []; const v = ogunVakti(s);
+  if (tokMu(s)) return { text: _t`Tok · ${TOKLUK[s.mide!.tur].ad} · ${saatYaz(s.mide!.bitis - mutlak(s))} daha`, level: "" };
+  if (v && !yenen.includes(v.id)) return { text: _t`${v.ad} vakti`, level: "warn" };
+  const at = atlananOgun(s); if (at) return { text: _t`${at.ad} atlandı: çabuk acıkıp yorulursun`, level: "warn" };
+  return null;
+}
+export function mutfakSection(cfg: Config, s: GameState): string {
+  const m = mutfakOf(s); const o = ocakBurada(s); const yenen = m.ogunler?.day === s.day ? m.ogunler.yenen : []; const v = ogunVakti(s);
+  const hm = (d: number) => `${String(Math.floor(d / 60) % 24).padStart(2, "0")}:${String(d % 60).padStart(2, "0")}`;
+  const ogun = `<div class="chips">${OGUNLER.map(x => `<span class="chip ${yenen.includes(x.id) ? "" : v?.id === x.id ? "miss" : ""}">${yenen.includes(x.id) ? "✓ " : ""}${esc(x.ad)} ${hm(x.bas)}–${hm(x.son)}</span>`).join("")}</div>`;
+  const tok = tokMu(s) ? _t`<p class="hand blue" style="margin:4px 0 0">Toksun: ${esc(TOKLUK[s.mide!.tur].ad)}, ${saatYaz(s.mide!.bitis - mutlak(s))} daha tutar.</p>` : "";
+  const k = kampKurabilir(s);
+  const ocak = o ? _t`<p style="margin:6px 0 0">Ocak: <b>${esc(o.ad)}</b>${o.ucret ? _t` · ${o.ucret} bakır` : ""}${o.tur === "kamp" ? _t` · kamp ateşinde tarifin kabı gerekir` : ""}</p>`
+    : _t`<p style="margin:6px 0 0">Burada ocak yok. ${KAMP.odun} odun ve çakmaktaşıyla kamp ateşi yakabilirsin; ${KAMP.yanar / 60} saat yanar.</p>${k.ok ? _t`<div class="row" style="margin-top:4px"><button class="btn small" data-act="kamp">Kamp ateşi yak (${KAMP.dakika} dk)</button></div>` : `<div class="lock">${esc(k.reason ?? "")}</div>`}`;
+  const bilinen = TARIFLER.filter(t => m.tarifler.includes(t.id));
+  const tarifHtml = bilinen.map(t => {
+    const y = GAME_ITEMS[t.yemek]; const c = pisirebilir(s, t.id); const tur = TOKLUK[y?.tur ?? "atistirma"];
+    const malz = Object.entries(t.malzeme).map(([id, n]) => `<span class="chip ${(s.inventory[id] ?? 0) >= n ? "" : "miss"}">${n} ${esc(itemInfo(cfg, id).name)}</span>`).join("");
+    const kap = `<span class="chip ${o?.tur !== "kamp" || s.inventory[t.kap] ? "" : "miss"}">${esc(KAP_ADI[t.kap])}</span>`;
+    const son = m.kalite[t.yemek] !== undefined && m.yapilan[t.id] ? _t` · son: ${kaliteAdi(m.kalite[t.yemek])}` : "";
+    return `<div class="entry"><div class="item-detail">${itemPic(t.yemek, 48)}<div><div class="entry-head"><span class="entry-title">${esc(t.ad)}</span><span class="entry-meta">${_t`${t.dakika} dk · ${t.porsiyon} kişilik`}</span></div>
+      <p class="tiny muted" style="margin:0">${_t`${esc(tur.ad.charAt(0).toLocaleUpperCase() + tur.ad.slice(1))}: ${saatYaz(tur.tutma)} tok tutar`}${y?.dayanim && y.dayanim > 2 ? _t` · ${y.dayanim} gün dayanır` : ""}${son}${elAliskanligi(s, t.id) > 0 ? _t` · elin alıştı` : ""}</p>
+      <p class="hand blue" style="margin:2px 0">${esc(t.not)}</p>
+      <p class="tiny" style="margin:0">${t.adimlar.map(a => esc(ADIM_ADI[a.tur])).join(" → ")}</p>
+      <div class="chips">${malz}${kap}</div>
+      ${c.ok ? _t`<div class="row" style="margin-top:6px"><button class="btn small primary" data-act="pisir" data-id="${esc(t.id)}">Pişir</button></div>` : `<div class="lock">${esc(c.reason ?? "")}</div>`}</div></div></div>`;
+  }).join("");
+  const ogrenilecek = TARIFLER.filter(t => !m.tarifler.includes(t.id) && tarifAcik(s, t));
+  const kapali = TARIFLER.filter(t => !m.tarifler.includes(t.id) && !tarifAcik(s, t)).length;
+  return _t`<section class="sec"><div class="entry-head"><h1>Mutfak</h1><span class="hand">${bilinen.length}/${TARIFLER.length} tarif</span></div>
+    ${ogun}${tok}${ocak}
+    <p class="tiny muted" style="margin:6px 0 0">Öğün vaktinde pişmiş yemek uzun tok tutar ve enerjin yavaş biter. Ayaküstü atıştırırsan çabuk acıkır, çabuk yorulursun.</p></section>
+    <section class="sec">${tarifHtml || _t`<p class="muted" style="margin:0">Henüz bir tarif bilmiyorsun.</p>`}
+    ${ogrenilecek.length ? _t`<h3>Öğrenebileceklerin</h3>${ogrenilecek.map(t => _t`<p class="tiny" style="margin:2px 0"><b>${esc(t.ad)}</b>: ${esc(NPCS.find(n => n.id === t.ogretir)?.name ?? t.ogretir)} gösterir (${esc(place(t.yer)?.name ?? "")})</p>`).join("")}` : ""}
+    ${kapali ? _t`<p class="tiny muted" style="margin:4px 0 0">${kapali} tarif daha var; yolun düştükçe öğrenirsin.</p>` : ""}</section>`;
 }

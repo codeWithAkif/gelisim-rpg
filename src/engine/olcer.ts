@@ -8,6 +8,7 @@ import type { Config } from "./config";
 import type { GameState } from "./state";
 import { DAY_MINUTES, addRep, log } from "./state";
 import { applyGain, type GainReport } from "./progression";
+import { yor } from "./yemek";
 
 export interface HNode {
   id: string; name: string; heat: number;
@@ -137,7 +138,7 @@ export function canStartOlcer(s: GameState): { ok: boolean; reason?: string } {
 /** Bitiş: süre ve enerji harcanır; kafa çalışır. İlk çözümde köyün güveni artar. */
 export function finishOlcer(cfg: Config, s: GameState, st: HState): { gains: GainReport; first: boolean } {
   const gains: GainReport = {}; const won = st.done === "won";
-  s.minute = Math.min(DAY_MINUTES, s.minute + OLCER_MINUTES); s.energy = Math.max(0, s.energy - 5);
+  s.minute = Math.min(DAY_MINUTES, s.minute + OLCER_MINUTES); yor(s, 5);
   const k = won ? 1 : 0.4; const measured = st.level.nodes.filter(n => n.hidden && st.known.includes(n.id)).length;
   applyGain(cfg, s, "analiz", (0.3 + measured * 0.15) * k, gains); applyGain(cfg, s, "odak", 0.3 * k, gains);
   applyGain(cfg, s, "mana", 0.2 * k, gains);

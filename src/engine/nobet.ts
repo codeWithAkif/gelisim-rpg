@@ -33,6 +33,7 @@ import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK, kazikSayisi } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroDef, heroStats } from "./estate";
+import { aciktir, yor } from "./yemek";
 
 export const NFIELD = { w: 100, h: 130 };
 export const TOWER = { x: 50, y: 65, r: 7 };
@@ -727,7 +728,7 @@ export function finishNobet(cfg: Config, s: GameState, n: Nobet): NobetResult {
   }
   const minutes = 30 + wave * 6;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, s.energy - 10 - Math.min(20, wave)); s.satiety = Math.max(0, s.satiety - 6);
+  yor(s, 10 - Math.min(20, wave)); aciktir(s, 6);
   return { gains, wave, best, prev, minutes, loot: n.loot, dropped, notes };
 }
 export const NOBET_ENERGY = 20;

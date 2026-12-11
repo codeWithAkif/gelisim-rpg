@@ -10,6 +10,7 @@ import { applyGain, type GainReport } from "./progression";
 import { Rng } from "./rng";
 import { ENEMIES } from "../content/world";
 import { isBoss, isHuman } from "./encounter";
+import { aciktir, yor } from "./yemek";
 
 export const FIELD = { w: 100, h: 160 };
 export const PLAYER_R = 2.6;
@@ -200,6 +201,6 @@ export function finishStealth(cfg: Config, s: GameState, st: Stealth): { gains: 
   applyGain(cfg, s, "stres", 0.2, gains);
   const minutes = 20 + Math.round(st.time / 6);
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, s.energy - 5); s.satiety = Math.max(0, s.satiety - 3);
+  yor(s, 5); aciktir(s, 3);
   return { gains, minutes, won };
 }

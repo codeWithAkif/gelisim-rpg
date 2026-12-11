@@ -11,6 +11,7 @@ import { teacherOf, CRAFTS } from "../content/world";
 import { craftById, craftCheck, completeCraft, removeItem, addItem } from "./inventory";
 import { activityPlace, place } from "./travel";
 import { sessionBoost, sessionRounds } from "./timing";
+import { aciktir, yor } from "./yemek";
 
 /** Zaman sıkıştırması: oyun süresi / gerçek süre. */
 export const TIME_SCALE = 60;
@@ -110,8 +111,8 @@ function applyHours(cfg: Config, s: GameState, actId: string, hours: number, rep
       applyGain(cfg, s, g.attribute, g.w * eff * perHour * h * (physical && hurt ? 0.6 : 1), report);
     }
     const fat = (act.fatigue ?? 0) * perHour * h * (hurt ? 1.3 : 1);
-    s.energy = Math.max(0, Math.min(100, s.energy - fat));
-    s.satiety = Math.max(0, s.satiety - h * 4 - Math.max(0, fat) * 0.3);
+    yor(s, fat);
+    aciktir(s, h * 4 - Math.max(0, fat) * 0.3);
     s.minute = Math.min(DAY_MINUTES, s.minute + h * 60);
   }
 }
@@ -141,7 +142,7 @@ export function finishSession(cfg: Config, s: GameState, now: number, early = fa
     return { label: c.id, gains: report, minutes: gameDone / 60_000, early: true, kind: "craft", wounded: hurt };
   }
   s.minute = Math.min(DAY_MINUTES, s.minute + c.minutes);
-  s.energy = Math.max(0, s.energy - 5);
+  yor(s, 5);
   const r = completeCraft(cfg, s, c, report);
   return { label: c.id, gains: report, minutes: c.minutes, early: false, kind: "craft", product: c.product, dropped: r.dropped, wounded: hurt };
 }

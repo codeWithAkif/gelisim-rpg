@@ -5,6 +5,7 @@ import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log } from "./state";
 import { removeItem, itemInfo } from "./inventory";
 import { PET_TYPES, type PetType } from "../content/pets";
+import { yor } from "./yemek";
 
 export interface Pet { id: string; name: string; bond: number; satiety?: number; mood?: number; energy?: number; care?: { day: number; pet: number; play: number; fed: number } }
 export { PET_TYPES };
@@ -81,7 +82,7 @@ export function play(s: GameState): Act {
   if (f.satiety < 15) return { ok: false, reason: _t`${p.name} aç; önce yedir` };
   if (s.energy < 12) return { ok: false, reason: _t("Sen çok yorgunsun") };
   c.play++; f.mood = Math.min(100, f.mood + 14); f.bond = Math.min(100, f.bond + 0.9); f.energy -= 25; f.satiety = Math.max(0, f.satiety - 6);
-  s.minute = Math.min(DAY_MINUTES, s.minute + 30); s.energy = Math.max(0, s.energy - 3);
+  s.minute = Math.min(DAY_MINUTES, s.minute + 30); yor(s, 3);
   return { ok: true, text: _t`${p.name} ile koştunuz; ikiniz de keyiflendiniz.` };
 }
 export function rename(s: GameState, name: string): Act {

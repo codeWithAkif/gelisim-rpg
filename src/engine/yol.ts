@@ -7,6 +7,7 @@ import { Rng } from "./rng";
 import { addItem, removeItem, freeCount, itemInfo } from "./inventory";
 import { KEEPSAKES } from "./finance";
 import { place } from "./travel";
+import { yor } from "./yemek";
 
 export interface YolHafiza { emanet?: number; bakirAldi?: number; yasli?: number; islak?: number; kurt?: Record<string, number>; yara?: boolean }
 export const yolOf = (s: GameState): YolHafiza => (s.yol ??= {});
@@ -32,7 +33,7 @@ export function yolUyku(s: GameState, konak: boolean): string | null {
   const y = yolOf(s); y.yara = false; if (y.islak === undefined) return null;
   delete y.islak; if (konak) return null;
   const kayip = place(s.location)?.region === "ayazkale" ? ISLAK.ayaz : ISLAK.enerji;
-  s.energy = Math.max(0, s.energy - kayip);
+  yor(s, kayip);
   const text = _t`Islak giysilerle uyudun; gece üşüdün. Sabah enerjin ${kayip} eksik.`; log(s, text, "warn"); return text;
 }
 

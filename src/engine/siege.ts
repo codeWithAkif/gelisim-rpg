@@ -25,6 +25,7 @@ import { buyuGuc, buyuDolma, buyuKaydet, yetenekVar, acikYetenek, zincirEk, alan
 import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned, kazikSayisi } from "./engineering";
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
+import { aciktir, yor } from "./yemek";
 
 export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
@@ -445,7 +446,7 @@ export function finishSiege(cfg: Config, s: GameState, sg: Siege): { gains: Gain
   applyGain(cfg, s, "stres", 0.3 + sg.wave * 0.15, gains);
   const minutes = 30 + sg.wave * 20;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, s.energy - 8 - sg.wave * 4); s.satiety = Math.max(0, s.satiety - 8);
+  yor(s, 8 - sg.wave * 4); aciktir(s, 8);
   s.hp = sg.phase === "lost" ? 1 : Math.max(1, Math.round(sg.hp));
   s.mana = sg.mana;
   if (s.pet) s.pet.bond = Math.min(100, s.pet.bond + 1 + sg.stats.petHits * 0.3);

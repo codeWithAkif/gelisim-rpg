@@ -45,8 +45,9 @@ test("yeni oyunda kademeli sistemlerin hiçbiri görünmez; yer kartı sade", ()
 
 test("her sistem kendi hikâye anında, sırayla ve bir kez açılır", () => {
   const s = newGame(cfg, 1); s.introDone = true; s.quests.kurt = { status: "bitti", count: 1 };
-  const sira: [string, string][] = [["suru", "av"], ["iz", "kesif"], ["t_firin", "harabe"], ["t_degirmen", "istek"], ["t_demir", "elisi"], ["t_barikat", "nobet"]];
-  for (const [m, id] of sira) { s.story.reached.push(m); expect(newUnlocks(s).map(u => u.id)).toEqual([id]); }
+  // "iş:" işin yapıldığı an (ödül beklerken), öteki hikâye anı
+  const sira: [string, string][] = [["suru", "av"], ["iz", "kesif"], ["iş:t_firin", "harabe"], ["t_firin", "mutfak"], ["t_degirmen", "istek"], ["t_demir", "elisi"], ["t_barikat", "nobet"]];
+  for (const [m, id] of sira) { if (m.startsWith("iş:")) s.quests[m.slice(3)] = { status: "aktif", count: 1 }; else s.story.reached.push(m); expect(newUnlocks(s).map(u => u.id), m).toEqual([id]); }
   expect(acts(s, "koru")).toEqual(expect.arrayContaining(["av", "search", "scav"]));
   expect(acts(s, "yayla")).toContain("nobet");
   expect(cantaScreen(cfg, s, {})).toContain(">El işi<"); expect(defterScreen(cfg, s)).toContain(">Koleksiyon<");

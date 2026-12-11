@@ -31,6 +31,7 @@ import { DASH_MAX, DASH_REGEN, LUNGE_GAP, raidPlan, RAID_PLANNED, raidBonus, wal
 import { borcKademe, borc, borcOde, borcKurtVar, borcEkle } from "./borc";
 import { FOE_KINDS, rollKind, withKind, STRIKE_TIME, RECOVER_TIME, type FoeKind } from "./foekinds";
 import { BOSS, ATILIS_REACH, bossPhase, bossTempo, chooseMove, inLane, type BossPat, type BossMove } from "./boss";
+import { aciktir, yor } from "./yemek";
 
 /** Harabede büyü karşılıkları: büyü türü, hasar çarpanı, patlama yarıçapı. */
 export type SpellKind = BuyuTuru;
@@ -1159,7 +1160,7 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   applyGain(cfg, s, "analiz", 0.05 + n.searched * 0.03, gains); applyGain(cfg, s, "gorus", 0.03 + n.searched * 0.02, gains); applyGain(cfg, s, "stres", 0.1 + n.wave * 0.04, gains);
   const k = 1.4 * n.tr.hp; s.hp = dead ? Math.max(1, Math.round(n.maxHp / k * 0.2)) : Math.max(1, Math.min(maxHp(cfg, s), Math.round(n.hp / k)));   // harabede can 1,4 kat (dayanmayla daha çok) ölçeklidir
   const minutes = Math.min(120, 20 + Math.round(n.time / 3)); s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, s.energy - SCAV_ENERGY - Math.min(12, n.wave * 2)); s.satiety = Math.max(0, s.satiety - 5);
+  yor(s, SCAV_ENERGY - Math.min(12, n.wave * 2)); aciktir(s, 5);
   return { level: n.level, leveledUp, learned, result: n.result ?? "exit", items, lostItems, money, dropped, minutes, gains, kills: n.kills, waves: n.wave, searched: n.searched, weaponParts, progress: prog };
 }
 

@@ -14,6 +14,7 @@ import { hasRelic } from "./relics";
 import { stake } from "./finance";
 import { tickPets } from "./pet";
 import { homeBed, nightly as estateNightly } from "./estate";
+import { aciktir } from "./yemek";
 
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 /** Konaklanabilecek yerler: kim misafir eder, ne ister, ne kadar dinlendirir. */
@@ -85,7 +86,7 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
       const dmg = rng.int(4, 9); s.hp = Math.max(1, (s.hp || maxHp(cfg, s)) - dmg); quality *= 0.6;
       event = { id, text: s.pet ? _t`Gece bir kurt yaklaştı; ${s.pet.name} havlayıp kovaladı ama sen de yara aldın (−${dmg} can).` : _t`Gece bir kurt saldırdı; kovalayana kadar yaralandın (−${dmg} can). Uykun bölündü.` };
     } else if (id === "soguk") { quality *= 0.5; event = { id, text: _t("Gece ayaz bastırdı; titremekten uyuyamadın.") }; }
-    else { quality *= 0.7; s.satiety = Math.max(0, s.satiety - 8); event = { id, text: _t("Gece sağanak bastırdı; sırılsıklam uyandın.") }; }
+    else { quality *= 0.7; aciktir(s, 8); event = { id, text: _t("Gece sağanak bastırdı; sırılsıklam uyandın.") }; }
   }
   const hpBefore = s.hp;
   const report = sleep(cfg, s, quality);
@@ -108,7 +109,7 @@ export function rest(cfg: Config, s: GameState, minutes: number): RestResult | {
   const h = m / 60; const l = lodgingAt(s.location); const good = !!homeBed(s) || (!!l && !l.unlock(s));
   const e0 = s.energy, f0 = s.satiety, mana0 = s.mana;
   s.energy = Math.min(100, s.energy + h * (good ? 14 : 10) * (s.satiety < 15 ? 0.5 : 1));
-  s.satiety = Math.max(0, s.satiety - h * 6);
+  aciktir(s, h * 6);
   if (s.mana >= 0) s.mana = Math.min(maxMana(cfg, s), s.mana + maxMana(cfg, s) * 0.12 * h);
   s.minute = Math.min(DAY_MINUTES, s.minute + m);
   return { minutes: m, energy: s.energy - e0, satiety: s.satiety - f0, mana: s.mana - mana0 };

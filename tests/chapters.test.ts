@@ -103,7 +103,7 @@ test("bölüm sonu savaşları: hazırlıksıza çok zor, bölüme göre gelişm
   expect(winRate("kule", ["kayhan", "muhafiz"], grow(25, { weapon: "dede_kilici", armor: "deri_zirh" }))).toBeGreaterThan(0.35);
   expect(winRate("dehliz", ["sungur", "muhafiz", "muhafiz"], novice)).toBeLessThan(0.05);
   expect(winRate("dehliz", ["sungur", "muhafiz", "muhafiz"], grow(35, { weapon: "dede_kilici", armor: "zincir_zirh" }))).toBeGreaterThan(0.3);
-});
+}, 20_000); // ağır benzetim: yüklü makinede 5 sn sınırını aşıyordu
 
 test("sıradaki adım: Ateş çalışması bir göreve bağlı değil ama ana hikâye o; yan hikâye altta adıyla anılır", () => {
   const s = newGame(cfg, 5); s.introDone = true;

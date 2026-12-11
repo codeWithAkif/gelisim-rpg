@@ -14,6 +14,7 @@ import { MUHAFIZ, KURTARMA } from "../content/kervan";
 import { atHazir } from "./at";
 import { minutesLeft } from "./state";
 import { homeBed } from "./estate";
+import { yor, ziyafetKur } from "./yemek";
 
 /** durum: yolda; pusu püskürtüldü; basıldı (bugün yetişilirse kurtarılır); kurtarıldı; yağmalandı. */
 export type CaravanDurum = "yolda" | "puskurttu" | "baskin" | "kurtarildi" | "yagmalandi";
@@ -234,7 +235,7 @@ export function kurtarmaPlan(s: GameState, id: number): { ok: boolean; reason?: 
 /** Yetişme yolu: zaman ve enerji gider (savaştan önce). */
 export function kurtarmayaGit(s: GameState, id: number): boolean {
   const p = kurtarmaPlan(s, id); if (!p.ok) return false;
-  s.minute += p.dakika; s.energy = Math.max(0, s.energy - KURTARMA.enerji); return true;
+  s.minute += p.dakika; yor(s, KURTARMA.enerji); return true;
 }
 /** Kurtarma savaşının sonucu: kazanırsan yük kurtulur, kaybedersen kervan yağmalanır. */
 export function kurtarmaSonuc(s: GameState, id: number, won: boolean): string {
@@ -273,7 +274,7 @@ export function feast(s: GameState): { ok: boolean; reason?: string } {
   const f = feastHere(s); if (!f) return { ok: false, reason: _t("Burada sofra kurulmaz") };
   if (s.feast === s.day) return { ok: false, reason: _t("Bu akşam zaten doydun") };
   if (s.money < f.cost) return { ok: false, reason: _t`${f.cost} bakır gerekir` };
-  s.money -= f.cost; s.feast = s.day; s.satiety = 100; ledger(s, _t("Zengin sofra"), -f.cost);
+  s.money -= f.cost; s.feast = s.day; s.satiety = 100; ziyafetKur(s); ledger(s, _t("Zengin sofra"), -f.cost);
   return { ok: true };
 }
 export { FEAST_BONUS, GOODS, REGION_NAMES };

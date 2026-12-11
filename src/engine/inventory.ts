@@ -7,6 +7,8 @@ import { applyGain, type GainReport } from "./progression";
 import { wornIds, equipGear, type GearSlot } from "./gear";
 import "../content/gear";
 import "../content/engineering";
+import "../content/yemek";
+import { tazeIsaretle } from "./yemek";
 import { GAME_ITEMS, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR, CONFIG_PRICES, MARKETS, CRAFTS, type ItemKind, type Craft } from "../content/world";
 
 export interface ItemInfo { id: string; name: string; kind: ItemKind; stack: number; desc: string; capacity?: number; satiety?: number; heal?: number; damage?: number; armor?: number; price?: number }
@@ -131,7 +133,7 @@ export function buy(cfg: Config, s: GameState, id: string): { ok: boolean; reaso
   if (!market.items.includes(id)) return { ok: false, reason: _t`${market.name} bunu satmıyor` };
   if (s.money < price) return { ok: false, reason: _t`${price} bakır gerekir` };
   if (addItem(cfg, s, id, 1)) return { ok: false, reason: _t("Çantan dolu") };
-  s.money -= price; s.minute = Math.min(DAY_MINUTES, s.minute + 5);
+  s.money -= price; s.minute = Math.min(DAY_MINUTES, s.minute + 5); tazeIsaretle(s, id);
   return { ok: true };
 }
 

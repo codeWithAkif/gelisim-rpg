@@ -28,11 +28,13 @@ import { atAlabilir } from "./at";
 import { AT, BASKIN_DAKIKA, BASKIN_ENERJI } from "../content/kervan";
 import { HUNTS, HUNT_MINUTES, HUNT_ENERGY, HUNT_MIN_ENERGY } from "../content/hunt";
 import { acik } from "./unlocks";
+import { ogrenilebilir, ocakBurada, mutfakOf, kampKurabilir } from "./yemek";
+import { KAMP } from "../content/yemek";
 import { diyarOpen } from "./estate";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta";
+  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
   set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
@@ -47,6 +49,13 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (acik(s, "istek")) for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
     out.push({ act: "deliver", set: "gunluk", id: r.def.id, label: _t`${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : _t("Çantanda yeterince yok") });
   if (FINDS[placeId] && acik(s, "kesif")) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: _t`Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
+  // mutfak: tarif öğren, ocak varsa pişir, yoksa kamp kur (engine/yemek.ts)
+  if (acik(s, "mutfak")) { const bilir = mutfakOf(s).tarifler.length > 0;
+    for (const t of ogrenilebilir(s, placeId)) out.push({ act: "tarif", id: t.id, label: _t`Tarif öğren: ${t.ad}`, sub: _t`${npc(t.ogretir).name} gösterir · 20 dk`, disabled: placeId === s.location ? undefined : _t("Oraya git"), primary: true });
+    if (placeId === s.location) { const o = ocakBurada(s);
+      if (o) { if (bilir) out.push({ act: "mutfak", id: "", label: _t`Yemek pişir: ${o.ad}`, sub: o.ucret ? _t`Ocak ${o.ucret} bakır` : _t("Tarifini seç, malzemeni koy") }); }
+      else if (bilir) { const k = kampKurabilir(s); out.push({ act: "kamp", id: "", label: _t`Kamp ateşi yak (${KAMP.dakika} dk)`, sub: _t`${KAMP.odun} odun ve çakmaktaşı · ${KAMP.yanar / 60} saat yanar`, disabled: k.ok ? undefined : k.reason }); } }
+  }
   if (MARKETS[placeId]) out.push({ act: "market", id: placeId, label: MARKETS[placeId].name, sub: "Al, sat" });
   // kervan ticareti: ticaret yerinde yük alıp kervan yollarsın
   const post = postAt(placeId);

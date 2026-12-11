@@ -230,7 +230,7 @@ export function itemIcon(id: string, size = 44): string {
     case "odun_baltasi": g = L([[12, 42], [32, 10]], 90, 'stroke="#7B5A3A" stroke-width="4"') + P([[28, 6], [40, 10], [42, 22], [32, 18], [28, 16]], "#A9AEB4", 91); break;
     case "mizrak": g = L([[8, 42], [36, 12]], 92, 'stroke="#7B5A3A" stroke-width="3"') + P([[34, 12], [44, 4], [40, 16]], "#C9CDD1", 93) + L([[32, 15], [36, 18]], 94, 'stroke="#B9524A" stroke-width="2"'); break;
     case "agac_kalkan": g = `<circle cx="24" cy="24" r="17" fill="#8A6A45" stroke="var(--ink)" stroke-width="1.4"/><circle cx="24" cy="24" r="12" fill="#A0703F"/><circle cx="24" cy="24" r="4" fill="#A9AEB4" stroke="var(--ink)"/>` + L([[9, 24], [39, 24]], 95, 'stroke-dasharray="2 3"'); break;
-    default: g = P([[10, 10], [38, 10], [38, 38], [10, 38]], "#E1D5B8", 36) + `<text x="24" y="30" text-anchor="middle" font-family="var(--f-hand)" font-size="18" fill="var(--ink)">?</text>`;
+    default: g = mutfakIcon(id, P, L) ?? (P([[10, 10], [38, 10], [38, 38], [10, 38]], "#E1D5B8", 36) + `<text x="24" y="30" text-anchor="middle" font-family="var(--f-hand)" font-size="18" fill="var(--ink)">?</text>`);
   }
   return `<svg width="${size}" height="${size}" viewBox="0 0 48 48" aria-hidden="true"><g stroke="var(--ink)" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round">${g}</g></svg>`;
 }
@@ -305,3 +305,50 @@ export const SET_ICONS: Record<string, string> = {
   // günlük istek: güneş
   gunluk: setSvg('<circle cx="12" cy="12" r="4.2" fill="#E0B043"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1" fill="none" stroke="#A0761C" stroke-width="1.6"/>'),
 };
+
+type Pf = (pts: [number, number][], fill: string, seed: number, close?: boolean, extra?: string) => string;
+type Lf = (pts: [number, number][], seed: number, extra?: string) => string;
+/** Mutfak: malzemeler, kap kacak, pişmiş yemekler (content/yemek.ts). Ortak biçimler: çuval, kâse, tabak, kavanoz. */
+function mutfakIcon(id: string, P: Pf, L: Lf): string | null {
+  const nokta = (c: string, pts: [number, number][], r = 1.8) => pts.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" stroke="none"/>`).join("");
+  const cuval = (c: string, ic: string, sd: number) => P([[12, 18], [16, 10], [32, 10], [36, 18], [40, 38], [24, 42], [8, 38]], "#D9C9A0", sd) + P([[14, 18], [34, 18], [30, 24], [18, 24]], c, sd + 1) + L([[16, 12], [32, 12]], sd + 2, 'stroke="#8B6A3A" stroke-width="2"') + ic;
+  const kase = (c: string, ic: string, sd: number) => P([[6, 22], [42, 22], [36, 36], [24, 40], [12, 36]], "#B9744A", sd) + P([[6, 22], [42, 22], [36, 18], [12, 18]], c, sd + 1) + L([[18, 14], [20, 8]], sd + 2, 'stroke="#9AA" stroke-dasharray="2 2"') + L([[28, 14], [30, 8]], sd + 3, 'stroke="#9AA" stroke-dasharray="2 2"') + ic;
+  const tabak = (ic: string, sd: number) => `<ellipse cx="24" cy="32" rx="19" ry="7" fill="#E9DFC6"/>` + L([[8, 32], [40, 32]], sd) + ic;
+  const kavanoz = (c: string, sd: number) => P([[14, 14], [34, 14], [36, 22], [36, 40], [12, 40], [12, 22]], c, sd) + P([[16, 8], [32, 8], [32, 14], [16, 14]], "#C8B08A", sd + 1);
+  switch (id) {
+    case "un": return cuval("#F4F0E6", nokta("#D8D0BE", [[20, 30], [27, 33], [23, 36]]), 400);
+    case "bugday": return cuval("#D9B46A", L([[18, 28], [22, 36]], 404) + L([[26, 28], [30, 36]], 405), 403);
+    case "bulgur": return cuval("#C9984A", nokta("#9A6A2A", [[18, 30], [24, 34], [30, 30], [22, 37]]), 406);
+    case "mercimek": return cuval("#D97A3A", nokta("#B8541E", [[19, 30], [25, 33], [30, 29], [23, 37]]), 409);
+    case "nohut": return cuval("#E2C27A", nokta("#C9A24A", [[19, 31], [26, 34], [31, 30]], 3), 412);
+    case "pirinc": return cuval("#F6F2E8", nokta("#D6D0C0", [[18, 30], [24, 33], [30, 30], [22, 37], [28, 36]], 1.3), 415);
+    case "tarhana": return cuval("#D8A65A", nokta("#B07A3A", [[19, 30], [27, 34], [31, 29]], 2.4), 418);
+    case "tereyag": return P([[8, 30], [30, 24], [40, 28], [18, 36]], "#F2D873", 421) + P([[8, 30], [18, 36], [18, 40], [8, 34]], "#E2C25A", 422) + P([[18, 36], [40, 28], [40, 32], [18, 40]], "#D9B44A", 423);
+    case "sut": return P([[16, 16], [32, 16], [36, 28], [34, 40], [14, 40], [12, 28]], "#C9A27A", 424) + P([[18, 10], [30, 10], [32, 16], [16, 16]], "#F6F2E8", 425) + L([[36, 22], [42, 24], [40, 32], [35, 32]], 426);
+    case "sogan": return P([[24, 10], [32, 18], [36, 30], [30, 40], [18, 40], [12, 30], [16, 18]], "#C98A4A", 427) + L([[24, 10], [22, 4]], 428) + L([[24, 14], [20, 30], [22, 40]], 429) + L([[26, 14], [30, 30], [28, 40]], 430);
+    case "et": return P([[8, 26], [16, 14], [34, 12], [42, 22], [36, 36], [16, 38]], "#B8483A", 431) + P([[18, 22], [28, 20], [30, 28], [20, 30]], "#F2E2D0", 432);
+    case "kuzu": return P([[8, 26], [16, 14], [34, 12], [42, 22], [36, 36], [16, 38]], "#D97A6A", 433) + L([[30, 16], [40, 8]], 434, 'stroke="#EEE" stroke-width="3"');
+    case "salca": return kavanoz("#B8341E", 435);
+    case "kazan": return P([[8, 18], [40, 18], [38, 36], [30, 42], [18, 42], [10, 36]], "#B8703A", 436) + `<ellipse cx="24" cy="18" rx="16" ry="4" fill="#8A4A22"/>` + L([[6, 22], [4, 16], [8, 14]], 437) + L([[42, 22], [44, 16], [40, 14]], 438);
+    case "sac": return P([[4, 32], [12, 22], [24, 18], [36, 22], [44, 32]], "#5A5A5E", 439) + L([[4, 32], [44, 32]], 440);
+    case "tava": return `<ellipse cx="20" cy="28" rx="15" ry="8" fill="#4A4A4E"/>` + L([[34, 26], [46, 18]], 441, 'stroke="#6B5235" stroke-width="3"');
+    case "cakmak": return P([[10, 30], [16, 20], [28, 18], [32, 28], [24, 36], [14, 36]], "#8E8A80", 442) + L([[32, 16], [36, 10]], 443, 'stroke="#E89A2A" stroke-width="2"') + L([[34, 20], [40, 16]], 444, 'stroke="#E89A2A" stroke-width="2"');
+    case "y_bazlama": return `<ellipse cx="24" cy="28" rx="18" ry="11" fill="#E0B070"/>` + nokta("#A8703A", [[16, 26], [26, 24], [32, 30], [20, 32]], 2.2);
+    case "y_gozleme": return P([[6, 32], [12, 20], [24, 14], [36, 20], [42, 32]], "#E8C07A", 445) + L([[6, 32], [42, 32]], 446) + nokta("#6A8A4A", [[18, 26], [28, 24]], 1.6) + nokta("#A8703A", [[22, 21], [33, 27]], 1.8);
+    case "y_cilbir": return tabak(`<ellipse cx="24" cy="28" rx="13" ry="5" fill="#F6F1E4"/>` + `<circle cx="20" cy="27" r="4" fill="#E8B84A"/><circle cx="29" cy="27" r="4" fill="#E8B84A"/>` + L([[14, 30], [34, 29]], 448, 'stroke="#C9402A"'), 447);
+    case "y_tarhana": return kase("#C9703A", nokta("#5E8A45", [[18, 20], [30, 20]], 1.4), 450);
+    case "y_mercimek": return kase("#E08A3A", "", 454);
+    case "y_ayran_asi": return kase("#F2ECDA", nokta("#5E8A45", [[16, 20], [24, 19], [32, 21]], 1.4), 458);
+    case "y_sutlac": return kase("#F4EAD0", P([[16, 19], [32, 19], [28, 22], [20, 22]], "#C98A4A", 462), 463);
+    case "y_etli_nohut": return kase("#B85A30", nokta("#E2C27A", [[16, 20], [24, 19], [32, 20]], 2), 466);
+    case "y_bulgur_pilavi": return tabak(P([[10, 30], [16, 22], [24, 18], [32, 22], [38, 30]], "#C9843A", 470) + nokta("#9A5A2A", [[18, 26], [26, 23], [30, 27]], 1.3), 471);
+    case "y_sac_kavurma": return P([[4, 34], [12, 26], [24, 22], [36, 26], [44, 34]], "#5A5A5E", 472) + nokta("#8A3A22", [[16, 27], [22, 24], [28, 25], [33, 28], [20, 29]], 2.6) + nokta("#E8D8B0", [[25, 28], [30, 25]], 1.5);
+    case "y_kavurma": return kavanoz("#E8D8A8", 474) + nokta("#8A3A22", [[20, 30], [26, 34], [30, 28], [22, 37]], 2.6);
+    case "y_mihlama": return `<ellipse cx="20" cy="28" rx="15" ry="8" fill="#4A4A4E"/>` + `<ellipse cx="20" cy="27" rx="12" ry="5.5" fill="#F2D06A"/>` + L([[34, 26], [46, 18]], 476, 'stroke="#6B5235" stroke-width="3"') + L([[14, 26], [26, 28]], 477, 'stroke="#E8B030"');
+    case "y_kuzu_guvec": return P([[10, 20], [38, 20], [40, 30], [34, 40], [14, 40], [8, 30]], "#A85A3A", 478) + P([[12, 20], [36, 20], [30, 14], [18, 14]], "#C9A06A", 479) + L([[22, 14], [24, 8]], 480, 'stroke="#9AA" stroke-dasharray="2 2"');
+    case "y_keskek": return kase("#E6CC92", L([[16, 20], [30, 19]], 484, 'stroke="#E8B030"'), 485);
+    case "y_helva": return tabak(P([[12, 30], [16, 20], [24, 16], [32, 20], [36, 30]], "#B8844A", 488) + L([[18, 24], [30, 24]], 489, 'stroke="#8A5A2A"'), 490);
+    case "y_cevizli_sucuk": return P([[8, 12], [14, 10], [36, 34], [34, 40], [28, 38], [8, 16]], "#7A2A2A", 491) + nokta("#9A3A32", [[14, 16], [20, 22], [26, 28], [32, 34]], 3) + L([[8, 12], [4, 6]], 492);
+  }
+  return null;
+}
