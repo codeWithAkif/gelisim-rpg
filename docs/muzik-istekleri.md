@@ -96,7 +96,7 @@ instrumental, no vocals, Anatolian folk, very slow, minimal, night, soft ney or 
   Night over the ashes of a burned capital. A slow kemençe phrase, distant and tired, like someone remembering. No vocals.
   ```
 
-## İsteğe bağlı: savaş → `muzik_savas` ✅ eklendi (YuE2)
+## İsteğe bağlı: savaş → `muzik_savas` (denendi, çıkarıldı: savaşta bölgenin ambiyans müziği daha iyi)
 
 Gece savunması (barikat), nöbet ve savaş sırasında çalar.
 
