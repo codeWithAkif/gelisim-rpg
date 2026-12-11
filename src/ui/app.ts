@@ -242,6 +242,8 @@ export function startApp(root: HTMLElement) {
     // işi verenin yanına vardın: bekleyen ödülü verir (iş başka yerde bitmişti)
     const tb = teslimBurada(s)[0];
     if (tb) { const r = teslimEt(cfg, s, tb)!; const qd = QUESTS.find(q => q.id === tb)!; persist(); render(); sfx("coin");
+      // teslimle bir sahne açılıyorsa (Fadime'nin fırını) önce sahne, ödül ardından
+      if (sahneGelecek(tb)) { const h = rewardHtml(r); storyTick(() => odulKarti(qd.title, h, Object.keys(r.items).length > 0, after)); return; }
       modal(_t`<p class="hand muted" style="margin:0">Teslim</p><h2>${esc(qd.title)}</h2>${rewardHtml(r)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick(after) }]); return; }
     // sahnesi olan sayfalar pencere yerine sahne olarak oynar; zaten oynandıysa (açılış gibi) atlanır
     const story = advanceStory(s);
@@ -745,8 +747,8 @@ export function startApp(root: HTMLElement) {
     return !!(qd?.scene && SCENES[qd.scene]) || CHAPTERS.some(c => c.milestones.some(m => m.scene && SCENES[m.scene] && !s.story.reached.includes(m.id) && m.reached(s)));
   }
   /** Ödül sahneden sonra: sahne ödülü anlatır ("Zehra heybeyi getirdi"), kart ardından gelir. Kart kapanınca kalan hikâye sürer. */
-  function odulKarti(baslik: string, html: string, canta = false) {
-    modal(_t`<p class="hand muted" style="margin:0">Ödül</p><h2>${esc(baslik)}</h2>${html}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() },
+  function odulKarti(baslik: string, html: string, canta = false, after?: () => void) {
+    modal(_t`<p class="hand muted" style="margin:0">Ödül</p><h2>${esc(baslik)}</h2>${html}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick(after) },
       ...(canta ? [{ label: _t("Çantaya bak"), fn: () => storyTick(() => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast(_t("Yeni eşyaların çantanda.")); }) }] : [])]);
   }
   function rewardHtml(r: RewardReport): string {
