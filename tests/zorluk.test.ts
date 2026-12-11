@@ -38,3 +38,9 @@ test("açlık, yorgunluk, mini oyun payı ve yenilgi", () => {
   expect(skillEase(mevsimli("kis"), "odak")).toBeLessThan(skillEase(mevsimli(), "odak"));
   expect(yenilgiCan(mevsimli(), 40)).toBe(1); expect(yenilgiCan(mevsimli("yaz"), 40)).toBe(20); expect(yenilgiCan(mevsimli("bahar"), 40)).toBe(10);
 });
+
+import { canDusuk, maxHp as canTavan } from "../src/engine/combat";
+test("can yarının altındaysa savaşa girmeden 'önce dinlen' uyarısı", () => {
+  const s = newGame(cfg, 3); s.hp = canTavan(cfg, s); expect(canDusuk(cfg, s)).toBe(false);
+  s.hp = 1; expect(canDusuk(cfg, s)).toBe(true);
+});

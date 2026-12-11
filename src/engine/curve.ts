@@ -83,8 +83,9 @@ export const zirhliIsirik = (ham: number, zirh: number) => Math.max(Math.ceil(ha
 /** Arkadan dalma: iki kurt oyuncunun iki ayrı yanındaysa (biri önden oyalar) arkadaki ısırığın isabeti ve hasarı artar. Ağaca ya da kayaya yaslanan oyuncuya arkadan dalınmaz (yalnız altıgen savaş). */
 export const ARKADAN = { isabet: 12, hasar: 1.3 };
 export const ZORLUK_ADIM = 0.015, KOLAY_CARPAN = 0.7, KOLAY_GOREV = 23;
-/** Erken zayıflık kaldırıldı (oyuncu geri bildirimi: baştaki kurt savaşları çok kolaydı): ERKEN_ZAYIF = 1, kurtlar baştan tam güçte. Kanca, ileride yeniden ayar için duruyor. */
-export const ERKEN_ZAYIF = 1, ERKEN_SON = 17;
+/** Erken zayıflık: ilk görevlerde düşman canı %70'ten başlar, G17'de (ilk kıvılcım) tam güce varır. Oyuncu geri bildirimi: ilk kurt savaşı (2 kurt, mera) Güz'de iyi oyuncuya ~%17, Kış'ta ~%4 şans bırakıyordu;
+ *  0.7 ile ~%47 ve ~%27 (bot ölçümü, mini oyun 0.7). Dört sahne zorlukOlcek üzerinden aynı çarpanı okur. */
+export const ERKEN_ZAYIF = 0.7, ERKEN_SON = 17;
 export const erkenCarpan = (g: number) => g >= ERKEN_SON ? 1 : ERKEN_ZAYIF + (1 - ERKEN_ZAYIF) * (g - 1) / (ERKEN_SON - 1);
 export function zorlukOlcek(s: GameState, tier = 3): number {
   const g = gorevNo(s); const z = (1 + ZORLUK_ADIM * (hedefZorluk(g) - hedefZorluk(1))) * erkenCarpan(g);
