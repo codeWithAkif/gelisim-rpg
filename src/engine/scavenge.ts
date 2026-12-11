@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { zorluk, dusmanSayisi, yenilgiCan } from "./zorluk";
 import { KADIM_KIND } from "../content/spells";
 import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc } from "./onuncu";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, alanKat, zincirEk, type Yetenek } from "./buyugelisim";
@@ -377,7 +378,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const level = siteLevel(s, site0.id); const L = level - 1;
   const site: ScavSite = { ...(L ? { ...site0, guards: site0.guards + Math.min(4, Math.floor(L / 2)), raids: site0.raids + Math.min(3, Math.floor(L / 3)), raidSize: site0.raidSize + Math.floor(L / 2) } : site0) };
   /* denge borcu: kademe başına baskına +1 düşman (engine/borc.ts) */ if (borcKademe(borc(s))) site.raidSize += borcKademe(borc(s));
-  const borcK = borcKurtVar(s); const zk = zorlukOlcek(s, site.tier);
+  const borcK = borcKurtVar(s); const zk = zorlukOlcek(s, site.tier) * zorluk(s).can;
   const mats0: Record<string, number> = {}; for (const id of ["ip", "demir_parca"]) { const k = Math.min(6, s.inventory[id] ?? 0); if (k > 0) mats0[id] = k; }
   const worn = new Set(Object.values(s.equipped).filter((x): x is string => !!x));
   const perks = ["cobanin_cizmesi:camur", "bekcibasi_kilici:islatir", "komurlesmis_yay:yay_sek", "sarnic_feneri:fener", "kul_maskesi:maske"].filter(x => worn.has(x.split(":")[0])).map(x => x.split(":")[1]);
@@ -525,7 +526,7 @@ function hitDoor(n: Scav, d: Door, dmg: number) {
 /** Patronun saldırısı oyuncuya değerse: atılırken vurulmazsın, zırh hasarı azaltır. */
 function bossHitPlayer(n: Scav, f: SFoe, mul: number) {
   if (n.dashT > 0) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); return; }
-  const dm = f.dmg * mul * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) });
+  const dm = f.dmg * mul * zorluk(n.durum).hasar * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) });
 }
 /** Patron kalıbı: hazırlık (uyarı) → icra → sersemleme. true dönerse bu karede başka bir şey yapmaz. */
 function bossAct(n: Scav, f: SFoe, dt: number, d: number): boolean {
@@ -891,7 +892,7 @@ export function raidSpot(n: Scav, wave = n.wave): { floor: number; x: number; si
 }
 function spawnRaid(n: Scav) {
   if (raidsLeft(n) <= 0) { n.raidT = Infinity; return; }
-  n.wave++; const count = Math.min(7, n.site.raidSize + n.wave - 1) + (n.borcK && n.site.foes.includes("kurt") ? 1 : 0);   /* borç kurt çeker */ const scale = 1 + n.wave * 0.1 + (n.site.tier - 1) * 0.08 + (n.level - 1) * 0.1; const scaleZ = scale * (n.zk ?? 1);
+  n.wave++; const count = dusmanSayisi(n.durum, Math.min(7, n.site.raidSize + n.wave - 1)) + (n.borcK && n.site.foes.includes("kurt") ? 1 : 0);   /* borç kurt çeker */ const scale = 1 + n.wave * 0.1 + (n.site.tier - 1) * 0.08 + (n.level - 1) * 0.1; const scaleZ = scale * (n.zk ?? 1);
   for (let i = 0; i < count; i++) {
     const def = n.site.foes[n.rng.int(0, n.site.foes.length - 1)]; const d = ENEMIES[def];
     const floor = n.rng.chance(60) ? n.floor : n.rng.int(0, n.site.floors - 1); const [lo, hi] = freeRange(n, floor); const x = n.rng.chance(50) ? hi - 6 - n.rng.next() * 30 : lo + 10 + n.rng.next() * 30;
@@ -1087,7 +1088,7 @@ export function stepScav(n: Scav, dt: number) {
     else if (!blocked && ((f.wind ?? 0) > 0 || (f.cd <= 0 && exposed))) { if ((f.wind ?? 0) <= 0) { f.wind = kd?.wind ?? 0.45; continue; } f.wind! -= dt; if (f.wind! > 0) continue; f.wind = 0; f.cd = kd?.cd ?? 1.5; f.strikeT = STRIKE_TIME + RECOVER_TIME; if (!exposed) continue;
       if (n.dashT > 0 || (n.moving && n.rng.chance(60))) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // koşarken yanından sıyrılırsın
       if ((n.yuksek ?? 0) > 0) { n.fx.push({ k: "dodge", x: n.px, floor: n.floor }); continue; }   // kaya sütununun üstündesin: ulaşamaz
-      const dm = f.dmg * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
+      const dm = f.dmg * zorluk(n.durum).hasar * Math.max(0.35, 1 - n.armor / 40); n.hp -= dm; n.fx.push({ k: "hurt", dmg: Math.round(dm) }); }
   }
   separateFoes(n);
   // baskın bitti mi: hazırlıkla kazandıysan (az can kaybı) ödül; kaçarak kazanırsan ödül az ya da yok
@@ -1136,8 +1137,19 @@ function saveRun(s: GameState, n: Scav, dead: boolean) {
   sv.doors = Object.fromEntries(n.doors.filter(d => d.level > 1).map(d => [`${d.floor}:${d.x}`, d.level])); sv.opened = n.locks.filter(l => l.open).map(l => l.floor); sv.keys = [...n.keys]; sv.killed = [...n.killed];
   const ground = n.ground.map(g => ({ item: g.item, x: g.x, floor: g.floor }));
   // ölünce çanta düştüğün yerde kalır; geri gelip alabilirsin
-  if (dead) for (const [item, k] of Object.entries(n.bag)) for (let i = 0; i < k; i++) ground.push({ item, x: n.px + (i % 5) * 3 - 6, floor: n.floor });
+  if (dead) for (const [item, k] of Object.entries(dusenCanta(n))) for (let i = 0; i < k; i++) ground.push({ item, x: n.px + (i % 5) * 3 - 6, floor: n.floor });
   sv.ground = ground.slice(-40); sv.picked = [...new Set([...(sv.picked ?? []), ...n.picked])];
+}
+/** Ölünce elde kalan (mevsime göre: Yaz hepsi, Bahar yarısı, Güz ve Kış hiçbiri) ve yerde kalan çanta. */
+function kalanCanta(n: Scav): Record<string, number> {
+  const ck = zorluk(n.durum).cantaKalir; const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(n.bag)) { const m = Math.floor(v * ck); if (m > 0) out[k] = m; }
+  return out;
+}
+function dusenCanta(n: Scav): Record<string, number> {
+  const kal = kalanCanta(n); const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(n.bag)) { const m = v - (kal[k] ?? 0); if (m > 0) out[k] = m; }
+  return out;
 }
 export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const dead = n.result === "dead"; const gains: GainReport = {}; saveRun(s, n, dead);
@@ -1148,7 +1160,9 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   buyuBosalt(s, n.kullan);
   const learned = n.learned.filter(id => discover(s, id));
   const prog = siteProgress(s, n.site); let leveledUp: number | undefined; { const pr = prog; if (!dead && pr.done >= pr.total) { const sv = harabeSave(s, n.site.id); sv.level = n.level + 1; sv.readyDay = s.day + RENEW_DAYS; sv.picked = []; sv.stages = {}; sv.opened = []; sv.keys = []; sv.killed = []; leveledUp = sv.level; } }
-  const items: Record<string, number> = dead ? {} : { ...n.bag }; if (!dead) for (const [k, v] of Object.entries(n.stash ?? {})) items[k] = (items[k] ?? 0) + v; const lostItems = dead ? { ...n.bag } : {}; const money = dead ? Math.floor(n.money / 2) : n.money;
+  // ölünce çanta düşer; kolay mevsimde bir kısmı (Yaz'da hepsi) elde kalır (engine/zorluk.ts)
+  const kalan = dead ? kalanCanta(n) : { ...n.bag };
+  const items: Record<string, number> = kalan; if (!dead) for (const [k, v] of Object.entries(n.stash ?? {})) items[k] = (items[k] ?? 0) + v; const lostItems = dead ? dusenCanta(n) : {}; const ck = zorluk(n.durum).cantaKalir; const money = dead ? Math.floor(n.money * (0.5 + 0.5 * ck)) : n.money;
   s.money += money; const dropped: Record<string, number> = {};
   for (const [k, v] of Object.entries(items)) { const d = addItem(cfg, s, k, v); if (d) dropped[k] = d; }
   // oklar: taşıdıkların harcanır, kalan (bulunanlar dahil) çıkışta cebine döner
@@ -1158,7 +1172,7 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const weaponParts: string[] = [];
   if (!dead) for (const id of n.foundWeapons) { const w = FOUND_WEAPONS.find(x => x.id === id)!; const part = w.parts[Math.floor(Math.abs(Math.sin(n.seed + id.length)) * w.parts.length) % w.parts.length]; if (!addItem(cfg, s, part, 1)) weaponParts.push(part); }
   applyGain(cfg, s, "analiz", 0.05 + n.searched * 0.03, gains); applyGain(cfg, s, "gorus", 0.03 + n.searched * 0.02, gains); applyGain(cfg, s, "stres", 0.1 + n.wave * 0.04, gains);
-  const k = 1.4 * n.tr.hp; s.hp = dead ? Math.max(1, Math.round(n.maxHp / k * 0.2)) : Math.max(1, Math.min(maxHp(cfg, s), Math.round(n.hp / k)));   // harabede can 1,4 kat (dayanmayla daha çok) ölçeklidir
+  const k = 1.4 * n.tr.hp; s.hp = dead ? yenilgiCan(s, maxHp(cfg, s), Math.max(1, Math.round(n.maxHp / k * 0.2))) : Math.max(1, Math.min(maxHp(cfg, s), Math.round(n.hp / k)));   // harabede can 1,4 kat (dayanmayla daha çok) ölçeklidir
   const minutes = Math.min(120, 20 + Math.round(n.time / 3)); s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
   yor(s, SCAV_ENERGY - Math.min(12, n.wave * 2)); aciktir(s, 5);
   return { level: n.level, leveledUp, learned, result: n.result ?? "exit", items, lostItems, money, dropped, minutes, gains, kills: n.kills, waves: n.wave, searched: n.searched, weaponParts, progress: prog };

@@ -8,14 +8,16 @@ import { settings, saveSettings, type Settings, type BoolSetting, type VolSettin
 import { sfx } from "./feel";
 import { APP_VERSION, APK_URL, lastUpdateStatus, updateLog } from "../update";
 import { currentBackup, decodeBackup, restoreBackup, type BackupInfo } from "../engine/save";
+import { ZORLUKLAR, ZORLUK_SIRA, type Zorluk } from "../engine/zorluk";
 
-export interface TitleOpts { hasSave: boolean; summary: string; onContinue: () => void; onNew: () => void }
+export interface TitleOpts { hasSave: boolean; summary: string; onContinue: () => void; onNew: (z: Zorluk) => void; zorluk: Zorluk; onZorluk: (z: Zorluk) => void }
 
 export function showTitle(o: TitleOpts) {
   const el = document.createElement("div");
   el.className = "intro title-screen"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Ana menü"));
   document.body.appendChild(el);
-  let view: "menu" | "ayarlar" | "sil" | "yedek" | "geri" = "menu";
+  let view: "menu" | "ayarlar" | "sil" | "yedek" | "geri" | "mevsim" | "kisOnay" = "menu";
+  let secilen: Zorluk = o.hasSave ? o.zorluk : "guz";
   let pending: BackupInfo | null = null; let restoreErr = ""; let copied = false;
   const chip = (group: keyof Settings, val: string, label: string) =>
     `<button class="choice ${settings()[group] === val ? "on" : ""}" data-set="${group}" data-val="${val}"><b>${label}</b></button>`;
@@ -26,6 +28,8 @@ export function showTitle(o: TitleOpts) {
     `<label class="ses-duzey"><span>${ad}</span><input type="range" min="0" max="100" step="5" value="${settings()[k]}" data-vol="${k}" aria-label="${ad}"><b>${settings()[k]}</b></label>`;
   // dil seçici: her dil kendi adıyla yazılır (dili bilmeyen de bulsun); seçince oyun yeniden yüklenir
   const diller = () => `<div class="choices lang-choices">${DILLER.map(d => `<button class="choice ${dilNe() === d.id ? "on" : ""}" data-dil="${d.id}" lang="${d.id}"><b>${esc(d.ad)}</b></button>`).join("")}</div>`;
+  // mevsim (zorluk): dört kart; Güz bugünkü oyun (engine/zorluk.ts)
+  const mevsimler = (act: string) => `<div class="choices mevsim-choices">${ZORLUK_SIRA.map(z => { const m = ZORLUKLAR[z]; return `<button class="choice ${secilen === z ? "on" : ""}" data-${act}="${z}"><b>${esc(m.ad)}</b><span class="tiny muted">${esc(m.not)}</span></button>`; }).join("")}</div>`;
   const render = () => {
     if (view === "menu") el.innerHTML = _t`<div class="intro-page title-page">
       <div class="intro-art">${art("defter")}</div>
@@ -43,6 +47,7 @@ export function showTitle(o: TitleOpts) {
     if (view === "ayarlar") el.innerHTML = _t`<div class="intro-page">
       <h1>Ayarlar</h1>
       <section class="sec"><h3>Dil · Language</h3>${diller()}</section>
+      ${o.hasSave ? _t`<section class="sec"><h3>Mevsim (bu kayıt)</h3>${mevsimler("mevsim")}<p class="muted tiny" style="margin:0">Yolun sertliği: kurtların gücü ve sayısı, açlık ve yorgunluk, mini oyunların payı, yenilince kaybettiğin. Güz, oyunun bilinen ayarı.</p></section>` : ""}
       <section class="sec"><h3>Savaş canlandırmaları</h3><div class="choices">
         ${chip("anim", "yavas", _t("Yavaş"))}${chip("anim", "normal", _t("Normal"))}${chip("anim", "hizli", _t("Hızlı"))}${chip("anim", "kapali", _t("Kapalı"))}</div>
         <p class="muted tiny" style="margin:0">Yürüme, saldırı, ateş topu ve hasar yazılarının hızı.</p></section>
@@ -78,6 +83,15 @@ export function showTitle(o: TitleOpts) {
       ${restoreErr ? `<p class="red" style="margin:0">${esc(restoreErr)}</p>` : ""}
       ${pending ? _t`<p class="hand blue" style="margin:0">${esc(pending.name)} · Gün ${pending.day}. ${o.hasSave ? _t("Şu anki kaydın bununla değişecek.") : ""}</p>` : ""}
       <div class="intro-foot"><button class="btn" data-x="${o.hasSave ? "settings" : "back"}">Geri</button>${pending ? _t`<button class="btn primary" data-x="doRestore">Yükle ve başla</button>` : _t`<button class="btn primary" data-x="check-code">Kontrol et</button>`}</div></div>`;
+    if (view === "mevsim") el.innerHTML = _t`<div class="intro-page">
+      <h1>Hangi mevsimde yola çıkıyorsun?</h1>
+      <p class="intro-text">Mevsim yolun sertliğidir: kurtların gücü, açlık ve yorgunluk, yenilince ne kaybettiğin. Hikâye ve ödüller hepsinde aynı. Sonra Ayarlar'dan değiştirebilirsin.</p>
+      ${mevsimler("yeni")}
+      <div class="intro-foot"><button class="btn" data-x="back">Geri</button><button class="btn primary" data-x="go-new">Yola çık</button></div></div>`;
+    if (view === "kisOnay") el.innerHTML = _t`<div class="intro-page">
+      <h1>Kış'a mı geçiyorsun?</h1>
+      <p class="intro-text">Kurtlar daha sert ısırır, daha çok gelir; açlık ve yorgunluk daha çabuk basar. Bu kayıt Kış'ta sürer; istersen sonra yine değiştirirsin.</p>
+      <div class="intro-foot"><button class="btn" data-x="settings">Vazgeç</button><button class="btn red" data-x="kis-ok">Kış olsun</button></div></div>`;
     if (view === "sil") el.innerHTML = _t`<div class="intro-page">
       <h1>Yeni oyun</h1>
       <p class="intro-text">Bu defterdeki her şey silinecek: gelişimin, tanıdıkların, eşyaların ve hikâyede geldiğin yer.</p>
@@ -94,14 +108,18 @@ export function showTitle(o: TitleOpts) {
   });
   el.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
+    if (b.dataset.yeni) { secilen = b.dataset.yeni as Zorluk; sfx("tap"); render(); return; }
+    if (b.dataset.mevsim) { const z = b.dataset.mevsim as Zorluk; secilen = z; if (z === "kis" && o.zorluk !== "kis") { view = "kisOnay"; render(); return; } o.zorluk = z; o.onZorluk(z); sfx("tap"); render(); return; }
     if (b.dataset.dil) { if (b.dataset.dil !== dilNe()) dilSec(b.dataset.dil); return; }
     if (b.dataset.set) { saveSettings({ ...settings(), [b.dataset.set]: b.dataset.val } as Settings); render(); return; }
     if (b.dataset.bool) { saveSettings({ ...settings(), [b.dataset.bool]: b.dataset.val === "1" }); sfx("tap"); render(); return; }
     switch (b.dataset.x) {
       case "continue": el.remove(); o.onContinue(); return;
-      case "start": case "wipe": el.remove(); o.onNew(); return;
+      case "start": case "wipe": secilen = "guz"; view = "mevsim"; break;
+      case "go-new": el.remove(); o.onNew(secilen); return;
+      case "kis-ok": o.zorluk = "kis"; o.onZorluk("kis"); view = "ayarlar"; break;
       case "new": view = "sil"; break;
-      case "settings": view = "ayarlar"; break;
+      case "settings": secilen = o.zorluk; view = "ayarlar"; break;
       case "back": view = "menu"; break;
       case "backup": copied = false; view = "yedek"; break;
       case "restore": pending = null; restoreErr = ""; view = "geri"; break;

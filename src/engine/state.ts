@@ -82,6 +82,7 @@ export interface GameState {
   trade?: import("./trade").TradeState;           // kervan ticareti: arabalar, yoldaki kervanlar (engine/trade.ts)
   feast?: number;
   mide?: import("./yemek").Mide;               // son yenen şeyin türü ve ne zamana dek tok tutacağı (engine/yemek.ts)
+  zorluk?: import("./zorluk").Zorluk;          // mevsim (yaz, bahar, güz, kış); yoksa güz = eski oyun (engine/zorluk.ts)
   mutfak?: import("./yemek").Mutfak;           // bilinen tarifler, pişmiş yemeklerin tazeliği, kamp ateşi
   besin?: { day: number } & import("./besin").Besin;   // bugün yenen besleyici yiyecekler (engine/besin.ts)
   yol?: import("./yol").YolHafiza;              // yolda yapılan seçimlerin hatırası ve bedeli (engine/yol.ts)
