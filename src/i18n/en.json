@@ -301,7 +301,6 @@
 "<h2>Görüldün!</h2><p class=\"lede\">Bir dal çatırdadı; bakışlar sana döndü. Kaçacak yer yok.</p>{0}": "<h2>You've been seen!</h2><p class=\"lede\">A twig snapped; eyes turned toward you. There's nowhere to run.</p>{0}",
 "<h2>Görüldün!</h2><p class=\"lede\">Kokunu aldılar. Kaçacak yer yok.</p>": "<h2>You've been seen!</h2><p class=\"lede\">They caught your scent. There's nowhere to run.</p>",
 "<h2>Gün {0} bitti</h2><p class=\"lede\">{1} {2}</p>\n      {3}\n      {4}\n      {5}\n      <h3>Gece işlenen</h3>{6}\n      {7}\n      {8}\n      {9}": "<h2>Day {0} is over</h2><p class=\"lede\">{1} {2}</p>\n      {3}\n      {4}\n      {5}\n      <h3>Worked through the night</h3>{6}\n      {7}\n      {8}\n      {9}",
-"<h2>Kimse görmedi</h2><p class=\"lede\">Gölgeden gölgeye geçtin; muhafızlar sırtlarını döndüğünde içerideydin. Tek kılıç çekilmedi.</p>\n                <h3>Gizlenirken gelişen</h3>{0}<h3>Ödül</h3>{1}": "<h2>No one saw</h2><p class=\"lede\">You slipped from shadow to shadow; by the time the guards turned their backs you were inside. Not a single sword was drawn.</p>\n                <h3>Improved while hiding</h3>{0}<h3>Reward</h3>{1}",
 "<h2>Pusudasın</h2><p class=\"lede\">{0} seni fark etmedi. Sürünerek birinin dibine kadar geldin: ilk vuruşun iki kat.</p>{1}": "<h2>You're in ambush</h2><p class=\"lede\">{0} didn't notice you. You crept right up to one of them: your first strike is doubled.</p>{1}",
 "<h2>Salıvermek istiyor musun?</h2><p style=\"margin:0\">{0} doğaya döner; geri gelmez.</p>": "<h2>Do you want to set it free?</h2><p style=\"margin:0\">{0} returns to the wild; it won't come back.</p>",
 "<h2>{0} satılsın mı?</h2><p style=\"margin:0\">Atsız, basılan kervana yetişemezsin.</p>": "<h2>Sell {0}?</h2><p style=\"margin:0\">Without a horse you can't reach a caravan under attack in time.</p>",
@@ -6172,5 +6171,7 @@
 "<div class=\"relic-card\">{0}<div><p class=\"hand red\" style=\"margin:0\">Kadim eşya</p><h3>{1}</h3><p class=\"tiny\" style=\"margin:0\">{2}</p></div></div>": "<div class=\"relic-card\">{0}<div><p class=\"hand red\" style=\"margin:0\">Ancient item</p><h3>{1}</h3><p class=\"tiny\" style=\"margin:0\">{2}</p></div></div>",
 "Ses düzeyi": "Volume",
 "Efektler": "Effects",
-"Canın azalınca kalbin duyulur, dünya boğuklaşır.": "When your health runs low you hear your heartbeat and the world goes muffled."
+"Canın azalınca kalbin duyulur, dünya boğuklaşır.": "When your health runs low you hear your heartbeat and the world goes muffled.",
+"<p class=\"hand muted\" style=\"margin:0\">Ödül</p><h2>{0}</h2>{1}": "<p class=\"hand muted\" style=\"margin:0\">Reward</p><h2>{0}</h2>{1}",
+"<h2>Kimse görmedi</h2><p class=\"lede\">Gölgeden gölgeye geçtin; muhafızlar sırtlarını döndüğünde içerideydin. Tek kılıç çekilmedi.</p>\n                <h3>Gizlenirken gelişen</h3>{0}{1}": "<h2>No one saw</h2><p class=\"lede\">You slipped from shadow to shadow; by the time the guards turned their backs you were inside. Not a single sword was drawn.</p>\n                <h3>Improved while hiding</h3>{0}{1}"
 }
