@@ -52,7 +52,8 @@ export const DUNYA_SESI: Record<string, Kayit> = {
   splash: { ses: "su", vol: 0.85 },
   whoosh: { ses: "savrul", vol: 0.55 },
   ok: { ses: "ok", vol: 0.6 },
-  bite: { ses: "isirik", vol: 0.7 },
+  bite: { ses: "isirik", vol: 0.7 },   // kurt ısırığı (savaş)
+  yemek: { ses: "yemek", vol: 0.8 },   // bir şey yemek (çanta)
 };
 
 /** Art arda aynı kayıt makine gibi durmasın: her çalışta perde ±%6 oynar (r 0..1). */

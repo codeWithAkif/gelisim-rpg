@@ -48,6 +48,7 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `efekt_para.ogg` | coins - in cloth 05.wav | Anthousai | https://freesound.org/people/Anthousai/sounds/336579/ |
 | `efekt_sayfa.ogg` | Paper Page Flip | OnlyOz | https://freesound.org/people/OnlyOz/sounds/828802/ |
 | `efekt_isirik.ogg` | Low dog growl | randbsoundbites | https://freesound.org/people/randbsoundbites/sounds/829986/ |
+| `efekt_yemek.ogg` | Eating a Toastie.wav (ısırık ve iki çiğneme, 1,4 sn) | squashy555 | https://freesound.org/people/squashy555/sounds/235905/ |
 | `efekt_savrul.ogg` | whoosh.wav | lartti | https://freesound.org/people/lartti/sounds/511593/ |
 | `olay_tekerlek.ogg` | Cidade - Charretes passando 04.WAV | Edulacava | https://freesound.org/people/Edulacava/sounds/453401/ |
 | `olay_damla.ogg` | cave dripping.mp3 | AKkingStudio | https://freesound.org/people/AKkingStudio/sounds/580931/ |
