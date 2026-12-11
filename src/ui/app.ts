@@ -93,6 +93,7 @@ import { crossedThresholds } from "../engine/thresholds";
 import { yor, ye, TOKLUK, tarifOgren, kampKur, pisirebilir, pisir, elAliskanligi } from "../engine/yemek";
 import { TARIFLER, KAMP } from "../content/yemek";
 import { playYemek } from "./mutfak-view";
+import { zorlukPay, type Zorluk } from "../engine/zorluk";
 
 // "calis" alt çubukta yok: Harita'daki yer kartından açılır, geri düğmesiyle haritaya döner.
 type Tab = "defter" | "vucut" | "canta" | "harita" | "calis" | "diyar";
@@ -450,7 +451,7 @@ export function startApp(root: HTMLElement) {
       case "mutfak": tab = "canta"; ui.bagPage = "mutfak"; render(false); break;
       case "kamp": { const r = kampKur(s); sfx(r.ok ? "fire" : "bad"); toast(r.ok ? _t`Taşları dizdin, ateşi yaktın. ${KAMP.yanar / 60} saat yanar.` : r.reason ?? ""); persist(); render(); break; }
       case "pisir": { const t = TARIFLER.find(x => x.id === id); const c = pisirebilir(s, id); if (!t || !c.ok) { sfx("bad"); toast(c.reason ?? ""); break; }
-        void playYemek(t, elAliskanligi(s, id)).then(puan => { if (puan < 0) return; const r = pisir(s, id, puan); if ("error" in r) { toast(r.error); return; } persist(); render();
+        void playYemek(t, zorlukPay(s, elAliskanligi(s, id))).then(puan => { if (puan < 0) return; const r = pisir(s, id, puan); if ("error" in r) { toast(r.error); return; } persist(); render();
           modal(_t`<p class="hand muted" style="margin:0">Mutfak · ${esc(t.ad)}</p><h2>${r.adet} ${esc(itemInfo(cfg, r.yemek).name)}</h2><p>Yemeğin ${r.ad} oldu.${r.adet < t.porsiyon ? _t(" Dibi tuttu, yarısı kurtuldu.") : ""}</p><p class="tiny muted">Pişmiş yemek ${GAME_ITEMS[r.yemek]?.dayanim ?? 1} gün dayanır. Öğün vaktinde ye.</p>`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]); }); break; }
       case "buy": { const r = buy(cfg, s, id); sfx(r.ok ? "coin" : "bad"); toast(r.ok ? _t`${itemInfo(cfg, id).name} aldın.` : r.reason ?? ""); persist(); render(); break; }
       case "drop": { if (drop(cfg, s, id)) { toast(_t`${itemInfo(cfg, id).name} bırakıldı.`); ui.sel = undefined; persist(); render(); } break; }
@@ -974,7 +975,7 @@ export function startApp(root: HTMLElement) {
   }
 
   document.addEventListener("visibilitychange", () => { if (document.hidden) persist(); });
-  function newGameNow() { reset(); s = newGame(cfg); s.hp = maxHp(cfg, s); persist(); tab = "defter"; ui.lastResult = undefined; render(false); beginIntro(); }
+  function newGameNow(z: Zorluk = "guz") { reset(); s = newGame(cfg); s.zorluk = z; s.hp = maxHp(cfg, s); persist(); tab = "defter"; ui.lastResult = undefined; render(false); beginIntro(); }
   function openTitle() {
     const started = s.introDone; titleOpen = true; syncAmbience();
     showTitle({
@@ -985,7 +986,9 @@ export function startApp(root: HTMLElement) {
         if (s.journey) { tab = "harita"; render(false); journeyTick(); return; }
         render(false); if (!resumeSession()) storyTick();
       },
-      onNew: () => { titleOpen = false; newGameNow(); },
+      onNew: z => { titleOpen = false; newGameNow(z); },
+      zorluk: s.zorluk ?? "guz",
+      onZorluk: z => { s.zorluk = z; persist(); },
     });
   }
 

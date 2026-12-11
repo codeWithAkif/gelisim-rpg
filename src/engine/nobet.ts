@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { zorluk, dusmanSayisi } from "./zorluk";
 import { KADIM_KIND } from "../content/spells";
 import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc } from "./onuncu";
 import { buyuGuc, buyuDolma, buyuSay, buyuBosalt, acikYetenek, zincirEk, alanKat, etkiKat, type Yetenek } from "./buyugelisim";
@@ -129,7 +130,8 @@ export interface Nobet {
   donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
   kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
   durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
-  zk?: number;                                     // eğri zorluk çarpanı (curve.ts)
+  zk?: number;                                     // eğri zorluk çarpanı (curve.ts) × mevsim (zorluk.ts)
+  waveN?: number;                                  // bu dalganın düşman sayısı (ilki boss)
   borcK?: boolean;                                 // denge borcu kademe 2+: kurtlu kulede dalgaya bir düşman daha
   insa?: boolean;                                  // kurulum molası: oyuncu yapı seçince zaman durur, dalga sürerken de kurar
   site: NobetSite; phase: "play" | "card" | "over"; time: number; wave: number; waveLeft: number; spawnT: number; breakT: number;
@@ -163,7 +165,7 @@ export function createNobet(cfg: Config, s: GameState, site: NobetSite, seed: nu
   const dmg = (6 + lvA(s, "okculuk") / 4 + lvA(s, "ust_govde") / 10) * gucCarpan(cfg, s);
   const rng = new Rng(seed);
   return {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), ag: yeniAg(), cevre: arenaCevre(site.ground, TOWER.x, TOWER.y), donmus: [], durum: s, site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s) * zorluk(s).can, ag: yeniAg(), cevre: arenaCevre(site.ground, TOWER.x, TOWER.y), donmus: [], durum: s, site, phase: "play", time: 0, wave: 0, waveLeft: 0, spawnT: 0, breakT: 1.5,
     hp, maxHp: hp, regen: 0.3, dmg: dmg, rate: (0.9 + lvA(s, "refleks") / 80) * (1 + pm("cabuk") * 0.05), range: (30 + lvA(s, "gorus") / 8) * (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 10 ? 1.1 : 1), crit: 0.05 + lvA(s, "okculuk") / 400 + pm("keskin") * 0.02 + (s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 75 ? 0.1 : 0),
     bow: hasBow(s), melee: (weaponSet(cfg, s).dmg + lvA(s, "ust_govde") / 10) * (1 + pm("guc") * 0.08), meleeCd: 0, meleeFx: 0,
     civi: civiHasar(s), prep: kazikSayisi(s) + trapsOwned(s).reduce((a, x) => a + x.n, 0) > 0, bars: [], traps: [], petBond: s.pet?.bond ?? 0,
@@ -504,7 +506,7 @@ export function milestoneReward(site: NobetSite, w: number, rng: Rng): Loot {
 }
 export function waveSize(w: number) { return isBossWave(w) ? 3 + Math.floor(w / 2) : 4 + Math.floor(w * 1.3); }
 function spawn(n: Nobet) {
-  const w = n.wave; const boss = isBossWave(w) && n.waveLeft === waveSize(w);
+  const w = n.wave; const boss = isBossWave(w) && n.waveLeft === (n.waveN ?? waveSize(w));
   const def = boss ? n.site.boss : n.site.foes[Math.floor(n.rng.next() * n.site.foes.length)];
   const d = ENEMIES[def]; const human = d.species === "insan";
   const k = Math.pow(1.16, w - 1);
@@ -513,7 +515,7 @@ function spawn(n: Nobet) {
   const hp = d.hp * 0.55 * k * (boss ? 4 : 1) * (n.zk ?? 1);
   n.foes.push({ id: n.nextId++, def, x: TOWER.x + Math.cos(a) * R, y: TOWER.y + Math.sin(a) * R, hp, max: hp,
     speed: (human ? 5 : 7.5) * (d.move / (human ? 3 : 4)) * (boss ? 0.75 : 1) * spM,
-    dmg: ((d.damage[0] + d.damage[1]) / 2) * 0.35 * power * (boss ? 1.8 : 1), cd: 0.5, r: boss ? 4.5 : human ? 3.2 : 3, boss, burn: 0, slow: 0, root: 0, stun: 0, peck: 0, human,
+    dmg: ((d.damage[0] + d.damage[1]) / 2) * 0.35 * power * (boss ? 1.8 : 1) * zorluk(n.durum).hasar, cd: 0.5, r: boss ? 4.5 : human ? 3.2 : 3, boss, burn: 0, slow: 0, root: 0, stun: 0, peck: 0, human,
     reward: Math.round((1 + w * 0.25) * (boss ? 12 : 1) * (human ? 1.3 : 1)) });
   n.waveLeft--;
 }
@@ -572,7 +574,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
       for (const [k, v] of Object.entries(r.items)) n.loot.items[k] = (n.loot.items[k] ?? 0) + v;
       n.fx.push({ k: "reward", wave: n.wave, loot: r, ...(ad ? { ad } : {}) }); n.rewarded = n.wave;
     }
-    if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = waveSize(n.wave) + (n.borcK && !isBossWave(n.wave) && n.site.foes.includes("kurt") ? 1 : 0); n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
+    if ((n.breakT -= dt) <= 0) { n.wave++; n.waveLeft = dusmanSayisi(n.durum, waveSize(n.wave)) + (n.borcK && !isBossWave(n.wave) && n.site.foes.includes("kurt") ? 1 : 0); n.waveN = n.waveLeft; n.spawnT = 0; n.breakT = 2; n.fx.push({ k: "wave", n: n.wave, boss: isBossWave(n.wave) });
       for (const b of n.bars) b.hp = Math.min(b.max, b.hp + b.max * 0.5);       // dalga arasında barikatlar onarılır, tuzaklar yeniden kurulur
       for (const q of n.traps) q.armed = true; }
   } else if (n.waveLeft > 0 && (n.spawnT -= dt) <= 0) { spawn(n); n.spawnT = Math.max(0.25, 1.3 - n.wave * 0.04) * (0.6 + n.rng.next() * 0.8); }

@@ -1,6 +1,7 @@
 // Zamanlama ve mini oyun hesapları (DOM yok).
 // Oyuncunun eli ustalaştıkça değil, karakterin becerisi arttıkça "doğru an" genişler:
 // refleksi yüksek karakterde savuşturma penceresi geniştir, ressamın çizgi toleransı büyüktür.
+import { zorluk } from "./zorluk";
 import { _t } from "../i18n";
 import type { GameState } from "./state";
 
@@ -30,7 +31,8 @@ export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[ac
 const lvl = (s: GameState, id: string) => s.attrs[id]?.level ?? 10;
 /** Beceri çarpanı: 10 seviyede 1, her 40 seviyede +1; 0.8 ile 2.5 arası. */
 export function skillEase(s: GameState, attr: string): number {
-  return Math.max(0.8, Math.min(2.5, 1 + (lvl(s, attr) - 10) / 40));
+  // mevsim (engine/zorluk.ts): Yaz'da pencereler geniş, Kış'ta dar
+  return Math.max(0.8, Math.min(2.5, 1 + (lvl(s, attr) - 10) / 40)) * (1 + 2 * zorluk(s).pay);
 }
 export function miniEase(s: GameState, kind: MiniKind): number { return skillEase(s, EASE_ATTR[kind]); }
 

@@ -1,6 +1,7 @@
 // Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md).
 // Kural tek yerde: bütün açlık ve yorgunluk düşüşleri `aciktir` ve `yor` üzerinden geçer; tok olduğun sürece
 // yediğin şeyin türü (atıştırma, öğün, besleyici, ziyafet) bu düşüşleri yavaşlatır ya da hızlandırır. DOM yok.
+import { zorluk } from "./zorluk";
 import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { GAME_ITEMS } from "../content/world";
@@ -61,11 +62,11 @@ export function mideCarpan(s: GameState): { aclik: number; enerji: number } {
 }
 /** Bütün açlık düşüşleri buradan geçer. */
 export function aciktir(s: GameState, x: number) {
-  s.satiety = Math.max(0, s.satiety - Math.max(0, x) * mideCarpan(s).aclik);
+  s.satiety = Math.max(0, s.satiety - Math.max(0, x) * mideCarpan(s).aclik * zorluk(s).aclik);
 }
 /** Bütün enerji harcamaları buradan geçer (eksi değer dinlenmedir, çarpansız). */
 export function yor(s: GameState, x: number) {
-  s.energy = x < 0 ? Math.min(100, s.energy - x) : Math.max(0, s.energy - x * mideCarpan(s).enerji);
+  s.energy = x < 0 ? Math.min(100, s.energy - x) : Math.max(0, s.energy - x * mideCarpan(s).enerji * zorluk(s).aclik);
 }
 
 /** Yiyeceğin tokluk türü: ham yiyecek atıştırmadır; pişmiş yemek kendi türündedir, kötü pişmişse atıştırma. */

@@ -3,6 +3,7 @@
 // Kritik vuruş: silah ustalığı + alışkınlık + türe özel anatomi + gözlem + pozisyon + pusu.
 // Savaştan önce hazırlık: zaman seçimi, başlangıç noktası, keşif, rüzgârı okuma, tuzak, meşale.
 // Her eylem b.events'e olay yazar; arayüz bunları sırayla canlandırır.
+import { zorluk, yenilgiCan } from "./zorluk";
 import { _t, basHarf } from "../i18n";
 import { zorlukOlcek, gucCarpan, suruIsabet, KANAMA, ARKADAN, kanamaPayi, zirhliIsirik } from "./curve";
 import { yaraCarpan } from "./yol";
@@ -244,7 +245,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
   if (plan.readWind && !paid(plan, "readWind")) applyGain(cfg, s, "koku", 0.2, {});
   if (plan.traps.length) applyGain(cfg, s, "el_becerisi", 0.3 * plan.traps.length, {});
   const tiles = m.rows.map(r => [...r].map(c => MAP_CHARS[c] ?? "cayir"));
-  const zk = zorlukOlcek(s);
+  const zk = zorlukOlcek(s) * zorluk(s).can;
   const weather = plan.timing === "aksam" ? sc.weatherEvening : sc.weatherNow;
   const night = plan.timing === "aksam" || hourOf(s) >= 20 || hourOf(s) < 6;
   const hpMax = maxHp(cfg, s);
@@ -748,7 +749,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       const hit = rng.chance(hitChance);
       let dmg = 0;
       if (hit) {
-        const ham = Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1) * (arka ? ARKADAN.hasar : 1));
+        const ham = Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1) * (arka ? ARKADAN.hasar : 1) * zorluk(s).hasar);
         const full = Math.max(1, hayvan ? zirhliIsirik(ham, playerArmor(s)) : ham - playerArmor(s)) - (p.defending ? 1 : 0);
         dmg = Math.max(1, Math.round(full * dm.dmg));
         p.hp = Math.max(0, p.hp - dmg); b.stats.dmgTaken += dmg;
@@ -762,7 +763,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       const a = allies(b).find(x => dist(e.x, e.y, x.x, x.y) === 1);
       if (a) {
         const hit = rng.chance(Math.max(10, d.accuracy - ENEMIES[a.def!].evasion - (blind ? 30 : 0)));
-        const dmg = hit ? rng.int(d.damage[0], d.damage[1]) : 0;
+        const dmg = hit ? Math.max(1, Math.round(rng.int(d.damage[0], d.damage[1]) * zorluk(s).hasar)) : 0;
         if (hit) { a.hp = Math.max(0, a.hp - dmg); out.push(_t`${e.name} ısırdı: ${a.name}, ${dmg} hasar.`); }
         b.events.push({ k: "attack", uid: e.uid, target: a.uid, hit, crit: false, dmg });
         if (a.hp <= 0) { a.fled = true; a.hp = 0; out.push(_t`${a.name} inleyerek savaştan kaçtı.`); b.events.push({ k: "flee", uid: a.uid }); }
@@ -886,7 +887,7 @@ export function finishBattle(cfg: Config, s: GameState, b: Battle): BattleOutcom
   yor(s, 6 - b.stats.moves * 0.5);
   aciktir(s, 6);
   const p = player(b);
-  s.hp = b.phase === "lost" ? 1 : p.hp;
+  s.hp = b.phase === "lost" ? yenilgiCan(s, p.maxHp) : p.hp;
   const W = battleWords(b); const boss = b.units.find(u => u.side === "enemy" && ENEMIES[u.def!]?.scale && u.def !== "kopek");
   const head = b.phase === "won" ? (boss ? _t`${boss.name} düştü.` : _t`${cap(W.pl)} dağıldı.`) : b.phase === "fled" ? _t`Geri çekildin; ${W.pl} hâlâ orada.` : _t("Yaralı hâlde kendini güvenli bir yere zor attın.");
   const text = `${head} ${summarize(cfg, gains, 4)}${ilkGeceKiyas(s, b)}`;

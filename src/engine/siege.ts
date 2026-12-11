@@ -2,6 +2,7 @@
 // Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çek-bırak) ve dolma süreli
 // büyülerle vurursun; yanına gelene yakın dövüşte otomatik vurursun. Dalgalar arasında dinlenirsin.
 // Saf simülasyon: step(dt) zamanı ilerletir; çizim ve dokunma arayüzdedir (DOM yok).
+import { zorluk, yenilgiCan, dusmanSayisi } from "./zorluk";
 import { _t } from "../i18n";
 import { zorlukOlcek, SURU_ISABET, suruIsabet, KANAMA, kanamaPayi, zirhliIsirik } from "./curve";
 import { kaynakGuc, cevreCarpan, atisMana, cevredenMi } from "./kaynak";
@@ -77,11 +78,15 @@ export const guardOf = (s: GameState) => s.pet?.id === "kopek" && s.pet.bond >= 
 export function weaponPower(s: GameState): number { return weaponSet(config, s).dmg; }
 /** Kaç barikat kurabilirsin: iki geçici kazık + atölyede yaptıkların (engine/engineering.ts). */
 export function barricadeBudget(s: GameState): number { return barricadeCount(s); }
+/** Zorluğa göre dalgalardaki düşman sayısı (Güz'de olduğu gibi). */
+function zorlukluDalga(s: GameState, def: SiegeDef): SiegeDef {
+  return { ...def, waves: def.waves.map(w => ({ ...w, foes: w.foes.map(f => ({ ...f, count: dusmanSayisi(s, f.count) })) })) };
+}
 export function createSiege(cfg: Config, s: GameState, def: SiegeDef, seed: number, called: string[] = []): Siege {
   const mh = maxHp(cfg, s);
   if (s.mana < 0) s.mana = maxMana(cfg, s);
   const sg: Siege = {
-    borcK: borcKurtVar(s), zk: zorlukOlcek(s), ag: yeniAg(), cevre: arenaCevre(def.ground, CX, CY), donmus: [], def, echo: [], phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
+    borcK: borcKurtVar(s), zk: zorlukOlcek(s) * zorluk(s).can, ag: yeniAg(), cevre: arenaCevre(def.ground, CX, CY), donmus: [], def: zorlukluDalga(s, def), echo: [], phase: "build", time: 0, wave: 0, hp: Math.max(1, Math.min(mh, s.hp || mh)), maxHp: mh, mana: s.mana, maxMana: maxMana(cfg, s),
     meleeCd: 0, bowCd: 0, helpers: [], budget: def.id === "ogretici" ? kazikSayisi(s) : barricadeBudget(s), civi: civiHasar(s), barricades: [], foes: [], zones: [], arrows: [], queue: [],
     spellCd: {}, seed, nextId: 1, fx: [], waveKills: 0,
     stats: { kills: 0, shots: 0, arrowHits: 0, melee: 0, casts: 0, castMastery: {}, built: 0, dmgTaken: 0, petHits: 0 },
@@ -356,13 +361,13 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
         const d = ENEMIES[f.def]; const dodge = 8 + ((s.attrs.refleks?.level ?? 10) - 10) * 1.2;
         const yanda = f.human ? 0 : sg.foes.filter(o => o !== f && o.hp > 0 && !o.human && Math.hypot(o.x - CX, o.y - CY) <= PLAYER_R + o.r + 1).length;
         // arkadan dalma yok: barikatın kazıkları arkanı korur (altıgen savaşta ağaca ya da kayaya yaslanmak gibi, curve.ts ARKADAN)
-        if (rng.chance(Math.max(15, Math.min(92, d.accuracy - dodge + suruIsabet(yanda))))) { const ham = Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : sg.zk ?? 1)); const dmg = Math.max(1, f.human ? ham - armor(s) : zirhliIsirik(ham, armor(s))); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); if (!f.human) sg.kanama = Math.min(KANAMA.tavan, (sg.kanama ?? 0) + kanamaPayi(armor(s))); }
+        if (rng.chance(Math.max(15, Math.min(92, d.accuracy - dodge + suruIsabet(yanda))))) { const ham = Math.round(rng.int(f.dmg[0], f.dmg[1]) * (f.human ? 1 : (sg.zk ?? 1) / zorluk(s).can) * zorluk(s).hasar); const dmg = Math.max(1, f.human ? ham - armor(s) : zirhliIsirik(ham, armor(s))); sg.hp -= dmg; sg.stats.dmgTaken += dmg; sg.fx.push({ k: "hurt", dmg }); if (!f.human) sg.kanama = Math.min(KANAMA.tavan, (sg.kanama ?? 0) + kanamaPayi(armor(s))); }
         f.atkCd = f.human ? 1.9 : KURT_ISIRIK;
       }
       continue;
     }
     if (pet) {
-      if (f.atkCd <= 0) { if (rng.chance(55)) { const dmg = rng.int(f.dmg[0], f.dmg[1]); pet.hp -= dmg; if (pet.hp <= 0) pet.down = true; } f.atkCd = 1.4; }
+      if (f.atkCd <= 0) { if (rng.chance(55)) { const dmg = Math.max(1, Math.round(rng.int(f.dmg[0], f.dmg[1]) * zorluk(s).hasar)); pet.hp -= dmg; if (pet.hp <= 0) pet.down = true; } f.atkCd = 1.4; }
       continue;
     }
     let mx = dx / L * sp * dt, my = dy / L * sp * dt;
@@ -447,7 +452,7 @@ export function finishSiege(cfg: Config, s: GameState, sg: Siege): { gains: Gain
   const minutes = 30 + sg.wave * 20;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
   yor(s, 8 - sg.wave * 4); aciktir(s, 8);
-  s.hp = sg.phase === "lost" ? 1 : Math.max(1, Math.round(sg.hp));
+  s.hp = sg.phase === "lost" ? yenilgiCan(s, sg.maxHp) : Math.max(1, Math.round(sg.hp));
   s.mana = sg.mana;
   if (s.pet) s.pet.bond = Math.min(100, s.pet.bond + 1 + sg.stats.petHits * 0.3);
   return { gains, minutes, won: sg.phase === "won" };
