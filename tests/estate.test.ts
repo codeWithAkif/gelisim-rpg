@@ -15,6 +15,7 @@ function rich(): GameState {
   const s = newGame(cfg, 8); s.location = "koy_meydani"; s.money = 1000; s.energy = 100;
   Object.assign(s.inventory, { odun: 30, ip: 20, deri: 10, demir_parca: 10 }); s.equipped.bag = "annenin_heybesi"; s.inventory.annenin_heybesi = 1;
   s.rep = { taspinar: { taninirlik: 40, guven: 20 } }; for (const q of ["mesaj", "kurt", "devriye", "agil_gecesi"]) s.quests[q] = { status: "bitti", count: 1 };
+  s.story.reached.push("t_barikat");   // Diyar köyü birlikte savunduktan sonra açılır
   s.trade = { carts: 1, caravans: [], seq: 1, stats: { trips: 10, profitTrips: 8, robbed: 0, profit: 200 } }; s.spellbook = ["a", "b", "c", "d", "e", "f"];
   return s;
 }
@@ -77,6 +78,7 @@ test("maaş ödenmezse sadakat düşer, çok düşünce adam gider; gece uykuda 
 
 test("Diyar Köy dostu olunca açılır; işletme ve görev panosu Karaçam'da (Bölüm 2) gelir", () => {
   const s = newGame(cfg, 8); expect(diyarOpen(s)).toBe(false); expect(venturesOpen(s)).toBe(false);
+  const g = rich(); g.story.reached = []; expect(diyarOpen(g)).toBe(false);   // ün yetse de barikattan önce kapalı
   const r = rich(); expect(diyarOpen(r)).toBe(true); expect(venturesOpen(r)).toBe(false);
   r.story.reached.push("k_varis"); expect(venturesOpen(r)).toBe(true);
   // eski kayıt: önceden kurulmuş işletmesi olan panoyu görmeye devam eder

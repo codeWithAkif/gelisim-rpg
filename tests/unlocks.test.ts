@@ -18,7 +18,9 @@ test("evcil, Diyar, ortaklık ve işletme kendi anlarında açılır", () => {
   s.pet = { id: "kopek", name: "Karabaş", bond: 0 } as typeof s.pet;
   expect(newUnlocks(s).map(u => u.id)).toEqual(["evcil"]);
   s.rep = { taspinar: { taninirlik: 40, guven: 20 } };
-  expect(newUnlocks(s).map(u => u.id)).toEqual(["diyar"]);
+  expect(newUnlocks(s).map(u => u.id)).toEqual([]);   // ün tek başına yetmez: köyü barikatta birlikte savun
+  s.story.reached.push("t_barikat");
+  expect(newUnlocks(s).map(u => u.id)).toEqual(["nobet", "diyar"]);
   s.story.reached.push("k_varis");
   expect(newUnlocks(s).map(u => u.id)).toEqual(["ortaklik", "isletme"]);
 });
@@ -65,6 +67,6 @@ test("eski kayıt: açılışı geçmiş oyuncuda her şey açık kalır, tanıt
 test("Diyar açılmadan ev ve adam satırları görünmez", () => {
   const s = newGame(cfg, 1);
   expect(acts(s, "koy_meydani")).not.toContain("hire");
-  s.rep = { taspinar: { taninirlik: 40, guven: 20 } };
+  s.rep = { taspinar: { taninirlik: 40, guven: 20 } }; s.story.reached.push("t_barikat");
   expect(acts(s, "koy_meydani")).toEqual(expect.arrayContaining(["hire", "house"]));
 });
