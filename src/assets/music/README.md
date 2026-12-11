@@ -10,7 +10,7 @@ Dosya yoksa oyun sessiz kalır; ortam sesleri ve annenin ezgisi dosyasız üreti
 | `muzik_ayazkale` | Ayazkale (kar geçidi, kale) |
 | `muzik_ardic` | Ardıç (başkent, kül mahallesi, saray) |
 | `muzik_<bölge>_gece` | İsteğe bağlı: o bölgede gece; yoksa gündüz parçası çalar |
-| `muzik_savas` | İsteğe bağlı: savaş ve kuşatma sırasında |
+| `muzik_savas` | İsteğe bağlı: savaş ve kuşatma sırasında (şu an yok: savaşta bölge müziği çalar, öyle istendi) |
 | `muzik_olcer` | İsteğe bağlı: Ölçer işi sırasında |
 
 - Biçim: `.ogg` (önerilen, Opus ya da Vorbis), `.opus`, `.mp3` ya da `.m4a`. Örnek: `muzik_taspinar.ogg`.
@@ -27,4 +27,3 @@ Dosya yoksa oyun sessiz kalır; ortam sesleri ve annenin ezgisi dosyasız üreti
 | `muzik_karacam.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Karaçam üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
 | `muzik_ayazkale.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Ayazkale üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
 | `muzik_ardic.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` Ardıç üslubu), iki denemeden ikincisi; sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
-| `muzik_savas.ogg` | Proje sahibi YuE2 ile üretti (`docs/muzik-istekleri.md` savaş üslubu); sözler UVR-MDX-NET Inst HQ3 ile ayrıldı, 13,5 kHz üstü kısıldı, çapraz geçişli döngü, -17 LUFS, Opus 80 kbps | Proje sahibinin kendi üretimi |
