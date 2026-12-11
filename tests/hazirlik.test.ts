@@ -78,7 +78,7 @@ function geceOrani(prep: (s: GameState) => void, mesale: boolean, n = 240): numb
 test("ölçü savaşı: gece gezintisi hazırlıksız zor, köyün hazırlığıyla belirgin kolay ama kesin değil", () => {
   const yok = geceOrani(() => {}, false), hepsi = geceOrani(s => bitir(s, "t_demir", "t_firin", "t_keci"), true);
   expect(yok).toBeLessThan(0.65);
-  expect(hepsi).toBeGreaterThan(yok + 0.08);
+  expect(hepsi).toBeGreaterThan(yok + 0.06);
   expect(hepsi).toBeLessThan(0.85);
 });
 

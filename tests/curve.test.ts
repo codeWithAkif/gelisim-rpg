@@ -44,7 +44,7 @@ import { donAcikMi as donAcik } from "../src/engine/don";
 describe("eğriyi gerçekleştirme", () => {
   it("zorluk görevle artar, G23'ten sonra eski yerler kolaylaşır; mikro güç ve DÖN", () => {
     const a = newGame(cfg, 4); const b = newGame(cfg, 4); b.story.reached.push("k_defter"); const c = newGame(cfg, 4); c.story.reached.push("d_saray");
-    expect(zorlukOlcek(a)).toBeCloseTo(1, 5);   // erken kurtlar baştan tam güçte (ERKEN_ZAYIF = 1)
+    expect(zorlukOlcek(a)).toBeCloseTo(0.7, 5);   // erken zayıflık: ilk görevde düşman canı %70
     expect(zorlukOlcek(b)).toBeGreaterThan(1.1); expect(zorlukOlcek(c, 1)).toBeLessThan(zorlukOlcek(c, 4));
     const m = newGame(cfg, 4); m.story.reached.push("d_varis", "d_kul"); expect(mikroGuc(m)).toBe(3);
     expect(donAcik(a)).toBe(false); a.story.reached.push("e_kendi"); expect(donAcik(a)).toBe(true);

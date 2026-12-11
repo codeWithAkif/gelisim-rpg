@@ -7,7 +7,7 @@ import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
 import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
-import { maxHp } from "../engine/combat";
+import { maxHp, canDusuk } from "../engine/combat";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
 import { QUESTS, CRAFTS, ENEMIES } from "../content/world";
@@ -814,6 +814,7 @@ export function startApp(root: HTMLElement) {
     const bg = document.createElement("div"); bg.className = "modal-bg";
     bg.innerHTML = _t`<div class="modal" role="dialog" aria-modal="true"><p class="hand muted" style="margin:0">${ctx === "yol" ? _t("Yolda") : _t("Karşılaşma")}${isNight(s) ? " · gece" : ""}</p><h2>${esc(title)}</h2>
       <p style="margin:0">Karşında: <b>${esc(who)}</b>.${isNight(s) ? _t` <span class="red">Gece: daha kalabalık, daha tehlikeli; ödülü de fazla.</span>` : ""}</p>
+      ${canDusuk(cfg, s) ? _t`<p class="hand red canuyari" style="margin:0">Canın çok düşük (${s.hp}/${maxHp(cfg, s)}). Yaralı girersen büyük ihtimalle yenilirsin: önce yemek ye, uyu ya da şifacıya git.</p>` : ""}
       ${callHtml}
       <h3 style="margin:4px 0 0">Nasıl karşılayacaksın?</h3>
       <div class="choices modes">${opts.map(o => `<button class="choice" data-m="${o.id}" ${o.ok ? "" : "disabled"}><b>${esc(o.name)}</b><span>${esc(o.desc)}</span><span class="muted tiny">${esc(o.reason ?? o.outcome)}</span></button>`).join("")}</div>

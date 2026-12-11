@@ -211,6 +211,9 @@ export function enemies(b: Battle) { return b.units.filter(u => u.side === "enem
 export function unitAt(b: Battle, x: number, y: number) { return b.units.find(u => u.hp > 0 && !u.fled && u.x === x && u.y === y); }
 export function unitById(b: Battle, uid: string) { return b.units.find(u => u.uid === uid); }
 
+/** Savaşa girmeden uyarı: can bu oranın altındaysa yol seçme ekranı "önce dinlen" der (yaralı giren büyük ihtimalle yenilir; Güz ve Kış'ta yenilgi canı 1'e indirir). */
+export const CAN_UYARI = 0.5;
+export const canDusuk = (cfg: Config, s: GameState) => s.hp < maxHp(cfg, s) * CAN_UYARI;
 export function maxHp(cfg: Config, s: GameState): number {
   return Math.round((28 + effectiveAttr(cfg, s, "kardiyo") * 0.3 + effectiveAttr(cfg, s, "core") * 0.2 + effectiveAttr(cfg, s, "agri") * 0.15) * gucCarpan(cfg, s) * yaraCarpan(s));   // yolda yenilince yara (engine/yol.ts): dört sahne aynı
 }
