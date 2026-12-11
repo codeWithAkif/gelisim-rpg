@@ -16,6 +16,7 @@ import { synthSpells, type Fx } from "../content/synthesis";
 import { hasRelic } from "./relics";
 import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc, type Parca } from "./onuncu";
 import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN, TUR_HASAR, ITME_HEX } from "./spellfx";
+import { yor } from "./yemek";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
 export const SPELL_FX: Record<string, Fx> = {
@@ -132,7 +133,7 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
   const rng = new Rng(b.seed); const fx = SPELL_FX[sp.id] ?? {};
   p.acted = true; if ((sp.castTime ?? 1) > 2) p.moveLeft = 0;
   b.stats.casts++; if (sp.mastery) b.stats.castMastery[sp.mastery] = (b.stats.castMastery[sp.mastery] ?? 0) + 1;
-  s.energy = Math.max(0, s.energy - 3);
+  yor(s, 3);
   let text: string;
   const hits: { uid: string; dmg: number }[] = [];
   const from: XY = [p.x, p.y];

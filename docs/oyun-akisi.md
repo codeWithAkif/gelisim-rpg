@@ -29,6 +29,7 @@
    ✨ Yeni sayfa: Harabeler
    🎁 Teslim: Soğuyan fırın (Taşpınar meydanı)
    📖 Soğuyan fırın  (sahne: t_firin)
+   ✨ Yeni sayfa: Mutfak
 • Fırının kapısı  [Taşpınar meydanı, savaş]
 • Donan oluk  [Dere kenarı, mini oyun]
    📖 Donan oluk  (sahne: t_degirmen)

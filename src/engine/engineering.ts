@@ -8,6 +8,7 @@ import { applyGain, type GainReport } from "./progression";
 import { freeCount, removeItem, addItem } from "./inventory";
 import { STRUCTURES, structure, type StructureDef } from "../content/engineering";
 import { tahtaKazik } from "./hazirlik";
+import { aciktir, yor } from "./yemek";
 
 export { STRUCTURES, structure };
 export const REFUND = 0.8;
@@ -40,7 +41,7 @@ export function build(cfg: Config, s: GameState, id: string): { ok: boolean; rea
   const d = structure(id)!;
   for (const [m, n] of Object.entries(d.cost)) removeItem(s, m, n);
   const y = (s.yapi ??= {}); y[id] ??= { n: 0, lv: 0 }; y[id].n++; if (!y[id].lv) y[id].lv = 1;
-  s.minute = Math.min(DAY_MINUTES, s.minute + d.minutes); s.energy = Math.max(0, s.energy - d.energy); s.satiety = Math.max(0, s.satiety - 3);
+  s.minute = Math.min(DAY_MINUTES, s.minute + d.minutes); yor(s, d.energy); aciktir(s, 3);
   const gains: GainReport = {};
   applyGain(cfg, s, "el_becerisi", 0.5 + d.cost.demir_parca * 0.1, gains); applyGain(cfg, s, "taktik", 0.2, gains); applyGain(cfg, s, "odak", 0.1, gains);
   log(s, _t`${d.name} yaptın (${y[id].n} adet).`, "info");
@@ -64,7 +65,7 @@ export function upgrade(cfg: Config, s: GameState, id: string): { ok: boolean; r
   const c = canUpgrade(cfg, s, id); if (!c.ok) return c;
   const need = upgradeNeed(s, id)!;
   for (const [m, n] of Object.entries(need.cost)) if (n > 0) removeItem(s, m, n);
-  s.yapi![id].lv = need.lv + 1; s.minute = Math.min(DAY_MINUTES, s.minute + 60); s.energy = Math.max(0, s.energy - 5);
+  s.yapi![id].lv = need.lv + 1; s.minute = Math.min(DAY_MINUTES, s.minute + 60); yor(s, 5);
   const gains: GainReport = {}; applyGain(cfg, s, "el_becerisi", 0.4, gains); applyGain(cfg, s, "analiz", 0.3, gains); applyGain(cfg, s, "taktik", 0.2, gains);
   log(s, _t`${structure(id)!.name} geliştirildi: seviye ${need.lv + 1}.`, "info");
   return { ok: true, gains };
@@ -79,7 +80,7 @@ export function dismantle(cfg: Config, s: GameState, id: string): { ok: boolean;
   const d = structure(id); if (!d || owned(s, id) < 1) return { ok: false, reason: _t("Sökecek bir şey yok") };
   s.yapi![id].n--; const back = refundOf(d); let lost = 0;
   for (const [m, n] of Object.entries(back)) lost += addItem(cfg, s, m, n);
-  s.minute = Math.min(DAY_MINUTES, s.minute + 20); s.energy = Math.max(0, s.energy - 2);
+  s.minute = Math.min(DAY_MINUTES, s.minute + 20); yor(s, 2);
   log(s, _t`${d.name} söktün.`, "info");
   return { ok: true, back, lost };
 }

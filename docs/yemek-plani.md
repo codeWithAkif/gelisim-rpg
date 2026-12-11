@@ -108,18 +108,24 @@ Tarifleri köylüler öğretir (kısa görevler ve sahneler):
 
 Öğrenilen tarif Defter'deki yeni **Tarifler** sayfasına annenin defteri gibi el yazısıyla yazılır. Eksik malzemenin nerede bulunduğu da orada yazar.
 
-## 6. Yemek yapma mini oyunu
+## 6. Yemek yapma mini oyunu (yapıldı)
 
-Dört kısa adım, toplam 30–60 saniye. Her tarif kendi adımlarını seçer:
+Mini oyun tarifin **gerçek adımlarını** sırayla oynatır; her tarif `content/yemek.ts` içinde kendi adım listesini taşır (bazlama: yoğur → aç → çevir; ayran aşı: buğdayı haşla → sırayla kat → hep aynı yöne karıştır). Puanlar `engine/yemek-oyun.ts`'te (testli), çizim `ui/mutfak-view.ts`'te. Sekiz hareket var:
 
-1. **Hazırla:** soğanı, eti, otu doğra. Bıçak çizgisi gelir, ritimle dokunursun; çok hızlı ya da düzensiz doğrarsan parçalar bozulur.
-2. **Ekle:** malzemeleri doğru sırayla kazana at. Önce yağ, sonra soğan, sonra salça… Yanlış sıra puan düşürür; defterdeki tarif sırayı gösterir.
-3. **Karıştır:** parmakla kazanın içinde daire çiz. Yavaş kalırsan dibi tutar, hızlı karıştırırsan taşar. Yayla çorbası gibi kesilen yemeklerde hep aynı yöne karıştırmak gerekir.
-4. **Pişir:** ateşi ayarla. Bir ısı çubuğunu doğru aralıkta tut (köz, orta, harlı); odun ekle ya da ateşi kıs. Zaman dolunca kapağı aç: çiğ, iyi, tam kıvamında ya da yanık.
+| Adım | Ne yapılır | Puan |
+|---|---|---|
+| doğra | bıçak tahtada kayar; kesik çizginin üstündeyken dokun | işarete uzaklık, eğri kesik kırpar |
+| yoğur | hamura bastırıp aşağı it | itiş sayısı; dokunur gibi kısa itiş "yapıştı" |
+| aç | oklavayı sağa sola yuvarla, yufka çizgiye varınca "Tamam" | hedef çapa yakınlık; fazlası yırtar |
+| ekle | malzemeleri tarifin sırasıyla kaba at (sıra başta görünür, sonra silinir) | yanlış dokunuş kırpar |
+| kavur | tavada parçaları çevir; dokunulmayan parça yanar | kızaran eksi yanan |
+| karıştır | kazanda daire çiz; hız yeşil aralıkta | aralıkta geçen süre; tek yönlü yemekte (ayran aşı) yön değişimi keser |
+| kaynat | basılı tut: ateş harlanır, bırak: kısılır | ibrenin yeşilde kaldığı süre (tarife göre köz, orta, harlı) |
+| çevir | sacda hamur altın rengine dönünce dokun | her yüzün rengi; çiğ ve yanık düşer |
 
-Sonuç dört kalitedir: **yanık / çiğ** (atıştırma sayılır), **olmuş**, **lezzetli**, **tam kıvamında**. Kalite tok tutma süresini ve besin etkisini değiştirir. Aynı tarifi çok yaptıkça bir "aşçılık" becerisi gelişir ve mini oyun kolaylaşır.
+Sonuç: **yanık** (<%25, yarım porsiyon, atıştırma sayılır), **olmuş**, **lezzetli**, **tam kıvamında**. Kalite tok tutma süresini ve besini değiştirir. Aynı tarifi yaptıkça el alışır: pencereler genişler, puan biraz yükselir.
 
-Görsel yön: defter dili korunur; kazan, sac ve alev titrek çizgiyle çizilir. Sesler: kaynayan kazan, cızırdayan tava, odun çıtırtısı (efekt dosyası olarak eklenir).
+Sadeleştirilenler: tarifler görevle değil yer kartındaki "Tarif öğren" ile öğrenilir; Tarifler sayfası Defter yerine Çanta › Mutfak'tadır; azık torbası, "içi ısınmış" soğuk etkisi ve keşkek imece sahnesi sonraya kaldı.
 
 ## 7. Dengeye dokunan yerler
 

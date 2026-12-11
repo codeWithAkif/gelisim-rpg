@@ -27,6 +27,8 @@ export const UNLOCKS: Unlock[] = [
     text: _t("Zehra her otun adını biliyor. Gittiğim yerde etrafı ararsam ot, hayvan, eski eşya bulurum; bulduklarım Defter'deki Koleksiyon sayfasına yazılır. Yer kartında: Etrafı ara.") },
   { id: "harabe", kademe: true, title: _t("Harabeler"), when: s => yapildi("t_firin")(s) || vardi("t_firin")(s),   // koruda dal keserken görülür; Fadime'ye dönmek beklenmez
     text: _t("Koruda dal toplarken yıkık bir avcı kulübesi gördüm. Harabelerde sandıklar var, bekçiler de. Koru'nun kartında: Harabeyi ara.") },
+  { id: "mutfak", kademe: true, title: _t("Mutfak"), when: vardi("t_firin"),
+    text: _t("Fadime bazlama yapmayı öğretecek. Öğün vaktinde pişmiş yemek uzun tok tutar; ayaküstü atıştırırsam çabuk acıkır, çabuk yorulurum. Çanta'da Mutfak sayfası.") },
   { id: "istek", kademe: true, title: _t("Küçük istekler"), when: vardi("t_degirmen"),
     text: _t("Köylüler artık benden küçük şeyler istiyor: bir tutam ot, bir parça peynir. Her sabah yenilenir; getirirsem bakır ve güven kazanırım. Defter'deki Görevler sayfasında.") },
   { id: "elisi", kademe: true, title: _t("El işi"), when: vardi("t_demir"),

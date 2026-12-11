@@ -12,6 +12,7 @@ import { PLACES, ROADS, NPC_PLACE } from "../content/map";
 import { QUESTS, NPCS } from "../content/world";
 import { grantRelic, hasRelic } from "./relics";
 import type { Relic } from "../content/relics";
+import { aciktir, yor } from "./yemek";
 
 /* ---------- gezdikçe açılan harita ---------- */
 /** Bir yere varınca o yer ve yolla bağlı komşuları haritada belirir. */
@@ -71,7 +72,7 @@ export function findChance(s: GameState, sense: string): number {
 export function beginSearch(s: GameState): { ok: boolean; reason?: string; targets: Find[] } {
   const can = canSearch(s); if (!can.ok) return { ok: false, reason: can.reason, targets: [] };
   const t = todaySearch(s); t.tries[s.location] = (t.tries[s.location] ?? 0) + 1;
-  s.minute = Math.min(DAY_MINUTES, s.minute + SEARCH_MINUTES); s.energy = Math.max(0, s.energy - 3); s.satiety = Math.max(0, s.satiety - 1);
+  s.minute = Math.min(DAY_MINUTES, s.minute + SEARCH_MINUTES); yor(s, 3); aciktir(s, 1);
   const night = isNight(s); const rng = new Rng((s.seed * 37 + s.day * 577 + Math.round(s.minute) * 11) | 0);
   const pool = FINDS[s.location].filter(f => f.night === undefined || f.night === night);
   const n = Math.min(searchInfo(s).left, 3); const out: Find[] = []; const left = [...pool];
@@ -123,7 +124,7 @@ export function searchHere(cfg: Config, s: GameState): SearchResult {
   const can = canSearch(s); if (!can.ok) return { ok: false, reason: can.reason, gains, text: can.reason ?? "" };
   const t = todaySearch(s); const rng = new Rng((s.seed * 31 + s.day * 977 + Math.round(s.minute) * 13) | 0);
   t.tries[s.location] = (t.tries[s.location] ?? 0) + 1;
-  s.minute = Math.min(DAY_MINUTES, s.minute + SEARCH_MINUTES); s.energy = Math.max(0, s.energy - 3); s.satiety = Math.max(0, s.satiety - 1);
+  s.minute = Math.min(DAY_MINUTES, s.minute + SEARCH_MINUTES); yor(s, 3); aciktir(s, 1);
   const night = isNight(s);
   const pool = FINDS[s.location].filter(f => f.night === undefined || f.night === night);
   // önce ne çıkacağı, sonra fark edip etmediğin

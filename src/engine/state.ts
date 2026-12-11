@@ -81,6 +81,8 @@ export interface GameState {
   ledger?: { day: number; text: string; amount: number }[];         // hesap defteri
   trade?: import("./trade").TradeState;           // kervan ticareti: arabalar, yoldaki kervanlar (engine/trade.ts)
   feast?: number;
+  mide?: import("./yemek").Mide;               // son yenen şeyin türü ve ne zamana dek tok tutacağı (engine/yemek.ts)
+  mutfak?: import("./yemek").Mutfak;           // bilinen tarifler, pişmiş yemeklerin tazeliği, kamp ateşi
   besin?: { day: number } & import("./besin").Besin;   // bugün yenen besleyici yiyecekler (engine/besin.ts)
   yol?: import("./yol").YolHafiza;              // yolda yapılan seçimlerin hatırası ve bedeli (engine/yol.ts)
   usta?: number;                               // Kemal'in usta işi kademesi (engine/usta.ts)

@@ -36,6 +36,7 @@ import { sfx, buzz, buyuSesi, atisSesi, kalp } from "./feel";
 import { ekranYon } from "../engine/ses";
 import { quad, drawQuad, walkFrame, bowFrame, gait } from "./anim";
 import { chain, chainFx, skyFx, skyBolt, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
+import { yor } from "../engine/yemek";
 
 const imgCache = new Map<string, HTMLImageElement | null>();
 const img = (key: string) => { if (!imgCache.has(key)) { const u = artUrl(key); imgCache.set(key, u ? Object.assign(new Image(), { src: u }) : null); } const i = imgCache.get(key)!; return i && i.complete && i.naturalWidth ? i : null; };
@@ -68,7 +69,7 @@ function openNobetHubInner(cfg: Config, s: GameState, place: string, persist: ()
 export function openNobet(cfg: Config, s: GameState, place: string, persist: () => void, onEnd: (r: NobetResult) => void) {
   const site = nobetSite(place)!;
   const n: Nobet = createNobet(cfg, s, site, (s.seed * 31 + s.day * 977 + Math.floor(s.minute)) | 0);
-  s.energy = Math.max(0, s.energy - 10); persist();
+  yor(s, 10); persist();
   if (import.meta.env.DEV) (window as unknown as { __nobet?: Nobet }).__nobet = n;   // yalnız geliştirmede: tarayıcı denemeleri için
   const el = document.createElement("div"); el.className = "siege nobet"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Nöbet"));
   el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="nb-waves" id="nbWaves"></div><button class="btn small" data-c="call" id="nbCall" title="Sıradaki dalgayı hemen çağır" hidden>⏭</button><button class="btn small" data-c="speed">1x</button></div>

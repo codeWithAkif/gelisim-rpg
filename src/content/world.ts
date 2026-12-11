@@ -13,6 +13,8 @@ export interface GameItem {
   armor?: number;         // zırh: hasar azaltma
   satiety?: number;       // yiyecek: tokluk
   besin?: Besin;          // yiyecek: besleyicilik (gece gelişimi besler; engine/besin.ts)
+  tur?: import("./yemek").Tokluk;   // yiyecek: ne kadar tok tutar (engine/yemek.ts); yoksa atıştırma
+  dayanim?: number;       // pişmiş yemek: kaç gün bozulmaz
   heal?: number;          // yara bakımı: iyileştirdiği can
   critBonus?: number;
   capacity?: number;      // çanta: göz sayısı

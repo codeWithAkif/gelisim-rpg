@@ -23,6 +23,7 @@ import { hazirlikVar, hazirliklar } from "./hazirlik";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 import "../content/estate";
 import { ENEMIES, GAME_ITEMS, MAP_CHARS, TERRAIN, CONFIG_WEAPON_DAMAGE, CONFIG_ARMOR, WOLF_WORDS, type Terrain, type WeakPoint, type FoeWords } from "../content/world";
+import { aciktir, yor } from "./yemek";
 
 export type Weather = "acik" | "yagmur" | "sis";
 export type XY = [number, number];
@@ -145,7 +146,7 @@ export function doPrep(cfg: Config, s: GameState, questId: string, what: "scout"
   const today = s.prep[questId]?.day === s.day ? s.prep[questId] : { day: s.day };
   if (today[what]) return;
   today[what] = true; s.prep[questId] = today;
-  if (what === "scout") { if (s.pet?.id !== "sahin" && !scoutFree(s)) { s.minute = Math.min(DAY_MINUTES, s.minute + 30); s.energy = Math.max(0, s.energy - 4); } applyGain(cfg, s, "analiz", 0.3, {}); applyGain(cfg, s, "mekansal", 0.2, {}); }
+  if (what === "scout") { if (s.pet?.id !== "sahin" && !scoutFree(s)) { s.minute = Math.min(DAY_MINUTES, s.minute + 30); yor(s, 4); } applyGain(cfg, s, "analiz", 0.3, {}); applyGain(cfg, s, "mekansal", 0.2, {}); }
   else { if (!(s.pet?.id === "sahin" && (s.pet.bond ?? 0) >= 30)) s.minute = Math.min(DAY_MINUTES, s.minute + 10); applyGain(cfg, s, "koku", 0.2, {}); }
 }
 export function prepDone(s: GameState, questId: string): { scout: boolean; readWind: boolean } {
@@ -238,7 +239,7 @@ export function createBattle(cfg: Config, s: GameState, mapId: string, enemyIds:
   sc ??= { mapId, enemies: enemyIds, weatherNow: rollWeather(rng), weatherEvening: "acik", wind: { dir: rng.int(0, 5), strength: rng.int(0, 2) }, seed };
   const cost = planCost(s, plan);
   s.minute = Math.min(DAY_MINUTES - 20, s.minute + cost.minutes);
-  s.energy = Math.max(0, s.energy - cost.energy); s.money -= cost.money;
+  yor(s, cost.energy); s.money -= cost.money;
   if (plan.scout && !paid(plan, "scout")) { applyGain(cfg, s, "analiz", 0.3, {}); applyGain(cfg, s, "mekansal", 0.2, {}); }
   if (plan.readWind && !paid(plan, "readWind")) applyGain(cfg, s, "koku", 0.2, {});
   if (plan.traps.length) applyGain(cfg, s, "el_becerisi", 0.3 * plan.traps.length, {});
@@ -439,7 +440,7 @@ export function playerAttack(cfg: Config, s: GameState, b: Battle, target: Unit,
   const tm = attackTimingMods(timing);
   pv.hit = Math.max(5, Math.min(97, pv.hit + tm.hit)); pv.crit = Math.max(0, Math.min(90, pv.crit + tm.crit));
   b.stats.attacks++; p.acted = true; p.moveLeft = 0;
-  s.energy = Math.max(0, s.energy - (stance === "guclu" ? 8 : 4));
+  yor(s, (stance === "guclu" ? 8 : 4));
   const w = s.equipped.weapon; if (w) s.familiarity[w] = Math.min(100, (s.familiarity[w] ?? 0) + 0.8);
   if (pv.ambush) b.stats.ambushes++;
   let res: AttackResult;
@@ -491,7 +492,7 @@ export function playerPush(cfg: Config, s: GameState, b: Battle, target: Unit, q
   const p = player(b);
   if (b.phase !== "player" || p.acted || dist(p.x, p.y, target.x, target.y) !== 1) return null;
   const rng = new Rng(b.seed); const chance = Math.max(5, Math.min(95, pushChance(cfg, s, b, target) + (quality === undefined ? 0 : (quality - 0.5) * 30))); const pt = pushTarget(b, target);
-  p.acted = true; p.moveLeft = 0; s.energy = Math.max(0, s.energy - 6); b.stats.pushes++;
+  p.acted = true; p.moveLeft = 0; yor(s, 6); b.stats.pushes++;
   const from: XY = [target.x, target.y];
   let text: string;
   if (pt.blocked || !rng.chance(chance)) {
@@ -829,7 +830,7 @@ export function playerShoot(cfg: Config, s: GameState, b: Battle, target: Unit, 
   const pv = previewShot(cfg, s, b, target); if (!pv.ok || b.phase !== "player") return null;
   const p = player(b); const rng = new Rng(b.seed); const tm = attackTimingMods(quality);
   p.acted = true; p.moveLeft = 0; s.inventory.ok -= 1; if (!s.inventory.ok) delete s.inventory.ok;
-  s.energy = Math.max(0, s.energy - 3); b.stats.shots = (b.stats.shots ?? 0) + 1;
+  yor(s, 3); b.stats.shots = (b.stats.shots ?? 0) + 1;
   const hitP = quality === undefined ? pv.hit : quality <= 0 ? 0 : Math.min(97, pv.hit * 0.4 + 60 * quality + tm.hit);
   const hit = rng.chance(hitP); const crit = hit && rng.chance(pv.crit + tm.crit);
   let dmg = 0;
@@ -882,8 +883,8 @@ export function finishBattle(cfg: Config, s: GameState, b: Battle): BattleOutcom
   if (b.phase === "won" && b.stats.casts > 0) s.story.flags.buyuluZafer = (s.story.flags.buyuluZafer ?? 0) + 1;
   const minutes = 20 + b.turn * 3;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, s.energy - 6 - b.stats.moves * 0.5);
-  s.satiety = Math.max(0, s.satiety - 6);
+  yor(s, 6 - b.stats.moves * 0.5);
+  aciktir(s, 6);
   const p = player(b);
   s.hp = b.phase === "lost" ? 1 : p.hp;
   const W = battleWords(b); const boss = b.units.find(u => u.side === "enemy" && ENEMIES[u.def!]?.scale && u.def !== "kopek");

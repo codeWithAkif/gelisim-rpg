@@ -13,6 +13,7 @@ import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 import { diziOf, type GorevSetId } from "../content/gorev-setleri";
 import { isinHazirligi } from "./hazirlik";
+import { aciktir, yor } from "./yemek";
 
 export function npc(id: string) { return NPCS.find(n => n.id === id)!; }
 
@@ -119,10 +120,10 @@ export function walkQuest(cfg: Config, s: GameState, id: string, puan?: number):
   if (def.night) {
     const startAt = Math.max(s.minute, NIGHT_START + 180);
     if (DAY_MINUTES - startAt < def.minutes) return { error: _t("Bu gece için çok geç; yarın akşam gel") };
-    s.satiety = Math.max(0, s.satiety - (startAt - s.minute) / 60 * 3); s.minute = startAt;
+    aciktir(s, (startAt - s.minute) / 60 * 3); s.minute = startAt;
   }
   if (DAY_MINUTES - s.minute < def.minutes) return { error: _t("Bugün buna vakit yok") };
-  s.minute += def.minutes; s.energy = Math.max(0, s.energy - isEnerji(def)); s.satiety = Math.max(0, s.satiety - 3);
+  s.minute += def.minutes; yor(s, isEnerji(def)); aciktir(s, 3);
   return completeQuest(cfg, s, id, undefined, puan);
 }
 

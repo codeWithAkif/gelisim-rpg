@@ -6,7 +6,7 @@ import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
-import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport } from "../engine/quests";
+import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
 import { maxHp } from "../engine/combat";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
@@ -90,6 +90,9 @@ import { ahitGorunus } from "./spell-paint";
 import { tamamTurler } from "../engine/ahit";
 import { CHAPTERS } from "../content/story";
 import { crossedThresholds } from "../engine/thresholds";
+import { yor, ye, TOKLUK, tarifOgren, kampKur, pisirebilir, pisir, elAliskanligi } from "../engine/yemek";
+import { TARIFLER, KAMP } from "../content/yemek";
+import { playYemek } from "./mutfak-view";
 
 // "calis" alt çubukta yok: Harita'daki yer kartından açılır, geri düğmesiyle haritaya döner.
 type Tab = "defter" | "vucut" | "canta" | "harita" | "calis" | "diyar";
@@ -436,7 +439,16 @@ export function startApp(root: HTMLElement) {
       }
       case "pick": ui.sel = ui.sel === id ? undefined : id; render(); break;
       case "heal": { const r = useHeal(cfg, s, id); if (!r.ok) { toast(r.reason ?? ""); break; } sfx("good"); toast(_t`${itemInfo(cfg, id).name}: +${r.healed} can${r.gains && r.gains.ilk_yardim ? _t(" · ilk yardım gelişti") : ""}`); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); break; }
-      case "eat": { const it = itemInfo(cfg, id); if (eat(s, id, it.satiety ?? 20)) { const b = bugunBesin(s); toast(GAME_ITEMS[id]?.besin && b ? _t`${it.name} yedin. Tokluk +${it.satiety}. Bu gece gelişimin artacak: ${b}.` : _t`${it.name} yedin. Tokluk +${it.satiety}.`); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); } break; }
+      case "eat": { const it = itemInfo(cfg, id); const r = ye(s, id); if (r) { const b = bugunBesin(s); const sa = Math.round(r.dakika / 60 * 2) / 2;
+        const tok = r.tur === "atistirma" ? _t`Atıştırdın; ${sa} saat tok tutar.` : _t`${TOKLUK[r.tur].ad}: ${sa} saat tok tutar, enerjin yavaş biter.`;
+        toast(`${_t`${it.name} yedin.`} ${tok}${r.dusuruldu ? _t(" (Öğün vakti değil.)") : ""}${GAME_ITEMS[id]?.besin && b ? _t` Bu gece gelişimin artacak: ${b}.` : ""}`); sfx("bite"); if (!s.inventory[id]) ui.sel = undefined; persist(); render(); } break; }
+      case "tarif": { const t = TARIFLER.find(x => x.id === id); if (!t || !tarifOgren(s, id)) { sfx("bad"); break; } sfx("good"); persist(); render();
+        modal(_t`<p class="hand muted" style="margin:0">Yeni tarif · ${esc(npc(t.ogretir).name)}</p><h2>${esc(t.ad)}</h2><p class="hand blue">${esc(t.not)}</p><ol class="tiny">${t.adimlar.map(a => `<li>${esc(a.ne)}</li>`).join("")}</ol><p class="tiny muted">Çanta › Mutfak'ta pişirirsin.</p>`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }, { label: _t("Mutfağa git"), fn: () => { tab = "canta"; ui.bagPage = "mutfak"; render(false); } }]); break; }
+      case "mutfak": tab = "canta"; ui.bagPage = "mutfak"; render(false); break;
+      case "kamp": { const r = kampKur(s); sfx(r.ok ? "fire" : "bad"); toast(r.ok ? _t`Taşları dizdin, ateşi yaktın. ${KAMP.yanar / 60} saat yanar.` : r.reason ?? ""); persist(); render(); break; }
+      case "pisir": { const t = TARIFLER.find(x => x.id === id); const c = pisirebilir(s, id); if (!t || !c.ok) { sfx("bad"); toast(c.reason ?? ""); break; }
+        void playYemek(t, elAliskanligi(s, id)).then(puan => { if (puan < 0) return; const r = pisir(s, id, puan); if ("error" in r) { toast(r.error); return; } persist(); render();
+          modal(_t`<p class="hand muted" style="margin:0">Mutfak · ${esc(t.ad)}</p><h2>${r.adet} ${esc(itemInfo(cfg, r.yemek).name)}</h2><p>Yemeğin ${r.ad} oldu.${r.adet < t.porsiyon ? _t(" Dibi tuttu, yarısı kurtuldu.") : ""}</p><p class="tiny muted">Pişmiş yemek ${GAME_ITEMS[r.yemek]?.dayanim ?? 1} gün dayanır. Öğün vaktinde ye.</p>`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]); }); break; }
       case "buy": { const r = buy(cfg, s, id); sfx(r.ok ? "coin" : "bad"); toast(r.ok ? _t`${itemInfo(cfg, id).name} aldın.` : r.reason ?? ""); persist(); render(); break; }
       case "drop": { if (drop(cfg, s, id)) { toast(_t`${itemInfo(cfg, id).name} bırakıldı.`); ui.sel = undefined; persist(); render(); } break; }
       case "unequip": { const r = unequip(cfg, s, id as GearSlot); toast(r.ok ? _t("Çıkardın; çantana koydun.") : r.reason ?? ""); ui.sel = undefined; persist(); render(); break; }
@@ -604,7 +616,7 @@ export function startApp(root: HTMLElement) {
   /** Haydut yatağına baskın: kazanırsan yatak bir hafta boş, yanındaki kervan yolları sakin. */
   function doBaskin(id: string) {
     const c = baskinYapilir(s, id); if (!c.ok) { toast(c.reason ?? ""); return; }
-    const k = kamp(id)!; s.energy = Math.max(0, s.energy - BASKIN_ENERJI); s.minute = Math.min(DAY_MINUTES, s.minute + BASKIN_DAKIKA); persist();
+    const k = kamp(id)!; yor(s, BASKIN_ENERJI); s.minute = Math.min(DAY_MINUTES, s.minute + BASKIN_DAKIKA); persist();
     const foes = kampDusman(s, id, isNight(s));
     // temiz baskın (engine/encounter.ts BASARI): başlarken can kaydedilir, görev savaşlarıyla aynı kural
     const hp0 = s.hp || maxHp(cfg, s);
@@ -627,7 +639,7 @@ export function startApp(root: HTMLElement) {
   function doHunt(placeId: string) {
     const h = HUNTS[placeId]; if (!h || placeId !== s.location || s.journey) return;
     if (s.energy < HUNT_MIN_ENERGY) { toast(_t("Dinç değilsin; önce dinlen.")); return; }
-    s.energy = Math.max(0, s.energy - HUNT_ENERGY); s.minute = Math.min(DAY_MINUTES, s.minute + HUNT_MINUTES); persist();
+    yor(s, HUNT_ENERGY); s.minute = Math.min(DAY_MINUTES, s.minute + HUNT_MINUTES); persist();
     const foes = rollFoes(s, h.foes, "av" + s.day + Math.floor(s.minute)); const night = isNight(s);
     const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : _t` ${night ? _t("İki") : _t("Bir")} deri yüzdün.`) : "";
     const endModal = (head: string, text: string, gains: Record<string, number>) => { persist(); render(); modal(`<h2>${esc(head)}</h2><p class="lede">${esc(text)}</p>${gainList(cfg, gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]); };

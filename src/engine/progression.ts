@@ -10,6 +10,7 @@ import type { Config } from "./config";
 import { type GameState, DAY_MINUTES, log, minutesLeft, repOf } from "./state";
 import { teacherOf, GAME_ITEMS } from "../content/world";
 import { maxMana } from "./derived";
+import { aciktir, yor, ye, bozulmaGunu } from "./yemek";
 
 /** Fiziksel kategori kazançları uykuda işlenir. */
 export const DEFERRED_CATEGORIES = new Set(["fiziksel"]);
@@ -72,8 +73,8 @@ export function doActivity(cfg: Config, s: GameState, actId: string, mult = 1): 
   for (const g of act.gains) applyGain(cfg, s, g.attribute, g.w * eff, report);
   const minutes = act.duration ?? 60, energy = act.fatigue ?? 0;
   s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
-  s.energy = Math.max(0, Math.min(100, s.energy - energy));
-  s.satiety = Math.max(0, s.satiety - minutes / 60 * 4 - Math.max(0, energy) * 0.3);
+  yor(s, energy);
+  aciktir(s, minutes / 60 * 4 - Math.max(0, energy) * 0.3);
   s.money -= chk.fee;
   log(s, `${act.name}: ${summarize(cfg, report)}`, "gain");
   return { gains: report, minutes, energy, tired, fee: chk.fee };
@@ -119,8 +120,9 @@ export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   const energy = Math.round((s.satiety >= 40 ? 100 : s.satiety >= 15 ? 85 : 65) * (0.55 + 0.45 * quality));
   s.energy = energy;
   s.mana = maxMana(cfg, s);
-  s.satiety = Math.max(0, s.satiety - 30);
+  aciktir(s, 30);
   s.day += 1; s.minute = 0;
+  const bozulan = bozulmaGunu(s); if (bozulan.length) log(s, _t`Bozuldu: ${bozulan.join(", ")}.`, "warn");
   s.nightGains = { day: s.day, gains: applied };
   const parts = summarize(cfg, applied);
   log(s, recovery < 0.75 && quality >= 1 ? _t`Aç uyudun; kasların yarım dinlendi. ${parts}` : _t`İyi uyudun. Gece işlenen: ${parts}`, recovery < 1 ? "warn" : "gain");
@@ -136,11 +138,5 @@ export function sinceStart(cfg: Config, s: GameState, limit = 3): { id: string; 
     .filter(x => x.gain >= 0.05).sort((a, b) => b.gain - a.gain).slice(0, limit);
 }
 
-export function eat(s: GameState, itemId: string, satiety: number) {
-  if (!s.inventory[itemId]) return false;
-  s.inventory[itemId] -= 1; if (s.inventory[itemId] <= 0) delete s.inventory[itemId];
-  s.satiety = Math.min(100, s.satiety + satiety);
-  besinEkle(s, GAME_ITEMS[itemId]?.besin);
-  s.minute = Math.min(DAY_MINUTES, s.minute + 15);
-  return true;
-}
+/** Eski yol: bir yiyecek ye (kural engine/yemek.ts ye: öğün, tok tutma süresi). */
+export function eat(s: GameState, itemId: string, _satiety?: number) { return ye(s, itemId) !== null; }

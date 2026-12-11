@@ -11,6 +11,7 @@ import { Rng } from "./rng";
 import { ROADS } from "../content/map";
 import { TRAVEL_EVENTS, type TravelEventDef } from "../content/travel-events";
 import { yolOf, yolKurdu, yolAnahtar, KURT_AGIRLIK, geriKacisSans, tokezSans, koyeVaris } from "./yol";
+import { aciktir, yor } from "./yemek";
 
 export interface JourneyEvent { id: string; at: number; done?: boolean; foes?: string[] }
 /** Oyundaki bir dakika yolun haritada kaç milisaniye sürdüğü (60 dk ≈ 10 sn). */
@@ -135,12 +136,12 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
       if (canUseChoice(s, "ates")) { s.mana -= 8; applyGain(cfg, s, "ates", 0.3, gains); text = _t("Avucunda alev büyüdü; kurt kuyruğunu kısıp kaçtı."); }
       else { text = _t("Alev tutmadı; kurt atıldı!"); battle = true; }
       break;
-    case "yasli:yardim": extra(20); yolOf(s).yasli = s.day; s.energy = Math.max(0, s.energy - 6); applyGain(cfg, s, "ust_govde", 0.15, gains); addRep(s, "taspinar", "taninirlik", 0.5); addRep(s, "taspinar", "guven", 0.5); text = _t("Odunu evine kadar taşıdın. 'Allah razı olsun evladım' dedi; köyde anlatacak."); break;
+    case "yasli:yardim": extra(20); yolOf(s).yasli = s.day; yor(s, 6); applyGain(cfg, s, "ust_govde", 0.15, gains); addRep(s, "taspinar", "taninirlik", 0.5); addRep(s, "taspinar", "guven", 0.5); text = _t("Odunu evine kadar taşıdın. 'Allah razı olsun evladım' dedi; köyde anlatacak."); break;
     case "satici:ip": if (s.money >= 1) { s.money -= 1; text = addItem(cfg, s, "ip", 1) ? _t("Çantanda yer yoktu.") : _t("Bir ip aldın."); } else text = _t("Paran yetmedi."); break;
     case "satici:deri": if (s.money >= 2) { s.money -= 2; text = addItem(cfg, s, "deri", 1) ? _t("Çantanda yer yoktu.") : _t("Bir deri aldın."); } else text = _t("Paran yetmedi."); break;
     case "iz:incele": extra(10); applyGain(cfg, s, "iz_surme", 0.3, gains); applyGain(cfg, s, "analiz", 0.2, gains); applyGain(cfg, s, "koku", 0.1, gains); text = _t("İki kurt, biri topal. Yönleri yaylaya doğru."); break;
     case "saganak:sigin": extra(20); text = _t("Ağacın altında sağanağın dinmesini bekledin."); break;
-    case "saganak:devam": s.energy = Math.max(0, s.energy - 4); yolOf(s).islak = s.day; applyGain(cfg, s, "irade", 0.1, gains); text = _t("Sırılsıklam devam ettin; vakit kaybetmedin ama giysilerin ıslak. Konaklamadan uyursan üşürsün."); break;
+    case "saganak:devam": yor(s, 4); yolOf(s).islak = s.day; applyGain(cfg, s, "irade", 0.1, gains); text = _t("Sırılsıklam devam ettin; vakit kaybetmedin ama giysilerin ıslak. Konaklamadan uyursan üşürsün."); break;
     case "tokez:devam":
       if (rng.chance(tokezSans(s))) { applyGain(cfg, s, "refleks", 0.1, gains); text = _t("Son anda dengeni buldun."); }
       else { s.hp = Math.max(1, (s.hp || 1) - 3); applyGain(cfg, s, "agri", 0.1, gains); text = _t("Bileğin burkuldu. Canın 3 azaldı."); }
@@ -158,8 +159,8 @@ export function finishJourney(cfg: Config, s: GameState, now: number): { to: str
   const total = j.minutes + j.spentMin; const h = total / 60; const gains: GainReport = {};
   applyGain(cfg, s, "bacak", 0.15 * h, gains); applyGain(cfg, s, "kardiyo", 0.1 * h, gains); applyGain(cfg, s, "mekansal", 0.05 * h, gains);
   s.minute = Math.min(DAY_MINUTES, s.minute + total);
-  s.energy = Math.max(0, s.energy - j.energy * (total / Math.max(1, j.minutes)) * (isNight(s) ? 1.25 : 1));
-  s.satiety = Math.max(0, s.satiety - h * 4);
+  yor(s, j.energy * (total / Math.max(1, j.minutes)) * (isNight(s) ? 1.25 : 1));
+  aciktir(s, h * 4);
   s.journey = undefined; arrive(s, j.to); const hatira = koyeVaris(cfg, s);
   log(s, _t`Vardın: ${place(j.to)!.name} (${Math.round(total)} dk yol).`, "info");
   return { to: j.to, minutes: total, gains, hatira };
