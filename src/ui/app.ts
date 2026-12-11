@@ -739,12 +739,22 @@ export function startApp(root: HTMLElement) {
     const slot = (GAME_ITEMS as Record<string, { slot?: string }>)[id]?.slot;
     return slot === "Çanta" ? _t("Yeni çanta: Çanta sekmesinden kuşan, göz sayın artar.") : slot === "Silah" || slot === "Zırh" || slot === "Takı" ? _t("Kuşanabilirsin: Çanta sekmesinde.") : slot === "Yiyecek" ? _t("Çantana eklendi; acıkınca ye.") : _t("Çantana eklendi.");
   }
+  /** Bu iş biter bitmez bir hikâye sahnesi açılacak mı (işin kendi sahnesi ya da yeni ulaşılan kilometre taşının sahnesi). */
+  function sahneGelecek(qid?: string): boolean {
+    const qd = qid ? QUESTS.find(q => q.id === qid) : undefined;
+    return !!(qd?.scene && SCENES[qd.scene]) || CHAPTERS.some(c => c.milestones.some(m => m.scene && SCENES[m.scene] && !s.story.reached.includes(m.id) && m.reached(s)));
+  }
+  /** Ödül sahneden sonra: sahne ödülü anlatır ("Zehra heybeyi getirdi"), kart ardından gelir. Kart kapanınca kalan hikâye sürer. */
+  function odulKarti(baslik: string, html: string, canta = false) {
+    modal(_t`<p class="hand muted" style="margin:0">Ödül</p><h2>${esc(baslik)}</h2>${html}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() },
+      ...(canta ? [{ label: _t("Çantaya bak"), fn: () => storyTick(() => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast(_t("Yeni eşyaların çantanda.")); }) }] : [])]);
+  }
   function rewardHtml(r: RewardReport): string {
     const items: string[] = r.money ? [_t`${r.money} bakır`] : [];
     const itemRows = Object.entries(r.items).map(([k, n]) => `<div class="reward-item">${itemPic(k, 40)}<div><b>${esc(itemName(cfg, k))}${n > 1 ? " ×" + n : ""}</b><div class="tiny muted">${esc(itemHint(k))}</div></div></div>`).join("");
     // bu işle bir hikâye sahnesi açılacaksa sonucu sahne anlatır; burada önceden söylenmez
-    const sahneGelecek = CHAPTERS.some(c => c.milestones.some(m => m.scene && SCENES[m.scene] && !s.story.reached.includes(m.id) && m.reached(s)));
-    return `${r.after && !sahneGelecek ? `<p class="story-after">${esc(r.after)}</p>` : ""}
+    const sahneGelecek_ = sahneGelecek();
+    return `${r.after && !sahneGelecek_ ? `<p class="story-after">${esc(r.after)}</p>` : ""}
       <p style="margin:0">${esc(r.note)}</p>
       ${r.bonus ? `<p class="hand red" style="margin:0">${esc(r.bonus)}</p>` : ""}
       ${r.hazirlik ? _t`<p class="hand green" style="margin:0;color:var(--green)">Kurtlara hazırlık · ${esc(r.hazirlik.ad)}: ${esc(r.hazirlik.etki)}</p>` : ""}
@@ -770,6 +780,7 @@ export function startApp(root: HTMLElement) {
         // kazanç kartı: ne kazandın, neyin gelişti, kimle dostluğun arttı; sonra (varsa) sahne
         // sahne ve hikâye her düğmeden sonra oynar ("Çantaya bak" da dahil): yoksa sonraki yolculukta yanlış yerde çıkar
         const sonra = (after?: () => void) => { if (qd?.scene && SCENES[qd.scene]) { playScene(SCENES[qd.scene], sahneOpts(), () => storyTick(after)); return; } storyTick(after); };
+        if (sahneGelecek(id)) { const html = rewardHtml(r); sonra(() => odulKarti(qd!.title, html, Object.keys(r.items).length > 0)); return; }
         modal(_t`<p class="hand muted" style="margin:0">İş bitti</p><h2>${esc(qd!.title)}</h2>${rewardHtml(r)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => sonra() },
           ...(Object.keys(r.items).length ? [{ label: _t("Çantaya bak"), fn: () => sonra(() => { tab = "canta"; ui.bagPage = "envanter"; render(false); toast(_t("Yeni eşyaların çantanda.")); }) }] : [])]);
   }
@@ -815,10 +826,11 @@ export function startApp(root: HTMLElement) {
         const siegeEnd = (won: boolean, gains: Record<string, number>, foes?: string[], hs: string[] = []) => {
           let extra = heroLinesHtml(afterBattle(s, hs, won ? "won" : "lost"));
           if (!won && id === AH10.irbis) extra = _t`<p class="hand blue" style="margin:0">Köylüler seni bir kapının arkasına çekti. Defterin kenarına: ${esc(irbisYenilgi(s))}</p>` + extra;
-          if (won) { const r = completeQuest(cfg, s, id, foes ? bonusOf(s, q.battle!.enemies, foes, kayip()) : bonusOf(s, [], [], kayip())); extra = _t`<h3>Ödül</h3>${rewardHtml(r)}`; }
+          let sonra: (() => void) | undefined;
+          if (won) { const r = completeQuest(cfg, s, id, foes ? bonusOf(s, q.battle!.enemies, foes, kayip()) : bonusOf(s, [], [], kayip())); const h = rewardHtml(r); if (sahneGelecek(id)) sonra = () => odulKarti(q.title, h); else extra = _t`<h3>Ödül</h3>${h}`; }
           persist(); render();
           modal(_t`<h2>${won ? _t("Savunma tuttu") : _t("Savunma düştü")}</h2><p class="lede">${won ? _t("Son dalga da çekildi.") : _t("Geri çekilmek zorunda kaldın. Dinlen, kazıkları daha iyi yerleştir, yeniden dene.")}</p>
-            <h3>Savaşta gelişen</h3>${gainList(cfg, gains, 6)}${extra}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick() }]);
+            <h3>Savaşta gelişen</h3>${gainList(cfg, gains, 6)}${extra}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick(sonra) }]);
         };
         if (q.id === "t_barikat" && !barikatYapildi(s)) { toast(_t("Önce Çanta → El işi'nden kazık barikatı yap.")); return; }
         if (q.siege) {
@@ -835,10 +847,11 @@ export function startApp(root: HTMLElement) {
         const W = foeWords(foes); const big = foes.find(e => (ENEMIES[e]?.scale ?? 1) > 1);
         const battleEnd = (o: BattleOutcome, bt?: { units: { uid: string; hp: number }[] }) => {
           let extra = heroLinesHtml(afterBattle(s, (bt?.units ?? []).filter(u => u.uid.startsWith("h:")).map(u => u.uid.slice(2)), o.result === "won" ? "won" : o.result === "fled" ? "fled" : "lost", Object.fromEntries((bt?.units ?? []).filter(u => u.uid.startsWith("h:")).map(u => [u.uid.slice(2), u.hp]))));
+          let sonra: (() => void) | undefined;
           if (o.result === "won") {
             const r = completeQuest(cfg, s, id, bonusOf(s, base, foes, kayip()));
             if (Object.keys(r.dropped).length) toast(_t("Çantan doluydu; bazı ödülleri taşıyamadın."));
-            extra = _t`<h3>Ödül</h3>${rewardHtml(r)}`; if (r.relics.length) sfx("perfect");
+            const h = rewardHtml(r); if (sahneGelecek(id)) sonra = () => odulKarti(q.title, h); else extra = _t`<h3>Ödül</h3>${h}`; if (r.relics.length) sfx("perfect");
           }
           // 10. Ahd: Karakoncolos'a her yenilgi bir zayıf noktasını deftere yazar; ölmezsin, köylüler seni içeri çeker
           if (o.result !== "won" && id === AH10.irbis) extra = _t`<p class="hand blue" style="margin:0">Köylüler seni bir kapının arkasına çekti. Defterin kenarına: ${esc(irbisYenilgi(s))}</p>` + extra;
@@ -846,7 +859,7 @@ export function startApp(root: HTMLElement) {
           const boss = id === "akyele"; const home = q.giverNpc === "hasan";
           modal(_t`<h2>${o.result === "won" ? (big ? _t`${esc(ENEMIES[big].name)} düştü` : _t`${esc(cap(W.pl))} dağıldı`) : o.result === "fled" ? _t("Geri çekildin") : _t("Yenildin")}</h2>
             <p class="lede">${o.result === "lost" ? (boss ? _t("Sürü seni inden kovaladı; köylüler seni yarı baygın buldu. Hazırlanmadan dönme.") : home ? _t("Hasan seni yaralı hâlde bulup köye taşıdı. Dinlenmeden tekrar deneme.") : _t("Yaralı hâlde sürünerek kurtuldun. Dinlenmeden, hazırlanmadan tekrar deneme.")) : o.result === "fled" ? (big ? _t`Sağ çıktın. ${esc(ENEMIES[big].name)} seni artık tanıyor.` : _t`${esc(cap(W.pl))} hâlâ orada. Hazırlanıp tekrar dene.`) : boss ? _t("Kalan kurtlar uluyarak kuzeye kaçtı.") : home ? _t("Hasan uzaktan izliyordu; koşarak geldi.") : _t("Nefesin yerine geldi; geride sessizlik kaldı.")}</p>
-            <h3>Savaşta gelişen</h3>${gainList(cfg, o.gains, 6)}${extra}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick() }]);
+            <h3>Savaşta gelişen</h3>${gainList(cfg, o.gains, 6)}${extra}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick(sonra) }]);
         };
         chooseMode(q.title, foes, "gorev", (mode, called) => {
           if (mode === "yakin") { openPlan(cfg, s, id, q.title, q.battle!.map, foes, (sc, plan) => openBattle(cfg, s, sc, { ...plan, helpers: called }, id, battleEnd, persist), () => { persist(); render(); }); return; }
@@ -857,8 +870,9 @@ export function startApp(root: HTMLElement) {
             const sc = makeScenario(s, q.battle!.map, foes, id);
             if (won && goal === "sizma") {
               const r = completeQuest(cfg, s, id, bonusOf(s, base, foes, kayip())); persist(); render(); if (r.relics.length) sfx("perfect");
+              const h = rewardHtml(r); const sahneli = sahneGelecek(id);
               modal(_t`<h2>Kimse görmedi</h2><p class="lede">Gölgeden gölgeye geçtin; muhafızlar sırtlarını döndüğünde içerideydin. Tek kılıç çekilmedi.</p>
-                <h3>Gizlenirken gelişen</h3>${gainList(cfg, gains, 6)}<h3>Ödül</h3>${rewardHtml(r)}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick() }]);
+                <h3>Gizlenirken gelişen</h3>${gainList(cfg, gains, 6)}${sahneli ? "" : _t`<h3>Ödül</h3>${h}`}`, [{ label: _t("Devam"), cls: "primary", fn: () => storyTick(sahneli ? () => odulKarti(q.title, h) : undefined) }]);
               return;
             }
             modal(won ? _t`<h2>Pusudasın</h2><p class="lede">${esc(cap(W.pl))} seni fark etmedi. Sürünerek birinin dibine kadar geldin: ilk vuruşun iki kat.</p>${gainList(cfg, gains, 4)}`

@@ -108,3 +108,13 @@ instrumental, no vocals, Anatolian folk battle, davul and zurna, bağlama, fast 
 ```
 Night defence of a village against wolves and raiders. Driving davul and frame drums, a sharp zurna call, fast bağlama strumming. Tense and urgent but not heroic; people protecting their homes. No vocals.
 ```
+
+## Kendi bilgisayarında (ComfyUI) üretmek
+
+- **Model:** Sözsüz parça için önce ComfyUI'nin "Müzik ve Efektler" şablonlarında **ACE-Step** var mı bak. Sözsüz müzikte daha iyi ve daha hızlı. Yoksa **YuE2** (metinden şarkıya) da olur. İkisinin lisansı da Apache 2.0; ürettiğin müzik oyunda satışta da kullanılabilir.
+- **YuE2 şarkı sözüyle çalışır:** söz kutusuna metin yazma, yalnız bölüm etiketleri koy. Örnek: `[intro]` `[inst]` `[inst]` `[outro]`. Üslup kutusuna parçanın İngilizce **Üslup** satırını yapıştır; şarkı söyleyen ses çıkmasın diye `instrumental, no vocals` ifadesi kalsın.
+- **Enstrüman adları:** Model "bağlama", "kaval", "kemençe" gibi adları bilmeyebilir. Çıkan ses Batı müziğine kaçarsa üsluba `turkish folk, middle eastern, saz, flute` ekle.
+- **Uzunluk:** 90–180 sn yeter. Döngüyü ben yaparım, sonu sönse de olur.
+- **Kaç tane:** Her parçayı 2–3 farklı tohumla (seed) üret, beğendiğini seç. Ya da hepsini gönder, birlikte seçelim.
+- **Dosya:** wav ya da flac gönder; mp3 de olur. Dosya adına bölgeyi yaz (`taspinar_1.wav` gibi).
+- **Kaynak:** Hangi modelle ürettiğini söyle; `src/assets/music/` altındaki kaynak listesine yazarım.
