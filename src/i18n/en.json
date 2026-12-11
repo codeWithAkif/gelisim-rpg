@@ -2188,7 +2188,6 @@
 "Kuru meşe. Hafif, kırılmaz ama keskin değil.": "Dry oak. Light and unbreakable, but not sharp.",
 "Kuru orman": "Dry forest",
 "Kuru ot bol: bir Ateş topu yangını {0} ile arana yayar; kimse ateşe girmez.": "Plenty of dry grass: a Fire Bolt spreads a blaze between you and {0}; no one walks into fire.",
-"Kuru, düz kütük. Kazık, çit ve çerçeve için.": "Dry, straight logs. For stakes, fences and frames.",
 "Kuru. Koruda topladım.": "It's dry. I gathered it in the grove.",
 "Kurulu değil": "Not set up",
 "Kusursuz": "Flawless",
@@ -6408,5 +6407,8 @@
 "<p class=\"tiny muted\" style=\"margin:4px 0 0\">{0} tarif daha var; yolun düştükçe öğrenirsin.</p>": "<p class=\"tiny muted\" style=\"margin:4px 0 0\">{0} more recipes; you'll learn them as your road takes you.</p>",
 "Fadime bazlama yapmayı öğretecek. Öğün vaktinde pişmiş yemek uzun tok tutar; ayaküstü atıştırırsam çabuk acıkır, çabuk yorulurum. Çanta'da Mutfak sayfası.": "Fadime will teach me to make bazlama. A cooked meal at mealtime keeps me full long; snack on the go and I get hungry and tired fast. Kitchen page in the Bag.",
 "Sıra: {0}. Aklında tut; başlayınca yazı silinir.": "Order: {0}. Remember it; the text fades when you start.",
-"<div class=\"mini-inner\" style=\"text-align:center\"><p class=\"hand muted\" style=\"margin:0\">{0}</p>\n        <div class=\"mini-score\" style=\"color:var({1})\">%{2}</div><h2>{3}</h2>\n        <p class=\"tiny\">{4}</p>\n        <div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" data-x=\"ok\">Tamam</button></div></div>": "<div class=\"mini-inner\" style=\"text-align:center\"><p class=\"hand muted\" style=\"margin:0\">{0}</p>\n        <div class=\"mini-score\" style=\"color:var({1})\">{2}%</div><h2>{3}</h2>\n        <p class=\"tiny\">{4}</p>\n        <div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" data-x=\"ok\">OK</button></div></div>"
+"<div class=\"mini-inner\" style=\"text-align:center\"><p class=\"hand muted\" style=\"margin:0\">{0}</p>\n        <div class=\"mini-score\" style=\"color:var({1})\">%{2}</div><h2>{3}</h2>\n        <p class=\"tiny\">{4}</p>\n        <div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" data-x=\"ok\">Tamam</button></div></div>": "<div class=\"mini-inner\" style=\"text-align:center\"><p class=\"hand muted\" style=\"margin:0\">{0}</p>\n        <div class=\"mini-score\" style=\"color:var({1})\">{2}%</div><h2>{3}</h2>\n        <p class=\"tiny\">{4}</p>\n        <div class=\"row\" style=\"justify-content:center\"><button class=\"btn primary\" data-x=\"ok\">OK</button></div></div>",
+"Çantana {0} {1} koydun.": "You put {0} {1} in your bag.",
+" {0} tanesi sığmadı.": " {0} didn't fit.",
+"Kuru, düz kütük. Kazık, çit, çerçeve ve kamp ateşi için; korude kesilir.": "A dry, straight log. For stakes, fences, frames and campfires; cut in the grove."
 }

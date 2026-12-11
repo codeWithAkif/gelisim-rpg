@@ -12,8 +12,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   EXTRA_ATTRS:5
 - **chapters.ts** (284 satır) — Bölüm 2–4 içeriği: yerler, yollar, kişiler, düşmanlar, savaş haritaları, görevler ve hikâye sayfaları. Ana hikâye: kurgunun tek kaynağı docs/hikaye-omurgasi.md.
   CHAPTER_PLACES:14, CHAPTER_ROADS:33, CHAPTER_NPCS:40, CHAPTER_NPC_PLACE:48, CHAPTER_ENEMIES:58, CHAPTER_MAPS:97, CHAPTER_QUESTS:164, ANA_SECIM:267, CHAPTER_RELICS:277
-- **engineering.ts** (50 satır) — Mühendislik: kalıcı yapılar (barikat, tuzak, ileride kuşatma silahları). Bir kez yapılır, tükenmez; sökülünce malzemesinin çoğu geri gelir; türün seviyesi atöly
-  StructKind:7, StructureDef:8, STRUCTURES:18, structure:40
+- **engineering.ts** (52 satır) — Mühendislik: kalıcı yapılar (barikat, tuzak, ileride kuşatma silahları). Bir kez yapılır, tükenmez; sökülünce malzemesinin çoğu geri gelir; türün seviyesi atöly
+  StructKind:7, StructureDef:8, STRUCTURES:18, structure:40, CALISMA_URUNU:47
 - **estate.ts** (78 satır) — Diyar: ev, işletmeler, adamlar (işçi ve kahramanlar), görev panosu, rütbeler. Veri burada; kurallar engine/estate.ts içinde.
   RankKosul:8, RankDef:9, RANKS:11, HouseLevel:21, HOUSES:22, HOME_PLACES:27, VentureDef:30, VENTURES:31, HeroRole:39, ROLE_NAMES:40, HeroDef:41, HEROES:42, heroDef:52, JobDef:55, JOBS:56, jobDef:71
 - **explore.ts** (64 satır) — Keşif içeriği: her yerde etrafı arayınca neler bulunabilir, defterin koleksiyon sayfaları ve köylülerin günlük küçük istekleri. (Config editöründe karşılığı yok
@@ -177,8 +177,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   secimUygula:13, finalSecimIsle:25
 - **ses.ts** (99 satır) — Kayıtlı efekt sesleri: hangi olay hangi kaydı çalar (src/assets/ses/efekt_<ad>.ogg, kaynaklar KAYNAKLAR.md). Kural tek yerde: bir büyü türü dört savaş sahnesind
   Kayit:7, BUYU_SESI:10, BILINMEYEN_BUYU:24, ATIS_SESI:26, ATES_UCUS:28, UCUS_ESIK:29, atisKaydi:31, buyuKaydi:36, DUNYA_SESI:41, perdeOyna:60, EN_COK_SES:63, AYNI_SES_ARA:64, calabilir:65, kayitSec:70, SesKanal:76, duzeyKazanc:78, KALP_ESIK:83, KalpDurumu:84, kalpDurumu:87, YON_EN_COK:94, ekranYon:95
-- **session.ts** (159 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
-  TIME_SCALE:17, SessionOption:19, SESSION_OPTIONS:20, Session:28, boostOf:30, roundsLeft:32, recordPlay:34, wounded:42, SessionPlan:44, planSession:45, startSession:79, startCraft:85, sessionProgress:96, SessionResult:120, finishSession:122, fmtDur:150
+- **session.ts** (163 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
+  TIME_SCALE:18, SessionOption:20, SESSION_OPTIONS:21, Session:29, boostOf:31, roundsLeft:33, recordPlay:35, wounded:43, SessionPlan:45, planSession:46, startSession:80, startCraft:86, sessionProgress:97, SessionResult:121, finishSession:123, fmtDur:154
 - **siege.ts** (523 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
   ARENA:30, CX:31, PLAYER_R:32, KURT_ISIRIK:34, SiegeWave:37, SiegeDef:38, Barricade:40, Foe:41, Zone:43, Arrow:44, SiegeFx:45, Siege:53, guardOf:76, weaponPower:77, barricadeBudget:79, createSiege:80, placeBarricade:100, removeBarricade:111, placePet:115, startWave:118, BOW_COOLDOWN:135, canShoot:136, shoot:144, SiegeSpell:157, siegeSpells:158, siegeTur:169, SiegeAim:171, spellAim:172, THROW_RANGE:178, wallLen:180, castThrow:191, castWall:197, cast:219, hepsiIner:293, ignite:295, step:305, restBetween:428, finishSiege:439, SIEGE_LEADER:459, MAX_ESCALATION:460 … (+5)
 - **soundscape.ts** (87 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
