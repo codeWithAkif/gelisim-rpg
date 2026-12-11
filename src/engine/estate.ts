@@ -51,7 +51,10 @@ export function rankOf(s: GameState): { rank: RankDef; next?: RankDef; score: nu
 }
 export const rankNo = (s: GameState) => rankOf(s).rank.id;
 /** Diyar sekmesi "Köy dostu" olunca açılır (eski kayıtta evi ya da adamı olan için de açık). */
-export const diyarOpen = (s: GameState) => { const e = est(s); return rankNo(s) >= 1 || !!e.house || e.heroes!.length > 0; };
+/** Ev ve adam tutma (Diyar) köyün seni tanımasıyla açılır: ün yetmeli ve Veli'nin barikatıyla köyü birlikte savunmuş olmalısın. */
+export const DIYAR_GATE = "t_barikat";
+export const diyarOpen = (s: GameState) => { const e = est(s);
+  return (rankNo(s) >= 1 && s.story.reached.includes(DIYAR_GATE)) || !!e.house || e.heroes!.length > 0 || s.story.flags.acildi_diyar !== undefined; };
 /** İşletme ve görev panosu Bölüm 2'de (Karaçam) açılır; önceden kurulmuş olan görünmeye devam eder. */
 export const VENTURE_GATE = "k_varis";
 export const venturesOpen = (s: GameState) => { const e = est(s); return s.story.reached.includes(VENTURE_GATE) || Object.keys(e.ventures!).length > 0 || e.missions!.length > 0; };

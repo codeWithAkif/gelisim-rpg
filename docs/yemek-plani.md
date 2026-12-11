@@ -1,0 +1,139 @@
+# Yemek planı: öğünler, ocak, kamp, Anadolu mutfağı
+
+Bugün: tek bir tokluk çubuğu var, her yiyecek ona sayı ekliyor, "Acıktın" deyince bir şey yiyorsun.
+Hedef: günün üç öğünü olsun, pişirilen yemek uzun süre tok tutsun, ayaküstü atıştırmak çabuk acıktırsın,
+yemek yapmak da kendi başına küçük bir oyun olsun.
+
+## 1. Öğün saatleri
+
+| Öğün | Saat | Ne zaman uyarır |
+|---|---|---|
+| Kahvaltı | 07:00–10:00 | 08:30'da "Kahvaltı vakti" |
+| Öğle | 11:30–13:30 | 12:00'de |
+| Akşam | 17:30–20:00 | 18:00'de |
+
+- Öğün saatinde **pişmiş yemek** yemek "öğün" sayılır: tam etkisini verir.
+- Öğün saatinin dışında ya da yalnız ekmek, peynir gibi bir şey yemek "atıştırma" sayılır: çabuk sindirilir.
+- Bir öğünü atlamak ceza değil. Ama sonraki öğüne kadar karın erken acıkır, enerji de daha hızlı düşer.
+- Üst şeritte küçük bir öğün simgesi olur (sabah, öğle, akşam), yenmiş öğünün yanına tik konur.
+
+## 2. Tokluk nasıl çalışacak
+
+Her yiyeceğin iki değeri olur:
+- **Doyurma:** karnı ne kadar doldurduğu (bugünkü tokluk sayısı).
+- **Tutma:** ne kadar uzun süre tok tuttuğu (yavaş yanma).
+
+| Ne yedin | Tok tutma | Enerji düşüşü | Örnek |
+|---|---|---|---|
+| Atıştırma | 1–2 saat | %125 (hızlı) | kuru ekmek, leblebi, pekmez |
+| Sıradan öğün | 3–4 saat | %100 | bulgur pilavı, bazlama ile yoğurt |
+| Besleyici öğün | 5–6 saat | %80 (yavaş) | etli nohut, tarhana çorbası ile bazlama |
+| Ziyafet (iyi pişmiş) | 6–7 saat | %70, ertesi sabaha kadar gelişime ek | keşkek, kuzu güveç |
+
+- Tokluk süresi bitince "acıkıyorsun" başlar: tokluk çubuğu düşmeye başlar.
+- Yiyeceğin şimdiki **besin** etkisi (kas, dayanıklılık, zihin) kalır; pişmiş yemekte daha yüksek olur.
+- Yemeğin **kalitesi** (mini oyun puanı) tok tutma süresini ve besin etkisini ±%30 değiştirir. Yanık ya da çiğ yemek atıştırma sayılır.
+- Kışta sıcak yemek, Ayazkale gibi soğuk yerlerde bir süre "içi ısınmış" etkisi verir (soğuktan daha az can kaybı).
+
+## 3. Ocak, ateş, kamp
+
+Yemek pişirmek için bir **ocak** gerekir:
+- **Hazır ocak:** evin ocağı (Diyar'da ev kurunca), Fadime'nin fırını, han mutfağı, Ayazkale mutfağı. Buralarda odun gerekmez, ama hanlarda küçük bir ücret alınır.
+- **Kamp ateşi:** her yerde kurulabilir, yolculuk sırasında da (yolculuğa ara verip "Kamp kur").
+  - Gerekenler: **odun** (3 dal) ve **çakmaktaşı**.
+  - Kurmak 20 dakika sürer; ateş 2 saat yanar. Yağmurda ve karda daha çok odun ister.
+  - Gece kampı kurt çekebilir (küçük bir baskın olasılığı), ateş de kurtları uzak tutar: ikisi de denge için ayarlanır.
+
+Kap kacak (Çanta'da yer kaplar):
+- **Kazan:** çorba, pilav, haşlama. Ağır, 2 göz.
+- **Sac:** bazlama, gözleme, sac kavurma. 1 göz.
+- **Tava:** menemen, kavurma, mıhlama. 1 göz.
+- **Azık torbası:** hazırlanan yol yemeğini taşır, bozulmayı yavaşlatır.
+
+Odun: Meşe korusunda "Dal topla" (zaten var), harabelerden, pazardan. Çakmaktaşı: Kemal'in demirhanesi.
+
+## 4. Malzemeler (nerede bulunur)
+
+| Bölge | Malzemeler |
+|---|---|
+| Taşpınar | un, süt, yoğurt, tereyağı, yumurta, keçi peyniri, kuru fasulye, ısırgan ve ebegümeci (toplanır), kekik ve nane (toplanır), tarhana (Zehra) |
+| Karaçam çarşısı | bulgur, mercimek, nohut, pirinç (pahalı), biber salçası, pul biber, sumak, kuru soğan, tuz |
+| Ayazkale | kuzu eti, kavurma, pastırma, buğday (keşkek için dövülmüş) |
+| Ardıç | ceviz, dut pekmezi, kuru meyve, irmik ve un (helva için) |
+| Av ve harabe | et (avdan), kuş yumurtası, yabani otlar |
+
+Bugün çantada olan ekmek, peynir, bal, pekmez, ceviz gibi şeyler kalır ve malzeme olarak da kullanılır.
+
+## 5. Tarifler (Anadolu mutfağı)
+
+Her tarifin bir **ocağı** (kazan, sac, tava), **malzemesi**, **süresi** ve **etkisi** olur.
+
+**Kahvaltı**
+- Bazlama (un, yoğurt, tuz · sac): sıradan öğün, yolda 4 gün dayanır.
+- Gözleme (un, ısırgan ya da peynir · sac): sıradan öğün.
+- Menemen (yumurta, salça, biber, tereyağı · tava): besleyici; kas.
+- Tarhana çorbası (tarhana, tereyağı, nane · kazan): besleyici; kışta "içi ısınmış".
+- Mıhlama (un, tereyağı, peynir · tava): besleyici, ağır; dayanıklılık.
+
+**Öğle**
+- Mercimek çorbası (mercimek, soğan, tereyağı · kazan): sıradan öğün, ucuz.
+- Bulgur pilavı (bulgur, salça, tereyağı · kazan): sıradan öğün.
+- Yayla çorbası (yoğurt, pirinç, yumurta, nane · kazan): besleyici; karıştırması zor (kesilir).
+- Ayran aşı (yoğurt, buğday, ebegümeci · kazan): hafif ama zihin.
+
+**Akşam**
+- Etli nohut (nohut, et, salça · kazan): besleyici; kas.
+- Kuru fasulye (fasulye, salça, kavurma · kazan): besleyici, uzun pişer.
+- Sac kavurma (et, soğan, tereyağı · sac): besleyici; kamp yemeği.
+- Kuzu güveç (kuzu, soğan, salça · kazan, han ya da ev ocağı): ziyafet.
+- Keşkek (dövülmüş buğday, et · kazan, 3 saat): ziyafet; bir hikâye sahnesine bağlanabilir (köyde imece günü).
+
+**Yol azığı** (pişirilir, sonra çantada taşınır)
+- Kavurma (et, tuz, kendi yağı): 7 gün dayanır, soğuk yenir.
+- Kuru köfte (et, bulgur, soğan): 3 gün.
+- Pestil ve cevizli sucuk (pekmez, ceviz, un): 10 gün; atıştırma ama dayanıklılık.
+
+**Tatlı**
+- Un helvası (un, tereyağı, pekmez · tava): akşama iyi; anma ve veda sahnelerinde.
+- Sütlaç (süt, pirinç · kazan): zihin.
+
+### Tarif öğrenmek
+Tarifleri köylüler öğretir (kısa görevler ve sahneler):
+- Fadime: bazlama, gözleme
+- Zehra: tarhana, ısırgan çorbası
+- Hasan: sac kavurma, ayran aşı
+- Karaçam han aşçısı: mercimek, bulgur pilavı
+- Ayazkale mutfağı: kuzu güveç, keşkek
+- Kül Ana (Ardıç): un helvası
+
+Öğrenilen tarif Defter'deki yeni **Tarifler** sayfasına annenin defteri gibi el yazısıyla yazılır. Eksik malzemenin nerede bulunduğu da orada yazar.
+
+## 6. Yemek yapma mini oyunu
+
+Dört kısa adım, toplam 30–60 saniye. Her tarif kendi adımlarını seçer:
+
+1. **Hazırla:** soğanı, eti, otu doğra. Bıçak çizgisi gelir, ritimle dokunursun; çok hızlı ya da düzensiz doğrarsan parçalar bozulur.
+2. **Ekle:** malzemeleri doğru sırayla kazana at. Önce yağ, sonra soğan, sonra salça… Yanlış sıra puan düşürür; defterdeki tarif sırayı gösterir.
+3. **Karıştır:** parmakla kazanın içinde daire çiz. Yavaş kalırsan dibi tutar, hızlı karıştırırsan taşar. Yayla çorbası gibi kesilen yemeklerde hep aynı yöne karıştırmak gerekir.
+4. **Pişir:** ateşi ayarla. Bir ısı çubuğunu doğru aralıkta tut (köz, orta, harlı); odun ekle ya da ateşi kıs. Zaman dolunca kapağı aç: çiğ, iyi, tam kıvamında ya da yanık.
+
+Sonuç dört kalitedir: **yanık / çiğ** (atıştırma sayılır), **olmuş**, **lezzetli**, **tam kıvamında**. Kalite tok tutma süresini ve besin etkisini değiştirir. Aynı tarifi çok yaptıkça bir "aşçılık" becerisi gelişir ve mini oyun kolaylaşır.
+
+Görsel yön: defter dili korunur; kazan, sac ve alev titrek çizgiyle çizilir. Sesler: kaynayan kazan, cızırdayan tava, odun çıtırtısı (efekt dosyası olarak eklenir).
+
+## 7. Dengeye dokunan yerler
+
+- Enerji ve tokluk düşüş hızı şu an zamana ve harcanan enerjiye bağlı (`engine/progression.ts`). Buna öğün çarpanı eklenir.
+- `tools/ekonomi.ts` ile malzeme fiyatları kontrol edilir: üç öğün bir günün kazancının yaklaşık dörtte birini geçmemeli.
+- Başlangıçta Hasan'ın verdiği azık kalır. İlk gün Fadime'den bazlama tarifiyle başlanır, böylece mini oyun erken tanıtılır.
+- Eski kayıtlar bozulmaz: yeni alanlar boşsa varsayılan değerlerle başlar.
+
+## 8. Yapım sırası
+
+1. **Motor:** öğün saatleri, tok tutma süresi, enerji çarpanı, kalite (saf TypeScript, testli).
+2. **Veri:** malzemeler, kap kacak, tarifler, bölge pazarları.
+3. **Ocak ve kamp:** hazır ocaklar, kamp kurma (yolculukta da), odun ve çakmaktaşı.
+4. **Mini oyun:** hazırla, ekle, karıştır, pişir.
+5. **Arayüz:** öğün simgesi ve uyarıları, Çanta'da Mutfak sayfası, Defter'de Tarifler.
+6. **Hikâye:** tarif öğreten kısa görevler ve sahneler (Fadime'nin bazlaması ilk tarif).
+7. **Denge, sesler, İngilizce, testler, yayın.**

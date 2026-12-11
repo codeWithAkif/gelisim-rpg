@@ -25,7 +25,6 @@
 • Annenin izi  [Zehra'nın evi, mini oyun]
    📖 Annenin izi  (sahne: zehra)
    ✨ Yeni sayfa: Etrafa bakmak
-   ✨ Yeni sayfa: Adım duyuldu
 • Soğuyan fırın  [Meşe korusu, mini oyun]  → ödül işi verende
    ✨ Yeni sayfa: Harabeler
    🎁 Teslim: Soğuyan fırın (Taşpınar meydanı)
@@ -58,6 +57,7 @@
 • Veli'nin barikatı  [Hasan'ın yaylası, barikat]
    📖 Veli'nin barikatı  (sahne: t_barikat)
    ✨ Yeni sayfa: Gözetleme kulesi
+   ✨ Yeni sayfa: Adım duyuldu
 • Gece gezintisi  [Hasan'ın yaylası, savaş]
    📖 Gece gezintisi  (sahne: t_gece)
    ✨ Yeni sayfa: Taştaki işaretler
