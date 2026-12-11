@@ -16,7 +16,9 @@ export function scapeOf(place: Pick<Place, "id" | "icon" | "region"> | undefined
 /* ---------- ortam katmanları (kayıtlar: src/assets/ses/ortam_<ad>.ogg) ---------- */
 export type AmbId = "ruzgar" | "kar" | "dere" | "koyun" | "meydan" | "carsi" | "demirhane" | "koru" | "gece" | "muzik_orman";
 export interface AmbLayer { id: AmbId; vol: number }
-export interface AmbPlan { layers: AmbLayer[]; owls: boolean; wolves: boolean }
+/** Arada bir çalan tek seferlik ses: her 3 sn'de p olasılıkla, rastgele yönden. */
+export interface AmbTek { id: string; p: number; vol: number }
+export interface AmbPlan { layers: AmbLayer[]; owls: boolean; wolves: boolean; tekler?: AmbTek[] }
 /**
  * Bu yerde ve vakitte hangi kayıtlar döngüyle çalar (ses düzeyi 0–1). Gece kuşlar ve kalabalık susar,
  * açıkta cırcır başlar; koruda ve yaylada ara ara baykuş öter; koruda ve dere kenarında gece ürkütücü
@@ -42,6 +44,24 @@ export function ambientPlan(sc: Scape, night: boolean): AmbPlan {
   const wolves = !sc.cold && (sc.kind === "koru" || (night && (sc.kind === "yayla" || sc.kind === "dere")));
   return { layers, owls: night && (sc.kind === "koru" || sc.kind === "yayla"), wolves };
 }
+/**
+ * Savaşın sesi (altıgen savaş, kuşatma, nöbet, gizlenme): müzik yok, tehlikeli açık hava.
+ * Sert esen rüzgâr (Ayazkale'de kar fırtınası), gece cırcır; arada uzaktan ve yakından kurt uluması,
+ * hırlama, karga; gece baykuş. Şehirde ve kalede kurt sesi yok, karga ve rüzgâr kalır.
+ */
+export function savasPlan(sc: Scape, night: boolean): AmbPlan {
+  const L = (id: AmbId, vol: number): AmbLayer => ({ id, vol });
+  const layers: AmbLayer[] = [sc.cold ? L("kar", 1) : L("ruzgar", 1)];
+  if (night) layers.push(L("gece", 0.45));
+  const kurtlu = sc.kind !== "sehir" && sc.kind !== "kale";
+  const tekler: AmbTek[] = [
+    { id: "efekt_karga", p: night ? 0.03 : 0.1, vol: 0.45 },
+    { id: "olay_karga_suru", p: night ? 0 : 0.03, vol: 0.4 },
+    ...(kurtlu ? [{ id: "kurt_uzak", p: 0.1, vol: 0.55 }, { id: "harabe_uluma", p: night ? 0.06 : 0.03, vol: 0.45 }, { id: "efekt_isirik", p: 0.07, vol: 0.35 }] : []),
+    ...(night ? [{ id: "baykus_1", p: 0.05, vol: 0.4 }, { id: "baykus_2", p: 0.05, vol: 0.4 }] : []),
+  ].filter(t => t.p > 0);
+  return { layers, owls: false, wolves: false, tekler };
+}
 /** Elde kaydı olmayan katmanlar çıkarılır. */
 export const playableLayers = (p: AmbPlan, available: Set<string>) => p.layers.filter(l => available.has(l.id));
 
@@ -53,7 +73,7 @@ export type MusicContext = "bolge" | "savas" | "olcer";
  */
 export function musicCandidates(region: Place["region"], night: boolean, ctx: MusicContext = "bolge"): string[] {
   const out: string[] = [];
-  if (ctx === "savas") out.push("muzik_savas");
+  if (ctx === "savas") return ["muzik_savas"];   // savaşta bölge müziği çalmaz: ortam sesi (savasPlan)
   if (ctx === "olcer") out.push("muzik_olcer");
   if (night) out.push(`muzik_${region}_gece`);
   out.push(`muzik_${region}`);

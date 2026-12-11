@@ -10,7 +10,7 @@ Dosya yoksa oyun sessiz kalır; ortam sesleri ve annenin ezgisi dosyasız üreti
 | `muzik_ayazkale` | Ayazkale (kar geçidi, kale) |
 | `muzik_ardic` | Ardıç (başkent, kül mahallesi, saray) |
 | `muzik_<bölge>_gece` | İsteğe bağlı: o bölgede gece; yoksa gündüz parçası çalar |
-| `muzik_savas` | İsteğe bağlı: savaş ve kuşatma sırasında (şu an yok: savaşta bölge müziği çalar, öyle istendi) |
+| `muzik_savas` | İsteğe bağlı: savaş ve kuşatma sırasında (şu an yok: savaşta müzik çalmaz; sert rüzgâr, kurt uluması, hırlama, karga, gece baykuş çalar, `engine/soundscape.ts` savasPlan) |
 | `muzik_olcer` | İsteğe bağlı: Ölçer işi sırasında |
 
 - Biçim: `.ogg` (önerilen, Opus ya da Vorbis), `.opus`, `.mp3` ya da `.m4a`. Örnek: `muzik_taspinar.ogg`.

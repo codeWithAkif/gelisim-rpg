@@ -3,7 +3,7 @@
 // arayüz tonları WebAudio ile anında üretilir. Kayıt henüz çözülmemişse üretilmiş ses çalar (tamamen offline).
 import { _t } from "../i18n";
 import { settings } from "./settings";
-import { ambientPlan, playableLayers, type Scape } from "../engine/soundscape";
+import { ambientPlan, savasPlan, playableLayers, type Scape, type AmbTek } from "../engine/soundscape";
 import { DUNYA_SESI, atisKaydi, buyuKaydi, perdeOyna, calabilir, kayitSec, duzeyKazanc, kalpDurumu, type Kayit } from "../engine/ses";
 import type { BuyuTuru } from "../engine/spellfx";
 
@@ -184,7 +184,7 @@ function stopAmb() {
   setTimeout(() => { a.srcs.forEach(x => { try { x.stop(); } catch { /* */ } }); a.gain.disconnect(); }, 2500);
 }
 /** Bir katman grubunu kurar (öncekini söndürerek). */
-function startAmb(key: string, layers: { id: string; vol: number }[], owls: boolean, wolves = false) {
+function startAmb(key: string, layers: { id: string; vol: number }[], owls: boolean, wolves = false, tekler: AmbTek[] = []) {
   if (amb && amb.key === key) return;
   stopAmb();
   const c = ac(); if (!c || !master) return;
@@ -198,16 +198,18 @@ function startAmb(key: string, layers: { id: string; vol: number }[], owls: bool
     src.start(0, Math.random() * buf.duration);   // her seferinde başka bir yerinden
     me.srcs.push(src);
   });
-  if (owls || wolves) me.timer = window.setInterval(() => {
+  const cal = (id: string, vol: number) => void ambBuf(c, id).then(buf => {
+    if (!buf || amb !== me) return;
+    const src = c.createBufferSource(); src.buffer = buf; const pan = c.createStereoPanner(); pan.pan.value = Math.random() * 1.4 - 0.7;
+    const lg = c.createGain(); lg.gain.value = vol; src.connect(lg).connect(pan).connect(g); src.start();
+  });
+  if (owls || wolves || tekler.length) me.timer = window.setInterval(() => {
     if (amb !== me) return;
     // baykuş ya da uzaktan kurt sesi: arada bir, rastgele yönden
     const r = Math.random(); const id = wolves && r < 0.06 ? "kurt_uzak" : owls && r > 0.88 ? (Math.random() < 0.5 ? "baykus_1" : "baykus_2") : null;
-    if (!id) return;
-    void ambBuf(c, id).then(buf => {
-      if (!buf || amb !== me) return;
-      const src = c.createBufferSource(); src.buffer = buf; const pan = c.createStereoPanner(); pan.pan.value = Math.random() * 1.4 - 0.7;
-      const lg = c.createGain(); lg.gain.value = 0.35 + Math.random() * 0.3; src.connect(lg).connect(pan).connect(g); src.start();
-    });
+    if (id) cal(id, 0.35 + Math.random() * 0.3);
+    // savaşın tek sesleri: en çok biri birden
+    const t = tekler.find(x => Math.random() < x.p); if (t) cal(t.id, t.vol * (0.75 + Math.random() * 0.5));
   }, 3000);
 }
 /**
@@ -215,12 +217,12 @@ function startAmb(key: string, layers: { id: string; vol: number }[], owls: bool
  * Aynı yer ve aynı vakitte yeniden kurulmaz; değişince eskisi söner, yenisi yavaşça gelir.
  * Bir sahne oynarken sahnenin sesi geçerlidir.
  */
-export function ambience(on: boolean, night = false, scape: Scape = { kind: "yayla", cold: false }) {
+export function ambience(on: boolean, night = false, scape: Scape = { kind: "yayla", cold: false }, savas = false) {
   if (sceneOn) return;
   const want = on && settings().ambient && settings().sound && !document.hidden;
   if (!want) { stopAmb(); return; }
-  const plan = ambientPlan(scape, night);
-  startAmb(`${scape.kind}|${scape.cold}|${night}`, playableLayers(plan, ambientAvailable()), plan.owls, plan.wolves);
+  const plan = savas ? savasPlan(scape, night) : ambientPlan(scape, night);
+  startAmb(`${savas ? "savas|" : ""}${scape.kind}|${scape.cold}|${night}`, playableLayers(plan, ambientAvailable()), plan.owls, plan.wolves, plan.tekler);
 }
 /** Sahnenin sesi: verilen katmanlar çalar; null sahne bitti demektir (oyunun sesi geri gelir). */
 export function sceneAmbience(layers: { id: string; vol: number }[] | null) {
