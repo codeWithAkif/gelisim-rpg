@@ -212,7 +212,7 @@ export function startApp(root: HTMLElement) {
     }
     ui.lastResult = { title: r.label, gains: r.gains, at: Date.now(), note: r.wounded ? _t("Yaralıydın; bedensel kazanç düştü.") : undefined };
     persist(); render();
-    modal(`<p class="hand muted" style="margin:0">${r.early ? _t("Yarıda bıraktın") : _t("Çalışma bitti")} · ${fmtDur(r.minutes * 60_000)}</p><h2>${esc(r.label)}</h2>${gainList(cfg, r.gains, 8)}
+    modal(`<p class="hand muted" style="margin:0">${r.early ? _t("Yarıda bıraktın") : _t("Çalışma bitti")} · ${fmtDur(r.minutes * 60_000)}</p><h2>${esc(r.label)}</h2>${r.urun ? `<p>${_t`Çantana ${r.urun.n - r.urun.dropped} ${itemInfo(cfg, r.urun.id).name} koydun.`}${r.urun.dropped ? _t` ${r.urun.dropped} tanesi sığmadı.` : ""}</p>` : ""}${gainList(cfg, r.gains, 8)}
       ${r.boost && r.boost > 1.01 ? _t`<p class="hand" style="margin:0;color:var(--green)">Odak turu: verim ×${r.boost.toFixed(1)}</p>` : ""}
       ${r.wounded ? _t`<p class="red" style="margin:0">Yaralıydın; bedensel kazanç düştü.</p>` : ""}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]);
     sfx(r.early ? "page" : "win"); buzz("medium");

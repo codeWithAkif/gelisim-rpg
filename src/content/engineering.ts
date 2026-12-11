@@ -40,9 +40,11 @@ export const STRUCTURES: StructureDef[] = [
 export const structure = (id: string) => STRUCTURES.find(x => x.id === id);
 
 // yeni malzemeler
-GAME_ITEMS.odun = { id: "odun", name: _t("Odun"), slot: "Malzeme", stack: 10, price: 2, desc: _t("Kuru, düz kütük. Kazık, çit ve çerçeve için.") };
+GAME_ITEMS.odun = { id: "odun", name: _t("Odun"), slot: "Malzeme", stack: 10, price: 2, desc: _t("Kuru, düz kütük. Kazık, çit, çerçeve ve kamp ateşi için; korude kesilir.") };
 GAME_ITEMS.demir_parca = { id: "demir_parca", name: _t("Demir parçası"), slot: "Malzeme", stack: 10, price: 6, desc: _t("Kemal'in atığından kalan çivi ve demir parçaları. Mekanizma ve uç yapımı için.") };
 MARKETS.koy_meydani.items.push("odun");
+/** Ürün veren çalışmalar: saatte kaç tane (yarım saat yarısı). Odun kesmek çantaya odun koyar (kamp ateşi, kazık, çit). */
+export const CALISMA_URUNU: Record<string, { item: string; saatte: number }> = { odun: { item: "odun", saatte: 3 } };
 MARKETS.karacam.items.push("odun", "demir_parca");
 // Taşpınar'da demir Kemal'in tezgâhından alınır (tuzak, kazık, ev için gereken demir parçası)
 MARKETS.demirhane = { name: _t("Kemal'in tezgâhı"), items: ["demir_parca", "odun"] };

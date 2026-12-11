@@ -10,6 +10,7 @@ import { maxHp } from "./combat";
 import { teacherOf, CRAFTS } from "../content/world";
 import { craftById, craftCheck, completeCraft, removeItem, addItem } from "./inventory";
 import { activityPlace, place } from "./travel";
+import { CALISMA_URUNU } from "../content/engineering";
 import { sessionBoost, sessionRounds } from "./timing";
 import { aciktir, yor } from "./yemek";
 
@@ -117,7 +118,7 @@ function applyHours(cfg: Config, s: GameState, actId: string, hours: number, rep
   }
 }
 
-export interface SessionResult { label: string; gains: GainReport; minutes: number; early: boolean; kind: "act" | "craft"; product?: string; dropped?: number; wounded: boolean; boost?: number }
+export interface SessionResult { label: string; gains: GainReport; minutes: number; early: boolean; kind: "act" | "craft"; product?: string; dropped?: number; wounded: boolean; boost?: number; urun?: { id: string; n: number; dropped: number } }
 /** Oturumu bitirir (süre dolduysa tamamı, yarıda bırakıldıysa geçen kısmı). */
 export function finishSession(cfg: Config, s: GameState, now: number, early = false): SessionResult | null {
   const ss = s.session; if (!ss) return null;
@@ -132,7 +133,10 @@ export function finishSession(cfg: Config, s: GameState, now: number, early = fa
     const boost = boostOf(ss);
     applyHours(cfg, s, ss.id, gameDone / 3_600_000, report, boost);
     log(s, `${ss.label} (${fmtDur(gameDone)}${complete ? "" : _t(", yarıda")}${boost > 1.01 ? _t`, odak ×${boost.toFixed(1)}` : ""}): ${summarize(cfg, report)}`, "gain");
-    return { label: ss.label, gains: report, minutes: gameDone / 60_000, early: !complete, kind: "act", wounded: hurt, boost };
+    // ürün veren çalışma (odun kesmek): geçen saate göre çantaya
+    const u = CALISMA_URUNU[ss.id]; const n = u ? Math.floor(gameDone / 3_600_000 * u.saatte) : 0;
+    const urun = u && n > 0 ? { id: u.item, n, dropped: addItem(cfg, s, u.item, n) } : undefined;
+    return { label: ss.label, gains: report, minutes: gameDone / 60_000, early: !complete, kind: "act", wounded: hurt, boost, urun };
   }
   const c = craftById(ss.id)!;
   if (!complete) {
