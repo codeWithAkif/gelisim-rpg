@@ -175,14 +175,14 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   SpellKind:37, SPELL_KIND:38, scavSpellInfo:47, ROOM_W:56, EXIT_X:57, siteW:59, ROOM_WIDTHS:61, roomEdges:62, roomIndex:68, ladderAt:70, ScavSite:77, TIER_NAMES:85, SCAV_SITES:88, scavSite:122, SiteRule:124, SITE_RULES:125, siteRule:132, sitesAt:135, HarabeSave:138, harabeSave:139, layoutSeed:143, siteLevel:145, LOOT_MONEY:148, RENEW_DAYS:150, SiteReward:151, SITE_REWARDS:152, CHEST_ID:160, rewardFor:161, siteProgress:166, SCAV_ENERGY:171, canStartScav:172, step:186, SCAV_SHOTS_AT:188, ScavTraits:189, TraitLine:193, scavTraits:196, traitLines:214, FoundWeapon:232, FOUND_WEAPONS:233, LoadKind:243 … (+88)
 - **secim.ts** (30 satır) — Sahnedeki konuşma seçimlerinin sonucu: kazanç ve dostluk (content/taspinar.ts SECIM_ETKI, yan-hikaye.ts YAN_SECIM, chapters.ts ANA_SECIM). Final kanıtlarının so
   secimUygula:13, finalSecimIsle:25
-- **ses.ts** (98 satır) — Kayıtlı efekt sesleri: hangi olay hangi kaydı çalar (src/assets/ses/efekt_<ad>.ogg, kaynaklar KAYNAKLAR.md). Kural tek yerde: bir büyü türü dört savaş sahnesind
-  Kayit:7, BUYU_SESI:10, BILINMEYEN_BUYU:24, ATIS_SESI:26, ATES_UCUS:28, UCUS_ESIK:29, atisKaydi:31, buyuKaydi:36, DUNYA_SESI:41, perdeOyna:59, EN_COK_SES:62, AYNI_SES_ARA:63, calabilir:64, kayitSec:69, SesKanal:75, duzeyKazanc:77, KALP_ESIK:82, KalpDurumu:83, kalpDurumu:86, YON_EN_COK:93, ekranYon:94
+- **ses.ts** (99 satır) — Kayıtlı efekt sesleri: hangi olay hangi kaydı çalar (src/assets/ses/efekt_<ad>.ogg, kaynaklar KAYNAKLAR.md). Kural tek yerde: bir büyü türü dört savaş sahnesind
+  Kayit:7, BUYU_SESI:10, BILINMEYEN_BUYU:24, ATIS_SESI:26, ATES_UCUS:28, UCUS_ESIK:29, atisKaydi:31, buyuKaydi:36, DUNYA_SESI:41, perdeOyna:60, EN_COK_SES:63, AYNI_SES_ARA:64, calabilir:65, kayitSec:70, SesKanal:76, duzeyKazanc:78, KALP_ESIK:83, KalpDurumu:84, kalpDurumu:87, YON_EN_COK:94, ekranYon:95
 - **session.ts** (159 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
   TIME_SCALE:17, SessionOption:19, SESSION_OPTIONS:20, Session:28, boostOf:30, roundsLeft:32, recordPlay:34, wounded:42, SessionPlan:44, planSession:45, startSession:79, startCraft:85, sessionProgress:96, SessionResult:120, finishSession:122, fmtDur:150
 - **siege.ts** (523 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
   ARENA:30, CX:31, PLAYER_R:32, KURT_ISIRIK:34, SiegeWave:37, SiegeDef:38, Barricade:40, Foe:41, Zone:43, Arrow:44, SiegeFx:45, Siege:53, guardOf:76, weaponPower:77, barricadeBudget:79, createSiege:80, placeBarricade:100, removeBarricade:111, placePet:115, startWave:118, BOW_COOLDOWN:135, canShoot:136, shoot:144, SiegeSpell:157, siegeSpells:158, siegeTur:169, SiegeAim:171, spellAim:172, THROW_RANGE:178, wallLen:180, castThrow:191, castWall:197, cast:219, hepsiIner:293, ignite:295, step:305, restBetween:428, finishSiege:439, SIEGE_LEADER:459, MAX_ESCALATION:460 … (+5)
-- **soundscape.ts** (67 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
-  ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbPlan:19, ambientPlan:25, playableLayers:46, MusicContext:49, musicCandidates:54, pickTrack:63
+- **soundscape.ts** (87 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
+  ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbTek:20, AmbPlan:21, ambientPlan:27, savasPlan:52, playableLayers:66, MusicContext:69, musicCandidates:74, pickTrack:83
 - **spellfx.ts** (127 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
   BoltStyle:11, boltStyle:15, WET_SECS:31, ECHO_MUL:33, ECHO_DELAY:34, PATLAMA_R:35, UCUS_SN:38, ucusSn:39, ucar:41, BOUNCE_MUL:42, BOUNCE_RANGE:43, BOUNCE_HEX:44, FoeState:45, Combo:46, wets:47, bounces:48, combo:49, fxKind:56, ITME:64, ITME_HEX:65, KAYA_SERSEM:67, PERDE:69, TUR_HASAR:71, itilmis:73, Renk:79, MADDE_RENGI:81, buyuRenk:92, WALL_BOUNCE_MUL:98, MAX_WALL_BOUNCES:99, ROOM_CEIL:100, WPt:103, WSeg:104, HALKA_YARICAP:105, wallParcalari:107, KALICI_CARPAN:126
 - **state.ts** (168 satır) — Kaydedilen oyun durumu. Saf veri: JSON'a yazılıp okunabilir.
@@ -238,7 +238,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (995 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (998 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:102
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
@@ -254,8 +254,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   darkness:22, phase:30, PHASE_ICONS:39, applyDaylight:48
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
-- **feel.ts** (346 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
-  woodHit:58, buyuSesi:91, atisSesi:96, Sfx:98, sfx:100, Buzz:151, buzz:152, ambientAvailable:170, ambience:217, sceneAmbience:225, bellCue:232, harabeAudio:255, travelSteps:270, stepsBurst:284, harabeSteps:289, howl:291, oneShot:297, audioOut:302, kalp:318, unlockAudio:335, note:341
+- **feel.ts** (349 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
+  woodHit:58, buyuSesi:91, atisSesi:96, Sfx:98, sfx:100, Buzz:152, buzz:153, ambientAvailable:171, ambience:220, sceneAmbience:228, bellCue:235, harabeAudio:258, travelSteps:273, stepsBurst:287, harabeSteps:292, howl:294, oneShot:300, audioOut:305, kalp:321, unlockAudio:338, note:344
 - **fire-fx.ts** (28 satır) — Mürekkep ve sulu boya alev: barikat savaşında, nöbette ve ateş şeritlerinde aynı çizim. Sıcak hale, kavrulmuş toprak, titreşen dört alev dili, sarı öz; ara ara 
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv

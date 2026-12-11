@@ -1,7 +1,7 @@
 // Ses haritası: her yerin bir ortam sesi var; müzik elde olan en uygun parçayı seçer, yoksa susar.
 import { test, expect } from "vitest";
 import { PLACES } from "../src/content/map";
-import { scapeOf, musicCandidates, pickTrack } from "../src/engine/soundscape";
+import { scapeOf, musicCandidates, pickTrack, savasPlan } from "../src/engine/soundscape";
 
 const at = (id: string) => PLACES.find(p => p.id === id)!;
 
@@ -21,8 +21,9 @@ test("Ayazkale'de her şeyin altında soğuk rüzgâr; dağ orada kar olur", () 
 
 test("müzik: önce bağlamın parçası, sonra gece parçası, sonra bölge; hiçbiri yoksa sessizlik", () => {
   expect(musicCandidates("taspinar", false)).toEqual(["muzik_taspinar"]);
-  expect(musicCandidates("ardic", true, "savas")).toEqual(["muzik_savas", "muzik_ardic_gece", "muzik_ardic"]);
-  expect(pickTrack(musicCandidates("ardic", true, "savas"), ["muzik_ardic"])).toBe("muzik_ardic");
+  // savaşta bölge müziği çalmaz (ortam sesi çalar); ayrı bir savaş parçası konursa o çalar
+  expect(musicCandidates("ardic", true, "savas")).toEqual(["muzik_savas"]);
+  expect(pickTrack(musicCandidates("ardic", true, "savas"), ["muzik_ardic"])).toBeNull();
   expect(pickTrack(musicCandidates("karacam", false, "olcer"), new Set(["muzik_olcer", "muzik_karacam"]))).toBe("muzik_olcer");
   expect(pickTrack(musicCandidates("taspinar", false), [])).toBeNull();
 });
@@ -58,4 +59,16 @@ test("uzaktan kurt sesi koruda her zaman, yaylada ve derede gece; gece koru ve d
   expect(ambientPlan(scapeOf(at("dere")), false).layers.map(l => l.id)).not.toContain("muzik_orman");
   const files = readdirSync("src/assets/ses");
   for (const f of ["harabe_ayak.ogg", "harabe_uluma.ogg", "harabe_muzik.ogg", "ortam_kurt_uzak.ogg", "ortam_ayak_toprak.ogg"]) expect(files).toContain(f);
+});
+
+test("savaşın sesi: sert rüzgâr, kurt, hırlama, karga; gece baykuş; şehirde kurt yok", () => {
+  const koru = savasPlan({ kind: "koru", cold: false }, true);
+  expect(koru.layers[0]).toEqual({ id: "ruzgar", vol: 1 });
+  const ids = koru.tekler!.map(t => t.id);
+  for (const id of ["kurt_uzak", "harabe_uluma", "efekt_isirik", "efekt_karga", "baykus_1"]) expect(ids).toContain(id);
+  expect(savasPlan({ kind: "kar", cold: true }, false).layers[0].id).toBe("kar");
+  const gun = savasPlan({ kind: "yayla", cold: false }, false).tekler!.map(t => t.id);
+  expect(gun).not.toContain("baykus_1"); expect(gun).toContain("olay_karga_suru");
+  const sehir = savasPlan({ kind: "sehir", cold: false }, true).tekler!.map(t => t.id);
+  expect(sehir).not.toContain("kurt_uzak"); expect(sehir).not.toContain("efekt_isirik");
 });

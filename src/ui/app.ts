@@ -117,8 +117,11 @@ export function startApp(root: HTMLElement) {
   /** Ortam sesi ve müzik: yere, vakte ve açık ekrana göre (savaş, kuşatma, Ölçer işi). */
   function syncAmbience() {
     const night = darkness(s.minute) > 0.7; const pl = place(s.journey ? s.journey.to : s.location);
-    const fight = !!document.querySelector(".battle, .siege"); const busyScreen = fight || !!document.querySelector(".minigame");
-    ambience(!titleOpen && !busyScreen, night, scapeOf(pl, !!s.journey));
+    const fight = !!document.querySelector(".battle, .siege");
+    // savaşta müzik yok, tehlikeli açık havanın sesi çalar (harabe ve etrafa bakma kendi sesini kurar)
+    const savas = !!document.querySelector(".battle:not(.plan), .siege:not(.scav):not(.seek)");
+    const busyScreen = (fight && !savas) || !!document.querySelector(".minigame");
+    ambience(!titleOpen && !busyScreen, night, scapeOf(pl, !!s.journey), savas);
     playMusic(titleOpen ? null : musicCandidates(pl?.region ?? "taspinar", night, fight ? "savas" : document.querySelector(".olcer") ? "olcer" : "bolge"));
   }
   // tam ekranlar (savaş, kuşatma, Ölçer, mini oyun) açılıp kapanınca ses de değişsin
