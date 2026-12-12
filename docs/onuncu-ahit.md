@@ -16,7 +16,7 @@ onu yaşatmak için oyuncu kadim eşyalarından birini verir. Ölen ananın son 
 
 | Konu | Karar |
 |---|---|
-| Başlangıç | Taşpınar'da; ilk ahit tamamlandıktan sonra (oyuncu ahdin ne olduğunu bilsin) |
+| Başlangıç | Taşpınar'da; üç ahit tamamlandıktan sonra (oyuncu ahdin ne olduğunu iyice bilsin; `onuncuAcik`) |
 | Köy | Yeni köy: **Ardıçtepe** (yaylanın öbür yanı). Yer çizimi gelene kadar yaylanın resmi |
 | Yaratık | **İrbis Ana** (kar leoparı). Köylüler ona **Karakoncolos** der: kış geceleri kapı kapı ahırları yokluyor; aslında yavrularını arıyor. Öldüğünde canavar değil, gümüş tüylü, kürkünde dört rengin izi olan bir anne |
 | Dövüş | Altıgen savaş; zayıf nokta ve Gözlemler sistemi orada |
