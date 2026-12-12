@@ -1032,3 +1032,6 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .yemek-sonuc { list-style: none; padding: 0; margin: 6px 0; text-align: left; }
 .yemek-sonuc li { margin: 4px 0; }
 .yemek-sonuc li > b { float: right; }
+/* sekme simgeleri (Çanta: Envanter, Teçhizat, El işi, Mutfak, Pazar) */
+.seg button:has(.seg-ic) { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px 4px 9px; }
+.seg .seg-ic { width: 20px; height: 20px; flex: none; }

@@ -43,7 +43,7 @@ import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds
 import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS, GAME_ITEMS } from "../content/world";
 import { besinYazi, bugunBesin } from "../engine/besin";
-import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS } from "./sketch";
+import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS, SEG_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
 import { AHITLER } from "../content/ahitler";
@@ -406,7 +406,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
   }).join("");
   const segs = ([["envanter", _t("Envanter")], ["techizat", _t("Teçhizat")], ["elisi", _t("El işi")], ["mutfak", _t("Mutfak")], ["pazar", _t("Pazar")]] as const).filter(([id]) => (id !== "pazar" || isUnlocked(s, "pazar") || !!MARKETS[s.location]) && (id !== "elisi" || acik(s, "elisi")) && (id !== "mutfak" || acik(s, "mutfak")));
   const bp = segs.some(([id]) => id === ui.bagPage) ? ui.bagPage! : "envanter";
-  const seg = `<div class="seg" role="tablist">${segs.map(([id, n]) => `<button role="tab" class="${bp === id ? "on" : ""}" data-act="bagpage" data-id="${id}" aria-selected="${bp === id}">${n}</button>`).join("")}</div>`;
+  const seg = `<div class="seg" role="tablist">${segs.map(([id, n]) => `<button role="tab" class="${bp === id ? "on" : ""}" data-act="bagpage" data-id="${id}" aria-selected="${bp === id}">${SEG_ICONS[id] ?? ""}${n}</button>`).join("")}</div>`;
   const header = (title: string, right: string) => _t`<section class="sec"><div class="entry-head"><h1>${title}</h1><span class="hand">${right}</span></div>
       <div class="purse"><span class="coin">${VITAL_ICONS.coin}</span><span>Kese: <b>${s.money} bakır</b></span></div></section>`;
   if (bp === "techizat") return _t`<div class="page">${seg}<section class="sec"><div class="entry-head"><h1>Teçhizat</h1><span class="hand">${st.length}/${cap} göz</span></div>

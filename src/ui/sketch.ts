@@ -169,6 +169,21 @@ export const ICONS = {
   isler: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 3.5h11v15.5c0 1.2-1 2-2 2H5"/><path d="M6 3.5c-1.4 0-2 1-2 2s.6 2 2 2M8.5 8h6M8.5 11.5h6M8.5 15h4"/></svg>`,
 };
 
+/** Çanta sekmelerinin simgeleri (Envanter, Teçhizat, El işi, Mutfak, Pazar): ince mürekkep hat, yazının rengini alır. */
+const segSvg = (d: string) => `<svg class="seg-ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+export const SEG_ICONS: Record<string, string> = {
+  // bağlı ağzı olan torba
+  envanter: segSvg(`<path d="M9 6.5c-3 2-5 6-5 9.5 0 3 2.5 4.5 8 4.5s8-1.5 8-4.5c0-3.5-2-7.5-5-9.5"/><path d="M9 6.5h6M10 6.5 8.5 3.5h7L14 6.5"/><path d="M9.5 13.5c1.5 1 3.5 1 5 0"/>`),
+  // kalkan ve arkasında kılıç
+  techizat: segSvg(`<path d="M17.5 3.5 7 14M7 14l-1.5-1.5M7 14l1.5 1.5M5.5 15.5 3.5 17.5"/><path d="M14 9.5c2 .3 4 .3 6.5-.5 0 6-2.5 9.5-6.5 11.5-4-2-6.5-5.5-6.5-11.5" fill="currentColor" fill-opacity=".12"/>`),
+  // çekiç ve keski
+  elisi: segSvg(`<path d="M13.5 4.5 19.5 10.5M11.5 6.5l2-2 6 6-2 2z" fill="currentColor" fill-opacity=".12"/><path d="M13.5 9.5 4 19"/><path d="M5 5.5l3 3M6 4.5 4 6.5"/>`),
+  // kulplu tencere ve buhar
+  mutfak: segSvg(`<path d="M5 11h14v5.5c0 2-1.5 3.5-3.5 3.5h-7C6.5 20 5 18.5 5 16.5z" fill="currentColor" fill-opacity=".12"/><path d="M3.5 11h17M5 13H3M19 13h2"/><path d="M9.5 8c-.8-1 .8-2 0-3.5M14 8c-.8-1 .8-2 0-3.5"/>`),
+  // tenteli tezgâh
+  pazar: segSvg(`<path d="M3.5 9 5 4h14l1.5 5"/><path d="M3.5 9c0 1.3 1.1 2 2.2 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.2-.7 2.2-2"/><path d="M5.5 11v9h13v-9M5.5 15.5h13"/><path d="M9 4l-1 5M15 4l1 5"/>`),
+};
+
 /** Eşya resimleri: suluboya dolgu + titrek mürekkep hat. */
 export function itemIcon(id: string, size = 44): string {
   const P = (pts: [number, number][], fill: string, seed: number, close = true, extra = "") =>
