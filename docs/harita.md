@@ -42,6 +42,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Isaret:4, ISARETLER:5, isaret:12
 - **onuncu-ahit.ts** (151 satır) — 10. Ahd (docs/onuncu-ahit.md): oyuncunun kendi ahdi. Ana hikâyeden bağımsız, Taşpınar'da başlayan bir yan dizi. Ardıçtepe'ye her gece Karakoncolos iner; aslında
   ONUNCU_NPCS:13, ONUNCU_NPC_PLACE:16, ONUNCU_SPEAKERS:17, ONUNCU_RELICS:22, ONUNCU_QUESTS:28, ilkAhitTamam:46, ONUNCU_MILESTONES:49, ONUNCU_SCENES:82
+- **pazar.ts** (30 satır) — Pazar tezgâhları: pazarın sattığı mallar türüne göre tezgâhlara dağılır; oyuncu çarşıda tezgâhtan tezgâha gezer (ui/pazar-view.ts). Hangi pazar ne satar `MARKET
+  Tezgah:5, TEZGAHLAR:13, SEYYAR:27, TUCCAR:29
 - **pets.ts** (26 satır) — Evcil hayvan türleri: kim ne iş görür, nereden alınır. Köpek hikâyeden (Hasan), diğerleri yavru olarak alınır. Savaşta kullanılan istatistikler ENEMIES içine de
   PetType:6, PET_TYPES:12
 - **relics.ts** (41 satır) — Kadim eşyalar: nadir bulunan, bulununca güçte ani sıçrama yaratan eşyalar. Etkileri kalıcıdır ve doğrudan seviyeye eklenir (çalışmanın azalan getirisi işlemez).
@@ -157,6 +159,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   HNode:13, HLevel:20, OLCER_LEVELS:22, olcerLevel:50, HState:52, bonusMoves:58, bonusMeasures:59, createPuzzle:61, totalHeat:67, linked:68, nodeOk:70, allOk:71, measure:74, MoveResult:89, transfer:91, solve:103, OLCER_PLACE:125, OLCER_MINUTES:126, olcerOpen:127, solvedLevels:128, nextLevel:130, canStartOlcer:131, finishOlcer:139
 - **onuncu.ts** (167 satır) — 10. Ahd (docs/onuncu-ahit.md): oyuncunun kendi ahdi. Saf kural dosyası (DOM yok). İrbis Ana (köylüler Karakoncolos der) her yenilgide bir zayıf noktasını ele ve
   YAVRU_ID:12, IRBIS:13, GOREV:14, IRBIS_IZ:18, IRBIS_IPUCU:20, irbisYenilgi:27, KOYLU_ORAN:36, KOYLU_SAYI:37, KEFARET_VEDA:41, kefaretAdaylari:62, kefaretEsya:66, kefaretOde:70, KENDI_RUN:78, Pt:79, runSablonu:81, runDenetle:95, kendiRunuYukle:107, kendiRunuKaydet:108, Yavru:111, YAVRULAR:113, YAVRU_ESIK:118, yavruSeviye:119, YAVRU_GUN:121, YAVRU_GUC:122, yavruGun:123, yavruGuc:124, yavruBoy:125, YUKSEL:128, Parca:130, YavruPlan:131, IKILI:140, yavruSec:150, yavruPlan:156
+- **pazar.ts** (21 satır) — Pazar tezgâhları: bir pazarın sattığı mallar tezgâhlara dağılır (content/pazar.ts). DOM yok.
+  PazarTezgahi:4, pazarTezgahlari:6, satisToplami:16
 - **pet.ts** (127 satır) — Evcil hayvan: yaşar, acıkır, keyfi değişir; bakım bağı büyütür, bağ yetenek açar. Bir seferde tek hayvan yanında gezer; evin varsa diğerleri evde yaşar. DOM yok
   Pet:10, petType:12, fill:15, companion:19, homePets:20, homeSlots:22, petMul:26, moodWord:30, perksOf:31, doing:33, tickPets:43, Act:58, feed:59, caress:70, play:77, rename:88, canAdopt:94, adopt:102, swapWithHome:110, sendHome:117, release:124
 - **progression.ts** (144 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
@@ -244,8 +248,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (1048 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
-  startApp:105
+- **app.ts** (1086 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+  startApp:108
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
 - **bag-ciz.ts** (100 satır) — Çevre büyüsünün ısı bağları: dört savaş sahnesi (altıgen, barikat, nöbet, harabe) bağı aynı çizer (kural engine/bag.ts). Titrek mürekkep çizgisi, akış yönünde o
@@ -292,6 +296,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   OlcerEnd:13, openOlcer:86
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın
   lockLandscape:23, rotateFree:28, lockPortrait:30
+- **pazar-view.ts** (80 satır) — Pazar: tezgâhlar yan yana bir çarşı şeridinde durur; birine dokununca malları tezgâhın üstünde büyük resimlerle görünür. Bir mala dokunmak satın almaz: mal kart
+  pazarHtml:34, malKarti:64
 - **plan-view.ts** (115 satır) — Savaş öncesi hazırlık: araziyi oku, zamanı ve giriş noktasını seç, tuzak kur, meşale al. Her seçimin getirdiği avantaj/dezavantaj anında görünür; plan savaşı ge
   openPlan:18
 - **saat-kadran.ts** (57 satır) — Saat kadranı (uyu ya da dinlen): 24 saatlik defter çizimi. Gece yarısı altta, öğlen üstte; ibreyi sürükleyerek uyanacağın ya da dinlenmeyi bitireceğin saati seç
@@ -300,8 +306,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:126, openScavHub:676
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (810 satır)
-  UiState:60, gainList:67, Vital:77, vitals:78, Alert:89, alerts:90, DARK_WARN_MIN:107, timeNote:109, statusBar:118, nextCard:144, defterScreen:192, vucutScreen:316, cantaScreen:349, calisScreen:433, sessionSheet:479, KIND_NAMES:530, setChip:532, gorevlerPage:538, pazarSection:597, runeSvg:668, ADIM_ADI:770, mideNotu:772, mutfakSection:780
+- **screens.ts** (811 satır)
+  UiState:61, gainList:68, Vital:78, vitals:79, Alert:90, alerts:91, DARK_WARN_MIN:108, timeNote:110, statusBar:119, nextCard:145, defterScreen:193, vucutScreen:317, cantaScreen:350, calisScreen:434, sessionSheet:480, KIND_NAMES:531, setChip:533, gorevlerPage:539, saglarHtml:585, pazarSection:598, runeSvg:669, ADIM_ADI:771, mideNotu:773, mutfakSection:781
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).

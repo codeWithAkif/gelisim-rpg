@@ -985,3 +985,37 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .kd-ozet { margin: 0; text-align: center; }
 .kd-tamam { width: 100%; }
 .kadran:focus { outline: none; }
+
+/* pazar: tezgâhlı çarşı (ui/pazar-view.ts) */
+.carsi { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x proximity; padding: 6px 2px 10px; margin: 0 -4px;
+  background: linear-gradient(to bottom, transparent 78%, rgba(139,130,112,.28) 78%, rgba(139,130,112,.18)); border-radius: 6px; }
+.tezgah { flex: 0 0 112px; position: relative; scroll-snap-align: start; background: none; border: 0; padding: 0 0 2px; cursor: pointer; color: var(--ink); }
+.tz-svg { width: 112px; height: 90px; display: block; }
+.tz-ink { fill: none; stroke: var(--ink); stroke-width: 1.4; stroke-linecap: round; }
+.tz-tahta { fill: var(--paper-2); }
+.tz-mal { position: absolute; left: 10px; right: 10px; top: 40px; display: flex; justify-content: center; gap: 2px; pointer-events: none; }
+.tz-mal img, .tz-mal svg { width: 24px; height: 24px; }
+.tz-ad { display: block; font: 700 17px var(--f-hand); text-align: center; line-height: 1.05; margin-top: 1px; }
+.tezgah.on .tz-ad { color: var(--red); text-decoration: underline wavy var(--red) 1px; text-underline-offset: 3px; }
+.tezgah.on .tz-svg { filter: drop-shadow(0 3px 0 rgba(158,52,35,.35)); transform: translateY(-2px); }
+.tezgah:not(.on) { opacity: .82; }
+.tz-govde { border: 1.4px solid var(--ink); border-radius: 6px 3px 7px 4px; background: rgba(255,255,255,.28); padding: 8px; margin-top: 2px; }
+.tz-ust { display: flex; flex-direction: column; gap: 1px; margin-bottom: 6px; }
+.tz-ust b { font: 700 20px var(--f-hand); }
+.tz-ust .hand { color: var(--blue); font-size: 16px; line-height: 1.15; }
+.mal-izgara { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.mal { position: relative; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 8px 4px 6px; background: var(--paper);
+  border: 1.2px solid var(--ink); border-radius: 7px 4px 6px 5px; box-shadow: 2px 2px 0 rgba(42,39,34,.18); cursor: pointer; color: var(--ink); min-height: 112px; }
+.mal:active { transform: translate(1px, 1px); box-shadow: 1px 1px 0 rgba(42,39,34,.18); }
+.ml-ad { font-size: 13px; line-height: 1.15; text-align: center; }
+.ml-fiyat { display: inline-flex; align-items: center; gap: 2px; font-weight: 700; font-size: 14px; }
+.ml-fiyat .coin svg { width: 14px; height: 14px; }
+.ml-n { position: absolute; top: 4px; right: 5px; font-style: normal; font-size: 11px; background: var(--ink); color: var(--paper); border-radius: 8px; padding: 0 5px; }
+.ml-iyi { position: absolute; top: 4px; left: 6px; font-style: normal; color: var(--green); font-weight: 700; }
+.mal.pahali, .mal.kapali { opacity: .55; }
+.mal-kart .mk-ust { display: flex; gap: 10px; align-items: flex-start; }
+.mal-kart .mk-ust h2 { margin: 0; }
+.mal-kart .adet { display: flex; align-items: center; justify-content: center; gap: 10px; margin: 6px 0; }
+.mal-kart .adet b { font: 700 28px var(--f-hand); min-width: 36px; text-align: center; }
+.mal-kart .adet .btn:not(.small) { width: 44px; height: 44px; font-size: 22px; padding: 0; }
+.mal-kart .mk-tamam { width: 100%; margin-top: 4px; }

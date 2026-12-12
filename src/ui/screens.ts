@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { pazarHtml } from "./pazar-view";
 import { agirMi, agirKalan, agirKapasite } from "../engine/agir-is";
 import { enerjiTavani, molaYeter, uykuVakti } from "../engine/enerji";
 import { tanidikDurum } from "../engine/tanidik";
@@ -57,7 +58,7 @@ import { phase, PHASE_ICONS } from "./daylight";
 import { here, place, activityPlace, activityOpen, activityHere } from "../engine/travel";
 import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
-export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar" | "mutfak"; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
+export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar" | "mutfak"; tezgah?: string; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
   exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
 
@@ -416,7 +417,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
       <h3 class="eq-h">Çanta</h3><div class="eq-row">${slot(_t("Çanta"), bagOf(s), "bag")}${Array.from({ length: MAX_POUCHES }, (_, i) => slot(_t`Ek ${i + 1}`, pouchesOf(s)[i], "pouch" + i)).join("")}</div>
       <p class="muted tiny" style="margin:0">${esc(itemInfo(cfg, bagOf(s)).name)} ${itemInfo(cfg, bagOf(s)).capacity} göz${pouchesOf(s).map(p => ` + ${esc(itemInfo(cfg, p).name)} ${pouchSlots(cfg, p)}`).join("")} = <b>${cap} göz</b>. Boştaki bir çantayı ana çantaya dikersen kendi gözünün ancak %${Math.round(POUCH_SHARE * 100)}'ını katar.</p></section>
     <section class="sec inv-detail">${detail}</section></div>`;
-  if (bp === "pazar") return `<div class="page">${seg}${pazarSection(cfg, s)}</div>`;
+  if (bp === "pazar") return `<div class="page">${seg}${pazarHtml(cfg, s, ui.tezgah)}</div>`;
   if (bp === "mutfak") return `<div class="page">${seg}${mutfakSection(cfg, s)}</div>`;
   if (bp === "elisi") return `<div class="page">${seg}${header(_t("El işi"), "")}
     ${craftingSection(cfg, s, crafts)}</div>`;
@@ -581,7 +582,7 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
 
 /** Pazar: Çanta'nın bir sekmesi. Pazarın olduğu yerde alış-satış, değilse en yakın pazara yönlendirme. */
 /** Bir eşyanın ne sağladığı (pazar ve el işinde de görünür); giyilebilirse şu an takılıyla farkı. */
-function saglarHtml(cfg: Config, s: GameState, id: string): string {
+export function saglarHtml(cfg: Config, s: GameState, id: string): string {
   const it = itemInfo(cfg, id); const gm = gearOf(id); const kor = gm.armor ?? it.armor ?? 0; const sag: string[] = [];
   if (kor) sag.push(_t`koruma +${kor}`);
   if (gm.dodge) sag.push(_t`kaçınma ${gm.dodge > 0 ? "+" : ""}${gm.dodge}`);
