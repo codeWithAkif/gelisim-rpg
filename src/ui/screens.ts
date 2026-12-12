@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { agirMi, agirKalan, agirKapasite } from "../engine/agir-is";
 import { enerjiTavani, molaYeter } from "../engine/enerji";
 import { tanidikDurum } from "../engine/tanidik";
 import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
@@ -31,7 +32,7 @@ import { healPower } from "../engine/healing";
 import { isUnlocked, acik } from "../engine/unlocks";
 import { nextStep } from "../engine/actions";
 import { nextThreshold, attrShown } from "../engine/thresholds";
-import { planSession, SESSION_OPTIONS, wounded, TIME_SCALE, fmtDur } from "../engine/session";
+import { planSession, SESSION_OPTIONS, wounded, TIME_SCALE, fmtDur, saatYaz as isSaati } from "../engine/session";
 import { itemInfo, stacks, capacity, bagOf, craftCheck, freeCount, pouchesOf, pouchSlots, inTab, turAdi, INV_TABS, MAX_POUCHES, POUCH_SHARE, type InvTab } from "../engine/inventory";
 import { canSell, dayFactor, PARTNERS, stake, ITEM_VALUES } from "../engine/finance";
 import { STRUCTURES, yapiOf, levelOf, canBuild, canUpgrade, upgradeNeed, engLevel, REFUND } from "../engine/engineering";
@@ -490,6 +491,7 @@ export function sessionSheet(cfg: Config, s: GameState, actId: string): string {
     ${a.desc ? `<p style="margin:0" class="muted">${esc(a.desc)}</p>` : ""}
     <div class="chips"><span class="tiny muted">Oyunda 1 saatte (gerçekte 1 dk):</span>${hourGain}</div>
     <div class="uses"><p class="hand muted" style="margin:0">Ne işe yarar?</p>${usesHtml(cfg, s, [...a.gains].sort((x, y) => y.w - x.w).slice(0, 4).map(g => g.attribute))}</div>
+    ${agirMi(cfg, a) ? _t`<p class="hand ${agirKalan(cfg, s) < 60 ? "red" : "blue"}" style="margin:0">Ağır iş: bugün ${isSaati(agirKalan(cfg, s))} daha dayanırsın (günde ${isSaati(agirKapasite(cfg, s))}). Kasların güçlendikçe süre uzar, yorgunluk azalır.</p>` : ""}
     <div class="choices">${opts}</div>
     <p class="muted tiny" style="margin:0">Uygulamayı kapatsan da süre işler; yarıda bırakırsan geçen kadar kazanırsın.</p>`;
 }

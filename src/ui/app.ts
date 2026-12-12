@@ -8,7 +8,8 @@ import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
 import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
 import { maxHp, canDusuk } from "../engine/combat";
-import { MOLA, tavanaUy } from "../engine/enerji";
+import { MOLA, tavanaUy, UYANMA, beklemeHesapla, uykuPayi, dinlenmeOnizle } from "../engine/enerji";
+import { kadranHtml, kadranIbre, kadranBagla, saatStr } from "./saat-kadran";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
 import { QUESTS, CRAFTS, ENEMIES } from "../content/world";
@@ -43,7 +44,7 @@ import { openOlcer } from "./olcer-view";
 import { canStartOlcer } from "../engine/olcer";
 import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, type Mode, type Context } from "../engine/encounter";
 import { addItem } from "../engine/inventory";
-import { isNight } from "../engine/state";
+import { isNight, hourOf } from "../engine/state";
 import type { BattleOutcome } from "../engine/combat";
 import { SIEGES, escalate, spellAim } from "../engine/siege";
 import { RUNES, spellRunes, recognize, ELEMENT_RUNES, FORM_RUNES } from "../engine/gesture";
@@ -74,7 +75,7 @@ import { donAcikMi as donAcik } from "../engine/don";
 import { oku } from "../engine/okuma";
 import { cevir } from "../engine/cevirmen";
 import type { FormId } from "../content/synthesis";
-import { sleepOptions, sleepAt, rest, type SleepKind } from "../engine/rest";
+import { sleepOptions, sleepAt, rest, iyiMolaYeri, type SleepKind } from "../engine/rest";
 import { minutesLeft } from "../engine/state";
 import { itemPic, artUrl, relicPic } from "./art";
 import { currentChapter } from "../engine/story";
@@ -685,31 +686,70 @@ export function startApp(root: HTMLElement) {
     });
   }
   /** Uyu ya da dinlen: nerede uyuyacağın dinlenmeyi ve gecenin tehlikesini belirler. */
+  /** Uyu ya da dinlen: saat kadranında uyanacağın ya da kalkacağın saati seçersin (Witcher/Skyrim gibi). Aynı gün içindeyse dinlenme, sabah 06–12 ise o saate dek uyku. */
   function openSleep() {
     if (s.journey) { toast(_t("Yoldayken uyuyamazsın.")); return; }
+    if (s.session) { toast(_t("Çalışırken olmaz.")); return; }
     const opts = sleepOptions(s); const left = minutesLeft(s);
-    const pct = (r: number) => r <= 0 ? _t("güvenli") : r < 0.12 ? _t("az tehlikeli") : r < 0.25 ? "tehlikeli" : _t("çok tehlikeli");
-    const btns: { label: string; cls?: string; fn: () => void }[] = [];
-    for (const o of opts) if (o.ok) btns.push({ label: o.kind === "lodging" ? _t`Burada uyu${o.cost ? _t` (${o.cost} bakır)` : ""}` : o.name, cls: o.kind === "lodging" ? "primary" : "", fn: () => doSleep(o.kind) });
-    for (const m of [30, 60, 120]) if (left >= m) btns.push({ label: m < 60 ? _t`${m} dk dinlen` : _t`${m / 60} saat dinlen`, fn: () => doRest(m) });
-    btns.push({ label: _t("Vazgeç"), fn: () => {} });
-    modal(_t`<p class="hand muted" style="margin:0">${isNight(s) ? (left < 120 ? _t("Gecenin sonu") : _t("Gece")) : _t("Daha erken")} · ${clockStr()}</p><h2>Uyu ya da dinlen</h2>
-      ${opts.map(o => _t`<div class="here-act${o.kind === "lodging" && o.ok ? " main" : ""}"><div><b>${esc(o.name)}</b><div class="tiny muted">${esc(o.note)}</div>
-        <div class="tiny">Dinlenme %${Math.round(o.quality * 100)} · ${pct(o.risk)}${o.risk > 0 ? ` (%${Math.round(o.risk * 100)})` : ""}</div>${o.ok ? "" : `<div class="tiny red">${esc(o.reason ?? "")}</div>`}</div></div>`).join("")}
-      <p class="muted tiny" style="margin:0">Dinlenmek zamanı ilerletir: enerjin ve büyü gücün döner ama acıkırsın. Gece kası işler, yarayı uyku kapatır. ${s.pet ? _t`${esc(s.pet.name)} yanındayken açıkta daha güvendesin.` : ""}</p>`, btns);
+    const pct = (r: number) => r <= 0 ? _t("güvenli") : r < 0.12 ? _t("az tehlikeli") : r < 0.25 ? _t("tehlikeli") : _t("çok tehlikeli");
+    const simdi = 6 * 60 + s.minute;
+    let kind: SleepKind | undefined = opts.find(o => o.ok)?.kind;
+    // varsayılan: akşam ve gece sabah 07:00'ye uyku, gündüz bir saat dinlenme
+    let hedef = hourOf(s) >= 20 || left < 120 ? UYANMA.varsayilan : Math.round((simdi + 60) / 15) * 15 % 1440;
+    const yerHtml = () => opts.map(o => _t`<button class="choice${o.kind === kind ? " on" : ""}" data-yer="${o.kind}" ${o.ok ? "" : "disabled"}><b>${esc(o.name)}</b><span class="tiny muted">${esc(o.note)}</span>
+        <span class="tiny">Dinlenme %${Math.round(o.quality * 100)} · ${pct(o.risk)}${o.risk > 0 ? ` (%${Math.round(o.risk * 100)})` : ""}${o.ok ? "" : ` · <span class="red">${esc(o.reason ?? "")}</span>`}</span></button>`).join("");
+    const hizli: [string, () => number][] = [[_t("+20 dk"), () => simdi + 20], [_t("+1 saat"), () => simdi + 60], [_t("+2 saat"), () => simdi + 120], [_t("Sabah 07:00"), () => 7 * 60]];
+    modal(_t`<p class="hand muted" style="margin:0">${isNight(s) ? (left < 120 ? _t("Gecenin sonu") : _t("Gece")) : _t("Gündüz")} · şimdi ${clockStr()} · enerji ${Math.round(s.energy)}</p><h2>Uyu ya da dinlen</h2>
+      <div class="kadran-kutu" id="kKutu">${kadranHtml(simdi, hedef, true)}<div class="kd-saat" id="kSaat"></div></div>
+      <div class="chips kd-hizli">${hizli.map(([l], i) => `<button class="chip" data-hizli="${i}">${esc(l)}</button>`).join("")}</div>
+      <p class="kd-ozet" id="kOzet"></p>
+      <div class="choices kd-yer" id="kYer">${yerHtml()}</div>
+      <button class="btn primary kd-tamam" id="kTamam"></button>
+      <p class="muted tiny" style="margin:0">İbreyi sürükle: bugün içinde bir saat dinlenmedir, sabah 06:00–12:00 arası uyanma saatidir. Gece kası işler, yarayı uyku kapatır; 8 saat tam dinlendirir. ${s.pet ? _t`${esc(s.pet.name)} yanındayken açıkta daha güvendesin.` : ""}</p>`, [{ label: _t("Vazgeç"), fn: () => {} }]);
+    const kutu = document.getElementById("kKutu")!, ozet = document.getElementById("kOzet")!, tamam = document.getElementById("kTamam") as HTMLButtonElement, yer = document.getElementById("kYer")!;
+    const guncelle = () => {
+      const b = beklemeHesapla(s, hedef, DAY_MINUTES);
+      kutu.querySelector(".kd-ibre-g")!.innerHTML = kadranIbre(simdi, hedef, b.tur !== "olmaz");
+      kutu.querySelector(".kadran")!.setAttribute("aria-valuetext", saatStr(hedef));
+      document.getElementById("kSaat")!.textContent = saatStr(hedef);
+      yer.hidden = b.tur !== "uyku";
+      const sure = (dk: number) => dk >= 60 ? _t`${Math.floor(dk / 60)} sa${dk % 60 ? _t` ${dk % 60} dk` : ""}` : _t`${dk} dk`;
+      if (b.tur === "dinlen") {
+        const e = Math.round(dinlenmeOnizle(s, b.dk, iyiMolaYeri(s)));
+        ozet.innerHTML = _t`<b>${sure(b.dk)} dinlenme</b> · kalkış ${saatStr(simdi + b.dk)} · enerji ${e >= 0 ? "+" : "−"}${Math.abs(e)}${e < 0 ? _t(" (akşam yorgunluğu çöker)") : ""}`;
+        tamam.textContent = _t`Dinlen · kalkış ${saatStr(hedef)}`; tamam.disabled = b.dk < 10; ozet.classList.remove("red");
+      } else if (b.tur === "uyku") {
+        const o = opts.find(x => x.kind === kind); const pay = Math.round(uykuPayi(b.dk / 60) * 100);
+        ozet.innerHTML = _t`<b>${sure(b.dk)} uyku</b> · uyanış ${saatStr(hedef)} · uykunun süresi: dinlenme %${pay}${pay < 75 ? _t(" (kısa uyku: kasların yarım işler)") : b.dk > 10 * 60 ? _t(" (uzun uyku: fazladan dinlendirmez, acıktırır)") : ""}`;
+        tamam.textContent = o ? (o.kind === "lodging" ? _t`Uyu · uyanış ${saatStr(hedef)}${o.cost ? _t` (${o.cost} bakır)` : ""}` : _t`${o.name} · uyanış ${saatStr(hedef)}`) : _t("Uyuyacak yer yok");
+        tamam.disabled = !o?.ok; ozet.classList.toggle("red", pay < 75);
+      } else { ozet.textContent = b.neden; ozet.classList.add("red"); tamam.textContent = _t("Bu saat olmaz"); tamam.disabled = true; }
+    };
+    kadranBagla(kutu.querySelector(".kadran") as SVGSVGElement, dk => { if (dk !== hedef) { hedef = dk; guncelle(); buzz("light"); } });
+    document.querySelectorAll<HTMLButtonElement>("[data-hizli]").forEach(b => b.addEventListener("click", () => { hedef = hizli[+b.dataset.hizli!][1]() % 1440; guncelle(); sfx("tap"); }));
+    yer.addEventListener("click", e => { const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-yer]"); if (!b || b.disabled) return; kind = b.dataset.yer as SleepKind; yer.innerHTML = yerHtml(); guncelle(); sfx("tap"); });
+    tamam.addEventListener("click", () => {
+      const b = beklemeHesapla(s, hedef, DAY_MINUTES); if (b.tur === "olmaz") return;
+      tamam.closest(".modal-bg")?.remove();
+      if (b.tur === "dinlen") doRest(b.dk); else if (kind) doSleep(kind, b.uyan);
+    });
+    guncelle();
+    // açılınca kadran görünsün (odak alttaki düğmeye gidip pencereyi kaydırmasın); ok tuşları 15 dk oynatır
+    const kd = kutu.querySelector<SVGSVGElement>(".kadran")!; kd.focus({ preventScroll: true }); kutu.closest(".modal")!.scrollTop = 0;
+    kd.addEventListener("keydown", e => { const d = e.key === "ArrowRight" || e.key === "ArrowUp" ? 15 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -15 : 0; if (!d) return; e.preventDefault(); hedef = (hedef + d + 1440) % 1440; guncelle(); });
   }
   function clockStr() { const h = (6 + Math.floor(s.minute / 60)) % 24, mm = Math.floor(s.minute % 60); return `${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`; }
   function doRest(m: number) {
     const r = rest(cfg, s, m); if ("error" in r) { toast(r.error); return; }
     sfx("page"); persist(); render();
-    toast(_t`${r.minutes} dk dinlendin: enerji +${Math.round(r.energy)}, tokluk ${Math.round(r.satiety)}.`);
+    toast(_t`${r.minutes} dk dinlendin: enerji ${r.energy >= 0 ? "+" : "−"}${Math.abs(Math.round(r.energy))}, tokluk ${Math.round(r.satiety)}.`);
   }
-  function doSleep(kind: SleepKind) {
-    const r = sleepAt(cfg, s, kind); if ("error" in r) { toast(r.error); return; }
+  function doSleep(kind: SleepKind, uyan = UYANMA.varsayilan - 6 * 60) {
+    const r = sleepAt(cfg, s, kind, uyan); if ("error" in r) { toast(r.error); return; }
     const fin = nightlyFinance(s); const trade = nightlyTrade(s); const atLine = atGece(s); const rep = r.report;
     const baskinVar = trade.some(t => t.kind === "baskin");
     persist(); render(false); if (r.event) { sfx("hurt"); buzz("medium"); }
-    modal(_t`<h2>Gün ${s.day - 1} bitti</h2><p class="lede">${esc(r.option.kind === "lodging" ? _t`Geceyi geçirdin: ${r.option.name}.` : r.option.kind === "tent" ? _t("Çadırda uyudun.") : _t("Açıkta uyudun."))} ${rep.recovery < 0.75 ? _t("Tam dinlenemedin.") : _t("Vücut gece çalıştı.")}</p>
+    modal(_t`<h2>Gün ${s.day - 1} bitti</h2><p class="lede">${esc(r.option.kind === "lodging" ? _t`Geceyi geçirdin: ${r.option.name}.` : r.option.kind === "tent" ? _t("Çadırda uyudun.") : _t("Açıkta uyudun."))} ${rep.recovery < 0.75 ? _t("Tam dinlenemedin.") : _t("Vücut gece çalıştı.")} ${_t`${Math.floor(r.saat)} saat ${Math.round((r.saat % 1) * 60)} dk uyudun; saat ${clockStr()}.`}</p>
       ${r.event ? `<p class="story-after" style="border-color:var(--red)">${esc(r.event.text)}</p>` : ""}
       ${r.estate.length ? _t`<h3>Diyar</h3>${r.estate.map(x => `<div class="note">${esc(x)}</div>`).join("")}` : ""}
       ${r.pet.length ? `<p class="hand blue" style="margin:0">${r.pet.map(esc).join(" ")}</p>` : ""}
