@@ -27,7 +27,7 @@ import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned, kazikSayis
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 import { aciktir, yor } from "./yemek";
-import { kadimOf, kadimGelir, kadimEtki, KADIM_SN } from "./kadim-yardim";
+import { kadimOf, kadimDusuk, kadimEtki, KADIM_SN, TAKVIYE, KADIM_GECIKME_SN, KADIM_ARA_SN, type KadimEvre } from "./kadim-yardim";
 
 export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
@@ -40,7 +40,7 @@ export interface SiegeWave { foes: { def: string; count: number }[]; interval: n
 export interface SiegeDef { id: string; name: string; waves: SiegeWave[]; ground: "cayir" | "kar" | "tas"; gorev?: string }   // gorev: ahdin son savaşıysa kadim yardım gelir (engine/kadim-yardim.ts)
 
 export interface Barricade { id: number; x1: number; y1: number; x2: number; y2: number; hp: number; max: number; kind: "kazik" | "buz" }
-export interface Foe { id: number; def: string; x: number; y: number; hp: number; max: number; speed: number; dmg: [number, number]; atkCd: number; slowT: number; stunT: number; burnT: number; side: number; r: number; human: boolean; flee?: boolean;
+export interface Foe { id: number; def: string; x: number; y: number; hp: number; max: number; speed: number; dmg: [number, number]; atkCd: number; slowT: number; stunT: number; burnT: number; side: number; r: number; human: boolean; flee?: boolean; grup?: "a" | "b";
   burnDps?: number; burnAcc?: number; wetT?: number; civiT?: number }   // tutuşunca saniyede kaç can yanar; birikmiş kesir
 export interface Zone { x: number; y: number; r: number; kind: "ates" | "camur"; t: number; dps?: number }   // dps: alevin saniyelik yakması
 export interface Arrow { x: number; y: number; vx: number; vy: number; dmg: number; crit: boolean; life: number }
@@ -51,10 +51,12 @@ export type SiegeFx =
   | { k: "cast"; spell: string; x: number; y: number; r: number; chain?: [number, number][]; bolt?: "chain" | "sky"; fire?: boolean; from?: [number, number]; line?: [number, number, number, number] } | { k: "shoot" } | { k: "wave"; n: number } | { k: "combo"; tag: string; x: number; y: number }
   | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
   | { k: "kadim"; metin: string }   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
+  | { k: "takviye"; metin: string }   // ahdin son savaşında iki kenardan takım geldi
   | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 
 export interface Siege {
-  kadim?: boolean;                                 // ahdin son savaşında karşı taraf yetişti (bir kez)
+  kadim?: boolean;                                 // ahdin son savaşında karşı taraf yetişti
+  kadimEvre?: KadimEvre; kadimT?: number;          // son savaşın akışı (engine/kadim-yardim.ts): evrenin başladığı an
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
@@ -69,24 +71,43 @@ export interface Siege {
   budget: number; civi: number; barricades: Barricade[]; foes: Foe[]; zones: Zone[]; arrows: Arrow[];
   pet?: { x: number; y: number; px: number; py: number; hp: number; max: number; cd: number; down?: boolean };
   helpers: { id: string; name: string; role: string; x: number; y: number; cd: number; dmg: [number, number]; range: number }[];
-  queue: { def: string; at: number; side: number }[];
+  queue: { def: string; at: number; side: number; grup?: "a" | "b" }[];
   spellCd: Record<string, number>; seed: number; nextId: number; fx: SiegeFx[]; waveKills: number;
   stats: { kills: number; shots: number; arrowHits: number; melee: number; casts: number; castMastery: Record<string, number>; built: number; dmgTaken: number; petHits: number };
 }
 
-/** Ahdin son savaşı: can azalınca karşı taraf bir kez yetişir; altıgendekiyle aynı kural (engine/kadim-yardim.ts). */
+/** Karşı taraf bir takıma saldırır: büyünün etkisi, sonra kaçarlar; altıgendekiyle aynı kural (engine/kadim-yardim.ts). */
+function kadimSaldirsin(sg: Siege, hedef: Foe[]) {
+  const k = kadimOf(sg.def.gorev)!; sg.kadim = true; sg.fx.push({ k: "kadim", metin: k.kisa }); const x = kadimEtki(k.spell);
+  for (const f of hedef) {
+    sg.fx.push({ k: "cast", spell: k.spell, x: f.x, y: f.y, r: f.r * 1.6 });
+    if (x.ser) f.stunT = Math.max(f.stunT, x.ser * 0.6);   // kısa bir sarsıntı, sonra kaçar
+    if (x.yavas) f.slowT = Math.max(f.slowT, KADIM_SN);
+    if (x.hasar) damage(sg, f, Math.min(x.hasar * (sg.zk ?? 1), f.hp - 1), "buyu");
+    if (x.kor || x.bag) f.stunT = Math.max(f.stunT, 0.8);   // gözü kapanan ya da bağlanan biraz bocalar
+    f.flee = true;
+  }
+}
+/** Ahdin son savaşı: son dalga bitince iki karşı kenardan birer takım gelir; karşı taraf önce birine, sonra öbürüne saldırır. */
 function kadimGelsin(sg: Siege) {
   const k = kadimOf(sg.def.gorev); if (!k) return;
-  const toplam = sg.def.waves.reduce((n, w) => n + w.foes.reduce((m, f) => m + f.count, 0), 0); const kalan = sg.foes.filter(f => f.hp > 0).length + sg.queue.length;
-  if (!kadimGelir(sg.hp, sg.maxHp, sg.kadim, sg.wave >= sg.def.waves.length - 1 ? kalan : 99, toplam)) return;
-  sg.kadim = true; sg.fx.push({ k: "kadim", metin: k.kisa }); const x = kadimEtki(k.spell);
-  for (const f of sg.foes) {
-    if (f.hp <= 0) continue;
-    sg.fx.push({ k: "cast", spell: k.spell, x: f.x, y: f.y, r: f.r * 1.6 });
-    if (x.kor || x.bag) f.stunT = Math.max(f.stunT, KADIM_SN);   // gözü kapalı ya da bağlı düşman yerinden kıpırdamaz
-    if (x.ser) f.stunT = Math.max(f.stunT, x.ser * 1.2);
-    if (x.yavas) f.slowT = Math.max(f.slowT, KADIM_SN);
-    if (x.hasar) damage(sg, f, x.hasar * (sg.zk ?? 1), "buyu");
+  const evre = sg.kadimEvre ?? 0; const canli = sg.foes.filter(f => f.hp > 0 && !f.flee);
+  const sonDalga = sg.wave >= sg.def.waves.length - 1;
+  if (evre === 0) {
+    if (kadimDusuk(sg.hp, sg.maxHp) && canli.length) kadimSaldirsin(sg, canli);
+    if (sonDalga && !sg.queue.length && !sg.foes.some(f => f.hp > 0 && !f.flee)) {   // ilk takım bitti: takviye
+      const defs = sg.def.waves[sg.def.waves.length - 1].foes.flatMap(f => Array(f.count).fill(f.def) as string[]).slice(0, TAKVIYE);
+      while (defs.length < TAKVIYE) defs.push(defs[0] ?? "kurt");
+      ([["a", 0], ["b", 2]] as const).forEach(([grup, side]) => defs.forEach((def, i) => sg.queue.push({ def, at: sg.time + 0.4 + i * 0.35, side, grup })));
+      sg.kadimEvre = 1; sg.kadimT = sg.time; sg.fx.push({ k: "takviye", metin: _t("Takviye!") });
+    }
+    return;
+  }
+  if (sg.queue.length) return;
+  if (evre === 1 && (kadimDusuk(sg.hp, sg.maxHp) || sg.time - (sg.kadimT ?? 0) >= KADIM_GECIKME_SN)) {
+    sg.kadimEvre = 2; sg.kadimT = sg.time; const a = canli.filter(f => f.grup !== "b"); if (a.length) kadimSaldirsin(sg, a);
+  } else if (evre === 2 && sg.time - (sg.kadimT ?? 0) >= KADIM_ARA_SN) {
+    sg.kadimEvre = 3; if (canli.length) kadimSaldirsin(sg, canli);
   }
 }
 
@@ -337,7 +358,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   if (sg.inis?.length) for (const e of sg.inis) if ((e.t -= dt) <= 0) castCore(cfg, s, sg, e.id, e.x, e.y, false, e.sp, e.mul);
   if (sg.inis) sg.inis = sg.inis.filter(e => e.t > 0);
   // doğanlar
-  while (sg.queue.length && sg.queue[0].at <= sg.time) { const q = sg.queue.shift()!; spawn(sg, q.def, q.side, rng); }
+  while (sg.queue.length && sg.queue[0].at <= sg.time) { const q = sg.queue.shift()!; spawn(sg, q.def, q.side, rng); if (q.grup) sg.foes[sg.foes.length - 1].grup = q.grup; }
   for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt);
   sg.bowCd = Math.max(0, sg.bowCd - dt); sg.meleeCd = Math.max(0, sg.meleeCd - dt);
   sg.mana = Math.min(sg.maxMana, sg.mana + dt * 0.35);
@@ -439,7 +460,7 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   sg.foes = sg.foes.filter(f => f.hp > 0);
   // sürü morali: dalganın çoğu düşünce kalan hayvanlar kaçar
   const total = sg.def.waves[sg.wave]?.foes.reduce((a, f) => a + f.count, 0) ?? 0;
-  if (!sg.queue.length && sg.waveKills >= total * MORAL_ESIK) for (const f of sg.foes) if (!f.human && !f.flee) f.flee = true;
+  if (!sg.queue.length && sg.waveKills >= total * MORAL_ESIK) for (const f of sg.foes) if (!f.human && !f.flee && !f.grup) f.flee = true;   // takviye kendi moraliyle gelir
   if (sg.hp <= 0) { sg.hp = 0; sg.phase = "lost"; return; }
   kadimGelsin(sg);
   if (!sg.queue.length && !sg.foes.length) {

@@ -8,7 +8,7 @@ import { questList, acceptQuest, completeQuest, teslimEt } from "../src/engine/q
 import { advanceStory } from "../src/engine/story";
 import { AHITLER, AHIT_QUESTS, AHIT_IZ, AHIT_YARDIM, AHIT_MAPS, TAHTA } from "../src/content/ahitler";
 import { rastlantiDene, bekleyenIz, RASTLANTI_KESIN } from "../src/engine/rastlanti";
-import { kadimGelir, kadimEtki, KADIM_ESIK, KADIM_TUR } from "../src/engine/kadim-yardim";
+import { kadimGelir, kadimEtki, KADIM_ESIK, KADIM_TUR, TAKVIYE } from "../src/engine/kadim-yardim";
 import { createBattle, enemyTurn, player, enemies, DEFAULT_PLAN } from "../src/engine/combat";
 import { createSiege, step } from "../src/engine/siege";
 import { siegeFromFoes } from "../src/engine/encounter";
@@ -129,48 +129,43 @@ test("varışta rastlantı: uzak ahitlerin başı o yere varınca çıkar, arama
   expect(s.story.flags.iz_kabza).toBeDefined();
 });
 
-test("kadim yardım: can eşiğin altına inince bir kez gelir; altıgende ve barikatta aynı kural", () => {
+test("kadim yardım: can eşiğin altına inince gelir; altıgende ve barikatta aynı kural", () => {
   expect(kadimGelir(10, 30, false)).toBe(true);
   expect(kadimGelir(13, 30, false)).toBe(false);
   expect(kadimGelir(5, 30, true)).toBe(false);
   expect(kadimGelir(0, 30, false)).toBe(false);
-  expect(kadimGelir(30, 30, false, 1, 3)).toBe(true);    // iyi dövüşen: en geç son düşman kalınca gelir
-  expect(kadimGelir(30, 30, false, 2, 3)).toBe(false);
-  expect(kadimGelir(30, 30, false, 1, 1)).toBe(false);   // tek düşmanlı savaşta yalnız can eşiği
   for (const [gorev, y] of Object.entries(AHIT_YARDIM)) {
     const q = AHIT_QUESTS.find(x => x.id === gorev)!;
     expect(MAPS[q.battle!.map], gorev).toBeTruthy();
-    // altıgen
+    expect(y.takviye && y.ikinci, gorev).toBeTruthy();
+    // altıgen: can azalınca ilk takım büyüyü yer ve kaçar
     const s = newGame(cfg, 4); s.introDone = true;
     const b = createBattle(cfg, s, q.battle!.map, q.battle!.enemies, 11, gorev, DEFAULT_PLAN);
     const p = player(b); p.hp = Math.floor(p.maxHp * KADIM_ESIK) - 1;
-    for (const e of enemies(b)) { e.x = 0; e.y = 0; }   // uzakta: bu tur kimse ısırmasın
+    const ilk = enemies(b);
+    for (const e of ilk) { e.x = 0; e.y = 0; }   // uzakta: bu tur kimse ısırmasın
     enemyTurn(cfg, s, b);
     expect(b.kadim, gorev).toBe(true);
     expect(b.events.some(e => e.k === "kadim"), gorev).toBe(true);
     const x = kadimEtki(y.spell);
     expect(Object.keys(x).length, gorev).toBeGreaterThan(0);
-    for (const e of b.units.filter(u => u.side === "enemy")) {
+    for (const e of ilk) {
+      expect(e.fled, gorev).toBe(true);
       if (x.kor) expect(e.blind ?? 0, gorev).toBeGreaterThanOrEqual(KADIM_TUR - 1);
       if (x.bag) expect(e.rooted ?? 0, gorev).toBeGreaterThanOrEqual(KADIM_TUR - 1);
       if (x.yavas) expect(e.slowed, gorev).toBeGreaterThan(0);
       if (x.hasar) expect(e.hp, gorev).toBeLessThan(e.maxHp);
     }
+    expect(b.phase, gorev + " takviye gelir").toBe("player");
     // barikat
     const t = newGame(cfg, 4); t.introDone = true;
     const sg = createSiege(cfg, t, { ...siegeFromFoes(q.title, q.battle!.enemies, "cayir"), gorev }, 7);
     sg.phase = "fight"; sg.queue = []; sg.foes = []; sg.hp = Math.floor(sg.maxHp * KADIM_ESIK) - 1;
     sg.queue.push({ def: q.battle!.enemies[0], at: 0, side: 0 }); step(cfg, t, sg, 0.05);
     expect(sg.kadim, gorev).toBe(true);
-    if (x.kor || x.bag) expect(sg.foes.every(f => f.stunT >= 4), gorev).toBe(true);
-    if (x.ser) expect(sg.foes.every(f => f.stunT > 0), gorev).toBe(true);
+    expect(sg.foes.length && sg.foes.every(f => f.flee), gorev).toBeTruthy();
     if (x.yavas) expect(sg.foes.every(f => f.slowT > 0), gorev).toBe(true);
     if (x.hasar) expect(sg.foes.every(f => f.hp < f.max), gorev).toBe(true);
-    // canı tam oyuncu: son düşman kalınca gelir
-    { const u = newGame(cfg, 4); u.introDone = true;
-      const d = createBattle(cfg, u, q.battle!.map, q.battle!.enemies, 11, gorev, DEFAULT_PLAN);
-      const es = enemies(d); for (const e of es.slice(1)) e.hp = 0; for (const e of es) { e.x = 0; e.y = 0; }
-      enemyTurn(cfg, u, d); expect(d.kadim, gorev + " son düşman").toBe(true); }
     // başka savaşta gelmez
     const c = createBattle(cfg, s, q.battle!.map, q.battle!.enemies, 11, "t_gece", DEFAULT_PLAN);
     player(c).hp = 1; for (const e of enemies(c)) { e.x = 0; e.y = 0; } enemyTurn(cfg, s, c);
@@ -178,4 +173,55 @@ test("kadim yardım: can eşiğin altına inince bir kez gelir; altıgende ve ba
   }
   expect(Object.keys(AHIT_MAPS).length).toBe(2);
   expect(Object.keys(AHIT_YARDIM).length).toBe(9);
+});
+
+test("son savaş: ilk takım biter, iki kenardan birer takım gelir; karşı taraf önce birine sonra öbürüne saldırır, kaçarlar (altıgen)", () => {
+  for (const gorev of Object.keys(AHIT_YARDIM)) {
+    const q = AHIT_QUESTS.find(x => x.id === gorev)!;
+    const s = newGame(cfg, 4); s.introDone = true;
+    const b = createBattle(cfg, s, q.battle!.map, q.battle!.enemies, 11, gorev, DEFAULT_PLAN);
+    const p = player(b); p.maxHp = p.hp = 9999;   // ölmesin, can eşiğine inmesin
+    for (const e of enemies(b)) e.hp = 0;
+    enemyTurn(cfg, s, b);
+    expect(b.phase, gorev).not.toBe("won");
+    const yeni = enemies(b); expect(yeni.length, gorev).toBe(TAKVIYE * 2);
+    const a = yeni.filter(e => e.grup === "a"), c = yeni.filter(e => e.grup === "b");
+    expect(a.length, gorev).toBe(TAKVIYE); expect(c.length, gorev).toBe(TAKVIYE);
+    expect(b.events.some(e => e.k === "gelis"), gorev).toBe(true);
+    // iki takım haritanın karşı kenarlarında: aralarındaki uzaklık oyuncuya olanlardan büyük
+    const g = b.events.find(e => e.k === "gelis") as { at: [number, number][] };
+    const ort = (xs: [number, number][]) => [xs.reduce((n, e) => n + e[0], 0) / xs.length, xs.reduce((n, e) => n + e[1], 0) / xs.length];
+    const [ax, ay] = ort(g.at.slice(0, TAKVIYE)), [cx, cy] = ort(g.at.slice(TAKVIYE)); expect(Math.hypot(ax - cx, ay - cy), gorev).toBeGreaterThan(b.w / 2);
+    let tur = 0;
+    while (a.some(e => !e.fled) && tur++ < 5) { b.phase = "enemy"; enemyTurn(cfg, s, b); }
+    expect(a.every(e => e.fled), gorev + " ilk takım kaçar").toBe(true);
+    expect(c.some(e => !e.fled && e.hp > 0), gorev + " öbürü bir tur daha durur").toBe(true);
+    b.phase = "enemy"; enemyTurn(cfg, s, b);
+    expect(c.every(e => e.fled || e.hp <= 0), gorev + " öbür takım da kaçar").toBe(true);
+    expect(b.phase, gorev).toBe("won");
+    expect(b.units.filter(u => u.side === "enemy" && u.fled).every(u => !u.donus), gorev + " dönmezler").toBe(true);
+  }
+});
+
+test("son savaş barikatta da aynı: son dalga biter, iki kenardan takviye, önce biri sonra öbürü kaçar", () => {
+  for (const gorev of Object.keys(AHIT_YARDIM)) {
+    const q = AHIT_QUESTS.find(x => x.id === gorev)!;
+    const t = newGame(cfg, 4); t.introDone = true;
+    const sg = createSiege(cfg, t, { ...siegeFromFoes(q.title, q.battle!.enemies, "cayir"), gorev }, 7);
+    sg.wave = sg.def.waves.length - 1; sg.phase = "fight"; sg.queue = []; sg.foes = []; sg.maxHp = sg.hp = 9999;
+    step(cfg, t, sg, 0.05);
+    expect(sg.phase, gorev).toBe("fight");
+    expect(sg.queue.length, gorev).toBe(TAKVIYE * 2);
+    expect(new Set(sg.queue.map(x => x.side)).size, gorev + " iki kenar").toBe(2);
+    let n = 0; while (sg.queue.length && n++ < 200) step(cfg, t, sg, 0.05);
+    const a = sg.foes.filter(f => f.grup === "a"), c = sg.foes.filter(f => f.grup === "b");
+    expect(a.length + c.length, gorev).toBe(TAKVIYE * 2);
+    for (const f of sg.foes) { f.x = f.side < 0 ? 5 : 95; }   // oyuncudan uzakta dursunlar
+    n = 0; while (!a.every(f => f.flee) && n++ < 400) { step(cfg, t, sg, 0.05); for (const f of sg.foes) f.atkCd = 9; }
+    expect(a.every(f => f.flee), gorev + " ilk takım").toBe(true);
+    expect(c.some(f => !f.flee), gorev + " öbürü biraz sonra").toBe(true);
+    n = 0; while (sg.phase === "fight" && n++ < 2000) { step(cfg, t, sg, 0.05); for (const f of sg.foes) f.atkCd = 9; }
+    expect(c.every(f => f.flee || f.hp <= 0), gorev).toBe(true);
+    expect(sg.phase, gorev).toBe("won");
+  }
 });

@@ -10,7 +10,7 @@ import { yaraCarpan } from "./yol";
 import { yeniAg, type BagAg } from "./bag";
 import { GOREV, IRBIS, KOYLU_ORAN, KOYLU_SAYI, YUKSEL } from "./onuncu";
 import { borcKurtVar } from "./borc";
-import { kadimOf, kadimGelir, kadimEtki } from "./kadim-yardim";
+import { kadimOf, kadimDusuk, kadimEtki, TAKVIYE, KADIM_GECIKME_TUR, type KadimEvre } from "./kadim-yardim";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
 import { derived, effectiveAttr, maxMana, type Context } from "./derived";
@@ -35,6 +35,7 @@ export interface Unit {
   moveLeft: number; acted: boolean; slowed: number; fled?: boolean;
   wet?: number; blind?: number; scared?: boolean; donus?: number; dondu?: boolean; kanama?: number; sindi?: boolean; rooted?: number; stunned?: number; // rooted: sarmaşıkla yere bağlı; stunned: sersem, turunu kaçırır
   alert?: boolean;      // düşman: seni fark etti mi
+  grup?: "a" | "b";     // ahdin son savaşında kenardan gelen takım
   defending?: boolean;  // oyuncu: savunmada
 }
 export type BattleEvent =
@@ -53,7 +54,8 @@ export type BattleEvent =
   | { k: "alert"; uid: string }
   | { k: "throw"; from: XY; to: XY; lit: boolean }
   | { k: "defend" }
-  | { k: "kadim"; spell: string; at: XY[]; hits: { uid: string; dmg: number }[]; etiket: string; kisa: string }   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
+  | { k: "kadim"; spell: string; at: XY[]; hits: { uid: string; dmg: number }[]; etiket: string; kisa: string }
+  | { k: "gelis"; uids: string[]; at: XY[]; kisa: string }   // son savaşta haritanın kenarından takviye geldi   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
   | { k: "shoot"; from: XY; to: XY; target: string; hit: boolean; crit: boolean; dmg: number };
 
 export interface Battle {
@@ -82,7 +84,8 @@ export interface Battle {
   questId?: string;
   yuksek?: number;   // 10. Ahd: toprak yavrusunun kaya sütunu; kalan tur (yakın dövüşçü ulaşamaz, menzil ve isabet artar)
   koylu?: boolean;
-  kadim?: boolean;   // ahdin son savaşında karşı taraf yetişti (bir kez)   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
+  kadim?: boolean;   // ahdin son savaşında karşı taraf yetişti
+  kadimEvre?: KadimEvre; kadimTur?: number;   // son savaşın akışı (engine/kadim-yardim.ts): takviye ne zaman geldi   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
 }
 
 /* ---------- altıgen geometri (odd-r ofset) ---------- */
@@ -669,25 +672,64 @@ function koyluKatilir(s: GameState, b: Battle): string | null {
   koyluEkle(b, KOYLU_SAYI); s.story.flags.ah_on_yari ??= s.day;
   return _t("Kapılar açıldı: Ardıçtepe'nin köylüleri dirgen ve meşaleyle koşarak geldi. Onu yarı yarıya sen indirmiştin; artık yalnız değilsin.");
 }
-/** Ahdin son savaşı: can azalınca ahdin karşı tarafı bir kez yetişir, büyünün etkisi bütün düşmanlara (engine/kadim-yardim.ts). */
-function kadimGelsin(b: Battle): string | null {
-  const k = kadimOf(b.questId); const p = player(b);
-  if (!k || !kadimGelir(p.hp, p.maxHp, b.kadim, enemies(b).length, b.units.filter(u => u.side === "enemy").length)) return null;
-  b.kadim = true; const es = enemies(b); const x = kadimEtki(k.spell); const hits: { uid: string; dmg: number }[] = [];
-  for (const e of es) {
+/** Ahdin son savaşı: haritanın iki karşı kenarından birer takım gelir (engine/kadim-yardim.ts). */
+function takviyeGelsin(b: Battle) {
+  const k = kadimOf(b.questId)!; const p = player(b);
+  const ilk = b.units.filter(u => u.side === "enemy" && !u.grup && u.uid.startsWith("e"));
+  const defs = ilk.map(u => u.def!).slice(0, TAKVIYE); while (defs.length < TAKVIYE) defs.push(defs[0] ?? "kurt");
+  const zk = ilk[0] && ENEMIES[ilk[0].def!] ? ilk[0].maxHp / ENEMIES[ilk[0].def!].hp : 1;
+  const bos = (x: number, y: number) => inside(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks && !b.walls[key(x, y)] && !b.units.some(u => u.hp > 0 && !u.fled && u.x === x && u.y === y);
+  // oyuncudan uzak iki karşı kenar: soldaki ve sağdaki sütunlar (oyuncu bir kenara yapışıksa üst ve alt sıralar)
+  const yatay = p.x > 0 && p.x < b.w - 1;
+  const kenar = (ilkKenar: boolean): XY[] => {
+    const out: XY[] = [];
+    for (let d = 0; d < (yatay ? b.w : b.h) && out.length < TAKVIYE; d++) {
+      const hat = ilkKenar ? d : (yatay ? b.w : b.h) - 1 - d;
+      const yerler: XY[] = (yatay ? Array.from({ length: b.h }, (_, y) => [hat, y]) : Array.from({ length: b.w }, (_, x) => [x, hat])) as XY[];
+      for (const [x, y] of yerler.sort((a, c) => dist(a[0], a[1], p.x, p.y) - dist(c[0], c[1], p.x, p.y)).reverse()) if (out.length < TAKVIYE && bos(x, y) && !out.some(o => o[0] === x && o[1] === y)) out.push([x, y]);
+    }
+    return out;
+  };
+  const uids: string[] = []; const at: XY[] = []; let n = b.units.filter(u => u.side === "enemy").length;
+  for (const [grup, yerler] of [["a", kenar(true)], ["b", kenar(false)]] as const) yerler.forEach(([x, y], i) => {
+    const id = defs[i]; const d = ENEMIES[id]; const hp = Math.round(d.hp * zk); const uid = "t" + grup + i;
+    b.units.push({ uid, side: "enemy", def: id, name: d.scale ? d.name : `${d.name} ${++n}`, x, y, hp, maxHp: hp, moveLeft: 0, acted: false, slowed: 0, alert: true, grup, dondu: true });
+    uids.push(uid); at.push([x, y]);
+  });
+  b.kadimEvre = 1; b.kadimTur = b.turn;
+  b.events.push({ k: "gelis", uids, at, kisa: _t("Takviye!") });
+  b.log.unshift(k.takviye);
+}
+/** Karşı taraf bir takıma saldırır: büyünün etkisi, sonra kaçarlar (bir daha dönmezler). */
+function kadimSaldirsin(b: Battle, hedef: Unit[], metin: string): string {
+  const k = kadimOf(b.questId)!; const x = kadimEtki(k.spell); const hits: { uid: string; dmg: number }[] = [];
+  b.kadim = true;
+  for (const e of hedef) {
     if (x.kor) e.blind = Math.max(e.blind ?? 0, x.kor);
     if (x.bag) e.rooted = Math.max(e.rooted ?? 0, x.bag);
     if (x.ser) e.stunned = Math.max(e.stunned ?? 0, x.ser);
     if (x.yavas) e.slowed = Math.max(e.slowed, x.yavas);
-    if (x.hasar) { e.hp = Math.max(0, e.hp - x.hasar); hits.push({ uid: e.uid, dmg: x.hasar }); }
+    if (x.hasar) { const dm = Math.min(x.hasar, Math.max(0, e.hp - 1)); e.hp -= dm; if (dm) hits.push({ uid: e.uid, dmg: dm }); }
   }
   const etiket = x.kor ? _t("gözü kapandı") : x.bag ? _t("bağlandı") : x.yavas ? _t("dondu") : x.ser ? _t("sersemledi") : "";
-  b.events.push({ k: "kadim", spell: k.spell, at: es.map(e => [e.x, e.y] as XY), hits, etiket, kisa: k.kisa });
-  for (const e of es) if (e.hp === 0) b.events.push({ k: "down", uid: e.uid });
-  return k.metin;
+  b.events.push({ k: "kadim", spell: k.spell, at: hedef.map(e => [e.x, e.y] as XY), hits, etiket, kisa: k.kisa });
+  for (const e of hedef) { e.fled = true; e.dondu = true; e.donus = undefined; b.events.push({ k: "flee", uid: e.uid }); }
+  return metin;
+}
+/** Düşman turunun sonunda: karşı taraf zamanı gelince önce birinci takıma, bir sonraki turda öbürüne. */
+function kadimGelsin(b: Battle): string | null {
+  const k = kadimOf(b.questId); if (!k || b.phase === "lost") return null;
+  const p = player(b); const evre = b.kadimEvre ?? 0; const es = enemies(b);
+  if (evre === 0) return kadimDusuk(p.hp, p.maxHp) && es.length ? kadimSaldirsin(b, es, k.metin) : null;   // ilk takım kovulur; takviye checkEnd'de gelir
+  if (evre === 1 && (kadimDusuk(p.hp, p.maxHp) || b.turn - (b.kadimTur ?? b.turn) >= KADIM_GECIKME_TUR)) {
+    b.kadimEvre = 2; const a = es.filter(e => e.grup !== "b"); return a.length ? kadimSaldirsin(b, a, k.metin) : null;
+  }
+  if (evre === 2) { b.kadimEvre = 3; return es.length ? kadimSaldirsin(b, es, k.ikinci) : null; }
+  return null;
 }
 function checkEnd(b: Battle) {
   if (player(b).hp <= 0) b.phase = "lost";
+  else if (enemies(b).length === 0 && kadimOf(b.questId) && !b.kadimEvre) takviyeGelsin(b);   // ahdin son savaşı bitmedi
   else if (enemies(b).length === 0) b.phase = "won";
 }
 
