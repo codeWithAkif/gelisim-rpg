@@ -10,6 +10,7 @@ import { yaraCarpan } from "./yol";
 import { yeniAg, type BagAg } from "./bag";
 import { GOREV, IRBIS, KOYLU_ORAN, KOYLU_SAYI, YUKSEL } from "./onuncu";
 import { borcKurtVar } from "./borc";
+import { kadimOf, kadimGelir, KADIM_TUR } from "./kadim-yardim";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
 import { derived, effectiveAttr, maxMana, type Context } from "./derived";
@@ -52,6 +53,7 @@ export type BattleEvent =
   | { k: "alert"; uid: string }
   | { k: "throw"; from: XY; to: XY; lit: boolean }
   | { k: "defend" }
+  | { k: "kadim"; spell: string; tur: string; at: XY[]; kisa: string }   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
   | { k: "shoot"; from: XY; to: XY; target: string; hit: boolean; crit: boolean; dmg: number };
 
 export interface Battle {
@@ -79,7 +81,8 @@ export interface Battle {
   flock: XY;
   questId?: string;
   yuksek?: number;   // 10. Ahd: toprak yavrusunun kaya sütunu; kalan tur (yakın dövüşçü ulaşamaz, menzil ve isabet artar)
-  koylu?: boolean;   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
+  koylu?: boolean;
+  kadim?: boolean;   // ahdin son savaşında kargalar / kökler yetişti (bir kez)   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
 }
 
 /* ---------- altıgen geometri (odd-r ofset) ---------- */
@@ -666,6 +669,15 @@ function koyluKatilir(s: GameState, b: Battle): string | null {
   koyluEkle(b, KOYLU_SAYI); s.story.flags.ah_on_yari ??= s.day;
   return _t("Kapılar açıldı: Ardıçtepe'nin köylüleri dirgen ve meşaleyle koşarak geldi. Onu yarı yarıya sen indirmiştin; artık yalnız değilsin.");
 }
+/** Ahdin son savaşı: can azalınca kargalar ya da kökler bir kez yetişir (engine/kadim-yardim.ts). */
+function kadimGelsin(b: Battle): string | null {
+  const k = kadimOf(b.questId); const p = player(b);
+  if (!k || !kadimGelir(p.hp, p.maxHp, b.kadim)) return null;
+  b.kadim = true; const es = enemies(b);
+  for (const e of es) { if (k.tur === "karga") e.blind = Math.max(e.blind ?? 0, KADIM_TUR); else e.rooted = Math.max(e.rooted ?? 0, KADIM_TUR); }
+  b.events.push({ k: "kadim", spell: k.spell, tur: k.tur, at: es.map(e => [e.x, e.y] as XY), kisa: k.kisa });
+  return k.metin;
+}
 function checkEnd(b: Battle) {
   if (player(b).hp <= 0) b.phase = "lost";
   else if (enemies(b).length === 0) b.phase = "won";
@@ -766,7 +778,7 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
         dmg = Math.max(1, Math.round(full * dm.dmg));
         p.hp = Math.max(0, p.hp - dmg); b.stats.dmgTaken += dmg;
         const kan = hayvan ? kanamaPayi(playerArmor(s)) : 0; if (kan) p.kanama = Math.min(KANAMA.tavan, (p.kanama ?? 0) + kan);
-        out.push(_t`${arka ? _t`${e.name} arkandan daldı` : _t`${e.name} ısırdı`}: ${dmg} hasar${kan ? _t(", kanıyorsun") : ""}.${dmg < full ? _t` (yana kaçtın, ${full - dmg} az)` : ""}${(b.dodgeQ ?? 0) > 0 ? _t` (ısırma ihtimali %${hitChance})` : ""}`);
+        out.push(_t`${arka ? _t`${e.name} arkandan daldı` : d.species === "insan" ? _t`${e.name} vurdu` : _t`${e.name} ısırdı`}: ${dmg} hasar${kan ? _t(", kanıyorsun") : ""}.${dmg < full ? _t` (yana kaçtın, ${full - dmg} az)` : ""}${(b.dodgeQ ?? 0) > 0 ? (d.species === "insan" ? _t` (vurma ihtimali %${hitChance})` : _t` (ısırma ihtimali %${hitChance})`) : ""}`);
       } else out.push(kacti ? _t`${e.name} atıldı; hareketini okudun, kaçtın.` : p.defending ? _t`${e.name} atıldı; değneğe çarpıp geri sekti.` : _t`${e.name} atıldı, son anda kaçtın.`);
       b.events.push({ k: "attack", uid: e.uid, target: p.uid, hit, crit: false, dmg });
       if (p.hp <= 0) break;
@@ -776,12 +788,13 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       if (a) {
         const hit = rng.chance(Math.max(10, d.accuracy - ENEMIES[a.def!].evasion - (blind ? 30 : 0)));
         const dmg = hit ? Math.max(1, Math.round(rng.int(d.damage[0], d.damage[1]) * zorluk(s).hasar)) : 0;
-        if (hit) { a.hp = Math.max(0, a.hp - dmg); out.push(_t`${e.name} ısırdı: ${a.name}, ${dmg} hasar.`); }
+        if (hit) { a.hp = Math.max(0, a.hp - dmg); out.push(d.species === "insan" ? _t`${e.name} vurdu: ${a.name}, ${dmg} hasar.` : _t`${e.name} ısırdı: ${a.name}, ${dmg} hasar.`); }
         b.events.push({ k: "attack", uid: e.uid, target: a.uid, hit, crit: false, dmg });
         if (a.hp <= 0) { a.fled = true; a.hp = 0; out.push(_t`${a.name} inleyerek savaştan kaçtı.`); b.events.push({ k: "flee", uid: a.uid }); }
       }
     }
   }
+  { const k = kadimGelsin(b); if (k) out.push(k); }
   b.seed = rng.seed; out.forEach(t => b.log.unshift(t)); b.dodgeQ = undefined;
   if ((b.yuksek ?? 0) > 0) b.yuksek!--;
   b.turn++; checkEnd(b);

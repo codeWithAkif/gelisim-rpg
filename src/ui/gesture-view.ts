@@ -214,7 +214,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
     };
     const draw = () => {
       if (done) return; const now = performance.now() - t0; paint(now);
-      if (now >= lead && pose(now).p >= 1.1) return finish([], _t("Isırdı"));
+      if (now >= lead && pose(now).p >= 1.1) return finish([], art.human ? _t("Vurdu") : _t("Isırdı"));
       requestAnimationFrame(draw);
     };
     const paint = (now: number) => {
@@ -246,7 +246,7 @@ export function dodgePrompt(host: HTMLElement, o: { foe?: string; from: number; 
         }
       }
       if (q === 0) { sfx("hurt"); buzz("heavy"); } else sfx("whoosh");
-      result(L, q, label ?? _t("Isırdı"));
+      result(L, q, label ?? (art.human ? _t("Vurdu") : _t("Isırdı")));
       void L.close().then(() => resolve(q));
     };
     track(L.cv, pts => { trail = pts; }, pts => finish(pts));

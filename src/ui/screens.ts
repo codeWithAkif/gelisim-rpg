@@ -46,7 +46,7 @@ import { besinYazi, bugunBesin } from "../engine/besin";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS, SEG_ICONS, DEFTER_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
-import { AHITLER } from "../content/ahitler";
+import { AHITLER, AHIT_IZ } from "../content/ahitler";
 import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
 import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
 import { ilkAhitTamam } from "../content/onuncu-ahit";
@@ -183,7 +183,7 @@ function ahitlerPage(cfg: Config, s: GameState): string {
     const buyu = esc(cfg.spell.get(a.buyu)?.name ?? a.buyu);
     if (a.bosSayfa) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${_t("Karşı tarafı yazılmamış bir ahit. Mürekkebi hâlâ ıslak.")}</p><p class="tiny" style="margin:0">${buyu}</p><p class="hand red" style="margin:0">${_t("Hâlâ yazıyor mu acaba?")}</p></div>`;
     const durum = ahitTamam(s, a) ? `<p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand green tiny" style="margin:0">${_t("Ahit tamam: büyü güçlendi.")}</p>`
-      : ahitCagri(s, a) ? `<p class="hand" style="margin:0">${_t("Eşya çağırıyor. Hikâyesi Görevler'de.")}</p>`
+      : ahitCagri(s, a) || AHIT_IZ.some(r => r.id === a.id) ? `<p class="hand" style="margin:0">${_t("Eşya çağırıyor. Hikâyesi Görevler'de.")}</p>`
       : `<p class="muted tiny" style="margin:0">${_t("Büyüyü kullandıkça eşya sana hikâyesini anlatmaya başlar.")}</p>`;
     return `<div class="page-sheet" style="border-left-color:#5B3A6E"><div class="ttl">${esc(a.ad)} · <span class="tiny">${buyu}</span></div>${durum}</div>`;
   }).join("");

@@ -819,6 +819,8 @@ export function startApp(root: HTMLElement) {
   function doSearch() {
     const b = beginSearch(s);
     if (!b.ok) { toast(b.reason ?? ""); return; }
+    // rastlantı: ahdin ilk sahnesi hemen oynar (hikâye sayfası bayrağa bakar)
+    if (b.rastlanti) { persist(); render(); storyTick(); return; }
     persist(); render();
     sfx("page");
     openSeek(cfg, s, s.location, here(s).name, b.targets, ids => {
@@ -966,7 +968,7 @@ export function startApp(root: HTMLElement) {
         };
         chooseMode(q.title, foes, "gorev", (mode, called) => {
           if (mode === "yakin") { openPlan(cfg, s, id, q.title, q.battle!.map, foes, (sc, plan) => openBattle(cfg, s, sc, { ...plan, helpers: called }, id, battleEnd, persist), () => { persist(); render(); }); return; }
-          if (mode === "barikat") { openSiege(cfg, s, siegeFromFoes(q.title, foes, groundOf(s.region, foes)), (s.seed + s.day * 31 + s.minute) | 0, (won, gains, hs) => siegeEnd(won, gains, foes, hs), persist, called); return; }
+          if (mode === "barikat") { openSiege(cfg, s, { ...siegeFromFoes(q.title, foes, groundOf(s.region, foes)), gorev: id }, (s.seed + s.day * 31 + s.minute) | 0, (won, gains, hs) => siegeEnd(won, gains, foes, hs), persist, called); return; }
           const goal = stealthGoal(foes, "gorev"); const night = isNight(s);
           openStealth(cfg, s, q.title, foes, goal, (s.seed * 7 + s.day * 131 + s.minute) | 0, night, (won, gains) => {
             persist(); render();

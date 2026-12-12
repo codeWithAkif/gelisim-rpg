@@ -83,6 +83,42 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
     });
   };
 
+  /* ---------- bilmece: zor soru; yanlışta ipucu, o seçenek kapanır, doğru bulunana dek sürer ---------- */
+  const bilmece = (b: Extract<Beat, { t: "bilmece" }>) => {
+    busy = true; tapHint.classList.remove("on");
+    const tahta = b.tahta?.length ? `<div class="sc-tahta">${b.tahta.map(r => `<div>${esc(r)}</div>`).join("")}</div>` : "";
+    stage.innerHTML = `<div class="sc-line anlatici center">${tahta}<p class="sc-text">${esc(b.soru)}</p><p class="sc-sub sc-ipucu"></p><div class="sc-choices">${b.secenekler.map((o, k) => `<button class="btn" data-k="${k}">${esc(o)}</button>`).join("")}</div></div>`;
+    stage.addEventListener("click", function pick(e) {
+      const k = (e.target as HTMLElement).closest<HTMLElement>("[data-k]:not([disabled])"); if (!k) return; e.stopPropagation();
+      if (+k.dataset.k! !== b.dogru) { (k as HTMLButtonElement).disabled = true; sfx("bad"); stage.querySelector<HTMLElement>(".sc-ipucu")!.textContent = b.ipucu; return; }
+      stage.removeEventListener("click", pick); k.classList.add("primary"); sfx("perfect");
+      setTimeout(() => { busy = false; next(); }, 500);
+    });
+  };
+
+  /* ---------- sırala: adları ipuçlarına göre sıraya diz; yanlış sırada ipucu, baştan ---------- */
+  const sirala = (b: Extract<Beat, { t: "sirala" }>) => {
+    busy = true; tapHint.classList.remove("on");
+    let sira: number[] = [];
+    const ciz = (not = "") => {
+      stage.innerHTML = `<div class="sc-line anlatici center"><p class="sc-text">${esc(b.soru)}</p>
+        <ul class="sc-ipuclari">${b.ipuclari.map(x => `<li>${esc(x)}</li>`).join("")}</ul>
+        <div class="sc-sira">${b.adlar.map((_, k) => `<span class="sc-yuva${sira[k] !== undefined ? " dolu" : ""}">${sira[k] !== undefined ? esc(b.adlar[sira[k]]) : k + 1}</span>`).join("")}</div>
+        <p class="sc-sub sc-ipucu">${esc(not)}</p>
+        <div class="sc-choices">${b.adlar.map((a, k) => `<button class="btn" data-k="${k}" ${sira.includes(k) ? "disabled" : ""}>${esc(a)}</button>`).join("")}${sira.length ? _t`<button class="btn small" data-s="geri">Geri al</button>` : ""}</div></div>`;
+    };
+    ciz();
+    stage.addEventListener("click", function pick(e) {
+      const t = e.target as HTMLElement;
+      if (t.closest("[data-s=geri]")) { e.stopPropagation(); sira.pop(); ciz(); return; }
+      const k = t.closest<HTMLElement>("[data-k]:not([disabled])"); if (!k) return; e.stopPropagation();
+      sira.push(+k.dataset.k!); sfx("page");
+      if (sira.length < b.adlar.length) { ciz(); return; }
+      if (sira.every((x, i) => x === b.dogru[i])) { ciz(); stage.removeEventListener("click", pick); sfx("perfect"); setTimeout(() => { busy = false; next(); }, 700); return; }
+      sfx("bad"); sira = []; ciz(b.ipucu);
+    });
+  };
+
   /* ---------- incele: görselin üstünde dokunarak bak ---------- */
   const inspect = (prompt: string, spots: Spot[]) => {
     busy = true; tapHint.classList.remove("on"); el.classList.add("inspect");
@@ -165,6 +201,8 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
       if (b.t === "bekle") { waiting = true; stage.innerHTML = ""; setTimeout(() => { waiting = false; next(); }, b.ms * Math.max(0.3, speed || 0.3)); return; }
       if (b.t === "ad") { askName(); return; }
       if (b.t === "sec") { choose(b); return; }
+      if (b.t === "bilmece") { bilmece(b); return; }
+      if (b.t === "sirala") { sirala(b); return; }
       if (b.t === "sis") { fog(b.tur ?? "can"); return; }
       if (b.t === "kavga") { kavga(); return; }
       show(b); return;
@@ -180,7 +218,7 @@ export function playScene(scene0: Scene, opts: SceneOpts, onDone: () => void) {
         const b = scene.beats[i];
         if (b.t === "eger") { scene.beats.splice(i + 1, 0, ...egerAc(b)); continue; }
         if (b.t === "ses") sceneAmbience(b.layers); else if (b.t === "gorsel") setArt(b.art, !!b.gece);
-        else if (b.t === "ad") { askName(); return; } else if (b.t === "sec") { choose(b); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
+        else if (b.t === "ad") { askName(); return; } else if (b.t === "sec") { choose(b); return; } else if (b.t === "bilmece") { bilmece(b); return; } else if (b.t === "sirala") { sirala(b); return; } else if (b.t === "sis") { fog(b.tur ?? "can"); return; } else if (b.t === "incele") { inspect(b.prompt, b.spots); return; }
         else if (b.t === "kavga") { kavga(); return; }
       }
       finish(); return;

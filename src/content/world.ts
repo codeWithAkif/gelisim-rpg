@@ -3,6 +3,7 @@ import type { Besin } from "../engine/besin";
 import { TASPINAR_NPCS, TASPINAR_QUESTS, TASPINAR_OYUN, TASPINAR_KAZANC, type Oyun } from "./taspinar";
 import { YAN_QUESTS, YAN_NPCS } from "./yan-hikaye";
 import { CHAPTER_MAPS, CHAPTER_QUESTS, CHAPTER_NPCS, CHAPTER_ENEMIES } from "./chapters";
+import { AHIT_MAPS } from "./ahitler";
 // Oyun tarafı içerik: config editöründe henüz ekranı olmayan veriler.
 // İleride editöre "Dünya" sekmesi eklenince buradan taşınacak.
 
@@ -288,9 +289,13 @@ export const MAPS: Record<string, BattleMap> = {
   },
 };
 export const MAP_CHARS: Record<string, Terrain> = { ".": "cayir", ",": "uzun_ot", "~": "camur", "^": "kaya", T: "tepe", "=": "su", "*": "agac", k: "kar" };
-Object.assign(MAPS, CHAPTER_MAPS);
+Object.assign(MAPS, CHAPTER_MAPS, AHIT_MAPS);
 QUESTS.push(...TASPINAR_QUESTS, ...CHAPTER_QUESTS, ...YAN_QUESTS);
 for (const q of QUESTS) { if (TASPINAR_OYUN[q.id]) q.oyun = TASPINAR_OYUN[q.id]; if (TASPINAR_KAZANC[q.id]) q.rewards.gains = { ...TASPINAR_KAZANC[q.id], ...q.rewards.gains }; }
 NPCS.push(...TASPINAR_NPCS, ...CHAPTER_NPCS, ...YAN_NPCS);
 Object.assign(ENEMIES, CHAPTER_ENEMIES);
+/** Ardıç kökü ahdinin son savaşı: Lonca'nın baltacıları (content/ahitler.ts ah_kok_3). Haydutla aynı beden; baltası ağır, adımı yavaş. */
+ENEMIES.baltaci = { ...ENEMIES.haydut, id: "baltaci", name: _t("Baltacı"), hp: 22, damage: [4, 7], move: 3, evasion: 10, accuracy: 60, armor: 1, tint: "sepia(.6) saturate(.9) brightness(.8)",
+  words: { one: _t("bir baltacı"), pl: _t("baltacılar"), rest: _t("ağacın dibinde soluklanıyor"), hunt: _t("ağaca yürüyor"), den: _t("korunun girişine") },
+  desc: _t("Lonca'nın oduncuları. Kor taşının yerini tutsun diye yaşlı ağaçları kesiyorlar; ağacın ne olduğunu sormuyorlar.") };
 for (const id of ["kar_kurdu"]) ENEMIES[id].weakPoints = ENEMIES.kurt.weakPoints;

@@ -27,7 +27,7 @@ export const RELICS: Record<string, Relic> = {
     boosts: { toprak_buyu: 3, cevresel: 1 },
   },
   kara_tuy: {
-    id: "kara_tuy", name: _t("Kara tüy"), source: _t("Uçurumdaki karga yuvası"),
+    id: "kara_tuy", name: _t("Kara tüy"), source: _t("Yayladaki kuru ağaç"),
     desc: _t("Sapına küçük bir terazi kazınmış kara bir tüy. Islık çalınca uzaklardan kanat sesleri geliyor; sürünün içinde hep aynı ak kanatlı karga var. Yeni büyü: Karga sürüsü."),
     boosts: { hava_buyu: 3, isitme: 1 },
   },
