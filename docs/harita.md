@@ -258,7 +258,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (1088 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (1090 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:108
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
@@ -318,8 +318,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:128, openScavHub:680
 - **scene-view.ts** (230 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (812 satır)
-  UiState:61, gainList:68, Vital:78, vitals:79, Alert:90, alerts:91, DARK_WARN_MIN:108, timeNote:110, statusBar:119, nextCard:145, defterScreen:194, vucutScreen:318, cantaScreen:351, calisScreen:435, sessionSheet:481, KIND_NAMES:532, setChip:534, gorevlerPage:540, saglarHtml:586, pazarSection:599, runeSvg:670, ADIM_ADI:772, mideNotu:774, mutfakSection:782
+- **screens.ts** (862 satır)
+  UiState:60, gainList:71, Vital:81, vitals:82, Alert:93, alerts:94, DARK_WARN_MIN:111, timeNote:113, statusBar:122, nextCard:148, defterScreen:211, vucutScreen:347, cantaScreen:380, calisScreen:464, sessionSheet:510, KIND_NAMES:561, setChip:563, gorevlerPage:569, saglarHtml:615, pazarSection:628, runeSvg:699, ADIM_ADI:822, mideNotu:824, mutfakSection:832
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).

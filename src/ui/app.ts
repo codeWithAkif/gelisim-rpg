@@ -565,6 +565,8 @@ export function startApp(root: HTMLElement) {
           { t: "metin", text: _t("Bilmecenin cevabı bir büyü. Defter → Büyüler'de dene ya da savaşta çiz.") },
         ] }, { name: s.name }, () => { render(); });
         break; }
+      case "buyu-sekme": { ui.buyuSekme = id; sfx("tap"); render(); break; }
+      case "buyu-grup": { ui.buyuGrup = id || undefined; sfx("tap"); render(); break; }
       case "exp-el": { const e = (ui.exp ??= { els: [] }); e.els = e.els.includes(id) ? e.els.filter(x => x !== id) : [...e.els, id].slice(-3); sfx("tap"); render(); break; }
       case "dovme-yer": ui.dovmeYer = ui.dovmeYer === id ? undefined : id; sfx("tap"); render(); break;
       case "dovme-yap": { const r = dovmeYaptir(s, id as "lonca" | "kendi", { yer: ui.dovmeYer }); if (r.ok) { persist(); sfx("perfect"); toast(_t("Dövme işlendi.")); } else toast(r.hata); render(); break; }
