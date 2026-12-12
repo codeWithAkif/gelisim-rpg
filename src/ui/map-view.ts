@@ -214,7 +214,7 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     const n = acts.some(x => x.primary) ? null : nextHint(s);
     const nextRow = n && n.id ? _t`<div class="here-act next">${ACT_ICONS["show-place"]}<div class="grow"><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div><button class="btn small blue" data-sel="${n.id}">Göster</button></div>` : "";
     // işler ana listeye ya da yerin köşelerine (Konaklama, Ocak, Pazar, İlan tahtası, Örs, İşaretler, Çalışma) dağılır (engine/yer-duzeni.ts)
-    const d = yerDuzeni(acts, s.location, konaklanir(s, s.location));
+    const d = yerDuzeni(acts, s.location, konaklanir(s, s.location), s);
     sonKoseler = d.koseler.map(x => x.id);
     if (koseYer !== s.location) { kose = null; koseYer = s.location; }
     const k = kose ? d.koseler.find(x => x.id === kose) : undefined;

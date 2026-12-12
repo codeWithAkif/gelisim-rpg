@@ -70,15 +70,15 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   YAN_NPCS:23, YAN_NPC_PLACE:27, YAN_QUESTS:31, YAN_RELICS:115, YAN_SECIM:124, YAN_MILESTONES:141, YAN_SPEAKERS:195, YAN_SCENES:202
 - **yemek.ts** (233 satır) — Mutfak: malzemeler, kap kacak, pişmiş yemekler, tarifler, ocaklar (kural engine/yemek.ts; plan docs/yemek-plani.md). Her tarifin adımları gerçek yapılışıdır: ba
   Tokluk:8, Kap:9, AdimTur:10, Adim:11, Tarif:24, TARIFLER:85, tarif:220, HAZIR_OCAK:223, KAMP:231, KAP_ADI:232
-- **yer-kose.ts** (32 satır) — Bir yerin köşeleri: işler yerin içindeki sahibine ya da nesnesine dağılır (oyuncu isteği: meydanda her şey alt alta dizilmesin). Kural engine/yer-duzeni.ts için
-  KoseId:6, KoseTanim:7, KOSELER:12, KOSE_SIRA:21, KISI_SOZ:23
+- **yer-kose.ts** (87 satır) — Bir yerin köşeleri: işler yerin içindeki sahibine ya da nesnesine dağılır (oyuncu isteği: meydanda her şey alt alta dizilmesin). Kural engine/yer-duzeni.ts için
+  KoseId:6, KoseTanim:7, KOSELER:12, KOSE_SIRA:21, Dilim:23, Soz:26, KISI_SOZLER:29
 
 ## src/engine
 
 - **actions.ts** (183 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
   PlaceAction:37, konaklanir:43, placeActions:47, nextHint:117, NextStep:127, nextStep:130
-- **agir-is.ts** (28 satır) — Ağır bedensel iş (odun, tırmanma, demirci, koşu, kılıç idmanı…): ne kadar dayanacağın vücuduna bağlı. Kası zayıf biri günde bir buçuk saatten fazla ağır işe day
-  BEDEN_OZELLIK:10, bedenGucu:11, agirMi:13, AGIR:18, agirKapasite:19, agirYorgunluk:24, agirYapilan:25, agirKalan:26, agirIsle:27
+- **agir-is.ts** (33 satır) — Ağır bedensel iş (odun, tırmanma, demirci, koşu, kılıç idmanı…): ne kadar dayanacağın vücuduna bağlı. Kası zayıf biri günde bir buçuk saatten fazla ağır işe day
+  BEDEN_OZELLIK:10, bedenGucu:11, AGIR_FIZ_PAY:14, agirMi:15, AGIR:23, agirKapasite:24, agirYorgunluk:29, agirYapilan:30, agirKalan:31, agirIsle:32
 - **ahit.ts** (33 satır) — Ahitler: kadim büyülerin kökü (docs/ahitler.md). Her kadim eşya, ilk Ölçer Temür'ün bir ahdinin nişanıdır. Üç adım: eşyayı bulmak (bir görev), büyüyü bir süre k
   AHIT_ESIK:9, AHIT_GUC:11, ahit:14, ahitOfSpell:15, ahitBulundu:16, ahitCagri:18, ahitTamam:19, ahitGuc:21, tamamTurler:25, ahitSayac:29
 - **at.ts** (43 satır) — At: pahalı alınır, her gece yem ister. Atla yolculuk kısa sürer ve az yorar; basılan kervana yalnız atlı yetişir. Yemsiz kalan at önce koşmaz, sonra kaçar. Saf 
@@ -225,8 +225,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   dograPuan:7, yogurPuan:13, YIRTIK:17, acPuan:18, eklePuan:23, aralikPuan:25, karistirPuan:27, kavurPuan:31, ALTIN:33, yuzPuan:34, yemekPuani:40
 - **yemek.ts** (196 satır) — Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md). Kural tek yerde: bütün açlık ve yorgunluk düşüşler
   saatDk:13, mutlak:15, Ogun:17, OGUNLER:18, ogunVakti:24, TOKLUK:27, ATLANDI:35, Mide:37, Mutfak:38, mutfakOf:49, tokMu:52, atlananOgun:54, mideCarpan:60, aciktir:65, yor:69, yiyecekTuru:75, KALITE:82, kaliteAdi:83, kaliteCarpan:87, YemeSonuc:89, ye:91, ziyafetKur:112, tarifAcik:119, tarifBilinir:120, ogrenilebilir:121, tarifOgren:124, Ocak:130, ocakBurada:132, kampKurabilir:138, kampKur:145, pisirebilir:153, elAliskanligi:164, PisirSonuc:166, pisir:168, tazeIsaretle:182, bozulmaGunu:187
-- **yer-duzeni.ts** (36 satır) — Bir yerin düzeni: placeActions'ın döndürdüğü işler ana listeye ya da yerin köşelerine (Konak, Ocak, Pazar, İlan tahtası, Örs, İşaretler, Çalışma) dağılır. Ana l
-  Kose:8, YerDuzeni:9, koseOf:12, koseSahibi:26, yerDuzeni:29
+- **yer-duzeni.ts** (55 satır) — Bir yerin düzeni: placeActions'ın döndürdüğü işler ana listeye ya da yerin köşelerine (Konak, Ocak, Pazar, İlan tahtası, Örs, İşaretler, Çalışma) dağılır. Ana l
+  Kose:10, YerDuzeni:11, koseOf:14, koseSahibi:28, dilimOf:32, kisiSozu:37, yerDuzeni:48
 - **yol.ts** (82 satır) — Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır, yardım edilen yaşlı kadın, ıslak uyku, ge
   YolHafiza:12, yolOf:13, KAYIP:16, yaraCarpan:18, yolKaybi:20, ISLAK:31, yolUyku:32, KOY:41, SAHIP_SORAR:42, koyeVaris:44, yolAnahtar:58, KURT_KALIR:59, yolKurdu:61, geriKacisSans:65, tokezSans:66, secimRiski:68
 - **zorluk.ts** (33 satır) — Zorluk: dört mevsim. Güz bugünkü (eski) oyundur; Yaz ve Bahar kolaylaştırır, Kış sertleştirir. Hikâye, ödül ve fiyat değişmez; yalnız tehlike ve dayanıklılık. K

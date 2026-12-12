@@ -10,9 +10,14 @@ import { DEFERRED_CATEGORIES } from "./progression";
 export const BEDEN_OZELLIK = ["ust_govde", "bacak", "core", "kardiyo"] as const;
 export const bedenGucu = (cfg: Config, s: GameState) => BEDEN_OZELLIK.reduce((a, id) => a + (effectiveAttr(cfg, s, id) || 0), 0) / BEDEN_OZELLIK.length;
 /** Saatte 10 enerjiden çok yoran, bedeni geliştiren çalışma ağırdır. */
+/** Ağır iş sayılmak için kazancın bedenden gelen en küçük payı (koşu 0,95, kılıç idmanı 0,39, ateş çalışması 0,11). */
+export const AGIR_FIZ_PAY = 0.3;
 export function agirMi(cfg: Config, act: Activity): boolean {
   const perHour = (act.fatigue ?? 0) * 60 / (act.duration ?? 60);
-  return perHour >= 10 && act.gains.some(g => DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? ""));
+  // kazancın en az %30'u bedenden gelmeli: büyü çalışması nefes de geliştirir ama ağır iş değildir (oyuncu isteği 0.1.260)
+  const top = act.gains.reduce((a, g) => a + g.w, 0);
+  const fiz = act.gains.filter(g => DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? "")).reduce((a, g) => a + g.w, 0);
+  return perHour >= 10 && top > 0 && fiz / top >= AGIR_FIZ_PAY;
 }
 /** Günlük ağır iş kapasitesi (dakika, 15'lik): başlangıç bedeni (10) 1,5 saat, 20 → ~3, 30 → ~5, 45 → ~7,5 saat; en çok 9. */
 export const AGIR = { taban: 1.5, adim: 0.17, en: 1, tavan: 9, yorgunBas: 1.4, yorgunAdim: 0.015, yorgunEn: 0.8 } as const;

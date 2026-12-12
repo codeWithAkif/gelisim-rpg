@@ -35,3 +35,22 @@ test("Taşpınar meydanı: Muhtar konaklamanın, Fadime ocağın sahibi", () => 
   expect(d.koseler.find(k => k.id === "ilan")?.acts.every(x => x.act === "hire")).toBe(true);
   expect(d.ana.every(x => x.act !== "market" && x.act !== "house" && x.act !== "hire")).toBe(true);
 });
+
+test("köşe sahibinin sözü saate ve hikâyeye göre değişir", async () => {
+  const { kisiSozu, dilimOf } = await import("../src/engine/yer-duzeni");
+  const { KISI_SOZLER } = await import("../src/content/yer-kose");
+  const { GOREVLER } = await import("../src/engine/curve");
+  // her hikâye koşulu gerçek bir kilometre taşı
+  for (const [n, list] of Object.entries(KISI_SOZLER)) for (const x of list) for (const t of [x.sonra, x.once]) if (t) expect(GOREVLER.some(g => g.tas === t), `${n}: ${t}`).toBe(true);
+  expect(dilimOf(7)).toBe("sabah"); expect(dilimOf(13)).toBe("ogle"); expect(dilimOf(19)).toBe("aksam"); expect(dilimOf(23)).toBe("gece");
+  const s = newGame(cfg, 1);
+  // fırın soğukken Fadime derdini söyler; iş bitince teşekkür eder ya da saate göre konuşur
+  expect(kisiSozu(s, "fadime")).toMatch(/tutuşmuyor/);
+  s.story.reached.push("t_firin");
+  const gun = new Set<string>(); for (const m of [60, 360, 720, 960]) { s.minute = m; for (const d of [1, 2, 3]) { s.day = d; gun.add(kisiSozu(s, "fadime")!); } }
+  expect(gun.size).toBeGreaterThanOrEqual(3);   // gün ve saat değişince söz değişir
+  expect([...gun].some(x => /senin sayende/.test(x))).toBe(true);   // hikâye sözü de sırası gelince çıkar
+  expect([...gun].every(x => !/tutuşmuyor/.test(x))).toBe(true);
+  // aynı gün aynı dilimde söz değişmez
+  s.day = 4; s.minute = 30; const a = kisiSozu(s, "ayse"); s.minute = 200; expect(kisiSozu(s, "ayse")).toBe(a);
+});
