@@ -29,10 +29,15 @@ export const MINI_NAMES: Record<MiniKind, string> = {
 export function miniFor(actId: string): MiniKind | undefined { return MINI_OF[actId]; }
 
 const lvl = (s: GameState, id: string) => s.attrs[id]?.level ?? 10;
-/** Beceri çarpanı: 10 seviyede 1, her 40 seviyede +1; 0.8 ile 2.5 arası. */
+/** Gelişmenin en fazla getirdiği kolaylık: seviye ne kadar yükselirse yükselsin pencere en çok bu kadar genişler. */
+export const BECERI_TAVAN = 0.35;
+/** Beceri çarpanı: 10 seviyede 1; yukarı çıktıkça yavaşlayarak en çok 1 + BECERI_TAVAN (40'ta ~1,22, 70'te ~1,30).
+ * Gelişmek biraz kolaylaştırır; oyun yüksek seviyede de dikkat ister. 10'un altında en az 0,8. */
 export function skillEase(s: GameState, attr: string): number {
+  const l = lvl(s, attr);
+  const k = l <= 10 ? Math.max(0.8, 1 + (l - 10) / 40) : 1 + BECERI_TAVAN * (1 - Math.exp(-(l - 10) / 30));
   // mevsim (engine/zorluk.ts): Yaz'da pencereler geniş, Kış'ta dar
-  return Math.max(0.8, Math.min(2.5, 1 + (lvl(s, attr) - 10) / 40)) * (1 + 2 * zorluk(s).pay);
+  return k * (1 + 2 * zorluk(s).pay);
 }
 export function miniEase(s: GameState, kind: MiniKind): number { return skillEase(s, EASE_ATTR[kind]); }
 
@@ -70,7 +75,7 @@ export function seriSayac(q: number | undefined, sayac: number | undefined, tutt
 /** Saldırı zamanlaması: halka hedefe oturduğunda dokun. Pencere silah becerisi ve refleksle genişler. */
 export function attackWindow(s: GameState): number {
   const w = s.equipped.weapon; const fam = w ? (s.familiarity[w] ?? 0) : 0;
-  return 0.1 * (skillEase(s, "refleks") * 0.5 + skillEase(s, "kilic") * 0.5) * (1 + fam / 200);
+  return 0.1 * (skillEase(s, "refleks") * 0.5 + skillEase(s, "kilic") * 0.5) * (1 + fam / 1000);   // silaha alışkanlık en çok +%10
 }
 /**
  * Saldırı oyununun etkisi. q: 0 ıska (hiçbir şey değişmez), 0–1 açığa ne kadar iyi denk geldiği,
