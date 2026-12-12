@@ -73,10 +73,6 @@
    📖 Kurtlar nereden geliyor?  (sahne: t_kurt_izi)
 • Donmuş karaca  [Zehra'nın evi, mini oyun]
    📖 Donmuş karaca  (sahne: t_donmus_av)
-• Parlak şey hırsızı  [Hasan'ın yaylası, mini oyun]
-   📖 Parlak şey hırsızı  (sahne: ah_tuy_bul)
-• Yer değiştiren ağaç  [Meşe korusu, mini oyun]
-   📖 Yer değiştiren ağaç  (sahne: ah_kok_bul)
 • Öksüz yavru  [Hasan'ın yaylası, mini oyun]
    📖 Öksüz yavru  (sahne: t_kopek)
    ✨ Yeni sayfa: Yol arkadaşı
@@ -97,11 +93,7 @@
 • Hanın sazı  [Kervan hanı, mini oyun]
 • İşaretli arabalar  [Kervan hanı]
    📖 İşaretli arabalar  (sahne: tebesir)
-   (büyü yeterince kullanıldı: Karga sürüsü)
-   (büyü yeterince kullanıldı: Sarmaşık bağı)
 • Kervan yolu  [Kervan hanı, savaş]  → ödül işi verende
-   📖 Ak kanatlı karga  (sahne: ah_tuy_cagri)
-   📖 Sıkmayan sarmaşık  (sahne: ah_kok_cagri)
    🎁 Teslim: Kervan yolu (Karaçam çarşısı)
    📖 Selim'in sözü  (sahne: k_selim)
 • Sarnıçtaki ses  [Eski sarnıç]
@@ -113,12 +105,14 @@
 ## Bölüm 3: Ayazkale
    (para biriktir: Geçiş beratı)
    (satın al: Geçiş beratı)
+   📖 Demirin şarkısı  (sahne: ah_kabza_iz)
 • Kar geçidi  [Kar geçidi, savaş]
    📖 Kar geçidi  (sahne: a_gecit)
 • Kalenin mutfağı  [Kale mutfağı]
    📖 Kalenin içinde  (sahne: a_iceride)
 • Beyin sofrası  [Kale mutfağı, mini oyun]
    📖 Beyin sofrası  (sahne: a_sofra)
+   📖 Açık havada şimşek  (sahne: ah_civi_iz)
 • Yardım kervanı  [Ayazkale kapısı, mini oyun]
 • Aşağı köy  [Ayazkale kapısı, savaş]
    📖 Aşağı köy  (sahne: a_koy)
@@ -133,6 +127,7 @@
    📖 Soğuk Ocak  (sahne: a_ocak)
 
 ## Bölüm 4: Ardıç
+   📖 Sıra hâlinde sürü  (sahne: ah_kurt_iz)
 • Geçitteki araba  [Kar geçidi, savaş]
    📖 Gülizar'ın kardeşi  (sahne: gz_gecit)
 • Okun sahibi  [Kale mutfağı, mini oyun]
@@ -169,41 +164,48 @@
    📖 Muhbir  (sahne: so_toprak)
 • Sarnıcın dibi  [Eski sarnıç, mini oyun]
    📖 Sarnıcın dibi  (sahne: so_ocak)
-• Ak kanatlı karga  [Hasan'ın yaylası, mini oyun]
-   📖 Kuru ağaç  (sahne: ah_tuy_1)
-• Kül yılı  [Hasan'ın yaylası, mini oyun]
-   📖 Kül yılı  (sahne: ah_tuy_2)
-• Batıya göç  [Meşe korusu, mini oyun]
-   📖 Gözümüz senin gözün  (sahne: ah_tuy_3)
+• Demirin şarkısı  [Kar geçidi, mini oyun]
+   📖 Taştaki kılıç  (sahne: ah_kabza_bul)
+• Duvardaki çentikler  [Kar geçidi, mini oyun]
+   📖 Yüz kırk üç gün  (sahne: ah_kabza_1)
+• Gönderilmemiş mektuplar  [Kar geçidi, mini oyun]
+   📖 Gönderilmemiş mektuplar  (sahne: ah_kabza_2)
+• Beyin sofrası  [Kale mutfağı, mini oyun]
+   📖 Beyin sofrası  (sahne: ah_kabza_3)
+• Mezar soyguncuları  [Kar geçidi, savaş]
    📖 Yaylanın öbür yanı  (sahne: ah_on_soylenti)
-• Ardıç Nine  [Meşe korusu, mini oyun]
-   📖 Ardıç Nine  (sahne: ah_kok_1)
-• Göl yatağındaki ses  [Dere kenarı, mini oyun]
-   📖 Göl yatağındaki ses  (sahne: ah_gol_bul)
+   📖 Ad ad  (sahne: ah_kabza_4)
+• Öldürmeyen sürü  [Kar geçidi, mini oyun]
+   📖 Öldürmeyen sürü  (sahne: ah_kurt_bul)
+• Kıtlık kışı  [Kar geçidi, mini oyun]
+   📖 Kıtlık kışı  (sahne: ah_kurt_1)
+• Dişi kurdun ini  [Kar geçidi, mini oyun]
+   📖 Dişi kurdun ini  (sahne: ah_kurt_2)
+• Kurt avcıları  [Kar geçidi, savaş]
+   📖 Gece koşusu  (sahne: ah_kurt_3)
+   📖 İnleyen yer  (sahne: ah_dag_iz)
+• Tepeden ayrılmayan fırtına  [Ayazkale kapısı, mini oyun]
+   📖 Tepeden ayrılmayan fırtına  (sahne: ah_civi_bul)
+• Çivilenmiş fırtına  [Ayazkale kapısı, mini oyun]
+   📖 Çivilenmiş fırtına  (sahne: ah_civi_1)
+• Demir avcıları  [Ayazkale kapısı, savaş]
+   📖 Yıldırımla yarış  (sahne: ah_civi_2)
 • Karakoncolos  [Ardıçtepe, savaş]
    📖 Annenin gözyaşı  (sahne: ah_on_gozyasi)
-   (büyü yeterince kullanıldı: Göl uyanışı)
 • Ahırın altı  [Ardıçtepe, savaş]
    📖 Dört kafes  (sahne: ah_on_yavrular)
    (oyuncu: kefaret için bir kadim eşya seç)
-   📖 Dinleyen su  (sahne: ah_gol_cagri)
    📖 Kefaret  (sahne: ah_on_kefaret)
-• Yıkık bent  [Dere kenarı, mini oyun]
-   📖 Yıkık bent  (sahne: ah_gol_1)
-• Yağmur şarkısı  [Dere kenarı, mini oyun]
-   📖 Yağmur şarkısı  (sahne: ah_gol_2)
-• Bendin yıkıldığı gün  [Dere kenarı, mini oyun]
-   📖 Bendin yıkıldığı gün  (sahne: ah_gol_3)
 • Onuncu ahit  [Ardıçtepe]
    📖 Onuncu ahit  (sahne: ah_on_ahit)
-• Demirin şarkısı  [Kar geçidi, mini oyun]
-   📖 Demirin şarkısı  (sahne: ah_kabza_bul)
-• Öldürmeyen sürü  [Kar geçidi, mini oyun]
-   📖 Öldürmeyen sürü  (sahne: ah_kurt_bul)
-• Tepeden ayrılmayan fırtına  [Ayazkale kapısı, mini oyun]
-   📖 Tepeden ayrılmayan fırtına  (sahne: ah_civi_bul)
 • İnleyen maden  [Ayazkale kapısı, mini oyun]
    📖 İnleyen maden  (sahne: ah_dag_bul)
+• Madenciler  [Kemal'in demirhanesi, mini oyun]
+   📖 Madenciler  (sahne: ah_dag_1)
+• Çöküş  [Ayazkale kapısı, mini oyun]
+   📖 Çöküş  (sahne: ah_dag_2)
+• Dağın kalbi  [Ayazkale kapısı, savaş]
+   📖 Ekmek  (sahne: ah_dag_3)
 → Yolculuk: Ardıçtepe
 → Yolculuk: Ardıç kapısı
    📖 Ardıç  (sahne: d_varis)
@@ -215,50 +217,20 @@
 • Saray yolu  [Saray avlusu, savaş]  → ödül işi verende
    🎁 Teslim: Saray yolu (Kül mahallesi)
    📖 Dehlizin ağzı  (sahne: d_saray)
-   (büyü yeterince kullanıldı: Yerden yükselen kılıçlar)
-   (büyü yeterince kullanıldı: Sürü hücumu)
-   (büyü yeterince kullanıldı: Fırtına yağmuru)
-   (büyü yeterince kullanıldı: Dağın öfkesi)
-   (büyü yeterince kullanıldı: Yavrular)
 • Büyük Ocak  [Ocak dehlizi, savaş]
-   📖 Eğilen kılıçlar  (sahne: ah_kabza_cagri)
-   📖 Küçük gölge  (sahne: ah_kurt_cagri)
-   📖 Kahkaha  (sahne: ah_civi_cagri)
-   📖 İnilti  (sahne: ah_dag_cagri)
    📖 Ocak'ın kalbi  (sahne: d_bahar)
    📖 Defterin planı  (sahne: e_kayit)
+   📖 Külün içindeki halka  (sahne: ah_kor_iz)
 • Okulu taşımak  [Kül mahallesi, mini oyun]
    📖 Okulu taşımak  (sahne: so_tasima)
-• Ardıç'ın adı  [Kül mahallesi]
-   📖 Ardıç'ın adı  (sahne: ah_kok_2)
 • Okulun mahzeni  [Kül mahallesi, mini oyun]
    📖 Okulun mahzeni  (sahne: ah_kor_bul)
-• Halkalar  [Meşe korusu, mini oyun]
-   📖 Halkalar  (sahne: ah_kok_3)
-• Madenciler  [Kemal'in demirhanesi, mini oyun]
-   📖 Madenciler  (sahne: ah_dag_1)
-• Yüz kırk üç çentik  [Kar geçidi, mini oyun]
-   📖 Yüz kırk üç çentik  (sahne: ah_kabza_1)
-• Gönderilmemiş mektuplar  [Kar geçidi, mini oyun]
-   📖 Gönderilmemiş mektuplar  (sahne: ah_kabza_2)
-• Beyin sofrası  [Kale mutfağı, mini oyun]
-   📖 Beyin sofrası  (sahne: ah_kabza_3)
-• Ad ad  [Kar geçidi, mini oyun]
-   📖 Ad ad  (sahne: ah_kabza_4)
-• Kıtlık kışı  [Kar geçidi, mini oyun]
-   📖 Kıtlık kışı  (sahne: ah_kurt_1)
-• Dişi kurdun ini  [Kar geçidi, mini oyun]
-   📖 Dişi kurdun ini  (sahne: ah_kurt_2)
-• Gece koşusu  [Ayazkale kapısı, mini oyun]
-   📖 Gece koşusu  (sahne: ah_kurt_3)
-• Çivilenmiş fırtına  [Ayazkale kapısı, mini oyun]
-   📖 Çivilenmiş fırtına  (sahne: ah_civi_1)
-• Yıldırımla yarış  [Ayazkale kapısı, mini oyun]
-   📖 Yıldırımla yarış  (sahne: ah_civi_2)
-• Çöküş  [Ayazkale kapısı, mini oyun]
-   📖 Çöküş  (sahne: ah_dag_2)
-• Ekmek  [Kemal'in demirhanesi]
-   📖 Ekmek  (sahne: ah_dag_3)
+• Yanık sıralar  [Kül mahallesi, mini oyun]
+   📖 Yanık sıralar  (sahne: ah_kor_1)
+• Seçilen  [Kül mahallesi, mini oyun]
+   📖 Seçilen  (sahne: ah_kor_2)
+• Mühür  [Kül mahallesi, savaş]
+   📖 Ateşin sözü  (sahne: ah_kor_3)
    (oyuncu: Çevreden çekip canlı bir şeyi dondur; dünyadaki izin 3'e çıksın, hesabı gör.)
    📖 Kurtların sebebi  (sahne: e_hesap)
    (oyuncu: Karaçam'da bir dövme yaptır; Lonca kalıbı izi tanır.)
@@ -273,29 +245,50 @@
    📖 Final seçimi  (sahne: e_final)
    (oyuncu: Bir gün geçsin.)
    📖 Sonrası  (sahne: e_sonra)
+• Ağıl gecesi  [Hasan'ın yaylası, barikat]
+   (oyuncu: Hasan'ın yaylası yerinde etrafı ara; rastlantı çıktı)
+   (oyuncu: Meşe korusu yerinde etrafı ara; rastlantı çıktı)
+   (oyuncu: Dere kenarı yerinde etrafı ara; rastlantı çıktı)
+   (oyuncu: Kar geçidi yerine var; rastlantı çıktı)
+   📖 Ak kanatlı hırsız  (sahne: ah_tuy_iz)
+   📖 Kıpırdayan yol  (sahne: ah_kok_iz)
+   📖 Tersine akan dere  (sahne: ah_gol_iz)
+   📖 Yukarı yağan kar  (sahne: ah_sac_iz)
+• Parlak şey hırsızı  [Hasan'ın yaylası, mini oyun]
+   📖 Parlak şey hırsızı  (sahne: ah_tuy_bul)
+• Ak kanatlı karga  [Hasan'ın yaylası, mini oyun]
+   📖 Kuru ağaç  (sahne: ah_tuy_1)
+• Kül yılı  [Hasan'ın yaylası]
+   📖 Kül yılı  (sahne: ah_tuy_2)
+• Kuru ağacın kurtları  [Hasan'ın yaylası, savaş]
+   📖 Gözümüz senin gözün  (sahne: ah_tuy_3)
+• Yer değiştiren ağaç  [Meşe korusu, mini oyun]
+   📖 Yer değiştiren ağaç  (sahne: ah_kok_bul)
+• Ardıç Nine  [Meşe korusu, mini oyun]
+   📖 Ardıç Nine  (sahne: ah_kok_1)
+• Halkalar  [Meşe korusu]
+   📖 Halkalar  (sahne: ah_kok_2)
+• Baltacılar  [Meşe korusu, savaş]
+   📖 Bunu taşı  (sahne: ah_kok_3)
+• Göl yatağındaki ses  [Dere kenarı, mini oyun]
+   📖 Göl yatağındaki ses  (sahne: ah_gol_bul)
+• Yıkık bent  [Dere kenarı, mini oyun]
+   📖 Yıkık bent  (sahne: ah_gol_1)
+• Yağmur şarkısı  [Dere kenarı, mini oyun]
+   📖 Yağmur şarkısı  (sahne: ah_gol_2)
+• Su tüccarının adamları  [Dere kenarı, savaş]
+   📖 Bendin yıkıldığı gün  (sahne: ah_gol_3)
 • Kuzeyden gelen şarkı  [Kar geçidi, mini oyun]
    📖 Kuzeyden gelen şarkı  (sahne: ah_sac_bul)
-• Mutfak kapısı  [Kale mutfağı, barikat]
-   (oyuncu: Ahdin alevi büyüsünü savaşlarda kullan)
-   (oyuncu: Kış ninnisi büyüsünü savaşlarda kullan)
-   📖 Yakmayan halka  (sahne: ah_kor_cagri)
-   📖 Yaklaşan şarkı  (sahne: ah_sac_cagri)
 • Kış'ın gelişi  [Kar geçidi, mini oyun]
    📖 Kış'ın gelişi  (sahne: ah_sac_1)
-• Duvar  [Kar geçidi]
+• Duvar  [Kar geçidi, savaş]
    📖 Duvar  (sahne: ah_sac_2)
 • Taş kulübe  [Kar geçidi, mini oyun]
    📖 Boş sayfa  (sahne: ah_bos)
-• Yanık sıralar  [Kül mahallesi, mini oyun]
-   📖 Yanık sıralar  (sahne: ah_kor_1)
-• Seçilen  [Kül mahallesi, mini oyun]
-   📖 Seçilen  (sahne: ah_kor_2)
-• Ateşin sözü  [Kül mahallesi, mini oyun]
-   📖 Ateşin sözü  (sahne: ah_kor_3)
-• Ağıl gecesi  [Hasan'ın yaylası, barikat]
-   (oyuncu: Ölçülmez büyüsünü savaşlarda kullan)
+• Mutfak kapısı  [Kale mutfağı, barikat]
 
-(tekrarlanan işe düştü: Ağıl gecesi. Sıradaki sayfa: undefined "undefined" ipucu: undefined; açık işler: yok; gün 3, ün 100.0)
+(tekrarlanan işe düştü: Mutfak kapısı. Sıradaki sayfa: undefined "undefined" ipucu: undefined; açık işler: yok; gün 3, ün 100.0)
 
 Yapılmayan işler (0): 
 ```

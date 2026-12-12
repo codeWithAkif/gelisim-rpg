@@ -10,7 +10,7 @@ import { yaraCarpan } from "./yol";
 import { yeniAg, type BagAg } from "./bag";
 import { GOREV, IRBIS, KOYLU_ORAN, KOYLU_SAYI, YUKSEL } from "./onuncu";
 import { borcKurtVar } from "./borc";
-import { kadimOf, kadimGelir, KADIM_TUR } from "./kadim-yardim";
+import { kadimOf, kadimGelir, kadimEtki } from "./kadim-yardim";
 import type { Config } from "./config";
 import { type GameState, hourOf, log, DAY_MINUTES } from "./state";
 import { derived, effectiveAttr, maxMana, type Context } from "./derived";
@@ -53,7 +53,7 @@ export type BattleEvent =
   | { k: "alert"; uid: string }
   | { k: "throw"; from: XY; to: XY; lit: boolean }
   | { k: "defend" }
-  | { k: "kadim"; spell: string; tur: string; at: XY[]; kisa: string }   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
+  | { k: "kadim"; spell: string; at: XY[]; hits: { uid: string; dmg: number }[]; etiket: string; kisa: string }   // ahdin karşı tarafı yetişti (engine/kadim-yardim.ts)
   | { k: "shoot"; from: XY; to: XY; target: string; hit: boolean; crit: boolean; dmg: number };
 
 export interface Battle {
@@ -82,7 +82,7 @@ export interface Battle {
   questId?: string;
   yuksek?: number;   // 10. Ahd: toprak yavrusunun kaya sütunu; kalan tur (yakın dövüşçü ulaşamaz, menzil ve isabet artar)
   koylu?: boolean;
-  kadim?: boolean;   // ahdin son savaşında kargalar / kökler yetişti (bir kez)   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
+  kadim?: boolean;   // ahdin son savaşında karşı taraf yetişti (bir kez)   // 10. Ahd: Ardıçtepe köylüleri savaşa katıldı
 }
 
 /* ---------- altıgen geometri (odd-r ofset) ---------- */
@@ -669,13 +669,21 @@ function koyluKatilir(s: GameState, b: Battle): string | null {
   koyluEkle(b, KOYLU_SAYI); s.story.flags.ah_on_yari ??= s.day;
   return _t("Kapılar açıldı: Ardıçtepe'nin köylüleri dirgen ve meşaleyle koşarak geldi. Onu yarı yarıya sen indirmiştin; artık yalnız değilsin.");
 }
-/** Ahdin son savaşı: can azalınca kargalar ya da kökler bir kez yetişir (engine/kadim-yardim.ts). */
+/** Ahdin son savaşı: can azalınca ahdin karşı tarafı bir kez yetişir, büyünün etkisi bütün düşmanlara (engine/kadim-yardim.ts). */
 function kadimGelsin(b: Battle): string | null {
   const k = kadimOf(b.questId); const p = player(b);
-  if (!k || !kadimGelir(p.hp, p.maxHp, b.kadim)) return null;
-  b.kadim = true; const es = enemies(b);
-  for (const e of es) { if (k.tur === "karga") e.blind = Math.max(e.blind ?? 0, KADIM_TUR); else e.rooted = Math.max(e.rooted ?? 0, KADIM_TUR); }
-  b.events.push({ k: "kadim", spell: k.spell, tur: k.tur, at: es.map(e => [e.x, e.y] as XY), kisa: k.kisa });
+  if (!k || !kadimGelir(p.hp, p.maxHp, b.kadim, enemies(b).length, b.units.filter(u => u.side === "enemy").length)) return null;
+  b.kadim = true; const es = enemies(b); const x = kadimEtki(k.spell); const hits: { uid: string; dmg: number }[] = [];
+  for (const e of es) {
+    if (x.kor) e.blind = Math.max(e.blind ?? 0, x.kor);
+    if (x.bag) e.rooted = Math.max(e.rooted ?? 0, x.bag);
+    if (x.ser) e.stunned = Math.max(e.stunned ?? 0, x.ser);
+    if (x.yavas) e.slowed = Math.max(e.slowed, x.yavas);
+    if (x.hasar) { e.hp = Math.max(0, e.hp - x.hasar); hits.push({ uid: e.uid, dmg: x.hasar }); }
+  }
+  const etiket = x.kor ? _t("gözü kapandı") : x.bag ? _t("bağlandı") : x.yavas ? _t("dondu") : x.ser ? _t("sersemledi") : "";
+  b.events.push({ k: "kadim", spell: k.spell, at: es.map(e => [e.x, e.y] as XY), hits, etiket, kisa: k.kisa });
+  for (const e of es) if (e.hp === 0) b.events.push({ k: "down", uid: e.uid });
   return k.metin;
 }
 function checkEnd(b: Battle) {

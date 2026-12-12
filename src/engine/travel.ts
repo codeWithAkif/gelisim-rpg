@@ -8,6 +8,8 @@ import { teacherOf } from "../content/world";
 import { markSeen, isSeen } from "./explore";
 import { atHiz } from "./at";
 import { aciktir, yor } from "./yemek";
+import { Rng } from "./rng";
+import { rastlantiDene } from "./rastlanti";
 
 export const place = (id: string) => PLACES.find(p => p.id === id);
 export const here = (s: GameState): Place => place(s.location) ?? PLACES[0];
@@ -22,6 +24,7 @@ export function arrive(s: GameState, to: string) {
   const p = place(to); s.location = to; markSeen(s, to);
   if (p) s.region = p.region;
   s.story.flags["v_" + to] ??= s.day;
+  rastlantiDene(s, to, new Rng((s.seed * 53 + s.day * 811 + Math.round(s.minute) * 17) | 0), "var");   // ahdin başı varınca çıkabilir
 }
 
 /** En kısa yol: yer sırası ve çizilecek noktalar. */

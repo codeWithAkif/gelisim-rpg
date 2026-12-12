@@ -120,7 +120,7 @@ export const CHAPTER_MAPS: Record<string, BattleMap> = {
       { name: _t("Patika"), at: [3, 7], note: _t("Karı ezilmiş patika; yürümek kolay ama her yerden görünürsün.") },
       { name: _t("Kaya siperi"), at: [5, 5], note: _t("Kayaların dibi; rüzgâr kesik, kokun az gider.") },
     ],
-    enemies: [[2, 1], [5, 2]], flock: [3, 1],
+    enemies: [[2, 1], [5, 2], [1, 3]], flock: [3, 1],
   },
   asagi_koy: {
     name: _t("Aşağı köy"),

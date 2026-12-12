@@ -47,7 +47,7 @@ import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySket
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
 import { AHITLER, AHIT_IZ } from "../content/ahitler";
-import { ahitBulundu, ahitCagri, ahitTamam, ahitSayac } from "../engine/ahit";
+import { ahitBulundu, ahitTamam, ahitSayac } from "../engine/ahit";
 import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
 import { ilkAhitTamam } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
@@ -179,12 +179,13 @@ function ahitlerPage(cfg: Config, s: GameState): string {
     if (a.kendi) return onuncuSatir(cfg, s);
     const ver = kefaretEsya(s);
     if (ver === a.nisan) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand muted tiny" style="margin:0">${esc(_t("Kefaret: bir yavru için sözünü son kez tuttu ve sustu."))}</p><p class="tiny muted" style="margin:0">${esc(KEFARET_VEDA[a.nisan]?.[1] ?? "")}</p></div>`;
+    const izde = AHIT_IZ.find(r => r.id === a.id && s.story.flags[r.bayrak] !== undefined);
+    if (!ahitBulundu(s, a) && izde) return `<div class="page-sheet" style="border-left-color:#5B3A6E"><div class="ttl">${esc(a.ad)}</div><p class="hand" style="margin:0">${_t("İzini sürüyorsun; eşya henüz gelmedi. Hikâyesi Görevler'de.")}</p></div>`;
     if (!ahitBulundu(s, a)) return `<div class="page-sheet ahit-yok"><div class="ttl">?</div><p class="muted tiny" style="margin:0">${_t("Bu sayfa boş; ahdin nişanı henüz bulunmadı.")}</p></div>`;
     const buyu = esc(cfg.spell.get(a.buyu)?.name ?? a.buyu);
     if (a.bosSayfa) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${_t("Karşı tarafı yazılmamış bir ahit. Mürekkebi hâlâ ıslak.")}</p><p class="tiny" style="margin:0">${buyu}</p><p class="hand red" style="margin:0">${_t("Hâlâ yazıyor mu acaba?")}</p></div>`;
     const durum = ahitTamam(s, a) ? `<p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand green tiny" style="margin:0">${_t("Ahit tamam: büyü güçlendi.")}</p>`
-      : ahitCagri(s, a) || AHIT_IZ.some(r => r.id === a.id) ? `<p class="hand" style="margin:0">${_t("Eşya çağırıyor. Hikâyesi Görevler'de.")}</p>`
-      : `<p class="muted tiny" style="margin:0">${_t("Büyüyü kullandıkça eşya sana hikâyesini anlatmaya başlar.")}</p>`;
+      : `<p class="hand" style="margin:0">${_t("Eşya çağırıyor. Hikâyesi Görevler'de.")}</p>`;
     return `<div class="page-sheet" style="border-left-color:#5B3A6E"><div class="ttl">${esc(a.ad)} · <span class="tiny">${buyu}</span></div>${durum}</div>`;
   }).join("");
   return `<section class="sec"><h2>${_t("Ahitler")}</h2><p class="muted tiny" style="margin:0">${_t`İlk Ölçer Temür'ün ahitleri: ${say.bulunan}/${say.toplam} bulundu, ${say.tamam} tamam.`}</p>${satir}</section>`;

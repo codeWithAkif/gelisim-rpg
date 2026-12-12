@@ -11,8 +11,7 @@ import { questList } from "../src/engine/quests";
 import { repOf } from "../src/engine/state";
 import { newUnlocks, acilimGoc } from "../src/engine/unlocks";
 import { arrive, place, isOpen } from "../src/engine/travel";
-import { AHITLER, AHIT_IZ } from "../src/content/ahitler";
-import { ahitBulundu, ahitCagri, AHIT_ESIK } from "../src/engine/ahit";
+import { AHIT_IZ } from "../src/content/ahitler";
 import { bekleyenIz } from "../src/engine/rastlanti";
 import { buyPaper } from "../src/engine/trade";
 import { PLACES } from "../src/content/map";
@@ -59,19 +58,15 @@ for (let i = 0; i < 2000; i++) {
       if (q?.repeatable && (s.quests[q.id]?.count ?? 0) > 0) {
         completeQuest(cfg, s, q.id);   // sessizce: aktif kalmasın
         if (questList(s).some(v => (v.status === "yeni" || v.status === "aktif") && !v.def.repeatable)) break;
-        // rastlantıyla başlayan ahitler: oyuncu o yerde etrafı arar (engine/rastlanti.ts)
+        // rastlantıyla başlayan ahitler: oyuncu o yerde etrafı arar ya da oraya varır (engine/rastlanti.ts)
         const izler = AHIT_IZ.filter(r => bekleyenIz(s, r.yer).includes(r));
-        if (izler.length) { for (const r of izler) { s.story.flags[r.bayrak] = s.day; yaz(`   (oyuncu: ${place(r.yer)?.name} yerinde etrafı ara; rastlantı çıktı)`); } ilerle(); break; }
-        const bekleyen = AHITLER.filter(a => ahitBulundu(s, a) && !ahitCagri(s, a));
-        if (bekleyen.length) { for (const a of bekleyen) { s.buyuPuan ??= {}; s.buyuPuan[a.buyu] = AHIT_ESIK; yaz(`   (oyuncu: ${cfg.spell.get(a.buyu)?.name ?? a.buyu} büyüsünü savaşlarda kullan)`); } break; }
+        if (izler.length) { for (const r of izler) { s.story.flags[r.bayrak] = s.day; yaz(`   (oyuncu: ${place(r.yer)?.name} ${r.nasil === "var" ? "yerine var" : "yerinde etrafı ara"}; rastlantı çıktı)`); } ilerle(); break; }
         const m0 = nextMilestone(s); if (m0 && ELLE[m0.id]) { ELLE[m0.id](s); yaz(`   (oyuncu: ${m0.hint})`); break; }
         const m = nextMilestone(s); const yeni = questList(s).filter(v => v.status !== "bitti" && v.status !== "kilitli" && !v.def.repeatable).map(v => `${v.def.id}:${v.status}`);
         yaz(`\n(tekrarlanan işe düştü: ${q.title}. Sıradaki sayfa: ${m?.id} "${m?.title}" ipucu: ${m?.hint}; açık işler: ${yeni.join(", ") || "yok"}; gün ${s.day}, ün ${repOf(s, s.region, "taninirlik").toFixed(1)})`);
         i = 1e9; break;
       }
       completeQuest(cfg, s, st.id!); s.energy = 100; s.hp = 999;
-      // savaşta bulunan kadim eşyaların büyüsü kullanılır: iki savaşta eşik dolar (engine/ahit.ts AHIT_ESIK)
-      if (q?.battle || q?.siege) for (const a of AHITLER) if (ahitBulundu(s, a) && !ahitCagri(s, a)) { s.buyuPuan ??= {}; s.buyuPuan[a.buyu] = (s.buyuPuan[a.buyu] ?? 0) + AHIT_ESIK / 2; if (ahitCagri(s, a)) yaz(`   (büyü yeterince kullanıldı: ${cfg.spell.get(a.buyu)?.name ?? a.buyu})`); }
       yaz(`• ${q?.title}  [${place(q!.at)?.name}${q?.battle ? ", savaş" : q?.siege ? ", barikat" : q?.oyun ? ", mini oyun" : ""}]${(s.teslim ?? []).some(t => t.id === st.id) ? "  → ödül işi verende" : ""}`);
       break;
     default: if (st.act) yaz(`   (oyuncu: ${st.title}: ${st.text})`); s.story.flags["akis_" + st.title] = s.day;

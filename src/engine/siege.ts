@@ -27,7 +27,7 @@ import { barricadeCount, barricadeMul, civiHasar, CIVI_ARALIK, owned, kazikSayis
 import { petMul } from "./pet";
 import { partyHeroes, heroOf, heroDef, heroStats } from "./estate";
 import { aciktir, yor } from "./yemek";
-import { kadimOf, kadimGelir, KADIM_SN } from "./kadim-yardim";
+import { kadimOf, kadimGelir, kadimEtki, KADIM_SN } from "./kadim-yardim";
 
 export const ARENA = { w: 100, h: 140 };
 export const CX = ARENA.w / 2, CY = ARENA.h / 2;
@@ -54,7 +54,7 @@ export type SiegeFx =
   | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
 
 export interface Siege {
-  kadim?: boolean;                                 // ahdin son savaşında kargalar / kökler yetişti (bir kez)
+  kadim?: boolean;                                 // ahdin son savaşında karşı taraf yetişti (bir kez)
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
   cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
@@ -74,11 +74,20 @@ export interface Siege {
   stats: { kills: number; shots: number; arrowHits: number; melee: number; casts: number; castMastery: Record<string, number>; built: number; dmgTaken: number; petHits: number };
 }
 
-/** Ahdin son savaşı: can azalınca kargalar ya da kökler bir kez yetişir; altıgendekiyle aynı kural (engine/kadim-yardim.ts). */
+/** Ahdin son savaşı: can azalınca karşı taraf bir kez yetişir; altıgendekiyle aynı kural (engine/kadim-yardim.ts). */
 function kadimGelsin(sg: Siege) {
-  const k = kadimOf(sg.def.gorev); if (!k || !kadimGelir(sg.hp, sg.maxHp, sg.kadim)) return;
-  sg.kadim = true; sg.fx.push({ k: "kadim", metin: k.kisa });
-  for (const f of sg.foes) { f.stunT = Math.max(f.stunT, KADIM_SN); sg.fx.push({ k: "cast", spell: k.spell, x: f.x, y: f.y, r: f.r * 1.6 }); }
+  const k = kadimOf(sg.def.gorev); if (!k) return;
+  const toplam = sg.def.waves.reduce((n, w) => n + w.foes.reduce((m, f) => m + f.count, 0), 0); const kalan = sg.foes.filter(f => f.hp > 0).length + sg.queue.length;
+  if (!kadimGelir(sg.hp, sg.maxHp, sg.kadim, sg.wave >= sg.def.waves.length - 1 ? kalan : 99, toplam)) return;
+  sg.kadim = true; sg.fx.push({ k: "kadim", metin: k.kisa }); const x = kadimEtki(k.spell);
+  for (const f of sg.foes) {
+    if (f.hp <= 0) continue;
+    sg.fx.push({ k: "cast", spell: k.spell, x: f.x, y: f.y, r: f.r * 1.6 });
+    if (x.kor || x.bag) f.stunT = Math.max(f.stunT, KADIM_SN);   // gözü kapalı ya da bağlı düşman yerinden kıpırdamaz
+    if (x.ser) f.stunT = Math.max(f.stunT, x.ser * 1.2);
+    if (x.yavas) f.slowT = Math.max(f.slowT, KADIM_SN);
+    if (x.hasar) damage(sg, f, x.hasar * (sg.zk ?? 1), "buyu");
+  }
 }
 
 /* ---------- kurulum ---------- */
