@@ -10,6 +10,9 @@ import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslim
 import { maxHp, canDusuk } from "../engine/combat";
 import { MOLA, tavanaUy, uykuVakti, UYANMA, beklemeHesapla, uykuPayi, dinlenmeOnizle } from "../engine/enerji";
 import { kadranHtml, kadranIbre, kadranBagla, saatStr } from "./saat-kadran";
+import { malKarti } from "./pazar-view";
+import { saglarHtml } from "./screens";
+import { freeCount as bosSayi } from "../engine/inventory";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
 import { QUESTS, CRAFTS, ENEMIES } from "../content/world";
@@ -151,6 +154,7 @@ export function startApp(root: HTMLElement) {
     if (mapApi) { mapState = mapApi.state(); mapApi = undefined; }
     main.classList.toggle("map-mode", tab === "harita");
     main.classList.toggle("book-mode", tab === "defter");
+    const carsiX = main.querySelector(".carsi")?.scrollLeft ?? 0;
     const leafY = tab === "defter" ? main.querySelectorAll<HTMLElement>(".leaf")[ui.page ?? 0]?.scrollTop ?? 0 : 0;
     if (tab === "harita") {
       main.innerHTML = `<div class="map-host"></div>`;
@@ -168,6 +172,7 @@ export function startApp(root: HTMLElement) {
     main.innerHTML = tab === "defter" ? defterScreen(cfg, s, ui.page ?? 0, ui) : tab === "vucut" ? vucutScreen(cfg, s, ui) : tab === "canta" ? cantaScreen(cfg, s, ui) : tab === "calis" ? calisScreen(cfg, s, ui) : diyarScreen(cfg, s, ui);
     root.querySelectorAll<HTMLButtonElement>("[data-tab]").forEach(b => { const on = b.dataset.tab === (tab === "calis" ? "harita" : tab); b.setAttribute("aria-current", on ? "page" : "false"); if (on) b.scrollIntoView({ block: "nearest", inline: "nearest" }); });
     if (keepScroll) main.scrollTop = y; else main.scrollTop = 0;
+    { const c = main.querySelector(".carsi"); if (c && keepScroll) c.scrollLeft = carsiX; }
     if (tab === "defter") { mountBook(keepScroll ? leafY : 0); buyuResimleriCiz(main); }
     vitalAlerts();
     yeniBuyuKontrol();
@@ -459,6 +464,9 @@ export function startApp(root: HTMLElement) {
       case "pisir": { const t = TARIFLER.find(x => x.id === id); const c = pisirebilir(s, id); if (!t || !c.ok) { sfx("bad"); toast(c.reason ?? ""); break; }
         void playYemek(t, zorlukPay(s, elAliskanligi(s, id))).then(puan => { if (puan < 0) return; const r = pisir(s, id, puan); if ("error" in r) { toast(r.error); return; } persist(); render();
           modal(_t`<p class="hand muted" style="margin:0">Mutfak · ${esc(t.ad)}</p><h2>${r.adet} ${esc(itemInfo(cfg, r.yemek).name)}</h2><p>Yemeğin ${r.ad} oldu.${r.adet < t.porsiyon ? _t(" Dibi tuttu, yarısı kurtuldu.") : ""}</p><p class="tiny muted">Pişmiş yemek ${GAME_ITEMS[r.yemek]?.dayanim ?? 1} gün dayanır. Öğün vaktinde ye.</p>`, [{ label: _t("Tamam"), cls: "primary", fn: () => {} }]); }); break; }
+      case "tezgah": ui.tezgah = id; sfx("page"); render(); break;
+      case "mal-al": openMal(id, "al"); break;
+      case "mal-sat": openMal(id, "sat"); break;
       case "buy": { const r = buy(cfg, s, id); sfx(r.ok ? "coin" : "bad"); toast(r.ok ? _t`${itemInfo(cfg, id).name} aldın.` : r.reason ?? ""); persist(); render(); break; }
       case "drop": { if (drop(cfg, s, id)) { toast(_t`${itemInfo(cfg, id).name} bırakıldı.`); ui.sel = undefined; persist(); render(); } break; }
       case "unequip": { const r = unequip(cfg, s, id as GearSlot); toast(r.ok ? _t("Çıkardın; çantana koydun.") : r.reason ?? ""); ui.sel = undefined; persist(); render(); break; }
@@ -761,6 +769,36 @@ export function startApp(root: HTMLElement) {
       ${atLine ? `<p class="hand ${s.at ? "" : "red"}" style="margin:0">${esc(atLine)}</p>` : ""}
       ${fin.length ? _t`<h3>Ortaklıklar</h3>${fin.map(l => `<div class="ledger-row"><small>${esc(l.partner)}</small><span>${esc(l.text)}</span><b class="${l.amount >= 0 ? "green" : "red"}">${l.amount ? `${l.amount > 0 ? "+" : ""}${l.amount}` : ""}</b></div>`).join("")}` : ""}`,
       [...(baskinVar ? [{ label: _t("Kervana bak"), cls: "red", fn: () => { tab = "diyar"; ui.diyarTab = "kervan"; render(false); storyTick(); } }] : []), { label: _t("Güne başla"), cls: "primary", fn: () => storyTick() }]);
+  }
+  /** Mal kartı (pazar): adet seç, al ya da sat; kart açık kalır, arkadaki sayfa yerinden oynamaz. */
+  function openMal(id: string, mod: "al" | "sat") {
+    let adet = 1, enCok = 1;
+    const bg = document.createElement("div"); bg.className = "modal-bg";
+    bg.innerHTML = `<div class="modal mal-kart" role="dialog" aria-modal="true"><div class="mk-govde"></div><div class="row"><button class="btn" data-mk="kapat">${_t("Kapat")}</button></div></div>`;
+    document.body.appendChild(bg); sfx("page");
+    const govde = bg.querySelector<HTMLElement>(".mk-govde")!;
+    const ciz = () => {
+      let r = malKarti(cfg, s, id, mod, adet, mod === "al" ? saglarHtml(cfg, s, id) : "");
+      if (adet > r.enCok) { adet = r.enCok; r = malKarti(cfg, s, id, mod, adet, mod === "al" ? saglarHtml(cfg, s, id) : ""); }
+      enCok = r.enCok; govde.innerHTML = r.html;
+    };
+    bg.addEventListener("click", e => {
+      if (e.target === bg) { bg.remove(); return; }
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-adet],[data-mk]"); if (!b || b.disabled) return;
+      if (b.dataset.mk === "kapat") { bg.remove(); return; }
+      if (b.dataset.adet) { adet = b.dataset.adet === "max" ? enCok : Math.max(1, Math.min(enCok, adet + Number(b.dataset.adet))); sfx("tap"); ciz(); return; }
+      const ad = itemInfo(cfg, id).name; let k = 0, para = 0, neden = "";
+      for (let i = 0; i < adet; i++) {
+        const r = mod === "al" ? buy(cfg, s, id) : sell(cfg, s, id);
+        if (!r.ok) { neden = r.reason ?? ""; break; } k++; if (mod === "sat") para += (r as unknown as { price: number }).price;
+      }
+      if (k) { sfx("coin"); buzz("light"); toast(mod === "al" ? _t`${k} ${ad} aldın.` : _t`${k} ${ad} sattın: +${para} bakır`); persist(); render(); }
+      else { sfx("bad"); toast(neden); }
+      if (neden && k) toast(neden);
+      if (mod === "sat" && bosSayi(cfg, s, id) <= 0) { bg.remove(); return; }
+      adet = 1; ciz();
+    });
+    ciz();
   }
   /** Ortaklık: şartlar, payın, yatır ya da çek. */
   function openPartner(id: string) {
