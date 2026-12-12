@@ -92,3 +92,10 @@ test("meditasyon dinlendirir: en az iyi yerdeki mola kadar, ekranda enerji kazan
   const a = saatte(20); a.energy = 30; startSession(cfg, a, "meditasyon", 3_600_000, 0); finishSession(cfg, a, 1e12);
   expect(a.energy).toBeLessThanOrEqual(enerjiTavani(a));   // akşam tavanını aşmaz
 });
+
+import { nextStep } from "../src/engine/actions";
+test("gece uykuyu hatırlatır: 22:00 hatırlatma, 23:30'dan sonra sıradaki adım uyku", async () => {
+  const { uykuVakti } = await import("../src/engine/enerji");
+  expect(uykuVakti(saatte(21))).toBe(0); expect(uykuVakti(saatte(22.5))).toBe(1); expect(uykuVakti(saatte(24))).toBe(2);
+  const s = saatte(24); s.energy = 40; expect(nextStep(s)!.act).toBe("sleep");
+});

@@ -6455,5 +6455,9 @@
 "<b>{0} uyku</b> · uyanış {1} · uykunun süresi: dinlenme %{2}{3}": "<b>{0} sleep</b> · wake at {1} · from its length: rest {2}%{3}",
 "Uyu · uyanış {0}{1}": "Sleep · wake at {0}{1}",
 "{0} · uyanış {1}": "{0} · wake at {1}",
-"enerji {0}{1}": "energy {0}{1}"
+"enerji {0}{1}": "energy {0}{1}",
+"Gece yarısı geçiyor: uyumazsan yarın yorgun kalkarsın. Üstteki ay düğmesiyle uyu.": "It's past midnight: if you don't sleep you'll wake up tired. Sleep with the moon button above.",
+"Gece oldu, uyku vakti. Ay düğmesinden uyanma saatini seç; 8 saat tam dinlendirir.": "Night has fallen, time to sleep. Pick a wake-up time with the moon button; 8 hours is a full rest.",
+"Uyku vakti": "Time to sleep",
+"Gece oldu: uyku vakti. Ay düğmesine dokun, uyanma saatini seç.": "Night has fallen: time to sleep. Tap the moon button and pick a wake-up time."
 }

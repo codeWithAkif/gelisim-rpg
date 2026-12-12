@@ -16,7 +16,7 @@ import { FINDS, SEARCH_MINUTES } from "../content/explore";
 import { MARKETS, QUESTS } from "../content/world";
 import { partnerAt, partnerLock, stake } from "./finance";
 import { lodgingAt, iyiMolaYeri } from "./rest";
-import { enerjiTavani, molaKazanci, molaYeter, MOLA } from "./enerji";
+import { enerjiTavani, molaKazanci, molaYeter, uykuVakti, MOLA } from "./enerji";
 import { sitesAt, TIER_NAMES } from "./scavenge";
 import { olcerOpen, nextLevel, solvedLevels, OLCER_PLACE, OLCER_LEVELS, canStartOlcer } from "./olcer";
 import { PET_TYPES, canAdopt } from "./pet";
@@ -137,8 +137,8 @@ function stepCore(s: GameState): NextStep | null {
   // gündüz bitkinlik: mola toparlar (tavan yüksekken uyumaya gerek yok)
   if (!s.journey && !s.session && s.energy < 15 && minutesLeft(s) >= MOLA.dk && molaYeter(s))
     return { title: _t("Bitkinsin"), text: _t("Bir mola ver: yorgunluk geçer, ama akşama doğru tavan düşer."), act: "mola", id: "", button: _t("Mola ver"), kind: "uyku" };
-  if (!s.journey && (minutesLeft(s) <= 0 || s.energy < 15))
-    return { title: minutesLeft(s) <= 0 ? _t("Gün bitti") : _t("Bitkinsin"), text: _t("Uyu ya da dinlen; kasların uykuda gelişir."), act: "sleep", id: "", button: _t("Uyu"), kind: "uyku" };
+  if (!s.journey && (minutesLeft(s) <= 0 || s.energy < 15 || uykuVakti(s) === 2))
+    return { title: minutesLeft(s) <= 0 ? _t("Gün bitti") : s.energy < 15 ? _t("Bitkinsin") : _t("Uyku vakti"), text: _t("Uyu ya da dinlen; kasların uykuda gelişir."), act: "sleep", id: "", button: _t("Uyu"), kind: "uyku" };
   // teslim bekleyen iş: önce işi verene dön, ödülünü al
   const tz = (s.teslim ?? []).map(t => QUESTS.find(q => q.id === t.id)).find(d => d && NPC_PLACE[d.giverNpc] && NPC_PLACE[d.giverNpc] !== s.location);
   if (tz && !s.journey) { const g = npc(tz.giverNpc), yer = NPC_PLACE[tz.giverNpc];
