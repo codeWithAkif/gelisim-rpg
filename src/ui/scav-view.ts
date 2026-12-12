@@ -1,10 +1,12 @@
 // Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
+import { etkiHudBagla } from "./etki-hud";
+import { oyuncuEtkileri } from "../engine/etkiler";
 import { _t, yerel } from "../i18n";
 import { scavDugumler, scavBagKur, scavBagDenetle, KAT_BIRIM } from "../engine/scavenge";
 import { cevreAcik, bagSiniri, CINS, bagDokun, type Dugum } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
 import { kilitliHtml } from "../engine/magic";
-import { dropBait } from "../engine/scavenge";
+import { dropBait, zoneAt } from "../engine/scavenge";
 import { castDrawPrompt } from "./gesture-view";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { settings } from "./settings";
@@ -136,7 +138,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     <div class="nb-card" id="scPause" hidden></div>`;
   document.body.appendChild(el);
   if (import.meta.env.DEV) (window as unknown as { __scav?: Scav }).__scav = n;   // yalnız geliştirmede: tarayıcı denemeleri için
-  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!;
+  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!; const etkiCiz = etkiHudBagla(stage);
   const pauseEl = el.querySelector<HTMLElement>("#scPause")!; const tip = el.querySelector<HTMLElement>("#scTip")!;
   { const rl = siteRule(site); const lvl = n.level > 1 ? _t`Seviye ${n.level}${n.level % 5 === 0 ? _t(": bekçibaşı ve mühürlü sandık (ödül) var!") : ""}` : ""; if (rl || lvl) { tip.hidden = false; tip.textContent = [lvl, rl ? `${rl.name}: ${rl.desc}` : ""].filter(Boolean).join(" · "); setTimeout(() => { tip.hidden = true; }, 4600); } }
   let dragD: { id: number; sx: number; side: 0 | 1 | -1 } | null = null;
@@ -497,7 +499,8 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
       if (f.k === "dash") { rings.push({ x: f.x, floor: f.floor, t: now, r: 7, color: "rgba(242,231,201," }); }
       if (f.k === "hit") shake = Math.max(shake, f.crit ? 7 : 2.5);
       if (f.k === "die") shake = Math.max(shake, 4);
-      if (f.k === "hurt") { shake = Math.max(shake, 5); sfx("hurt"); buzz("light"); }
+      // yenen hasar kahramanın üstünden yükselip söner; ateşte küçük tikler bağırtmaz (sesli yalnız gerçek darbe)
+      if (f.k === "hurt") { pops.push({ x: n.px, floor: n.floor, t: now, text: `−${f.dmg}`, color: "#E36A55" }); if (f.dmg >= 2) { shake = Math.max(shake, 5); sfx("hurt"); buzz("light"); } }
       if (f.k === "alarm") { tip.hidden = false; tip.textContent = f.human ? _t("Seni fark ettiler! Islık çalıp ötekileri çağırdılar.") : _t("Kurtlar seni fark etti! Uluyarak arkadaşlarını çağırdılar."); setTimeout(() => { tip.hidden = true; }, 3200); if (!f.human) howl(); sfx("beat"); buzz("heavy"); shake = 6; }
       if (f.k === "raid") { tip.hidden = false; tip.textContent = f.last ? _t`Son baskın! ${f.n} düşman geliyor` : _t`Baskın! ${f.n} düşman geliyor`; setTimeout(() => { tip.hidden = true; }, 2200); sfx("beat"); buzz("medium"); }
       if (f.k === "shot") { shots.push({ a: f.from, b: f.to, floor: f.floor, toFloor: f.toFloor, t: now }); sfx("ok"); }
@@ -660,6 +663,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string, persist: () 
     const r = finishScav(cfg, s, n); persist(); sfx(r.result === "exit" ? "win" : "lose"); setTimeout(() => { el.remove(); onEnd(r); }, 350);
   }
   const loop = (now: number) => {
+    etkiCiz(oyuncuEtkileri({ yaniyor: !n.climbing && !!zoneAt(n, n.px, n.floor, "ates") }));
     const real = Math.min(0.1, (now - last) / 1000); last = now;
     if (!paused && !bagSec && n.phase === "play") stepScav(n, real);
     harabeSteps(!paused && n.moving && !n.climbing);

@@ -6524,5 +6524,14 @@
 "{0}: {1} hasar{2}.{3}{4}": "{0}: {1} damage{2}.{3}{4}",
 " (ısırma ihtimali %{0})": " ({0}% chance to bite)",
 "{0} atıldı; hareketini okudun, kaçtın.": "{0} lunged; you read its move and dodged.",
-"Ok ıskaladı: {0} sıyrıldı. (isabet %{1}, zar tutmadı)": "The arrow missed: {0} slipped away. ({1}% to hit, the roll failed)"
+"Ok ıskaladı: {0} sıyrıldı. (isabet %{1}, zar tutmadı)": "The arrow missed: {0} slipped away. ({1}% to hit, the roll failed)",
+"Kanama": "Bleeding",
+"Her tur 1 can; {0} tur sürer. Zırh kanamayı keser.": "1 HP each turn; lasts {0} turns. Armor stops bleeding.",
+"Her {0} saniyede 1 can; {1} kez daha. Zırh kanamayı keser.": "1 HP every {0} seconds; {1} more times. Armor stops bleeding.",
+"Yanıyor": "Burning",
+"Ateşin içindesin: çık, yoksa can gider.": "You're standing in fire: get out or lose HP.",
+"Savunmada": "Guarding",
+"Bu tur kurdun isabeti düşük, hasarı 1 az.": "This turn the wolf is less likely to hit, and deals 1 less damage.",
+"Yorgun": "Tired",
+"Enerjin düşük: vuruşun daha sık ıskalar, kurt daha kolay ısırır.": "Low energy: your strikes miss more often and the wolf bites more easily."
 }

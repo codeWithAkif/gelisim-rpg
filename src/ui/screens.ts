@@ -43,7 +43,7 @@ import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds
 import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS, GAME_ITEMS } from "../content/world";
 import { besinYazi, bugunBesin } from "../engine/besin";
-import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS, SEG_ICONS } from "./sketch";
+import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS, SEG_ICONS, DEFTER_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
 import { AHITLER } from "../content/ahitler";
@@ -202,46 +202,46 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const analiz = s.attrs.analiz?.level ?? 0;
   const notes = s.log.slice(0, 8).map(l => `<div class="note${l.kind ? " note-" + l.kind : ""}"><small>${_t`G${l.day}`}</small>${esc(l.text)}</div>`).join("");
   const relics = (s.relics ?? []).map(id => RELICS[id]).filter(Boolean);
-  const pages: { title: string; html: string }[] = [
-    { title: _t("Hikâye"), html: _t`${storySection(cfg, s)}
+  const pages: { title: string; ic: string; html: string }[] = [
+    { title: _t("Hikâye"), ic: "hikaye", html: _t`${storySection(cfg, s)}
     <section class="sec">
       <h1>${esc(REGION_NAMES[region as keyof typeof REGION_NAMES] ?? _t("Taşpınar"))}</h1>
       <p class="lede">${esc(REGION_DESC[region] ?? "")} ${rep <= 0 ? _t("Burada kimse seni tanımıyor.") : rep < 5 ? _t("Birkaç kişi adını duymuş.") : rep < 15 ? _t("Adın anılmaya başladı.") : _t("İnsanlar seni selamlıyor.")}</p>
       <p class="hand blue">${esc(s.name)} · tanınırlık ${rep} · güven ${Math.floor(repOf(s, s.region, "guven"))}</p>
     </section>` },
-    { title: _t("Görevler"), html: gorevlerPage(cfg, s, ui) },
-    { title: _t("Tanıdıklar"), html: _t`<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
+    { title: _t("Görevler"), ic: "gorev", html: gorevlerPage(cfg, s, ui) },
+    { title: _t("Tanıdıklar"), ic: "tanidik", html: _t`<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
 </section>` },
-    ...(s.pet || homePets(s).length ? [{ title: _t("Evcil"), html: petPage(cfg, s) }] : []),
-    ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: _t("Koleksiyon"), html: collectionSection(s) }] : []),
+    ...(s.pet || homePets(s).length ? [{ title: _t("Evcil"), ic: "evcil", html: petPage(cfg, s) }] : []),
+    ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: _t("Koleksiyon"), ic: "koleksiyon", html: collectionSection(s) }] : []),
   ];
-  if (s.knownElements.length) pages.push({ title: _t("Annem"), html: _t`<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
-  if (s.knownElements.length) pages.push({ title: _t("Büyüler"), html: spellsPage(cfg, s, ui) });
-  if (yerSayisi(s) > 0) pages.push({ title: _t("Dövmeler"), html: dovmePage(s, ui) });
-  if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
-  if (relics.length) pages.push({ title: _t("Kadim"), html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card">${relicPic(r.id)}<div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
-  if (AHITLER.some(a => ahitBulundu(s, a))) pages.push({ title: _t("Ahitler"), html: ahitlerPage(cfg, s) });
+  if (s.knownElements.length) pages.push({ title: _t("Annem"), ic: "annem", html: _t`<section class="sec"><h2>Annemin sayfaları</h2>${motherPic()}${s.knownElements.map(id => { const e = cfg.element.get(id); return `<div class="page-sheet" style="border-left-color:${esc(e?.color ?? "var(--red)")}"><div class="ttl">${esc(e?.name ?? id)}</div><p style="margin:0" class="hand blue">${esc(ELEMENT_PAGES[id] ?? e?.desc ?? "")}</p></div>`; }).join("")}</section>` });
+  if (s.knownElements.length) pages.push({ title: _t("Büyüler"), ic: "buyu", html: spellsPage(cfg, s, ui) });
+  if (yerSayisi(s) > 0) pages.push({ title: _t("Dövmeler"), ic: "dovme", html: dovmePage(s, ui) });
+  if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), ic: "kenar", html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
+  if (relics.length) pages.push({ title: _t("Kadim"), ic: "kadim", html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card">${relicPic(r.id)}<div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
+  if (AHITLER.some(a => ahitBulundu(s, a))) pages.push({ title: _t("Ahitler"), ic: "ahit", html: ahitlerPage(cfg, s) });
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
       ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
       <p style="margin:0;font-size:14px" class="muted">İnsanın zayıf noktalarını anatomi bilgisi açar: resim dersi ve şifacıların dersi işe yarar.</p></div>` : "";
-  if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), html: _t`<section class="sec"><h2>Gözlemler</h2>${humanCard}
+  if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), ic: "gozlem", html: _t`<section class="sec"><h2>Gözlemler</h2>${humanCard}
       <div class="card"><div class="entry-head"><span class="entry-title">Kurt</span><span class="entry-meta">${wolfMarks.length}/${ENEMIES.kurt.weakPoints.length} zayıf nokta</span></div>
       ${wolfMarks.length === ENEMIES.kurt.weakPoints.length && artUrl("dusman_kurt_anatomi")
         ? _t`<img class="anatomy" src="${artUrl("dusman_kurt_anatomi")}" alt="Kurt anatomisi"><p class="hand blue" style="margin:0">Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.</p>`
         : wolfSketch({ detail: analiz, marks: wolfMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
       <p style="margin:0;font-size:14px" class="muted">${analiz < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; hayvanın yapısını görmeye başladın.")}</p></div></section>` });
   const parts = PARTNERS.filter(p => stake(s, p.id) > 0);
-  if (parts.length || (s.ledger ?? []).length) pages.push({ title: _t("Hesap"), html: _t`<section class="sec"><h2>Hesap defteri</h2>
+  if (parts.length || (s.ledger ?? []).length) pages.push({ title: _t("Hesap"), ic: "hesap", html: _t`<section class="sec"><h2>Hesap defteri</h2>
     <p class="hand blue" style="margin:0">Cebinde ${s.money} bakır${parts.length ? _t` · ortaklıklarda ${parts.reduce((a, p) => a + stake(s, p.id), 0)} bakır` : ""}</p>
     ${parts.map(p => { const st = s.partners![p.id]; return _t`<div class="card"><div class="entry-head"><span class="entry-title">${esc(p.name)}</span><span class="entry-meta">${st.amount} bakır</span></div><p class="tiny" style="margin:0">Gün ${st.since}'den beri · şimdiye kadar +${st.earned} bakır kazandırdı.</p></div>`; }).join("")}
     <h3>Son hareketler</h3><div class="ledger">${(s.ledger ?? []).slice(0, 14).map(l => `<div class="ledger-row"><small>G${l.day}</small><span>${esc(l.text)}</span><b class="${l.amount >= 0 ? "green" : "red"}">${l.amount >= 0 ? "+" : ""}${l.amount}</b></div>`).join("") || _t`<p class="muted">Henüz bir hareket yok.</p>`}</div></section>` });
-  pages.push({ title: _t("Notlar"), html: _t`<section class="sec"><h2>Notlar</h2><div class="notes">${notes || _t`<div class="note">Köye yeni geldin. Çoban Hasan'ın bir derdi var gibi.</div>`}</div></section>
+  pages.push({ title: _t("Notlar"), ic: "notlar", html: _t`<section class="sec"><h2>Notlar</h2><div class="notes">${notes || _t`<div class="note">Köye yeni geldin. Çoban Hasan'ın bir derdi var gibi.</div>`}</div></section>
     <hr class="rule">
     <div class="row" style="justify-content:space-between"><button class="btn small" data-act="menu">Ana menü ve ayarlar</button><span class="muted" style="font-size:13px">Sürüm ${esc(APP_VERSION)}</span></div>` });
   const cur = Math.max(0, Math.min(pages.length - 1, page));
   return _t`<div class="book">${nextCard(s)}
-    <nav class="book-tabs" aria-label="Defter sayfaları">${pages.map((p, i) => `<button class="${i === cur ? "on" : ""}" data-page="${i}">${esc(p.title)}</button>`).join("")}</nav>
+    <nav class="book-tabs" aria-label="Defter sayfaları">${pages.map((p, i) => `<button class="${i === cur ? "on" : ""}" data-page="${i}">${DEFTER_ICONS[p.ic] ?? ""}${esc(p.title)}</button>`).join("")}</nav>
     <div class="book-track">${pages.map((p, i) => `<article class="leaf" aria-label="${esc(p.title)}"><div class="page">${p.html}</div><div class="leaf-num">${i + 1}</div></article>`).join("")}</div>
   </div>`;
 }

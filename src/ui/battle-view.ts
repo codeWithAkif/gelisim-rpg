@@ -1,5 +1,7 @@
 // Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler.
 // Motor her eylemde olay üretir; burada sırayla canlandırılır, bitince panel güncellenir.
+import { etkiHudBagla } from "./etki-hud";
+import { oyuncuEtkileri } from "../engine/etkiler";
 import { cekisEkle } from "./bag-ciz";
 import { haritaOf } from "../engine/harita-uret";
 import { _t } from "../i18n";
@@ -53,6 +55,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
   const R = new MapRenderer(canvas);
 
   const stage = () => el.querySelector<HTMLElement>(".battle-canvas")!;
+  const etkiCiz = etkiHudBagla(stage());   // oyuncunun durum etkileri sağ üstte (dört sahnede aynı)
 
   /* ---------- Hasan'ın dersi: ilk savaşta adım adım ---------- */
   let coach: CoachStep | null = s.story.flags.ogretici_savas === undefined ? "giris" : null;
@@ -100,6 +103,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
   const screenAngle = (a: XY, b2: XY) => { const p = R.center(...a), q = R.center(...b2); return Math.atan2(q.cy - p.cy, q.cx - p.cx) * 180 / Math.PI; };
   function refreshView() {
     const p = player(b);
+    etkiCiz(oyuncuEtkileri({ kanama: p.kanama, turla: true, savunma: p.defending, enerji: s.energy }));
     const sightR = sightRange(cfg, s, b);
     R.view = {
       w: b.w, h: b.h, tiles: b.tiles, fire: b.fire, walls: b.walls, traps: b.traps, weather: b.weather, night: b.night,
