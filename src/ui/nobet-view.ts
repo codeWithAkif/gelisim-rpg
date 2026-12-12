@@ -175,7 +175,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     else if (spellReady(n, id)) { arm(id); sfx("tap"); buzz("light"); }
     else sfx("bad");
   });
-  // çevre bağı: büyü avuçtayken bir şeyden başka bir şeye sürükleyince kurulur (engine/bag.ts bagBaslar/bagBirak); bağ düğmesi yok
+  // çevre bağı: büyü avuçtayken iki şeye sırayla dokununca kurulur (engine/bag.ts bagDokun); bağ düğmesi yok, dört sahnede aynı
   let bagSec: string | undefined;   // bağ için önce dokunulan şey
   let armed: SpellId | null = null; let aim: { x: number; y: number } | null = null; let aimStart: { x: number; y: number } | null = null; let aimPts: [number, number][] = [];
   const aimHint = (id: SpellId) => { const k = nobetAim(n, id); return k === "wall" ? _t("Duvarı yere çiz: parmağını sürükle, bırak.") : k === "throw" ? _t("Kuleden gitmesini istediğin yere doğru sürükle, bırak.") : k === "dir" ? _t("Kılıçların yükseleceği yöne dokun.") : _t("Hedefe dokun."); };
