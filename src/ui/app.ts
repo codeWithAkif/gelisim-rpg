@@ -8,6 +8,7 @@ import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
 import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
 import { maxHp, canDusuk } from "../engine/combat";
+import { MOLA, tavanaUy } from "../engine/enerji";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
 import { QUESTS, CRAFTS, ENEMIES } from "../content/world";
@@ -140,6 +141,7 @@ export function startApp(root: HTMLElement) {
   function render(keepScroll = true) {
     syncTabs();
     const y = main.scrollTop;
+    tavanaUy(s);   // saat ilerledikçe gün yorgunluğu çöker
     applyDaylight(s.minute); syncAmbience(); ahitGorunus(tamamTurler(s));
     root.querySelector("#statusSlot")!.innerHTML = statusBar(cfg, s);
     if (mapApi) { mapState = mapApi.state(); mapApi = undefined; }
@@ -513,6 +515,7 @@ export function startApp(root: HTMLElement) {
       case "ah10-kefaret": kefaretSec(() => storyTick()); break;
       case "ah10-run": runCiz(() => storyTick()); break;
       case "search": doSearch(); break;
+      case "mola": doRest(MOLA.dk); break;
       case "sell": {
         const r = sell(cfg, s, id);
         if (!r.ok) { toast(r.reason ?? ""); break; }

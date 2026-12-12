@@ -7,6 +7,7 @@ import type { GameState } from "./state";
 import { GAME_ITEMS } from "../content/world";
 import { TARIFLER, HAZIR_OCAK, KAMP, tarif, type Tokluk, type Tarif, type Kap } from "../content/yemek";
 import { besinEkle } from "./besin";
+import { tavanaUy, YEMEK_ENERJI } from "./enerji";
 
 /** Günün saati (gece yarısından dakika): oyunun günü 06:00'da başlar. */
 export const saatDk = (s: GameState) => 6 * 60 + s.minute;
@@ -64,9 +65,10 @@ export function mideCarpan(s: GameState): { aclik: number; enerji: number } {
 export function aciktir(s: GameState, x: number) {
   s.satiety = Math.max(0, s.satiety - Math.max(0, x) * mideCarpan(s).aclik * zorluk(s).aclik);
 }
-/** Bütün enerji harcamaları buradan geçer (eksi değer dinlenmedir, çarpansız). */
+/** Bütün enerji harcamaları buradan geçer (eksi değer dinlenmedir, çarpansız). Sonuç günün enerji tavanını aşmaz (engine/enerji.ts). */
 export function yor(s: GameState, x: number) {
   s.energy = x < 0 ? Math.min(100, s.energy - x) : Math.max(0, s.energy - x * mideCarpan(s).enerji * zorluk(s).aclik);
+  tavanaUy(s);
 }
 
 /** Yiyeceğin tokluk türü: ham yiyecek atıştırmadır; pişmiş yemek kendi türündedir, kötü pişmişse atıştırma. */
@@ -103,6 +105,7 @@ export function ye(s: GameState, id: string): YemeSonuc | null {
   s.mide = { bitis, tur: yeniTur, kalite: k };
   if (vakit && tur !== "atistirma") { const m = mutfakOf(s); if (m.ogunler?.day !== s.day) m.ogunler = { day: s.day, yenen: [] }; if (!m.ogunler.yenen.includes(vakit.id)) m.ogunler.yenen.push(vakit.id); }
   s.minute += 15;
+  yor(s, -YEMEK_ENERJI[tur]);   // karnı doyan dinlenir (tavana kadar)
   return { tur, ogun: vakit && tur !== "atistirma" ? vakit : undefined, dakika, dusuruldu };
 }
 /** Zengin sofra: o akşam ziyafet. */

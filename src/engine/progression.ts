@@ -1,4 +1,5 @@
 // Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
+import { tavanaUy } from "./enerji";
 import { _t } from "../i18n";
 import { dersUcreti } from "./dostluk";
 import { borcGun } from "./borc";
@@ -121,7 +122,7 @@ export function sleep(cfg: Config, s: GameState, quality = 1): SleepReport {
   s.energy = energy;
   s.mana = maxMana(cfg, s);
   aciktir(s, 30);
-  s.day += 1; s.minute = 0;
+  s.day += 1; s.minute = 0; tavanaUy(s);   // sabahın tavanı (Kış'ta biraz alçak)
   const bozulan = bozulmaGunu(s); if (bozulan.length) log(s, _t`Bozuldu: ${bozulan.join(", ")}.`, "warn");
   s.nightGains = { day: s.day, gains: applied };
   const parts = summarize(cfg, applied);

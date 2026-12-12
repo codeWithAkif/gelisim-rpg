@@ -15,7 +15,8 @@ import { NPC_PLACE } from "../content/map";
 import { FINDS, SEARCH_MINUTES } from "../content/explore";
 import { MARKETS, QUESTS } from "../content/world";
 import { partnerAt, partnerLock, stake } from "./finance";
-import { lodgingAt } from "./rest";
+import { lodgingAt, iyiMolaYeri } from "./rest";
+import { enerjiTavani, molaKazanci, molaYeter, MOLA } from "./enerji";
 import { sitesAt, TIER_NAMES } from "./scavenge";
 import { olcerOpen, nextLevel, solvedLevels, OLCER_PLACE, OLCER_LEVELS, canStartOlcer } from "./olcer";
 import { PET_TYPES, canAdopt } from "./pet";
@@ -34,7 +35,7 @@ import { diyarOpen } from "./estate";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp";
+  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp" | "mola";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
   set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
@@ -92,6 +93,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   const ruins = acik(s, "harabe") ? sitesAt(placeId).filter(x => !x.unlock(s)) : [];
   if (ruins.length) out.push({ act: "scav", id: placeId, label: ruins.length > 1 ? _t`Harabeler (${ruins.length})` : _t`Harabeyi ara: ${ruins[0].name}`,
     sub: ruins.map(x => `${x.name} · ${TIER_NAMES[x.tier]}`).join(" / "), disabled: placeId === s.location ? undefined : _t("Oraya git") });
+  // mola: işin yorgunluğu kısa dinlenmeyle geçer, ama günün tavanını aşamaz (engine/enerji.ts)
+  if (placeId === s.location && !s.journey && !s.session && minutesLeft(s) >= MOLA.dk) { const tv = enerjiTavani(s), k = Math.round(molaKazanci(s, MOLA.dk, iyiMolaYeri(s)));
+    if (tv - s.energy >= 8) out.push({ act: "mola", id: "", label: _t`Mola ver (${MOLA.dk} dk)`, sub: _t`Enerji +${k} · şu saatte en çok ${tv}`, primary: s.energy < 30 }); }
   if (placeId === s.location) {
     const l = lodgingAt(placeId); const hb = homeBed(s); const ok = !!hb || (!!l && !l.unlock(s));
     out.push({ act: "sleep", id: "", label: ok ? _t`Konakla: ${hb?.name ?? l!.name}` : _t("Dinlen ya da kamp kur"), sub: ok ? _t("Güvenli uyku, dinlenme") : _t("Açıkta uyumak tehlikeli") });
@@ -130,6 +134,9 @@ export function nextStep(s: GameState): NextStep | null {
   return r;
 }
 function stepCore(s: GameState): NextStep | null {
+  // gündüz bitkinlik: mola toparlar (tavan yüksekken uyumaya gerek yok)
+  if (!s.journey && !s.session && s.energy < 15 && minutesLeft(s) >= MOLA.dk && molaYeter(s))
+    return { title: _t("Bitkinsin"), text: _t("Bir mola ver: yorgunluk geçer, ama akşama doğru tavan düşer."), act: "mola", id: "", button: _t("Mola ver"), kind: "uyku" };
   if (!s.journey && (minutesLeft(s) <= 0 || s.energy < 15))
     return { title: minutesLeft(s) <= 0 ? _t("Gün bitti") : _t("Bitkinsin"), text: _t("Uyu ya da dinlen; kasların uykuda gelişir."), act: "sleep", id: "", button: _t("Uyu"), kind: "uyku" };
   // teslim bekleyen iş: önce işi verene dön, ödülünü al
