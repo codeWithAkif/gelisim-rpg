@@ -36,8 +36,8 @@ Dokuz ahit ve bir boş sayfa. Her ahit bir **güç büyüsü** verir; sonlara do
 
 | # | Nişan | Kiminle | Bulunduğu yer (bölüm) | Hikâyenin açıldığı yer | Büyü | Element | Büyü aslında ne |
 |---|---|---|---|---|---|---|---|
-| 1 | Kara tüy | Kargalar | Taşpınar, uçurumdaki karga yuvası (1) | Yayladaki kuru ağaç (1–2) | Karga sürüsü (var) | Hava | Kargaların dostlarının gözünü koruması |
-| 2 | Yaşlı ardıç kökü | En yaşlı ardıç | Koru (1) | Koru ve Ardıç (2–4) | Sarmaşık bağı (var) | Toprak | Kırk gece avuçta tutulan tohum |
+| 1 | Kara tüy | Kargalar | Rastlantı: yaylada etrafı ararken (1) | Yayla: yuva, kuru ağaç, kurtlar (1) | Karga sürüsü (var) | Hava | Kargaların dostlarının gözünü koruması |
+| 2 | Yaşlı ardıç kökü | En yaşlı ardıç | Rastlantı: koruda etrafı ararken (1) | Koru: ağaç, Zehra, halkalar, baltacılar (1) | Sarmaşık bağı (var) | Toprak | Kırk gece avuçta tutulan tohum |
 | 3 | Göl taşı | Kuruyan göl | Taşpınar, değirmenin yukarısındaki göl yatağı (2) | Aynı yer, bent kalıntısı (2) | Göl uyanışı | Su | Bendin yıkıldığı gün yükselen su |
 | 4 | Paslı kabza | Geçidi tutan bölük | Geçit yolundaki taş tabya (2) | Tabya ve Ayazkale (2–3) | Yerden kılıçlar (var) | Toprak | Yeraltındaki bölüğün selam durması |
 | 5 | Kurt dişi | Kurtlar | Geçidin kurt inleri (3) | Geçit köyü (3) | Sürü hücumu | Toprak + hava | Sürünün bir çocuğu evine taşıdığı gece |
@@ -67,11 +67,14 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 ## 1. Kara tüy: kül yılı
 
-**Bulmak.** Bir süredir Taşpınar'da parlak ne varsa kayboluyor: Fadime'nin yüksüğü, Kemal'in bir iğnesi, Elif'in bakır küpesi. Hırsız kargalardır. Oyuncu bir karganın peşinden uçurumdaki yuvaya tırmanır; kargalar yolu boyunca saldırır, kaya kayar. Yuvada çalınan her şeyin arasında, hiç parlamayan tek şey: sapına küçük bir terazi kazınmış kara bir tüy. Islık çalınınca uzaklardan kanat sesleri gelir.
+**Akış (görevle verilmez; eşya en sonda gelir).** İlk ikisi için kural: rastlantı → takip → zor bilmece → zor savaş (karşı taraf en son yetişir) → eşya. Kullanım eşiği (ah_*_cagri) yok.
+1. **Rastlantı** (`ah_tuy_iz`, kıvılcımdan sonra): yaylada *Etrafı ara* yaparken ak kanatlı bir karga paranı kapıp uçuruma uçar. Her aramada %40, en geç üçüncü aramada kesin (`engine/rastlanti.ts`). Sahne biter bitmez sıradaki iş kendiliğinden üstlenilir (Milestone `accept`); hikâye kimseden görev beklemez.
+2. **Parlak şey hırsızı** (tırmanma): yuvada köyün kayıp her şeyi; tüy yok. Karga kuru ağaca uçar.
+3. **Ak kanatlı karga** (iz): kuru ağacın kovuğu, oyuncaklar, çentikli tahta.
+4. **Kül yılı** (bilmece): Temür'ün tahtası dört haftalık çentik; işaretler yön değil, gök (doğan/batan güneş, öğle güneşi, kutup yıldızı). Soru 1: en çok hangi yönden düştüler (doğu 19, güney 18: bütün sıraları toplamak gerekir). Anı. Soru 2: köy nereye gitmeli (batı: hiç karga gelmeyen yönde kaçacak bir şey yok). Yanlışta ipucu, o seçenek kapanır.
+5. **Kuru ağacın kurtları** (savaş, 3 kurt, `kuru_agac` haritası): can %40'ın altına inince kargalar bir kez yetişir, bütün kurtların gözü 3 tur kapanır (barikatta 4,5 sn sersem). Kural `engine/kadim-yardim.ts`, altıgende ve barikatta aynı; çizim büyünün kendi boyası. Kazanınca tüy verilir, ahit de tamamlanır.
 
-**Kullanmak.** Sürünün içinde hep aynı ak kanatlı karga vardır. Hasan bir gün onu görünce susar: "O kuş benim dedemin zamanında da vardı."
-
-**Hikâye.**
+**Hikâye.****Hikâye.**
 - **Yayladaki kuru ağaç.** Ak kanatlı karga oyuncuyu yayladaki kuru ağaca götürür. Ağacın kovuğunda, çürümüş bir torbanın içinde bir çocuğun tahta oyuncakları ve kargaların bıraktığı yüzlerce parlak şey birikmiş.
 - **Kül yılı.** Anı: bin yıl önce doğuda bir dağ patlamış, gökyüzü bir yıl boyunca külle kapanmış. Kargalar köylere ölü düşmeye başlamış. Söz Evi'nin ezberi açıktı: "Karga kara haber getirir." Köylüler kargaları taşlayıp öldürmüş, çünkü külü onların getirdiğini sanmışlar.
 - **Çocuk.** On iki yaşındaki Temür, düşen kargaları babasının ahırına saklamış. Her gün kaç tanesinin nereye düştüğünü bir tahtaya çentiklemiş. Bir ay sonra görmüş ki kargalar külü getirmiyor, külden kaçıyor; hep batıya, hep aynı yöne uçuyorlar.
@@ -83,12 +86,17 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 ## 2. Yaşlı ardıç kökü: kırk gece
 
-**Bulmak.** Koruda bir ardıç kendiliğinden yer değiştiriyor; oduncular bir gün bir yerde, ertesi gün başka yerde görüyor. Oyuncu korunun içinde sarmaşıkların değiştirdiği yolları, dalların ışığa ve suya yönelişine bakarak çözer. Ağacın dibinde kendiliğinden kıvrılan bir kök.
+**Akış.**
+1. **Rastlantı** (`ah_kok_iz`, ateş ve kurttan sonra): koruda *Etrafı ara* yaparken patika yer değiştirir, bir sarmaşık bileğe dolanıp bırakır, yaşlı ardıç görünüp kaybolur.
+2. **Yer değiştiren ağaç** (iz): ağaç bulunur; kök ele dokunup geri çekilir ("henüz değil"); gövdede taze balta izi.
+3. **Ardıç Nine** (ayıklama, Zehra): türkü, "adlarımız halkasında".
+4. **Halkalar** (sıralama bilmecesi): beş halka (Meşe, Çınar, Kayın, Söğüt, Ardıç) dört ipucuyla içten dışa dizilir; tek çözümü vardır (test). Ardından anı: Ardıç Nine, son tohum, kırk gece, şehrin adı. Sahne balta sesleriyle biter.
+5. **Baltacılar** (savaş, 3 baltacı, `ardic_koru` haritası): Lonca'nın oduncuları. Can %40'ın altına inince kökler bir kez yetişir, hepsi 3 tur yere bağlanır. Kazanınca ağaç kökü bırakır; ahit tamamlanır.
 
-**Kullanmak.** Sarmaşıklar bağladığı düşmanı sıkmaz; tutar. Bir köylü kadın, oyuncunun sarmaşıklarını görünce "Ardıç Ninem de böyle sarardı," der ve kim olduğunu söylemez.
+Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenmez; sayfası kendiliğinden açılır.
 
-**Hikâye.**
-- **Ardıç'ın adı.** Kül Ana'dan öğrenilir: başkentin adı, bin yıl önce orada duran ormandan gelir. Ormanın halkı ağaçlarla konuşurmuş. Orman yanmış, halk dağılmış.
+**Hikâye.****Hikâye.**
+- **Ardıç'ın adı.** Halkaların anısında öğrenilir: başkentin adı, bin yıl önce orada duran ormandan gelir. Ormanın halkı ağaçlarla konuşurmuş. Orman yanmış, halk dağılmış.
 - **Son tohum.** Anı: yanan ormandan son ardıç tohumunu, ormanın son yaşlısı Ardıç Nine, genç bir yolcunun avucuna koymuş: "Bunu taşı. Beni değil." Yolcu Temür'müş; yıllar sonra, kargaları bırakıp dünyayı dolaştığı yıllarda.
 - **Kırk gece.** Temür tohumu dağların öbür yanına taşımış. Her gece ateşe tutmuş, her sabah kara gömmüş, ve neyin onu canlı tuttuğunu böyle ölçmüş. Ölçmek kelimesini ilk kez kendi defterine burada yazmış.
 - **Ekmek.** Kırkıncı gecenin sabahı, tohumu bugünkü Koru'nun yerine ekmiş. Taşpınar o zaman yokmuş; köy, ağacın gölgesine yerleşen ilk ailelerle kurulmuş.

@@ -13,6 +13,7 @@ import { QUESTS, NPCS } from "../content/world";
 import { grantRelic, hasRelic } from "./relics";
 import type { Relic } from "../content/relics";
 import { aciktir, yor } from "./yemek";
+import { rastlantiDene } from "./rastlanti";
 
 /* ---------- gezdikçe açılan harita ---------- */
 /** Bir yere varınca o yer ve yolla bağlı komşuları haritada belirir. */
@@ -69,11 +70,13 @@ export function findChance(s: GameState, sense: string): number {
   return Math.max(25, Math.min(92, 40 + (lv - 10) * 1.5 + pet));
 }
 /** Etrafa bak oyunu başlar: zaman ve enerji harcanır; bugün bulunabilecek şeylerden en çok üçü saklanır. */
-export function beginSearch(s: GameState): { ok: boolean; reason?: string; targets: Find[] } {
+export function beginSearch(s: GameState): { ok: boolean; reason?: string; targets: Find[]; rastlanti?: string } {
   const can = canSearch(s); if (!can.ok) return { ok: false, reason: can.reason, targets: [] };
   const t = todaySearch(s); t.tries[s.location] = (t.tries[s.location] ?? 0) + 1;
   s.minute = Math.min(DAY_MINUTES, s.minute + SEARCH_MINUTES); yor(s, 3); aciktir(s, 1);
   const night = isNight(s); const rng = new Rng((s.seed * 37 + s.day * 577 + Math.round(s.minute) * 11) | 0);
+  // kadim bir ahdin başı: ararken bir şey karşına çıkar (engine/rastlanti.ts); arama oyunu yerine sahnesi oynar
+  const iz = rastlantiDene(s, s.location, rng); if (iz) return { ok: true, targets: [], rastlanti: iz };
   const pool = FINDS[s.location].filter(f => f.night === undefined || f.night === night);
   const n = Math.min(searchInfo(s).left, 3); const out: Find[] = []; const left = [...pool];
   for (let i = 0; i < n && left.length; i++) {

@@ -35,6 +35,54 @@ export const AHITLER: Ahit[] = [
   { id: "bos", ad: _t("Boş sayfa"), nisan: "bos_sayfa", buyu: "olculmez", son: "ah_bos", karsi: _t("Yazılmamış"), ani: _t("Hâlâ yazıyor mu acaba?"), bosSayfa: true },
 ];
 
+/* ---------- rastlantı ve kadim yardım ---------- */
+/** Ahdin başı bir görevle gelmez: bu yerde etrafı ararken karşına çıkar (engine/rastlanti.ts). */
+export interface AhitIz { id: string; yer: string; after: string; bayrak: string; nisan: string; ilk: string }
+export const AHIT_IZ: AhitIz[] = [
+  { id: "tuy", yer: "yayla", after: "kivilcim", bayrak: "iz_tuy", nisan: "kara_tuy", ilk: "ah_tuy_bul" },
+  { id: "kok", yer: "koru", after: "ates_kurt", bayrak: "iz_kok", nisan: "ardic_koku", ilk: "ah_kok_bul" },
+];
+/** Ahdin son savaşında can azalınca yetişen karşı taraf (engine/kadim-yardim.ts): büyünün kendi etkisi, bütün düşmanlara. */
+export interface KadimYardim { spell: string; tur: "karga" | "sarmasik"; kisa: string; metin: string }
+export const AHIT_YARDIM: Record<string, KadimYardim> = {
+  ah_tuy_3: { spell: "karga_surusu", tur: "karga", kisa: _t("Kargalar geldi!"), metin: _t("Gökyüzü karardı: ak kanatlının ardından yüzlerce karga indi, kurtların gözlerine daldı.") },
+  ah_kok_3: { spell: "sarmasik", tur: "sarmasik", kisa: _t("Kökler tuttu!"), metin: _t("Toprak kıpırdadı: yaşlı ardıcın kökleri yerden fırlayıp baltacıların bileklerine dolandı.") },
+};
+/** Ahitlerin savaş haritaları (content/world.ts MAPS'e eklenir). flock: düşmanların gözündeki hedef (yavru kargalar, yaşlı ardıç). */
+export const AHIT_MAPS = {
+  kuru_agac: {
+    name: _t("Kuru ağacın dibi"),
+    rows: [
+      "^^,..,^",
+      "^,.,,.,",
+      ",..*..,",
+      ".,...,.",
+      "..,.^,.",
+      ".,..,..",
+      "^..,..^",
+    ],
+    starts: [{ name: _t("Ağacın dibi"), at: [3, 3] as [number, number], note: _t("Yavruların yanında; her yandan gelinebilir.") },
+      { name: _t("Kayalığın önü"), at: [1, 5] as [number, number], note: _t("Arkan kaya; ağaçtan biraz uzak.") }],
+    enemies: [[1, 1], [5, 1], [3, 0]] as [number, number][],
+    flock: [3, 2] as [number, number],
+  },
+  ardic_koru: {
+    name: _t("Yaşlı ardıcın boşluğu"),
+    rows: [
+      "**,.,**",
+      "*,...,*",
+      ",..*..,",
+      ".,...,.",
+      "*,.,.,*",
+      "**...**",
+      "***.***",
+    ],
+    starts: [{ name: _t("Ardıcın önü"), at: [3, 3] as [number, number], note: _t("Ağacın önünde; baltacılar seni geçmeden ağaca varamaz.") }],
+    enemies: [[3, 6], [2, 5], [4, 5]] as [number, number][],
+    flock: [3, 2] as [number, number],
+  },
+};
+
 /* ---------- kadim eşyalar ---------- */
 // Açıklama yalnız tuhaf bir ayrıntı söyler; eşyanın ne olduğu hikâyede öğrenilir.
 export const AHIT_RELICS = {
@@ -64,40 +112,41 @@ export const AHIT_SPEAKERS: Record<string, { name: string; portrait?: string }> 
 // Bulma görevi bölümün bir sayfasından sonra açılır; hikâye görevleri eşyanın çağrısından (ah_*_cagri) sonra.
 const Q = (o: QuestDef): QuestDef => o;
 export const AHIT_QUESTS: QuestDef[] = [
-  // 1. Kara tüy: kül yılı
-  Q({ id: "ah_tuy_bul", after: "kivilcim", title: _t("Parlak şey hırsızı"), giverNpc: "fadime", importance: "basit", minutes: 60, at: "yayla", doneText: _t("Uçuruma tırman"),
+  // 1. Kara tüy: kül yılı. Görevle verilmez: yaylada etrafı ararken ak kanatlı karga paranı kapar (ah_tuy_iz, engine/rastlanti.ts),
+  // peşinden gidilir, tahtanın bilmecesi çözülür, kuru ağacın kurtlarıyla savaşılır (kargalar en son yetişir), tüy en sonda gelir.
+  Q({ id: "ah_tuy_bul", after: "ah_tuy_iz", title: _t("Parlak şey hırsızı"), giverNpc: "hasan", importance: "onemli", minutes: 60, at: "yayla", doneText: _t("Uçuruma tırman"),
     oyun: { kind: "tirmanma", ad: _t("Karga yuvasına tırman"), beceri: "ust_govde" },
-    text: _t("Fadime'nin yüksüğü, Kemal'in iğnesi, Elif'in bakır küpesi; köyde parlak ne varsa bir haftadır kayboluyor. Fadime kargaları gördüğünü söylüyor, yaylanın üstündeki uçuruma doğru uçarken."),
-    rewards: { money: 2, relics: ["kara_tuy"], gains: { ust_govde: 0.8, gorus: 0.4 }, note: _t("Yuvada çalınan her şey vardı; bir de hiç parlamayan kara bir tüy. Islık çalınca uzaktan kanat sesleri geldi.") } }),
-  Q({ id: "ah_tuy_1", after: "ah_tuy_cagri", title: _t("Ak kanatlı karga"), giverNpc: "hasan", importance: "onemli", minutes: 45, at: "yayla", doneText: _t("Kargayı izle"),
+    text: _t("Ak kanatlı bir karga bakır paranı kapıp yaylanın üstündeki uçuruma uçtu. Köyde bir haftadır kaybolan parlak şeyler de belki oradadır."),
+    rewards: { money: 3, gains: { ust_govde: 0.8, gorus: 0.4 }, note: _t("Yuvada köyün kayıp her şeyi vardı, paran da. Ak kanatlı karga ise yaylanın tepesindeki kuru ağaca uçup seni bekliyor.") } }),
+  Q({ id: "ah_tuy_1", after: "ah_tuy_bul", title: _t("Ak kanatlı karga"), giverNpc: "hasan", importance: "onemli", minutes: 45, at: "yayla", doneText: _t("Kargayı izle"),
     oyun: { kind: "iz", ad: _t("Ak kanatlının izini sür"), beceri: "gorus" },
-    text: _t("Karga sürüsünü her çağırışında aralarında aynı ak kanatlı karga var. Hasan onu görünce sustu: \"O kuş benim dedemin zamanında da vardı.\""),
+    text: _t("Ak kanatlı karga bir dalda bekliyor, yaklaşınca bir sonrakine uçuyor. Hasan onu görünce sustu: \"O kuş benim dedemin zamanında da vardı.\""),
     rewards: { gains: { gorus: 0.6, analiz: 0.4 }, note: _t("Ak kanatlı karga seni yayladaki kuru ağaca götürdü.") } }),
-  Q({ id: "ah_tuy_2", after: "ah_tuy_cagri", requires: ["ah_tuy_1"], title: _t("Kül yılı"), giverNpc: "hasan", importance: "onemli", minutes: 45, at: "yayla", doneText: _t("Çentikleri say"),
-    oyun: { kind: "hafiza", ad: _t("Tahtadaki çentikler"), beceri: "hafiza" },
-    text: _t("Kuru ağacın kovuğunda bir çocuğun tahta oyuncakları ve yüzlerce çentik atılmış bir tahta var. Tüy, avucunda ısınıyor."),
-    rewards: { gains: { hafiza: 0.6, analiz: 0.6 }, note: _t("Çentikler, bin yıl önce düşen kargaların sayısıydı.") } }),
-  Q({ id: "ah_tuy_3", after: "ah_tuy_cagri", requires: ["ah_tuy_2"], title: _t("Batıya göç"), giverNpc: "hasan", importance: "hayati", minutes: 60, at: "koru", doneText: _t("Kargaların peşinden git"),
-    oyun: { kind: "kosu", ad: _t("Sürünün peşinden"), beceri: "kardiyo" },
-    text: _t("Ak kanatlı karga batıya, koruya doğru uçup bekliyor; bin yıl önce bir çocuk da aynı yolu yürümüş."),
-    rewards: { money: 4, gains: { kardiyo: 0.6, hava_buyu: 0.8 }, note: _t("Ahit tamamlandı: Karga sürüsü artık seni koruyor; ak kanatlı karga omzuna konuyor.") } }),
+  Q({ id: "ah_tuy_2", after: "ah_tuy_1", title: _t("Kül yılı"), giverNpc: "hasan", importance: "onemli", minutes: 45, at: "yayla", doneText: _t("Çentikleri oku"),
+    text: _t("Kuru ağacın kovuğundaki tahta baştan sona çentiklerle dolu; her sıranın başında bir işaret var. Biri bunları bir şey anlamak için saymış."),
+    rewards: { gains: { hafiza: 0.6, analiz: 0.8 }, note: _t("Çentikler, bin yıl önce düşen kargaların hangi yönden geldiğiydi.") } }),
+  Q({ id: "ah_tuy_3", after: "ah_tuy_2", title: _t("Kuru ağacın kurtları"), giverNpc: "hasan", importance: "hayati", minutes: 60, at: "yayla", doneText: _t("Kuru ağaca koş"),
+    battle: { enemies: ["kurt", "kurt", "kurt"], map: "kuru_agac" },
+    text: _t("Kuru ağacın dibine bir kurt sürüsü dadandı; yuvadan düşen yavru kargaları avlıyorlar. Ak kanatlı karga ağacın tepesinden çığlık çığlığa sana bakıyor."),
+    rewards: { money: 4, relics: ["kara_tuy"], gains: { kardiyo: 0.6, hava_buyu: 0.8 }, note: _t("Kargalar sana bir tüy bıraktı: Karga sürüsü artık senin, ahdi de tamam.") } }),
 
-  // 2. Yaşlı ardıç kökü: kırk gece
-  Q({ id: "ah_kok_bul", after: "ates_kurt", title: _t("Yer değiştiren ağaç"), giverNpc: "veli", importance: "basit", minutes: 60, at: "koru", doneText: _t("Ağacı bul"),
+  // 2. Yaşlı ardıç kökü: kırk gece. Koruda etrafı ararken yol yer değiştirir (ah_kok_iz); ağaç bulunur, halkaları sıralanır,
+  // baltacılara karşı korunur (kökler en son yetişir), kök en sonda gelir.
+  Q({ id: "ah_kok_bul", after: "ah_kok_iz", title: _t("Yer değiştiren ağaç"), giverNpc: "veli", importance: "onemli", minutes: 60, at: "koru", doneText: _t("Ağacı bul"),
     oyun: { kind: "iz", ad: _t("Dalların yönünü oku"), beceri: "cevresel" },
-    text: _t("Veli korudaki yaşlı bir ardıcın her sabah başka bir yerde durduğuna yemin ediyor; balta vurmaya gidenler hep yolu şaşırıp geri dönmüş."),
-    rewards: { money: 2, relics: ["ardic_koku"], gains: { cevresel: 0.8, toprak_buyu: 0.4 }, note: _t("Ağacın dibinde kendiliğinden kıvrılan bir kök avucuna dolandı ve bırakmadı.") } }),
-  Q({ id: "ah_kok_1", after: "ah_kok_cagri", title: _t("Ardıç Nine"), giverNpc: "zehra", importance: "onemli", minutes: 40, at: "koru", doneText: _t("Kökü ağaca götür"),
+    text: _t("Korudaki yollar sen yürürken yer değiştiriyor; bir an yaşlı bir ardıç gördün, sonra kayboldu. Veli balta vurmaya gidenlerin hep yolu şaşırdığını söylüyor."),
+    rewards: { money: 2, gains: { cevresel: 0.8, toprak_buyu: 0.4 }, note: _t("Ağacın dibinde bir kök eline dokundu, sonra geri çekildi. Henüz değil.") } }),
+  Q({ id: "ah_kok_1", after: "ah_kok_bul", title: _t("Ardıç Nine"), giverNpc: "zehra", importance: "onemli", minutes: 40, at: "koru", doneText: _t("Yaprakları ayır"),
     oyun: { kind: "ayikla", ad: _t("Ardıç yapraklarını ayır"), beceri: "simya", tema: "dal" },
-    text: _t("Zehra sarmaşıklarını görünce bir an durdu: \"Ardıç Ninem de böyle sarardı.\" Kim olduğunu sorunca cevap vermedi, yalnızca koruyu gösterdi."),
+    text: _t("Zehra yaşlı ardıcı duyunca bir an durdu: \"Ardıç Ninem…\" Kim olduğunu sorunca cevap vermedi; ağacın yapraklarından bir demet getirmeni istedi."),
     rewards: { gains: { simya: 0.6, insan_okuma: 0.4 }, note: _t("Zehra'nın ninesinin ninesi, ormanın halkından gelmiş.") } }),
-  Q({ id: "ah_kok_2", after: "d_kul", requires: ["ah_kok_1"], title: _t("Ardıç'ın adı"), giverNpc: "kulana", importance: "onemli", minutes: 40, at: "ardic_kul", doneText: _t("Kül Ana'yı dinle"),
-    text: _t("Kül Ana, başkentin adının nereden geldiğini bilen son kişilerden biri. Kökü görünce elini uzattı ama dokunmadı."),
-    rewards: { gains: { hafiza: 0.6, gorgu: 0.4 }, note: _t("Başkentin adı, bin yıl önce yanan bir ormandan geliyor.") } }),
-  Q({ id: "ah_kok_3", after: "d_kul", requires: ["ah_kok_2"], title: _t("Halkalar"), giverNpc: "kulana", importance: "hayati", minutes: 50, at: "koru", doneText: _t("Ağaca dokun"),
-    oyun: { kind: "mum", ad: _t("Halkaları say"), beceri: "odak" },
-    text: _t("Taşpınar'ın korusundaki yaşlı ardıç, kırk gece bir avuçta taşınmış bir tohumdan büyümüş. Kül Ana, gövdesine sarmaşığınla dokunmanı istiyor."),
-    rewards: { money: 4, gains: { odak: 0.6, toprak_buyu: 0.8 }, note: _t("Ahit tamamlandı: Sarmaşık bağı artık bir avuç gibi kapanıyor.") } }),
+  Q({ id: "ah_kok_2", after: "ah_kok_1", title: _t("Halkalar"), giverNpc: "zehra", importance: "onemli", minutes: 50, at: "koru", doneText: _t("Ağaca dokun"),
+    text: _t("Zehra'nın türküsü halkalarında bir halkın adları yazılı bir ağaçtan söz ediyor. Yaşlı ardıcın gövdesine dokunup halkaları okuman gerek."),
+    rewards: { gains: { odak: 0.6, hafiza: 0.6 }, note: _t("Ağacın halkalarında ormanın halkının adları vardı.") } }),
+  Q({ id: "ah_kok_3", after: "ah_kok_2", title: _t("Baltacılar"), giverNpc: "veli", importance: "hayati", minutes: 60, at: "koru", doneText: _t("Ağacı koru"),
+    battle: { enemies: ["baltaci", "baltaci", "baltaci"], map: "ardic_koru" },
+    text: _t("Lonca'nın baltacıları yaşlı ardıcı kesmeye geldi. Bu kez yolu şaşırmadılar: ağaç sana yolu gösterirken onlar da arkandan izledi."),
+    rewards: { money: 4, relics: ["ardic_koku"], gains: { cevresel: 0.6, toprak_buyu: 0.8 }, note: _t("Yaşlı ardıç avucuna bir kök bıraktı: Sarmaşık bağı artık senin, ahdi de tamam.") } }),
 
   // 3. Göl taşı: Ilgın
   Q({ id: "ah_gol_bul", after: "k_varis", title: _t("Göl yatağındaki ses"), giverNpc: "omer", importance: "onemli", night: true, minutes: 60, at: "dere", doneText: _t("Sesi izle"),
@@ -232,26 +281,34 @@ const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.qu
 const cagri = (relic: string, spell: string) => (s: GameState) => (s.relics ?? []).includes(relic) && (s.buyuPuan?.[spell] ?? 0) >= 8;
 const S = (id: string, after: string, title: string, hint: string, text: string, reached?: (s: GameState) => boolean): Milestone =>
   ({ id, side: true, after, title, hint, reached: reached ?? (s => done(s, id)), scene: id, text });
+/** Sahne bitince bir sonraki adım kendiliğinden üstlenilir: ahdin hikâyesi kimseden görev beklemeden sürer. */
+const A = (m: Milestone, accept: string): Milestone => ({ ...m, accept });
+/** Rastlantı (engine/rastlanti.ts) ya da eski kayıt: ilk görev bitmiş ya da eşya zaten elde. */
+const iz = (bayrak: string, ilk: string, nisan: string) => (s: GameState) => s.story.flags[bayrak] !== undefined || done(s, ilk) || (s.relics ?? []).includes(nisan);
 const CAGRI = (a: string, after: string, relic: string, spell: string, title: string, hint: string, text: string) => S(`ah_${a}_cagri`, after, title, hint, text, cagri(relic, spell));
 
 export const AHIT_MILESTONES: Record<"b1" | "b2" | "b3" | "b4", Milestone[]> = {
   b1: [
-    S("ah_tuy_bul", "kivilcim", _t("Parlak şey hırsızı"), _t("Fadime'nin kayıp yüksüğünü yayladaki uçurumda ara."),
-      _t("Köyde kaybolan parlak şeylerin hepsi uçurumdaki bir karga yuvasındaydı; aralarında hiç parlamayan kara bir tüy de vardı. Islık çalınca kargalar geliyor.")),
-    CAGRI("tuy", "ah_tuy_bul", "kara_tuy", "karga_surusu", _t("Ak kanatlı karga"), _t("Karga sürüsünü savaşta kullan; tüy bir gün seni bir yere çağıracak."),
-      _t("Sürüyü her çağırışımda aralarında aynı ak kanatlı karga vardı. Bir gece tüy avucumda ısındı, ve karga pencereme konup beklemeye başladı.")),
-    S("ah_tuy_1", "ah_tuy_cagri", _t("Kuru ağaç"), _t("Ak kanatlı kargayı yaylada izle (Hasan)."),
-      _t("Ak kanatlı karga beni yayladaki kuru ağaca götürdü; kovuğunda bir çocuğun tahta oyuncakları ve yüzlerce parlak taş birikmişti.")),
-    S("ah_tuy_2", "ah_tuy_1", _t("Kül yılı"), _t("Kovuktaki tahtanın çentiklerini say (Hasan)."),
-      _t("Bin yıl önce gökyüzü bir yıl boyunca külle kapanmış; köylüler kargaları kara haber getiriyor diye öldürürken bir çocuk, Temür, onları babasının ahırına saklayıp düştükleri yönü saymış.")),
-    S("ah_tuy_3", "ah_tuy_2", _t("Gözümüz senin gözün"), _t("Ak kanatlı karganın peşinden koruya git (Hasan)."),
-      _t("Kargalar külü getirmiyor, külden kaçıyormuş. Temür onların peşinden batıya yürümüş, babası köyde kalmış. Kargalar ona bir tüy bırakmış: gözümüz senin gözün. Ak kanatlı, kurtardığı ilk karganın kırkıncı kuşağı.")),
-    S("ah_kok_bul", "ates_kurt", _t("Yer değiştiren ağaç"), _t("Korudaki yaşlı ardıcı bul (Veli)."),
-      _t("Korudaki yaşlı ardıcın yolunu sarmaşıklar her sabah değiştiriyordu; dalların ışığa ve suya yönelişini okuyunca dibine vardım, bir kök avucuma dolandı.")),
-    CAGRI("kok", "ah_kok_bul", "ardic_koku", "sarmasik", _t("Sıkmayan sarmaşık"), _t("Sarmaşık bağını savaşta kullan; kök bir gün seni çağıracak."),
-      _t("Sarmaşıklarım bağladığı düşmanı sıkmıyordu, yalnızca tutuyordu; bir sabah kök avucumda kendiliğinden kıvrılıp koruyu gösterdi.")),
-    S("ah_kok_1", "ah_kok_cagri", _t("Ardıç Nine"), _t("Kökü korudaki ağaca götür (Zehra)."),
-      _t("Zehra'nın ninesinin ninesi ormanın halkındanmış; Ardıç Nine'yi bir türküden tanıyordu: yanan ormanın son tohumunu bir yolcuya veren kadın.")),
+    A(S("ah_tuy_iz", "kivilcim", _t("Ak kanatlı hırsız"), _t("Yaylada etrafı ararken gözünü dört aç: köyde parlak ne varsa kayboluyor."),
+      _t("Yaylada ararken ak kanatlı bir karga bakır paramı kapıp uçurumdaki bir oyuğa uçtu. Hasan o kuşu çocukluğundan beri görürmüş; dedesi de."), iz("iz_tuy", "ah_tuy_bul", "kara_tuy")), "ah_tuy_bul"),
+    A(S("ah_tuy_bul", "ah_tuy_iz", _t("Parlak şey hırsızı"), _t("Yayladaki uçuruma, karga yuvasına tırman."),
+      _t("Köyde kaybolan parlak şeylerin hepsi uçurumdaki yuvadaydı. Ak kanatlı karga paramı geri almama ses etmedi; yaylanın tepesindeki kuru ağaca uçup beni bekledi.")), "ah_tuy_1"),
+    A(S("ah_tuy_1", "ah_tuy_bul", _t("Kuru ağaç"), _t("Ak kanatlı kargayı yaylada izle."),
+      _t("Ak kanatlı karga beni yayladaki kuru ağaca götürdü; kovuğunda bir çocuğun tahta oyuncakları, yüzlerce parlak taş ve baştan sona çentikli bir tahta vardı.")), "ah_tuy_2"),
+    A(S("ah_tuy_2", "ah_tuy_1", _t("Kül yılı"), _t("Kovuktaki tahtanın çentiklerini oku."),
+      _t("Bin yıl önce gökyüzü bir yıl boyunca külle kapanmış; köylüler kargaları kara haber getiriyor diye öldürürken bir çocuk, Temür, onları babasının ahırına saklayıp hangi yönden düştüklerini saymış. Kargalar doğudan, külden kaçıyormuş.")), "ah_tuy_3"),
+    S("ah_tuy_3", "ah_tuy_2", _t("Gözümüz senin gözün"), _t("Kuru ağacın dibindeki kurtları kov."),
+      _t("Temür kargaların peşinden batıya yürümüş, babası köyde kalmış. Kargalar ona bir tüy bırakmış: gözümüz senin gözün. Kurtlarla dövüşürken onlar da bana yetişti; tüyü bu kez bana bıraktılar.")),
+    A(S("ah_kok_iz", "ates_kurt", _t("Kıpırdayan yol"), _t("Koruda etrafı ararken yolların değiştiğine dikkat et."),
+      _t("Koruda ararken patika ayağımın altında yer değiştirdi; bir sarmaşık bileğime dolanıp bıraktı. Ağaçların arasında yaşlı bir ardıç gördüm, göz kırpınca yoktu."), iz("iz_kok", "ah_kok_bul", "ardic_koku")), "ah_kok_bul"),
+    A(S("ah_kok_bul", "ah_kok_iz", _t("Yer değiştiren ağaç"), _t("Dalların eğildiği yönü okuyup korudaki yaşlı ardıcı bul."),
+      _t("Dalların ışığa ve suya yönelişini okuyunca yaşlı ardıcın dibine vardım. Bir kök elime dokunup geri çekildi; henüz değil, der gibi. Gövdesinde taze bir balta izi vardı.")), "ah_kok_1"),
+    A(S("ah_kok_1", "ah_kok_bul", _t("Ardıç Nine"), _t("Zehra için ardıcın yapraklarını ayıkla."),
+      _t("Zehra'nın ninesinin ninesi ormanın halkındanmış; Ardıç Nine'yi bir türküden tanıyordu: yanan ormanın son tohumunu bir yolcuya veren kadın.")), "ah_kok_2"),
+    A(S("ah_kok_2", "ah_kok_1", _t("Halkalar"), _t("Yaşlı ardıcın gövdesine dokunup halkaları oku."),
+      _t("Halkalarda ormanın halkının adları yazılı. Orman yanarken Ardıç Nine son tohumu genç bir yolcuya vermiş: \"Bunu taşı. Beni değil.\" Yolcu Temür'müş; tohumu kırk gece taşıyıp bu vadiye ekmiş.")), "ah_kok_3"),
+    S("ah_kok_3", "ah_kok_2", _t("Bunu taşı"), _t("Baltacıları yaşlı ardıçtan uzak tut."),
+      _t("Lonca'nın baltacıları ağacı kesmeye geldi. Can çekişirken kökler yerden fırlayıp onları tuttu. Yaşlı ardıç bana bir kök bıraktı: bunu taşı, beni değil. Sarmaşığım artık bir avuç gibi tutuyor.")),
   ],
   b2: [
     S("ah_gol_bul", "k_varis", _t("Göl yatağındaki ses"), _t("Gece değirmenin yukarısındaki kuru göl yatağına çık (Ömer)."),
@@ -308,10 +365,6 @@ export const AHIT_MILESTONES: Record<"b1" | "b2" | "b3" | "b4", Milestone[]> = {
       _t("Temür dağla ahitleşmiş ve madencilere ölçmeyi öğretmiş; ilk Ölçer öğrencileri onlarmış. Yıllar sonra Kara Selvi ilk sınıfa kendi elleriyle ekmek getirmiş. Kemal'in soyu o madencilerden geliyor.")),
   ],
   b4: [
-    S("ah_kok_2", "ah_kok_1", _t("Ardıç'ın adı"), _t("Kül mahallesinde Kül Ana'yı dinle."),
-      _t("Başkentin adı bin yıl önce orada duran ormandan geliyormuş. Orman yanmış; son tohumunu Ardıç Nine genç bir yolcunun avucuna koymuş: \"Bunu taşı. Beni değil.\" Yolcu Temür'müş.")),
-    S("ah_kok_3", "ah_kok_2", _t("Halkalar"), _t("Taşpınar'ın korusundaki ardıca sarmaşığınla dokun (Kül Ana)."),
-      _t("Temür tohumu kırk gece taşımış; her gece ateşe tutmuş, her sabah kara gömmüş, ve neyin onu canlı tuttuğunu böyle ölçmüş. Ekildiği yer bugünkü koru; ağacın her halkasında ormanın halkından bir ad var.")),
     S("ah_kor_bul", "d_bahar", _t("Okulun mahzeni"), _t("Kül mahallesindeki yanmış okulun mahzenine in (Kül Ana)."),
       _t("Yanmış okulun mahzeninde ateş bana ne verdiğimi sordu; cevabımı duyunca bir kor uyandı, avucumda bir an titreyip yanmayı sürdürdü.")),
     CAGRI("kor", "ah_kor_bul", "ilk_kor", "ahdin_alevi", _t("Yakmayan halka"), _t("Ahdin alevini savaşta kullan; kor bir gün seni çağıracak."),
@@ -343,24 +396,35 @@ const gor = (art: string, gece = false): Beat => ({ t: "gorsel", art, gece });
 /** Anıya geçiş: karanlık, sonra o günün görseli gece tonunda. */
 const ani = (art: string): Beat[] => [{ t: "gorsel", art: null }, { t: "bekle", ms: 700 }, gor(art, true)];
 const sc = (id: string, beats: Beat[]): [string, Scene] => [id, { id, beats }];
+/** Temür'ün tahtası: her sıra bir hafta; işaretin yanındaki çentikler o yönden düşen kargalar (beşerli öbek). Toplamlar: doğu 19, güney 18, kuzey 11, batı 2. */
+const centik = (n: number) => Array.from({ length: Math.ceil(n / 5) }, (_, i) => "|".repeat(Math.min(5, n - i * 5))).join(" ");
+const TAHTA_SIRA: [string, number][][] = [
+  [[_t("doğan güneş"), 7], [_t("öğle güneşi"), 5], [_t("kutup yıldızı"), 2]],
+  [[_t("doğan güneş"), 4], [_t("batan güneş"), 1], [_t("öğle güneşi"), 6]],
+  [[_t("doğan güneş"), 8], [_t("kutup yıldızı"), 6]],
+  [[_t("öğle güneşi"), 7], [_t("batan güneş"), 1], [_t("kutup yıldızı"), 3]],
+];
+export const TAHTA = TAHTA_SIRA.map((r, i) => _t`${i + 1}. hafta` + ": " + r.map(([ad, n]) => `${ad} ${centik(n)}`).join(" · "));
 
 const SAHNE_1: [string, Scene][] = [
   /* ---- 1. Kara tüy ---- */
+  sc("ah_tuy_iz", [
+    ses("ruzgar", 0.5), gor("yer_yayla"),
+    m(_t("Otların arasına eğilmiş bir şey ararken kuşağımdaki bakır para güneşte bir an parladı.")),
+    { t: "tek", id: "efekt_karga", vol: 0.5 },
+    m(_t("Kanat sesini duymadım bile. Bir karga yere değer değmez parayı gagasına aldı ve havalandı; kanadının ucu bembeyazdı.")),
+    m(_t("Peşinden koştum. Karga hiç acele etmeden, sanki beni bekleyerek, yaylanın üstündeki uçuruma uçtu ve bir kayanın oyuğunda kayboldu.")),
+    soz("hasan", _t("Bir haftadır köyde parlak ne varsa kayboluyor. Fadime'nin yüksüğü, Kemal'in iğnesi… Demek oymuş.")),
+    soz("hasan", _t("O ak kanatlıyı ben çocukken de görürdüm. Dedem de görmüş. Bir karga bu kadar yaşamaz.")),
+    m(_t("Uçurumun yüzüne baktım. Tırmanılırdı, ama kolay değildi.")),
+  ]),
   sc("ah_tuy_bul", [
     ses("ruzgar", 0.5), gor("yer_yayla"),
     { t: "tek", id: "olay_karga_suru", vol: 0.75 },
     m(_t("Kargalar uçurumun yüzüne yapışmış yuvalarından çığlık çığlığa havalandı; ben bir kayadan ötekine tutunarak yukarı çıktıkça tepemde dönüp yüzüme dalıyorlardı.")),
-    m(_t("Yuva, kayanın bir oyuğuna kurulmuştu ve bir hazine gibi parlıyordu: Fadime'nin yüksüğü, Kemal'in iğnesi, Elif'in küpesi, bir sürü cam kırığı, bir de paslı bir yüzük.")),
-    m(_t("Hepsinin altında, hiç parlamayan tek şey vardı: kapkara bir tüy. Sapına küçücük bir terazi kazınmıştı.")),
-    m(_t("Tüyü avucuma aldığım anda kargalar sustu; uçurumun kenarına dizilip hep birlikte bana baktılar, ve içlerinden biri, kanadının ucu bembeyaz olanı, başını eğdi.")),
-    { t: "tek", id: "efekt_karga", vol: 0.4 },
-    m(_t("Aşağı inerken farkında olmadan ıslık çaldım; uzaktan, çok uzaktan kanat sesleri geldi.")),
-  ]),
-  sc("ah_tuy_cagri", [
-    ses("gece", 0.4), gor("yer_yayla", true),
-    m(_t("Karga sürüsünü kaç kez çağırdığımı artık saymıyordum; ama her seferinde, kapkara kuşların arasında aynı ak kanatlı karga vardı.")),
-    m(_t("O gece tüy avucumda ısındı. Pencerenin pervazında ak kanatlı karga oturuyor, hiç ötmeden bana bakıyordu.")),
-    m(_t("Kapıyı açınca biraz uzağa uçup bekledi; yaklaşınca biraz daha uzağa. Beni bir yere götürmek istiyordu.")),
+    m(_t("Yuva, kayanın bir oyuğuna kurulmuştu ve bir hazine gibi parlıyordu: Fadime'nin yüksüğü, Kemal'in iğnesi, Elif'in küpesi, bir sürü cam kırığı, bir de benim param.")),
+    m(_t("Ak kanatlı karga oyuğun kenarında duruyordu. Paramı aldığımda ses etmedi; yalnızca başını eğdi, sonra kanatlarını açıp yaylanın tepesine uçtu.")),
+    m(_t("Tepede, bin yıldır yaprak vermeyen kuru ağacın en üst dalına kondu ve oradan bana baktı. Beni bir yere çağırıyordu.")),
   ]),
   sc("ah_tuy_1", [
     ses("ruzgar", 0.4), gor("yer_yayla"),
@@ -372,23 +436,34 @@ const SAHNE_1: [string, Scene][] = [
       { x: 0.5, y: 0.72, label: _t("Tahta"), text: _t("Kararmış bir tahta, baştan sona çentiklerle dolu; her sıranın başında bir yön işareti var.") },
     ] },
     soz("hasan", _t("Kargalar buraya bir şey getirir, alıp götürmez. Mezar gibi.")),
+    m(_t("Tahtayı kovuktan çıkardım. Ak kanatlı karga başımın üstündeki dalda, gözünü tahtadan ayırmıyordu.")),
   ]),
   sc("ah_tuy_2", [
     ses("ruzgar", 0.3), gor("yer_yayla", true),
-    m(_t("Tahtayı dizlerimin üstüne koyup çentikleri saymaya başladım; tüy avucumda ısındı, ve sayılar bir yerden sonra bir sese dönüştü.")),
+    m(_t("Tahtayı dizlerimin üstüne koydum. Her sıra bir haftaydı; sıraların içinde işaretler, işaretlerin yanında çentikler.")),
+    { t: "bilmece", soru: _t("Kargalar en çok hangi yönden düşmüş?"), tahta: TAHTA,
+      secenekler: [_t("Doğudan"), _t("Güneyden"), _t("Kuzeyden"), _t("Batıdan")], dogru: 0,
+      ipucu: _t("Tek sıraya değil, bütün sıralara bak. Öğle güneşi güneyde durur; aradaki fark bir çentik.") },
+    m(_t("Parmağımı son çentikte tuttum; tüm sıralar boyunca doğu, güneyi bir çentikle geçiyordu. Sayılar bir yerden sonra bir sese dönüştü.")),
     ...ani("hikaye_yangin"),
     m(_t("Gökyüzü külle kapanmıştı; doğuda bir dağ patlamış, külü bir yıl boyunca bütün vadinin üstüne yağmıştı. Güneş, öğlen bile bir bakır para kadardı.")),
     m(_t("Kargalar köylere ölü düşüyordu. Söz Evi'nin ezberi açıktı, ve köydekiler onu bir dua gibi okuyordu: karga kara haber getirir.")),
     m(_t("Köylüler kargaları taşlayıp öldürdü, çünkü külü onların getirdiğine inanıyorlardı; düşenleri bir çukura atıp üstlerini yaktılar.")),
     m(_t("On iki yaşında bir oğlan, düşen kargaları gizlice toplayıp babasının ahırına saklıyordu. Her gün kaç tanesinin, hangi yönden düştüğünü bir tahtaya çentikliyordu.")),
     soz("temur", _t("Doğudan geliyorlar. Hep doğudan. Kül de doğudan geliyor.")),
-    m(_t("Bir ay sonra çentikler ona bir şey söyledi: kargalar külü getirmiyordu, külden kaçıyordu. Hepsi batıya, hep aynı yöne uçuyordu.")),
+    { t: "bilmece", soru: _t("Kül doğudan geliyor. Temür köyü hangi yöne götürmeli?"),
+      secenekler: [_t("Doğuya"), _t("Güneye"), _t("Kuzeye"), _t("Batıya")], dogru: 3,
+      ipucu: _t("Bir karga neden düşer? Kaçarken. Hiç karga gelmeyen yönde kaçacak bir şey yok demektir.") },
+    m(_t("Bir ay sonra çentikler ona da aynı şeyi söylemişti: kargalar külü getirmiyordu, külden kaçıyordu. Batıdan neredeyse hiç karga gelmiyordu, çünkü batıda kaçacak bir şey yoktu.")),
     { t: "gorsel", art: "yer_yayla", gece: true },
-    m(_t("Çentiklerin hepsi aynı yöne bakıyordu. Bin yıl önce on iki yaşında bir çocuk, köyün bütün ezberine karşı, yalnızca saymıştı.")),
+    m(_t("Bin yıl önce on iki yaşında bir çocuk, köyün bütün ezberine karşı, yalnızca saymıştı.")),
+    { t: "tek", id: "kurt_uzak", vol: 0.7 },
+    m(_t("Tahtayı kovuğa geri koyarken yaylanın aşağısından bir uluma geldi. Ağacın dibinde, otların arasında, yuvadan düşmüş yavru kargalar vardı.")),
   ]),
   sc("ah_tuy_3", [
-    ses("koru", 0.4), gor("yer_koru"),
-    m(_t("Ak kanatlı karga koruya kadar önümden uçtu, her ağaçta bir kez durup beni bekleyerek; tüy, ben yürüdükçe avucumda daha da ısınıyordu.")),
+    ses("ruzgar", 0.4), gor("yer_yayla"),
+    m(_t("Son kurt da kuyruğunu kısıp yayladan aşağı kaçtı. Kargalar kuru ağacın dallarına geri kondu; gökyüzü yeniden açıldı.")),
+    m(_t("Ak kanatlı karga önümdeki taşa indi. Gözlerini gözlerimden ayırmadan bekledi, ve tüy, daha elime almadan, avucumda ısınmaya başladı gibi geldi.")),
     ...ani("hikaye_yangin"),
     m(_t("Oğlanın babası köyün ezberini en iyi bilen adamdı. Ahırdaki kargaları bulduğu gece onları boğmak için içeri girdi.")),
     soz("temur", _t("Kül onlardan değil, baba. Say. Sadece say.")),
@@ -397,56 +472,63 @@ const SAHNE_1: [string, Scene][] = [
     m(_t("Oğlan kargaların peşinden batıya yürüdü; önce annesi geldi arkasından, sonra birkaç aile. Babası köyde kaldı.")),
     m(_t("Yolda ölen son karganın yanında ilk kez ağladı. Hayatta kalanlar onu bırakmadı, ve temiz havaya vardıklarında en yaşlısı avucuna bir tüy bıraktı.")),
     m(_t("Gözümüz senin gözün."), true),
-    { t: "gorsel", art: "yer_koru" },
-    m(_t("Ak kanatlı karga omzuma kondu. Temür'ün ahırda iyileştirdiği ilk karganın kırkıncı kuşağıydı; kargalar o gün dostlarının gözünü korumaya söz vermişti.")),
+    { t: "gorsel", art: "yer_yayla" },
+    m(_t("Ak kanatlı karga kovuktan kapkara bir tüy çıkarıp avucuma bıraktı. Hiç parlamıyordu; sapına küçücük bir terazi kazınmıştı.")),
+    m(_t("Sonra omzuma kondu. Temür'ün ahırda iyileştirdiği ilk karganın kırkıncı kuşağıydı; kargalar o gün dostlarının gözünü korumaya söz vermişti.")),
     soz("hasan", _t("Babası köyden hiç çıkmamış. Dedem derdi ki kargalar her bahar onun mezarının üstüne parlak bir taş bırakırmış.")),
   ]),
 
   /* ---- 2. Ardıç kökü ---- */
+  sc("ah_kok_iz", [
+    ses("koru", 0.6), gor("yer_koru"),
+    m(_t("Korunun dibinde mantar ararken patika ayağımın altında kaydı; az önce geçtiğim yerin üstüne sarmaşıklar inmişti.")),
+    m(_t("Bir sarmaşık bileğime dolandı. Sıkmadı; yalnızca tuttu, bir çocuğu düşmesin diye tutar gibi. Sonra bıraktı.")),
+    m(_t("Başımı kaldırdım: ağaçların arasında, gövdesi bir adamın kollarıyla saramayacağı kadar kalın, yaşlı bir ardıç duruyordu.")),
+    m(_t("Göz kırptım. Ardıç yoktu; yerinde sıradan bir meşe vardı.")),
+    m(_t("Veli'nin anlattığını hatırladım: balta vurmaya gidenler o ağacı hiç bulamamış, hep yolu şaşırıp geri dönmüşler.")),
+  ]),
   sc("ah_kok_bul", [
     ses("koru", 0.6), gor("yer_koru"),
-    m(_t("Koruya girer girmez yol değişti; az önce geçtiğim patikanın üstüne sarmaşıklar inmiş, bir meşenin dibi bir çalılığa dönmüştü.")),
-    m(_t("Sonra Veli'nin anlattığını hatırladım ve dallara baktım: hepsi aynı yöne, korunun ortasındaki bir boşluğa doğru eğiliyordu, ışığa ve suya yönelir gibi.")),
-    m(_t("Boşluğun ortasında yaşlı bir ardıç duruyordu, gövdesi bir adamın kollarıyla saramayacağı kadar kalın; çevresindeki toprakta hiçbir ağacın kökü yoktu.")),
-    m(_t("Dibinde, topraktan yarı çıkmış bir kök kendiliğinden kıvrıldı ve avucuma dolandı; çekmeye çalıştım, bırakmadı.")),
-    m(_t("Bırakmasını istemediğimi anlayınca da bıraktı; ama avucumda kaldı.")),
-  ]),
-  sc("ah_kok_cagri", [
-    ses("koru", 0.3), gor("yer_koru", true),
-    m(_t("Sarmaşıklarım bağladığı düşmanı hiç sıkmıyordu; yalnızca tutuyordu, bir annenin kaçmaya çalışan çocuğunu tuttuğu gibi.")),
-    m(_t("Bir sabah uyandığımda kök avucumda kendiliğinden kıvrılmış, ucunu koruya doğru çevirmişti.")),
+    m(_t("Bu kez dallara baktım: hepsi aynı yöne, korunun ortasındaki bir boşluğa doğru eğiliyordu, ışığa ve suya yönelir gibi.")),
+    m(_t("Boşluğun ortasında yaşlı ardıç duruyordu; çevresindeki toprakta hiçbir ağacın kökü yoktu.")),
+    m(_t("Dibinde, topraktan yarı çıkmış bir kök kıpırdadı ve parmaklarıma dokundu. Sonra geri çekildi. Henüz değil, der gibi.")),
+    m(_t("Gövdeye elimi koyduğumda bir şey gördüm: kabuğun bir yanında taze, beyaz bir balta izi. Biri yolu bir kez bulmuştu.")),
   ]),
   sc("ah_kok_1", [
     ses("koru", 0.5), gor("yer_zehra_evi"),
     soz("zehra", _t("Ardıç Ninem de böyle sarardı. Annemin annesi anlatırdı; ben görmedim.")),
     soz("zehra", _t("Bizim soy ormandan gelmiş derler. Hangi ormandan, bilen kalmadı. Yalnız bir türkü kaldı.")),
-    m(_t("Zehra yavaşça, sesi titreyerek eski bir türkü söyledi; sözlerini anlamıyordum, ama kök avucumda kıpırdadı.")),
-    m(_t("\"Yanan ormanın son tohumunu Ardıç Nine bir yolcuya verdi; yolcu dağı aştı, tohum kırk gece uyumadı.\""), true),
+    m(_t("Zehra yavaşça, sesi titreyerek eski bir türkü söyledi; sözlerini anlamıyordum, ama ayıkladığım yapraklar avucumda ılıdı.")),
+    m(_t("\"Yanan ormanın son tohumunu Ardıç Nine bir yolcuya verdi; yolcu dağı aştı, tohum kırk gece uyumadı. Adlarımız halkasında.\""), true),
     soz("zehra", _t("Annem bu türküyü söylerken hep ağlardı. Neden ağladığını sormadım. Şimdi soracak kimse yok.")),
+    soz("zehra", _t("Ağaca dokun. Halkalarına bak. Türkü öyle der.")),
   ]),
   sc("ah_kok_2", [
-    ses("ruzgar", 0.3), gor("yer_ardic_kul"),
-    soz("kulana", _t("Ardıç. Bu şehrin adını herkes bilir, nereden geldiğini kimse bilmez. Ben bilirim, çünkü ninem bilirdi.")),
-    m(_t("Kül Ana kökü görünce elini uzattı, ama dokunmadı; yanmış duvarların arasında, kül kokan rüzgârda bir süre öylece durdu.")),
-    soz("kulana", _t("Bin yıl önce burada bir orman varmış. Ağaçlarla konuşan bir halkı varmış. Orman yanmış, halk dağılmış.")),
+    ses("koru", 0.5), gor("yer_koru"),
+    m(_t("Yaşlı ardıç bu kez beni bekliyordu; dalları hep birlikte bana doğru eğildi.")),
+    m(_t("Avucumu gövdeye koydum. Kabuğun altında, ağacın içinde, halkalar bir an yeşil yeşil ışıdı; her halkada bir ad vardı, ama karışık, sırasız.")),
+    { t: "sirala", soru: _t("Halkaları en içtekinden (en eskisinden) kabuğa doğru sırala."),
+      ipuclari: [_t("Ardıç'ın halkası kabuğa en yakın olandır."), _t("Meşe, Kayın'dan eskidir; Kayın da Söğüt'ten."), _t("Çınar ile Söğüt yan yana değildir."), _t("En içteki halka Çınar'ın değil.")],
+      adlar: [_t("Söğüt"), _t("Ardıç"), _t("Çınar"), _t("Meşe"), _t("Kayın")], dogru: [3, 2, 4, 0, 1],   // Meşe, Çınar, Kayın, Söğüt, Ardıç
+      ipucu: _t("Halkalar bir an söndü. Önce kesin olanı yerleştir, sonra ipuçlarını tek tek yeniden oku.") },
+    m(_t("Halkalar sırayla, içten dışa yandı. En dıştaki, Ardıç'ın halkası yanınca ağacın içinden bir ses geldi.")),
     ...ani("hikaye_yangin"),
-    m(_t("Orman yanarken ormanın son yaşlısı, Ardıç Nine, yanmamış son tohumu avucunda tutuyordu; yanına genç bir yolcu sığınmıştı, kargalarla dolaşan bir oğlan.")),
+    m(_t("Bin yıl önce burada değil, dağların öbür yanında bir orman vardı; ağaçlarla konuşan bir halkı vardı. Orman yanıyordu.")),
+    m(_t("Ormanın son yaşlısı, Ardıç Nine, yanmamış son tohumu avucunda tutuyordu; yanına genç bir yolcu sığınmıştı, kargalarla dolaşan bir oğlan.")),
     soz("ardic_nine", _t("Bunu taşı. Beni değil.")),
     m(_t("Yolcu onu da taşımak istedi. Yaşlı kadın başını iki yana salladı, tohumu onun avucuna koyup parmaklarını üstüne kapattı.")),
-    m(_t("Bunu taşı. Beni değil."), true),
-    { t: "gorsel", art: "yer_ardic_kul" },
-    soz("kulana", _t("Şehri yangından sonra kurdular, adını da ormandan aldılar. Bu şehir iki kez yandı, evlat. İkisinde de bir şey kurtarıldı.")),
+    m(_t("Yolcu tohumu dağların öbür yanına taşıdı. Her gece ateşe tuttu, ısıyı sevsin diye; her sabah kara gömdü, uykusundan uyanmasın diye.")),
+    m(_t("Hangisinin onu canlı tuttuğunu bilmiyordu, ve bilmek istiyordu; her geceyi ve her sabahı bir yaprağa yazdı. Ölçmek kelimesini ilk kez orada kullandı.")),
+    m(_t("Kırkıncı gecenin sabahı tohumu bir vadinin ortasına ekti; vadi o zaman boştu, Taşpınar yoktu. Yanan ormanın yerine sonra bir şehir kuruldu, adını ormandan aldı: Ardıç.")),
+    { t: "gorsel", art: "yer_koru" },
+    m(_t("Elimi gövdeden çektim. Uzaktan, korunun girişinden, balta sesleri geliyordu.")),
   ]),
   sc("ah_kok_3", [
     ses("koru", 0.5), gor("yer_koru"),
-    m(_t("Taşpınar'ın korusuna döndüğümde yaşlı ardıç beni bekliyor gibiydi; dalları yine hep birlikte bana doğru eğildi.")),
-    ...ani("yer_koru"),
-    m(_t("Yolcu tohumu dağların öbür yanına taşıdı. Her gece ateşe tuttu, ısıyı sevsin diye; her sabah kara gömdü, uykusundan uyanmasın diye.")),
-    m(_t("Hangisinin onu canlı tuttuğunu bilmiyordu, ve bilmek istiyordu; her geceyi ve her sabahı bir yaprağa yazdı. Ölçmek kelimesini ilk kez orada kullandı.")),
-    m(_t("Kırkıncı gecenin sabahı tohumu bir vadinin ortasına ekti; vadi o zaman boştu, Taşpınar yoktu. İlk aileler ağacın gölgesine sonradan yerleşti.")),
-    { t: "gorsel", art: "yer_koru" },
-    m(_t("Sarmaşığımı gövdeye dokundurdum; ağacın içinde, kabuğun altında, halkalar bir an yeşil yeşil ışıdı.")),
-    m(_t("Her halkanın içinde bir ad kazılıydı; ormanın halkından bir ad, kırk yıl için bir ad. Ardıç Nine'nin halkı unutulmamıştı, ağacın içindeydi.")),
+    m(_t("Baltacılar sarmaşıklardan kurtulunca baltalarını bırakıp koşa koşa korudan çıktı; arkalarından yol bir kez daha yer değiştirdi.")),
+    m(_t("Yaşlı ardıcın dibine çöktüm. Kollarım titriyordu. Topraktan bir kök çıktı, bu kez geri çekilmedi; avucuma dolandı ve kendini oradan kopardı.")),
+    m(_t("Bunu taşı. Beni değil."), true),
+    m(_t("Halkalardaki adlar yerinde duruyordu; Ardıç Nine'nin halkı unutulmamıştı, ağacın içindeydi. Bana düşen, tohum gibi taşınabilecek olanı taşımaktı.")),
     m(_t("Sarmaşıkların düşmanı bir avuç gibi tutması, kırk gece bir tohumu tutan elin hatırasıydı.")),
   ]),
 

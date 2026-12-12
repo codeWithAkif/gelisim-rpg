@@ -21,6 +21,8 @@ export type Beat =
   | { t: "ad" }                                                       // oyuncunun adı sorulur
   | { t: "kavga" }                                                    // açılış kavgası (oynanır, kazanılmaz): engine/ilk-kavga.ts
   | { t: "sis"; tur?: "damla" }                                       // sesi izleme (oynanır): sisin içinde çan, karanlık sarnıçta su damlası
+  | { t: "bilmece"; soru: string; tahta?: string[]; secenekler: string[]; dogru: number; ipucu: string }   // zor soru: yanlışta ipucu, doğruyu bulana dek sürer (tahta: üstte okunan satırlar)
+  | { t: "sirala"; soru: string; ipuclari: string[]; adlar: string[]; dogru: number[]; ipucu: string }   // adları ipuçlarına göre sıraya diz (dogru: adların sıra numaralarıyla doğru dizilişi)
   | { t: "baslik"; text: string; sub?: string };                      // bölüm kartı: karanlıkta büyük başlık
 /** Koşul: bayrakların hepsi tutuyor mu ("!x" = x yok). Sahne oynatıcı ve testler aynı kuralı okur. */
 export const kosul = (b: string | string[], var_: (f: string) => boolean) => [b].flat().every(k => k.startsWith("!") ? !var_(k.slice(1)) : var_(k));
