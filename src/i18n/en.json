@@ -7033,5 +7033,6 @@
 "{0} {1} (sende {2})": "{0} {1} (you have {2})",
 "<p class=\"tiny\" style=\"margin:4px 0 0\">Neyle gelişir:</p><ul class=\"zayif-liste tiny\">{0}</ul>": "<p class=\"tiny\" style=\"margin:4px 0 0\">What improves it:</p><ul class=\"zayif-liste tiny\">{0}</ul>",
 "buradasın": "you are here",
-"<section class=\"sec\"><h2>Tanıdıklar</h2>{0}</section>\n</section>": "<section class=\"sec\"><h2>People</h2>{0}</section>\n</section>"
+"<section class=\"sec\"><h2>Tanıdıklar</h2>{0}</section>\n</section>": "<section class=\"sec\"><h2>People</h2>{0}</section>\n</section>",
+"Ardıçtepe'nin geceleri": "Nights in Ardıçtepe"
 }

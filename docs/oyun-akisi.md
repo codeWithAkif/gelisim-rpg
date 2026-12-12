@@ -191,7 +191,7 @@
 • Demir avcıları  [Ayazkale kapısı, savaş]
    📖 Yıldırımla yarış  (sahne: ah_civi_2)
 • Karakoncolos  [Ardıçtepe, savaş]
-   📖 Annenin gözyaşı  (sahne: ah_on_gozyasi)
+   📖 Ardıçtepe'nin geceleri  (sahne: ah_on_gozyasi)
 • Ahırın altı  [Ardıçtepe, savaş]
    📖 Dört kafes  (sahne: ah_on_yavrular)
    (oyuncu: kefaret için bir kadim eşya seç)
