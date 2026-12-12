@@ -50,7 +50,7 @@ const S = (id: string, after: string, title: string, hint: string, text: string,
 export const ONUNCU_MILESTONES: Milestone[] = [
   S("ah_on_soylenti", "kivilcim", _t("Yaylanın öbür yanı"), _t("Temür'ün ahitlerinden üçünü tamamla; Hasan sana bir söylenti anlatacak."),
     _t("Hasan yaylanın öbür yanındaki Ardıçtepe'den haber getirdi: köye her gece Karakoncolos iniyor, ahırları yokluyor, kimseyi yemiyor."), onuncuAcik),
-  S("ah_on_irbis", "ah_on_soylenti", _t("Annenin gözyaşı"), _t("Ardıçtepe'de Karakoncolos'u yen (Gülbahar). Her yenilgi bir zayıf noktasını öğretir."),
+  S("ah_on_irbis", "ah_on_soylenti", _t("Ardıçtepe'nin geceleri"),   /* başlık sırrı vermesin: ana olduğu yenilince öğrenilir */ _t("Ardıçtepe'de Karakoncolos'u yen (Gülbahar). Her yenilgi bir zayıf noktasını öğretir."),
     _t("Karakoncolos bir İrbis Ana'ymış. Ölürken zihnime bir ses düştü: yavrularını köyün avcıları kaçırmış, satacaklarmış. O yalnızca onları arıyormuş."), undefined, "ah_on_gozyasi"),
   S("ah_on_avci", "ah_on_irbis", _t("Dört kafes"), _t("Ahırın altındaki avcılarla dövüş (Gülbahar)."),
     _t("Avcı Bayram'ın ahırının altında dört yavru bulduk; en küçüğü avcının okuyla yaralıydı ve ölüyordu. Ebe Saniye: \"Bunu ancak eski bir güç tutar.\""), undefined, "ah_on_yavrular"),
