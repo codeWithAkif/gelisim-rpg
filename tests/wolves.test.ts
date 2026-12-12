@@ -71,7 +71,9 @@ test("Akyele hazırlıksız başlangıç karakteri için çok zor, gelişmiş ka
   const veteran = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; });
   const kopekli = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }, 0.75); expect(novice).toBeLessThan(0.15);
   // gerçekçi kurt (oyuncu isteği): üç kurda karşı yalnız bıçakla durulmaz; gelişmiş karakter köpeği ve orta iyi küçük oyunlarla ucu ucuna yener
-  expect(veteran).toBeGreaterThanOrEqual(novice); expect(kopekli).toBeGreaterThan(0.08); expect(kopekli).toBeLessThan(0.5);
+  // 0.1.255 (oyuncu isteği): açığı bulan vuruş ve iyi kaçış artık belirgin fark eder; orta oynayan (0,4) hâlâ çoğunlukla düşer
+  const kopekliOrta = rate(s => { s.equipped = { weapon: "el_yapimi_bicak", armor: "temiz_giysi" }; for (const k of ["kilic", "refleks", "kardiyo", "ust_govde", "agri"]) s.attrs[k].level += 20; s.pet = { id: "kopek", name: "Karabaş", bond: 30 }; }, 0.4);
+  expect(veteran).toBeGreaterThanOrEqual(novice); expect(kopekli).toBeGreaterThan(0.08); expect(kopekli).toBeLessThan(0.8); expect(kopekliOrta).toBeLessThan(kopekli); expect(kopekliOrta).toBeLessThan(0.5);
 });
 
 test("kaçan kurt sürü dövüşürken bir kez döner, bu kez kaçmaz", () => {

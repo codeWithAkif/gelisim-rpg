@@ -16,7 +16,7 @@ import { derived, effectiveAttr, maxMana, type Context } from "./derived";
 import { Rng } from "./rng";
 import { haritaOf, seferlik } from "./harita-uret";
 import { applyGain, realUse, summarize, type GainReport } from "./progression";
-import { attackTimingMods, dodgeMods } from "./timing";
+import { attackTimingMods, dodgeMods, seriKesin, seriSayac } from "./timing";
 import { weaponSet, totalArmor, totalDodge, wornIds, hasBow } from "./gear";
 import { trapEffect, trapsOwned } from "./engineering";
 import { petMul } from "./pet";
@@ -61,6 +61,8 @@ export interface Battle {
   w: number; h: number; tiles: Terrain[][];
   /** Düşman turundan önce oynanan kaçınma komutunun sonucu (0–1); tur sonunda silinir. */
   dodgeQ?: number;
+  /** seri koruması: iyi oynanıp zar yüzünden boşa giden vuruş / kaçış sayısı (timing.ts seriKesin) */
+  seriVur?: number; seriKac?: number;
   /** Fark edilmeden yanına vardın: ilk vuruşun iki kat hasar. */
   firstStrike?: boolean;
   weather: Weather; night: boolean;
@@ -448,8 +450,12 @@ export function playerAttack(cfg: Config, s: GameState, b: Battle, target: Unit,
   const w = s.equipped.weapon; if (w) s.familiarity[w] = Math.min(100, (s.familiarity[w] ?? 0) + 0.8);
   if (pv.ambush) b.stats.ambushes++;
   let res: AttackResult;
-  if (!rng.chance(pv.hit)) {
-    res = { hit: false, crit: false, dmg: 0, text: _t`${target.name} sıyrıldı.` };
+  // seri koruması: açığı iyi bulan vuruş üst üste iki kez zar yüzünden boşa gittiyse bu sefer kesin tutar
+  const kesin = seriKesin(timing, b.seriVur);
+  const tuttu = kesin || rng.chance(pv.hit);
+  b.seriVur = seriSayac(timing, b.seriVur, tuttu);
+  if (!tuttu) {
+    res = { hit: false, crit: false, dmg: 0, text: _t`${target.name} sıyrıldı. (isabet %${pv.hit}, zar tutmadı)` };
   } else {
     b.stats.hits++;
     const crit = rng.chance(pv.crit);
@@ -465,7 +471,7 @@ export function playerAttack(cfg: Config, s: GameState, b: Battle, target: Unit,
     const sersem = hayvan && target.hp > 0 && (aim === "burun" || (timing ?? 0) > 1);
     const first = pv.ambush && b.firstStrike;
     if (sersem) target.stunned = Math.max(target.stunned ?? 0, 1);
-    res = { hit: true, crit, dmg, text: `${first ? _t("Sinsi vuruş! Çift hasar. ") : pv.ambush ? _t("Pusu! ") : ""}${crit ? _t`Kritik! ${wp ? wp.name + " hedefine " : ""}${dmg} hasar.` : _t`${target.name} ${dmg} hasar aldı.`}${extra > 0 ? _t` (kesik +${extra})` : ""}${sersem ? _t(" Sersemledi.") : ""}` };
+    res = { hit: true, crit, dmg, text: `${kesin ? _t("Açığı yine buldun; bu kez kaçamadı. ") : ""}${first ? _t("Sinsi vuruş! Çift hasar. ") : pv.ambush ? _t("Pusu! ") : ""}${crit ? _t`Kritik! ${wp ? wp.name + " hedefine " : ""}${dmg} hasar.` : _t`${target.name} ${dmg} hasar aldı.`}${extra > 0 ? _t` (kesik +${extra})` : ""}${sersem ? _t(" Sersemledi.") : ""}` };
   }
   b.events.push({ k: "attack", uid: p.uid, target: target.uid, hit: res.hit, crit: res.crit, dmg: res.dmg, power: stance === "guclu", ambush: pv.ambush });
   b.firstStrike = false;
@@ -749,7 +755,10 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
       const yanda = hayvan ? enemies(b).filter(o => o !== e && o.alert && !o.fled && o.hp > 0 && ENEMIES[o.def!]?.species !== "insan" && dist(o.x, o.y, p.x, p.y) === 1).length : 0;
       const arka = hayvan && arkadanMi(b, e);
       const hitChance = Math.max(5, Math.min(92, d.accuracy - dodge + suruIsabet(yanda) + (arka ? ARKADAN.isabet : 0) + (s.energy < 20 ? 10 : 0) - (blind ? 30 : 0) - (p.defending ? 22 : 0) - dm.hit));
-      const hit = rng.chance(hitChance);
+      // seri koruması: iyi kaçış üst üste iki kez zar yüzünden ısırık yediyse bu sefer kesin kaçarsın (saldırıdakiyle aynı kural)
+      const kacti = seriKesin(b.dodgeQ, b.seriKac);
+      const hit = !kacti && rng.chance(hitChance);
+      if (b.dodgeQ !== undefined) b.seriKac = seriSayac(b.dodgeQ, b.seriKac, !hit);
       let dmg = 0;
       if (hit) {
         const ham = Math.round(rng.int(d.damage[0], d.damage[1]) * (hayvan ? zorlukOlcek(s) : 1) * (arka ? ARKADAN.hasar : 1) * zorluk(s).hasar);
@@ -757,8 +766,8 @@ export function enemyTurn(cfg: Config, s: GameState, b: Battle): string[] {
         dmg = Math.max(1, Math.round(full * dm.dmg));
         p.hp = Math.max(0, p.hp - dmg); b.stats.dmgTaken += dmg;
         const kan = hayvan ? kanamaPayi(playerArmor(s)) : 0; if (kan) p.kanama = Math.min(KANAMA.tavan, (p.kanama ?? 0) + kan);
-        out.push(_t`${arka ? _t`${e.name} arkandan daldı` : _t`${e.name} ısırdı`}: ${dmg} hasar${kan ? _t(", kanıyorsun") : ""}.${dmg < full ? _t` (yana kaçtın, ${full - dmg} az)` : ""}`);
-      } else out.push(p.defending ? _t`${e.name} atıldı; değneğe çarpıp geri sekti.` : _t`${e.name} atıldı, son anda kaçtın.`);
+        out.push(_t`${arka ? _t`${e.name} arkandan daldı` : _t`${e.name} ısırdı`}: ${dmg} hasar${kan ? _t(", kanıyorsun") : ""}.${dmg < full ? _t` (yana kaçtın, ${full - dmg} az)` : ""}${(b.dodgeQ ?? 0) > 0 ? _t` (ısırma ihtimali %${hitChance})` : ""}`);
+      } else out.push(kacti ? _t`${e.name} atıldı; hareketini okudun, kaçtın.` : p.defending ? _t`${e.name} atıldı; değneğe çarpıp geri sekti.` : _t`${e.name} atıldı, son anda kaçtın.`);
       b.events.push({ k: "attack", uid: e.uid, target: p.uid, hit, crit: false, dmg });
       if (p.hp <= 0) break;
     } else if (e.alert) {
@@ -836,10 +845,12 @@ export function playerShoot(cfg: Config, s: GameState, b: Battle, target: Unit, 
   p.acted = true; p.moveLeft = 0; s.inventory.ok -= 1; if (!s.inventory.ok) delete s.inventory.ok;
   yor(s, 3); b.stats.shots = (b.stats.shots ?? 0) + 1;
   const hitP = quality === undefined ? pv.hit : quality <= 0 ? 0 : Math.min(97, pv.hit * 0.4 + 60 * quality + tm.hit);
-  const hit = rng.chance(hitP); const crit = hit && rng.chance(pv.crit + tm.crit);
+  const kesin = quality !== undefined && seriKesin(quality, b.seriVur);   // seri koruması: kılıçla aynı kural
+  const hit = kesin || rng.chance(hitP); const crit = hit && rng.chance(pv.crit + tm.crit);
+  if (quality !== undefined) b.seriVur = seriSayac(quality, b.seriVur, hit);
   let dmg = 0;
   if (hit) { dmg = rng.int(pv.dmg[0], pv.dmg[1]); if (crit) { dmg = Math.round(dmg * 1.8); b.stats.crits++; } target.hp = Math.max(0, target.hp - dmg); target.alert = true; }
-  const text = hit ? _t`${crit ? _t("Kritik! ") : ""}Ok saplandı: ${target.name}, ${dmg} hasar.` : _t`Ok ıskaladı: ${target.name} sıyrıldı.`;
+  const text = hit ? _t`${crit ? _t("Kritik! ") : ""}Ok saplandı: ${target.name}, ${dmg} hasar.` : (quality !== undefined && quality > 0 ? _t`Ok ıskaladı: ${target.name} sıyrıldı. (isabet %${Math.round(hitP)}, zar tutmadı)` : _t`Ok ıskaladı: ${target.name} sıyrıldı.`);
   b.events.push({ k: "shoot", from: [p.x, p.y], to: [target.x, target.y], target: target.uid, hit, crit, dmg });
   const res: AttackResult = { hit, crit, dmg, text: text + (hit ? moraleCheck(b, target) : "") };
   b.seed = rng.seed; b.log.unshift(res.text); detect(b, true); checkEnd(b);
