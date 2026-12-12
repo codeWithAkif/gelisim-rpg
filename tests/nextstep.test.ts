@@ -13,8 +13,9 @@ test("yeni oyunda: Hasan burada, işi üstlen; üstlenince gidilecek yer haritad
   s.location = b.id!; const c = nextStep(s)!; expect(["walk", "fight"]).toContain(c.act); expect(c.id).toBe(a.id);
 });
 
-test("gün bitince ya da bitkinken önce uyku önerilir", () => {
+test("gün bitince ya da gece bitkinken uyku, gündüz bitkinken mola önerilir", () => {
   const s = newGame(cfg, 1); s.minute = DAY_MINUTES;
   expect(nextStep(s)!.act).toBe("sleep");
-  const t = newGame(cfg, 1); t.energy = 5; expect(nextStep(t)!.act).toBe("sleep");
+  const t = newGame(cfg, 1); t.energy = 5; expect(nextStep(t)!.act).toBe("mola");
+  const g = newGame(cfg, 1); g.energy = 5; g.minute = (23 - 6) * 60; expect(nextStep(g)!.act).toBe("sleep");
 });

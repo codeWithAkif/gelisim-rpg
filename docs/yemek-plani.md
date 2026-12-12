@@ -143,3 +143,10 @@ Sadeleştirilenler: tarifler görevle değil yer kartındaki "Tarif öğren" ile
 5. **Arayüz:** öğün simgesi ve uyarıları, Çanta'da Mutfak sayfası, Defter'de Tarifler.
 6. **Hikâye:** tarif öğreten kısa görevler ve sahneler (Fadime'nin bazlaması ilk tarif).
 7. **Denge, sesler, İngilizce, testler, yayın.**
+
+## Enerji: gün yorgunluğu ve mola (engine/enerji.ts)
+- Enerjinin saate bağlı bir **tavanı** var: 06–12 arası 100, 13:30'da 90, 15:00'te 88, 19:00'da 72, 22:00'de 52, gece yarısı 40. Mevsim oynatır (Kış ~%7 alçak, Yaz yüksek). Tavanı yalnız uyku sıfırlar.
+- İş yorar ama kalıcı değil: **Mola ver (20 dk)** her 10 dakikada tavana kalan boşluğun %22'sini kapatır (dışarıda ×0.8, açken ×0.5). Konak, ev ve ocak başı iyi yer.
+- Yemek de enerji verir (tavana kadar): atıştırma 3, öğün 10, besleyici 12, ziyafet 15.
+- Bütün enerji değişimleri `yor` üzerinden tavana uyar; arayüz her çizimde `tavanaUy` çağırır (saat ilerledikçe yorgunluk çöker).
+- Tavan 55'in üstündeyken (≈22:00'ye dek) bitkinliğe mola önerilir, altında uyku.

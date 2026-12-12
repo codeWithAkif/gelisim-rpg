@@ -71,8 +71,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
 
 ## src/engine
 
-- **actions.ts** (172 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
-  PlaceAction:36, placeActions:42, nextHint:109, NextStep:119, nextStep:122
+- **actions.ts** (179 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+  PlaceAction:37, placeActions:43, nextHint:113, NextStep:123, nextStep:126
 - **ahit.ts** (33 satır) — Ahitler: kadim büyülerin kökü (docs/ahitler.md). Her kadim eşya, ilk Ölçer Temür'ün bir ahdinin nişanıdır. Üç adım: eşyayı bulmak (bir görev), büyüyü bir süre k
   AHIT_ESIK:9, AHIT_GUC:11, ahit:14, ahitOfSpell:15, ahitBulundu:16, ahitCagri:18, ahitTamam:19, ahitGuc:21, tamamTurler:25, ahitSayac:29
 - **at.ts** (43 satır) — At: pahalı alınır, her gece yem ister. Atla yolculuk kısa sürer ve az yorar; basılan kervana yalnız atlı yetişir. Yemsiz kalan at önce koşmaz, sonra kaçar. Saf 
@@ -105,6 +105,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Tepki:8, BUYU_TEPKI:9, TEPKI_METIN:10, buyuAcikMi:14, tepki:15, DOST_ENFAZLA:16, DOST_ESIK:18, dostluk:19, dostArttir:20, dersCarpan:31, dersUcreti:36, dostRozet:39
 - **encounter.ts** (115 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
   isBoss:11, isHuman:12, encounterSeed:15, rollFoes:25, Bonus:39, BASARI:42, basari:45, BASARI_TABAN:47, basariPayi:48, bonusOf:53, bonusMoney:56, Mode:61, Context:62, ModeOption:63, stealthGoal:68, barikatAcik:73, BARIKAT_KILIT:74, BARIKAT_BASKIN:77, modeOptions:78, BARIKAT_CARPAN:94, siegeFromFoes:95, groundOf:111
+- **enerji.ts** (36 satır) — Gün yorgunluğu ve mola (docs/yemek-plani.md "Enerji"): enerji çubuğunun bir tavanı var. Sabah dinçsin (100), öğleden sonra hafif düşer, akşam ağırlaşır; tavanı 
+  TAVAN_NOKTA:9, enerjiTavani:12, tavanaUy:21, MOLA:24, molaKazanci:26, YEMEK_ENERJI:32, GUNDUZ_TAVAN:34, molaYeter:35
 - **engineering.ts** (110 satır) — Mühendislik atölyesi: kalıcı yapılar yapılır, geliştirilir, sökülür. DOM yok. Yapılar tükenmez: kuşatmada ve savaş hazırlığında kullanılır, sonra yerinde durur.
   REFUND:14, Yapi:15, yapiOf:16, owned:17, levelOf:18, engLevel:21, Check:28, canBuild:29, build:39, upgradeNeed:51, canUpgrade:56, upgrade:64, refundOf:74, dismantle:79, barricadeMul:90, CIVI_ARALIK:92, civiHasar:93, FREE_STAKES:95, kazikSayisi:97, barricadeCount:98, TrapEffect:99, trapEffect:100, trapsOwned:107
 - **estate.ts** (265 satır) — Diyar: ev, işletmeler, adamlar (işçi ve kahramanlar), görev panosu, rütbe. DOM yok. Adamlar evde yaşar; yanında gezenler (en çok 2) savaşta yardım eder. Yanında
@@ -155,14 +157,14 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   YAVRU_ID:12, IRBIS:13, GOREV:14, IRBIS_IZ:18, IRBIS_IPUCU:20, irbisYenilgi:27, KOYLU_ORAN:36, KOYLU_SAYI:37, KEFARET_VEDA:41, kefaretAdaylari:62, kefaretEsya:66, kefaretOde:70, KENDI_RUN:78, Pt:79, runSablonu:81, runDenetle:95, kendiRunuYukle:107, kendiRunuKaydet:108, Yavru:111, YAVRULAR:113, YAVRU_ESIK:118, yavruSeviye:119, YAVRU_GUN:121, YAVRU_GUC:122, yavruGun:123, yavruGuc:124, yavruBoy:125, YUKSEL:128, Parca:130, YavruPlan:131, IKILI:140, yavruSec:150, yavruPlan:156
 - **pet.ts** (127 satır) — Evcil hayvan: yaşar, acıkır, keyfi değişir; bakım bağı büyütür, bağ yetenek açar. Bir seferde tek hayvan yanında gezer; evin varsa diğerleri evde yaşar. DOM yok
   Pet:10, petType:12, fill:15, companion:19, homePets:20, homeSlots:22, petMul:26, moodWord:30, perksOf:31, doing:33, tickPets:43, Act:58, feed:59, caress:70, play:77, rename:88, canAdopt:94, adopt:102, swapWithHome:110, sendHome:117, release:124
-- **progression.ts** (143 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
-  DEFERRED_CATEGORIES:16, GainReport:19, applyGain:22, ActivityCheck:38, canDoActivity:40, ActivityResult:63, doActivity:66, realUse:84, summarize:92, SleepReport:98, sleep:102, lastNight:134, sinceStart:136, eat:142
+- **progression.ts** (144 satır) — Gerçekçi gelişim: yaptığın şeyde gelişirsin, özellikler birbirini besler,
+  DEFERRED_CATEGORIES:17, GainReport:20, applyGain:23, ActivityCheck:39, canDoActivity:41, ActivityResult:64, doActivity:67, realUse:85, summarize:93, SleepReport:99, sleep:103, lastNight:135, sinceStart:137, eat:143
 - **quests.ts** (145 satır) — Görevler ve mantıklı ödüller: ödülü verenin imkânı ve görevin onun için önemi belirler.
   npc:18, QuestView:20, questList:21, barikatYapildi:35, acceptQuest:37, RewardReport:53, completeQuest:54, teslimGerek:76, teslimBurada:80, teslimEt:84, isEnerji:114, walkQuest:116, itemName:130, QuestKind:133, questKind:135, gorevSeti:137, adimSeti:139, setIlerleme:141, KIND_ORDER:144
 - **relics.ts** (23 satır) — Kadim eşya kazanmak: seviyeye doğrudan, kalıcı sıçrama.
   hasRelic:8, grantRelic:10
-- **rest.ts** (117 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
-  Lodging:21, LODGINGS:22, lodgingAt:31, SleepKind:39, SleepOption:40, sleepOptions:41, campRisk:57, NightEvent:64, SleepResult:65, sleepAt:67, RestResult:103, rest:105
+- **rest.ts** (121 satır) — Uyku ve dinlenme: nerede uyuduğun önemli. Seni misafir eden birinin evinde güvenle dinlenirsin; çadırda ya da açıkta uyumak tehlikelidir (hırsız, kurt, soğuk, y
+  Lodging:22, LODGINGS:23, lodgingAt:32, SleepKind:40, SleepOption:41, sleepOptions:42, campRisk:58, NightEvent:65, SleepResult:66, sleepAt:68, iyiMolaYeri:105, RestResult:106, rest:108
 - **rng.ts** (14 satır) — Tekrarlanabilir rastgelelik (mulberry32). Savaş durumu tohumla birlikte kaydedilir.
   Rng:2
 - **roomobj.ts** (106 satır) — Harabe taktiği: oda nesneleri ve kurt sürüsü. Saf kural dosyası (DOM yok); işleyiş scavenge.ts içinde. Oyuncunun odayı okuması beklenir: avize, barut ve yağ/çam
@@ -211,8 +213,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   USTA_YER:8, USTA_KADEME:10, ustaSeviye:16, ustaPay:17, ustaSiradaki:18, ustaYapilir:19, ustaIsi:27
 - **yemek-oyun.ts** (45 satır) — Yemek yapma mini oyununun puanları (çizim ui/mutfak-view.ts). Her adım tarifin gerçek işidir; puan 0–1. El alışkanlığı (ease 0–0.3) pencereleri genişletir. DOM 
   dograPuan:7, yogurPuan:13, YIRTIK:17, acPuan:18, eklePuan:23, aralikPuan:25, karistirPuan:27, kavurPuan:31, ALTIN:33, yuzPuan:34, yemekPuani:40
-- **yemek.ts** (193 satır) — Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md). Kural tek yerde: bütün açlık ve yorgunluk düşüşler
-  saatDk:12, mutlak:14, Ogun:16, OGUNLER:17, ogunVakti:23, TOKLUK:26, ATLANDI:34, Mide:36, Mutfak:37, mutfakOf:48, tokMu:51, atlananOgun:53, mideCarpan:59, aciktir:64, yor:68, yiyecekTuru:73, KALITE:80, kaliteAdi:81, kaliteCarpan:85, YemeSonuc:87, ye:89, ziyafetKur:109, tarifAcik:116, tarifBilinir:117, ogrenilebilir:118, tarifOgren:121, Ocak:127, ocakBurada:129, kampKurabilir:135, kampKur:142, pisirebilir:150, elAliskanligi:161, PisirSonuc:163, pisir:165, tazeIsaretle:179, bozulmaGunu:184
+- **yemek.ts** (196 satır) — Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md). Kural tek yerde: bütün açlık ve yorgunluk düşüşler
+  saatDk:13, mutlak:15, Ogun:17, OGUNLER:18, ogunVakti:24, TOKLUK:27, ATLANDI:35, Mide:37, Mutfak:38, mutfakOf:49, tokMu:52, atlananOgun:54, mideCarpan:60, aciktir:65, yor:69, yiyecekTuru:75, KALITE:82, kaliteAdi:83, kaliteCarpan:87, YemeSonuc:89, ye:91, ziyafetKur:112, tarifAcik:119, tarifBilinir:120, ogrenilebilir:121, tarifOgren:124, Ocak:130, ocakBurada:132, kampKurabilir:138, kampKur:145, pisirebilir:153, elAliskanligi:164, PisirSonuc:166, pisir:168, tazeIsaretle:182, bozulmaGunu:187
 - **yol.ts** (82 satır) — Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır, yardım edilen yaşlı kadın, ıslak uyku, ge
   YolHafiza:12, yolOf:13, KAYIP:16, yaraCarpan:18, yolKaybi:20, ISLAK:31, yolUyku:32, KOY:41, SAHIP_SORAR:42, koyeVaris:44, yolAnahtar:58, KURT_KALIR:59, yolKurdu:61, geriKacisSans:65, tokezSans:66, secimRiski:68
 - **zorluk.ts** (33 satır) — Zorluk: dört mevsim. Güz bugünkü (eski) oyundur; Yaz ve Bahar kolaylaştırır, Kış sertleştirir. Hikâye, ödül ve fiyat değişmez; yalnız tehlike ve dayanıklılık. K
@@ -240,8 +242,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (1002 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
-  startApp:103
+- **app.ts** (1005 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+  startApp:104
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
 - **bag-ciz.ts** (100 satır) — Çevre büyüsünün ısı bağları: dört savaş sahnesi (altıgen, barikat, nöbet, harabe) bağı aynı çizer (kural engine/bag.ts). Titrek mürekkep çizgisi, akış yönünde o
@@ -294,8 +296,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:126, openScavHub:676
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (805 satır)
-  UiState:58, gainList:65, Vital:75, vitals:76, Alert:87, alerts:88, DARK_WARN_MIN:103, timeNote:105, statusBar:114, nextCard:140, defterScreen:188, vucutScreen:312, cantaScreen:345, calisScreen:429, sessionSheet:475, KIND_NAMES:525, setChip:527, gorevlerPage:533, pazarSection:592, runeSvg:663, ADIM_ADI:765, mideNotu:767, mutfakSection:775
+- **screens.ts** (807 satır)
+  UiState:59, gainList:66, Vital:76, vitals:77, Alert:88, alerts:89, DARK_WARN_MIN:105, timeNote:107, statusBar:116, nextCard:142, defterScreen:190, vucutScreen:314, cantaScreen:347, calisScreen:431, sessionSheet:477, KIND_NAMES:527, setChip:529, gorevlerPage:535, pazarSection:594, runeSvg:665, ADIM_ADI:767, mideNotu:769, mutfakSection:777
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).

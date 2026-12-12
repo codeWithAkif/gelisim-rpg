@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { enerjiTavani, molaYeter } from "../engine/enerji";
 import { tanidikDurum } from "../engine/tanidik";
 import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
@@ -72,12 +73,12 @@ export function gainList(cfg: Config, g: GainReport, limit = 6): string {
 }
 
 /* ---------------- Göstergeler ve uyarılar ---------------- */
-export interface Vital { key: "hp" | "energy" | "food" | "mana" | "borc"; label: string; value: number; max: number; color: string }
+export interface Vital { key: "hp" | "energy" | "food" | "mana" | "borc"; label: string; value: number; max: number; color: string; tavan?: number }
 export function vitals(cfg: Config, s: GameState): Vital[] {
   const hpM = maxHp(cfg, s);
   const out: Vital[] = [
     { key: "hp", label: _t("Can"), value: s.hp || hpM, max: hpM, color: "#C2483A" },
-    { key: "energy", label: _t("Enerji"), value: s.energy, max: 100, color: "#D9A53A" },
+    { key: "energy", label: _t("Enerji"), value: s.energy, max: 100, color: "#D9A53A", tavan: enerjiTavani(s) },
     { key: "food", label: _t("Tokluk"), value: s.satiety, max: 100, color: "#A9783E" },
   ];
   if (s.knownElements.length) { const mm = maxMana(cfg, s); out.push({ key: "mana", label: _t("Mana"), value: s.mana < 0 ? mm : s.mana, max: mm, color: "#5A7FB8" }); }
@@ -89,8 +90,9 @@ export function alerts(cfg: Config, s: GameState): Alert[] {
   const a: Alert[] = []; const hpM = maxHp(cfg, s), hp = s.hp || hpM;
   if (hp < hpM * 0.25) a.push({ id: "hp25", level: "red", text: _t("Ağır yaralısın. Savaşa girme; yemek ve uyku yaralarını kapatır.") });
   else if (hp < hpM * 0.5) a.push({ id: "hp50", level: "amber", text: _t("Yaralısın: bedensel çalışma daha az kazandırır, daha çok yorar.") });
-  if (s.energy < 15) a.push({ id: "en15", level: "red", text: _t("Bitkinsin. Ağır iş yapamazsın; uyuman gerek.") });
-  else if (s.energy < 30) a.push({ id: "en30", level: "amber", text: _t("Yorgunsun: çalışmanın verimi düşüyor.") });
+  const gunduz = molaYeter(s);   // tavan yüksekse mola yeter, düşükse uyku vakti (engine/enerji.ts)
+  if (s.energy < 15) a.push({ id: "en15", level: "red", text: gunduz ? _t("Bitkinsin. Ağır iş yapamazsın; bir mola ver.") : _t("Bitkinsin. Ağır iş yapamazsın; uyuman gerek.") });
+  else if (s.energy < 30) a.push({ id: "en30", level: "amber", text: gunduz ? _t("Yorgunsun: çalışmanın verimi düşüyor. Kısa bir mola toparlar.") : _t("Yorgunsun: çalışmanın verimi düşüyor.") });
   if (s.satiety < 15) a.push({ id: "fd15", level: "red", text: _t("Çok açsın: aç uyursan kasların gelişmez. Çantandan bir şey ye.") });
   else if (s.satiety < 30) a.push({ id: "fd30", level: "amber", text: acik(s, "mutfak") ? _t("Acıktın. Pişmiş bir yemek uzun tok tutar; atıştırırsan çabuk acıkırsın.") : _t("Acıktın. Çantandan bir şey ye ya da pazardan al.") });
   // öğün vakti: bir kez hatırlatır (yediysen ya da tok isen susar)
@@ -118,7 +120,7 @@ export function statusBar(cfg: Config, s: GameState): string {
     const val = `${Math.round(v.value)}${v.key === "hp" || v.key === "mana" ? "/" + v.max : ""}`;
     return `<div class="gauge ${st}" title="${v.label}: ${val}"><span class="gi">${VITAL_ICONS[v.key]}</span>
       <div class="gw"><div class="gl"><span class="sr">${v.label}</span><b>${val}</b></div>
-      <div class="gb"><div class="gf" style="width:${(f * 100).toFixed(1)}%;background:${v.color}"></div></div></div></div>`;
+      <div class="gb"><div class="gf" style="width:${(f * 100).toFixed(1)}%;background:${v.color}"></div>${v.tavan !== undefined && v.tavan < v.max ? `<div class="gt" style="width:${(100 - v.tavan / v.max * 100).toFixed(1)}%"></div>` : ""}</div></div></div>`;
   }).join("");
   const al = alerts(cfg, s); const tn = timeNote(s); const ph = phase(s.minute);
   return _t`<header class="status">

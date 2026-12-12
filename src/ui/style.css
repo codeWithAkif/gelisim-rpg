@@ -248,6 +248,9 @@ h3 { font-size: 22px; }
 .gb { height: 8px; border: 1.2px solid var(--ink); border-radius: 5px 3px 5px 3px; background: rgba(255,255,255,.35); overflow: hidden; margin-top: 2px; }
 .gb.big { height: 14px; }
 .gf { height: 100%; transition: width .5s ease; }
+.gb { position: relative; }
+/* enerji tavanı: günün bu saatinde dolamayacağın kısım (engine/enerji.ts) */
+.gt { position: absolute; top: 0; right: 0; bottom: 0; background: repeating-linear-gradient(135deg, rgba(43,38,32,.28) 0 2px, transparent 2px 5px); border-left: 1.2px solid var(--ink); }
 .gauge.warn .gl b { color: #A35A12; }
 .gauge.low .gl b { color: var(--red); }
 .gauge.low .gi { animation: pulse 1.1s ease-in-out infinite; }

@@ -14,7 +14,8 @@ import { hasRelic } from "./relics";
 import { stake } from "./finance";
 import { tickPets } from "./pet";
 import { homeBed, nightly as estateNightly } from "./estate";
-import { aciktir } from "./yemek";
+import { aciktir, yor, ocakBurada } from "./yemek";
+import { molaKazanci } from "./enerji";
 
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 /** Konaklanabilecek yerler: kim misafir eder, ne ister, ne kadar dinlendirir. */
@@ -100,17 +101,20 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
 }
 
 /* ---------- dinlenmek ---------- */
+/** Konak, ev ya da ocak başı: mola daha hızlı dinlendirir. */
+export function iyiMolaYeri(s: GameState): boolean { const l = lodgingAt(s.location); return !!homeBed(s) || (!!l && !l.unlock(s)) || !!ocakBurada(s); }
 export interface RestResult { minutes: number; energy: number; satiety: number; mana: number }
 /** Bir süre oturup dinlenmek: enerji ve mana döner, ama zaman geçer ve acıkırsın. Konakta daha iyi dinlenirsin. */
 export function rest(cfg: Config, s: GameState, minutes: number): RestResult | { error: string } {
   if (s.journey) return { error: _t("Yoldayken dinlenemezsin") };
   if (s.session) return { error: _t("Çalışırken olmaz") };
   const m = Math.min(minutes, minutesLeft(s)); if (m < 10) return { error: _t("Gecenin sonu; artık uyuman lazım") };
-  const h = m / 60; const l = lodgingAt(s.location); const good = !!homeBed(s) || (!!l && !l.unlock(s));
+  const h = m / 60; const good = iyiMolaYeri(s);
   const e0 = s.energy, f0 = s.satiety, mana0 = s.mana;
-  s.energy = Math.min(100, s.energy + h * (good ? 14 : 10) * (s.satiety < 15 ? 0.5 : 1));
+  const kazanc = molaKazanci(s, m, good);   // tavana doğru hızla dolar (engine/enerji.ts)
   aciktir(s, h * 6);
   if (s.mana >= 0) s.mana = Math.min(maxMana(cfg, s), s.mana + maxMana(cfg, s) * 0.12 * h);
   s.minute = Math.min(DAY_MINUTES, s.minute + m);
+  yor(s, -kazanc);
   return { minutes: m, energy: s.energy - e0, satiety: s.satiety - f0, mana: s.mana - mana0 };
 }
