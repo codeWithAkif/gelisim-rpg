@@ -49,7 +49,6 @@ import { RELICS } from "../content/relics";
 import { AHITLER, AHIT_IZ } from "../content/ahitler";
 import { ahitBulundu, ahitTamam, ahitSayac } from "../engine/ahit";
 import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
-import { onuncuAcik } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
 import { COLLECTIBLES, COLL_KIND_NAMES, type CollKind } from "../content/explore";
@@ -60,7 +59,11 @@ import { NPC_PLACE, SHOP_PLACE, PLACES } from "../content/map";
 
 export interface UiState { lastResult?: { title: string; gains: GainReport; note?: string; at: number }; sel?: string; showDone?: boolean; page?: number; invTab?: InvTab; dovmeYer?: string; bagPage?: "envanter" | "techizat" | "elisi" | "pazar" | "mutfak"; tezgah?: string; jobTab?: "acik" | "biten" | "sonraki"; jobSet?: string; bodyTab?: string; diyarTab?: string;
   /** Defterdeki deney: seçilen işaretler, biçim ve son sonuç. */
-  exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } } }
+  exp?: { els: string[]; form?: string; yaz?: string; cevri?: string; last?: { kind: string; text: string } };
+  /** Büyüler sayfasında yalnız gösterilen grup (madde kimliği, "birlesik" ya da "kadim"); boşsa hepsi. */
+  buyuGrup?: string;
+  /** Büyüler sayfasının alt sekmesi: buyu, deney, cevre, isaret, bilmece. */
+  buyuSekme?: string }
 
 const fmt = (v: number) => (Math.abs(v) < 0.01 ? v.toFixed(3) : Math.abs(v) < 0.1 ? v.toFixed(2) : v.toFixed(1));
 const catColor = (cfg: Config, id?: string) => cfg.cat.get(id ?? "")?.color ?? "var(--pencil)";
@@ -173,9 +176,23 @@ function onuncuSatir(cfg: Config, s: GameState): string {
   else ic = `<p class="hand" style="margin:0">${esc(_t`Ardıçtepe'de Karakoncolos. Bildiğin zayıf noktaları: ${zayif}/${IRBIS_IZ.length}.`)}</p>${(s.journal.irbis ?? []).map(id => `<p class="tiny" style="margin:0">· ${esc(IRBIS_IPUCU[IRBIS_IZ.indexOf(id as typeof IRBIS_IZ[number])] ?? "")}</p>`).join("")}`;
   return `<div class="page-sheet" style="border-left-color:#3A5E7A"><div class="ttl">${esc(_t("10. Ahd"))} · <span class="tiny">${esc(cfg.spell.get("yavrular")?.name ?? "")}</span></div>${ic}</div>`;
 }
+/** Gözlemler: zayıf noktaların listesi; bulunmayanlar için ne gerektiği, altta da eksik yeteneği neyin geliştirdiği. */
+function zayifListe(cfg: Config, s: GameState, def: string, seen: string[]): string {
+  const nereden = (a: string) => cfg.data.activities.filter(x => x.gains.some(g => g.attribute === a)).sort((x, y) => (y.gains.find(g => g.attribute === a)!.w) - (x.gains.find(g => g.attribute === a)!.w)).slice(0, 3).map(x => x.name);
+  const eksikler = new Set<string>();
+  const rows = ENEMIES[def].weakPoints.map(w => {
+    if (seen.includes(w.id)) return `<li class="zayif-ok">✓ ${esc(w.name)}</li>`;
+    const eksik = Object.entries(w.need).filter(([a, v]) => (s.attrs[a]?.level ?? 0) < v);
+    if (!eksik.length) return _t`<li class="zayif-hazir">? <b>Bilgin yetiyor:</b> savaşta ona "Gözle" de, deftere işlensin.</li>`;
+    eksik.forEach(([a]) => eksikler.add(a));
+    return `<li class="muted">? ${eksik.map(([a, v]) => _t`${cfg.attr.get(a)?.name ?? a} ${v} (sende ${Math.floor(s.attrs[a]?.level ?? 0)})`).join(" · ")}</li>`;
+  }).join("");
+  const gelis = [...eksikler].filter(a => nereden(a).length).map(a => `<li><b>${esc(cfg.attr.get(a)?.name ?? a)}:</b> ${esc(nereden(a).join(", "))}</li>`).join("");
+  return `<ul class="zayif-liste tiny">${rows}</ul>${gelis ? _t`<p class="tiny" style="margin:4px 0 0">Neyle gelişir:</p><ul class="zayif-liste tiny">${gelis}</ul>` : ""}`;
+}
 function ahitlerPage(cfg: Config, s: GameState): string {
   const say = ahitSayac(s);
-  const satir = AHITLER.filter(a => (!a.bosSayfa || ahitBulundu(s, a)) && (!a.kendi || onuncuAcik(s))).map(a => {
+  const satir = AHITLER.filter(a => (!a.bosSayfa || ahitBulundu(s, a)) && (!a.kendi || ahitBulundu(s, a))).map(a => {   // 10. Ahd sürprizi: satır ahit alınınca (eşya elde) görünür
     if (a.kendi) return onuncuSatir(cfg, s);
     const ver = kefaretEsya(s);
     if (ver === a.nisan) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand muted tiny" style="margin:0">${esc(_t("Kefaret: bir yavru için sözünü son kez tuttu ve sustu."))}</p><p class="tiny muted" style="margin:0">${esc(KEFARET_VEDA[a.nisan]?.[1] ?? "")}</p></div>`;
@@ -194,9 +211,19 @@ function ahitlerPage(cfg: Config, s: GameState): string {
 export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = {}): string {
   const rep = Math.floor(repOf(s, s.region, "taninirlik"));
   const region = s.region ?? "taspinar";
-  const people = NPCS.filter(n => tanidikDurum(s, n, rep, region) !== "gizli").map(n => {
-    const known = tanidikDurum(s, n, rep, region) === "tanidik";
-    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? _t` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
+  // tanıdıklar mekâna göre: önce bulunduğun bölge, sonra öbürleri; her kişinin altında durduğu yer
+  const kisi = (n: (typeof NPCS)[number]) => {
+    const known = tanidikDurum(s, n, rep, region) === "tanidik"; const yer = place(NPC_PLACE[n.id] ?? "");
+    return `<div class="person">${personPic(n, 46, known)}<div><div class="nm">${known ? esc(n.name) : "?"}${known && dostluk(s, n.id) > 0 ? _t` <span class="muted tiny" title="Dostluk">${dostRozet(s, n.id)}</span>` : ""}</div><div class="rl">${known ? esc(n.role) : _t("Henüz tanışmadın")}</div>${known && yer ? `<div class="rl tiny yer-adi">⌖ ${esc(yer.name)}</div>` : ""}${known && tepki(s, n.id) ? `<div class="rl muted tiny">${esc(TEPKI_METIN[tepki(s, n.id)!])}</div>` : ""}</div></div>`;
+  };
+  const gorunen = NPCS.filter(n => tanidikDurum(s, n, rep, region) !== "gizli");
+  const bolgeOf = (n: (typeof NPCS)[number]) => place(NPC_PLACE[n.id] ?? "")?.region ?? (n as { region?: string }).region ?? "taspinar";
+  const bolgeler = [region, ...Object.keys(REGION_NAMES).filter(r => r !== region)];
+  const people = bolgeler.map(r => { const list = gorunen.filter(n => bolgeOf(n) === r);
+    if (!list.length) return "";
+    // aynı bölgede yere göre sırala: aynı yerdekiler yan yana
+    list.sort((a, b) => (PLACES.findIndex(p => p.id === NPC_PLACE[a.id]) - PLACES.findIndex(p => p.id === NPC_PLACE[b.id])));
+    return `<h3 class="bolge-bas">${esc(REGION_NAMES[r as keyof typeof REGION_NAMES] ?? r)} <span class="tiny muted">${list.length}</span>${r === region ? ` <span class="tiny blue">${_t("buradasın")}</span>` : ""}</h3><div class="people">${list.map(kisi).join("")}</div>`;
   }).join("");
   const sawWolf = s.journal.kurt !== undefined || s.quests.kurt;
   const wolfMarks = (s.journal.kurt ?? []).map(id => ENEMIES.kurt.weakPoints.find(w => w.id === id)!).filter(Boolean);
@@ -211,7 +238,7 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
       <p class="hand blue">${esc(s.name)} · tanınırlık ${rep} · güven ${Math.floor(repOf(s, s.region, "guven"))}</p>
     </section>` },
     { title: _t("Görevler"), ic: "gorev", html: gorevlerPage(cfg, s, ui) },
-    { title: _t("Tanıdıklar"), ic: "tanidik", html: _t`<section class="sec"><h2>Tanıdıklar</h2><div class="people">${people}</div></section>
+    { title: _t("Tanıdıklar"), ic: "tanidik", html: _t`<section class="sec"><h2>Tanıdıklar</h2>${people}</section>
 </section>` },
     ...(s.pet || homePets(s).length ? [{ title: _t("Evcil"), ic: "evcil", html: petPage(cfg, s) }] : []),
     ...(acik(s, "kesif") || Object.keys(s.collection ?? {}).length ? [{ title: _t("Koleksiyon"), ic: "koleksiyon", html: collectionSection(s) }] : []),
@@ -225,12 +252,14 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
       ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
-      <p style="margin:0;font-size:14px" class="muted">İnsanın zayıf noktalarını anatomi bilgisi açar: resim dersi ve şifacıların dersi işe yarar.</p></div>` : "";
-  if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), ic: "gozlem", html: _t`<section class="sec"><h2>Gözlemler</h2>${humanCard}
+      ${zayifListe(cfg, s, "haydut", s.journal.insan ?? [])}</div>` : "";
+  if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), ic: "gozlem", html: _t`<section class="sec"><h2>Gözlemler</h2>
+      <p class="muted tiny" style="margin:0">Savaşta bir düşmana dokunup "Gözle" dersen bir turunu harcar; bilgin yetiyorsa zayıf noktası buraya işlenir. Bulduğun noktaya nişan alınca kritik şansın artar.</p>${humanCard}
       <div class="card"><div class="entry-head"><span class="entry-title">Kurt</span><span class="entry-meta">${wolfMarks.length}/${ENEMIES.kurt.weakPoints.length} zayıf nokta</span></div>
       ${wolfMarks.length === ENEMIES.kurt.weakPoints.length && artUrl("dusman_kurt_anatomi")
         ? _t`<img class="anatomy" src="${artUrl("dusman_kurt_anatomi")}" alt="Kurt anatomisi"><p class="hand blue" style="margin:0">Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.</p>`
         : wolfSketch({ detail: analiz, marks: wolfMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
+      ${zayifListe(cfg, s, "kurt", s.journal.kurt ?? [])}
       <p style="margin:0;font-size:14px" class="muted">${analiz < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; hayvanın yapısını görmeye başladın.")}</p></div></section>` });
   const parts = PARTNERS.filter(p => stake(s, p.id) > 0);
   if (parts.length || (s.ledger ?? []).length) pages.push({ title: _t("Hesap"), ic: "hesap", html: _t`<section class="sec"><h2>Hesap defteri</h2>
@@ -713,25 +742,36 @@ function gelisimHtml(s: GameState, id: string): string {
   const puan = buyuPuan(s, id), sv = svOf(puan), yet = yetenekler(id);
   const sonraki = sv < SV_MAX ? ESIK[sv] : 0; const oran = sv >= SV_MAX ? 1 : (puan - ESIK[sv - 1]) / (ESIK[sv] - ESIK[sv - 1]);
   const satir = yet.map((y, i) => _t`<li class="${sv >= i + 2 ? "" : "muted"}"><b>Sv${i + 2}</b> ${esc(y.ad)}: ${esc(y.not)}</li>`).join("");
-  return _t`<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? _t("en üst") : `${puan}/${sonraki}`}</span></div><ul class="gel-list tiny">${satir}</ul></div>`;
+  return _t`<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? _t("en üst") : `${puan}/${sonraki}`}</span></div><details class="gel-det"><summary class="tiny">${_t("Seviyeler")}</summary><ul class="gel-list tiny">${satir}</ul></details></div>`;
 }
+/** Büyünün defterdeki grubu: tek maddeli olanlar maddesine, birden çok maddeli olanlar "birleşik"e, dizisi olmayanlar "kadim"e. */
+function buyuGrubu(id: string): string { const q = spellSequence(id); return !q ? "kadim" : q.els.length === 1 ? q.els[0] : "birlesik"; }
 function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
   const opts = spellOptions(cfg, { ...s, mana: 999 } as GameState);
-  const rows = opts.map(o => { const q = spellSequence(o.spell.id); const kadim = q ? [] : spellRunes(cfg, o.spell.sources.map(x => x.id));
+  const satir = (o: (typeof opts)[number]) => { const q = spellSequence(o.spell.id); const kadim = q ? [] : spellRunes(cfg, o.spell.sources.map(x => x.id));
     const dizi = q ? seqHtml(q.els, q.form) : kadim.length ? _t`<span class="spell-seq">${kadim.map(id => `${runeSvg(id)}<span class="tiny">${esc(RUNES[id]?.name ?? id)}</span>`).join(`<span class="sep">·</span>`)}</span><span class="tiny muted">Kadim büyü: biçimi yok, işareti tek başına çizilir.</span>` : _t`<span class="tiny muted">Kadim eşyayla gelir; işaretini eşya bilir.</span>`;
-    return `<div class="entry spell-entry"><canvas class="buyu-resim" data-spell="${esc(o.spell.id)}" data-size="56" width="56" height="56" aria-hidden="true"></canvas><div class="spell-body"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
-    ${dizi}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}</div></div>`; }).join("");
+    const madde = q && q.els.length > 1 ? matterOf(q.els).matter?.name : undefined;
+    return `<div class="entry spell-entry"><canvas class="buyu-resim" data-spell="${esc(o.spell.id)}" data-size="56" width="56" height="56" aria-hidden="true"></canvas><div class="spell-body"><div class="entry-head"><span class="entry-title" style="font-size:20px">${esc(o.spell.name)}</span><span class="entry-meta">${madde ? `${esc(madde)} · ` : ""}mana ${o.spell.manaCost ?? 0}${o.ok ? "" : ` · ${esc(o.reason ?? "")}`}</span></div>
+    ${dizi}<div class="tiny muted">${esc(o.spell.effect ?? "")}</div>${o.ok ? gelisimHtml(s, o.spell.id) : ""}</div></div>`; };
+  // gruplar: maddeler config sırasıyla, sonra birleşikler, en sonda kadimler
+  const sira = [...cfg.data.elements.map(e => e.id), "birlesik", "kadim"];
+  const gruplar = sira.map(g => ({ g, list: opts.filter(o => buyuGrubu(o.spell.id) === g) })).filter(x => x.list.length);
+  const grupAdi = (g: string) => g === "kadim" ? _t("Kadim büyüler") : g === "birlesik" ? _t("Birleşik büyüler") : _t`${cfg.data.elements.find(e => e.id === g)?.name ?? g} büyüleri`;
+  const grupKisa = (g: string) => g === "kadim" ? _t("Kadim") : g === "birlesik" ? _t("Birleşik") : cfg.data.elements.find(e => e.id === g)?.name ?? g;
+  const grupNot = (g: string) => g === "kadim" ? _t("Kadim eşyalardan gelir; biçimi yoktur.") : g === "birlesik" ? _t("İki ya da üç maddenin işareti birlikte çizilir.") : "";
+  const grupRenk = (g: string) => cfg.data.elements.find(e => e.id === g)?.color ?? (g === "kadim" ? "var(--red)" : "var(--blue)");
+  const grupSimge = (g: string) => g === "kadim" ? `<span class="buyu-grup-ic">✦</span>` : g === "birlesik" ? `<span class="buyu-grup-ic">⧉</span>` : runeSvg(g, 22);
+  const secili = gruplar.some(x => x.g === ui.buyuGrup) ? ui.buyuGrup : undefined;
+  const filtre = gruplar.length > 1 ? `<div class="chips buyu-filtre"><button class="chip ${secili ? "" : "on"}" data-act="buyu-grup" data-id="">${_t("Hepsi")} ${opts.length}</button>${gruplar.map(x => `<button class="chip ${secili === x.g ? "on" : ""}" data-act="buyu-grup" data-id="${x.g}" style="--g:${grupRenk(x.g)}">${grupSimge(x.g)} ${esc(grupKisa(x.g))} <span class="tiny">${x.list.length}</span></button>`).join("")}</div>` : "";
+  const rows = gruplar.filter(x => !secili || x.g === secili).map(x => `<div class="buyu-grup" style="--g:${grupRenk(x.g)}"><div class="buyu-grup-bas">${grupSimge(x.g)}<span class="hand">${esc(grupAdi(x.g))}</span><span class="tiny muted">${x.list.length}</span></div>${grupNot(x.g) ? `<p class="tiny muted" style="margin:0 0 2px">${esc(grupNot(x.g))}</p>` : ""}${x.list.map(satir).join("")}</div>`).join("");
   const total = cellCount(); const found = opts.filter(o => spellSequence(o.spell.id)).length;
   const e = ui.exp ?? { els: [] };
   const elChips = s.knownElements.map(id => `<button class="chip ${e.els.includes(id) ? "on" : ""}" data-act="exp-el" data-id="${id}">${runeSvg(id, 20)} ${esc(RUNES[id]?.name ?? id)}</button>`).join("");
   const formChips = FORMS.map(f => `<button class="chip ${e.form === f.id ? "on" : ""}" data-act="exp-form" data-id="${f.id}">${runeSvg("f_" + f.id, 20)} ${esc(f.name)}</button>`).join("");
-  return _t`<section class="sec"><h2>Büyüler</h2>
+  const buyuHtml = _t`<section class="sec"><h2>Büyüler</h2>
     <p class="muted tiny" style="margin:0">Savaşta "Büyü çiz" ile maddenin işaretlerini, en sonda biçimin işaretini çizersin. Savaşta dizi görünmez: aklında tut.
-    Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${rows || _t`<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>
-    ${kaynakHtml(s)}
-    ${isaretHtml(s)}
-    ${riddlesHtml(s)}
-    <section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Her deneme ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
+    Bildiğin ${found} büyü; annenin hesabına göre ${total} büyü var.</p>${filtre}${rows || _t`<p class="hand blue" style="margin:0">Henüz bir büyü bilmiyorsun.</p>`}</section>`;
+  const deneyHtml = _t`<section class="sec"><h2>Deney</h2><p class="muted tiny" style="margin:0">Bir ya da birkaç işaret seç, sonra bir biçim. Her deneme ${EXPERIMENT.mana} mana ve ${EXPERIMENT.minutes} dakika ister.
       Doğru dizi hemen tutmaz: her deneme büyünün kavrayış bedelinden ~${deneyKazanc(s)} öder (analiz ve odak arttırır); bedel dolunca deftere yazılır.
       O büyünün rün işaretini okuduysan bedel üçte bire iner. Uymayan dizi söner ve nedenini söyler; birbirini iten işaretler elinde patlar.</p>
       ${yarimHtml(cfg, s)}
@@ -740,6 +780,16 @@ function spellsPage(cfg: Config, s: GameState, ui: UiState): string {
       <h3>Madde</h3><div class="chips">${elChips}</div><h3>Biçim</h3><div class="chips">${formChips}</div>
       <div class="row" style="margin-top:6px"><button class="btn primary" data-act="exp-try" ${e.els.length && e.form ? "" : "disabled"}>Dene · mana ${Math.floor(s.mana)}</button></div>
       ${e.last ? `<p class="${e.last.kind === "yeni" || e.last.kind === "ilerledi" ? "hand blue" : e.last.kind === "patladi" ? "red" : ""}" style="margin:4px 0 0">${esc(e.last.text)}</p>` : ""}</section>`;
+  // alt sekmeler: büyülerim, deney, çevre, işaretler, bilmeceler; içi boş olan görünmez
+  const cevre = kaynakHtml(s), isaret = isaretHtml(s), bilmece = riddlesHtml(s);
+  const yarim = Object.keys(s.deney ?? {}).filter(id => !(s.spellbook ?? []).includes(id)).length;
+  const sekmeler: [string, string, string][] = [["buyu", _t("Büyülerim"), String(opts.length)], ["deney", _t("Deney"), yarim ? String(yarim) : ""],
+    ...(cevre ? [["cevre", _t("Çevre"), ""] as [string, string, string]] : []),
+    ...(isaret ? [["isaret", _t("İşaretler"), `${okunanSayi(s)}/${ISARETLER.length}`] as [string, string, string]] : []),
+    ...(bilmece ? [["bilmece", _t("Bilmeceler"), `${MOTHER_PAGES.filter(p => pageFound(s, p.id) && pageSolved(s, p)).length}/${MOTHER_PAGES.length}`] as [string, string, string]] : [])];
+  const sek = sekmeler.some(x => x[0] === ui.buyuSekme) ? ui.buyuSekme! : "buyu";
+  const seg = `<div class="seg buyu-seg" role="tablist">${sekmeler.map(([id, ad, n]) => `<button role="tab" class="${sek === id ? "on" : ""}" data-act="buyu-sekme" data-id="${id}" aria-selected="${sek === id}">${esc(ad)}${n ? ` <span class="tiny">${n}</span>` : ""}</button>`).join("")}</div>`;
+  return seg + (sek === "deney" ? deneyHtml : sek === "cevre" ? cevre : sek === "isaret" ? isaret : sek === "bilmece" ? bilmece : buyuHtml);
 }
 
 /** Yarım kalan deneyler: hangi dizide ne kadar kavrayış birikti. */

@@ -119,6 +119,8 @@ h3 { font-size: 22px; }
 .person svg { flex: none; }
 .person .nm { font-family: var(--f-hand); font-size: 21px; font-weight: 700; line-height: 1; }
 .person .rl { font-size: 13px; color: var(--ink-soft); }
+.person .yer-adi { color: var(--blue); }
+.bolge-bas { margin: 14px 0 6px; border-bottom: 1px dashed var(--pencil); padding-bottom: 2px; }
 
 /* vücut */
 .body-wrap { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; }
@@ -926,6 +928,19 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .gel-bar { flex: 1; height: 8px; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; }
 .gel-bar i { display: block; height: 100%; background: var(--blue); }
 .gel-list { margin: 4px 0 0; padding-left: 16px; }
+.gel-det summary { cursor: pointer; color: var(--ink-soft); list-style: none; display: inline-block; margin-top: 2px; }
+.gel-det summary::before { content: "▸ "; }
+.gel-det[open] summary::before { content: "▾ "; }
+/* Büyüler sayfası: madde, birleşik ve kadim grupları (renk --g maddenin rengi) */
+.buyu-filtre { margin: 8px 0 2px; }
+.buyu-filtre .chip { display: inline-flex; align-items: center; gap: 3px; }
+.buyu-filtre .chip.on { background: color-mix(in srgb, var(--g, var(--ink)) 16%, transparent); border-color: var(--g, var(--ink)); color: var(--ink); }
+.buyu-filtre .chip svg { width: 16px; height: 16px; }
+.buyu-grup { margin-top: 12px; padding-left: 10px; border-left: 3px solid color-mix(in srgb, var(--g) 70%, transparent); }
+.buyu-grup-bas { display: flex; align-items: center; gap: 6px; margin-bottom: 2px; }
+.buyu-grup-bas .hand { font-size: 22px; color: var(--g); }
+.buyu-grup-bas svg { width: 22px; height: 22px; }
+.buyu-grup-ic { font-size: 18px; color: var(--g); width: 22px; text-align: center; }
 
 .dv-wrap { position: relative; width: 240px; aspect-ratio: 360 / 861; margin: 8px auto; }
 .dv-body { display: block; width: 100%; height: 100%; object-fit: contain; user-select: none; }
@@ -1081,3 +1096,8 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .ilan-tahta .here-act:nth-child(odd) { transform: rotate(-.8deg); }
 .ilan-tahta .here-act:nth-child(even) { transform: rotate(.7deg); }
 .ilan-tahta .here-act::before { content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--red); box-shadow: 0 1px 0 rgba(0,0,0,.3); }
+
+/* Gözlemler: zayıf nokta listesi */
+.zayif-liste { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.zayif-liste .zayif-ok { color: var(--green, #3D6B35); }
+.zayif-liste .zayif-hazir { color: var(--blue); }
