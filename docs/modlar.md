@@ -463,3 +463,9 @@ Hedef: sopayla isabet ~%40–50, kurt yapışınca ~%70–80; kurt canı yarıya
 - **Küçük oyunların payı** (`timing.ts`): kaçış oyunu isabeti en çok 30 puan düşürür, hasarı ×0,6'ya indirir; kesik oyunu isabeti en çok 25 puan artırır, hasarı ×1,15; seri koruması üçüncü kusursuz hamleyi kesinleştirir. Kusursuz kesik (≥ 0,95) kurdu sindirir: %10 erken kaçar (`KACIS.kesik`). Zayıf noktadan geçen kesik ya da burna nişan bir tur sersemletir.
 - Barikatta ısırık aralığı 1,8 sn (`KURT_ISIRIK`).
 - Ölçüm (Fırının kapısı, gece, 2 kurt, meşale atılmış, 300 savaş; kazanma / kazanınca kalan can): değnek oyunsuz %14 / %28, orta %27 / %37, iyi %54 / %42; bıçak orta %49; balta orta %65; dedenin kılıcı orta %75; bıçak + kalkan orta %70; değnek + deri takım orta %66; kılıç + zincir zırh orta %94.
+
+## Yer düzeni: köşeler (0.1.259)
+Bir yerdeki işler alt alta dizilmez (oyuncu isteği). `engine/yer-duzeni.ts` `yerDuzeni` işleri ikiye ayırır:
+- **Ana liste:** o yerdeki görevler, teslimler, arama, mola, kamp, harabe, av, nöbet, baskın, ölçer, annenin sayfaları; konaklanacak yer yoksa "Dinlen ya da kamp kur".
+- **Köşeler** (`content/yer-kose.ts`): Konaklama (ev kur, konakla, belge), Ocak (pişir, tarif, zengin sofra), Pazar (pazar, at, yavru, kervan, ortaklık), İlan tahtası (adam tut), Örs (usta işi), İşaretler (rün oku), Çalışma (dersler, başka çalışmalar).
+Köşenin sahibi o yerde duran kişiyse (Muhtar Esme, Hancı Yaren, Muhtar Gülbahar, Fırıncı Fadime, Aşçı Gülizar, Demirci Kemal, Tüccar Selim) köşe konuşma olarak açılır: resmi, sözü, seçenekleri. Sahibi yoksa nesne olarak açılır; ilan tahtasında işler iğnelenmiş kâğıtlardır. Köşeler haritada pinin üstünde yay çizen işaretlerdir; dokununca aynı köşe açılır. Bütün bölgeler aynı kural (test: `tests/yer-duzeni.test.ts`, her yerde hiçbir iş kaybolmaz).

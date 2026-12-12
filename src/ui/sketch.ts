@@ -202,6 +202,17 @@ export const DEFTER_ICONS: Record<string, string> = {
   notlar: segSvg(`<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 11h7M9 14h7M9 17h4"/>`),   // not kâğıdı
 };
 
+/** Yerin köşeleri (engine/yer-duzeni.ts): yer kartında ve haritada aynı simge. */
+export const KOSE_ICONS: Record<string, string> = {
+  konak: segSvg(`<path d="M3.5 11 12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/><path d="M15.5 6v-2h2v3.6"/>`),   // ev
+  ocak: segSvg(`<path d="M5 12h14v4c0 2.2-1.8 4-4 4H9c-2.2 0-4-1.8-4-4z" fill="currentColor" fill-opacity=".12"/><path d="M3.5 12h17"/><path d="M9.5 9c-.8-1.2.8-2.2 0-4M14 9c-.8-1.2.8-2.2 0-4"/>`),   // tencere
+  pazar: SEG_ICONS.pazar,
+  ilan: segSvg(`<path d="M4 4.5h16v11H4z"/><path d="M8 15.5v5M16 15.5v5"/><path d="M6.5 7h4.5v5.5H6.5zM13 7h4.5v3.5H13z" fill="currentColor" fill-opacity=".15"/><circle cx="8.7" cy="7" r=".6" fill="currentColor"/><circle cx="15.2" cy="7" r=".6" fill="currentColor"/>`),   // ilan tahtası
+  usta: segSvg(`<path d="M4 8.5h12c0 2.5 2 3.5 4.5 3.5v1.5H8c-2.2 0-4-1.8-4-4z" fill="currentColor" fill-opacity=".12"/><path d="M9 13.5v3h-2.5v3h11v-3H15v-3"/>`),   // örs
+  isaret: segSvg(`<path d="M7 20.5V8c0-2.5 2.2-4.5 5-4.5s5 2 5 4.5v12.5z"/><path d="M12 7v9M9.5 9.5l2.5 2 2.5-2M10 14l2 2"/><path d="M4.5 20.5h15"/>`),   // rün taşı
+  calisma: segSvg(`<circle cx="14.5" cy="4.5" r="2"/><path d="M8 9.5l4-2 3 3-2 4 3 3v3M13 14.5l-4 1-2 4M15 10.5l3.5 1.5"/>`),   // koşan
+};
+
 /** Eşya resimleri: suluboya dolgu + titrek mürekkep hat. */
 export function itemIcon(id: string, size = 44): string {
   const P = (pts: [number, number][], fill: string, seed: number, close = true, extra = "") =>
