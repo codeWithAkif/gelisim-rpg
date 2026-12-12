@@ -99,3 +99,10 @@ test("gece uykuyu hatırlatır: 22:00 hatırlatma, 23:30'dan sonra sıradaki ad�
   expect(uykuVakti(saatte(21))).toBe(0); expect(uykuVakti(saatte(22.5))).toBe(1); expect(uykuVakti(saatte(24))).toBe(2);
   const s = saatte(24); s.energy = 40; expect(nextStep(s)!.act).toBe("sleep");
 });
+
+test("ağır iş: kazancı bedenden gelen işler; büyü çalışmaları ağır iş değil", async () => {
+  const { agirMi } = await import("../src/engine/agir-is");
+  const act = (id: string) => cfg.data.activities.find(a => a.id === id)!;
+  for (const id of ["kosu", "odun", "yuzme", "kilic_idman", "demirci"]) expect(agirMi(cfg, act(id)), id).toBe(true);
+  for (const id of ["calisma_ates", "calisma_su", "calisma_toprak", "calisma_hava", "calisma_simsek", "meditasyon"]) expect(agirMi(cfg, act(id)), id).toBe(false);
+});
