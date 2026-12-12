@@ -1,6 +1,7 @@
 // Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler.
 // Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart seçer, şimşeği zamanlar.
 // Nöbetten önce: rekor. Kırıntı, yükseltmeler ve kartlar yalnız o nöbet içindir; kalıcı güçlenme yok.
+import { etkiHudBagla } from "./etki-hud";
 import { _t } from "../i18n";
 import { nobetDugumler, nobetBagKur, nobetBagDenetle } from "../engine/nobet";
 import { cevreAcik, bagSiniri, CINS, kalan, bagDokun, isiYonu } from "../engine/bag";
@@ -78,7 +79,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     <div class="nb-bar"><div class="nb-page" title="Defter sayfası"><div class="gf" id="nbPage"></div></div><span class="nb-ok" id="nbOk"></span><span class="nb-coins" id="nbCoins"></span></div>
     <div class="nb-build" id="nbBuild" hidden></div><div class="nb-ups" id="nbUps"></div><div class="nb-card" id="nbCard" hidden></div><div class="nb-card" id="nbPause" hidden></div>`;
   document.body.appendChild(el);
-  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!;
+  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!; etkiHudBagla(stage)([]);   // nöbette kahramanın üstünde etki yok; kutu dört sahnede aynı yerde durur
   const ups = el.querySelector<HTMLElement>("#nbUps")!; const cardEl = el.querySelector<HTMLElement>("#nbCard")!; const pauseEl = el.querySelector<HTMLElement>("#nbPause")!;
   let scale = 4, ox = 0, oy = 0, speed = 1, paused = false, frozen = false;   // frozen: büyü çizilirken ve avuçtayken zaman durur
   const layout = () => {
@@ -500,7 +501,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(elY()), X(f.x), Y(f.y), buyuRenk(f.id, f.kind), f.kind === "ates", now, scale * 1.8, f.dur * 1000 / speed, f.guclu);
       if (f.k === "hit") { if (f.crit || pops.length < 18) pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik ") : ""}${f.dmg}`, color: f.crit ? C("--red") : C("--ink") }); }
       if (f.k === "die") { pops.push({ x: f.x, y: f.y - 3, t: now, text: `+${f.coins} ◉`, color: "#B07A1E", big: f.boss }); if (speed === 1 || f.boss) sfx(f.boss ? "win" : "coin"); }
-      if (f.k === "hurt") { if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
+      if (f.k === "hurt") { pops.push({ x: TOWER.x, y: TOWER.y - guverte() - 8, t: now, text: `−${f.dmg}`, color: C("--red") }); if (f.x !== undefined && f.y !== undefined) vurus.push({ x: f.x, y: f.y, t: now }); shake = Math.max(shake, 4); flash = 0.7; if (speed === 1) sfx("hurt"); buzz("light"); }
       if (f.k === "zap") {
         const pts = f.pts.map(([x, y]) => [X(x), Y(y)] as [number, number]); const seed = (now | 0) % 9973;
         for (const c of chain(pts, seed)) { bolts.push({ b: c.bolt, t0: now, delay: c.delay, dur: 380 }); impacts.push(impact(pts[0][0], pts[0][1], 0, 1, now)); }

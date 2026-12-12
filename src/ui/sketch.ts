@@ -184,6 +184,24 @@ export const SEG_ICONS: Record<string, string> = {
   pazar: segSvg(`<path d="M3.5 9 5 4h14l1.5 5"/><path d="M3.5 9c0 1.3 1.1 2 2.2 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.1-.7 2.1-2c0 1.3 1 2 2.1 2s2.2-.7 2.2-2"/><path d="M5.5 11v9h13v-9M5.5 15.5h13"/><path d="M9 4l-1 5M15 4l1 5"/>`),
 };
 
+/** Defter sayfa sekmelerinin simgeleri: aynı ince mürekkep hat. */
+export const DEFTER_ICONS: Record<string, string> = {
+  hikaye: segSvg(`<path d="M5 4h11.5a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2z"/><path d="M5 18a2 2 0 0 1 2-2h11.5M9 8h6M9 11h4"/>`),   // kapalı kitap
+  gorev: segSvg(`<path d="M7 3.5h10v17H7z"/><path d="M9.5 8l1.2 1.2L13 7M9.5 12.5l1.2 1.2L13 11.5M15 8.2h0M9.5 17h5"/>`),   // işaretli liste
+  tanidik: segSvg(`<circle cx="9" cy="8" r="3"/><path d="M3.5 19.5c.5-3.5 2.7-5.5 5.5-5.5s5 2 5.5 5.5"/><circle cx="16.5" cy="9" r="2.3"/><path d="M15.5 14c2.5 0 4.5 1.8 5 5"/>`),   // iki kişi
+  evcil: segSvg(`<circle cx="7" cy="9" r="1.8"/><circle cx="11" cy="6.5" r="1.8"/><circle cx="15.5" cy="7.5" r="1.8"/><circle cx="18" cy="11.5" r="1.6"/><path d="M8 17c0-3 2.5-5.5 5-5.5s4.5 2 4 4.5c-.3 2-2.5 2.5-4.5 2-1.5-.3-2.5.8-3.5.5S8 18 8 17z" fill="currentColor" fill-opacity=".12"/>`),   // pati
+  koleksiyon: segSvg(`<path d="M4 9.5h16v10H4z"/><path d="M4 9.5 6 5h12l2 4.5M9.5 13h5"/>`),   // kutu
+  annem: segSvg(`<path d="M12 20.5c-3-3-8-5-8-10a4 4 0 0 1 8-1.5 4 4 0 0 1 8 1.5c0 5-5 7-8 10z" fill="currentColor" fill-opacity=".12"/>`),   // kalp
+  buyu: segSvg(`<path d="M12 3c-1 3-3 4.5-3 8.5a3 3 0 0 0 6 0c0-1.7-1-3-1-4.5 1.5 1 3 3 3 6a5 5 0 0 1-10 0c0-4 3-6 5-10z" fill="currentColor" fill-opacity=".12"/>`),   // alev
+  dovme: segSvg(`<path d="M12 3.5l2.2 5.2 5.3.6-4 3.6 1.2 5.6L12 15.6l-4.7 2.9 1.2-5.6-4-3.6 5.3-.6z"/>`),   // yıldız işaret
+  kenar: segSvg(`<path d="M15.5 4.5l4 4L9 19l-5 1 1-5z"/><path d="M13.5 6.5l4 4"/>`),   // kalem
+  kadim: segSvg(`<path d="M5 20.5h14M7 20.5V10M17 20.5V10M12 20.5V10M4 10h16L12 4z"/>`),   // eski tapınak
+  ahit: segSvg(`<path d="M6 4h12v16H6z"/><circle cx="12" cy="11" r="3.2"/><path d="M10.5 14l-1 4 2.5-1.3 2.5 1.3-1-4"/>`),   // mühürlü belge
+  gozlem: segSvg(`<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3" fill="currentColor" fill-opacity=".2"/>`),   // göz
+  hesap: segSvg(`<path d="M5 3.5h14v17H5z"/><path d="M8 7.5h8M8 11h2M12 11h2M16 11h0M8 14.5h2M12 14.5h2M8 18h8"/>`),   // hesap tahtası
+  notlar: segSvg(`<path d="M6 3.5h9l4 4v13H6z"/><path d="M15 3.5v4h4M9 11h7M9 14h7M9 17h4"/>`),   // not kâğıdı
+};
+
 /** Eşya resimleri: suluboya dolgu + titrek mürekkep hat. */
 export function itemIcon(id: string, size = 44): string {
   const P = (pts: [number, number][], fill: string, seed: number, close = true, extra = "") =>

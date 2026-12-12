@@ -1035,3 +1035,18 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 /* sekme simgeleri (Çanta: Envanter, Teçhizat, El işi, Mutfak, Pazar) */
 .seg button:has(.seg-ic) { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px 4px 9px; }
 .seg .seg-ic { width: 20px; height: 20px; flex: none; }
+.book-tabs button:has(.seg-ic) { display: inline-flex; align-items: center; gap: 4px; padding-left: 8px; }
+.book-tabs .seg-ic { width: 18px; height: 18px; flex: none; }
+/* savaşta oyuncunun durum etkileri: sağ üst (ui/etki-hud.ts) */
+.etki-hud { position: absolute; top: 8px; right: 8px; z-index: 6; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; max-width: 62%; pointer-events: auto; }
+.etki-hud:empty { display: none; }
+.etki { display: inline-flex; align-items: center; gap: 4px; font-family: var(--f-hand); font-size: 16px; line-height: 1; padding: 3px 8px 3px 5px; border: 1.5px solid var(--ink-soft); border-radius: 10px 12px 9px 12px; background: rgba(234,224,200,.92); color: var(--ink); cursor: pointer; }
+.etki svg { width: 18px; height: 18px; flex: none; }
+.etki.kotu { border-color: var(--red); color: var(--red); }
+.etki-kanama { animation: etki-nabiz 1.6s ease-in-out infinite; }
+.etki-yaniyor { color: #C2571E; border-color: #C2571E; }
+.etki-savunma { color: var(--blue); border-color: var(--blue); }
+.etki-not { font-size: 13px; background: rgba(234,224,200,.95); border: 1px solid var(--ink-soft); border-radius: 8px; padding: 4px 7px; max-width: 220px; text-align: left; color: var(--ink); }
+@keyframes etki-nabiz { 50% { box-shadow: 0 0 0 3px rgba(158,52,35,.18); } }
+@media (prefers-reduced-motion: reduce) { .etki-kanama { animation: none; } }
+.scav .etki-hud { top: calc(var(--safe-top, 0px) + 112px); }

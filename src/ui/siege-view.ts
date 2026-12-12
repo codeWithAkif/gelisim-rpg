@@ -1,4 +1,6 @@
 import { _t } from "../i18n";
+import { etkiHudBagla } from "./etki-hud";
+import { oyuncuEtkileri } from "../engine/etkiler";
 import { siegeDugumler, siegeBagKur, siegeBagDenetle, siegeTur, type SiegeSpell } from "../engine/siege";
 import { cevreAcik, bagSiniri, CINS, kalan, bagDokun, isiYonu } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi, cevreNesnesi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
@@ -42,7 +44,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     <div class="siege-stage"><canvas></canvas></div><div class="siege-panel"></div>`;
   document.body.appendChild(el);
   const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const panel = el.querySelector<HTMLElement>(".siege-panel")!;
-  const g = cv.getContext("2d")!;
+  const g = cv.getContext("2d")!; const etkiCiz = etkiHudBagla(stage);
   let scale = 4, ox = 0, oy = 0;
   const layout = () => {
     const r = stage.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
@@ -296,6 +298,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     boyaCiz(g, boyalar, now); ucusCiz(g, ucuslar, now); cekisCiz(g, cekisler, now, Math.max(1, scale / 4));
     if (wflash > 0) { g.fillStyle = `rgba(210,225,255,${wflash * 0.4})`; g.fillRect(0, 0, r.width, r.height); wflash = Math.max(0, wflash - 0.07); }
     (el.querySelector("#sgHp") as HTMLElement).style.width = `${(sg.hp / sg.maxHp) * 100}%`;
+    etkiCiz(oyuncuEtkileri({ kanama: sg.kanama, turla: false }));
     (el.querySelector("#sgMana") as HTMLElement).style.width = `${(sg.mana / Math.max(1, sg.maxMana)) * 100}%`;
   }
 
@@ -309,7 +312,8 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
     for (const f of batch) {
       if (f.k === "ucus") { const tur = fxKind(SPELL_FX[f.spell]); atisSesi(f.fire ? "ates" : tur, f.dur); ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - scale * 4, X(f.x), Y(f.y), buyuRenk(f.spell, tur), f.fire || tur === "ates", now, scale * 1.8, f.dur * 1000, f.guclu); }
       if (f.k === "hit") { pops.push({ x: f.x, y: f.y - 6, t: now, text: `${f.crit ? _t("Kritik! ") : ""}−${f.dmg}`, color: f.by === "kopek" ? C("--green") : f.by === "ates" ? "#C2571E" : f.by === "civi" ? "#7A5A2E" : f.crit ? C("--red") : C("--ink"), big: f.crit }); if (f.by === "kilic") { swing = now + 180; sfx(f.crit ? "crit" : "hit", ekranYon(f.x, ARENA.w)); } else if (f.by === "ok" || f.by === "civi") sfx("hit", ekranYon(f.x, ARENA.w)); }
-      if (f.k === "hurt") { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); }
+      // yenen hasar kahramanın üstünden yükselip söner; kanama sessiz akar (bağırma yalnız ısırıkta)
+      if (f.k === "hurt") { pops.push({ x: CX, y: CY - 12, t: now, text: `−${f.dmg}`, color: C("--red"), big: !f.kan }); if (f.kan) flash = Math.max(flash, 0.25); else { shake = 8; flash = 1; sfx("hurt"); buzz("medium"); } }
       if (f.k === "combo") pops.push({ x: f.x, y: f.y - 10, t: now, text: f.tag, color: f.tag === _t("Buhar") ? "#7A8A94" : f.tag === _t("Sekti!") ? "#B07A1E" : C("--blue"), big: true });
       if (f.k === "die") sfx("thunk");
       if (f.k === "cekis") { cekisEkle(cekisler, f.yol.map(d => [X(d.x), Y(d.y) - scale * 2] as [number, number]), f.yon, now); buzz("medium"); sfx("perfect"); }
