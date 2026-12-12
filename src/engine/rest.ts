@@ -15,7 +15,7 @@ import { stake } from "./finance";
 import { tickPets } from "./pet";
 import { homeBed, nightly as estateNightly } from "./estate";
 import { aciktir, yor, ocakBurada } from "./yemek";
-import { molaKazanci } from "./enerji";
+import { molaKazanci, uykuPayi, tavanaUy } from "./enerji";
 
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
 /** Konaklanabilecek yerler: kim misafir eder, ne ister, ne kadar dinlendirir. */
@@ -63,17 +63,18 @@ export function campRisk(s: GameState): number {
 }
 
 export interface NightEvent { id: "hirsiz" | "kurt" | "soguk" | "yagmur"; text: string }
-export interface SleepResult { report: SleepReport; option: SleepOption; event?: NightEvent; hpBefore: number; pet: string[]; estate: string[] }
-/** Uyur: yer kalitesi dinlenmeyi, kamp tehlikesi geceyi belirler. */
-export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult | { error: string } {
+export interface SleepResult { report: SleepReport; option: SleepOption; event?: NightEvent; hpBefore: number; pet: string[]; estate: string[]; saat: number }
+/** Uyur: yer kalitesi dinlenmeyi, kamp tehlikesi geceyi, uykunun süresi (uyan: yeni günün dakikası, 06:00 = 0) ne kadar dinlendiğini belirler. */
+export function sleepAt(cfg: Config, s: GameState, kind: SleepKind, uyan = 0): SleepResult | { error: string } {
   if (s.journey) return { error: _t("Yoldayken uyuyamazsın") };
   const opt = sleepOptions(s).find(o => o.kind === kind); if (!opt) return { error: _t("Burada böyle uyuyamazsın") };
   if (!opt.ok) return { error: opt.reason ?? _t("Olmaz") };
   const rng = new Rng((s.seed * 9973 + s.day * 7919 + s.location.length * 131) | 0);
   s.money -= opt.cost;
   let event: NightEvent | undefined; let quality = opt.quality;
-  // gece yarısını geçirdiysen uyku kısalır: 22:00'den sonraki her saat dinlenmeyi azaltır
-  const late = Math.max(0, s.minute - 16 * 60) / 60; quality *= 1 - Math.min(0.45, late * 0.08);
+  // uykunun süresi: yattığın andan seçtiğin uyanma saatine (8 saat tam dinlendirir, kısası eksik)
+  uyan = Math.max(0, Math.min(6 * 60, Math.round(uyan)));
+  const saat = (24 * 60 + uyan - s.minute) / 60; quality *= uykuPayi(saat);
   if (kind !== "lodging" && rng.chance(opt.risk * 100)) {
     const pool: NightEvent["id"][] = place(s.location)?.region === "ayazkale" ? ["soguk", "kurt", "soguk"] : place(s.location)?.region === "taspinar" ? ["kurt", "yagmur", "hirsiz"] : ["hirsiz", "yagmur", "kurt"];
     let id = rng.pick(pool);
@@ -97,7 +98,9 @@ export function sleepAt(cfg: Config, s: GameState, kind: SleepKind): SleepResult
   const m = maxHp(cfg, s); s.hp = Math.min(m, Math.round((s.hp || m) + m * (0.6 * Math.min(1, quality) + restHealBonus(s))));
   if (event) log(s, event.text, "warn");
   const pet = tickPets(s); const estate = estateNightly(cfg, s);
-  return { report, option: opt, event, hpBefore, pet, estate };
+  // seçilen saatte uyanırsın; 9 saatten uzun yatan fazladan acıkır
+  s.minute = uyan; if (saat > 9) aciktir(s, (saat - 9) * 3); tavanaUy(s);
+  return { report, option: opt, event, hpBefore, pet, estate, saat };
 }
 
 /* ---------- dinlenmek ---------- */

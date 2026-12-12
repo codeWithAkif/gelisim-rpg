@@ -41,3 +41,45 @@ test("yer kartında Mola ver: yorgunken görünür, dinçken görünmez", () => 
   expect(placeActions(cfg, s, s.location).some(a => a.act === "mola")).toBe(true);
   s.energy = enerjiTavani(s); expect(placeActions(cfg, s, s.location).some(a => a.act === "mola")).toBe(false);
 });
+
+import { beklemeHesapla, uykuPayi, UYANMA } from "../src/engine/enerji";
+import { sleepAt } from "../src/engine/rest";
+import { DAY_MINUTES } from "../src/engine/state";
+test("akşam tavanı erken düşer: 19:00'da 60, 21:00'de 45", () => {
+  expect(enerjiTavani(saatte(19))).toBe(60); expect(enerjiTavani(saatte(21))).toBe(45);
+});
+test("kadran: bugün içinde bir saat dinlenme, sabah 06–12 uyku, 04–06 olmaz", () => {
+  const s = saatte(13);
+  expect(beklemeHesapla(s, 14 * 60, DAY_MINUTES)).toEqual({ tur: "dinlen", dk: 60 });
+  expect(beklemeHesapla(s, 1 * 60, DAY_MINUTES)).toEqual({ tur: "dinlen", dk: 12 * 60 });   // gece 01:00'e kadar
+  const g = saatte(22);
+  expect(beklemeHesapla(g, 7 * 60, DAY_MINUTES)).toEqual({ tur: "uyku", dk: 9 * 60, uyan: 60 });
+  expect(beklemeHesapla(g, 5 * 60, DAY_MINUTES).tur).toBe("olmaz");
+  expect(beklemeHesapla(g, 15 * 60, DAY_MINUTES).tur).toBe("olmaz");
+  expect(UYANMA.varsayilan).toBe(7 * 60);
+});
+test("uyku: seçilen saatte uyanırsın, süresi dinlenmeyi belirler", () => {
+  expect(uykuPayi(8)).toBe(1); expect(uykuPayi(4)).toBe(0.5); expect(uykuPayi(12)).toBe(1);
+  const a = saatte(22); a.satiety = 80; const ra = sleepAt(cfg, a, "open", 90); if ("error" in ra) throw new Error(ra.error);
+  expect(a.minute).toBe(90); expect(ra.saat).toBeCloseTo(9.5, 5);
+  const b = saatte(22); b.satiety = 80; b.attrs.kardiyo.pending = 1; const c = saatte(22); c.satiety = 80; c.attrs.kardiyo.pending = 1;
+  const rb = sleepAt(cfg, b, "open", 0); const rc = sleepAt(cfg, c, "open", 6 * 60 - 60 * 4 + 0);   // 8 saat ve 10 saat (aynı yer)
+  if ("error" in rb || "error" in rc) throw new Error("uyku");
+  expect(rc.saat).toBeGreaterThan(rb.saat);
+});
+
+import { agirKapasite, agirKalan, agirYorgunluk, bedenGucu } from "../src/engine/agir-is";
+import { planSession, startSession, finishSession } from "../src/engine/session";
+test("ağır iş: zayıf beden günde 1,5 saat dayanır ve çabuk yorulur; güçlenince uzar", () => {
+  const z = saatte(9); z.location = "koru"; z.energy = 100;
+  expect(bedenGucu(cfg, z)).toBeCloseTo(10, 0); expect(agirKapasite(cfg, z)).toBe(90);
+  expect(planSession(cfg, z, "odun", 3 * 3_600_000).ok).toBe(false);
+  expect(planSession(cfg, z, "odun", 3_600_000).ok).toBe(true);
+  const g = saatte(9); for (const k of ["ust_govde", "bacak", "core", "kardiyo"]) g.attrs[k].level = 40;
+  expect(agirKapasite(cfg, g)).toBeGreaterThan(5 * 60); expect(agirYorgunluk(cfg, g)).toBeLessThan(agirYorgunluk(cfg, z));
+  expect(planSession(cfg, g, "odun", 3_600_000).energy).toBeLessThan(planSession(cfg, z, "odun", 3_600_000).energy);
+  // yapılan iş kapasiteden düşer
+  const p = startSession(cfg, z, "odun", 3_600_000, 0); expect(p.ok).toBe(true);
+  finishSession(cfg, z, 1e12); expect(agirKalan(cfg, z)).toBe(30);
+  expect(planSession(cfg, z, "odun", 3_600_000).ok).toBe(false);
+});

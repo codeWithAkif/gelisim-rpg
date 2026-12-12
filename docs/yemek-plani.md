@@ -145,8 +145,18 @@ Sadeleştirilenler: tarifler görevle değil yer kartındaki "Tarif öğren" ile
 7. **Denge, sesler, İngilizce, testler, yayın.**
 
 ## Enerji: gün yorgunluğu ve mola (engine/enerji.ts)
-- Enerjinin saate bağlı bir **tavanı** var: 06–12 arası 100, 13:30'da 90, 15:00'te 88, 19:00'da 72, 22:00'de 52, gece yarısı 40. Mevsim oynatır (Kış ~%7 alçak, Yaz yüksek). Tavanı yalnız uyku sıfırlar.
+- Enerjinin saate bağlı bir **tavanı** var: 06–12 arası 100, 13:30'da 90, 15:00'te 85, 19:00'da 60, 21:00'de 45, gece yarısı 32. Mevsim oynatır (Kış ~%7 alçak, Yaz yüksek). Tavanı yalnız uyku sıfırlar.
 - İş yorar ama kalıcı değil: **Mola ver (20 dk)** her 10 dakikada tavana kalan boşluğun %22'sini kapatır (dışarıda ×0.8, açken ×0.5). Konak, ev ve ocak başı iyi yer.
 - Yemek de enerji verir (tavana kadar): atıştırma 3, öğün 10, besleyici 12, ziyafet 15.
 - Bütün enerji değişimleri `yor` üzerinden tavana uyar; arayüz her çizimde `tavanaUy` çağırır (saat ilerledikçe yorgunluk çöker).
-- Tavan 55'in üstündeyken (≈22:00'ye dek) bitkinliğe mola önerilir, altında uyku.
+- Tavan 45'in üstündeyken (≈21:00'e dek) bitkinliğe mola önerilir, altında uyku.
+
+## Ağır iş kapasitesi (engine/agir-is.ts)
+- Ağır iş: saatte 10 enerjiden çok yoran, bedeni geliştiren çalışma (odun, tırmanma, demirci, yüzme, koşu, kılıç idmanı).
+- Günlük kapasite vücut gücüne bağlı (üst gövde, bacak, karın-sırt, kondisyon ortalaması): başlangıç (10) 1,5 saat, 20 → ~3, 30 → ~5, 45 → ~7,5, en çok 9 saat.
+- Yorma çarpanı: zayıf beden ×1.4, 30'da ×1.1, güçlü ×0.8. Kas uykuda gelişir; ertesi gün daha uzun, daha az yorularak çalışılır.
+
+## Uyu ya da dinlen: saat kadranı (ui/saat-kadran.ts)
+- 24 saatlik kadran (gece yarısı altta, öğlen üstte); ibre sürüklenir ya da hızlı düğmeler (+20 dk, +1 saat, +2 saat, Sabah 07:00).
+- Bugün içindeki bir saat dinlenmedir; sabah 06:00–12:00 arası uyanma saatidir (`beklemeHesapla`). 04–06 arası seçilemez.
+- Uykunun süresi dinlenmeyi belirler: 8 saat tam, 4 saat yarım (`uykuPayi`); 9 saati aşan uyku acıktırır.

@@ -1,6 +1,7 @@
 // Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika.
 // Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir.
 // Oturum sürerken başka bir şey yapılamaz; uygulama kapansa da süre işler.
+import { agirMi, agirKalan, agirYorgunluk, agirIsle, agirKapasite } from "./agir-is";
 import { _t } from "../i18n";
 import { dersUcreti } from "./dostluk";
 import type { Config } from "./config";
@@ -42,12 +43,15 @@ const LOW_ENERGY = 25;
 /** Yaralıyken bedensel çalışma daha az verir, daha çok yorar. */
 export function wounded(cfg: Config, s: GameState) { const m = maxHp(cfg, s); return (s.hp || m) < m * 0.5; }
 
+/** 90 → "1,5 saat", 45 → "45 dk". */
+export const saatYaz = (dk: number) => dk < 60 ? _t`${Math.round(dk)} dk` : _t`${String(Math.round(dk / 6) / 10).replace(".", ",").replace(",0", "")} saat`;
 export interface SessionPlan { ok: boolean; reason?: string; energy: number; minutes: number; fee: number }
 export function planSession(cfg: Config, s: GameState, actId: string, ms: number): SessionPlan {
   const act = cfg.act.get(actId); const minutes = ms / 60_000; const hours = ms / 3_600_000;
   if (!act) return { ok: false, reason: _t("Bilinmeyen çalışma"), energy: 0, minutes, fee: 0 };
   const physical = act.gains.some(g => DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? ""));
-  const energy = Math.max(0, (act.fatigue ?? 0) * (60 / (act.duration ?? 60)) * hours * (physical && wounded(cfg, s) ? 1.3 : 1));
+  const agir = agirMi(cfg, act);
+  const energy = Math.max(0, (act.fatigue ?? 0) * (60 / (act.duration ?? 60)) * hours * (physical && wounded(cfg, s) ? 1.3 : 1) * (agir ? agirYorgunluk(cfg, s) : 1));
   let fee = 0;
   const base = { energy, minutes, fee };
   if (s.session) return { ok: false, reason: _t("Zaten çalışıyorsun"), ...base };
@@ -67,11 +71,10 @@ export function planSession(cfg: Config, s: GameState, actId: string, ms: number
     fee = dersUcreti(s, t) * Math.max(1, Math.ceil(hours));
     if (s.money < fee) return { ok: false, reason: _t`Ders ücreti ${fee} bakır`, energy, minutes, fee };
   }
-  // ağır bedensel çalışma: sürdürülebilecek süre dayanıklılığa bağlı
-  const perHourFat = (act.fatigue ?? 0) * (60 / (act.duration ?? 60));
-  if (physical && perHourFat >= 10) {
-    const maxH = 0.5 + (s.attrs.kardiyo?.level ?? 0) / 10;
-    if (hours > maxH) return { ok: false, reason: _t`Dayanıklılığın en çok ${maxH.toFixed(1).replace(".0", "")} saate yetiyor`, energy, minutes, fee };
+  // ağır bedensel iş: günde ne kadar dayanacağın vücut gücüne bağlı (engine/agir-is.ts)
+  if (agir) {
+    const kalan = agirKalan(cfg, s);
+    if (minutes > kalan + 0.5) return { ok: false, reason: kalan < 15 ? _t`Vücudun bugün ağır işe dayanmaz (günde ${saatYaz(agirKapasite(cfg, s))}); yarın, dinlenmiş kaslarla` : _t`Vücudun bugün en çok ${saatYaz(kalan)} daha ağır işe dayanır`, energy, minutes, fee };
   }
   if (energy > s.energy + 0.5) return { ok: false, reason: _t`Bu kadar dayanamazsın: ${Math.ceil(energy)} enerji gerekir`, energy, minutes, fee };
   return { ok: true, energy, minutes, fee };
@@ -111,7 +114,8 @@ function applyHours(cfg: Config, s: GameState, actId: string, hours: number, rep
       const physical = DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? "");
       applyGain(cfg, s, g.attribute, g.w * eff * perHour * h * (physical && hurt ? 0.6 : 1), report);
     }
-    const fat = (act.fatigue ?? 0) * perHour * h * (hurt ? 1.3 : 1);
+    const agir = agirMi(cfg, act); if (agir) agirIsle(s, h * 60);
+    const fat = (act.fatigue ?? 0) * perHour * h * (hurt ? 1.3 : 1) * (agir ? agirYorgunluk(cfg, s) : 1);
     yor(s, fat);
     aciktir(s, h * 4 - Math.max(0, fat) * 0.3);
     s.minute = Math.min(DAY_MINUTES, s.minute + h * 60);

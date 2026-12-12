@@ -45,7 +45,8 @@ describe("gerçek zamanlı oturum", () => {
     const p = startSession(cfg, s, "odun", 3_600_000, 0); expect(p.ok, p.reason).toBe(true);
     const r = finishSession(cfg, s, 3_600_000)!;
     expect(s.inventory.odun).toBe(3); expect(r.urun).toEqual({ id: "odun", n: 3, dropped: 0 });
-    startSession(cfg, s, "odun", 3_600_000, 0); finishSession(cfg, s, 20_000, true); // oyunda 20 dk
+    // zayıf beden günde 1,5 saat ağır işe dayanır (engine/agir-is.ts): kalan yarım saatlik oturum
+    expect(startSession(cfg, s, "odun", 1_800_000, 0).ok).toBe(true); finishSession(cfg, s, 20_000, true); // oyunda 20 dk
     expect(s.inventory.odun).toBe(4);
     const m = newGame(cfg, 1); startSession(cfg, m, "meditasyon", 3_600_000, 0); expect(finishSession(cfg, m, 3_600_000)!.urun).toBeUndefined();
   });
