@@ -52,8 +52,21 @@ export function grade(offset: number, win: number): Grade {
 
 /** Hedef noktaların taban büyüklük payı (yeni oyuncuya biraz daha geniş başlar; refleksle gelen büyüme üstüne biner). */
 export const HEDEF_PAY = 1.25;
-/** Mini oyun skoru (0–1) isabet ihtimalini bu kadar puan etkiler: kaçınmada düşürür (en çok 50 puan), saldırıda artırır (en çok 30 puan). */
-export const DODGE_MINI_ISABET = 12, ATTACK_MINI_ISABET = 10;   // oyuncu isteği: mini oyun sonucu biraz değiştirsin, belirleyici olmasın
+/** Mini oyun skoru (0–1) isabet ihtimalini bu kadar puan etkiler: kaçınmada düşürür, saldırıda artırır.
+ *  Oyuncu isteği (0.1.255): açığı bulan vuruş gerçekten fark etsin; her zorlukta aynı kural (zorluk hasar ve canı değiştirir). */
+export const DODGE_MINI_ISABET = 30, ATTACK_MINI_ISABET = 25;
+/** Zayıf noktadan geçen kesik / kafaya ok. */
+export const ZAYIF_NOKTA_ISABET = 35;
+/** "Açığı buldun" / "Tam kaçış" eşiği (gesture-view) ve seri koruması: iyi oynanıp üst üste bu kadar kez zar tutmazsa sıradaki iyi hamle kesin tutar. */
+export const IYI_HAMLE = 0.95, SERI_KORUMA = 2;
+/** Seri koruması: iyi hamle (q ≥ IYI_HAMLE) zar yüzünden boşa gittiyse sayaç artar; SERI_KORUMA'ya varınca sıradaki iyi hamle zarsız tutar.
+ *  sayac: şu ana kadarki boşa giden iyi hamle sayısı. Döndürür: { kesin: zar atılmadan tutar mı } */
+export const seriKesin = (q: number | undefined, sayac: number | undefined) => (q ?? 0) >= IYI_HAMLE && (sayac ?? 0) >= SERI_KORUMA;
+/** Hamleden sonra sayacı günceller: iyi hamle boşa gittiyse +1, tuttuysa ya da kötü oynandıysa sıfır (kötü oynanan hamle korumayı bozmaz, sayacı korur). */
+export function seriSayac(q: number | undefined, sayac: number | undefined, tuttu: boolean): number {
+  if ((q ?? 0) < IYI_HAMLE) return sayac ?? 0;
+  return tuttu ? 0 : (sayac ?? 0) + 1;
+}
 /** Saldırı zamanlaması: halka hedefe oturduğunda dokun. Pencere silah becerisi ve refleksle genişler. */
 export function attackWindow(s: GameState): number {
   const w = s.equipped.weapon; const fam = w ? (s.familiarity[w] ?? 0) : 0;
@@ -66,8 +79,8 @@ export function attackWindow(s: GameState): number {
  */
 export function attackTimingMods(q?: number): { hit: number; crit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, crit: 0, dmg: 1 };
-  if (q > 1) return { hit: 15, crit: 25, dmg: 1.3 };   // hassas noktadan geçen kesik / kafaya ok: zor ama güçlü
-  const hit = Math.max(3, Math.round(q * ATTACK_MINI_ISABET));   // özellik farkından gelen isabet ihtimaline mini oyun skoru eklenir
+  if (q > 1) return { hit: ZAYIF_NOKTA_ISABET, crit: 25, dmg: 1.3 };   // hassas noktadan geçen kesik / kafaya ok: zor ama güçlü
+  const hit = Math.max(5, Math.round(q * ATTACK_MINI_ISABET));   // özellik farkından gelen isabet ihtimaline mini oyun skoru eklenir
   if (q >= 0.95) return { hit, crit: 8, dmg: 1.15 };
   if (q >= 0.6) return { hit, crit: Math.round(4 * q), dmg: 1.1 };
   return { hit, crit: 0, dmg: 1.05 };
@@ -82,11 +95,11 @@ export function dodgeWindow(s: GameState): number {
  */
 export function dodgeMods(q?: number): { hit: number; dmg: number } {
   if (q === undefined || q <= 0) return { hit: 0, dmg: 1 };
-  // isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru × DODGE_MINI_ISABET puan düşer (skor 7/10 → 35 puan)
+  // isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru × DODGE_MINI_ISABET puan düşer (skor 0,7 → 21 puan)
   const hit = Math.round(Math.min(1, q) * DODGE_MINI_ISABET);
-  if (q >= 0.95) return { hit, dmg: 0.85 };
-  if (q >= 0.6) return { hit, dmg: 0.9 };
-  return { hit, dmg: 0.95 };
+  if (q >= 0.95) return { hit, dmg: 0.6 };
+  if (q >= 0.6) return { hit, dmg: 0.75 };
+  return { hit, dmg: 0.9 };
 }
 export const dodgeMod = (q?: number) => dodgeMods(q).hit;
 

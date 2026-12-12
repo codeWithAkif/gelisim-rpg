@@ -389,7 +389,7 @@ pazarda satış fiyatını artırır. Bir özelliğe etki verirken ya da çıkar
 (`tests/synthesis.test.ts` her özelliğin açıklamasının olduğunu denetler).
 
 ## Birebir dövüşte isabet ve hedef noktaları
-- **İsabet ihtimali** özellik farkından gelir (kurdun isabeti − senin kaçınman, `engine/combat.ts`); **mini oyun skoru** bunu orantılı değiştirir: kaçınmada skor (0–1) × `DODGE_MINI_ISABET` (25) puan düşer, saldırıda skor × `ATTACK_MINI_ISABET` (15) puan artar (`engine/timing.ts`). Hassas noktadan geçen kesik +40. Kusursuz oynayan neredeyse yenilmezdir, 0,7 skor hâlâ kaybedebilir (test: `savaşta zamanlama`). Önceki sabit puanlar (en çok 12 ve 14) yerine geçti.
+- **İsabet ihtimali** özellik farkından gelir (kurdun isabeti − senin kaçınman, `engine/combat.ts`); **mini oyun skoru** bunu orantılı değiştirir: kaçınmada skor (0–1) × `DODGE_MINI_ISABET` (30) puan düşer, saldırıda skor × `ATTACK_MINI_ISABET` (25) puan artar (`engine/timing.ts`). Zayıf noktadan geçen kesik +35 (`ZAYIF_NOKTA_ISABET`). **Seri koruması** (`seriKesin`, `seriSayac`): "Açığı buldun" / "Tam kaçış" (skor ≥ 0,95) üst üste iki kez zar yüzünden boşa gittiyse üçüncüsü zarsız tutar; kılıç, ok ve kaçış aynı kural. Iskada isabet yüzdesi günlüğe yazılır. Her zorlukta aynı; zorluk hasar, can ve doğru an aralığını değiştirir (0.1.255, oyuncu isteği: "açığı buldum ama hep ıska").
 - **Hedef noktaları** taban değerde %25 büyük (`HEDEF_PAY`); refleksle gelen büyüme (`skillEase`) üstüne biner. Kaçınma penceresi, yönlü kaçış toleransı ve saldırı açığı halkası aynı çarpanı kullanır.
 
 ## Eksik Rün sistemleri (Faz 2–9)
@@ -460,6 +460,6 @@ Hedef: sopayla isabet ~%40–50, kurt yapışınca ~%70–80; kurt canı yarıya
 - **Zırh** ısırığı en çok yarıya indirir (`zirhliIsirik`, `ZIRH_TABAN` 0,5): kurt kol ve bacağa saldırır. İnsan düşmanda eski kural (düz çıkarma).
 - **Arkadan dalma** (`ARKADAN`, `arkadanMi`): iki kurt oyuncunun iki ayrı yanındaysa (yan yana değiller) ısıran kurdun isabeti +12, hasarı ×1,3. Ağaca, kayaya ya da dereye yaslanan oyuncuya dalınamaz (`yaslandi`). Barikatta yok: kazıklar arkanı korur.
 - **Kaçış** (`KACIS`): kurt %40 canda, sürü bozulunca ya da ateşten ürkünce %50 canda kaçar; kaçan kurt sürü dövüşürken 2 tur sonra bir kez döner ve bu kez kaçmaz (`DONUS_TUR`).
-- **Küçük oyunların payı** (`timing.ts`): kaçış oyunu isabeti en çok 12 puan düşürür, hasarı ×0,85'e indirir; kesik oyunu isabeti en çok 10 puan artırır, hasarı ×1,15. Kusursuz kesik (≥ 0,95) kurdu sindirir: %10 erken kaçar (`KACIS.kesik`). Zayıf noktadan geçen kesik ya da burna nişan bir tur sersemletir.
+- **Küçük oyunların payı** (`timing.ts`): kaçış oyunu isabeti en çok 30 puan düşürür, hasarı ×0,6'ya indirir; kesik oyunu isabeti en çok 25 puan artırır, hasarı ×1,15; seri koruması üçüncü kusursuz hamleyi kesinleştirir. Kusursuz kesik (≥ 0,95) kurdu sindirir: %10 erken kaçar (`KACIS.kesik`). Zayıf noktadan geçen kesik ya da burna nişan bir tur sersemletir.
 - Barikatta ısırık aralığı 1,8 sn (`KURT_ISIRIK`).
 - Ölçüm (Fırının kapısı, gece, 2 kurt, meşale atılmış, 300 savaş; kazanma / kazanınca kalan can): değnek oyunsuz %14 / %28, orta %27 / %37, iyi %54 / %42; bıçak orta %49; balta orta %65; dedenin kılıcı orta %75; bıçak + kalkan orta %70; değnek + deri takım orta %66; kılıç + zincir zırh orta %94.

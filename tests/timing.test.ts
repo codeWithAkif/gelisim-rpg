@@ -71,7 +71,7 @@ test("savaşta zamanlama: iyi oynayan oyuncu daha sık kazanır ama kurt hâlâ 
   const none = rate(), poor = rate(0), great = rate(1), good = rate(0.7);
   expect(good).toBeGreaterThan(none);
   expect(great).toBeGreaterThan(none + 0.15);
-  expect(good).toBeLessThan(0.99);   // kusursuz oynayan (skor 10/10) neredeyse yenilmezdir; ama iyi oynayan (0,7) hâlâ kaybedebilir
+  expect(rate(0.4)).toBeLessThan(0.75);   // kusursuz oynayan neredeyse yenilmez; orta oynayan (0,4) iki kurda hâlâ kaybedebilir
   expect(none).toBeLessThan(0.9);
   // başaramamak hiçbir şeyi değiştirmez (ceza yok)
   expect(poor).toBe(none);
@@ -111,4 +111,28 @@ test("isabet ihtimali: özellik farkından gelen yüzdeden mini oyun skoru orant
   const { dodgeMods, HEDEF_PAY, DODGE_MINI_ISABET } = await import("../src/engine/timing");
   expect(HEDEF_PAY).toBe(1.25);
   expect(dodgeMods(0.7).hit).toBe(Math.round(0.7 * DODGE_MINI_ISABET)); expect(dodgeMods(1).hit).toBe(DODGE_MINI_ISABET); expect(dodgeMods(0).hit).toBe(0); expect(dodgeMods(undefined).hit).toBe(0);
+});
+
+test("açığı bulan vuruş ve iyi kaçış fark eder; seri koruması üçüncü iyi hamleyi kesinleştirir (her zorlukta aynı)", async () => {
+  const { seriKesin, seriSayac, ATTACK_MINI_ISABET, DODGE_MINI_ISABET } = await import("../src/engine/timing");
+  expect(attackTimingMods(1).hit).toBe(ATTACK_MINI_ISABET); expect(ATTACK_MINI_ISABET).toBeGreaterThanOrEqual(20);
+  expect(dodgeMods(1).hit).toBe(DODGE_MINI_ISABET); expect(DODGE_MINI_ISABET).toBeGreaterThanOrEqual(25);
+  expect(dodgeMods(1).dmg).toBeLessThanOrEqual(0.6);
+  let n = 0;
+  n = seriSayac(1, n, false); n = seriSayac(1, n, false);
+  expect(seriKesin(1, n)).toBe(true);
+  expect(seriKesin(0.7, n)).toBe(false);        // kötü oynanan hamle korumadan yararlanmaz
+  expect(seriSayac(0.3, n, false)).toBe(n);       // ama sayacı da bozmaz
+  expect(seriSayac(1, n, true)).toBe(0);
+  // savaşta: iki iyi vuruş boşa gittiyse üçüncüsü kesin tutar
+  let denendi = 0;
+  for (const z of ["yaz", "kis"] as const) {
+    const s = newGame(cfg, 5); s.zorluk = z; const b = createBattle(cfg, s, "mera", ["kurt"], 3);
+    const p = player(b), t = enemies(b)[0]; t.alert = true; t.hp = 999; t.x = p.x + 1; t.y = p.y;
+    if (dist(p.x, p.y, t.x, t.y) !== 1) continue;
+    b.seriVur = 2; b.phase = "player"; p.acted = false;
+    const r = playerAttack(cfg, s, b, t, undefined, "normal", 1)!;
+    expect(r.hit).toBe(true); expect(b.seriVur).toBe(0); denendi++;
+  }
+  expect(denendi).toBe(2);
 });
