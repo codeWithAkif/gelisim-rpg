@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
-import { grade, rhythmScore, sessionBoost, sessionRounds, attackWindow, miniEase, attackTimingMods, dodgeMod, dodgeMods, miniFor } from "../src/engine/timing";
+import { grade, rhythmScore, sessionBoost, sessionRounds, attackWindow, miniEase, attackTimingMods, dodgeMod, dodgeMods, miniFor, BECERI_TAVAN } from "../src/engine/timing";
 import { startSession, recordPlay, finishSession, roundsLeft } from "../src/engine/session";
 import { createBattle, player, enemies, playerAttack, enemyTurn, dist, willBeAttacked, previewAttack, DEFAULT_PLAN } from "../src/engine/combat";
 
@@ -14,11 +14,16 @@ test("not: tam an, iyi, erken/geç, kaçırdın", () => {
   expect(grade(0.5, 0.1).q).toBe(0);
 });
 
-test("beceri arttıkça doğru an genişler", () => {
+test("beceri arttıkça doğru an biraz genişler, ama oyun hiç kolaylaşmaz", () => {
   const s = newGame(cfg, 1); const w0 = attackWindow(s), e0 = miniEase(s, "cizgi");
   s.attrs.refleks.level += 30; s.attrs.kilic.level += 30; s.attrs.el_becerisi.level += 40;
-  expect(attackWindow(s)).toBeGreaterThan(w0 * 1.5);
-  expect(miniEase(s, "cizgi")).toBeCloseTo(e0 + 1, 5);
+  expect(attackWindow(s)).toBeGreaterThan(w0 * 1.1);
+  expect(miniEase(s, "cizgi")).toBeGreaterThan(e0 * 1.15);
+  // en yüksek seviyede de, silaha tam alışmışken de tavan: en çok %35 + %10
+  s.attrs.refleks.level = 500; s.attrs.kilic.level = 500; s.attrs.el_becerisi.level = 500;
+  if (s.equipped.weapon) s.familiarity[s.equipped.weapon] = 100;
+  expect(miniEase(s, "cizgi")).toBeLessThanOrEqual(1 + BECERI_TAVAN + 1e-9);   // 10. seviyede 1 (Güz)
+  expect(attackWindow(s)).toBeLessThanOrEqual(0.1 * (1 + BECERI_TAVAN) * 1.1 + 1e-9);
 });
 
 test("ritim puanı: isabetli dokunuş yüksek, boş dokunuş cezalı", () => {
