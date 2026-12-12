@@ -107,8 +107,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Tepki:8, BUYU_TEPKI:9, TEPKI_METIN:10, buyuAcikMi:14, tepki:15, DOST_ENFAZLA:16, DOST_ESIK:18, dostluk:19, dostArttir:20, dersCarpan:31, dersUcreti:36, dostRozet:39
 - **encounter.ts** (115 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
   isBoss:11, isHuman:12, encounterSeed:15, rollFoes:25, Bonus:39, BASARI:42, basari:45, BASARI_TABAN:47, basariPayi:48, bonusOf:53, bonusMoney:56, Mode:61, Context:62, ModeOption:63, stealthGoal:68, barikatAcik:73, BARIKAT_KILIT:74, BARIKAT_BASKIN:77, modeOptions:78, BARIKAT_CARPAN:94, siegeFromFoes:95, groundOf:111
-- **enerji.ts** (60 satır) — Gün yorgunluğu ve mola (docs/yemek-plani.md "Enerji"): enerji çubuğunun bir tavanı var. Sabah dinçsin (100), öğleden sonra hafif düşer, akşam ağırlaşır; tavanı 
-  TAVAN_NOKTA:10, enerjiTavani:13, tavanaUy:22, MOLA:25, molaKazanci:27, YEMEK_ENERJI:33, GUNDUZ_TAVAN:35, molaYeter:36, UYANMA:40, Bekleme:41, beklemeHesapla:44, uykuPayi:52, dinlenmeOnizle:54, tavanaKadar:56
+- **enerji.ts** (63 satır) — Gün yorgunluğu ve mola (docs/yemek-plani.md "Enerji"): enerji çubuğunun bir tavanı var. Sabah dinçsin (100), öğleden sonra hafif düşer, akşam ağırlaşır; tavanı 
+  TAVAN_NOKTA:10, enerjiTavani:13, tavanaUy:22, MOLA:25, molaKazanci:27, YEMEK_ENERJI:33, GUNDUZ_TAVAN:35, molaYeter:36, UYANMA:40, Bekleme:41, beklemeHesapla:44, uykuPayi:52, dinlenmeOnizle:54, tavanaKadar:56, UYKU_SAATI:61, uykuVakti:62
 - **engineering.ts** (110 satır) — Mühendislik atölyesi: kalıcı yapılar yapılır, geliştirilir, sökülür. DOM yok. Yapılar tükenmez: kuşatmada ve savaş hazırlığında kullanılır, sonra yerinde durur.
   REFUND:14, Yapi:15, yapiOf:16, owned:17, levelOf:18, engLevel:21, Check:28, canBuild:29, build:39, upgradeNeed:51, canUpgrade:56, upgrade:64, refundOf:74, dismantle:79, barricadeMul:90, CIVI_ARALIK:92, civiHasar:93, FREE_STAKES:95, kazikSayisi:97, barricadeCount:98, TrapEffect:99, trapEffect:100, trapsOwned:107
 - **estate.ts** (265 satır) — Diyar: ev, işletmeler, adamlar (işçi ve kahramanlar), görev panosu, rütbe. DOM yok. Adamlar evde yaşar; yanında gezenler (en çok 2) savaşta yardım eder. Yanında
@@ -244,7 +244,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (1045 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+- **app.ts** (1048 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
   startApp:105
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
@@ -300,8 +300,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:126, openScavHub:676
 - **scene-view.ts** (192 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (809 satır)
-  UiState:60, gainList:67, Vital:77, vitals:78, Alert:89, alerts:90, DARK_WARN_MIN:106, timeNote:108, statusBar:117, nextCard:143, defterScreen:191, vucutScreen:315, cantaScreen:348, calisScreen:432, sessionSheet:478, KIND_NAMES:529, setChip:531, gorevlerPage:537, pazarSection:596, runeSvg:667, ADIM_ADI:769, mideNotu:771, mutfakSection:779
+- **screens.ts** (810 satır)
+  UiState:60, gainList:67, Vital:77, vitals:78, Alert:89, alerts:90, DARK_WARN_MIN:107, timeNote:109, statusBar:118, nextCard:144, defterScreen:192, vucutScreen:316, cantaScreen:349, calisScreen:433, sessionSheet:479, KIND_NAMES:530, setChip:532, gorevlerPage:538, pazarSection:597, runeSvg:668, ADIM_ADI:770, mideNotu:772, mutfakSection:780
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).

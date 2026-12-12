@@ -8,7 +8,7 @@ import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
 import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
 import { maxHp, canDusuk } from "../engine/combat";
-import { MOLA, tavanaUy, UYANMA, beklemeHesapla, uykuPayi, dinlenmeOnizle } from "../engine/enerji";
+import { MOLA, tavanaUy, uykuVakti, UYANMA, beklemeHesapla, uykuPayi, dinlenmeOnizle } from "../engine/enerji";
 import { kadranHtml, kadranIbre, kadranBagla, saatStr } from "./saat-kadran";
 import { load, save, reset } from "../engine/save";
 import { newGame, DAY_MINUTES } from "../engine/state";
@@ -139,10 +139,13 @@ export function startApp(root: HTMLElement) {
     root.querySelector<HTMLButtonElement>('[data-tab="diyar"]')!.hidden = !open;
     if (!open && tab === "diyar") tab = "defter";
   }
+  let geceHatir = -1;
   function render(keepScroll = true) {
     syncTabs();
     const y = main.scrollTop;
     tavanaUy(s);   // saat ilerledikçe gün yorgunluğu çöker
+    // gece 22:00'yi geçince bir kez hatırlat (her gün bir kez)
+    if (uykuVakti(s) && geceHatir !== s.day && !s.journey && s.introDone && !titleOpen) { geceHatir = s.day; setTimeout(() => { toast(_t("Gece oldu: uyku vakti. Ay düğmesine dokun, uyanma saatini seç.")); sfx("page"); }, 400); }
     applyDaylight(s.minute); syncAmbience(); ahitGorunus(tamamTurler(s));
     root.querySelector("#statusSlot")!.innerHTML = statusBar(cfg, s);
     if (mapApi) { mapState = mapApi.state(); mapApi = undefined; }

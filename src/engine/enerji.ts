@@ -57,3 +57,6 @@ export function tavanaKadar(s: GameState, dk: number, kazanc: number): number {
   const m0 = s.minute; s.minute += dk; const t = enerjiTavani(s); s.minute = m0;
   return Math.min(s.energy + kazanc, t) - s.energy;
 }
+/** Uyku vakti: 22:00'den sonra hatırlatılır, 23:30'dan sonra ısrarla (sıradaki adım uyku olur). */
+export const UYKU_SAATI = { hatirlat: 22, israr: 23.5 } as const;
+export const uykuVakti = (s: GameState): 0 | 1 | 2 => { const h = 6 + s.minute / 60; return h >= UYKU_SAATI.israr ? 2 : h >= UYKU_SAATI.hatirlat ? 1 : 0; };

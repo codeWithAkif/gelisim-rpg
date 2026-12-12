@@ -1,6 +1,6 @@
 import { _t } from "../i18n";
 import { agirMi, agirKalan, agirKapasite } from "../engine/agir-is";
-import { enerjiTavani, molaYeter } from "../engine/enerji";
+import { enerjiTavani, molaYeter, uykuVakti } from "../engine/enerji";
 import { tanidikDurum } from "../engine/tanidik";
 import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
@@ -99,6 +99,7 @@ export function alerts(cfg: Config, s: GameState): Alert[] {
   // öğün vakti: bir kez hatırlatır (yediysen ya da tok isen susar)
   if (acik(s, "mutfak") && !tokMu(s)) { const v = ogunVakti(s); const m = mutfakOf(s); if (v && !(m.ogunler?.day === s.day && m.ogunler.yenen.includes(v.id))) a.push({ id: "ogun_" + v.id, level: "amber", text: _t`${v.ad} vakti. Pişmiş bir şey ye: uzun tok tutar, enerjin yavaş biter.` }); }
   if (minutesLeft(s) <= 0) a.push({ id: "day", level: "amber", text: _t("Gün bitti. Üstteki ay düğmesiyle uyu.") });
+  else if (uykuVakti(s) && !s.journey) a.push({ id: "gece", level: uykuVakti(s) === 2 ? "red" : "amber", text: uykuVakti(s) === 2 ? _t("Gece yarısı geçiyor: uyumazsan yarın yorgun kalkarsın. Üstteki ay düğmesiyle uyu.") : _t("Gece oldu, uyku vakti. Ay düğmesinden uyanma saatini seç; 8 saat tam dinlendirir.") });
   return a.sort((x, y) => (x.level === "red" ? 0 : 1) - (y.level === "red" ? 0 : 1));
 }
 
