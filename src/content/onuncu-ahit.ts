@@ -41,14 +41,15 @@ export const ONUNCU_QUESTS: QuestDef[] = [
 
 /* ---------- hikâye sayfaları ---------- */
 const done = (s: GameState, q: string) => ((s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti") && !s.teslim?.some(t => t.id === q);
-/** İlk ahit: Temür'ün ahitlerinden biri tamamlandı (oyuncu ahdin ne olduğunu bilir). */
+/** 10. Ahd'in kapısı: Temür'ün ahitlerinden ONUNCU_ESIK tanesi tamamlandı (oyuncu ahdin ne olduğunu iyice bilir). */
 const AHIT_SONLARI = ["ah_tuy_3", "ah_kok_3", "ah_gol_3", "ah_kabza_4", "ah_kurt_3", "ah_civi_2", "ah_dag_3", "ah_kor_3", "ah_sac_2"];
-export const ilkAhitTamam = (s: GameState) => AHIT_SONLARI.some(q => done(s, q));
+export const ONUNCU_ESIK = 3;
+export const onuncuAcik = (s: GameState) => AHIT_SONLARI.filter(q => done(s, q)).length >= ONUNCU_ESIK;
 const S = (id: string, after: string, title: string, hint: string, text: string, reached?: (s: GameState) => boolean, scene: string | undefined = id): Milestone =>
   ({ id, side: true, after, title, hint, reached: reached ?? (s => done(s, id)), ...(scene ? { scene } : {}), text });
 export const ONUNCU_MILESTONES: Milestone[] = [
-  S("ah_on_soylenti", "kivilcim", _t("Yaylanın öbür yanı"), _t("Temür'ün ahitlerinden birini tamamla; Hasan sana bir söylenti anlatacak."),
-    _t("Hasan yaylanın öbür yanındaki Ardıçtepe'den haber getirdi: köye her gece Karakoncolos iniyor, ahırları yokluyor, kimseyi yemiyor."), ilkAhitTamam),
+  S("ah_on_soylenti", "kivilcim", _t("Yaylanın öbür yanı"), _t("Temür'ün ahitlerinden üçünü tamamla; Hasan sana bir söylenti anlatacak."),
+    _t("Hasan yaylanın öbür yanındaki Ardıçtepe'den haber getirdi: köye her gece Karakoncolos iniyor, ahırları yokluyor, kimseyi yemiyor."), onuncuAcik),
   S("ah_on_irbis", "ah_on_soylenti", _t("Annenin gözyaşı"), _t("Ardıçtepe'de Karakoncolos'u yen (Gülbahar). Her yenilgi bir zayıf noktasını öğretir."),
     _t("Karakoncolos bir İrbis Ana'ymış. Ölürken zihnime bir ses düştü: yavrularını köyün avcıları kaçırmış, satacaklarmış. O yalnızca onları arıyormuş."), undefined, "ah_on_gozyasi"),
   S("ah_on_avci", "ah_on_irbis", _t("Dört kafes"), _t("Ahırın altındaki avcılarla dövüş (Gülbahar)."),

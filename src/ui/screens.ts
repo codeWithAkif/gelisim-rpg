@@ -49,7 +49,7 @@ import { RELICS } from "../content/relics";
 import { AHITLER, AHIT_IZ } from "../content/ahitler";
 import { ahitBulundu, ahitTamam, ahitSayac } from "../engine/ahit";
 import { kefaretEsya, KEFARET_VEDA, yavruSeviye, yavruBoy, yavruGuc, YAVRU_GUC, YAVRULAR, IRBIS_IZ, IRBIS_IPUCU, GOREV as AH10 } from "../engine/onuncu";
-import { ilkAhitTamam } from "../content/onuncu-ahit";
+import { onuncuAcik } from "../content/onuncu-ahit";
 import { REGION_NAMES } from "../content/map";
 import { collected, seenCount, dailyRequests } from "../engine/explore";
 import { COLLECTIBLES, COLL_KIND_NAMES, type CollKind } from "../content/explore";
@@ -175,7 +175,7 @@ function onuncuSatir(cfg: Config, s: GameState): string {
 }
 function ahitlerPage(cfg: Config, s: GameState): string {
   const say = ahitSayac(s);
-  const satir = AHITLER.filter(a => (!a.bosSayfa || ahitBulundu(s, a)) && (!a.kendi || ilkAhitTamam(s))).map(a => {
+  const satir = AHITLER.filter(a => (!a.bosSayfa || ahitBulundu(s, a)) && (!a.kendi || onuncuAcik(s))).map(a => {
     if (a.kendi) return onuncuSatir(cfg, s);
     const ver = kefaretEsya(s);
     if (ver === a.nisan) return `<div class="page-sheet"><div class="ttl">${esc(a.ad)}</div><p class="hand blue" style="margin:0">${esc(a.karsi)}: “${esc(a.ani)}”</p><p class="hand muted tiny" style="margin:0">${esc(_t("Kefaret: bir yavru için sözünü son kez tuttu ve sustu."))}</p><p class="tiny muted" style="margin:0">${esc(KEFARET_VEDA[a.nisan]?.[1] ?? "")}</p></div>`;

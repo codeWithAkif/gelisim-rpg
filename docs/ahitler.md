@@ -46,7 +46,7 @@ Dokuz ahit ve bir boş sayfa. Her ahit bir **güç büyüsü** verir; sonlara do
 | 7 | Dağ yüreği | Dağ | Rastlantı: Ayazkale'ye varınca (3) | Madenci köyü (3–4) | Dağın öfkesi | Toprak + ateş | Çöküş günü dağın öfkesi |
 | 8 | İlk kor | Ateş | Rastlantı: Kül mahallesine varınca (4) | Aynı yer (4) | Ahdin alevi | Ateş | Ilgın'ı yakmayı reddeden ateş |
 | 9 | Ilgın'ın saç teli | Kış | Rastlantı: Kar geçidine varınca (final sonrası) | Aynı yer | Kış ninnisi | Su + hava | Ilgın'ın ninnisi |
-| 10 | Annenin gözyaşı | İrbis Ana | Ardıçtepe (ilk ahitten sonra) | Aynı köy | Yavrular | Dördü | Kefaret: rünü oyuncu çizer (`docs/onuncu-ahit.md`) |
+| 10 | Annenin gözyaşı | İrbis Ana | Ardıçtepe (üç ahitten sonra) | Aynı köy | Yavrular | Dördü | Kefaret: rünü oyuncu çizer (`docs/onuncu-ahit.md`) |
 | — | Boş sayfa | Yazılmamış | Temür'ün kulübesi (final sonrası) | — | Ölçülmez | Hepsi | Bilinmiyor |
 
 ## Büyüler (güç)
@@ -252,7 +252,7 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 10. Ahd: Annenin gözyaşı
 
-Temür'ün dokuz ahdinden ayrı, ana hikâyeye bağlı olmayan bir dizi. İlk ahit tamamlanınca Hasan Ardıçtepe söylentisini getirir.
+Temür'ün dokuz ahdinden ayrı, ana hikâyeye bağlı olmayan bir dizi. Üç ahit tamamlanınca Hasan Ardıçtepe söylentisini getirir (`onuncuAcik`, `ONUNCU_ESIK`).
 Bu ahit teşekkür değil kefarettir: oyuncu bir kadim eşyasını verir (eşya ve büyüsü gider), rünü kendisi çizer. Ayrıntı
 `docs/onuncu-ahit.md`; kural `engine/onuncu.ts`, içerik `content/onuncu-ahit.ts`. Ahit sayacında sayılmaz (`kendi: true`).
 

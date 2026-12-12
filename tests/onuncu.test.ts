@@ -1,7 +1,8 @@
 // 10. Ahd: İrbis Ana, yavrular büyüsü, kefaret, kendi rünün, köylüler ve kaya sütunu (docs/onuncu-ahit.md).
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
-import { newGame } from "../src/engine/state";
+import { newGame, type GameState } from "../src/engine/state";
+import { onuncuAcik, ONUNCU_ESIK, ONUNCU_MILESTONES } from "../src/content/onuncu-ahit";
 import {
   yavruPlan, yavruSec, IKILI, irbisYenilgi, IRBIS_IZ, kefaretAdaylari, kefaretOde, kefaretEsya,
   runDenetle, kendiRunuKaydet, yavruGuc, YAVRU_GUC, YAVRU_GUN, GOREV, YUKSEL, type Pt,
@@ -9,6 +10,17 @@ import {
 import { RUNES } from "../src/engine/gesture";
 import { createBattle, enemies, player, enemyTurn, dist } from "../src/engine/combat";
 import { castSpell, spellOptions } from "../src/engine/magic";
+
+test("Ardıçtepe söylentisi üç ahit tamamlanınca açılır, daha önce açılmaz", () => {
+  const s = newGame(cfg, 4);
+  const bitir = (q: string) => { s.quests[q] = { status: "bitti", count: 1 } as GameState["quests"][string]; };
+  expect(onuncuAcik(s)).toBe(false);
+  bitir("ah_tuy_3"); expect(onuncuAcik(s)).toBe(false);
+  bitir("ah_kok_3"); expect(onuncuAcik(s)).toBe(false);
+  bitir("ah_gol_3"); expect(onuncuAcik(s)).toBe(true);
+  expect(ONUNCU_ESIK).toBe(3);
+  expect(ONUNCU_MILESTONES.find(m => m.id === "ah_on_soylenti")!.reached!(s)).toBe(true);
+});
 
 test("yavru sayısı seviyeyle artar; aynı tohum aynı yavruları getirir", () => {
   for (let sv = 1; sv <= 4; sv++) expect(yavruPlan(sv, 11).yavrular).toHaveLength(sv);
