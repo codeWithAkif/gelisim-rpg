@@ -51,17 +51,17 @@ export const AHIT_IZ: AhitIz[] = [
   IZ("sac", "ayaz_gecit", "e_sonra", "ilgin_sac_teli", "var"),
 ];
 /** Ahdin son savaşında can azalınca yetişen karşı taraf (engine/kadim-yardim.ts): büyünün kendi etkisi, bütün düşmanlara. */
-export interface KadimYardim { spell: string; kisa: string; metin: string }
+export interface KadimYardim { spell: string; kisa: string; metin: string; takviye: string; ikinci: string }   // takviye: iki kenardan gelen takımlar; metin: ilk takıma saldırı; ikinci: öbür takıma
 export const AHIT_YARDIM: Record<string, KadimYardim> = {
-  ah_tuy_3: { spell: "karga_surusu", kisa: _t("Kargalar geldi!"), metin: _t("Gökyüzü karardı: ak kanatlının ardından yüzlerce karga indi, kurtların gözlerine daldı.") },
-  ah_kok_3: { spell: "sarmasik", kisa: _t("Kökler tuttu!"), metin: _t("Toprak kıpırdadı: yaşlı ardıcın kökleri yerden fırlayıp baltacıların bileklerine dolandı.") },
-  ah_gol_3: { spell: "gol_uyanisi", kisa: _t("Göl yükseldi!"), metin: _t("Kuru göl yatağından bir su sütunu yükseldi, bir an durup bir şarkıyı dinler gibi oldu, sonra adamların üstüne devrildi.") },
-  ah_kabza_4: { spell: "yer_kiliclari", kisa: _t("Kılıçlar kalktı!"), metin: _t("Toprak titredi: yetmiş kılıç bir sıra hâlinde yerden yükselip soyguncuların önüne dikildi.") },
-  ah_kurt_3: { spell: "suru_hucumu", kisa: _t("Sürü geldi!"), metin: _t("Karanlıktan sıra hâlinde bir sürü fırladı, ortalarında küçük bir gölge; avcılar karın içine yuvarlandı.") },
-  ah_civi_2: { spell: "firtina_yagmuru", kisa: _t("Fırtına indi!"), metin: _t("Gök bir kahkahayla yarıldı: fırtına tepeden indi, yıldırımlar muhafızların zırhlarından zırhlarına sıçradı.") },
-  ah_dag_3: { spell: "dagin_ofkesi", kisa: _t("Dağ uyandı!"), metin: _t("Dağ inledi: yarıklardan kor fışkırdı, tavandan inen taşlar kazıcıları yere serdi.") },
-  ah_kor_3: { spell: "ahdin_alevi", kisa: _t("Alev halkası!"), metin: _t("Mahzenden bir alev halkası yükseldi; beni yakmadan sardı, muhafızların üstüne kapandı.") },
-  ah_sac_2: { spell: "kis_ninnisi", kisa: _t("Ninni yükseldi!"), metin: _t("Kuzeyden ninni yükseldi; kar kurtlarının adımları ağırlaştı, gözleri kapanmaya başladı.") },
+  ah_tuy_3: { spell: "karga_surusu", kisa: _t("Kargalar geldi!"), metin: _t("Gökyüzü karardı: ak kanatlının ardından yüzlerce karga indi, kurtların gözlerine daldı."), takviye: _t("Karın iki ucundan uluma yükseldi: sağdan üç kurt, soldan üç kurt daha."), ikinci: _t("Kargalar dönüp öbür sürünün üstüne çöktü; onlar da kuyruklarını kısıp kaçtı.") },
+  ah_kok_3: { spell: "sarmasik", kisa: _t("Kökler tuttu!"), metin: _t("Toprak kıpırdadı: yaşlı ardıcın kökleri yerden fırlayıp baltacıların bileklerine dolandı."), takviye: _t("Ağaçların arasından iki yandan baltacılar çıktı; biri ıslık çaldı."), ikinci: _t("Kökler yerin altından öbür yana koştu; ikinci takım da bileklerini kurtarıp kaçtı.") },
+  ah_gol_3: { spell: "gol_uyanisi", kisa: _t("Göl yükseldi!"), metin: _t("Kuru göl yatağından bir su sütunu yükseldi, bir an durup bir şarkıyı dinler gibi oldu, sonra adamların üstüne devrildi."), takviye: _t("Patikanın iki ucundan tüccarın öbür adamları çıktı."), ikinci: _t("Su yatağa dönmeden öbür yana bir dalga daha attı; onlar da sırılsıklam kaçtı.") },
+  ah_kabza_4: { spell: "yer_kiliclari", kisa: _t("Kılıçlar kalktı!"), metin: _t("Toprak titredi: yetmiş kılıç bir sıra hâlinde yerden yükselip soyguncuların önüne dikildi."), takviye: _t("Geçidin iki ucundan soyguncuların arkadaşları koştu."), ikinci: _t("Kılıçlar öbür yana yürüdü; ikinci takım silahlarını bırakıp kaçtı.") },
+  ah_kurt_3: { spell: "suru_hucumu", kisa: _t("Sürü geldi!"), metin: _t("Karanlıktan sıra hâlinde bir sürü fırladı, ortalarında küçük bir gölge; avcılar karın içine yuvarlandı."), takviye: _t("İnin iki ağzından avcılar girdi; ağlarını açtılar."), ikinci: _t("Sürü dönüp öbür ağızdakilere saldırdı; onlar da ağlarını bırakıp kaçtı.") },
+  ah_civi_2: { spell: "firtina_yagmuru", kisa: _t("Fırtına indi!"), metin: _t("Gök bir kahkahayla yarıldı: fırtına tepeden indi, yıldırımlar muhafızların zırhlarından zırhlarına sıçradı."), takviye: _t("Kulenin iki kapısından muhafızlar doldu."), ikinci: _t("Yıldırım öbür kapıya sıçradı; ikinci takım da merdivenlerden kaçtı.") },
+  ah_dag_3: { spell: "dagin_ofkesi", kisa: _t("Dağ uyandı!"), metin: _t("Dağ inledi: yarıklardan kor fışkırdı, tavandan inen taşlar kazıcıları yere serdi."), takviye: _t("Dehlizin iki ucundan kazıcılar ve muhafızlar geldi."), ikinci: _t("Taşlar öbür uca indi; ikinci takım da tozun içinde kaçtı.") },
+  ah_kor_3: { spell: "ahdin_alevi", kisa: _t("Alev halkası!"), metin: _t("Mahzenden bir alev halkası yükseldi; beni yakmadan sardı, muhafızların üstüne kapandı."), takviye: _t("Sokağın iki ucunu muhafızlar tuttu."), ikinci: _t("Halka öbür uca yuvarlandı; ikinci takım da ateşten kaçtı.") },
+  ah_sac_2: { spell: "kis_ninnisi", kisa: _t("Ninni yükseldi!"), metin: _t("Kuzeyden ninni yükseldi; kar kurtlarının adımları ağırlaştı, gözleri kapanmaya başladı."), takviye: _t("Geçidin iki yamacından kar kurtları indi."), ikinci: _t("Ninni öbür yamaca döndü; ikinci sürü de uyku sersemi kaçtı.") },
 };
 /** Ahitlerin savaş haritaları (content/world.ts MAPS'e eklenir). flock: düşmanların gözündeki hedef (yavru kargalar, yaşlı ardıç). */
 export const AHIT_MAPS = {

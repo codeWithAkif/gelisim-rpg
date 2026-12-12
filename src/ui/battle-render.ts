@@ -199,6 +199,12 @@ export class MapRenderer {
     const d = this.dsOf(u); const c = this.center(u.x, u.y); d.x = c.cx; d.y = c.cy; d.lying = 0;
     await this.tween(450, t => { d.alpha = t; });
   }
+  /** Kenardan gelen takviye: canlandırma sırası gelene dek doğduğu yerde gizli bekler. */
+  gizle(u: Unit, at: XY) { const d = this.dsOf(u); const c = this.center(...at); d.x = c.cx; d.y = c.cy; d.alpha = 0; d.lying = 0; }
+  async animGelis(u: Unit, at: XY) {
+    const d = this.dsOf(u); const c = this.center(...at); d.x = c.cx; d.y = c.cy; d.lying = 0;
+    await this.tween(500, t => { d.alpha = t; d.walk += 0.3; });
+  }
   async animFlee(uid: string, awayFrom: { x: number; y: number }) {
     const d = this.ds.get(uid); if (!d) return;
     const dx = d.x - awayFrom.x, dy = d.y - awayFrom.y, L = Math.hypot(dx, dy) || 1;

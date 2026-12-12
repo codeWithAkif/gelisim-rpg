@@ -336,6 +336,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
           if (BOYALI.has(tur) && !f.line) { boyaEkle(boyalar, tur, X(f.x), Y(f.y), f.r * scale, buyuRenk(f.spell, tur), now); if (tur === "kaya" || tur === "kilic") shake = Math.max(shake, 6); }
           else limpacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * scale * 0.8, (now | 0) % 997, now), { color: tur === "ates" ? "255,150,60" : "150,200,150" })); }
       }
+      if (f.k === "takviye") { pops.push({ x: CX, y: CY - 30, t: now, text: f.metin, color: C("--red"), big: true }); sfx("hurt"); buzz("medium"); }
       if (f.k === "kadim") { pops.push({ x: CX, y: CY - 30, t: now, text: f.metin, color: C("--ink"), big: true }); sfx("perfect"); buzz("heavy"); }
       if (f.k === "wave") pops.push({ x: CX, y: CY - 22, t: now, text: _t`Dalga ${f.n}!`, color: C("--red"), big: true });
     }

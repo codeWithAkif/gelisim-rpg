@@ -142,6 +142,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     // yeni tutuşan yerler, canlandırma sırası gelince görünsün
     for (const e of evs) if (e.k === "ignite") R.hideFire(key(...e.at));
     for (const e of evs) if (e.k === "throw") R.hideFire(key(...e.to));
+    for (const e of evs) if (e.k === "gelis") e.uids.forEach((id, i) => { const u = b.units.find(x => x.uid === id); if (u) R.gizle(u, e.at[i]); });
     for (const e of evs) if (e.k === "cast" && !e.fizzle) for (const [x, y] of areaHexes(b, cfg.spell.get(e.spell)!, e.to[0], e.to[1])) R.hideFire(key(x, y));
     const pPos = () => { const p = player(b); const c = R.center(p.x, p.y); return { x: c.cx, y: c.cy }; };
     for (const e of evs) {
@@ -186,6 +187,12 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         case "alert": R.floatAt(e.uid, "!", "#9E3423"); await R.wait(250); break;
         case "throw": await R.animProjectile(e.from, e.to, "ates"); R.showFire(key(...e.to)); break;
         case "defend": R.floatAt("p", "savunma", "#2E4C7A"); await R.wait(250); break;
+        case "gelis": {
+          sfx("hurt"); buzz("medium");
+          await Promise.all(e.uids.map((id, i) => { const u = b.units.find(x => x.uid === id); return u ? R.animGelis(u, e.at[i]) : Promise.resolve(); }));
+          for (const id of e.uids.filter((_, i) => i % 3 === 0)) R.floatAt(id, e.kisa, "#9E3423");
+          await R.wait(450); break;
+        }
         case "kadim": {
           // ahdin karşı tarafı yetişti: büyünün kendi çizimi her düşmanın üstünde, aynı anda (oyuncunun atışıyla aynı görünüş)
           sfx("perfect"); buzz("heavy"); R.floatAt("p", e.kisa, "#2E2A24");

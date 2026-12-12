@@ -15,10 +15,23 @@ export const KADIM_SN = 4.5;
 export const KADIM_HASAR = 9;
 
 export const kadimOf = (gorev?: string): KadimYardim | undefined => gorev ? AHIT_YARDIM[gorev] : undefined;
-/** Yardım şimdi gelir mi: bir kez, can eşiğin altına inmiş ama ölmemişken; ya da en geç son düşman kalınca
- * (iyi dövüşen oyuncu da karşı tarafın yetiştiğini görsün: kalan = ayaktaki ve gelecek düşman, toplam = savaşın düşman sayısı). */
-export const kadimGelir = (hp: number, maxHp: number, geldi: boolean | undefined, kalan = 99, toplam = 0) =>
-  !geldi && hp > 0 && (hp <= maxHp * KADIM_ESIK || (toplam > 1 && kalan === 1));
+/** Can eşiğin altında mı (ölmemişken): yardım beklemeden yetişir. */
+export const kadimDusuk = (hp: number, maxHp: number) => hp > 0 && hp <= maxHp * KADIM_ESIK;
+/** Geriye uyumlu: bir kez, can eşiğin altındayken. */
+export const kadimGelir = (hp: number, maxHp: number, geldi: boolean | undefined) => !geldi && kadimDusuk(hp, maxHp);
+
+/* Son savaşın akışı (ikisinde de aynı):
+ *  0. ilk takım (görevin düşmanları) ile dövüşülür;
+ *  1. ilk takım bitince haritanın iki karşı kenarından birer takım daha gelir (TAKVIYE kişi, ilk takımın türünden);
+ *  2. biraz sonra (altıgende KADIM_GECIKME_TUR düşman turu, barikatta KADIM_GECIKME_SN) ya da can eşiğin altına inince
+ *     karşı taraf bir yandan gelir, önce birinci takıma saldırır: büyünün etkisi + kaçarlar;
+ *  3. bir sonraki düşman turunda (barikatta KADIM_ARA_SN sonra) öbür takıma: onlar da kaçar. Savaş kurtarılarak biter.
+ *  İlk takımla dövüşürken can eşiğin altına inerse karşı taraf o takımı kovar; sonra yine takviye gelir. */
+export const TAKVIYE = 3;
+export const KADIM_GECIKME_TUR = 1;
+export const KADIM_GECIKME_SN = 6;
+export const KADIM_ARA_SN = 2.5;
+export type KadimEvre = 0 | 1 | 2 | 3;
 
 /** Büyünün etkisinden yardımın etkisi: tur sayıları altıgen savaş içindir (barikat saniyeye çevirir). */
 export interface KadimEtki { kor?: number; bag?: number; ser?: number; yavas?: number; hasar?: number }
