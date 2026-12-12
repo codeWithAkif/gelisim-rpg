@@ -51,7 +51,9 @@ export function beklemeHesapla(s: GameState, hedef: number, gunSonu: number): Be
 /** Uykunun süresi dinlenmeyi belirler: 8 saat tam, kısası eksik (4 saatte yarım). Uzun uyku fazladan dinlendirmez, yalnız zaman yer. */
 export const uykuPayi = (saat: number) => Math.max(0.35, Math.min(1, saat / 8));
 /** `dk` dakikalık dinlenmenin sonunda enerji ne kadar değişir: tavana doğru dolar, ama bitişteki tavanı aşamaz (akşamüstü uzun dinlenme eksiye düşebilir). */
-export function dinlenmeOnizle(s: GameState, dk: number, iyiYer: boolean): number {
-  const k = molaKazanci(s, dk, iyiYer); const m0 = s.minute; s.minute += dk; const t = enerjiTavani(s); s.minute = m0;
-  return Math.min(s.energy + k, t) - s.energy;
+export function dinlenmeOnizle(s: GameState, dk: number, iyiYer: boolean): number { return tavanaKadar(s, dk, molaKazanci(s, dk, iyiYer)); }
+/** `dk` dakika sonra `kazanc` kadar dinlenen için enerji değişimi: bitişteki tavanı aşamaz. */
+export function tavanaKadar(s: GameState, dk: number, kazanc: number): number {
+  const m0 = s.minute; s.minute += dk; const t = enerjiTavani(s); s.minute = m0;
+  return Math.min(s.energy + kazanc, t) - s.energy;
 }

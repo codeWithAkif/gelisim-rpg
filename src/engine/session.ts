@@ -1,6 +1,7 @@
 // Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika.
 // Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir.
 // Oturum sürerken başka bir şey yapılamaz; uygulama kapansa da süre işler.
+import { molaKazanci, tavanaKadar, tavanaUy } from "./enerji";
 import { agirMi, agirKalan, agirYorgunluk, agirIsle, agirKapasite } from "./agir-is";
 import { _t } from "../i18n";
 import { dersUcreti } from "./dostluk";
@@ -45,13 +46,21 @@ export function wounded(cfg: Config, s: GameState) { const m = maxHp(cfg, s); re
 
 /** 90 → "1,5 saat", 45 → "45 dk". */
 export const saatYaz = (dk: number) => dk < 60 ? _t`${Math.round(dk)} dk` : _t`${String(Math.round(dk / 6) / 10).replace(".", ",").replace(",0", "")} saat`;
+/** Meditasyon gibi dinlendiren çalışma, iyi yerdeki moladan biraz daha çok dinlendirir. */
+export const DINLENDIREN_CARPAN = 1.15;
+/** Dinlendiren çalışmanın `dk` dakikada getireceği enerji (önizleme; bitişteki tavanı aşmaz). */
+function dinlendirir(s: GameState, dk: number, saatte: number, iyi: boolean): number {
+  return Math.max(0, tavanaKadar(s, dk, Math.max(saatte * dk / 60, molaKazanci(s, dk, iyi) * DINLENDIREN_CARPAN)));
+}
 export interface SessionPlan { ok: boolean; reason?: string; energy: number; minutes: number; fee: number }
 export function planSession(cfg: Config, s: GameState, actId: string, ms: number): SessionPlan {
   const act = cfg.act.get(actId); const minutes = ms / 60_000; const hours = ms / 3_600_000;
   if (!act) return { ok: false, reason: _t("Bilinmeyen çalışma"), energy: 0, minutes, fee: 0 };
   const physical = act.gains.some(g => DEFERRED_CATEGORIES.has(cfg.attr.get(g.attribute)?.cat ?? ""));
   const agir = agirMi(cfg, act);
-  const energy = Math.max(0, (act.fatigue ?? 0) * (60 / (act.duration ?? 60)) * hours * (physical && wounded(cfg, s) ? 1.3 : 1) * (agir ? agirYorgunluk(cfg, s) : 1));
+  // dinlendiren çalışma (meditasyon) eksi enerji bildirir: kazanç
+  const energy = (act.fatigue ?? 0) < 0 ? -Math.round(dinlendirir(s, minutes, -(act.fatigue ?? 0) * 60 / (act.duration ?? 60), true))
+    : Math.max(0, (act.fatigue ?? 0) * (60 / (act.duration ?? 60)) * hours * (physical && wounded(cfg, s) ? 1.3 : 1) * (agir ? agirYorgunluk(cfg, s) : 1));
   let fee = 0;
   const base = { energy, minutes, fee };
   if (s.session) return { ok: false, reason: _t("Zaten çalışıyorsun"), ...base };
@@ -116,10 +125,12 @@ function applyHours(cfg: Config, s: GameState, actId: string, hours: number, rep
     }
     const agir = agirMi(cfg, act); if (agir) agirIsle(s, h * 60);
     const fat = (act.fatigue ?? 0) * perHour * h * (hurt ? 1.3 : 1) * (agir ? agirYorgunluk(cfg, s) : 1);
-    yor(s, fat);
+    // dinlendiren çalışma (meditasyon): en az iyi bir yerdeki mola kadar dinlendirir (engine/enerji.ts)
+    if (fat < 0) yor(s, -Math.max(-fat, molaKazanci(s, h * 60, true) * DINLENDIREN_CARPAN)); else yor(s, fat);
     aciktir(s, h * 4 - Math.max(0, fat) * 0.3);
     s.minute = Math.min(DAY_MINUTES, s.minute + h * 60);
   }
+  tavanaUy(s);   // bitişteki saatin tavanı
 }
 
 export interface SessionResult { label: string; gains: GainReport; minutes: number; early: boolean; kind: "act" | "craft"; product?: string; dropped?: number; wounded: boolean; boost?: number; urun?: { id: string; n: number; dropped: number } }

@@ -485,7 +485,7 @@ export function sessionSheet(cfg: Config, s: GameState, actId: string): string {
   const opts = SESSION_OPTIONS.map(o => {
     const p = planSession(cfg, s, actId, o.ms);
     return _t`<button class="choice ${p.ok ? "" : "off"}" data-start="${o.ms}" ${p.ok ? "" : "disabled"}><b>${o.label}</b><span class="tiny muted">gerçekte ${fmtDur(o.ms / TIME_SCALE)}</span>
-      <span class="tiny">${p.ok ? _t`enerji −${Math.ceil(p.energy)}${p.fee ? _t` · ${p.fee} bakır` : ""}` : esc(p.reason ?? "")}</span></button>`;
+      <span class="tiny">${p.ok ? _t`enerji ${p.energy < 0 ? "+" + Math.round(-p.energy) : "−" + Math.ceil(p.energy)}${p.fee ? _t` · ${p.fee} bakır` : ""}` : esc(p.reason ?? "")}</span></button>`;
   }).join("");
   return _t`<p class="hand muted" style="margin:0">Ne kadar çalışacaksın?</p><h2>${esc(a.name)}</h2>
     ${a.desc ? `<p style="margin:0" class="muted">${esc(a.desc)}</p>` : ""}

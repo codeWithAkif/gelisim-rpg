@@ -83,3 +83,12 @@ test("ağır iş: zayıf beden günde 1,5 saat dayanır ve çabuk yorulur; güç
   finishSession(cfg, z, 1e12); expect(agirKalan(cfg, z)).toBe(30);
   expect(planSession(cfg, z, "odun", 3_600_000).ok).toBe(false);
 });
+
+test("meditasyon dinlendirir: en az iyi yerdeki mola kadar, ekranda enerji kazancı görünür", () => {
+  const s = saatte(13); s.energy = 30; s.satiety = 80;
+  const p = planSession(cfg, s, "meditasyon", 1_800_000); expect(p.ok).toBe(true); expect(p.energy).toBeLessThan(-25);
+  startSession(cfg, s, "meditasyon", 1_800_000, 0); finishSession(cfg, s, 1e12);
+  expect(s.energy).toBeGreaterThan(55); expect(s.energy).toBeLessThanOrEqual(enerjiTavani(s));
+  const a = saatte(20); a.energy = 30; startSession(cfg, a, "meditasyon", 3_600_000, 0); finishSession(cfg, a, 1e12);
+  expect(a.energy).toBeLessThanOrEqual(enerjiTavani(a));   // akşam tavanını aşmaz
+});
