@@ -284,7 +284,7 @@ export const MAPS: Record<string, BattleMap> = {
       "**..,,*",
     ],
     starts: [{ name: _t("Patika"), at: [3, 5], note: _t("Yolun ortası.") }],
-    enemies: [[3, 3], [5, 2]],
+    enemies: [[3, 3], [5, 2], [1, 2]],
     flock: [3, 6],
   },
 };

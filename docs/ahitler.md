@@ -10,16 +10,17 @@ Bütün bu sözleri tek bir kişi almıştır: **Temür**, ilk Ölçer. Ondan ö
 
 Dizinin kalbi bir aşk hikâyesidir. Temür ölçerdi, **Ilgın** ezberlerdi; Ilgın, eski sözleri kuşaktan kuşağa saklayan Söz Evi'nin sesiydi. Birbirlerini tamamladılar, ama kavuşamadılar: Ilgın kuzeye gitti ve hâlâ orada, Kış'a ninni söylüyor. Temür ömrünün geri kalanını onu geri getirecek ikinci bir ahdi aramakla geçirdi. Sonu bilinmiyor.
 
-## Üç adım: bul, kullan, öğren
+## Akış: rastlantı, iz, bilmece, savaş, eşya
 
-Her kadim büyü üç ayrı adımda gelir. Oyuncu büyüyü önce bir mesele olarak bulur, uzun süre onun ne olduğunu bilmeden kullanır, sonra arkasındaki hikâyeyi kendi başına bir hikâye olarak yaşar.
+Kadim eşya bir görevle verilmez; oyuncu onu bir hikâyenin sonunda hak eder.
 
-1. **Bulmak (bir mesele).** Bir söylentiyle başlayan, bir yere gidip bir engeli aşmakla biten bir görev: tırmanma, kovalamaca, harabe, bulmaca ya da dövüş. Sonunda eşya ele geçer, büyü öğrenilir. Ama eşyanın ne olduğu, kimin bıraktığı bilinmez; açıklaması yalnızca tuhaf bir ayrıntı söyler ("Kabzanın içinde yüz kırk üç çentik var.").
-2. **Kullanmak (sezdirme).** Büyü bütün savaş sahnelerinde tam gücüyle çalışır. Her kullanışta, hikâyeyi bilmeyen birine bir şey ifade etmeyen küçük bir tuhaflık görülür: kılıçlar çıktıkları anda bir an oyuncuya doğru eğilir, kargaların arasında hep aynı ak kanatlı karga vardır. Büyü belli bir sayıda kullanılınca (taslak: 8) ya da bir bölüm geçince eşya "çağırır": bir rüya, bir not, bir yabancının sorusu hikâyenin kapısını açar.
-3. **Öğrenmek (hikâye).** Üç ile beş parçalık, kendi kişileri, kendi çatışması, kendi kıvrımı ve kendi sonu olan bir hikâye. Oyuncu ahdin yapıldığı yerlere gider, o günden kalanları bulur, anı sahnelerinde Temür'ü ve Ilgın'ı görür. Son parçada büyünün kendisinin ne olduğu anlaşılır; o andan sonra her kullanışta görülen tuhaflık artık bir anlam taşır.
-   - **Ahdin tamamlanması:** hikâye bitince büyü bir kez güçlenir ve görünüşü hikâyeyi gösterecek biçimde değişir (kılıçlar artık açıkça selam durur). Oyuncuya hem duygu hem güç kalır.
+1. **Rastlantı.** Ahdin sayfası (bir bölüm taşı) açıldıktan sonra doğru yerde garip bir şey olur: kargalar paranı kapar, dere tersine akar, açık havada şimşek çakar. Taşpınar'da *Etrafı ara* yaparken, uzak yerlerde oraya varınca; her denemede %40, en geç üçüncüde kesin (`engine/rastlanti.ts`, `AHIT_IZ`). Rastlantının sahnesi biter bitmez ilk iş kendiliğinden üstlenilir.
+2. **İz.** Garipliğin peşine düşülür (bir mini oyun). Eşya bulunur ama gelmez: taşa gömülür, yanar, buzdadır ("henüz değil").
+3. **Hikâye ve bilmece.** İki üç parça; anı sahnelerinde Temür ve Ilgın. En az bir parçada zor bir bilmece (`bilmece` ya da `sirala` sahne adımı): yanlışta o seçenek kapanır ve ipucu gelir; sıralama bilmecelerinin tek çözümü testte denetlenir.
+4. **Son savaş.** Eşyayı ya da yeri tehdit eden zor düşmanlar. Can %40'ın altına inince, ya da en geç son düşman kalınca, ahdin karşı tarafı bir kez yetişir ve büyünün kendi etkisini bütün düşmanlara uygular (`engine/kadim-yardim.ts`, `AHIT_YARDIM`).
+5. **Eşya.** Savaş kazanılınca eşya gelir, ahit de tamamlanır: büyü bir kez güçlenir, görünüşü hikâyeyi gösterir.
 
-Hikâyeler ana görev zincirinden bağımsızdır; oyuncu onları istediği sırayla, istediği zaman açabilir. Yalnızca Temür'ün ömrü sırasına göre bazı anılar ancak öncekiler görülünce yerine oturur: Ilgın'ın adı göl ahdine kadar "I." diye geçer.
+Hikâyeler ana görev zincirinden bağımsızdır; yalnızca Temür'ün ömrü sırasına göre bazı anılar ancak öncekiler görülünce yerine oturur.
 
 ## Ana hikâyeye bağı (ateş ahdi)
 
@@ -38,13 +39,13 @@ Dokuz ahit ve bir boş sayfa. Her ahit bir **güç büyüsü** verir; sonlara do
 |---|---|---|---|---|---|---|---|
 | 1 | Kara tüy | Kargalar | Rastlantı: yaylada etrafı ararken (1) | Yayla: yuva, kuru ağaç, kurtlar (1) | Karga sürüsü (var) | Hava | Kargaların dostlarının gözünü koruması |
 | 2 | Yaşlı ardıç kökü | En yaşlı ardıç | Rastlantı: koruda etrafı ararken (1) | Koru: ağaç, Zehra, halkalar, baltacılar (1) | Sarmaşık bağı (var) | Toprak | Kırk gece avuçta tutulan tohum |
-| 3 | Göl taşı | Kuruyan göl | Taşpınar, değirmenin yukarısındaki göl yatağı (2) | Aynı yer, bent kalıntısı (2) | Göl uyanışı | Su | Bendin yıkıldığı gün yükselen su |
-| 4 | Paslı kabza | Geçidi tutan bölük | Geçit yolundaki taş tabya (2) | Tabya ve Ayazkale (2–3) | Yerden kılıçlar (var) | Toprak | Yeraltındaki bölüğün selam durması |
-| 5 | Kurt dişi | Kurtlar | Geçidin kurt inleri (3) | Geçit köyü (3) | Sürü hücumu | Toprak + hava | Sürünün bir çocuğu evine taşıdığı gece |
-| 6 | Gök çivisi | Fırtına | Ayazkale'nin üstündeki tepe (3) | Aynı tepe (3) | Fırtına yağmuru | Şimşek + hava | Serbest kalan fırtınanın sevinci |
-| 7 | Dağ yüreği | Dağ | Ayazkale'nin eski madenleri (3) | Madenci köyü (3–4) | Dağın öfkesi | Toprak + ateş | Çöküş günü dağın öfkesi |
-| 8 | İlk kor | Ateş | Ardıç, yanmış Ölçer okulunun altı (4) | Aynı yer (4) | Ahdin alevi | Ateş | Ilgın'ı yakmayı reddeden ateş |
-| 9 | Ilgın'ın saç teli | Kış | Kuzey (final sonrası) | Aynı yer | Kış ninnisi | Su + hava | Ilgın'ın ninnisi |
+| 3 | Göl taşı | Kuruyan göl | Rastlantı: derede etrafı ararken (2) | Aynı yer, bent kalıntısı (2) | Göl uyanışı | Su | Bendin yıkıldığı gün yükselen su |
+| 4 | Paslı kabza | Geçidi tutan bölük | Rastlantı: Kar geçidine varınca (2) | Tabya ve Ayazkale (2–3) | Yerden kılıçlar (var) | Toprak | Yeraltındaki bölüğün selam durması |
+| 5 | Kurt dişi | Kurtlar | Rastlantı: Kar geçidine varınca (3) | Geçit köyü (3) | Sürü hücumu | Toprak + hava | Sürünün bir çocuğu evine taşıdığı gece |
+| 6 | Gök çivisi | Fırtına | Rastlantı: Ayazkale'ye varınca (3) | Aynı tepe (3) | Fırtına yağmuru | Şimşek + hava | Serbest kalan fırtınanın sevinci |
+| 7 | Dağ yüreği | Dağ | Rastlantı: Ayazkale'ye varınca (3) | Madenci köyü (3–4) | Dağın öfkesi | Toprak + ateş | Çöküş günü dağın öfkesi |
+| 8 | İlk kor | Ateş | Rastlantı: Kül mahallesine varınca (4) | Aynı yer (4) | Ahdin alevi | Ateş | Ilgın'ı yakmayı reddeden ateş |
+| 9 | Ilgın'ın saç teli | Kış | Rastlantı: Kar geçidine varınca (final sonrası) | Aynı yer | Kış ninnisi | Su + hava | Ilgın'ın ninnisi |
 | 10 | Annenin gözyaşı | İrbis Ana | Ardıçtepe (ilk ahitten sonra) | Aynı köy | Yavrular | Dördü | Kefaret: rünü oyuncu çizer (`docs/onuncu-ahit.md`) |
 | — | Boş sayfa | Yazılmamış | Temür'ün kulübesi (final sonrası) | — | Ölçülmez | Hepsi | Bilinmiyor |
 
@@ -67,14 +68,14 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 ## 1. Kara tüy: kül yılı
 
-**Akış (görevle verilmez; eşya en sonda gelir).** İlk ikisi için kural: rastlantı → takip → zor bilmece → zor savaş (karşı taraf en son yetişir) → eşya. Kullanım eşiği (ah_*_cagri) yok.
+**Akış (görevle verilmez; eşya en sonda gelir).** Bütün ahitler için kural: rastlantı → takip → zor bilmece → zor savaş (karşı taraf en son yetişir) → eşya. Kullanım eşiği yok.
 1. **Rastlantı** (`ah_tuy_iz`, kıvılcımdan sonra): yaylada *Etrafı ara* yaparken ak kanatlı bir karga paranı kapıp uçuruma uçar. Her aramada %40, en geç üçüncü aramada kesin (`engine/rastlanti.ts`). Sahne biter bitmez sıradaki iş kendiliğinden üstlenilir (Milestone `accept`); hikâye kimseden görev beklemez.
 2. **Parlak şey hırsızı** (tırmanma): yuvada köyün kayıp her şeyi; tüy yok. Karga kuru ağaca uçar.
 3. **Ak kanatlı karga** (iz): kuru ağacın kovuğu, oyuncaklar, çentikli tahta.
 4. **Kül yılı** (bilmece): Temür'ün tahtası dört haftalık çentik; işaretler yön değil, gök (doğan/batan güneş, öğle güneşi, kutup yıldızı). Soru 1: en çok hangi yönden düştüler (doğu 19, güney 18: bütün sıraları toplamak gerekir). Anı. Soru 2: köy nereye gitmeli (batı: hiç karga gelmeyen yönde kaçacak bir şey yok). Yanlışta ipucu, o seçenek kapanır.
 5. **Kuru ağacın kurtları** (savaş, 3 kurt, `kuru_agac` haritası): can %40'ın altına inince kargalar bir kez yetişir, bütün kurtların gözü 3 tur kapanır (barikatta 4,5 sn sersem). Kural `engine/kadim-yardim.ts`, altıgende ve barikatta aynı; çizim büyünün kendi boyası. Kazanınca tüy verilir, ahit de tamamlanır.
 
-**Hikâye.****Hikâye.**
+**Hikâye.**
 - **Yayladaki kuru ağaç.** Ak kanatlı karga oyuncuyu yayladaki kuru ağaca götürür. Ağacın kovuğunda, çürümüş bir torbanın içinde bir çocuğun tahta oyuncakları ve kargaların bıraktığı yüzlerce parlak şey birikmiş.
 - **Kül yılı.** Anı: bin yıl önce doğuda bir dağ patlamış, gökyüzü bir yıl boyunca külle kapanmış. Kargalar köylere ölü düşmeye başlamış. Söz Evi'nin ezberi açıktı: "Karga kara haber getirir." Köylüler kargaları taşlayıp öldürmüş, çünkü külü onların getirdiğini sanmışlar.
 - **Çocuk.** On iki yaşındaki Temür, düşen kargaları babasının ahırına saklamış. Her gün kaç tanesinin nereye düştüğünü bir tahtaya çentiklemiş. Bir ay sonra görmüş ki kargalar külü getirmiyor, külden kaçıyor; hep batıya, hep aynı yöne uçuyorlar.
@@ -95,7 +96,7 @@ Hepsi kadim büyü kuralıyla çalışır (`docs/modlar.md`: atılmaz, hedefin y
 
 Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenmez; sayfası kendiliğinden açılır.
 
-**Hikâye.****Hikâye.**
+**Hikâye.**
 - **Ardıç'ın adı.** Halkaların anısında öğrenilir: başkentin adı, bin yıl önce orada duran ormandan gelir. Ormanın halkı ağaçlarla konuşurmuş. Orman yanmış, halk dağılmış.
 - **Son tohum.** Anı: yanan ormandan son ardıç tohumunu, ormanın son yaşlısı Ardıç Nine, genç bir yolcunun avucuna koymuş: "Bunu taşı. Beni değil." Yolcu Temür'müş; yıllar sonra, kargaları bırakıp dünyayı dolaştığı yıllarda.
 - **Kırk gece.** Temür tohumu dağların öbür yanına taşımış. Her gece ateşe tutmuş, her sabah kara gömmüş, ve neyin onu canlı tuttuğunu böyle ölçmüş. Ölçmek kelimesini ilk kez kendi defterine burada yazmış.
@@ -107,9 +108,12 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 3. Göl taşı: Ilgın
 
-**Bulmak.** Taşpınar'da, değirmenin yukarısında kurumuş bir göl yatağı. Her yıl aynı gece, kurumuş dipten bir kadın sesinin duyulduğu söylenir. Oyuncu o gece oraya gider; ses bir yöne çağırır, dipte uyuyan şeyler uyanır. Sesin kesildiği yerde, yosun tutmuş, hâlâ ıslak bir taş. Taş avuçta hiç kurumaz.
-
-**Kullanmak.** Su sütunu her yükselişte bir an, sanki bir şeyi dinler gibi durur.
+**Akış.**
+1. **Rastlantı** (`ah_gol_iz`, Karaçam'dan sonra): derede *Etrafı ara* yaparken dere bir an tersine akar, göl yatağından bir kadın sesi gelir.
+2. **Göl yatağındaki ses** (ezgi, gece): yosunlu taş bulunur, çatlağa gömülür.
+3. **Yıkık bent** (iz): beyin arması, susuz köy.
+4. **Yağmur şarkısı** (bilmece): Ilgın ile Temür tanışır; Temür'ün üç günlük sızıntı çizelgesi (sol 2,2,2 · orta 3,5,8 · sağ 6,6,6 · dip 4,4,4). Çok sızan değil, her gün daha çok sızan taş pes eder: ortadaki.
+5. **Su tüccarının adamları** (savaş, 2 haydut + baltacı, `patika`): kaynağı yeniden tıkamaya gelirler. Göl yükselir, hepsi 2 tur sersemler. Kaynak fışkırır, taş gelir.
 
 **Hikâye.**
 - **Bent.** Göl yatağının ağzında yıkılmış eski bir bent. Taşlarının üstünde bir beyin arması.
@@ -124,9 +128,12 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 4. Paslı kabza: yüz kırk üç gün
 
-**Bulmak.** Geçide çıkan yolun kenarında, yolcuların uğramadığı yıkık bir taş tabya. Söylenti: geceleri orada demirin şarkı söylediği, otun bin yıldır bitmediği. Oyuncu tabyanın içine iner; yeraltında kemerli bir dehliz, eski siperler, ve oyuncuyu düşman sanıp saldıran zırhlı gölgeler. En dipte, bir taşın içine saplı, kırık kılıcından yalnızca kabzası kalmış bir silah. Kabzayı çekince gölgeler durur, bir an oyuncuya bakar, kaybolur.
-
-**Kullanmak.** Kabzanın içinde yüz kırk üç çentik var. Kılıçlar her çıkışta bir an oyuncuya doğru eğilir. Kılıçlardan birinin üstünde, ancak yakından okunan bir ad: "Tuğrul".
+**Akış.**
+1. **Rastlantı** (`ah_kabza_iz`, Bölüm 2'nin sonundan sonra): Kar geçidine varınca yıkık tabyadan demirin şarkısı, duvarda "Kim var orada?" diyen bir gölge.
+2. **Taştaki kılıç** (savuşturma, gece): kabza taştan çıkmaz; ağzında "Tuğrul".
+3. **Duvardaki çentikler** (bilmece): on yedili öbek + dokuz yedili öbek ve beş + kapı taşında sekiz çentik (üçü "yanlış saydım" diye çizilmiş) = 143.
+4. **Gönderilmemiş mektuplar**, **Beyin sofrası**.
+5. **Mezar soyguncuları** (savaş, gece, 2 haydut + muhafız, `gecit`): kılıçlar kalkar, hepsi 2 tur sersemler. Ferman okunur, taş yarılır, kabza gelir.
 
 **Hikâye.**
 - **Geçidi tutun.** Anı: bin yıl önce iki bey bir geçit için savaşıyormuş. Beylerden biri yedi köyden yetmiş delikanlıyı toplayıp bir bölük kurmuş, başlarına köylerden birinin demirci çırağı Tuğrul'u koymuş. Emir tekmiş: "Geçidi tutun. Ben gelene kadar bırakmayın."
@@ -144,9 +151,12 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 5. Kurt dişi: kurtların büyüttüğü kız
 
-**Bulmak.** Geçidin kurt inlerinde bir sürü başı yolcuları geçirmiyor, ama hiç kimseyi de öldürmüyor. Oyuncu inlere iner ve sürü başıyla yüz yüze gelir. Saldırmaz da kaçmaz da, sürünün av yerini ona bırakırsa diş verilir. Saldırırsa dövüş gelir; diş yine gelir, ama hikâyenin sonu daha acı açılır.
-
-**Kullanmak.** Hayalet sürünün arasında, ara sıra kurtlardan daha küçük, iki ayağı üstünde koşan bir gölge görülür.
+**Akış.**
+1. **Rastlantı** (`ah_kurt_iz`, geçitten sonra): Kar geçidine varınca bir sürü yolu sıra hâlinde geçer; en arkada iki ayaklı küçük bir gölge.
+2. **Öldürmeyen sürü** (yaklaşma; bırak ya da dövüş seçimi): sürü başı diş vermez.
+3. **Kıtlık kışı** (iz).
+4. **Dişi kurdun ini** (bilmece): dört iz; koşan çocuğunki küçük, topuksuz, parmak ucu derin, adımları uzun olandır.
+5. **Kurt avcıları** (savaş, gece, 3 avcı, `in`): sürü yetişir, hepsi 2 tur sersemler. Sürü başı diş bırakır.
 
 **Hikâye.**
 - **Kıtlık.** Anı: bir kıtlık kışında geçit köyünün insanları ve kurtları aynı sürüyü avlarmış. Köylüler ormanı zehirlemeye karar vermiş.
@@ -162,9 +172,11 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 6. Gök çivisi: fırtınanın sevinci
 
-**Bulmak.** Ayazkale'nin üstündeki tepeye her yıl aynı günlerde bir fırtına çöker ve tepeden hiç ayrılmaz. Oyuncu fırtınanın ortasında, yıldırımlar düşerken tepeye tırmanır. Tepedeki taşa çakılı, gökten düşmüş demirden bir çivi. Çivi çekilince fırtına bir an susar.
-
-**Kullanmak.** Yıldırımlar düşerken kısa bir an, gök gürültüsünün içinde bir kahkaha duyulur gibi olur.
+**Akış.**
+1. **Rastlantı** (`ah_civi_iz`, kaleye girdikten sonra): Ayazkale'ye varınca açık havada tepeye tek bir şimşek iner, gürültüde bir kahkaha.
+2. **Tepeden ayrılmayan fırtına** (tırmanma): çivi kor gibi yanar.
+3. **Çivilenmiş fırtına** (bilmece): şimşekle gürültü arası 9, 6, 3 sayı; sıradaki tam tepeye düşer.
+4. **Demir avcıları** (savaş, 3 muhafız, `kule`): fırtına iner, her muhafıza 9 hasar. Çivi soğur, gelir.
 
 **Hikâye.**
 - **Çivilenmiş fırtına.** Anı: Söz Evi'nin ezberinde bir dua varmış, fırtınayı bir tepeye çivileyip vadiyi korumak için. Vadi korunmuş, ama tepeye çivilenmiş fırtına her yıl öfkeyle kendi kendini yemiş; tepede ne kuş kalmış ne ot.
@@ -177,9 +189,12 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 7. Dağ yüreği: kimi kurtarırsın
 
-**Bulmak.** Ayazkale'nin eski madenleri yıllardır kapalı; içeri girenler dağın inlediğini söylüyor. Oyuncu madene iner, tavan çöker, yarıklar açılır; dağın kalbine kaçarak iner. En dipte, hâlâ sıcak, kalp gibi atan bir taş.
-
-**Kullanmak.** Yarık kapanırken kayaların arasından kısa bir inilti duyulur.
+**Akış.**
+1. **Rastlantı** (`ah_dag_iz`, köyden sonra): Ayazkale'ye varınca yer bir insan gibi inler.
+2. **İnleyen maden** (koşu): taş kayaya gömülü, kaya bırakmaz.
+3. **Madenciler** (ocak, Kemal'in sandığı).
+4. **Çöküş** (bilmece): Temür'ün çizelgesi (alev kısalırsa yarım gün, tavan tozarsa bir gün, duvar sızarsa üç gün); önce doğu boşaltılır. Doruk dipteydi.
+5. **Dağın kalbi** (savaş, 2 muhafız + haydut, `dehliz`): Lonca kazıcıları. Dağ uyanır: 9 hasar ve 2 tur sersem. Kaya açılır, taş gelir.
 
 **Hikâye.**
 - **Madenciler.** Anı: bir bey dağın kalbindeki kor damarını kazdırıyormuş. Dağ her kazmada biraz daha titriyormuş. Madencilerin başı Kara Selvi, dul bir kadın, oğlu Doruk'la birlikte madende çalışıyormuş; başka bir işleri, başka ekmekleri yokmuş.
@@ -193,9 +208,12 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 8. İlk kor: ateşin reddi
 
-**Bulmak.** Ardıç'taki yanmış Ölçer okulunun altında, Kül Yangını'ndan beri kimsenin inmediği bir mahzen. Okul Temür'ün adını taşıyordu; annemle Sungur burada okudu. Mahzende ateş, oyuncunun ona ne verdiğini sorar. Oyuncu ateşe kendi ısısından verirse kor uyanır; Ocak'ın neyi bozduğu burada hissedilir: kor oyuncunun avucunda bir an titrer, sonra yanmayı sürdürür.
-
-**Okulun kolu.** Okulun yanık sıralarında iki öğrencinin ödevi. Annemin ödevinin başlığı: "Ateşe vermeyi nasıl öğretiriz?" Sungur'unki: "Kış ayinini ahdi bozmadan nasıl büyütürüz?" Hocası kenarına kırmızıyla yazmış: "Bozmadan olmaz."
+**Akış.**
+1. **Rastlantı** (`ah_kor_iz`, Bölüm 4'ün baharından sonra): Kül mahallesine varınca mahzenden ışık sızar, külde kimsenin yakmadığı bir kor halkası.
+2. **Okulun mahzeni** (mum; isi ya da odun seçimi): kor uyanır ama verilmez.
+3. **Yanık sıralar** (bilmece): dokuz parmak kor, her gece üç söner, her sabah bir tutuşur: dördüncü gece söner.
+4. **Seçilen** (ocak).
+5. **Mühür** (savaş, gece, 3 muhafız, `sokak`): alev halkası, her muhafıza 9 hasar. Kor külden çıkıp gelir.
 
 **Hikâye.**
 - **Kış ayini.** Anı: Temür'den önce Söz Evi'nin bir kış ayini varmış. Her kış bir genç seçilir, ocağın ortasına oturtulur, ateş onun ısısıyla bütün köyü bir kış boyunca ısıtırmış. Seçilen bahara çıkmazmış.
@@ -209,7 +227,11 @@ Eski kayıt: eşyası zaten olan ya da ilk işi alan oyuncuda rastlantı beklenm
 
 ## 9. Ilgın'ın saç teli: kış ninnisi (final sonrası)
 
-**Bulmak.** Ana hikâye bittikten sonra kuzeyden gelen rüzgârda, artık herkesin duyabildiği uzak bir şarkı. Oyuncu kar fırtınasının içinde sesin geldiği yere yürür. Ses kesildiği anlarda Kış'ın gölgeleri saldırır, ses dönünce geri çekilir. Kar duvarının dibinde, buzun içinde tek bir saç teli.
+**Akış.**
+1. **Rastlantı** (`ah_sac_iz`, finalden sonra): Kar geçidine varınca kar yukarı yağar, kuzeyden bir ninni.
+2. **Kuzeyden gelen şarkı** (ezgi): saç teli buzdadır, buz kırılmaz.
+3. **Kış'ın gelişi** (sıralama bilmecesi): ninninin beş dizesi beş ipucuyla dizilir (tek çözüm, test).
+4. **Duvar** (savaş, 3 kar kurdu, `gecit`): ninni yükselir, kurtlar donar (1 tur sersem, 4 tur yavaş). Buz erir, saç teli gelir.
 
 **Hikâye.**
 - **Kış'ın gelişi.** Anı: ateş ahdinden sonraki kış, Kış'ın kendisi gelmiş, her zamankinden büyük. Söz Evi bunu Temür'ün ahdine yüklemiş. Temür Kış'ı ölçmeye çalışmış; ama Kış ölçülemeyecek kadar büyükmüş, bütün hesapları boş çıkmış.
@@ -252,8 +274,9 @@ Bu ahit teşekkür değil kefarettir: oyuncu bir kadim eşyasını verir (eşya 
 ## Kodda
 
 - İçerik `src/content/ahitler.ts` (AHITLER, görevler, sayfalar, sahneler); kural `src/engine/ahit.ts`.
-- Bulma görevi bir bölüm taşından sonra açılır; hikâye görevleri `ah_<id>_cagri` sayfasından sonra, yani eşya elde ve büyünün
-  kullanım puanı (`buyuPuan`) `AHIT_ESIK` = 8 olunca. Son görev bitince ahit tamamdır: büyü `AHIT_GUC` = 1,25 kat güçlenir
+- Her ahdin başı bir rastlantıdır (`AHIT_IZ`: yer, bölüm taşı, `nasil` "ara" ya da "var"; `engine/rastlanti.ts`, varış `engine/travel.ts arrive`).
+  Görevler sırayla açılır (sayfa sahnesi bitince sıradaki üstlenilir); son görev bir savaştır ve eşyayı verir.
+  Son savaşta kadim yardım `AHIT_YARDIM` + `engine/kadim-yardim.ts kadimEtki` (büyünün `SPELL_FX`'inden). Son görev bitince ahit tamamdır: büyü `AHIT_GUC` = 1,25 kat güçlenir
   (`buyugelisim.ts buyuGuc`), kılıç, karga ve sarmaşığın görünüşü değişir (`ui/spell-paint.ts AHIT_TAMAM`).
 - Yeni yedi büyü var olan türleri kullanır (su, rüzgâr, şimşek, ateş, buz); dört sahnede o türün kuralıyla çalışır
   (`content/spells.ts KADIM_KIND`, `engine/magic.ts SPELL_FX`).

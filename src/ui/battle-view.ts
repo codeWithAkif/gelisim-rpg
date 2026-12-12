@@ -1,6 +1,5 @@
 // Savaş ekranı: canlı harita (battle-render) + alt panelde düşman eskizi, olasılıklar ve hamleler.
 // Motor her eylemde olay üretir; burada sırayla canlandırılır, bitince panel güncellenir.
-import type { BuyuTuru } from "../content/synthesis";
 import { etkiHudBagla } from "./etki-hud";
 import { oyuncuEtkileri } from "../engine/etkiler";
 import { cekisEkle } from "./bag-ciz";
@@ -188,10 +187,16 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
         case "throw": await R.animProjectile(e.from, e.to, "ates"); R.showFire(key(...e.to)); break;
         case "defend": R.floatAt("p", "savunma", "#2E4C7A"); await R.wait(250); break;
         case "kadim": {
-          // ahdin karşı tarafı yetişti: büyünün kendi çizimi her düşmanın üstünde, aynı anda
-          sfx("perfect"); buzz("heavy"); buyuSesi(e.tur as BuyuTuru, 0); R.floatAt("p", e.kisa, "#2E2A24");
-          await Promise.all(e.at.map(at => R.animYerinde(at, e.tur, buyuRenk(e.spell, e.tur), 1)));
-          for (const at of e.at) { const u = b.units.find(x => x.x === at[0] && x.y === at[1] && x.side === "enemy"); if (u) R.floatAt(u.uid, e.tur === "karga" ? _t("gözü kapandı") : _t("bağlandı"), "#2E4C7A"); }
+          // ahdin karşı tarafı yetişti: büyünün kendi çizimi her düşmanın üstünde, aynı anda (oyuncunun atışıyla aynı görünüş)
+          sfx("perfect"); buzz("heavy"); R.floatAt("p", e.kisa, "#2E2A24");
+          const tur = fxKind(SPELL_FX[e.spell]); const bs = boltStyle(cfg, e.spell);
+          const uids = e.at.map(at => b.units.find(x => x.x === at[0] && x.y === at[1] && x.side === "enemy")?.uid).filter((u): u is string => !!u);
+          if (bs === "sky") { buyuSesi("simsek", 0); R.sky(uids); await R.wait(300); }
+          else if (bs === "chain") { buyuSesi("simsek", 0); R.zap(uids, e.at[0]); await R.wait(260); }
+          else if (tur !== "other" && YERINDE.has(tur)) { buyuSesi(tur, 0); await Promise.all(e.at.map(at => R.animYerinde(at, tur, buyuRenk(e.spell, tur), 1))); }
+          else { if (tur !== "other") buyuSesi(tur, 0); await Promise.all(e.at.map(at => R.animProjectile([at[0], Math.max(0, at[1] - 3)], at, tur === "ates" ? "ates" : tur === "buz" ? "buz" : "genel", tur, tur !== "other" && BOYALI.has(tur) ? buyuRenk(e.spell, tur) : undefined, 1))); }
+          for (const h of e.hits) { R.flash(h.uid); R.floatAt(h.uid, `−${h.dmg}`, "#9E3423"); }
+          if (e.etiket) for (const u of uids) R.floatAt(u, e.etiket, "#2E4C7A");
           await R.wait(400); break;
         }
       }
