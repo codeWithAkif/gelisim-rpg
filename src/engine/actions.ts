@@ -39,6 +39,10 @@ export interface PlaceAction {
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
   set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
+/** Burada güvenli bir yatak var mı (evin ya da açık bir konak): uyku işi o zaman yerin Konak köşesine gider (engine/yer-duzeni.ts). */
+export function konaklanir(s: GameState, placeId: string): boolean {
+  const l = lodgingAt(placeId); return (placeId === s.location && !!homeBed(s)) || (!!l && !l.unlock(s));
+}
 /** Bulunduğun yerde yapılabilecekler, önem sırasıyla. */
 export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceAction[] {
   const out: PlaceAction[] = [];
@@ -97,7 +101,7 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (placeId === s.location && !s.journey && !s.session && minutesLeft(s) >= MOLA.dk) { const tv = enerjiTavani(s), k = Math.round(molaKazanci(s, MOLA.dk, iyiMolaYeri(s)));
     if (tv - s.energy >= 8) out.push({ act: "mola", id: "", label: _t`Mola ver (${MOLA.dk} dk)`, sub: _t`Enerji +${k} · şu saatte en çok ${tv}`, primary: s.energy < 30 }); }
   if (placeId === s.location) {
-    const l = lodgingAt(placeId); const hb = homeBed(s); const ok = !!hb || (!!l && !l.unlock(s));
+    const l = lodgingAt(placeId); const hb = homeBed(s); const ok = konaklanir(s, placeId);
     out.push({ act: "sleep", id: "", label: ok ? _t`Konakla: ${hb?.name ?? l!.name}` : _t("Dinlen ya da kamp kur"), sub: ok ? _t("Güvenli uyku, dinlenme") : _t("Açıkta uyumak tehlikeli") });
   }
   for (const a of cfg.data.activities) {

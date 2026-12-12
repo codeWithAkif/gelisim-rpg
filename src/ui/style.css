@@ -1050,3 +1050,26 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 @keyframes etki-nabiz { 50% { box-shadow: 0 0 0 3px rgba(158,52,35,.18); } }
 @media (prefers-reduced-motion: reduce) { .etki-kanama { animation: none; } }
 .scav .etki-hud { top: calc(var(--safe-top, 0px) + 112px); }
+/* yerin köşeleri (engine/yer-duzeni.ts): kişiler ve nesneler, dokununca konuşma ya da nesne açılır */
+.kose-baslik { margin: 10px 2px 4px; letter-spacing: .04em; }
+.koseler { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+.kose { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; border: 1.5px dashed var(--ink-soft); border-radius: 12px 10px 13px 9px; background: var(--paper); color: var(--ink); cursor: pointer; font: inherit; min-height: 48px; }
+.kose:active { background: var(--paper-2); }
+.kose .kose-ic { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ink-soft); flex: none; color: var(--ink); }
+.kose .kose-ic svg { width: 22px; height: 22px; }
+.kose-ad { display: flex; flex-direction: column; min-width: 0; line-height: 1.15; }
+.kose-ad b { font-family: var(--f-hand); font-size: 18px; font-weight: 700; }
+.kose-ad small { color: var(--ink-soft); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kose-ac { display: flex; flex-direction: column; gap: 6px; }
+.kose-geri { align-self: flex-start; }
+.kose-kisi { display: flex; align-items: center; gap: 10px; }
+.kose-kisi b.hand { font-size: 22px; }
+.kose-ic.big { width: 54px; height: 54px; display: grid; place-items: center; border-radius: 50%; border: 1.5px solid var(--ink); flex: none; }
+.kose-ic.big svg { width: 32px; height: 32px; }
+.kose-soz { margin: 0; padding: 8px 12px; background: var(--paper-2); border: 1.5px solid var(--ink-soft); border-radius: 4px 14px 14px 14px; font-size: 18px; line-height: 1.3; color: var(--ink); }
+/* ilan tahtası: işler iğnelenmiş kâğıtlar gibi */
+.ilan-tahta { background: #B89A6A; border: 2px solid #6B5235; border-radius: 6px; padding: 10px 8px; gap: 10px; }
+.ilan-tahta .here-act { background: #F6EFD9; border: 1px solid #CDBE9A; box-shadow: 1px 2px 0 rgba(42,39,34,.25); position: relative; }
+.ilan-tahta .here-act:nth-child(odd) { transform: rotate(-.8deg); }
+.ilan-tahta .here-act:nth-child(even) { transform: rotate(.7deg); }
+.ilan-tahta .here-act::before { content: ""; position: absolute; top: -5px; left: 50%; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--red); box-shadow: 0 1px 0 rgba(0,0,0,.3); }

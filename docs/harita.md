@@ -70,11 +70,13 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   YAN_NPCS:23, YAN_NPC_PLACE:27, YAN_QUESTS:31, YAN_RELICS:115, YAN_SECIM:124, YAN_MILESTONES:141, YAN_SPEAKERS:195, YAN_SCENES:202
 - **yemek.ts** (233 satır) — Mutfak: malzemeler, kap kacak, pişmiş yemekler, tarifler, ocaklar (kural engine/yemek.ts; plan docs/yemek-plani.md). Her tarifin adımları gerçek yapılışıdır: ba
   Tokluk:8, Kap:9, AdimTur:10, Adim:11, Tarif:24, TARIFLER:85, tarif:220, HAZIR_OCAK:223, KAMP:231, KAP_ADI:232
+- **yer-kose.ts** (32 satır) — Bir yerin köşeleri: işler yerin içindeki sahibine ya da nesnesine dağılır (oyuncu isteği: meydanda her şey alt alta dizilmesin). Kural engine/yer-duzeni.ts için
+  KoseId:6, KoseTanim:7, KOSELER:12, KOSE_SIRA:21, KISI_SOZ:23
 
 ## src/engine
 
-- **actions.ts** (179 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
-  PlaceAction:37, placeActions:43, nextHint:113, NextStep:123, nextStep:126
+- **actions.ts** (183 satır) — Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+  PlaceAction:37, konaklanir:43, placeActions:47, nextHint:117, NextStep:127, nextStep:130
 - **agir-is.ts** (28 satır) — Ağır bedensel iş (odun, tırmanma, demirci, koşu, kılıç idmanı…): ne kadar dayanacağın vücuduna bağlı. Kası zayıf biri günde bir buçuk saatten fazla ağır işe day
   BEDEN_OZELLIK:10, bedenGucu:11, agirMi:13, AGIR:18, agirKapasite:19, agirYorgunluk:24, agirYapilan:25, agirKalan:26, agirIsle:27
 - **ahit.ts** (33 satır) — Ahitler: kadim büyülerin kökü (docs/ahitler.md). Her kadim eşya, ilk Ölçer Temür'ün bir ahdinin nişanıdır. Üç adım: eşyayı bulmak (bir görev), büyüyü bir süre k
@@ -223,6 +225,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   dograPuan:7, yogurPuan:13, YIRTIK:17, acPuan:18, eklePuan:23, aralikPuan:25, karistirPuan:27, kavurPuan:31, ALTIN:33, yuzPuan:34, yemekPuani:40
 - **yemek.ts** (196 satır) — Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md). Kural tek yerde: bütün açlık ve yorgunluk düşüşler
   saatDk:13, mutlak:15, Ogun:17, OGUNLER:18, ogunVakti:24, TOKLUK:27, ATLANDI:35, Mide:37, Mutfak:38, mutfakOf:49, tokMu:52, atlananOgun:54, mideCarpan:60, aciktir:65, yor:69, yiyecekTuru:75, KALITE:82, kaliteAdi:83, kaliteCarpan:87, YemeSonuc:89, ye:91, ziyafetKur:112, tarifAcik:119, tarifBilinir:120, ogrenilebilir:121, tarifOgren:124, Ocak:130, ocakBurada:132, kampKurabilir:138, kampKur:145, pisirebilir:153, elAliskanligi:164, PisirSonuc:166, pisir:168, tazeIsaretle:182, bozulmaGunu:187
+- **yer-duzeni.ts** (36 satır) — Bir yerin düzeni: placeActions'ın döndürdüğü işler ana listeye ya da yerin köşelerine (Konak, Ocak, Pazar, İlan tahtası, Örs, İşaretler, Çalışma) dağılır. Ana l
+  Kose:8, YerDuzeni:9, koseOf:12, koseSahibi:26, yerDuzeni:29
 - **yol.ts** (82 satır) — Yolda karşına çıkanların bedeli ve hatırası (DOM yok): kaybedilen yol savaşı, muhtara ayrılan bakır, cebe konan bakır, yardım edilen yaşlı kadın, ıslak uyku, ge
   YolHafiza:12, yolOf:13, KAYIP:16, yaraCarpan:18, yolKaybi:20, ISLAK:31, yolUyku:32, KOY:41, SAHIP_SORAR:42, koyeVaris:44, yolAnahtar:58, KURT_KALIR:59, yolKurdu:61, geriKacisSans:65, tokezSans:66, secimRiski:68
 - **zorluk.ts** (33 satır) — Zorluk: dört mevsim. Güz bugünkü (eski) oyundur; Yaz ve Bahar kolaylaştırır, Kış sertleştirir. Hikâye, ödül ve fiyat değişmez; yalnız tehlike ve dayanıklılık. K
@@ -286,8 +290,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   KazikRenk:3, kazikCiz:12
 - **lightning.ts** (81 satır) — Şimşek efekti: kırılan ana hat + dallar, üç katman parlama, vuruş patlaması, kıvılcım. Geometri saf ve tohumludur (test edilir); çizim canvas'a eklemeli (lighte
   Pt:3, Bolt:4, bolt:16, chain:29, skyBolt:35, BoltFx:37, boltLife:40, drawBolt:42, Impact:51, impact:52, drawImpact:55, chainFx:69, skyFx:75
-- **map-view.ts** (293 satır) — Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
-  MapHooks:100, mountMap:109
+- **map-view.ts** (326 satır) — Dünya haritası: elle çizilmiş ülke haritası, sürükle/yakınlaştır, yer seçimi ve yürüyüş canlandırması.
+  MapHooks:101, mountMap:110
 - **minigame.ts** (927 satır) — Mini oyunlar: çalışma oturumunda "odak turu". Her iş kendine benzer bir oyunla oynanır (~20 sn), sonuç 0–1. Kolaylık (ease) karakterin becerisinden gelir: pence
   MiniOpts:20, playMini:872
 - **music.ts** (50 satır) — Müzik: src/assets/music altındaki dosyalar ada göre bulunur (muzik_<bölge>.ogg gibi; ayrıntı README.md). Dosya yoksa sessiz kalınır. Parça kesintisiz döner, böl
@@ -320,8 +324,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Settings:3, VolSetting:5, BoolSetting:6, settings:11, saveSettings:16, applySettings:17, animScale:21, dilSec:29
 - **siege-view.ts** (362 satır)
   openSiege:361
-- **sketch.ts** (388 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
-  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, humanSketch:90, bodySketch:112, ICONS:161, SEG_ICONS:174, DEFTER_ICONS:188, itemIcon:206, VITAL_ICONS:272, ACT_ICONS:283, STRUCT_ICONS:314, SET_ICONS:323
+- **sketch.ts** (399 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
+  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, humanSketch:90, bodySketch:112, ICONS:161, SEG_ICONS:174, DEFTER_ICONS:188, KOSE_ICONS:206, itemIcon:217, VITAL_ICONS:283, ACT_ICONS:294, STRUCT_ICONS:325, SET_ICONS:334
 - **spell-paint.ts** (273 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
   Boya:6, BOYALI:8, YERINDE:10, AHIT_TAMAM:12, ahitGorunus:13, boyaSure:14, boyaEkle:18, boyaCiz:22, Ucus:125, UCUS:127, ucusSure:128, ucusEkle:131, ucusNokta:136, ucusCiz:140
 - **stealth-view.ts** (192 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi

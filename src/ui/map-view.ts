@@ -5,7 +5,8 @@ import type { GameState } from "../engine/state";
 import { PLACES, ROADS, type Place } from "../content/map";
 import { NPCS, QUESTS } from "../content/world";
 import { place, planTravel, peopleAt, isOpen } from "../engine/travel";
-import { esc, roughPath, ACT_ICONS, SET_ICONS } from "./sketch";
+import { esc, roughPath, ACT_ICONS, SET_ICONS, KOSE_ICONS } from "./sketch";
+import { yerDuzeni, type Kose } from "../engine/yer-duzeni";
 import { GOREV_SETLERI } from "../content/gorev-setleri";
 import { personPic, placePic, artUrl } from "./art";
 import { animScale } from "./settings";
@@ -13,7 +14,7 @@ import { journeyPoint, journeyProgress, journeyLeftMs } from "../engine/journey"
 import { fmtDur } from "../engine/session";
 import { darkness } from "./daylight";
 import { isSeen } from "../engine/explore";
-import { placeActions, nextHint, nextStep } from "../engine/actions";
+import { placeActions, nextHint, nextStep, konaklanir, type PlaceAction } from "../engine/actions";
 
 const W = 1000, H = 1400;
 function hash(x: number, y: number) { let h = (x * 374761393 + y * 668265263) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; }
@@ -116,6 +117,8 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
   let sel: string | undefined = saved?.sel ?? s.location;
   /** Alttaki kart küçültülebilir: haritaya yer açılır, başlık ve özet kalır. */
   let folded = saved?.folded ?? false;
+  let kose: string | null = null, koseYer = "", koseAcik = false;
+  let sonKoseler: string[] = []; let koseIsaret: { id: string; x: number; y: number; r: number }[] = [];   // haritadaki köşe işaretleri   // açık köşe (engine/yer-duzeni.ts) ve hangi yerde açıldığı
   let walker: { x: number; y: number; trail: [number, number][] } | null = null;
   const busy = false;
   /** Yolculuk sürüyorsa figürün yerini ve geçilen izi hesapla. */
@@ -184,6 +187,14 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     out += `<g transform="translate(${me.x},${me.y - pk * 0.2})"><ellipse cx="0" cy="${pk * 0.15}" rx="${pk * 0.5}" ry="${pk * 0.18}" fill="rgba(42,39,34,.25)"/>
       <path d="M0,0 L${-pk * 0.35},${-pk * 0.9} A${pk * 0.42},${pk * 0.42} 0 1 1 ${pk * 0.35},${-pk * 0.9} Z" fill="#2E4C7A" stroke="#F3ECDA" stroke-width="1.6" vector-effect="non-scaling-stroke"/>
       <circle cx="0" cy="${-pk * 1.05}" r="${pk * 0.17}" fill="#F3ECDA"/></g>`;
+    // yerin köşeleri pinin üstünde yay çizer: dokununca köşe açılır (yer kartındakiyle aynı, engine/yer-duzeni.ts)
+    koseIsaret = [];
+    if (!walker && !s.journey && view.w <= 700 && sonKoseler.length) {
+      const R = pk * 2.3, m = pk * 0.62, n = sonKoseler.length;
+      sonKoseler.forEach((id, i) => { const a = (n === 1 ? -90 : -165 + (150 * i) / (n - 1)) * Math.PI / 180;
+        const x = me.x + Math.cos(a) * R, y = me.y - pk * 0.6 + Math.sin(a) * R; koseIsaret.push({ id, x, y, r: m * 1.3 });
+        out += `<g class="kose-isaret${kose === id ? " on" : ""}" color="#2A2722"><circle cx="${x}" cy="${y}" r="${m}" fill="${kose === id ? "#E8D9B5" : "#F3ECDA"}" stroke="#2A2722" stroke-width="1.4" vector-effect="non-scaling-stroke"/>${(KOSE_ICONS[id] ?? "").replace("<svg ", `<svg x="${x - m * 0.68}" y="${y - m * 0.68}" width="${m * 1.36}" height="${m * 1.36}" `)}</g>`; });
+    }
     dyn.innerHTML = out;
   }
 
@@ -192,18 +203,37 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     const st = nextStep(s);
     const top = st ? _t`<div class="here-act next"><div class="grow"><div class="tiny muted">Sıradaki adım</div><b>${esc(st.title)}</b><div class="tiny muted">${esc(st.text)}</div></div>${st.act && (st.act !== "show-place" || st.id) ? `<button class="btn small blue" ${st.act === "show-place" ? `data-sel="${esc(st.id ?? "")}"` : `data-act="${st.act}" data-id="${esc(st.id ?? "")}"`}>${esc(st.act === "show-place" ? _t("Git") : st.button ?? _t("Tamam"))}</button>` : ""}</div>` : "";
     const body = hereActions0();
-    return top ? `<div class="here-acts">${top}</div>${body}` : body;
+    return top && !koseAcik ? `<div class="here-acts">${top}</div>${body}` : body;   // köşe açıkken yalnız köşe görünür
   }
   function hereActions0(): string {
     const acts = placeActions(cfg, s, s.location);
     if (!acts.length) {
-      const n = nextHint(s);
+      sonKoseler = []; koseAcik = false; const n = nextHint(s);
       return _t`<p class="hand blue" style="margin:0">Burada şu an yapacak başka bir şey yok.</p>${n ? `<div class="here-act next"><div><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div>${n.id ? _t`<button class="btn small blue" data-sel="${n.id}">Haritada göster</button>` : ""}</div>` : ""}`;
     }
     const n = acts.some(x => x.primary) ? null : nextHint(s);
     const nextRow = n && n.id ? _t`<div class="here-act next">${ACT_ICONS["show-place"]}<div class="grow"><b>${esc(n.label)}</b>${n.sub ? `<div class="tiny muted">${esc(n.sub)}</div>` : ""}</div><button class="btn small blue" data-sel="${n.id}">Göster</button></div>` : "";
-    return `<div class="here-acts">${nextRow}${acts.map(x => `<div class="here-act${x.primary ? " main" : ""}${x.set ? ` set-${x.set}` : ""}"${x.set ? ` style="--set:${GOREV_SETLERI[x.set].renk}"` : ""}>${x.set ? `<span class="set-badge" title="${esc(GOREV_SETLERI[x.set].ad)}">${SET_ICONS[x.set]}</span>` : ACT_ICONS[x.act] ?? ""}<div class="grow"><b>${esc(x.label)}</b>${x.sub ? `<div class="tiny muted">${esc(x.sub)}</div>` : ""}${x.disabled ? `<div class="tiny red">${esc(x.disabled)}</div>` : ""}</div>
-      <button class="btn small ${x.primary ? "red" : x.act === "accept" ? "primary" : ""}" data-act="${x.act}" data-id="${esc(x.id)}" ${x.disabled ? "disabled" : ""}>${x.act === "accept" ? _t("Üstlen") : x.act === "fight" ? _t("Hazırlan") : x.act === "walk" ? _t("Yap") : x.act === "deliver" ? _t("Ver") : x.act === "search" ? _t("Ara") : x.act === "mola" ? _t("Dinlen") : x.act === "market" ? _t("Aç") : x.act === "partner" ? _t("Görüş") : x.act === "sleep" ? _t("Seç") : x.act === "pet-adopt" ? "Al" : x.act === "hire" ? _t("Tut") : x.act === "house" ? _t("Kur") : x.act === "study" ? _t("Aç") : _t("Başla")}</button></div>`).join("")}</div>`;
+    // işler ana listeye ya da yerin köşelerine (Konaklama, Ocak, Pazar, İlan tahtası, Örs, İşaretler, Çalışma) dağılır (engine/yer-duzeni.ts)
+    const d = yerDuzeni(acts, s.location, konaklanir(s, s.location));
+    sonKoseler = d.koseler.map(x => x.id);
+    if (koseYer !== s.location) { kose = null; koseYer = s.location; }
+    const k = kose ? d.koseler.find(x => x.id === kose) : undefined;
+    koseAcik = !!k; if (k) return koseHtml(k);
+    const koseler = d.koseler.length ? _t`<div class="kose-baslik tiny muted">Burada</div><div class="koseler">${d.koseler.map(x => { const n = x.kisi ? NPCS.find(q => q.id === x.kisi) : undefined;
+      return `<button class="kose${n ? " kisi" : ""}" data-kose="${x.id}">${n ? personPic(n, 34, s.metNpcs.includes(n.id)) : `<span class="kose-ic">${KOSE_ICONS[x.id] ?? ""}</span>`}<span class="kose-ad"><b>${esc(n ? n.name : x.ad)}</b><small>${esc(n ? x.ad : x.acts.length > 1 ? _t`${x.acts.length} seçenek` : x.acts[0].label)}</small></span></button>`; }).join("")}</div>` : "";
+    return `<div class="here-acts">${nextRow}${d.ana.map(satir).join("")}</div>${koseler}`;
+  }
+  /** Tek iş satırı: simge, ad, açıklama, düğme. */
+  function satir(x: PlaceAction): string {
+    return `<div class="here-act${x.primary ? " main" : ""}${x.set ? ` set-${x.set}` : ""}"${x.set ? ` style="--set:${GOREV_SETLERI[x.set].renk}"` : ""}>${x.set ? `<span class="set-badge" title="${esc(GOREV_SETLERI[x.set].ad)}">${SET_ICONS[x.set]}</span>` : ACT_ICONS[x.act] ?? ""}<div class="grow"><b>${esc(x.label)}</b>${x.sub ? `<div class="tiny muted">${esc(x.sub)}</div>` : ""}${x.disabled ? `<div class="tiny red">${esc(x.disabled)}</div>` : ""}</div>
+      <button class="btn small ${x.primary ? "red" : x.act === "accept" ? "primary" : ""}" data-act="${x.act}" data-id="${esc(x.id)}" ${x.disabled ? "disabled" : ""}>${x.act === "accept" ? _t("Üstlen") : x.act === "fight" ? _t("Hazırlan") : x.act === "walk" ? _t("Yap") : x.act === "deliver" ? _t("Ver") : x.act === "search" ? _t("Ara") : x.act === "mola" ? _t("Dinlen") : x.act === "market" ? _t("Aç") : x.act === "partner" ? _t("Görüş") : x.act === "sleep" ? _t("Seç") : x.act === "pet-adopt" ? "Al" : x.act === "hire" ? _t("Tut") : x.act === "house" ? _t("Kur") : x.act === "study" ? _t("Aç") : _t("Başla")}</button></div>`;
+  }
+  /** Köşe: sahibi varsa konuşma (resmi, sözü, seçenekleri), yoksa nesne (ilan tahtasında kâğıtlar). */
+  function koseHtml(k: Kose): string {
+    const n = k.kisi ? NPCS.find(q => q.id === k.kisi) : undefined; const yer = place(s.location)?.name ?? "";
+    const bas = n ? `<div class="kose-kisi">${personPic(n, 54, true)}<div><b class="hand">${esc(n.name)}</b><div class="tiny muted">${esc(n.role)} · ${esc(k.ad)}</div></div></div><p class="kose-soz hand">“${esc(k.soz)}”</p>`
+      : `<div class="kose-kisi"><span class="kose-ic big">${KOSE_ICONS[k.id] ?? ""}</span><div><b class="hand">${esc(k.ad)}</b><div class="tiny muted">${esc(k.soz)}</div></div></div>`;
+    return _t`<div class="kose-ac"><button class="btn small kose-geri" data-kose="">← ${esc(yer)}</button>${bas}<div class="here-acts${k.id === "ilan" ? " ilan-tahta" : ""}">${k.acts.map(satir).join("")}</div></div>`;
   }
   function renderCard() {
     if (s.journey) {
@@ -255,6 +285,8 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
     const wasTap = ptrs.size === 1 && moved < 8; ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch0 = 0;
     if (!wasTap || busy) return;
     const w = toWorld(e.clientX, e.clientY); const k = view.w / 300;
+    const ki = koseIsaret.find(q => Math.hypot(q.x - w.x, q.y - w.y) < q.r);
+    if (ki) { kose = ki.id; koseYer = s.location; sel = s.location; folded = false; renderCard(); drawDyn(); card.scrollTop = 0; return; }
     let best: Place | undefined, bd = Infinity;
     for (const p of PLACES) { if ((isOpen(p, s) && view.w > 700 && !p.hub) || !isSeen(s, p.id)) continue; const d = Math.hypot(p.x - w.x, p.y - w.y); if (d < bd) { bd = d; best = p; } }
     if (view.w > 700 && Math.hypot(VILLAGE[0] - w.x, VILLAGE[1] - w.y) < 30 * k) { view = LEVELS.vadi(s); applyView(); return; }
@@ -265,6 +297,7 @@ export function mountMap(host: HTMLElement, cfg: Config, s: GameState, hooks: Ma
 
   host.addEventListener("click", e => {
     if ((e.target as HTMLElement).closest("[data-fold]")) { folded = !folded; renderCard(); return; }
+    const kb = (e.target as HTMLElement).closest<HTMLElement>("[data-kose]"); if (kb) { kose = kb.dataset.kose || null; koseYer = s.location; renderCard(); drawDyn(); card.scrollTop = 0; return; }
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled) return;
     if (b.dataset.z) { const target = LEVELS[b.dataset.z](s); zoomTo(target); }
     if (b.dataset.go) hooks.onTravel(b.dataset.go);
