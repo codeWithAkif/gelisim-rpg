@@ -115,8 +115,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   REFUND:14, Yapi:15, yapiOf:16, owned:17, levelOf:18, engLevel:21, Check:28, canBuild:29, build:39, upgradeNeed:51, canUpgrade:56, upgrade:64, refundOf:74, dismantle:79, barricadeMul:90, CIVI_ARALIK:92, civiHasar:93, FREE_STAKES:95, kazikSayisi:97, barricadeCount:98, TrapEffect:99, trapEffect:100, trapsOwned:107
 - **estate.ts** (265 satır) — Diyar: ev, işletmeler, adamlar (işçi ve kahramanlar), görev panosu, rütbe. DOM yok. Adamlar evde yaşar; yanında gezenler (en çok 2) savaşta yardım eder. Yanında
   Hero:14, HeroSkill:17, SKILL_NAMES:18, heroSkill:20, practice:21, Mission:22, Venture:23, Estate:24, est:26, score:30, rankEksik:37, rankOf:45, rankNo:52, DIYAR_GATE:55, diyarOpen:56, VENTURE_GATE:59, venturesOpen:60, Check:63, canBuyHouse:70, buyHouse:82, houseOf:87, homeBed:89, heroLimit:92, heroStats:93, heroOf:97, candidatesAt:98, canHire:99, hire:109, dismiss:114, xpFor:119, gainXp:120, heroFree:125, PARTY_MAX:128, partyHeroes:129, togglePartyCheck:130, toggleParty:139, etaTo:147, callable:151, callHero:156, callMany:162 … (+14)
-- **etkiler.ts** (27 satır) — Oyuncunun savaştaki durum etkileri (kanama, yanma, savunma, yorgunluk): dört savaş sahnesi (altıgen savaş, barikat, nöbet, harabe) sağ üstte aynı listeyi göster
-  EtkiId:6, Etki:7, EtkiGirdi:8, YORGUN:16, oyuncuEtkileri:17
+- **etkiler.ts** (36 satır) — Oyuncunun savaştaki durum etkileri (kanama, yanma, savunma, yorgunluk): dört savaş sahnesi (altıgen savaş, barikat, nöbet, harabe) sağ üstte aynı listeyi göster
+  EtkiId:6, Etki:7, EtkiGirdi:8, OK_AZ:19, YORGUN:21, oyuncuEtkileri:22
 - **explore.ts** (172 satır) — Keşif: etrafı aramak, koleksiyon, günlük istekler ve gezdikçe açılan harita (DOM yok).
   markSeen:19, isSeen:26, seenCount:34, collected:40, collectible:45, SearchResult:48, searchInfo:51, canSearch:55, findChance:65, beginSearch:72, collectFind:90, searchHere:122, RequestView:141, dailyRequests:142, deliverRequest:158
 - **final.ts** (56 satır) — Final ve sonrası: kanıtlar, büyük seçimler ve final seçimi dünyada kalıcı iz bırakır. Saf kural dosyası (DOM yok). Sahne seçimleri hikâye bayrağı olarak kaydedi
@@ -151,8 +151,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   SPELL_FX:22, baseElements:52, hexRange:58, hexArea:59, SpellOption:62, spellOptions:64, areaHexes:89, SpellPreview:95, previewSpell:96, castSpell:125, failedCast:266, kilitliBuyular:273, kilitliHtml:276, BAG_MENZIL_HEX:282, hexDugumler:285, hexDugumAt:297, hexBagKur:302, hexBagDenetle:306
 - **minioyun.ts** (94 satır) — İşe göre küçük oyunların saf kuralları (DOM yok): kütük yarma, iz sürme, yavaş yaklaşma, denge. Çizim ve dokunma ui/minigame.ts içinde; burada puan ve adım kura
   Nokta:4, Kutuk:8, BUDAK_R:9, kutukUret:11, YarmaNeden:17, yarmaPuani:19, IzTur:40, IZ_BENZER:42, Catal:44, catallar:45, izPuani:53, Yaklas:58, YAKLAS:59, yaklasBasla:60, yaklasAdim:62, yaklasPuani:76, Denge:79, DENGE:80, dengeBasla:81, dengeAdim:83, dengePuani:93
-- **nobet.ts** (767 satır)
-  NFIELD:39, TOWER:40, NobetSite:44, NOBET_SITES:46, nobetSite:52, NobetSave:55, nobetSave:57, OK_STOK:63, OK_YARDIM:65, kuleGirisi:67, okStok:68, okYardimi:69, StatId:72, ATIS_TAVAN:74, atisTavanda:76, HASAR_ADIM:79, buyuHasar:81, STAT_NAMES:82, upgradeCost:83, Card:86, CARDS:87, NFoe:116, Shot:117, NFx:118, Nobet:126, Bar:158, Trap:159, BAR_LEN:160, createNobet:162, statValue:182, buyUpgrade:183, availableCards:193, rerollCards:216, canCallWave:226, callWave:227, SUPPLIES:232, useSupply:233, pickCard:237, placePet:259, petGuard:264 … (+36)
+- **nobet.ts** (769 satır)
+  NFIELD:39, TOWER:40, NobetSite:44, NOBET_SITES:46, nobetSite:52, NobetSave:55, nobetSave:57, OK_STOK:63, OK_YARDIM:65, kuleGirisi:67, okStok:68, okYardimi:69, StatId:72, ATIS_TAVAN:74, atisTavanda:76, HASAR_ADIM:79, buyuHasar:81, STAT_NAMES:82, upgradeCost:83, Card:86, CARDS:87, NFoe:116, Shot:117, NFx:118, dipteki:127, Nobet:128, Bar:160, Trap:161, BAR_LEN:162, createNobet:164, statValue:184, buyUpgrade:185, availableCards:195, rerollCards:218, canCallWave:228, callWave:229, SUPPLIES:234, useSupply:235, pickCard:239, placePet:261 … (+37)
 - **notlar.ts** (14 satır) — Defterin kenar notları: koşulu sağlanan not bir kez düşülür, günlüğe yazılır. Saf (DOM yok).
   notlariIsle:8, notListesi:13
 - **okuma.ts** (24 satır) — Dünyayı okuma: bulunduğun yerdeki rün işaretini okursun. Maddeleri bilmiyorsan okuyamazsın. Saf TS.
@@ -266,8 +266,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   darkness:22, phase:30, PHASE_ICONS:39, applyDaylight:48
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
-- **etki-hud.ts** (34 satır) — Oyuncunun durum etkileri sağ üstte (engine/etkiler.ts): dört savaş sahnesi aynı rozetleri gösterir. Rozete dokununca ne yaptığı yazar. Her karede yeniden çizmem
-  etkiHudHtml:14, etkiHudBagla:18
+- **etki-hud.ts** (37 satır) — Oyuncunun durum etkileri sağ üstte (engine/etkiler.ts): dört savaş sahnesi aynı rozetleri gösterir. Rozete dokununca ne yaptığı yazar. Her karede yeniden çizmem
+  etkiHudHtml:17, etkiHudBagla:21
 - **feel.ts** (349 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
   woodHit:58, buyuSesi:91, atisSesi:96, Sfx:98, sfx:100, Buzz:152, buzz:153, ambientAvailable:171, ambience:220, sceneAmbience:228, bellCue:235, harabeAudio:258, travelSteps:273, stepsBurst:287, harabeSteps:292, howl:294, oneShot:300, audioOut:305, kalp:321, unlockAudio:338, note:344
 - **fire-fx.ts** (28 satır) — Mürekkep ve sulu boya alev: barikat savaşında, nöbette ve ateş şeritlerinde aynı çizim. Sıcak hale, kavrulmuş toprak, titreşen dört alev dili, sarı öz; ara ara 
@@ -294,8 +294,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   availableTracks:11, playMusic:36
 - **mutfak-view.ts** (360 satır) — Yemek yapma mini oyunu: tarifin adımları sırayla oynanır (doğra, yoğur, aç, ekle, kavur, karıştır, kaynat, çevir). Her adım gerçek işin hareketidir; puanlar eng
   nasilYapilir:252, playYemek:296
-- **nobet-view.ts** (562 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
-  lootText:35, openNobet:70, openNobetHub:561
+- **nobet-view.ts** (564 satır) — Nöbet ekranı: üstte arazi ve kule (menzil çemberi), altta nöbet içi yükseltmeler. Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart se
+  lootText:36, openNobet:71, openNobetHub:563
 - **olcer-view.ts** (87 satır) — Ölçer işi ekranı: annenin defterinden bir sayfa gibi çizilmiş ısı ağı. Bir yere dokun (kaynak), sonra yolla bağlı bir komşuya dokun: bir birim ısı taşınır. "Ölç
   OlcerEnd:13, openOlcer:86
 - **orientation.ts** (33 satır) — Ekran yönü: uygulama dikey kilitli başlar (AndroidManifest). Harabeye girince ekran kendiliğinden yana döner (yatay kilit; telefon hangi yana çevrilirse), çıkın

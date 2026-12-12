@@ -12,3 +12,12 @@ test("kanama, yanma, savunma ve yorgunluk etkisi doğru çıkar; etkisiz oyuncud
   expect(oyuncuEtkileri({ enerji: YORGUN }).length).toBe(0);
   expect(oyuncuEtkileri({ savunma: true })[0].kotu).toBe(false);
 });
+
+test("nöbet: kuşatma, ok ve yüksek kule etkileri", async () => {
+  const { OK_AZ } = await import("../src/engine/etkiler");
+  expect(oyuncuEtkileri({ dipte: 2 }).map(e => [e.id, e.deger])).toEqual([["kusatma", "2"]]);
+  expect(oyuncuEtkileri({ ok: 0 })[0].id).toBe("ok");
+  expect(oyuncuEtkileri({ ok: OK_AZ })[0].deger).toBe(String(OK_AZ));
+  expect(oyuncuEtkileri({ ok: OK_AZ + 1 })).toEqual([]);
+  const y = oyuncuEtkileri({ yuksek: 4.2 })[0]; expect(y.id).toBe("yuksek"); expect(y.kotu).toBe(false);
+});

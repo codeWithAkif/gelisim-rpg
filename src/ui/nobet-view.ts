@@ -2,6 +2,7 @@
 // Kule kendiliğinden vurur; oyuncu kırıntıyla güçlendirir, sayfa dolunca kart seçer, şimşeği zamanlar.
 // Nöbetten önce: rekor. Kırıntı, yükseltmeler ve kartlar yalnız o nöbet içindir; kalıcı güçlenme yok.
 import { etkiHudBagla } from "./etki-hud";
+import { oyuncuEtkileri } from "../engine/etkiler";
 import { _t } from "../i18n";
 import { nobetDugumler, nobetBagKur, nobetBagDenetle } from "../engine/nobet";
 import { cevreAcik, bagSiniri, CINS, kalan, bagDokun, isiYonu } from "../engine/bag";
@@ -21,7 +22,7 @@ import { skillEase } from "../engine/timing";
 import { cizimDeneyi, cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import type { GameState } from "../engine/state";
 import {
-  type Nobet, type StatId, type NobetResult, NFIELD, TOWER, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
+  type Nobet, type StatId, type NobetResult, NFIELD, TOWER, dipteki, STAT_NAMES, CARDS, createNobet, stepNobet, buyUpgrade, upgradeCost, statValue,
   pickCard, useSpell, useWall, nobetAim, throwLanding, spellReady, placePet, petGuard, type SpellId, type SpellKind, placeBarLine, BAR_MIN, BAR_MAX, placeTrap, pickUp, startWaves, canPlaceNow, atisTavanda, structLeft, rerollCards, callWave, canCallWave, useSupply, SUPPLIES, BAR_LEN, finishNobet, nobetSite, nobetSave, canStartNobet, addNobetSpell, isBossWave, waveScale, type Loot, kuleGirisi, okStok, okYardimi,
 } from "../engine/nobet";
 import { ENEMIES } from "../content/world";
@@ -79,7 +80,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
     <div class="nb-bar"><div class="nb-page" title="Defter sayfası"><div class="gf" id="nbPage"></div></div><span class="nb-ok" id="nbOk"></span><span class="nb-coins" id="nbCoins"></span></div>
     <div class="nb-build" id="nbBuild" hidden></div><div class="nb-ups" id="nbUps"></div><div class="nb-card" id="nbCard" hidden></div><div class="nb-card" id="nbPause" hidden></div>`;
   document.body.appendChild(el);
-  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!; etkiHudBagla(stage)([]);   // nöbette kahramanın üstünde etki yok; kutu dört sahnede aynı yerde durur
+  const cv = el.querySelector("canvas")!; const stage = el.querySelector<HTMLElement>(".siege-stage")!; const g = cv.getContext("2d")!; const etkiCiz = etkiHudBagla(stage);   // kahramanın durum etkileri sağ üstte (dört sahnede aynı)
   const ups = el.querySelector<HTMLElement>("#nbUps")!; const cardEl = el.querySelector<HTMLElement>("#nbCard")!; const pauseEl = el.querySelector<HTMLElement>("#nbPause")!;
   let scale = 4, ox = 0, oy = 0, speed = 1, paused = false, frozen = false;   // frozen: büyü çizilirken ve avuçtayken zaman durur
   const layout = () => {
@@ -464,6 +465,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   }
   function hud() {
     (el.querySelector("#nbHp") as HTMLElement).style.width = `${(n.hp / n.maxHp) * 100}%`;
+    etkiCiz(oyuncuEtkileri({ yuksek: n.yuksek, ok: n.bow ? n.oklar : undefined, dipte: dipteki(n).length }));
     el.querySelector("#nbHpT")!.textContent = `${Math.ceil(n.hp)}/${Math.round(n.maxHp)}`;
     const need = n.pageNeed;
     (el.querySelector("#nbPage") as HTMLElement).style.width = `${Math.min(100, (n.page / need) * 100)}%`;

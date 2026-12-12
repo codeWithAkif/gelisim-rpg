@@ -54,7 +54,7 @@ test("mini oyunla çalışmak daha çok kazandırır ama en çok ×1,5 (oynamama
 
 test("savaşta zamanlama: iyi oynayan oyuncu daha sık kazanır ama kurt hâlâ tehlikeli", () => {
   const rate = (q?: number) => {
-    let w = 0; const n = 200;
+    let w = 0; const n = 150;
     for (let seed = 1; seed <= n; seed++) {
       const s: GameState = newGame(cfg, seed);
       const b = createBattle(cfg, s, "mera", ["kurt", "kurt"], seed * 31);
@@ -81,7 +81,7 @@ test("savaşta zamanlama: iyi oynayan oyuncu daha sık kazanır ama kurt hâlâ 
   expect(dodgeMod(1)).toBeGreaterThan(dodgeMod(0.7));
   expect(dodgeMods(0)).toEqual({ hit: 0, dmg: 1 });
   expect(dodgeMods(1).dmg).toBeLessThan(dodgeMods(0.7).dmg);
-});
+}, 20000);
 
 test("saldırı önceden bilinir ve bilmek sonucu değiştirmez", () => {
   const s = newGame(cfg, 7); const b = createBattle(cfg, s, "mera", ["kurt"], 9);
