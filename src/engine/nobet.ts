@@ -123,6 +123,8 @@ export type NFx =
   | { k: "melee"; x: number; y: number } | { k: "trap"; x: number; y: number; type: string; r: number } | { k: "barbreak"; x: number; y: number } | { k: "combo"; tag: string; x: number; y: number }
   | { k: "bag"; x: number; y: number; etki: "don" | "tutus" | "kurur" | "yut"; metin: string }
   | { k: "cekis"; yol: Dugum[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz);
+/** Kuleye dayanmış (yakın dövüş menzilindeki) düşmanlar: eldeki silah bunlara vurur; sağ üstteki "Kuşatıldın" bunları sayar. */
+export const dipteki = (n: Pick<Nobet, "foes">) => n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= TOWER.r + f.r + 1.6);
 export interface Nobet {
   yuksek?: number;                                 // 10. Ahd: toprak yavrusu kuleyi yükseltti, kalan saniye (menzil artar)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
@@ -642,7 +644,7 @@ export function stepNobet(s: GameState, n: Nobet, dt: number) {
   // yakın dövüş: kuleye dayananı eldeki silahla vurursun (yay olsun olmasın)
   n.meleeCd -= dt; n.meleeFx = Math.max(0, n.meleeFx - dt);
   if (n.meleeCd <= 0) {
-    const adj = n.foes.filter(f => Math.hypot(f.x - TOWER.x, f.y - TOWER.y) <= TOWER.r + f.r + 1.6).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0];
+    const adj = dipteki(n).sort((a, b) => Math.hypot(a.x - TOWER.x, a.y - TOWER.y) - Math.hypot(b.x - TOWER.x, b.y - TOWER.y))[0];
     if (adj) { const crit = n.rng.next() < n.crit; hurt(n, adj, n.melee * (crit ? 1.8 + (n.cards.kritik ?? 0) * 0.25 : 1) * (0.9 + n.rng.next() * 0.2), crit); n.fx.push({ k: "melee", x: adj.x, y: adj.y }); n.meleeFx = 0.25; n.meleeCd = 0.9 / Math.max(0.8, n.rate * 0.9); }
     else n.meleeCd = 0.15;
   }

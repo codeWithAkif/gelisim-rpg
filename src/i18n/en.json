@@ -6533,5 +6533,13 @@
 "Savunmada": "Guarding",
 "Bu tur kurdun isabeti düşük, hasarı 1 az.": "This turn the wolf is less likely to hit, and deals 1 less damage.",
 "Yorgun": "Tired",
-"Enerjin düşük: vuruşun daha sık ıskalar, kurt daha kolay ısırır.": "Low energy: your strikes miss more often and the wolf bites more easily."
+"Enerjin düşük: vuruşun daha sık ıskalar, kurt daha kolay ısırır.": "Low energy: your strikes miss more often and the wolf bites more easily.",
+"Kuşatıldın": "Surrounded",
+"{0} düşman dibine dayandı: her biri can götürür. Eldeki silahla en yakınına vurursun.": "{0} enemies are at the foot of the tower: each one costs HP. You strike the nearest with your weapon.",
+"Ok bitti": "Out of arrows",
+"Yalnız dibine gelene vurabilirsin; köyden ok gelmesini bekle.": "You can only hit enemies at your feet; wait for arrows from the village.",
+"Ok azaldı": "Few arrows",
+"{0} ok kaldı; köyden biri yenisini getirecek.": "{0} arrows left; someone from the village will bring more.",
+"Yüksekte": "Raised",
+"Toprak yavrusu kuleyi yükseltti: menzilin arttı.": "The earth cub raised the tower: your range is longer."
 }
