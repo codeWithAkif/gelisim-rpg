@@ -245,6 +245,39 @@ function cevir(S: number, c: Ink, ease: number, ne: string, yuz: number): Adimci
   };
 }
 
+
+/* ---------- nasıl yapılır: her adımdan önce, oyun beklerken okunur ---------- */
+type Jest = "dokun" | "bastut" | "daire" | "surukle" | "it" | "sira" | "gezdir";
+interface Nasil { jest: Jest; gorur: string; yap: string; dikkat: string }
+export function nasilYapilir(a: Adim, t: Tarif): Nasil {
+  const ilk = ad(a.malz?.[0] ?? Object.keys(t.malzeme)[0]);
+  switch (a.tur) {
+    case "dogra": return { jest: "dokun", gorur: _t`${ilk} tahtada; bıçak soldan sağa kendiliğinden kayar.`, yap: _t("Bıçak kesik çizgilerden birinin tam üstüne gelince ekrana dokun: bir dilim keser. Altı kesik var."), dikkat: _t("Çizgiden uzakta dokunursan dilim eğri olur; boşa dokunmak da puan götürür.") };
+    case "yogur": return { jest: "it", gorur: _t("Hamur tezgâhta; üstteki çubuk kıvamı gösterir."), yap: _t("Parmağını hamura koy, aşağı doğru kaydırıp kaldır. Her itiş kıvamı artırır; çubuk dolunca biter."), dikkat: _t("Hızlı hızlı dokunup bırakma: hamur yapışır. Sakin, ritimli it.") };
+    case "ac": return { jest: "surukle", gorur: _t("Yufka ortada, oklava üstünde; yeşil kesik daire olması gereken boyut."), yap: _t("Parmağını sağa sola sürükle: yufka büyür. Kenarı yeşil çizgiye varınca alttaki Tamam'a dokun."), dikkat: _t("Çizgiyi çok geçersen yufka yırtılır; erken bırakırsan küçük kalır.") };
+    case "ekle": return { jest: "sira", gorur: _t`Doğru sıra: ${(a.malz ?? Object.keys(t.malzeme)).map(ad).join(" → ")}.`, yap: _t("Bu sırayı aklında tut. Başlayınca yazı kaybolur; malzemelerin adına bu sırayla dokun."), dikkat: _t("Sırası gelmeyen malzemeye dokunmak puan götürür.") };
+    case "kavur": return { jest: "gezdir", gorur: _t("Tavada parçalar var, altta ateş yanıyor. Parçalar yavaş yavaş kızarır."), yap: _t("Parmağını tavanın içinde durmadan gezdir; değdiğin parça çevrilir. Hepsini sırayla dolaş."), dikkat: _t("Bir parçaya bir buçuk saniyeden uzun değmezsen dumanlanır ve yanar. Duman görünce ona koş.") };
+    case "karistir": return { jest: "daire", gorur: _t("Kazan ocakta; alttaki çubuk karıştırma hızını gösterir."), yap: _t("Parmağınla kazanın içinde daire çiz. Hız ibresini yeşil bölgede tut."), dikkat: a.tekYon ? _t("Hep aynı yöne çevir: yön değiştirirsen yoğurt kesilir.") : _t("Çok yavaş dibi tutar, çok hızlı taşar.") };
+    case "kaynat": return { jest: "bastut", gorur: _t("Kazan ocakta; sağdaki ibre ateşin harını gösterir, yeşil bölge doğru ateş."), yap: _t("Ekrana basılı tut: ateş harlanır, ibre yükselir. Bırak: ateş kısılır, ibre iner."), dikkat: _t("İbreyi 7 saniye boyunca yeşilde tutmaya çalış; ne kadar çok yeşilde kalırsa o kadar iyi.") };
+    case "cevir": return { jest: "dokun", gorur: _t("Hamur sacda; yavaş yavaş kızarır."), yap: _t`Altın sarısına dönünce ekrana dokun: çevrilir. ${a.yuz ?? 2} yüzü çevireceksin.`, dikkat: _t("Erken çevirirsen çiğ, geç kalırsan kararır ve yanar.") };
+  }
+}
+/** Hareket simgesi: dokun, basılı tut, daire çiz, sürükle, it, sırayla, gezdir. */
+function jestSvg(j: Jest): string {
+  const el = `<path d="M30 58 v-22 a4 4 0 0 1 8 0 v12 l10 3 a5 5 0 0 1 4 6 l-3 9 h-17 z" fill="var(--paper)" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+  const ok = (d: string) => `<path d="${d}" fill="none" stroke="var(--blue)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const ic: Record<Jest, string> = {
+    dokun: `<circle cx="34" cy="30" r="7" fill="none" stroke="var(--blue)" stroke-width="2"/><circle cx="34" cy="30" r="13" fill="none" stroke="var(--blue)" stroke-width="1.5" opacity=".5"/>${el}`,
+    bastut: `<circle cx="34" cy="30" r="9" fill="var(--blue)" opacity=".35"/>${ok("M50 14 a12 12 0 1 1 -8 -4")}${ok("M42 6 l0 5 l5 -1")}${el}`,
+    daire: `${ok("M34 8 a16 16 0 1 1 -15 10")}${ok("M15 13 l4 6 l6 -3")}${el}`,
+    surukle: `${ok("M8 22 h52")}${ok("M14 16 l-6 6 l6 6")}${ok("M54 16 l6 6 l-6 6")}${el}`,
+    it: `${ok("M20 8 v26")}${ok("M14 28 l6 7 l6 -7")}${el}`,
+    sira: `<g font-family="var(--f-hand)" font-size="15" font-weight="700" fill="var(--blue)"><text x="6" y="22">1</text><text x="26" y="22">2</text><text x="46" y="22">3</text></g>${ok("M14 17 h8 M34 17 h8")}${el}`,
+    gezdir: `${ok("M6 26 q10 -16 20 0 t20 0 t16 -4")}${el}`,
+  };
+  return `<svg class="jest" viewBox="0 0 68 76" aria-hidden="true">${ic[j]}</svg>`;
+}
+
 function adimci(a: Adim, S: number, c: Ink, ease: number, t: Tarif): Adimci {
   const ilk = a.malz?.[0] ?? Object.keys(t.malzeme)[0];
   switch (a.tur) {
@@ -272,22 +305,32 @@ export function playYemek(t: Tarif, ease: number): Promise<number> {
     const bitir = (sc: number) => { cancelAnimationFrame(raf); el.remove(); resolve(sc); };
     el.innerHTML = _t`<div class="mini-inner"><p class="hand muted" style="margin:0">Mutfak · ${t.adimlar.length} adım</p><h1>${t.ad}</h1>
       <p class="hand blue">${t.not}</p>
-      <ol class="tiny" style="margin:0 0 8px;padding-left:20px">${t.adimlar.map(a => `<li>${a.ne}</li>`).join("")}</ol>
+      <ol class="yemek-adimlar">${t.adimlar.map(a => `<li>${jestSvg(nasilYapilir(a, t).jest)}<span>${a.ne}</span></li>`).join("")}</ol>
+      <p class="tiny muted" style="margin:0 0 8px">Her adımdan önce ne yapacağın anlatılır; hazır olunca başlarsın.</p>
       <div class="row" style="justify-content:center"><button class="btn primary" data-x="go">Başla</button><button class="btn" data-x="cancel">Vazgeç</button></div></div>`;
     el.addEventListener("click", e => {
       const x = (e.target as HTMLElement).closest<HTMLElement>("[data-x]")?.dataset.x;
       if (x === "cancel") bitir(-1);
       if (x === "go") adim(0);
+      if (x === "hazir") oyna(Number(el.dataset.adim));
       if (x === "ok") bitir(Number(el.dataset.score));
     });
+    /** Adımdan önce: ne göreceksin, ne yapacaksın, neye dikkat edeceksin. Oyun "Hazırım"a basınca başlar. */
     function adim(i: number) {
       if (i >= t.adimlar.length) return sonuc();
-      const a = t.adimlar[i]; const oyun = adimci(a, S, c, ease, t); sfx("page");
-      el.innerHTML = `<div class="mini-inner"><p class="hand muted" style="margin:0">${_t`Adım ${i + 1} / ${t.adimlar.length}`}</p><h2 style="margin:2px 0">${a.ne}</h2><canvas class="mini-canvas" style="width:${S}px;height:${S}px"></canvas><div class="mini-count hand"></div><p class="mini-hint tiny">${oyun.hint}</p></div>`;
+      const a = t.adimlar[i]; const n = nasilYapilir(a, t); sfx("page"); el.dataset.adim = String(i);
+      el.innerHTML = _t`<div class="mini-inner nasil"><p class="hand muted" style="margin:0">Adım ${i + 1} / ${t.adimlar.length} · nasıl yapılır?</p><h2 style="margin:2px 0">${a.ne}</h2>
+        <div class="nasil-ust">${jestSvg(n.jest)}<p>${n.gorur}</p></div>
+        <p class="nasil-yap"><b>Ne yapacaksın:</b> ${n.yap}</p><p class="nasil-dikkat"><b>Dikkat:</b> ${n.dikkat}</p>
+        <div class="row" style="justify-content:center"><button class="btn primary" data-x="hazir">Hazırım</button><button class="btn" data-x="cancel">Vazgeç</button></div></div>`;
+    }
+    function oyna(i: number) {
+      const a = t.adimlar[i]; const n = nasilYapilir(a, t); const oyun = adimci(a, S, c, ease, t); sfx("tap");
+      el.innerHTML = `<div class="mini-inner"><p class="hand muted" style="margin:0">${_t`Adım ${i + 1} / ${t.adimlar.length}`}</p><h2 style="margin:2px 0">${a.ne}</h2><canvas class="mini-canvas" style="width:${S}px;height:${S}px"></canvas><div class="mini-count hand"></div><p class="mini-hint tiny">${oyun.gizle ? oyun.hint : n.yap}</p></div>`;
       const cv = el.querySelector("canvas")!; const dpr = window.devicePixelRatio || 1;
       cv.width = S * dpr; cv.height = S * dpr; const g = cv.getContext("2d")!; g.scale(dpr, dpr);
       const sayi = el.querySelector<HTMLElement>(".mini-count")!;
-      const t0 = performance.now() + (oyun.gizle ? 3500 : 1500); let bitti = -1; let gizlendi = false;
+      const t0 = performance.now() + (oyun.gizle ? 1500 : 1000); let bitti = -1; let gizlendi = false;
       const pos = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top] as const; };
       cv.addEventListener("pointerdown", e => { const n = performance.now() - t0; if (n < 0 || bitti >= 0) return; cv.setPointerCapture(e.pointerId); const [x, y] = pos(e); oyun.down?.(x, y, n); });
       cv.addEventListener("pointermove", e => { const n = performance.now() - t0; if (n < 0 || bitti >= 0) return; const [x, y] = pos(e); oyun.move?.(x, y, n); });
@@ -308,7 +351,7 @@ export function playYemek(t: Tarif, ease: number): Promise<number> {
       sfx(sc >= 0.6 ? "win" : "page"); if (sc >= 0.85) buzz("heavy");
       el.innerHTML = _t`<div class="mini-inner" style="text-align:center"><p class="hand muted" style="margin:0">${t.ad}</p>
         <div class="mini-score" style="color:var(${sc >= 0.6 ? "--green" : sc >= 0.25 ? "--blue" : "--red"})">%${Math.round(sc * 100)}</div><h2>${cap(kaliteAdi(sc))}</h2>
-        <p class="tiny">${t.adimlar.map((a, i) => `${a.ne}: %${Math.round((puan[i] ?? 0) * 100)}`).join(" · ")}</p>
+        <ul class="yemek-sonuc">${t.adimlar.map((a, i) => { const p = Math.round((puan[i] ?? 0) * 100); return `<li><span>${a.ne}</span><b class="${p >= 60 ? "green" : p >= 30 ? "" : "red"}">%${p}</b>${p < 50 ? `<div class="tiny blue">${_t("Bir dahakine:")} ${nasilYapilir(a, t).dikkat}</div>` : ""}</li>`; }).join("")}</ul>
         <div class="row" style="justify-content:center"><button class="btn primary" data-x="ok">Tamam</button></div></div>`;
     }
   });

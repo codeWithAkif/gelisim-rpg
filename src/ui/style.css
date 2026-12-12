@@ -1019,3 +1019,16 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .mal-kart .adet b { font: 700 28px var(--f-hand); min-width: 36px; text-align: center; }
 .mal-kart .adet .btn:not(.small) { width: 44px; height: 44px; font-size: 22px; padding: 0; }
 .mal-kart .mk-tamam { width: 100%; margin-top: 4px; }
+
+/* yemek: nasıl yapılır kartı */
+.yemek-adimlar { list-style: none; margin: 0 0 6px; padding: 0; }
+.yemek-adimlar li { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.yemek-adimlar .jest { width: 28px; height: 32px; flex: none; }
+.nasil-ust { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.nasil-ust .jest { width: 64px; height: 72px; flex: none; }
+.nasil-ust p { margin: 0; }
+.nasil-yap, .nasil-dikkat { margin: 6px 0; text-align: left; }
+.nasil-dikkat { color: var(--red); }
+.yemek-sonuc { list-style: none; padding: 0; margin: 6px 0; text-align: left; }
+.yemek-sonuc li { margin: 4px 0; }
+.yemek-sonuc li > b { float: right; }
