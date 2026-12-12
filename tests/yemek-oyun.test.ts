@@ -46,3 +46,14 @@ describe("yemek mini oyunu puanları", () => {
     for (const t of TARIFLER) { expect(t.adimlar.length).toBeGreaterThan(1); for (const a of t.adimlar) { expect(tur.has(a.tur)).toBe(true); if (a.tur === "ekle") expect(a.malz!.length).toBeGreaterThan(1); } }
   });
 });
+
+describe("yemek adımı anlatımı", () => {
+  it("her tarifin her adımı ne göreceğini, ne yapacağını ve neye dikkat edeceğini söyler", async () => {
+    const { nasilYapilir } = await import("../src/ui/mutfak-view");
+    for (const t of TARIFLER) for (const a of t.adimlar) {
+      const n = nasilYapilir(a, t);
+      expect(n.jest, `${t.id}/${a.tur}`).toBeTruthy();
+      for (const s of [n.gorur, n.yap, n.dikkat]) expect(s.length, `${t.id}/${a.tur}`).toBeGreaterThan(15);
+    }
+  });
+});
