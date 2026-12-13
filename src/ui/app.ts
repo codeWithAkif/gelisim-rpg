@@ -128,7 +128,8 @@ export function startApp(root: HTMLElement) {
     const savas = !!document.querySelector(".battle:not(.plan), .siege:not(.scav):not(.seek)");
     const busyScreen = (fight && !savas) || !!document.querySelector(".minigame");
     ambience(!titleOpen && !busyScreen, night, scapeOf(pl, !!s.journey), savas);
-    playMusic(titleOpen ? null : musicCandidates(pl?.region ?? "taspinar", night, fight ? "savas" : document.querySelector(".olcer") ? "olcer" : "bolge"));
+    // kendi ezgisi olan mini oyunda (saz) müzik susar; yoksa iki ezgi üst üste biner
+    playMusic(titleOpen || document.querySelector(".minigame.kendi-ezgi") ? null : musicCandidates(pl?.region ?? "taspinar", night, fight ? "savas" : document.querySelector(".olcer") ? "olcer" : "bolge"));
   }
   // tam ekranlar (savaş, kuşatma, Ölçer, mini oyun) açılıp kapanınca ses de değişsin
   let ambT = 0;

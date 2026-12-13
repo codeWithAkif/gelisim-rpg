@@ -868,11 +868,14 @@ const MAKERS: Record<MiniKind, (S: number, c: Ink, ease: number, o: MiniOpts) =>
   hafiza: (S, c, e) => sequence(S, c, e, false), ezgi: (S, c, e) => sequence(S, c, e, true),
 };
 
+/** Kendi notalarını çalan mini oyunlar: açıkken arka plan müziği susar. */
+const KENDI_EZGI = new Set<MiniKind>(["ezgi"]);
 /** Mini oyunu açar. Vazgeçilirse -1, oynandıysa 0–1 puan döner. */
 export function playMini(kind: MiniKind, ease: number, title: string, boostNote: (score: number) => string, opts: MiniOpts = {}): Promise<number> {
   return new Promise(resolve => {
     seed = (Date.now() % 100000) + 7;
     const el = document.createElement("div"); el.className = "minigame"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Odak turu"));
+    if (KENDI_EZGI.has(kind)) el.classList.add("kendi-ezgi");   // kendi ezgisi çalan oyunda bölge müziği susar (app.ts syncAmbience)
     document.body.appendChild(el);
     const cs = getComputedStyle(document.documentElement); const v = (n: string) => cs.getPropertyValue(n).trim();
     const ink: Ink = { ink: v("--ink"), soft: v("--ink-soft"), pencil: v("--pencil"), red: v("--red"), green: v("--green"), blue: v("--blue"), paper: v("--paper"), paper2: v("--paper-2"), wash: v("--wash") || "rgba(158,52,35,.18)" };
