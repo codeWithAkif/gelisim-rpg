@@ -249,10 +249,12 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   if (notListesi(s).length) pages.push({ title: _t("Kenar notları"), ic: "kenar", html: _t`<section class="sec"><h2>Kenar notları</h2><p class="muted tiny" style="margin:0">Defter yaptıklarına göre kendi kendine not düşer.</p>${notListesi(s).map(n => `<p class="hand" style="margin:6px 0">${esc(n.metin)}</p>`).join("")}</section>` });
   if (relics.length) pages.push({ title: _t("Kadim"), ic: "kadim", html: _t`<section class="sec"><h2>Kadim eşyalar</h2><p class="muted tiny" style="margin:0">Taşıdığın sürece güçleri seninle.</p>${relics.map(r => `<div class="relic-card">${relicPic(r.id)}<div><h3>${esc(r.name)}</h3><p class="tiny" style="margin:0">${esc(r.desc)}</p><p class="hand green" style="margin:0">${Object.entries(r.boosts).map(([a, n]) => `${esc(cfg.attr.get(a)?.name ?? a)} +${n}`).join(" · ")}</p><p class="muted tiny" style="margin:0">${esc(r.source)}</p></div></div>`).join("")}</section>` });
   if (AHITLER.some(a => ahitBulundu(s, a))) pages.push({ title: _t("Ahitler"), ic: "ahit", html: ahitlerPage(cfg, s) });
+  const insanDetay = analiz + (s.attrs.anatomi_insan?.level ?? 0) * 2;   // insan eskizi: gözlem ve insan anatomisiyle oturur
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
-      ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
-      ${zayifListe(cfg, s, "haydut", s.journal.insan ?? [])}</div>` : "";
+      ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300, detail: insanDetay, iskelet: humanMarks.length === ENEMIES.haydut.weakPoints.length })}
+      ${zayifListe(cfg, s, "haydut", s.journal.insan ?? [])}
+      <p style="margin:0;font-size:14px" class="muted">${humanMarks.length === ENEMIES.haydut.weakPoints.length ? _t("Üç zayıf noktayı da buldun; Zehra'nın dersindeki gibi kemiklerin yerini de çizdin.") : insanDetay < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; insanın yapısını görmeye başladın.")}</p></div>` : "";
   if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), ic: "gozlem", html: _t`<section class="sec"><h2>Gözlemler</h2>
       <p class="muted tiny" style="margin:0">Savaşta bir düşmana dokunup "Gözle" dersen bir turunu harcar; bilgin yetiyorsa zayıf noktası buraya işlenir. Bulduğun noktaya nişan alınca kritik şansın artar.</p>${humanCard}
       <div class="card"><div class="entry-head"><span class="entry-title">Kurt</span><span class="entry-meta">${wolfMarks.length}/${ENEMIES.kurt.weakPoints.length} zayıf nokta</span></div>

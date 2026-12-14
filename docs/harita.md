@@ -318,8 +318,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:128, openScavHub:680
 - **scene-view.ts** (230 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (862 satır)
-  UiState:60, gainList:71, Vital:81, vitals:82, Alert:93, alerts:94, DARK_WARN_MIN:111, timeNote:113, statusBar:122, nextCard:148, defterScreen:211, vucutScreen:347, cantaScreen:380, calisScreen:464, sessionSheet:510, KIND_NAMES:561, setChip:563, gorevlerPage:569, saglarHtml:615, pazarSection:628, runeSvg:699, ADIM_ADI:822, mideNotu:824, mutfakSection:832
+- **screens.ts** (864 satır)
+  UiState:60, gainList:71, Vital:81, vitals:82, Alert:93, alerts:94, DARK_WARN_MIN:111, timeNote:113, statusBar:122, nextCard:148, defterScreen:211, vucutScreen:349, cantaScreen:382, calisScreen:466, sessionSheet:512, KIND_NAMES:563, setChip:565, gorevlerPage:571, saglarHtml:617, pazarSection:630, runeSvg:701, ADIM_ADI:824, mideNotu:826, mutfakSection:834
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).
@@ -328,8 +328,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Settings:3, VolSetting:5, BoolSetting:6, settings:11, saveSettings:16, applySettings:17, animScale:21, dilSec:29
 - **siege-view.ts** (364 satır)
   openSiege:363
-- **sketch.ts** (399 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
-  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, humanSketch:90, bodySketch:112, ICONS:161, SEG_ICONS:174, DEFTER_ICONS:188, KOSE_ICONS:206, itemIcon:217, VITAL_ICONS:283, ACT_ICONS:294, STRUCT_ICONS:325, SET_ICONS:334
+- **sketch.ts** (446 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
+  esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, HUMAN_OUTLINE:90, humanSketch:116, bodySketch:159, ICONS:208, SEG_ICONS:221, DEFTER_ICONS:235, KOSE_ICONS:253, itemIcon:264, VITAL_ICONS:330, ACT_ICONS:341, STRUCT_ICONS:372, SET_ICONS:381
 - **spell-paint.ts** (273 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
   Boya:6, BOYALI:8, YERINDE:10, AHIT_TAMAM:12, ahitGorunus:13, boyaSure:14, boyaEkle:18, boyaCiz:22, Ucus:125, UCUS:127, ucusSure:128, ucusEkle:131, ucusNokta:136, ucusCiz:140
 - **stealth-view.ts** (192 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi
