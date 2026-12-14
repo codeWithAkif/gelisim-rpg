@@ -1,9 +1,10 @@
 import { describe, it, expect } from "vitest";
 import { parsel, yakinKaynaklar, bagKaynaklari } from "../src/engine/gece-cevre";
 import { CEVRE_GUC } from "../src/engine/bag";
+import { ocakKur, kazikCak, ficiKoy, ficiVur, OCAK_R, OCAK_YAKIT } from "../src/engine/gece-hazirlik";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
+import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
 
 const kurt = (x: number, y: number, id = 300) => ({ id, def: "kurt", x, y, hp: 999, max: 999, hiz: 0, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 9, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
 const kos = (r: GeceKosu, sn: number, dur = true) => { for (let t = 0; t < sn && r.faz !== "bitti"; t += 0.05) { if (r.faz === "secim") { if (!dur) return; geceSec(r, r.secenek[0]); } geceAdim(r, 0.05); } };
@@ -230,5 +231,46 @@ describe("Sonsuz gece: çevre bağı (yerleşimle kurulur)", () => {
     const { r, a, b, tx, ty } = kur(2); expect(geceBuyuAt(r, 0, tx, ty)).toBe(true);
     expect(r.iz[a.id]).toBeUndefined(); expect(r.ag.kullanilan[b.id]).toBe(1); const f = r.fx.find(q => q.k === "bag"); expect(f && f.k === "bag" && f.yol.length).toBe(3);
     const yan = bagKaynaklari(r.seed, r.x, r.y, r.x + (ty - r.y), r.y - (tx - r.x), 2, () => false); expect(yan.map(o => o.id)).not.toContain(b.id);
+  });
+});
+
+describe("Sonsuz gece: gündüz hazırlığı", () => {
+  const yeni = (seed = 50) => { const r = geceBaslat(cfg, newGame(cfg, seed), seed); r.hp = r.maxHp = 1e9; r.dogum = 1e9; r.yerT = 1e9; return r; };
+  const kurt = (r: GeceKosu, x: number, y: number, o: Partial<GeceKosu["dusman"][0]> = {}) => { const f = { id: r.nextId++, def: "kurt", x, y, hp: 1e5, max: 1e5, hiz: 8, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 0, yavasT: 0, donT: 0, yanT: 0, yanDps: 0, ...o }; r.dusman.push(f); return f; };
+  const kos = (r: GeceKosu, sn: number) => { for (let t = 0; t < sn; t += 0.05) { r.dogum = 1e9; r.okCd = 1e9; geceAdim(r, 0.05); } };
+  it("şafakta odun, kazık, fıçı ve kurt yatağı serpilir; üstünden geçince toplanır", () => {
+    const r = yeni(); r.t = GECE_SN - 0.02; geceAdim(r, 0.05);
+    const h = r.hz; expect(h.toplanir.filter(t => t.tur === "odun").length).toBe(4); expect(h.toplanir.some(t => t.tur === "fici")).toBe(true); expect(h.yatak).not.toBeNull();
+    const o = h.toplanir.find(t => t.tur === "odun")!; r.x = o.x; r.y = o.y; geceAdim(r, 0.05); expect(h.tasima.odun).toBe(2);
+  });
+  it("ocak: 3 odunla kurulur, gece kurt halkaya giremez, önder girer; yakıt gece biter", () => {
+    const r = yeni(); r.hz.tasima.odun = 3; expect(ocakKur(r)).toBe(true); expect(r.hz.tasima.odun).toBe(0);
+    const f = kurt(r, r.x + 40, r.y), o = kurt(r, r.x - 40, r.y, { onder: true }); kos(r, 6);
+    expect(Math.hypot(f.x - r.hz.ocaklar[0].x, f.y - r.hz.ocaklar[0].y)).toBeGreaterThan(OCAK_R - 1.5); expect(Math.hypot(o.x - r.x, o.y - r.y)).toBeLessThan(8);
+    expect(r.hz.ocaklar[0].yakit).toBeLessThan(OCAK_YAKIT); r.hz.ocaklar[0].yakit = 0.01; r.dusman = []; const g = kurt(r, r.x + 40, r.y); kos(r, 6); expect(Math.hypot(g.x - r.x, g.y - r.y)).toBeLessThan(8);
+  });
+  it("ocağın yanından geçerken odun atılır", () => {
+    const r = yeni(); r.hz.tasima.odun = 5; ocakKur(r); r.hz.ocaklar[0].yakit = 10; geceAdim(r, 0.05); expect(r.hz.tasima.odun).toBe(1); expect(r.hz.ocaklar[0].yakit).toBeGreaterThan(20);
+  });
+  it("kazık: çizilen hat kurdu tutar, kurt kazığı kemirir ve diken yer", () => {
+    const r = yeni(); r.hz.tasima.kazik = 9; expect(kazikCak(r, [[r.x + 10, r.y - 12], [r.x + 10, r.y + 12]])).toBe(true); expect(r.hz.tasima.kazik).toBeLessThan(9);
+    const f = kurt(r, r.x + 25, r.y); kos(r, 4); expect(f.x).toBeGreaterThan(r.x + 10); expect(f.hp).toBeLessThan(1e5);
+  });
+  it("barut fıçısı: ok ya da ateş değince patlar, çevresini yakar; buz bağı da patlatır", () => {
+    const r = yeni(); r.hz.tasima.fici = 2; expect(ficiKoy(r)).toBe(true); const fc = r.hz.ficilar[0]; const f = kurt(r, fc.x + 4, fc.y, { hiz: 0 });
+    expect(ficiVur(r, fc, "buz")).toBe(false); expect(ficiVur(r, fc, "ok")).toBe(true); expect(f.hp).toBeLessThan(1e5); expect(r.hz.ficilar.length).toBe(0); expect(r.alanlar.some(z => z.tur === "ates")).toBe(true);
+    const s = newGame(cfg, 61); s.story!.reached.push("kivilcim"); const q = geceBaslat(cfg, s, 61); q.hz.tasima.fici = 1; q.x = 500; q.y = 500;
+    for (const k of Object.keys(q.iz)) delete q.iz[k]; ficiKoy(q); q.yuvaSayi = 1; q.mana = 100;
+    expect(geceBag(q, q.x - 30, q.y, "buz")?.dugum.cins).toBe("barut"); expect(q.hz.ficilar.length).toBe(0);
+  });
+  it("kurt yatağı gündüz yakılırsa o gece sürü seyrek gelir", () => {
+    const r = yeni(); r.t = GECE_SN + 1; r.hz.yatak = { x: r.x, y: r.y, yandi: false }; geceAdim(r, 0.05); expect(r.hz.yatak!.yandi).toBe(true);
+    r.t = GECE_SN + GUNDUZ_SN - 0.02; geceAdim(r, 0.05); expect(r.hz.suruCarpan).toBeLessThan(1); expect(r.hz.yatak).toBeNull();
+  });
+  it("üçüncü bağ: kaynak yokken dibindeki önder bedeli öder, her önderde bir kez", () => {
+    const s = newGame(cfg, 62); s.story!.reached.push("kivilcim", "mektup", "e_kendi"); const r = geceBaslat(cfg, s, 62); r.x = 3000; r.y = 3000;
+    expect(bagKaynaklari(r.seed, r.x, r.y, r.x + 30, r.y, 2, () => false)).toEqual([]);   // dibinde kaynak yok
+    const o = kurt(r, r.x + 5, r.y, { onder: true }); expect(geceBag(r, r.x + 30, r.y, "ates")?.dugum.cins).toBe("dusman"); expect(o.donT).toBeGreaterThan(3);
+    expect(geceBag(r, r.x + 30, r.y, "ates")).toBeNull();
   });
 });

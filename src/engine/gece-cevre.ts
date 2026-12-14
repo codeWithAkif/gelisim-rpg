@@ -10,7 +10,7 @@ import type { Cins } from "./bag";
 export const PARSEL = 40;
 export interface CevreNesne { id: string; cins: string; x: number; y: number }
 /** Bağlanabilen nesnelerin bağ cinsi (çalı ot sayılır). Lekeler bağlanmaz. */
-export const BAG_CINS: Record<string, Cins> = { agac: "agac", cali: "ot", ot: "ot", kaya: "kaya", su: "su" };
+export const BAG_CINS: Record<string, Cins> = { agac: "agac", cali: "ot", ot: "ot", kaya: "kaya", su: "su", barut: "barut" };
 /** Birinci bağ için kaynağa yakınlık; ikinci kaynağın birinciye uzaklığı (en az, en çok); hizanın kosinüsü (≈25°). */
 export const BAG_YAKIN = 9, BAG_ZINCIR_EN_AZ = 5, BAG_ZINCIR = 34, BAG_HIZA = 0.9;
 
@@ -32,11 +32,12 @@ export function yakinKaynaklar(seed: number, x: number, y: number, R: number): C
     for (const o of parsel(seed, i, j)) if (BAG_CINS[o.cins] && Math.hypot(o.x - x, o.y - y) <= R) out.push(o);
   return out.sort((a, b) => Math.hypot(a.x - x, a.y - y) - Math.hypot(b.x - x, b.y - y));
 }
-/** Hangi nesnelerden çekilir: [birinci, ikinci?]. sinir: açık bağ sayısı; kullanilmaz: tükenmiş/kurumuş nesneler.
+/** Hangi nesnelerden çekilir: [birinci, ikinci?]. sinir: açık bağ sayısı; kullanilmaz: tükenmiş/kurumuş nesneler; ek: haritaya konan fıçılar.
  *  Atış (x,y)'den (tx,ty)'ye; ikinci kaynak birincinin arkasında, atışın tersi yönde olmalı. */
-export function bagKaynaklari(seed: number, x: number, y: number, tx: number, ty: number, sinir: number, kullanilmaz: (id: string) => boolean): CevreNesne[] {
+export function bagKaynaklari(seed: number, x: number, y: number, tx: number, ty: number, sinir: number, kullanilmaz: (id: string) => boolean, ek: CevreNesne[] = []): CevreNesne[] {
   if (sinir <= 0) return [];
-  const yakin = yakinKaynaklar(seed, x, y, BAG_YAKIN + BAG_ZINCIR).filter(o => !kullanilmaz(o.id));
+  const R = BAG_YAKIN + BAG_ZINCIR, uz = (o: CevreNesne) => Math.hypot(o.x - x, o.y - y);
+  const yakin = [...yakinKaynaklar(seed, x, y, R), ...ek.filter(o => uz(o) <= R)].filter(o => !kullanilmaz(o.id)).sort((a, b) => uz(a) - uz(b));
   const ilk = yakin.find(o => Math.hypot(o.x - x, o.y - y) <= BAG_YAKIN); if (!ilk) return [];
   if (sinir < 2) return [ilk];
   const L = Math.hypot(tx - x, ty - y) || 1, ux = -(tx - x) / L, uy = -(ty - y) / L;

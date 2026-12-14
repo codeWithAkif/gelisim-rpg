@@ -22,6 +22,7 @@ import { esc } from "./sketch";
 import { kazikCiz } from "./kazik-ciz";
 import { sfx, buzz, buyuSesi, kalp, howl, sceneAmbience } from "./feel";
 import { GECE_GORSEL } from "../content/gece-gorsel";
+import { ocakKur, kazikCak, ficiKoy, OCAK_R, OCAK_ODUN, FICI_R, YIGIN, TOPLANIR_AD } from "../engine/gece-hazirlik";
 import { karanlik, ayAcik, KAR_SN, type Isik, isikDuzeyi } from "../engine/gece-isik";
 
 /** Ekranın enine sığan dünya genişliği (arena birimi). */
@@ -89,6 +90,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   let duvarYol: { id: number; pts: [number, number][] } | null = null;   // duvar büyüsü: parmağın çizdiği yol (dünya birimi)
   const CUBUK = 46;
   stage.addEventListener("pointerdown", e => { if (cizim) return; const b = cv.getBoundingClientRect();
+    if (kazikMod) { duvarYol = { id: e.pointerId, pts: [[kx + (e.clientX - b.left - W / 2) / k, ky + (e.clientY - b.top - H / 2) / k]] }; stage.setPointerCapture(e.pointerId); return; }
     if (secili !== null) {   // büyü seçili: dokunduğun yere at; duvar büyüsünde haritaya parmakla çiz
       const wx = kx + (e.clientX - b.left - W / 2) / k, wy = ky + (e.clientY - b.top - H / 2) / k;
       if (r.yuvalar[secili]?.duvar) { duvarYol = { id: e.pointerId, pts: [[wx, wy]] }; stage.setPointerCapture(e.pointerId); return; }
@@ -99,6 +101,9 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if (!cubuk || e.pointerId !== cubuk.id) return; const b = cv.getBoundingClientRect(); cubuk.cx = e.clientX - b.left; cubuk.cy = e.clientY - b.top;
     const dx = cubuk.cx - cubuk.x, dy = cubuk.cy - cubuk.y, L = Math.hypot(dx, dy); const m = Math.min(1, L / CUBUK); r.yon = L > 4 ? [dx / L * m, dy / L * m] : [0, 0]; });
   const birak = (e: PointerEvent) => {
+    if (duvarYol && e.pointerId === duvarYol.id && kazikMod) { const yol = duvarYol.pts; duvarYol = null;   // kazık hattı: barikatla aynı çizim
+      if (kazikCak(r, yol)) { kazikMod = false; son = performance.now(); renderPanel(); } else { sfx("bad"); say(_t("Kazık hattını yakınından başlat ve biraz uzat."), "#7A2E1A", false); }
+      return; }
     if (duvarYol && e.pointerId === duvarYol.id) { const yol = duvarYol.pts; duvarYol = null; if (secili === null) return;
       let L = 0; for (let i = 1; i < yol.length; i++) L += Math.hypot(yol[i][0] - yol[i - 1][0], yol[i][1] - yol[i - 1][1]);
       const ok = L < 3 ? geceBuyuAt(r, secili, yol[0][0], yol[0][1]) : geceDuvarAt(r, secili, yol);   // dokunuş: hedefte düz şerit
@@ -108,7 +113,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   stage.addEventListener("pointerup", birak); stage.addEventListener("pointercancel", birak);
 
   /* ---------- panel ---------- */
-  let cizim = false; let panelSecim = false; let yuvaGor = 0; let secili: number | null = null;   // nişan alınan yuva
+  let cizim = false; let kazikMod = false; let panelSecim = false; let yuvaGor = 0; let secili: number | null = null;   // nişan alınan yuva
   function renderPanel() {
     panelSecim = r.faz === "secim";
     if (r.faz === "secim") {
@@ -119,15 +124,25 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     const yuvalar = Array.from({ length: r.yuvaSayi }, (_, i) => r.yuvalar[i]);
     if (secili !== null && !r.yuvalar[secili]) secili = null;
     panel.innerHTML = `<div class="gece-yuvalar">${yuvalar.map((y, i) => y ? `<button class="spell-btn gece-yuva ${secili === i ? "on" : ""}" data-yuva-sec="${i}"><span class="cdf" data-yuva="${i}"></span><b>${esc(y.ad)}</b><small>${_t`${y.mana} mana`}</small></button>` : _t`<span class="spell-btn off gece-yuva bos"><b>Boş yuva</b><small>rün çiz</small></span>`).join("")}</div>
-      <div class="row">${secili !== null ? _t`<span class="hand" style="flex:1"><b>${r.yuvalar[secili]?.duvar ? _t("Haritaya duvarı çiz.") : _t("Haritada hedefe dokun.")}</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
+      ${hazirSatir()}
+      <div class="row">${kazikMod ? _t`<span class="hand" style="flex:1"><b>Haritaya kazık hattını çiz.</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : secili !== null ? _t`<span class="hand" style="flex:1"><b>${r.yuvalar[secili]?.duvar ? _t("Haritaya duvarı çiz.") : _t("Haritada hedefe dokun.")}</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
+  }
+  /** Gündüz hazırlığı: taşıdıkların ve ne kurabileceğin (ocak, kazık, fıçı). */
+  function hazirSatir(): string {
+    const t = r.hz.tasima; if (!t.odun && !t.kazik && !t.fici) return "";
+    const d = (g: string, ad: string, on: boolean) => `<button class="btn small" data-g="${g}" ${on ? "" : "disabled"}>${ad}</button>`;
+    return `<div class="row gece-hazir"><span class="hand muted" style="flex:1">${_t`${t.odun} odun · ${t.kazik} kazık · ${t.fici} fıçı`}</span>${d("ocak", _t("Ocak kur"), t.odun >= OCAK_ODUN)}${d("kazik", _t("Kazık çak"), t.kazik > 0)}${d("fici", _t("Fıçı koy"), t.fici > 0)}</div>`;
   }
   function yuvaDolum() { r.yuvalar.forEach((y, i) => { const f = panel.querySelector<HTMLElement>(`[data-yuva="${i}"]`); if (f) f.style.height = `${y.kalan > 0 ? (y.kalan / y.cd) * 100 : 0}%`;
     const b = panel.querySelector<HTMLButtonElement>(`[data-yuva-sec="${i}"]`); if (b) b.disabled = !yuvaHazir(r, y) && secili !== i; }); }
   panel.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.perk) { if (geceSec(r, b.dataset.perk)) { sfx("perfect"); buzz("medium"); son = performance.now(); } renderPanel(); return; }
-    if (b.dataset.yuvaSec !== undefined) { const i = +b.dataset.yuvaSec; secili = secili === i ? null : i; cubuk = null; r.yon = [0, 0]; son = performance.now(); sfx("tap"); renderPanel(); return; }
-    if (b.dataset.g === "vazgec") { secili = null; sfx("tap"); renderPanel(); return; }
+    if (b.dataset.yuvaSec !== undefined) { const i = +b.dataset.yuvaSec; secili = secili === i ? null : i; kazikMod = false; cubuk = null; r.yon = [0, 0]; son = performance.now(); sfx("tap"); renderPanel(); return; }
+    if (b.dataset.g === "vazgec") { secili = null; kazikMod = false; sfx("tap"); renderPanel(); return; }
+    if (b.dataset.g === "ocak") { if (!ocakKur(r)) { sfx("bad"); say(_t("Burada zaten bir ocak var."), "#7A2E1A", false); } renderPanel(); return; }
+    if (b.dataset.g === "kazik") { kazikMod = !kazikMod; secili = null; cubuk = null; r.yon = [0, 0]; sfx("tap"); renderPanel(); return; }
+    if (b.dataset.g === "fici") { ficiKoy(r); renderPanel(); return; }
     if (b.dataset.g === "birak") { r.hp = 0; r.faz = "bitti"; return; }
     if (b.dataset.g === "ciz") void runCiz();
   });
@@ -169,6 +184,30 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     g.save(); g.globalAlpha = alpha; g.translate(X(x), Y(y)); if (sal) g.rotate(sal); if (sag) g.scale(-1, 1); g.filter = filtre;
     g.shadowColor = "rgba(40,30,20,.35)"; g.shadowOffsetX = k * 0.5; g.shadowOffsetY = k * 0.6; g.shadowBlur = k * 0.8;
     g.drawImage(im, -w * k / 2, -h * k * 0.85, w * k, h * k); g.restore(); return true;
+  }
+  /** Gündüz hazırlığı: yerdeki odun, kazık, fıçı; kurulan ocak, çakılan kazık, konan fıçı; kurt yatağı. */
+  function hazirCiz(now: number) {
+    const h = r.hz, gun = gunEvresi(r.t).gunduz;
+    const fici = (x: number, y: number, s = 1) => { const ww = k * 3.4 * s, hh = k * 4.2 * s; g.save(); g.translate(X(x), Y(y)); g.lineWidth = 1.6; g.strokeStyle = "#1E160E";
+      g.fillStyle = "#4B3A2A"; g.beginPath(); g.moveTo(-ww / 2, 0); g.lineTo(-ww * 0.58, -hh / 2); g.lineTo(-ww / 2, -hh); g.lineTo(ww / 2, -hh); g.lineTo(ww * 0.58, -hh / 2); g.lineTo(ww / 2, 0); g.closePath(); g.fill(); g.stroke();
+      g.strokeStyle = "#B8341E"; g.lineWidth = 2; for (const t of [0.25, 0.75]) { g.beginPath(); g.moveTo(-ww * 0.56, -hh * t); g.lineTo(ww * 0.56, -hh * t); g.stroke(); }
+      g.strokeStyle = "#E8D9A8"; g.lineWidth = 1.3; g.beginPath(); g.moveTo(-ww * 0.16, -hh * 0.62); g.lineTo(ww * 0.16, -hh * 0.38); g.moveTo(ww * 0.16, -hh * 0.62); g.lineTo(-ww * 0.16, -hh * 0.38); g.stroke(); g.restore(); };
+    if (h.yatak) { const x = X(h.yatak.x), y = Y(h.yatak.y);   // kurt yatağı: kemikli kuytu; yakılınca kül
+      g.fillStyle = h.yatak.yandi ? "rgba(60,50,45,.55)" : "rgba(52,40,30,.7)"; g.beginPath(); g.ellipse(x, y, k * 7, k * 3.6, 0, 0, 7); g.fill();
+      g.strokeStyle = h.yatak.yandi ? "rgba(30,25,20,.6)" : "#E8DCC0"; g.lineWidth = Math.max(1.5, k * 0.5); for (let i = 0; i < 4; i++) { const a = i * 1.7; g.beginPath(); g.moveTo(x + Math.cos(a) * k * 4, y + Math.sin(a) * k * 1.6); g.lineTo(x + Math.cos(a + 0.6) * k * 5.5, y + Math.sin(a + 0.6) * k * 2.2); g.stroke(); }
+      if (h.yatak.yandi) drawFlames(g, embers, x, y, k * 1.6, 3, now, 0.6); }
+    for (const t of h.toplanir) { const x = X(t.x), y = Y(t.y), p = 0.5 + Math.sin(now / 350 + t.id) * 0.25;
+      g.fillStyle = `rgba(255,236,170,${p * 0.5})`; g.beginPath(); g.ellipse(x, y, k * 4.5, k * 2, 0, 0, 7); g.fill();   // gündüz göze çarpsın diye hafif parıltı
+      if (t.tur === "odun") { g.lineCap = "round"; for (let i = 0; i < 3; i++) { g.strokeStyle = "#3A2614"; g.lineWidth = k * 1.5; g.beginPath(); g.moveTo(x - k * 3, y - k * (i * 1.1)); g.lineTo(x + k * 3, y - k * (i * 1.1 + 0.4)); g.stroke(); g.strokeStyle = "#8A5A32"; g.lineWidth = k * 1.1; g.stroke(); } }
+      else if (t.tur === "kazik") kazikCiz(g, x - k * 3.5, y, x + k * 3.5, y, 0, -1, k * 0.7, 1, t.id, false);
+      else fici(t.x, t.y); }
+    for (const o of h.ocaklar) { if (!kagit("ocak", o.x, o.y)) { g.fillStyle = "#8E8A7C"; for (let i = 0; i < 7; i++) { g.beginPath(); g.arc(X(o.x + Math.cos(i * 0.9) * 2.6), Y(o.y + Math.sin(i * 0.9) * 1.4), k * 0.8, 0, 7); g.fill(); } }
+      if (o.yakit > 0) drawFlames(g, embers, X(o.x), Y(o.y) - k, k * (gun ? 1.6 : 2.4) * Math.min(1, 0.45 + o.yakit / 40), gun ? 3 : 5, now, 1);
+      else { g.fillStyle = "rgba(120,110,100,.5)"; g.beginPath(); g.arc(X(o.x), Y(o.y) - k * 3 - (now / 30) % 20, k, 0, 7); g.fill(); } }   // sönmüş: duman
+    for (const l of h.kaziklar) { const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1; let ox = -(l.y2 - l.y1) / L, oy = (l.x2 - l.x1) / L;
+      if (ox * ((l.x1 + l.x2) / 2 - r.x) + oy * ((l.y1 + l.y2) / 2 - r.y) < 0) { ox = -ox; oy = -oy; }   // uçlar senden dışarı bakar
+      kazikCiz(g, X(l.x1), Y(l.y1), X(l.x2), Y(l.y2), ox, oy, k, l.hp / l.max, l.id, false); }
+    for (const f of h.ficilar) fici(f.x, f.y);
   }
   /** Yerdeki leke (üstten bakış): gölgesiz, ortalı, hafif döndürülmüş. */
   function leke(id: string, x: number, y: number, alpha: number, aci = 0, olcek = 1): boolean {
@@ -221,6 +260,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if (Math.hypot(r.x, r.y) < 120) isiklar.push({ x: 0, y: 0, r: 58 * tit(2), g: 1, sicak: true });      // kamp ateşi
     for (const b of r.yerler) { if (b.tur === "kule" && b.durum !== "bitti" && (b.okcu || b.durum === "aktif")) isiklar.push({ x: b.x, y: b.y - 6, r: (b.okcu ? 40 : 30) * tit(b.id), g: 0.95, sicak: true });
       if (b.tur === "run" && b.durum === "bekliyor") isiklar.push({ x: b.x, y: b.y - 5, r: 14 * tit(b.id), g: 0.7, sicak: false }); }
+    for (const o of r.hz.ocaklar) if (o.yakit > 0) isiklar.push({ x: o.x, y: o.y - 2, r: OCAK_R * 1.7 * tit(o.id), g: Math.min(1, o.yakit / 8), sicak: true });   // ocak
     r.alanlar.forEach((z, i) => { if (z.tur === "ates") isiklar.push({ x: z.x, y: z.y, r: z.r * 2.6 * tit(i), g: Math.min(1, z.t), sicak: true }); });
     for (const f of r.dusman) { if (f.yanT > 0) isiklar.push({ x: f.x, y: f.y - 3, r: 11 * tit(f.id), g: 0.9, sicak: true });
       else if (f.insan) isiklar.push({ x: f.x, y: f.y - 10, r: 15 * tit(f.id), g: 0.8, sicak: true }); }   // haydutlar meşaleyle gelir
@@ -280,6 +320,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       const iz = r.iz[o.id];
       if (!kagit(CEVRE[o.cins] ?? "", o.x, o.y, o.x % 2 > 1, iz ? IZ_FILTRE[iz] : "none", 1, o.cins === "ot" ? 0.55 : 1, iz ? 0 : sal)) cevreNesnesi(g, o.cins === "cali" ? "ot" : o.cins, X(o.x), Y(o.y), k, iz === "don", iz === "tukendi", iz === "kurur" || iz === "tutus");
       if (iz === "don") kiragi(g, X(o.x), Y(o.y) - k * (o.cins === "agac" ? 6 : 1), k * 4); }
+    hazirCiz(now);
     // yerler: barikat halkası, kule, bekleyen yolcu
     for (const b of r.yerler) {
       if (b.tur === "barikat") { const n = b.parca.length;
@@ -373,6 +414,10 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       const a = Math.atan2(sy - H / 2, sx - W / 2); const m = 26; const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
       g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = "rgba(250,240,210,.9)"; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
       g.fillStyle = "rgba(250,240,210,.95)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(hedef.tur === "kule" ? _t("Kule") : hedef.tur === "barikat" ? _t("Barikat") : hedef.tur === "run" ? _t("Rün taşı") : hedef.tur === "kilic" ? _t("Kervan") : hedef.tur === "kopek" ? r.kopekAd : hedef.tur === "sahin" ? r.sahinAd : _t("Yolcular"), ex - Math.cos(a) * 22, ey - Math.sin(a) * 22 + 5); } }
+    if (r.hz.yatak && !r.hz.yatak.yandi) { const sx = X(r.hz.yatak.x), sy = Y(r.hz.yatak.y); if (sx < 0 || sx > W || sy < 0 || sy > H) {   // kurt yatağına ok (gündüz)
+      const a = Math.atan2(sy - H / 2, sx - W / 2); const m = 26; const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
+      g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = "rgba(170,60,40,.9)"; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
+      g.fillStyle = "rgba(120,40,25,.95)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(_t("Kurt yatağı"), ex - Math.cos(a) * 22, ey - Math.sin(a) * 22 + 5); } }
     // sayılar
     for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const t = (now - p.t) / (p.big ? 1300 : 650); if (t > 1) { pops.splice(i, 1); continue; }
       g.globalAlpha = 1 - t; g.fillStyle = p.color; g.font = `700 ${p.big ? 22 : 13}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - t * 26); g.globalAlpha = 1; }
@@ -400,9 +445,16 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (f.k === "yara") { flash = 1; shake = 6; sfx("hurt"); buzz("light"); }
       if (f.k === "olum" && now - sesT > 90) { sesT = now; sfx("thunk"); }
       if (f.k === "kor") sfx("coin");
+      if (f.k === "hz") { renderPanel();
+        if (f.ne === "topla" && f.tur) { say(`+${YIGIN[f.tur]} ${TOPLANIR_AD[f.tur]}`, "#7A5A2E", false); sfx("coin"); }
+        else if (f.ne === "besle") { say(_t("Ateşe odun attın."), "#B8601E", false); sfx("fire"); }
+        else if (f.ne === "ocak") { say(_t("Ocak yandı. Kurt ateşin halkasına giremez."), "#B8601E"); sfx("fire"); buzz("medium"); }
+        else if (f.ne === "kazik" || f.ne === "fici") { sfx("thunk"); buzz("light"); }
+        else if (f.ne === "patla") { impacts.push(Object.assign(impact(X(f.x), Y(f.y), FICI_R * k, (now | 0) % 997, now), { color: "255,170,70" })); shake = Math.max(shake, 12); flash = Math.max(flash, 0.3); sfx("thunder"); buzz("heavy"); }
+        else if (f.ne === "yatak") { say(_t("Kurt yatağını yaktın! Bu gece sürü seyrek gelir."), C("--green")); sfx("fire"); buzz("medium"); } }
       if (f.k === "bag") { cekisler.push({ yol: f.yol, t0: now, ates: f.yon === "ice" }); sfx("perfect"); buzz("medium");
         say(f.ilk ? _t("Çevreden çektin: mana gitmedi, büyü iki kat vurdu.") : f.metin, f.yon === "ice" ? "#9E3423" : "#2E6486", f.ilk); }
-      if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); }
+      if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); setTimeout(() => say(_t("Odun, kazık, fıçı topla; kurt yatağını bul."), "#7A5A2E", false), 1600); }
         else { say(_t`Güneş battı. ${f.gece}. gece başlıyor!`, "#7A2E1A"); sfx("hurt"); howl(); buzz("heavy"); } }
       if (f.k === "seviye") { say(_t`${f.n}. seviye!`, C("--green")); sfx("perfect"); buzz("heavy"); }
       if (f.k === "yer" && f.tur === "kurtuldu") { const b = r.yerler.find(q => q.okcu && Math.hypot(q.x - f.x, q.y - f.y) < 0.5);

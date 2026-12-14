@@ -7125,5 +7125,20 @@
 "Güneş battı. {0}. gece başlıyor!": "The sun has set. Night {0} begins!",
 "{0} · gündüz, {1} sn · {2} av": "{0} · day, {1} s · {2} kills",
 "{0} · {1}. gece · {2} av · {3}. seviye": "{0} · night {1} · {2} kills · level {3}",
-"Çevreden çektin: mana gitmedi, büyü iki kat vurdu.": "You drew from the land: no mana spent, the spell hit twice as hard."
+"Çevreden çektin: mana gitmedi, büyü iki kat vurdu.": "You drew from the land: no mana spent, the spell hit twice as hard.",
+"odun": "wood",
+"kazık": "stakes",
+"barut fıçısı": "powder keg",
+"Kazık hattını yakınından başlat ve biraz uzat.": "Start the stake line near you and draw it a little longer.",
+"<span class=\"hand\" style=\"flex:1\"><b>Haritaya kazık hattını çiz.</b></span><button class=\"btn small\" data-g=\"vazgec\">Vazgeç</button>": "<span class=\"hand\" style=\"flex:1\"><b>Draw the stake line on the map.</b></span><button class=\"btn small\" data-g=\"vazgec\">Never mind</button>",
+"{0} odun · {1} kazık · {2} fıçı": "{0} wood · {1} stakes · {2} kegs",
+"Ocak kur": "Build a fire",
+"Kazık çak": "Drive stakes",
+"Fıçı koy": "Set a keg",
+"Burada zaten bir ocak var.": "There is already a fire here.",
+"Kurt yatağı": "Wolf den",
+"Ateşe odun attın.": "You fed the fire.",
+"Ocak yandı. Kurt ateşin halkasına giremez.": "The fire is lit. Wolves cannot enter its ring.",
+"Kurt yatağını yaktın! Bu gece sürü seyrek gelir.": "You burned the wolf den! Tonight the pack comes thin.",
+"Odun, kazık, fıçı topla; kurt yatağını bul.": "Gather wood, stakes and kegs; find the wolf den."
 }
