@@ -129,8 +129,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   FoeKind:4, FoeKindDef:5, FOE_KINDS:16, rollKind:23, withKind:29, kindArt:34, kindSheet:35, kindAttack:37, STRIKE_TIME:39, WOLF_BODY:41, stillHeight:43, sheetHeight:45
 - **gear.ts** (97 satır) — Kuşam: baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), yay. İki elli silah sol eli de kaplar. Yay ayrı yuvadadır: kılıçla birlikte t
   GearSlot:12, WEAR_SLOTS:13, HAND_SLOTS:14, SLOT_NAMES:15, gearOf:19, isTwoHanded:28, wornIds:29, totalArmor:34, totalDodge:40, gearBonus:42, WeaponSet:46, honeMul:50, weaponSet:51, hasBow:65, slotsFor:68, equipGear:79, unequipGear:91, normalizeGear:93
-- **gece.ts** (121 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu. Barikat motorunun (engine/siege.ts) üstünde durur: kenarlardan bitmeyen dalgalar 
-  GECE_ONDER:16, geceDalga:19, GecePerk:32, GeceKosu:35, geceBaslat:65, geceDalgaBaslat:81, geceAdim:91, geceSecenekCek:97, gecePerk:103, geceSec:106, GeceSonuc:113, geceBitir:115
+- **gece.ts** (371 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu (yan oyun). Barikattan farkı: sen yürürsün (parmakla), sürüler gelir, öldürdükleri
+  OYUNCU_R:20, CIZIM_ZAMAN:22, GECE_CAN:24, ONDER_SN:26, GeceDusman:28, GeceKor:29, GeceAlan:30, GeceOk:31, GeceYuva:32, GeceKopek:33, YerTur:37, GeceKisi:38, GeceYer:39, KULE_R:41, YOLCULAR:42, GeceFx:43, GeceKosu:50, GecePerk:66, PERKLER:70, gecePerk:92, geceBaslat:97, korGerek:106, geceRun:110, geceSuru:127, enKalabalik:157, geceAdim:196, barikatParca:285, geceSecenekCek:350, geceSec:357, GeceSonuc:363, geceBitir:365
 - **gesture.ts** (179 satır) — Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma. Noktalar ekran pikseli; t milisaniye.
   P:6, pathLength:9, Swipe:14, swipeOf:16, angleDiff:22, dirScore:24, strokeHits:36, slashScore:45, RUNES:57, ELEMENT_RUNES:72, FORM_RUNES:73, runeKaydet:100, runeScore:102, girdapSkoru:118, recognize:146, spellRunes:152, castQuality:163, ornekKacis:170, ornekKesik:175
 - **harita-uret.ts** (172 satır) — Altıgen savaş haritaları her sefer aynı olmasın. - Yol pususu ve av: bölgeye göre (yayla, koru, ardıç bayırı, karlı yamaç) her sefer yeni harita üretilir. Her h
@@ -197,8 +197,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Kayit:7, BUYU_SESI:10, BILINMEYEN_BUYU:24, ATIS_SESI:26, ATES_UCUS:28, UCUS_ESIK:29, atisKaydi:31, buyuKaydi:36, DUNYA_SESI:41, perdeOyna:60, EN_COK_SES:63, AYNI_SES_ARA:64, calabilir:65, kayitSec:70, SesKanal:76, duzeyKazanc:78, KALP_ESIK:83, KalpDurumu:84, kalpDurumu:87, YON_EN_COK:94, ekranYon:95
 - **session.ts** (178 satır) — Gerçek zamanlı çalışma oturumları, sıkıştırılmış: 1 gerçek saniye = oyunda 1 dakika. Oyunda 1 saat çalışma (gerçekte 1 dk) bir tam oturumun kazancını verir. Otu
   TIME_SCALE:20, SessionOption:22, SESSION_OPTIONS:23, Session:31, boostOf:33, roundsLeft:35, recordPlay:37, wounded:45, saatYaz:48, DINLENDIREN_CARPAN:50, SessionPlan:55, planSession:56, startSession:92, startCraft:98, sessionProgress:109, SessionResult:136, finishSession:138, fmtDur:169
-- **siege.ts** (570 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
-  ARENA:32, CX:33, PLAYER_R:34, KURT_ISIRIK:36, SiegeWave:39, SiegeDef:40, Barricade:42, Foe:43, Zone:45, Arrow:46, SiegeFx:47, Siege:57, guardOf:118, weaponPower:119, barricadeBudget:121, createSiege:126, placeBarricade:146, removeBarricade:157, placePet:161, startWave:164, BOW_COOLDOWN:181, canShoot:182, shoot:190, SiegeSpell:203, siegeSpells:204, siegeTur:215, SiegeAim:217, spellAim:218, THROW_RANGE:224, wallLen:226, castThrow:237, castWall:243, cast:265, hepsiIner:339, ignite:341, step:351, restBetween:475, finishSiege:486, SIEGE_LEADER:506, MAX_ESCALATION:507 … (+5)
+- **siege.ts** (569 satır) — Kuşatma savunması (gerçek zamanlı): ortadasın, düşmanlar dalga dalga dört yandan gelir. Savaştan önce barikat kurar, köpeğini konumlandırırsın. Savaşta okla (çe
+  ARENA:32, CX:33, PLAYER_R:34, KURT_ISIRIK:36, SiegeWave:39, SiegeDef:40, Barricade:42, Foe:43, Zone:45, Arrow:46, SiegeFx:47, Siege:57, guardOf:117, weaponPower:118, barricadeBudget:120, createSiege:125, placeBarricade:145, removeBarricade:156, placePet:160, startWave:163, BOW_COOLDOWN:180, canShoot:181, shoot:189, SiegeSpell:202, siegeSpells:203, siegeTur:214, SiegeAim:216, spellAim:217, THROW_RANGE:223, wallLen:225, castThrow:236, castWall:242, cast:264, hepsiIner:338, ignite:340, step:350, restBetween:474, finishSiege:485, SIEGE_LEADER:505, MAX_ESCALATION:506 … (+5)
 - **soundscape.ts** (87 satır) — Ses haritası: bulunduğun yerde hangi ortam kaydı ve hangi müzik çalar. Yalnız karar; çalma ui/feel.ts ve ui/music.ts içinde. Kaydı ya da müzik dosyası olmayan k
   ScapeKind:5, Scape:6, scapeOf:9, AmbId:17, AmbLayer:18, AmbTek:20, AmbPlan:21, ambientPlan:27, savasPlan:52, playableLayers:66, MusicContext:69, musicCandidates:74, pickTrack:83
 - **spellfx.ts** (127 satır) — Büyülerin görsel kuralı, her savaş sahnesinde aynı (altıgen savaş, barikat, nöbet, harabe). Şimşek: ZİNCİR kahramanın elinden çıkar, hedeften hedefe atlar; YILD
@@ -284,8 +284,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gece-view.ts** (44 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu, sonuç. Koşu kaydın kopyasıyla oynanır (engine/gece.ts); ana kayda yalnız en iyi sonuç yazılır.
-  openGece:11
+- **gece-view.ts** (284 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
+  openGece:30
 - **gesture-view.ts** (481 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
   FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387, kendiRunPrompt:448
 - **guide.ts** (32 satır) — İlk girişte öğüt: konuşanın portresi, sayfa sayfa kısa cümleler, en sonda "Başla". Bir kez gösterilir (s.story.flags.ogretici_<anahtar>); sonra doğrudan oyuna g
@@ -330,8 +330,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openSessionSheet:14, openSessionRun:39
 - **settings.ts** (33 satır) — Oyuncu ayarları (kayıttan ayrı tutulur; yeni oyun başlatmak ayarları silmez).
   Settings:3, VolSetting:5, BoolSetting:6, settings:11, saveSettings:16, applySettings:17, animScale:21, dilSec:29
-- **siege-view.ts** (378 satır)
-  openGeceArena:372, openSiege:377
+- **siege-view.ts** (364 satır)
+  openSiege:363
 - **sketch.ts** (446 satır) — Elle çizilmiş görünüm: titrek mürekkep çizgileri, eskizler, vücut çizimi. Her şey SVG metni olarak üretilir; görsel dosya gerekmez.
   esc:10, roughPath:15, roughEllipse:26, inkBar:33, portrait:45, WOLF_OUTLINE:62, wolfSketch:63, HUMAN_OUTLINE:90, humanSketch:116, bodySketch:159, ICONS:208, SEG_ICONS:221, DEFTER_ICONS:235, KOSE_ICONS:253, itemIcon:264, VITAL_ICONS:330, ACT_ICONS:341, STRUCT_ICONS:372, SET_ICONS:381
 - **spell-paint.ts** (273 satır) — Büyü türlerinin çizimi: buz, su, kaya, rüzgâr ve perde her savaş sahnesinde aynı görünür (altıgen savaş, barikat, nöbet, harabe). Ateş ve şimşek kendi dosyaları
