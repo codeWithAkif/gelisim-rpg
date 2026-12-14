@@ -80,7 +80,7 @@ describe("Sonsuz gece", () => {
     y.kalan = 0; r.seritler = []; expect(geceBuyuAt(r, 0, r.x + 15, r.y)).toBe(true); expect(r.seritler.length).toBeGreaterThan(0);
     for (let i = 0; i < 200; i++) geceAdim(r, 0.05); expect(r.seritler).toHaveLength(0);   // yedi saniyede söner
   });
-  it("gece 150 sn, sonra 40 sn gündüz: sürü seyrekleşir, ısırık hafifler, önder gece sonunda gelir", () => {
+  it("gece 100 sn, sonra 60 sn gündüz: sürü seyrekleşir, ısırık hafifler, önder gece sonunda gelir", () => {
     expect(gunEvresi(10).gunduz).toBe(false); expect(gunEvresi(GECE_SN + 10).gunduz).toBe(true); expect(gunEvresi(GECE_SN + GUNDUZ_SN + 1)).toMatchObject({ gunduz: false, gece: 2 });
     expect(gunEvresi(GECE_SN + 20).aydinlik).toBe(1); expect(gunEvresi(GECE_SN + 1).aydinlik).toBeLessThan(1);
     for (const t of ONDER_SN) expect(gunEvresi(t).gunduz).toBe(false);
@@ -123,7 +123,7 @@ describe("Sonsuz gece", () => {
     r.faz = "secim"; r.secenek = sec; r.hp = 1; expect(geceSec(r, "soluk")).toBe(true); expect(r.hp).toBeGreaterThan(r.maxHp / 2 - 1);
   });
   it("sürü seyrekleşir ama sertleşir; düşman zamanla hızlanır", () => {
-    expect(geceIsirik(300)).toBeGreaterThan(geceIsirik(0) * 2);
+    expect(geceIsirik(450)).toBeGreaterThan(geceIsirik(0) * 2);
     expect(geceSuru(600).grup).toBeLessThanOrEqual(6); expect(DUSMAN_TAVAN).toBeLessThanOrEqual(50);
     const r = geceBaslat(cfg, newGame(cfg, 6), 4); r.t = 400; r.dogum = 0; geceAdim(r, 0.01);
     expect(r.dusman.some(f => f.def === "kurt" && f.hiz > 20)).toBe(true);   // kahramandan hızlı
