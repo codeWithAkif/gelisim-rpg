@@ -1,10 +1,10 @@
 // Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma.
-// Yürümek: arenada parmağını sürükle (sanal çubuk). Büyü: "Rün çiz" → çizerken zaman yavaşlar; büyü yuvaya oturur
-// ve dolduğu her an kendiliğinden en kalabalık yere atılır. Seviye atlayınca oyun durur, üç güçlenmeden biri seçilir.
+// Yürümek: arenada parmağını sürükle (sanal çubuk). Büyü: "Rün çiz" → büyü yuvaya oturur; yuvaya dokun, haritada
+// hedefe dokun → kahramandan uçar. Çizerken ve nişan alırken zaman yavaşlar. Seviye atlayınca oyun durur, üç güçlenmeden biri seçilir.
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { geceBaslat, geceAdim, geceSec, geceRun, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, YOLCU_R, type GeceKosu, type GeceSonuc } from "../engine/gece";
+import { geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, YOLCU_R, type GeceKosu, type GeceSonuc } from "../engine/gece";
 import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
@@ -13,7 +13,7 @@ import { castDrawPrompt } from "./gesture-view";
 import { cevreNesnesi } from "./bag-ciz";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
-import { BOYALI, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
+import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
@@ -37,7 +37,7 @@ export function openGece(cfg: Config, s: GameState, persist: () => void, kapat: 
     if (!son) el.innerHTML = _t`<div class="intro-page">
       <h1 class="title-name">Sonsuz gece</h1>
       <p class="intro-text">Gece hiç bitmez. Kurtlar, sonra haydutlar karanlıktan sürü sürü gelir. Parmağınla yürü; yayın en yakındakine kendiliğinden atar, okun bitmez.</p>
-      <p class="intro-text">Yolda kule, kazıklı barikat, sıkışmış yolcular, rün taşları bulursun. Rün taşı bir yuva açar: rün çiz, büyü yuvaya oturur ve en kalabalık yere kendiliğinden atılır. Düşenlerin korunu topla; kor dolunca üç güçlenmeden birini seç.</p>
+      <p class="intro-text">Yolda kule, kazıklı barikat, sıkışmış yolcular, rün taşları bulursun. Rün taşı bir yuva açar: rün çiz, büyü yuvaya oturur; yuvaya dokun, haritada hedefe dokun. Düşenlerin korunu topla; kor dolunca üç güçlenmeden birini seç.</p>
       <p class="intro-text muted tiny">Bu gece ana kaydına dokunmaz: yalnız en iyi sonucun deftere yazılır.</p>
       ${rekor()}
       <div class="intro-foot"><button class="btn" data-g="geri">Geri</button><button class="btn primary" data-g="basla">Ateşi yak</button></div></div>`;
@@ -83,14 +83,18 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   /* ---------- dokunma: sanal çubuk ---------- */
   let cubuk: { id: number; x: number; y: number; cx: number; cy: number } | null = null;
   const CUBUK = 46;
-  stage.addEventListener("pointerdown", e => { if (cizim) return; const b = cv.getBoundingClientRect(); cubuk = { id: e.pointerId, x: e.clientX - b.left, y: e.clientY - b.top, cx: e.clientX - b.left, cy: e.clientY - b.top }; stage.setPointerCapture(e.pointerId); });
+  stage.addEventListener("pointerdown", e => { if (cizim) return; const b = cv.getBoundingClientRect();
+    if (secili !== null) {   // büyü seçili: dokunduğun yere at
+      const wx = kx + (e.clientX - b.left - W / 2) / k, wy = ky + (e.clientY - b.top - H / 2) / k;
+      if (geceBuyuAt(r, secili, wx, wy)) { sfx("spark"); buzz("light"); secili = null; son = performance.now(); renderPanel(); } else { sfx("bad"); }
+      return; } cubuk = { id: e.pointerId, x: e.clientX - b.left, y: e.clientY - b.top, cx: e.clientX - b.left, cy: e.clientY - b.top }; stage.setPointerCapture(e.pointerId); });
   stage.addEventListener("pointermove", e => { if (!cubuk || e.pointerId !== cubuk.id) return; const b = cv.getBoundingClientRect(); cubuk.cx = e.clientX - b.left; cubuk.cy = e.clientY - b.top;
     const dx = cubuk.cx - cubuk.x, dy = cubuk.cy - cubuk.y, L = Math.hypot(dx, dy); const m = Math.min(1, L / CUBUK); r.yon = L > 4 ? [dx / L * m, dy / L * m] : [0, 0]; });
   const birak = (e: PointerEvent) => { if (cubuk && e.pointerId === cubuk.id) { cubuk = null; r.yon = [0, 0]; } };
   stage.addEventListener("pointerup", birak); stage.addEventListener("pointercancel", birak);
 
   /* ---------- panel ---------- */
-  let cizim = false; let panelSecim = false; let yuvaGor = 0;
+  let cizim = false; let panelSecim = false; let yuvaGor = 0; let secili: number | null = null;   // nişan alınan yuva
   function renderPanel() {
     panelSecim = r.faz === "secim";
     if (r.faz === "secim") {
@@ -99,13 +103,17 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     }
     yuvaGor = r.yuvaSayi;
     const yuvalar = Array.from({ length: r.yuvaSayi }, (_, i) => r.yuvalar[i]);
-    panel.innerHTML = `<div class="gece-yuvalar">${yuvalar.map((y, i) => y ? `<span class="spell-btn off gece-yuva"><span class="cdf" data-yuva="${i}"></span><b>${esc(y.ad)}</b><small>${_t`${y.mana} mana`}</small></span>` : _t`<span class="spell-btn off gece-yuva bos"><b>Boş yuva</b><small>rün çiz</small></span>`).join("")}</div>
-      <div class="row">${r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
+    if (secili !== null && !r.yuvalar[secili]) secili = null;
+    panel.innerHTML = `<div class="gece-yuvalar">${yuvalar.map((y, i) => y ? `<button class="spell-btn gece-yuva ${secili === i ? "on" : ""}" data-yuva-sec="${i}"><span class="cdf" data-yuva="${i}"></span><b>${esc(y.ad)}</b><small>${_t`${y.mana} mana`}</small></button>` : _t`<span class="spell-btn off gece-yuva bos"><b>Boş yuva</b><small>rün çiz</small></span>`).join("")}</div>
+      <div class="row">${secili !== null ? _t`<span class="hand" style="flex:1"><b>Haritada hedefe dokun.</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
   }
-  function yuvaDolum() { r.yuvalar.forEach((y, i) => { const f = panel.querySelector<HTMLElement>(`[data-yuva="${i}"]`); if (f) f.style.height = `${y.kalan > 0 ? (y.kalan / y.cd) * 100 : 0}%`; }); }
+  function yuvaDolum() { r.yuvalar.forEach((y, i) => { const f = panel.querySelector<HTMLElement>(`[data-yuva="${i}"]`); if (f) f.style.height = `${y.kalan > 0 ? (y.kalan / y.cd) * 100 : 0}%`;
+    const b = panel.querySelector<HTMLButtonElement>(`[data-yuva-sec="${i}"]`); if (b) b.disabled = !yuvaHazir(r, y) && secili !== i; }); }
   panel.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.perk) { if (geceSec(r, b.dataset.perk)) { sfx("perfect"); buzz("medium"); son = performance.now(); } renderPanel(); return; }
+    if (b.dataset.yuvaSec !== undefined) { const i = +b.dataset.yuvaSec; secili = secili === i ? null : i; cubuk = null; r.yon = [0, 0]; son = performance.now(); sfx("tap"); renderPanel(); return; }
+    if (b.dataset.g === "vazgec") { secili = null; sfx("tap"); renderPanel(); return; }
     if (b.dataset.g === "birak") { r.hp = 0; r.faz = "bitti"; return; }
     if (b.dataset.g === "ciz") void runCiz();
   });
@@ -119,13 +127,15 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     const c = cizimdenBuyu(cfg, r.s, res.runes);
     if (!c.ok) { say(_t("Söndü"), C("--ink-soft")); sfx("bad"); renderPanel(); return; }
     const y = geceRun(cfg, r, c.spellId); if (!y) { say(_t("Söndü"), C("--ink-soft")); sfx("bad"); renderPanel(); return; }
-    say(_t`${y.ad} yuvada!`, C("--blue")); sfx("spark"); buzz("medium"); renderPanel();
+    say(_t`${y.ad} yuvada!`, C("--blue")); sfx("spark"); buzz("medium");
+    const i = r.yuvalar.indexOf(y); secili = yuvaHazir(r, y) ? i : null; renderPanel();
   }
 
   /* ---------- efektler ---------- */
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean }[] = [];
   const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const embers: Ember[] = [];
   const savurus: { t: number; r: number }[] = []; let flash = 0, shake = 0, sesT = 0;
+  const ucuslar: Ucus[] = []; let yayT = 0, yaySag = false;   // atılan büyüler; yay çekişi (anim_kahraman_yay kareleri)
 
   function figure(key: string | null, x: number, y: number, h: number, sag: boolean, filter = "none", alpha = 1) {
     const im = key ? img(key) : null; if (!im) return false; const w = h * im.naturalWidth / im.naturalHeight;
@@ -207,12 +217,17 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       g.strokeStyle = `rgba(250,245,230,${0.8 * (1 - t)})`; g.lineWidth = k * 1.2; g.beginPath(); g.arc(X(r.x), Y(r.y) - k * 4, savurus[i].r * k, -Math.PI * 0.9 + t * Math.PI * 1.6, -Math.PI * 0.4 + t * Math.PI * 1.6); g.stroke(); }
     // kahraman
     const yur = Math.hypot(r.yon[0], r.yon[1]) > 0.05; const sola = r.yon[0] < -0.05;
-    const kq = yur ? quad("anim_kahraman_yuru", walkFrame(now, 0, 10)) : null;
+    const YAY_MS = 320; const yq = yayT > now ? quad("anim_kahraman_yay", Math.min(3, Math.floor((1 - (yayT - now) / YAY_MS) * 4))) : null;
+    const kq = yq ?? (yur ? quad("anim_kahraman_yuru", walkFrame(now, 0, 10)) : null);
     const ky0 = r.kulede ? r.y - 9 : r.y;   // kulenin tepesinde
-    if (kq) drawQuad(g, kq, X(r.x), Y(ky0), 17 * k, !sola);
+    if (kq) drawQuad(g, kq, X(r.x), Y(ky0), 17 * k, yq ? yaySag : !sola);
     else if (!figure(savurus.length ? "poz_kahraman_vurus" : "poz_kahraman_durus", r.x, ky0, 17, false)) { g.fillStyle = C("--blue"); g.beginPath(); g.arc(X(r.x), Y(r.y), 3 * k, 0, 7); g.fill(); }
     // dönen korlar
     const hn = r.perk.halka ?? 0; for (let i = 0; i < (hn ? hn + 1 : 0); i++) { const a = r.halkaA + i * Math.PI * 2 / (hn + 1); drawFlames(g, embers, X(r.x + Math.cos(a) * 14), Y(r.y + Math.sin(a) * 14), k * 1.6, i * 17, now, 1); }
+    // nişan: büyünün menzili ve alanı
+    if (secili !== null && r.yuvalar[secili]) { g.strokeStyle = "rgba(60,110,170,.8)"; g.setLineDash([6, 6]); g.lineWidth = 2; g.beginPath(); g.arc(X(r.x), Y(r.y), BUYU_MENZIL * k, 0, 7); g.stroke(); g.setLineDash([]);
+      g.fillStyle = "rgba(60,110,170,.12)"; g.beginPath(); g.arc(X(r.x), Y(r.y), BUYU_MENZIL * k, 0, 7); g.fill(); }
+    ucusCiz(g, ucuslar, now);
     // oklar
     g.strokeStyle = "#5B4630"; g.lineWidth = 2; for (const a of r.oklar) { const L = Math.hypot(a.vx, a.vy) || 1; g.beginPath(); g.moveTo(X(a.x), Y(a.y)); g.lineTo(X(a.x - a.vx / L * 4), Y(a.y - a.vy / L * 4)); g.stroke(); }
     for (let i = bolts.length - 1; i >= 0; i--) if (!drawBolt(g, bolts[i], now, Math.max(0.8, k / 4.5))) bolts.splice(i, 1);
@@ -243,12 +258,14 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   let son = performance.now(); let raf = 0; let bitis = false; let ust = 0;
   const loop = (now: number) => {
     const dt = (now - son) / 1000; son = now;
-    geceAdim(r, dt * (cizim ? CIZIM_ZAMAN : 1));
+    geceAdim(r, dt * (cizim || secili !== null ? CIZIM_ZAMAN : 1));
     kx += (r.x - kx) * Math.min(1, dt * 8); ky += (r.y - ky) * Math.min(1, dt * 8);
     let vurSes = 0;
     for (const f of r.fx.splice(0)) {
       if (f.k === "vur") { if (pops.length < 40) pops.push({ x: f.x, y: f.y - 6, t: now, text: `−${f.dmg}`, color: f.by === "ates" ? "#C2571E" : f.by === "kopek" ? C("--green") : f.by === "buyu" ? C("--blue") : C("--ink") }); vurSes++; }
       if (f.k === "kilic") savurus.push({ t: now, r: f.r });
+      if (f.k === "atis") { yayT = now + 320; yaySag = f.x > r.x; if (now - sesT > 120) sfx("ok"); }
+      if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - k * 8, X(f.x), Y(f.y), buyuRenk(f.id, f.tur), f.tur === "ates", now, k * 1.8, f.sure * 1000);
       if (f.k === "yara") { flash = 1; shake = 6; sfx("hurt"); buzz("light"); }
       if (f.k === "olum" && now - sesT > 90) { sesT = now; sfx("thunk"); }
       if (f.k === "kor") sfx("coin");

@@ -4,12 +4,12 @@ Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp birkaç 
 
 - **Motor:** `src/engine/gece.ts` (kendi simülasyonu; büyü verisi ve ustalık ana oyundan). **Ekran:** `src/ui/gece-view.ts`. Deneme kancası `window.__gece`.
 - **Kayıt:** koşu kaydın `structuredClone` kopyasıyla oynanır; ana kayda yalnız `s.gece = { enIyi, enSure, kosu }` yazılır.
-- **Başlangıç:** yalnız yay. Ok sınırsız, hep en yakındakine kendiliğinden atılır (yürürken de). Kılıç, büyü ve köpek haritada bulunur.
+- **Başlangıç:** yalnız yay. Ok sınırsız, hep en yakındakine kendiliğinden atılır (yürürken de); her atışta kahraman yayı gerer (`anim_kahraman_yay`). Kılıç, büyü ve köpek haritada bulunur.
 - **Yürümek:** arenada parmağı sürükle (sanal çubuk). Kamera kahramanı izler; çevre 40 birimlik karelere tohumla serpilir.
 - **Sürü:** zamanla sıklaşır (`geceSuru`): kurt → haydut (40 sn) → baltacı (90) → kar kurdu (150) → avcı (220); yarım dakikada bir seçme, 150/300/450/600. saniyede önder. Can ana oyundakinin %45'iyle başlar, zamanla (karesel) artar; ısırık %60.
 - **Kor ve seviye:** düşenin koru çekilir (16 birim); kor dolunca oyun durur, üç güçlenmeden biri seçilir (`PERKLER`, her biri 2–3 kademe). Büyü, kılıç, köpek güçlenmeleri ancak onlar bulununca gelir.
 - **Yerler** (`yerKoy`, yürüdüğün yöne, ekranın dışında; ekran kenarında ok gösterir):
-  - **Rün taşı:** bir rün yuvası açar (en çok 3). Rün çizince büyü yuvaya oturur ve dolduğu her an en kalabalık yere atılır. Çizerken zaman yavaşlar (`CIZIM_ZAMAN`), durmaz. Gece sahnesinde deney bedeli yok.
+  - **Rün taşı:** bir rün yuvası açar (en çok 3). Rün çizince büyü yuvaya oturur; yuvaya dokunup haritada hedefe dokunursun (`geceBuyuAt`): büyü kahramandan uçar (menzil `BUYU_MENZIL`), inince vurur; şimşek elden çakar. Kendiliğinden atılmaz. Çizerken ve nişan alırken zaman yavaşlar (`CIZIM_ZAMAN`), durmaz. Gece sahnesinde deney bedeli yok.
   - **Kule:** üstündeyken ısırılmazsın, kule sarsılır ve yıkılır; kuledeyken bir ok fazla, menzil uzun, kor iki kat. Çıkınca kuşatma gelir.
   - **Kazıklı barikat:** 12 parçalı halka, iki gedik. Dışarıdan gelen kazığa takılır, can kaybeder, kazığı kemirir; gedikten girer.
   - **Yolcular:** 2–3 kişi; bir dakika korursan bir kuleye girerler, oradan ara ara ok atarlar (okçu kulesi).
