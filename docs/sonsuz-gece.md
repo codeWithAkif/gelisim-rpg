@@ -19,5 +19,6 @@ Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp birkaç 
   - **Terk edilmiş kervan:** kılıç (yakın dövüş).
 - **Puan:** saniye + av × 5.
 - **Görünüş:** kâğıt kesik diorama. Ağaç, çalı, kaya, gölet, kule, rün taşı, kervan, kamp ocağı, yolcular ve yer lekeleri `gece_*` görselleriyle gelir (`src/content/gece-gorsel.ts`, istemler `docs/gorsel-istekleri-gece.md`, bölme `tools/gorsel-bol.py` 7–10). Kesikler hafif gölgeyle masaya yapışık durur; görsel yoksa eski kod çizimi.
+- **Gece:** karanlık ayrı katmanda (`engine/gece-isik.ts`, `geceCiz`); ışığı kahramanın çevresi, kamp ateşi, kulelerin meşalesi, ateş alanları, yanan düşman, haydutların meşalesi, uçan ateş büyüsü ve rün taşı verir. Karanlıktaki kurtların yalnız kırmızı gözleri görünür (ara ara kırpılır). Karanlık zamanla koyulaşır; ay 100 sn'de bir 14 sn bulutun arkasından çıkar; 4. dakikada kar başlar; sis bantları kayar; ağaçlar rüzgârda, kurt geçince kıpırdar; karanlıktan ara ara uluma gelir (ortam: gece, rüzgâr, sonra kar). Kurtarılan yolcular kuleye yürüyüp girer, sonra tepede okçu olur.
 - **Ses:** ok atışı gerçek yay kaydı (`efekt_yay`, `efekt_yay_2`), dört savaş sahnesinde aynı.
 - **Sonra:** kadim yardımcılar, günlük tohum, geceler arası kalıcı ilerleme.
