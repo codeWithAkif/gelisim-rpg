@@ -22,6 +22,8 @@ GRUPLAR = {
     9: [("gece_yolcu_1", "kesik", 360), ("gece_yolcu_2", "kesik", 360), ("gece_yolcu_3", "kesik", 360), ("gece_yolcu_4", "kesik", 360)],
     10: [("gece_leke_cimen", "kesik", 384), ("gece_leke_toprak", "kesik", 384), ("gece_leke_yaprak", "kesik", 384), ("gece_yanik", "kesik", 384)],
     11: [("gece_araba", "kesik", 384), ("gece_odun", "kesik", 256), ("gece_kazik_demet", "kesik", 256), ("gece_fici", "kesik", 256)],
+    # 12: iki parçalı iki istemle geldi (12a ev+baraka, 12b ağıl+yol taşı), yarılar tek kimlikle alındı
+    12: [("gece_harabe", "kesik", 512), ("gece_baraka", "kesik", 420), ("gece_agil", "kesik", 512), ("gece_yol_tasi", "kesik", 200)],
     # 11'in ilk gelişi karışık geldi: hücreler tek tek alındı (tek kimlikle); bunlar o gelişten
     13: [("gece_araba_2", "kesik", 384), ("gece_odun_2", "kesik", 256), ("gece_sandik", "kesik", 320), ("gece_kule_kare", "kesik", 420)],
 }
