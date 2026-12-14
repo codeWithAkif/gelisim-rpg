@@ -42,7 +42,8 @@ Oyunda kaydın bir kesiti (ortam 45 sn, müzik 60 sn, ayak sesi 20–24 sn), son
 | `efekt_kritik.ogg` | Body Wall Impact.wav | jawbutch | https://freesound.org/people/jawbutch/sounds/344402/ |
 | `efekt_iska.ogg` | swing.mp3 | GaussTheWizard | https://freesound.org/people/GaussTheWizard/sounds/367182/ |
 | `efekt_yara.ogg` | Voice_AdultMale_PainGrunts_09.wav | MrFossy | https://freesound.org/people/MrFossy/sounds/547209/ |
-| `efekt_ok.ogg` | Crossbow Firing and Hitting Target | Ali_6868 | https://freesound.org/people/Ali_6868/sounds/384919/ |
+| `efekt_yay.ogg` | Arrow Loose and Flyby | saturdaysoundguy | https://freesound.org/people/saturdaysoundguy/sounds/394180/ |
+| `efekt_yay_2.ogg` | Bow Release (Bow and Arrow) 3 | EminYILDIRIM | https://freesound.org/people/EminYILDIRIM/sounds/536068/ |
 | `efekt_metal.ogg` | Sword Clash | loudernoises | https://freesound.org/people/loudernoises/sounds/334169/ |
 | `efekt_tok.ogg` | Wooden Thud (Mono) | Breviceps | https://freesound.org/people/Breviceps/sounds/449955/ |
 | `efekt_para.ogg` | coins - in cloth 05.wav | Anthousai | https://freesound.org/people/Anthousai/sounds/336579/ |

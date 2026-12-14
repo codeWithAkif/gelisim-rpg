@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """2×2 ızgara görseli dört parçaya böler ve src/assets/art/ altına oyunun aradığı adlarla webp yazar.
-Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-6> [--kuru]
+Kullanım: python3 tools/gorsel-bol.py <resim> <grup 1-10> [--kuru]
           python3 tools/gorsel-bol.py <resim> <ad> [--kuru]   (tek resim, ör. hikaye_ah_on_avci: bölmeden yazar)
-Gruplar docs/gorsel-istekleri.md ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
+Gruplar docs/gorsel-istekleri.md (1–6) ve docs/gorsel-istekleri-gece.md (7–10) ile aynı. Sıra: sol üst, sağ üst, sol alt, sağ alt.
 - sahne: ölçü (en, boy) ise hücre ortadan kırpılır; yalnız en verilmişse oranı korunur (hikâye resimleri).
 - kesik: kenardan bağlı beyaz zemin şeffaf olur (figür içindeki beyaz kalır), boşluk kırpılır, en büyük kenar sınıra sığdırılır.
 """
@@ -16,6 +16,11 @@ GRUPLAR = {
     4: [("hikaye_ah_on_ahit", "sahne", 480), ("hikaye_gk_kese", "sahne", 480), ("hikaye_gk_tebesir", "sahne", 480), ("hikaye_gk_son", "sahne", 480)],
     5: [("hikaye_gk_sinav", "sahne", 480), ("hikaye_gk_ambar", "sahne", 480), ("hikaye_gk_tekir", "sahne", 480), ("hikaye_gk_yangin", "sahne", 480)],
     6: [("yer_ardictepe", "sahne", (364, 478)), ("portre_gulbahar", "sahne", (320, 320)), ("hikaye_gk_cetele", "sahne", 480), ("esya_annenin_gozyasi", "kesik", 160)],
+    # Sonsuz gece (docs/gorsel-istekleri-gece.md; adlar src/content/gece-gorsel.ts)
+    7: [("gece_cam", "kesik", 360), ("gece_cali", "kesik", 256), ("gece_kaya", "kesik", 256), ("gece_golet", "kesik", 384)],
+    8: [("gece_kule", "kesik", 420), ("gece_run", "kesik", 320), ("gece_kervan", "kesik", 384), ("gece_ocak", "kesik", 256)],
+    9: [("gece_yolcu_1", "kesik", 360), ("gece_yolcu_2", "kesik", 360), ("gece_yolcu_3", "kesik", 360), ("gece_yolcu_4", "kesik", 360)],
+    10: [("gece_leke_cimen", "kesik", 384), ("gece_leke_toprak", "kesik", 384), ("gece_leke_yaprak", "kesik", 384), ("gece_yanik", "kesik", 384)],
 }
 
 def hucreler(im, pay=0.012):
