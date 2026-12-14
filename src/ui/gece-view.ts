@@ -80,7 +80,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   const parsel = (i: number, j: number) => { const key = i + "," + j; let p = parseller.get(key);
     if (!p) { const rng = new Rng(r.seed ^ (i * 73856093) ^ (j * 19349663)); p = Array.from({ length: rng.int(1, 4) }, () => ({ cins: rng.pick(["agac", "agac", "ot", "cali", "kaya", "su"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL })).filter(o => Math.hypot(o.x, o.y) > 14);
       // yerdeki lekeler (çimen öbeği, toprak, yaprak): görseli varsa nesnelerin altına
-      for (let n = rng.int(1, 3); n > 0; n--) p.unshift({ cins: rng.pick(["leke_cimen", "leke_cimen", "leke_toprak", "leke_yaprak"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL });
+      if (rng.next() < 0.55) p.unshift({ cins: rng.pick(["leke_cimen", "leke_cimen", "leke_toprak", "leke_yaprak"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL });
       parseller.set(key, p); }
     return p; };
 
@@ -159,7 +159,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   }
   // YOLCULAR sırasıyla (Oduncu, Çoban, Kervancı, Değirmenci, Demirci çırağı, Sürgün asker, Ebe kadın, Seyis) → 1 oduncu, 2 çoban, 3 ebe kadın, 4 asker
   const YOLCU_RESMI = [1, 2, 4, 1, 1, 4, 3, 2];
-  const CEVRE: Record<string, string> = { agac: "cam", cali: "cali", kaya: "kaya", su: "golet" };
+  const CEVRE: Record<string, string> = { agac: "cam", cali: "cali", ot: "cali", kaya: "kaya", su: "golet" };
   function figure(key: string | null, x: number, y: number, h: number, sag: boolean, filter = "none", alpha = 1) {
     const im = key ? img(key) : null; if (!im) return false; const w = h * im.naturalWidth / im.naturalHeight;
     g.save(); g.globalAlpha = alpha; g.translate(X(x), Y(y)); if (sag) g.scale(-1, 1); g.filter = filter;
@@ -206,11 +206,11 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     g.globalAlpha = 1;
     // kamp ateşi: başladığın yerde hep yanar
     const i0 = Math.floor((kx - 60) / PARSEL), i1 = Math.floor((kx + 60) / PARSEL), j0 = Math.floor((ky - 90) / PARSEL), j1 = Math.floor((ky + 90) / PARSEL);
-    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of parsel(i, j)) if (o.cins.startsWith("leke")) leke(o.cins, o.x, o.y, 0.75, (o.x * 7.1) % 6.28);
+    for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of parsel(i, j)) if (o.cins.startsWith("leke")) leke(o.cins, o.x, o.y, 0.42, (o.x * 7.1) % 6.28, 0.85);
     if (Math.hypot(kx, ky) < 90) { kagit("ocak", 0, 1.2); drawFlames(g, embers, X(0), Y(0), k * 3, 7, now, 1); }
     const yerYakin = (x: number, y: number) => r.yerler.some(b => b.durum !== "bitti" && Math.hypot(b.x - x, b.y - y) < (b.tur === "barikat" ? BARIKAT_R + 4 : 10));
     for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) for (const o of parsel(i, j)) { if (o.cins.startsWith("leke") || yerYakin(o.x, o.y)) continue;
-      if (!kagit(CEVRE[o.cins] ?? "", o.x, o.y, o.x % 2 > 1)) cevreNesnesi(g, o.cins === "cali" ? "ot" : o.cins, X(o.x), Y(o.y), k, false, false); }
+      if (!kagit(CEVRE[o.cins] ?? "", o.x, o.y, o.x % 2 > 1, "none", 1, o.cins === "ot" ? 0.55 : 1)) cevreNesnesi(g, o.cins === "cali" ? "ot" : o.cins, X(o.x), Y(o.y), k, false, false); }
     // yerler: barikat halkası, kule, bekleyen yolcu
     for (const b of r.yerler) {
       if (b.tur === "barikat") { const n = b.parca.length;
@@ -220,7 +220,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
         if (resimli) { if (b.durum === "aktif" && !b.okcu) { g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40, 4); g.fillStyle = "#7A5A2E"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40 * Math.max(0, can), 4); } }
         else kuleCiz(b.x, b.y, can, b.durum === "aktif" && !b.okcu);
         const tepe = resimli ? 17 : 13;
-        if (b.okcu) for (let i = 0; i < b.okcu; i++) figure("poz_kahraman_yay", b.x - 2.5 + i * 2.5, b.y - tepe, 8, i % 2 === 0, "sepia(.7) hue-rotate(60deg) brightness(.85)") || figure("poz_kahraman_durus", b.x - 2.5 + i * 2.5, b.y - tepe, 8, false, "sepia(.7) hue-rotate(60deg) brightness(.85)"); }
+        if (b.okcu) for (let i = 0; i < b.okcu; i++) kagit("yolcu_" + [4, 1, 2][i % 3], b.x - 2.5 + i * 2.5, b.y - tepe, i % 2 === 0, "none", 1, 0.6) || figure("poz_kahraman_yay", b.x - 2.5 + i * 2.5, b.y - tepe, 8, i % 2 === 0, "sepia(.7) hue-rotate(60deg) brightness(.85)") || figure("poz_kahraman_durus", b.x - 2.5 + i * 2.5, b.y - tepe, 8, false, "sepia(.7) hue-rotate(60deg) brightness(.85)"); }
       if (b.tur === "kule" && b.durum === "bitti") { g.fillStyle = "rgba(110,100,85,.6)"; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(X(b.x + Math.cos(i * 2.3) * 4), Y(b.y + Math.sin(i * 2.3) * 3), k * 1.6, k * 1, i, 0, 7); g.fill(); } }
       if (b.tur === "run" && b.durum === "bekliyor" && kagit("run", b.x, b.y)) { const p = 0.35 + Math.sin(now / 300) * 0.25; const gr = g.createRadialGradient(X(b.x), Y(b.y) - k * 6, 0, X(b.x), Y(b.y) - k * 6, k * 7); gr.addColorStop(0, `rgba(120,200,255,${p})`); gr.addColorStop(1, "rgba(120,200,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(b.x), Y(b.y) - k * 6, k * 7, 0, 7); g.fill(); }
       else if (b.tur === "run" && b.durum === "bekliyor") { const bx = X(b.x), by = Y(b.y); g.fillStyle = "#8E8A7C"; g.strokeStyle = C("--ink"); g.lineWidth = 1.5;
