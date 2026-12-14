@@ -17,7 +17,9 @@ import { wallLength } from "./roomobj";
 import { Rng } from "./rng";
 import { ENEMIES } from "../content/world";
 import { bagSiniri, bedelOde, yeniAg, CEVRE_GUC, CINS, type BagAg, type Bedel, type Dugum, type Etki } from "./bag";
-import { bagKaynaklari, BAG_CINS } from "./gece-cevre";
+import { bagKaynaklari, BAG_CINS, BAG_YAKIN } from "./gece-cevre";
+import { yeniHazirlik, safakSerp, geceInerken, hazirlikAdim, engel, ficiVur, ficiDegdi, type Hazirlik } from "./gece-hazirlik";
+import type { Cause } from "./roomobj";
 
 /** Harita sonsuz; kamp ateşi başlangıçta (0,0). Ekran kahramanı izler. */
 export const OYUNCU_R = 3, KOR_R = 16, DUSMAN_TAVAN = 45;
@@ -72,6 +74,7 @@ export type GeceFx =
   | { k: "kilic"; x: number; y: number; r: number } | { k: "olum"; x: number; y: number } | { k: "yara"; dmg: number }
   | { k: "seviye"; n: number } | { k: "gun"; gunduz: boolean; gece: number } | { k: "onder"; ad: string } | { k: "kor" }
   | { k: "bag"; yol: [number, number][]; yon: "ice" | "disari"; metin: string; ilk: boolean }
+  | { k: "hz"; ne: "topla" | "besle" | "ocak" | "kazik" | "fici" | "patla" | "yatak"; tur?: "odun" | "kazik" | "fici"; x: number; y: number }
   | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "kopek_geldi" | "sahin_geldi"; ad?: string; n?: number; x: number; y: number };
 
 export interface GeceKosu {
@@ -88,6 +91,7 @@ export interface GeceKosu {
   kilic: boolean; kopekAd: string; sahinAd: string;   // kılıç bulundu mu; hayvanların adı (kayıttaki evcil o türdense onun adı)
   kor: number; seviye: number; oldurme: number; dogum: number; onderNo: number; nextId: number;
   perk: Record<string, number>; secenek: string[];
+  hz: Hazirlik;   // gündüz hazırlığı: taşıdıkların, ocaklar, kazıklar, fıçılar, kurt yatağı (gece-hazirlik.ts)
   ag: BagAg; iz: Record<string, Etki | "tukendi">;   // çevre bağı: büyük kaynakların yorgunluğu; kurumuş, donmuş, yanmış ya da tükenmiş nesneler
   fx: GeceFx[];
 }
@@ -133,7 +137,7 @@ export function geceBaslat(cfg: Config, kayit: GameState, seed: number): GeceKos
   const mh = maxHp(cfg, s), mm = Math.max(30, maxMana(cfg, s));
   return { s, seed, t: 0, faz: "oyun", x: 0, y: 0, yon: [0, 0], hp: mh, maxHp: mh, mana: mm, maxMana: mm, zirh: totalArmor(s),
     kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], dostlar: [], seritler: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.id === "kopek" ? s.pet.name : _t("Karabaş"), sahinAd: s.pet?.id === "sahin" ? s.pet.name : "Ayaz", // dil:yok (ad)
-    kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], ag: yeniAg(), iz: {}, fx: [] };
+    kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], ag: yeniAg(), iz: {}, hz: yeniHazirlik(), fx: [] };
 }
 /** Seviye atlamak için gereken kor. */
 export const korGerek = (seviye: number) => 3 + seviye * 2 + Math.floor(seviye * seviye / 4);
@@ -175,7 +179,7 @@ function dog(r: GeceKosu, def: string, rng: Rng, o: { secme?: boolean; onder?: b
 }
 
 /* ---------- vuruş ---------- */
-function vur(r: GeceKosu, f: GeceDusman, dmg: number, by: Extract<GeceFx, { k: "vur" }>["by"]) {
+export function vur(r: GeceKosu, f: GeceDusman, dmg: number, by: Extract<GeceFx, { k: "vur" }>["by"]) {
   if (f.hp <= 0) return; dmg = Math.max(1, Math.round(dmg)); f.hp -= dmg; f.vurT = 0.15; r.fx.push({ k: "vur", x: f.x, y: f.y, dmg, by });
   if (f.hp > 0) return;
   r.oldurme++; r.fx.push({ k: "olum", x: f.x, y: f.y });
@@ -199,8 +203,12 @@ export const yuvaHazir = (r: GeceKosu, y: GeceYuva) => y.kalan <= 0 && r.mana >=
  *  arkasında hizada ikinci bir kaynak varsa bedeli o öder. Bağlı büyü mana harcamaz, CEVRE_GUC kat vurur.
  *  Kurumuş, donmuş, yanmış canlı ve tükenmiş kaynak bir daha bağlanmaz. Buz ısıyı verir: bedeli ödeyen ağaç tutuşur, meşale olur. */
 export function geceBag(r: GeceKosu, tx: number, ty: number, tur: string): Bedel | null {
-  const sec = bagKaynaklari(r.seed, r.x, r.y, tx, ty, Math.min(2, bagSiniri(r.s)), id => !!r.iz[id]); if (!sec.length) return null;
-  const dg: Dugum[] = [{ id: "ben", cins: "ben", x: r.x, y: r.y }, ...sec.map(o => ({ id: o.id, cins: BAG_CINS[o.cins], x: o.x, y: o.y }))];
+  const sinir = bagSiniri(r.s);
+  const sec = bagKaynaklari(r.seed, r.x, r.y, tx, ty, Math.min(2, sinir), id => !!r.iz[id], r.hz.ficilar.map(f => ({ id: "f" + f.id, cins: "barut", x: f.x, y: f.y })));
+  // üçüncü bağ (hikâyede açıldıysa): yanında kaynak yokken dibine gelen önder bedeli öder; her önderde bir kez
+  const onder = !sec.length && sinir >= 3 ? r.dusman.find(f => f.onder && f.hp > 0 && !r.iz["d" + f.id] && Math.hypot(f.x - r.x, f.y - r.y) < BAG_YAKIN * 1.6) : undefined;
+  if (!sec.length && !onder) return null;
+  const dg: Dugum[] = [{ id: "ben", cins: "ben", x: r.x, y: r.y }, ...(onder ? [{ id: "d" + onder.id, cins: "dusman" as const, x: onder.x, y: onder.y, ad: ENEMIES[onder.def]?.name }] : sec.map(o => ({ id: o.id, cins: BAG_CINS[o.cins], x: o.x, y: o.y })))];
   const ids = dg.map(d => d.id);   // ben, birinci, ikinci
   const buz = tur === "buz";
   r.ag.baglar = ids.slice(1).map((id, i) => buz ? { a: ids[i], b: id } : { a: id, b: ids[i] });
@@ -208,6 +216,8 @@ export function geceBag(r: GeceKosu, tx: number, ty: number, tur: string): Bedel
   const bd = bedelOde(r.s, r.ag, dg, tur); r.ag.baglar = []; if (!bd) return null;
   const d = bd.dugum, canli = CINS[d.cins].tur === "canli";
   if (canli) r.iz[d.id] = bd.etki; else if (bd.tukendi) r.iz[d.id] = "tukendi";
+  if (d.cins === "barut") { const fc = r.hz.ficilar.find(f => "f" + f.id === d.id); if (fc) { if (bd.etki === "tutus") ficiVur(r, fc, "patlama"); else r.hz.ficilar = r.hz.ficilar.filter(f => f !== fc); } }
+  if (onder) { r.iz[d.id] = bd.etki; if (bd.etki === "don") onder.donT = Math.max(onder.donT, 4); else if (bd.etki === "tutus") { onder.yanT = 6; onder.yanDps = Math.max(onder.yanDps, 12 + r.t / 20); } else onder.yavasT = Math.max(onder.yavasT, 6); }
   if (canli && bd.etki === "tutus") r.alanlar.push({ x: d.x, y: d.y, r: 7, t: 9, tur: "ates", dps: 8 + r.t / 25 });   // tutuşan ağaç: meşale
   r.fx.push({ k: "bag", yol: bd.yol.map(q => [q.x, q.y] as [number, number]), yon: bd.yon, metin: bd.metin, ilk });
   return bd;
@@ -271,9 +281,11 @@ function buyuAt(r: GeceKosu, y: GeceYuva, tx: number, ty: number, kat = 1) {
     const yol: GeceDusman[] = [h]; while (yol.length < 5) { const n = enYakin(r, yol[yol.length - 1].x, yol[yol.length - 1].y, 26, yol); if (!n) break; yol.push(n); }
     r.fx.push({ k: "buyu", id: y.id, tur: "simsek", x: h.x, y: h.y, r: 3, zincir: [[r.x, r.y], ...yol.map(f => [f.x, f.y] as [number, number])] });
     yol.forEach((f, i) => { vur(r, f, dmg * Math.pow(0.85, i), "buyu"); if (lv(r, "kiragi")) f.yavasT = Math.max(f.yavasT, 1 + lv(r, "kiragi")); });
+    for (const fc of [...r.hz.ficilar]) if (yol.some(f => Math.hypot(f.x - fc.x, f.y - fc.y) < 6)) ficiVur(r, fc, "simsek");
     return;
   }
   const cx = tx, cy = ty; r.fx.push({ k: "buyu", id: y.id, tur: y.tur, x: cx, y: cy, r: R });
+  for (const fc of [...r.hz.ficilar]) if (Math.hypot(fc.x - cx, fc.y - cy) < R + 1.5) ficiVur(r, fc, y.tur as Cause);   // fıçı: harabedeki kural
   for (const f of r.dusman) {
     if (f.hp <= 0) continue; const d = Math.hypot(f.x - cx, f.y - cy); if (d > R + f.r) continue;
     vur(r, f, dmg, "buyu");
@@ -299,9 +311,10 @@ export function geceAdim(r: GeceKosu, dt: number) {
   yerAdim(r, dt, rng);
   // doğum
   const gun = gunEvresi(r.t), once = gunEvresi(r.t - dt);
-  if (gun.gunduz !== once.gunduz) r.fx.push({ k: "gun", gunduz: gun.gunduz, gece: gun.gece });
-  const su = geceSuru(r.t); r.dogum -= dt;
-  if (r.dogum <= 0) { r.dogum = su.ara * (gun.gunduz ? GUNDUZ.ara : 1); const tl = turler(r.t); for (let i = 0; i < (gun.gunduz ? 1 : su.grup) && r.dusman.length < DUSMAN_TAVAN; i++) dog(r, rng.pick(tl), rng); }
+  if (gun.gunduz !== once.gunduz) { r.fx.push({ k: "gun", gunduz: gun.gunduz, gece: gun.gece }); if (gun.gunduz) safakSerp(r, rng); else geceInerken(r); }
+  hazirlikAdim(r, dt, gun.gunduz);
+  const su = geceSuru(r.t), sc = gun.gunduz ? 1 : r.hz.suruCarpan; r.dogum -= dt;   // yatağı yakılan gece sürü seyrek
+  if (r.dogum <= 0) { r.dogum = su.ara * (gun.gunduz ? GUNDUZ.ara : 1) / sc; const tl = turler(r.t); for (let i = 0; i < (gun.gunduz ? 1 : Math.max(1, Math.round(su.grup * sc))) && r.dusman.length < DUSMAN_TAVAN; i++) dog(r, rng.pick(tl), rng); }
   if (Math.floor(r.t / 30) > Math.floor((r.t - dt) / 30) && r.t > 20 && !gun.gunduz) dog(r, rng.pick(turler(r.t)), rng, { secme: true });   // yarım dakikada bir seçme (gece)
   if (r.onderNo < ONDER_SN.length && r.t >= ONDER_SN[r.onderNo] && !gun.gunduz) { const def = r.onderNo % 2 ? "muhafiz" : "akyele"; dog(r, def, rng, { onder: true }); r.onderNo++; r.fx.push({ k: "onder", ad: ENEMIES[def].name }); }   // önder gündüz gelmez, gece başında gelir
   // mana ve rün yuvaları: büyüyü sen seçip haritada işaretlersin (geceBuyuAt)
@@ -326,6 +339,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
     if (hed.length) r.fx.push({ k: "atis", x: hed[0].x, y: hed[0].y });
     r.okCd = hed.length ? 0.9 * (1 - lv(r, "cekis") * 0.15) : 0.15; }
   for (const a of r.oklar) { a.t -= dt; const nx = a.x + a.vx * dt, ny = a.y + a.vy * dt; const f = r.dusman.find(q => q.hp > 0 && !a.vurdu?.includes(q.id) && Math.hypot(q.x - nx, q.y - ny) < q.r + 1);
+    const fc = ficiDegdi(r, nx, ny); if (fc) { ficiVur(r, fc, "ok"); a.t = 0; continue; }
     if (f) { vur(r, f, a.dmg, "ok"); if ((a.delen ?? 0) > 0) { a.delen!--; (a.vurdu ??= []).push(f.id); } else a.t = 0; } a.x = nx; a.y = ny; }
   r.oklar = r.oklar.filter(a => a.t > 0);
   // dönen korlar
@@ -358,6 +372,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
       if (d0 >= BARIKAT_R && d1 < BARIKAT_R + f.r * 0.6) { const i = barikatParca(b, Math.atan2(f.y - b.y, f.x - b.x)); if (b.parca[i] > 0) {
         const tx = -(f.y - b.y) / d0, ty = (f.x - b.x) / d0; const sg = ((f.id % 2) * 2 - 1); nx = f.x + tx * v * 0.5 * sg; ny = f.y + ty * v * 0.5 * sg;
         if (f.atk <= 0) { b.parca[i] -= f.insan ? 2 : 1; vur(r, f, 4 + r.t / 80, "kor"); f.atk = 1.1; if (b.parca[i] <= 0) b.parca[i] = -1; } } } }
+    [nx, ny] = engel(r, f, nx, ny, v);   // ocak halkası ve çakılan kazıklar
     f.x = nx; f.y = ny;
   }
   // birbirini itme (sürü üst üste binmesin)
