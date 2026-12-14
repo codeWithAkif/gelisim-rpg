@@ -24,7 +24,17 @@ export const CIZIM_ZAMAN = 0.2;
 /** Sürüdeki düşmanın canı, ana oyundakinin bu katı (bir iki vuruşta düşsün; zamanla artar). Isırık da hafiftir. */
 export const GECE_CAN = 0.45, GECE_ISIRIK = 0.6;
 /** Önderler: bu saniyelerde gelir. */
-export const ONDER_SN = [150, 300, 450, 600];
+export const ONDER_SN = [130, 320, 510, 700];   // her gecenin sonunda, şafaktan önce (gece 150 + gündüz 40 sn döngüsü)
+/** Gece ve gündüz: GECE_SN saniye gece, sonra GUNDUZ_SN saniye gündüz (nefeslenme). Gündüz sürü seyrekleşir, ısırık hafifler, önder gelmez. */
+export const GECE_SN = 150, GUNDUZ_SN = 40, SAFAK_SN = 6;
+/** t anında: gündüz mü, kaçıncı gece, evrenin bitmesine kaç sn, aydınlık (0 gece … 1 gündüz; şafak ve alacakaranlıkta yumuşak geçiş). */
+export function gunEvresi(t: number): { gunduz: boolean; gece: number; kalan: number; aydinlik: number } {
+  const D = GECE_SN + GUNDUZ_SN, n = Math.floor(t / D), m = t - n * D, gunduz = m >= GECE_SN;
+  const aydinlik = gunduz ? Math.min(1, (m - GECE_SN) / SAFAK_SN, (D - m) / SAFAK_SN) : 0;
+  return { gunduz, gece: n + 1, kalan: gunduz ? D - m : GECE_SN - m, aydinlik };
+}
+/** Gündüz sürünün çarpanları: doğum aralığı, ısırık. */
+export const GUNDUZ = { ara: 3, isirik: 0.5 };
 
 export interface GeceDusman { id: number; def: string; x: number; y: number; hp: number; max: number; hiz: number; dmg: [number, number]; r: number; insan: boolean; atk: number; yavasT: number; donT: number; yanT: number; yanDps: number; secme?: boolean; onder?: boolean; vurT?: number }
 export interface GeceKor { x: number; y: number; deger: number }
@@ -58,7 +68,7 @@ export type GeceFx =
   | { k: "ucus"; id: string; tur: BuyuTuru | "other"; from: [number, number]; x: number; y: number; sure: number }
   | { k: "atis"; x: number; y: number }
   | { k: "kilic"; x: number; y: number; r: number } | { k: "olum"; x: number; y: number } | { k: "yara"; dmg: number }
-  | { k: "seviye"; n: number } | { k: "onder"; ad: string } | { k: "kor" }
+  | { k: "seviye"; n: number } | { k: "gun"; gunduz: boolean; gece: number } | { k: "onder"; ad: string } | { k: "kor" }
   | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "kopek_geldi" | "sahin_geldi"; ad?: string; n?: number; x: number; y: number };
 
 export interface GeceKosu {
@@ -201,7 +211,7 @@ export function geceBuyuAt(r: GeceKosu, i: number, tx: number, ty: number): bool
 export function geceDuvarAt(r: GeceKosu, i: number, pts: WPt[]): boolean {
   const y = r.yuvalar[i]; if (!y || !y.duvar || r.faz !== "oyun" || !yuvaHazir(r, y) || pts.length < 2) return false;
   if (Math.hypot(pts[0][0] - r.x, pts[0][1] - r.y) > BUYU_MENZIL) return false;
-  const { segs } = wallParcalari(pts, y.duvar * (1 + lv(r, "genis_run") * 0.15), yetenekVar(r.s, y.id, "serbest"), yetenekVar(r.s, y.id, "halka"));
+  const { segs } = wallParcalari(pts, y.duvar * (1 + lv(r, "genis_run") * 0.15), true, yetenekVar(r.s, y.id, "halka"));   // kıvrık çizim gece sahnesinde hep açık
   if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return false;
   const kind: GeceSerit["kind"] = SPELL_FX[y.id]?.ignite || y.tur === "ates" ? "ates" : y.tur === "buz" ? "buz" : "yavas";
   const dur = 7 * (yetenekVar(r.s, y.id, "kalici") ? KALICI_CARPAN : 1) * (kind === "ates" && lv(r, "yanan_iz") ? 1 + lv(r, "yanan_iz") * 0.3 : 1);
@@ -265,10 +275,12 @@ export function geceAdim(r: GeceKosu, dt: number) {
   r.x += yx * hiz * dt; r.y += yy * hiz * dt;
   yerAdim(r, dt, rng);
   // doğum
+  const gun = gunEvresi(r.t), once = gunEvresi(r.t - dt);
+  if (gun.gunduz !== once.gunduz) r.fx.push({ k: "gun", gunduz: gun.gunduz, gece: gun.gece });
   const su = geceSuru(r.t); r.dogum -= dt;
-  if (r.dogum <= 0) { r.dogum = su.ara; const tl = turler(r.t); for (let i = 0; i < su.grup && r.dusman.length < DUSMAN_TAVAN; i++) dog(r, rng.pick(tl), rng); }
-  if (Math.floor(r.t / 30) > Math.floor((r.t - dt) / 30) && r.t > 20) dog(r, rng.pick(turler(r.t)), rng, { secme: true });   // yarım dakikada bir seçme
-  if (r.onderNo < ONDER_SN.length && r.t >= ONDER_SN[r.onderNo]) { const def = r.onderNo % 2 ? "muhafiz" : "akyele"; dog(r, def, rng, { onder: true }); r.onderNo++; r.fx.push({ k: "onder", ad: ENEMIES[def].name }); }
+  if (r.dogum <= 0) { r.dogum = su.ara * (gun.gunduz ? GUNDUZ.ara : 1); const tl = turler(r.t); for (let i = 0; i < (gun.gunduz ? 1 : su.grup) && r.dusman.length < DUSMAN_TAVAN; i++) dog(r, rng.pick(tl), rng); }
+  if (Math.floor(r.t / 30) > Math.floor((r.t - dt) / 30) && r.t > 20 && !gun.gunduz) dog(r, rng.pick(turler(r.t)), rng, { secme: true });   // yarım dakikada bir seçme (gece)
+  if (r.onderNo < ONDER_SN.length && r.t >= ONDER_SN[r.onderNo] && !gun.gunduz) { const def = r.onderNo % 2 ? "muhafiz" : "akyele"; dog(r, def, rng, { onder: true }); r.onderNo++; r.fx.push({ k: "onder", ad: ENEMIES[def].name }); }   // önder gündüz gelmez, gece başında gelir
   // mana ve rün yuvaları: büyüyü sen seçip haritada işaretlersin (geceBuyuAt)
   r.mana = Math.min(r.maxMana, r.mana + dt * 1.6 * (1 + lv(r, "akis") * 0.5));
   for (const y of r.yuvalar) y.kalan = Math.max(0, y.kalan - dt * (1 + lv(r, "cabuk") * 0.2));
@@ -313,7 +325,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
     if (L <= OYUNCU_R + f.r) {
       if (diken) vur(r, f, 3 + lv(r, "diken") * 4, "diken");
       if (r.kulede) { if (f.atk <= 0) { r.kulede.hp -= f.onder ? 4 : 1; f.atk = 1; } continue; }   // kulenin üstündesin: dişleri ulaşmaz, kuleyi sarsar
-      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * geceIsirik(r.t) * (f.onder ? 1.5 : 1); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
+      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * geceIsirik(r.t) * (f.onder ? 1.5 : 1) * (gun.gunduz ? GUNDUZ.isirik : 1); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
       continue;
     }
     const v = f.hiz * (f.yavasT > 0 ? 0.45 : 1) * dt; let nx = f.x + dx / L * v, ny = f.y + dy / L * v;

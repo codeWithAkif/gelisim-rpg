@@ -7120,5 +7120,9 @@
 "<span class=\"hand\" style=\"flex:1\"><b>{0}</b></span><button class=\"btn small\" data-g=\"vazgec\">Vazgeç</button>": "<span class=\"hand\" style=\"flex:1\"><b>{0}</b></span><button class=\"btn small\" data-g=\"vazgec\">Cancel</button>",
 "Haritada hedefe dokun.": "Tap the target on the map.",
 "Haritaya duvarı çiz.": "Draw the wall on the map.",
-"Duvarı menzilin içinden başlat.": "Start the wall within range."
+"Duvarı menzilin içinden başlat.": "Start the wall within range.",
+"Şafak söktü. Sürü çekiliyor; nefeslen.": "Dawn breaks. The pack draws back; catch your breath.",
+"Güneş battı. {0}. gece başlıyor!": "The sun has set. Night {0} begins!",
+"{0} · gündüz, {1} sn · {2} av": "{0} · day, {1} s · {2} kills",
+"{0} · {1}. gece · {2} av · {3}. seviye": "{0} · night {1} · {2} kills · level {3}"
 }

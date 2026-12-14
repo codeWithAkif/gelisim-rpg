@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
+import { gunEvresi, geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
 import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
@@ -232,7 +232,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     // karanlık katman
     const dpr = window.devicePixelRatio || 1, cw = Math.round(W / 2), ch = Math.round(H / 2);   // yarım çözünürlük: yumuşak ve ucuz
     if (isikCv.width !== cw || isikCv.height !== ch) { isikCv.width = cw; isikCv.height = ch; }
-    const D = karanlik(r.t, now / 1000 - basla); ig.globalCompositeOperation = "source-over"; ig.clearRect(0, 0, cw, ch);
+    const gun = gunEvresi(r.t), D = karanlik(r.t, now / 1000 - basla, gun.aydinlik); ig.globalCompositeOperation = "source-over"; ig.clearRect(0, 0, cw, ch);
     ig.fillStyle = `rgba(5,6,16,${D})`; ig.fillRect(0, 0, cw, ch); ig.globalCompositeOperation = "destination-out";
     for (const s of isiklar) { const sx = X(s.x) / 2, sy = Y(s.y) / 2, sr = s.r * k / 2; if (sx < -sr || sx > cw + sr || sy < -sr || sy > ch + sr) continue;
       const gr = ig.createRadialGradient(sx, sy, 0, sx, sy, sr); gr.addColorStop(0, `rgba(0,0,0,${s.g})`); gr.addColorStop(0.45, `rgba(0,0,0,${s.g * 0.8})`); gr.addColorStop(1, "rgba(0,0,0,0)"); ig.fillStyle = gr; ig.fillRect(sx - sr, sy - sr, sr * 2, sr * 2); }
@@ -394,6 +394,8 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (f.k === "yara") { flash = 1; shake = 6; sfx("hurt"); buzz("light"); }
       if (f.k === "olum" && now - sesT > 90) { sesT = now; sfx("thunk"); }
       if (f.k === "kor") sfx("coin");
+      if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); }
+        else { say(_t`Güneş battı. ${f.gece}. gece başlıyor!`, "#7A2E1A"); sfx("hurt"); howl(); buzz("heavy"); } }
       if (f.k === "seviye") { say(_t`${f.n}. seviye!`, C("--green")); sfx("perfect"); buzz("heavy"); }
       if (f.k === "yer" && f.tur === "kurtuldu") { const b = r.yerler.find(q => q.okcu && Math.hypot(q.x - f.x, q.y - f.y) < 0.5);
         if (b) { girisT.set(b.id, now + YURU_MS); for (const q of b.kisi ?? []) yuruyen.push({ resim: "yolcu_" + (YOLCU_RESMI[YOLCULAR.indexOf(q.ad)] ?? 1), x0: q.x + (q.x - b.x) * 2, y0: q.y + 4, x1: b.x, y1: b.y, t: now }); } }
@@ -412,7 +414,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     shake = Math.max(0, shake - dt * 30); flash = Math.max(0, flash - dt * 3);
     ciz(now);
     if ((ust -= dt) <= 0) { ust = 0.12;
-      el.querySelector<HTMLElement>(".siege-title")!.textContent = _t`${sure(r.t)} · ${r.oldurme} av · ${r.seviye}. seviye`;
+      el.querySelector<HTMLElement>(".siege-title")!.textContent = (() => { const gn = gunEvresi(r.t); return gn.gunduz ? _t`${sure(r.t)} · gündüz, ${Math.ceil(gn.kalan)} sn · ${r.oldurme} av` : _t`${sure(r.t)} · ${gn.gece}. gece · ${r.oldurme} av · ${r.seviye}. seviye`; })();
       (el.querySelector("#gcHp") as HTMLElement).style.width = `${(r.hp / r.maxHp) * 100}%`;
       (el.querySelector("#gcMana") as HTMLElement).style.width = `${(r.mana / r.maxMana) * 100}%`;
       (el.querySelector("#gcKor") as HTMLElement).style.width = `${Math.min(1, r.kor / korGerek(r.seviye)) * 100}%`;
@@ -420,7 +422,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if ((r.faz === "secim") !== panelSecim || r.yuvaSayi !== yuvaGor) renderPanel();
     // gece ilerler: ay ara ara bulutun arkasından çıkar, dördüncü dakikada kar başlar; karanlıktan uluma gelir
     ruzgar = 1 + Math.max(0, Math.sin(now / 9000)) * 1.5;
-    const ay = ayAcik(now / 1000 - basla); if (ay !== ayVar) { ayVar = ay; if (ay) say(_t("Ay bulutların arkasından çıktı."), "#C8D4E8", false); }
+    const ay = ayAcik(now / 1000 - basla); if (ay !== ayVar) { ayVar = ay; if (ay && !gunEvresi(r.t).gunduz) say(_t("Ay bulutların arkasından çıktı."), "#C8D4E8", false); }
     if (!karVar && r.t >= KAR_SN) { karVar = true; say(_t("Kar başladı. Gece derinleşiyor."), "#C8D4E8"); sceneAmbience([{ id: "ortam_gece", vol: 0.45 }, { id: "ortam_kar", vol: 0.5 }, { id: "ortam_ruzgar", vol: 0.35 }]); }
     if (now > ulumaT) { ulumaT = now + 20000 + Math.random() * 25000; howl(); }
     if (r.faz === "bitti" && !bitis) { bitis = true; setTimeout(kapanis, 900); }
