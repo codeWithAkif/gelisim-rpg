@@ -1,4 +1,5 @@
 // Sonsuz gece çevresi: harita sonsuz; ağaç, çalı, kaya, gölet 40 birimlik karelere tohumla serpilir (aynı kare hep aynı).
+// Yollar ve yapılar (harabe, baraka, ağıl, araba) gece-yer.ts'te; ağaç onların üstüne düşmez.
 // Görüntü de motor da buradan okur: büyü bu nesnelere bağlanır (engine/bag.ts kuralı, bkz. gece.ts geceBag).
 // Bağ elle kurulmaz, yerleşimle kurulur (akış durmasın):
 //  · Bir kaynağa çok yakınken (BAG_YAKIN) büyü atarsan güç ondan gelir: birinci bağ.
@@ -6,6 +7,7 @@
 //    yani gölet · ağaç · sen · hedef aşağı yukarı bir doğruysa, ikinci bağ kendiliğinden kurulur ve bedeli uçtaki öder.
 import { Rng } from "./rng";
 import type { Cins } from "./bag";
+import { yapiUstunde, yolUzak, YOL_EN } from "./gece-yer";
 
 export const PARSEL = 40;
 export interface CevreNesne { id: string; cins: string; x: number; y: number }
@@ -20,8 +22,9 @@ export function parsel(seed: number, i: number, j: number): CevreNesne[] {
   const key = seed + ":" + i + "," + j; let p = bellek.get(key); if (p) return p;
   const rng = new Rng(seed ^ (i * 73856093) ^ (j * 19349663));
   p = Array.from({ length: rng.int(1, 4) }, (_, n) => ({ id: i + "," + j + "," + n, cins: rng.pick(["agac", "agac", "ot", "cali", "kaya", "su"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL }))
-    .filter(o => Math.hypot(o.x, o.y) > 14);
-  if (rng.next() < 0.55) p.unshift({ id: i + "," + j + ",l", cins: rng.pick(["leke_cimen", "leke_cimen", "leke_toprak", "leke_yaprak"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL });
+    .filter(o => Math.hypot(o.x, o.y) > 14 && !yapiUstunde(seed, o.x, o.y));   // yolun ve yapının üstüne ağaç bitmez
+  if (rng.next() < 0.55) { const l = { id: i + "," + j + ",l", cins: rng.pick(["leke_cimen", "leke_cimen", "leke_toprak", "leke_yaprak"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL };
+    if (yolUzak(l.x, l.y) > YOL_EN * 1.6) p.unshift(l); }   // yolun üstüne çimen öbeği düşmez
   if (bellek.size > 3000) bellek.clear();
   bellek.set(key, p); return p;
 }

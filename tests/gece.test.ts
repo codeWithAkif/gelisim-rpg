@@ -1,7 +1,8 @@
 import { describe, it, expect } from "vitest";
 import { parsel, yakinKaynaklar, bagKaynaklari } from "../src/engine/gece-cevre";
 import { CEVRE_GUC } from "../src/engine/bag";
-import { ocakKur, kazikCak, ficiKoy, ficiVur, OCAK_R, OCAK_YAKIT } from "../src/engine/gece-hazirlik";
+import { ocakKur, kazikCak, ficiKoy, ficiVur, ganimetVar, OCAK_R, OCAK_YAKIT } from "../src/engine/gece-hazirlik";
+import { yapilar, yatayYol, yolUzak, yapiUstunde, duvardanIt } from "../src/engine/gece-yer";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
@@ -137,8 +138,9 @@ describe("Sonsuz gece", () => {
 describe("Sonsuz gece: yoldaki yerler", () => {
   const yeniYer = (r: GeceKosu, tur: YerTur) => { r.yerT = 0; r.yerNo = ({ run: 0, kule: 1, kopek: 2, yolcu: 3, kilic: 4, sahin: 5, barikat: 6 } as Record<YerTur, number>)[tur]; r.dogum = 99; geceAdim(r, 0.01); return r.yerler[r.yerler.length - 1]; };
   it("harita sonsuz: yürüdükçe yeni yerler çıkar, eskiler geride kalır", () => {
-    const r = geceBaslat(cfg, newGame(cfg, 11), 1); r.hp = r.maxHp = 1e9; r.yon = [1, 0];
-    for (let i = 0; i < 20 * 120; i++) { if (r.faz === "secim") geceSec(r, r.secenek[0]); geceAdim(r, 0.05); }
+    const r = geceBaslat(cfg, newGame(cfg, 11), 1); r.hp = r.maxHp = 1e9;
+    for (let i = 0; i < 20 * 120; i++) { if (r.faz === "secim") geceSec(r, r.secenek[0]);   // yol boyunca yürür (yapıların duvarına takılmasın)
+      const dy = yatayYol(0, r.x + 6) - r.y, L = Math.hypot(6, dy); r.yon = [6 / L, dy / L]; geceAdim(r, 0.05); }
     expect(r.x).toBeGreaterThan(1000); expect(r.yerNo).toBeGreaterThan(3);
     expect(r.yerler.every(b => Math.hypot(b.x - r.x, b.y - r.y) < 260)).toBe(true);
   });
@@ -238,10 +240,13 @@ describe("Sonsuz gece: gündüz hazırlığı", () => {
   const yeni = (seed = 50) => { const r = geceBaslat(cfg, newGame(cfg, seed), seed); r.hp = r.maxHp = 1e9; r.dogum = 1e9; r.yerT = 1e9; return r; };
   const kurt = (r: GeceKosu, x: number, y: number, o: Partial<GeceKosu["dusman"][0]> = {}) => { const f = { id: r.nextId++, def: "kurt", x, y, hp: 1e5, max: 1e5, hiz: 8, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 0, yavasT: 0, donT: 0, yanT: 0, yanDps: 0, ...o }; r.dusman.push(f); return f; };
   const kos = (r: GeceKosu, sn: number) => { for (let t = 0; t < sn; t += 0.05) { r.dogum = 1e9; r.okCd = 1e9; geceAdim(r, 0.05); } };
-  it("şafakta odun, kazık, fıçı ve kurt yatağı serpilir; üstünden geçince toplanır", () => {
-    const r = yeni(); r.t = GECE_SN - 0.02; geceAdim(r, 0.05);
-    const h = r.hz; expect(h.toplanir.filter(t => t.tur === "odun").length).toBe(4); expect(h.toplanir.some(t => t.tur === "fici")).toBe(true); expect(h.yatak).not.toBeNull();
-    const o = h.toplanir.find(t => t.tur === "odun")!; r.x = o.x; r.y = o.y; geceAdim(r, 0.05); expect(h.tasima.odun).toBe(2);
+  it("malzeme yerinde durur: harabede fıçı, arabada odun, ağılda kazık; alınan şafakta yerine gelir; şafakta kurt yatağı", () => {
+    const r = yeni(); const ys = yapilar(r.seed, 0, 0, 900);
+    const ilk = (t: string) => ys.find(a => a.tur === t)!;
+    expect(ilk("harabe").ganimet.every(g => g.tur === "fici")).toBe(true); expect(ilk("araba").ganimet.every(g => g.tur === "odun")).toBe(true); expect(ilk("agil").ganimet.every(g => g.tur === "kazik")).toBe(true);
+    const g = ilk("araba").ganimet[0]; r.x = g.x; r.y = g.y; geceAdim(r, 0.05); expect(r.hz.tasima.odun).toBeGreaterThanOrEqual(2);
+    const once = r.hz.tasima.odun; r.x += 0.01; geceAdim(r, 0.05); expect(r.hz.tasima.odun).toBe(once);   // alınan yerinde yok
+    expect(ganimetVar(r.hz, g)).toBe(false); r.x += 50; r.t = GECE_SN - 0.02; geceAdim(r, 0.05); expect(ganimetVar(r.hz, g)).toBe(true); expect(r.hz.yatak).not.toBeNull();
   });
   it("ocak: 3 odunla kurulur, gece kurt halkaya giremez, önder girer; yakıt gece biter", () => {
     const r = yeni(); r.hz.tasima.odun = 3; expect(ocakKur(r)).toBe(true); expect(r.hz.tasima.odun).toBe(0);
@@ -274,3 +279,26 @@ describe("Sonsuz gece: gündüz hazırlığı", () => {
     expect(geceBag(r, r.x + 30, r.y, "ates")).toBeNull();
   });
 });
+
+describe("Sonsuz gece: yollar ve yapılar", () => {
+  const ys = yapilar(5, 0, 0, 1200);
+  it("yapılar yol boyunca dizilir; dört türün hepsi var; kamp ateşinin üstünde yapı yok", () => {
+    for (const t of ["harabe", "baraka", "agil", "araba"]) expect(ys.some(a => a.tur === t)).toBe(true);
+    for (const a of ys) { expect(yolUzak(a.x, a.y)).toBeLessThan(a.tur === "araba" ? 4 : 34); expect(Math.hypot(a.x, a.y)).toBeGreaterThan(40); }
+  });
+  it("yıkık evin kapısı var: duvarlar kapalı bir halka değil; ağaç yolun ve yapının üstüne düşmez", () => {
+    const h = ys.find(a => a.tur === "harabe")!; const cevre = 2 * (h.en + h.boy); const dolu = h.duvarlar.reduce((t, d) => t + Math.hypot(d.x2 - d.x1, d.y2 - d.y1), 0);
+    expect(dolu).toBeLessThan(cevre - 3);
+    for (let i = -8; i < 8; i++) for (let j = -8; j < 8; j++) for (const o of parsel(5, i, j)) if (!o.cins.startsWith("leke")) expect(yapiUstunde(5, o.x, o.y)).toBe(false);
+  });
+  it("duvar kahramanı tutar; kurt dolanır, uzun takılırsa yıkıntıdan aşar", () => {
+    const d = { x1: 0, y1: -20, x2: 0, y2: 20, kalin: 1.8, cins: "tas" as const }; const o = { x: 0.5, y: 0 }; expect(duvardanIt(o, 2, [d])).toBe(true); expect(Math.abs(o.x)).toBeGreaterThan(2.5);
+    const r = geceBaslat(cfg, newGame(cfg, 9), 5); const h = ys.find(a => a.tur === "harabe" && a.duvarlar.length > 6)!; const dv = h.duvarlar[Math.floor(h.duvarlar.length / 2)];
+    const mx = (dv.x1 + dv.x2) / 2, my = (dv.y1 + dv.y2) / 2, nx = mx - h.x, ny = my - h.y, L = Math.hypot(nx, ny);
+    r.seed = 5; r.hp = r.maxHp = 1e9; r.x = h.x; r.y = h.y; r.dogum = 1e9; r.yerT = 1e9; r.okCd = 1e9;
+    r.dusman.push({ id: 999, def: "kurt", x: mx + nx / L * 10, y: my + ny / L * 10, hp: 1e5, max: 1e5, hiz: 8, dmg: [1, 1], r: 3, insan: false, atk: 0, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
+    for (let t = 0; t < 12; t += 0.05) { r.okCd = 1e9; r.dogum = 1e9; geceAdim(r, 0.05); }
+    expect(Math.hypot(r.dusman[0].x - r.x, r.dusman[0].y - r.y)).toBeLessThan(8);   // sonunda ulaşır (kapıdan ya da aşarak)
+  });
+});
+

@@ -20,6 +20,7 @@ import { bagSiniri, bedelOde, yeniAg, CEVRE_GUC, CINS, type BagAg, type Bedel, t
 import { bagKaynaklari, BAG_CINS, BAG_YAKIN } from "./gece-cevre";
 import { yeniHazirlik, safakSerp, geceInerken, hazirlikAdim, engel, ficiVur, ficiDegdi, type Hazirlik } from "./gece-hazirlik";
 import type { Cause } from "./roomobj";
+import { yapilar, duvardanIt, duvarUzak } from "./gece-yer";
 
 /** Harita sonsuz; kamp ateşi başlangıçta (0,0). Ekran kahramanı izler. */
 export const OYUNCU_R = 3, KOR_R = 16, DUSMAN_TAVAN = 45;
@@ -40,7 +41,7 @@ export function gunEvresi(t: number): { gunduz: boolean; gece: number; kalan: nu
 /** Gündüz sürünün çarpanları: doğum aralığı, ısırık. */
 export const GUNDUZ = { ara: 3, isirik: 0.5 };
 
-export interface GeceDusman { id: number; def: string; x: number; y: number; hp: number; max: number; hiz: number; dmg: [number, number]; r: number; insan: boolean; atk: number; yavasT: number; donT: number; yanT: number; yanDps: number; secme?: boolean; onder?: boolean; vurT?: number }
+export interface GeceDusman { id: number; def: string; x: number; y: number; hp: number; max: number; hiz: number; dmg: [number, number]; r: number; insan: boolean; atk: number; yavasT: number; donT: number; yanT: number; yanDps: number; secme?: boolean; onder?: boolean; vurT?: number; takilT?: number; asT?: number }
 export interface GeceKor { x: number; y: number; deger: number }
 /** Yere çizilen duvar şeridi (nöbetteki kuralla): ateş geçeni tutuşturur, buz dondurur, taş yavaşlatır; her düşman ilk girişte bir darbe alır. */
 export interface GeceSerit { id: number; x1: number; y1: number; x2: number; y2: number; t: number; max: number; kind: "ates" | "buz" | "yavas"; dmg: number; hit: number[] }
@@ -308,6 +309,8 @@ export function geceAdim(r: GeceKosu, dt: number) {
   // yürüyüş
   const hiz = 20 * (1 + lv(r, "cevik") * 0.12); const [yx, yy] = r.yon;
   r.x += yx * hiz * dt; r.y += yy * hiz * dt;
+  // duvarlar ve çitler: içinden geçilmez (kapıdan, gedikten girilir)
+  const dv = yapilar(r.seed, r.x, r.y, 160).flatMap(a => a.duvarlar); duvardanIt(r, OYUNCU_R * 0.7, dv);
   yerAdim(r, dt, rng);
   // doğum
   const gun = gunEvresi(r.t), once = gunEvresi(r.t - dt);
@@ -373,6 +376,11 @@ export function geceAdim(r: GeceKosu, dt: number) {
         const tx = -(f.y - b.y) / d0, ty = (f.x - b.x) / d0; const sg = ((f.id % 2) * 2 - 1); nx = f.x + tx * v * 0.5 * sg; ny = f.y + ty * v * 0.5 * sg;
         if (f.atk <= 0) { b.parca[i] -= f.insan ? 2 : 1; vur(r, f, 4 + r.t / 80, "kor"); f.atk = 1.1; if (b.parca[i] <= 0) b.parca[i] = -1; } } } }
     [nx, ny] = engel(r, f, nx, ny, v);   // ocak halkası ve çakılan kazıklar
+    // duvar: sürü dolanır; uzun takılan yıkıntının üstünden aşar (bir saniye duvar tanımaz)
+    if ((f.asT ?? 0) > 0) f.asT! -= dt;
+    else { const o = { x: nx, y: ny }; const yakin = dv.filter(d => duvarUzak(nx, ny, d).m < f.r + 2);
+      if (yakin.length && duvardanIt(o, f.r * 0.7, yakin)) { const L2 = Math.hypot(r.x - o.x, r.y - o.y); if (L2 > L - v * 0.25) f.takilT = (f.takilT ?? 0) + dt; else f.takilT = 0;
+        if ((f.takilT ?? 0) > 1.4) { f.asT = 1; f.takilT = 0; } else { nx = o.x; ny = o.y; } } else f.takilT = 0; }
     f.x = nx; f.y = ny;
   }
   // birbirini itme (sürü üst üste binmesin)
@@ -401,6 +409,7 @@ function yerKoy(r: GeceKosu, rng: Rng) {
   const [yx, yy] = r.yon; const a = Math.hypot(yx, yy) > 0.1 ? Math.atan2(yy, yx) + (rng.next() - 0.5) * 1.4 : rng.next() * Math.PI * 2;
   const R = 75 + rng.next() * 30;
   const b: GeceYer = { id: r.nextId++, tur, x: r.x + Math.cos(a) * R, y: r.y + Math.sin(a) * R, durum: "bekliyor", hp: 0, max: 0, parca: [] };
+  const pay = tur === "barikat" ? BARIKAT_R + 3 : 8; for (let i = 0; i < 12 && yapilar(r.seed, b.x, b.y, pay).length; i++) { b.x += Math.cos(a) * 10; b.y += Math.sin(a) * 10; }   // yapının üstüne kurulmaz
   if (tur === "kule") { b.max = b.hp = 40 + r.t / 6; }
   if (tur === "barikat") { const gedik = rng.int(0, 11); b.parca = Array.from({ length: 12 }, (_, i) => i === gedik || i === (gedik + 6) % 12 ? -1 : BARIKAT_PARCA); }
   if (tur === "kopek" || tur === "sahin") b.kisi = [{ ad: tur === "kopek" ? r.kopekAd : r.sahinAd, x: b.x, y: b.y, hp: 1, max: 1 }];
