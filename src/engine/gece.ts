@@ -10,9 +10,10 @@ import { maxHp } from "./combat";
 import { maxMana } from "./derived";
 import { weaponSet, totalArmor } from "./gear";
 import { SPELL_FX } from "./magic";
-import { fxKind, ucar, ucusSn, type BuyuTuru } from "./spellfx";
+import { fxKind, ucar, ucusSn, wallParcalari, KALICI_CARPAN, type BuyuTuru, type WPt } from "./spellfx";
 import { spellSequence } from "./synthesis";
-import { buyuGuc } from "./buyugelisim";
+import { buyuGuc, yetenekVar } from "./buyugelisim";
+import { wallLength } from "./roomobj";
 import { Rng } from "./rng";
 import { ENEMIES } from "../content/world";
 
@@ -27,9 +28,11 @@ export const ONDER_SN = [150, 300, 450, 600];
 
 export interface GeceDusman { id: number; def: string; x: number; y: number; hp: number; max: number; hiz: number; dmg: [number, number]; r: number; insan: boolean; atk: number; yavasT: number; donT: number; yanT: number; yanDps: number; secme?: boolean; onder?: boolean; vurT?: number }
 export interface GeceKor { x: number; y: number; deger: number }
+/** Yere çizilen duvar şeridi (nöbetteki kuralla): ateş geçeni tutuşturur, buz dondurur, taş yavaşlatır; her düşman ilk girişte bir darbe alır. */
+export interface GeceSerit { id: number; x1: number; y1: number; x2: number; y2: number; t: number; max: number; kind: "ates" | "buz" | "yavas"; dmg: number; hit: number[] }
 export interface GeceAlan { x: number; y: number; r: number; t: number; tur: "ates" | "camur"; dps: number }
 export interface GeceOk { x: number; y: number; vx: number; vy: number; dmg: number; t: number; delen?: number; vurdu?: number[] }
-export interface GeceYuva { id: string; ad: string; tur: BuyuTuru | "other"; form: string; cd: number; kalan: number; mana: number; dmg: number; r: number }
+export interface GeceYuva { id: string; ad: string; tur: BuyuTuru | "other"; form: string; duvar?: number; cd: number; kalan: number; mana: number; dmg: number; r: number }
 /** Kurtardığın hayvanlar peşine takılmaz: ara ara kendiliğinden çıkıp gelir, iş görür, gider.
  *  Köpek: dörder beşer kurdu teker teker hızla indirir (kırmızı pençe izi). Şahin: gökten en güçlüsüne dalar, çevresini sersemletir. */
 export type DostTur = "kopek" | "sahin";
@@ -64,7 +67,7 @@ export interface GeceKosu {
   x: number; y: number; yon: [number, number];    // kahraman ve parmağın gösterdiği yön (0–1)
   hp: number; maxHp: number; mana: number; maxMana: number; zirh: number;
   kilicCd: number; okCd: number; dikenCd: number; halkaA: number;
-  dusman: GeceDusman[]; korlar: GeceKor[]; alanlar: GeceAlan[]; oklar: GeceOk[]; dostlar: GeceDost[];
+  dusman: GeceDusman[]; korlar: GeceKor[]; alanlar: GeceAlan[]; oklar: GeceOk[]; dostlar: GeceDost[]; seritler: GeceSerit[];
   yerler: GeceYer[]; yerT: number; yerNo: number; kulede?: GeceYer;
   yuvalar: GeceYuva[]; yuvaSayi: number;
   ucan: { t: number; y: GeceYuva; x: number; yy: number; kat: number }[];   // havadaki büyüler
@@ -115,7 +118,7 @@ export function geceBaslat(cfg: Config, kayit: GameState, seed: number): GeceKos
   if (!s.knownElements.length) s.knownElements = ["el_ates"];
   const mh = maxHp(cfg, s), mm = Math.max(30, maxMana(cfg, s));
   return { s, seed, t: 0, faz: "oyun", x: 0, y: 0, yon: [0, 0], hp: mh, maxHp: mh, mana: mm, maxMana: mm, zirh: totalArmor(s),
-    kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], dostlar: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.id === "kopek" ? s.pet.name : _t("Karabaş"), sahinAd: s.pet?.id === "sahin" ? s.pet.name : "Ayaz", // dil:yok (ad)
+    kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], dostlar: [], seritler: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.id === "kopek" ? s.pet.name : _t("Karabaş"), sahinAd: s.pet?.id === "sahin" ? s.pet.name : "Ayaz", // dil:yok (ad)
     kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], fx: [] };
 }
 /** Seviye atlamak için gereken kor. */
@@ -127,7 +130,7 @@ export function geceRun(cfg: Config, r: GeceKosu, spellId: string): GeceYuva | n
   const sp = cfg.spell.get(spellId); if (!sp || r.yuvaSayi < 1) return null;
   const seq = spellSequence(spellId); const tur = fxKind(SPELL_FX[spellId]);
   const m = sp.mastery ? r.s.attrs[sp.mastery]?.level ?? 0 : 0;
-  const y: GeceYuva = { id: spellId, ad: sp.name, tur, form: seq?.form ?? "top",
+  const y: GeceYuva = { id: spellId, ad: sp.name, tur, form: seq?.form ?? "top", ...(seq?.form === "duvar" || SPELL_FX[spellId]?.wall ? { duvar: wallLength(SPELL_FX[spellId]?.wall ?? 3) } : {}),
     cd: Math.max(1.6, 2.2 + (sp.castTime ?? 1) * 1.4 - m / 20), kalan: 0, mana: Math.max(3, Math.round((sp.manaCost ?? 6) * 0.6)),
     dmg: Math.round((sp.damage ?? 10) * (0.7 + m / 50) * buyuGuc(r.s, spellId)), r: 7 + (sp.area ?? 0) * 3 };
   r.yuvalar = r.yuvalar.filter(q => q.id !== spellId);
@@ -184,10 +187,41 @@ export function geceBuyuAt(r: GeceKosu, i: number, tx: number, ty: number): bool
   const y = r.yuvalar[i]; if (!y || r.faz !== "oyun" || !yuvaHazir(r, y)) return false;
   const dx = tx - r.x, dy = ty - r.y, L = Math.hypot(dx, dy); const k = L > BUYU_MENZIL ? BUYU_MENZIL / L : 1;
   const x = r.x + dx * k, yy = r.y + dy * k;
+  if (y.duvar) {   // duvar büyüsü dokununca: hedefte, sana dik düz bir şerit
+    const nx = -dy / (L || 1), ny = dx / (L || 1), h = y.duvar / 2;
+    return geceDuvarAt(r, i, [[x - nx * h, yy - ny * h], [x + nx * h, yy + ny * h]]);
+  }
   r.mana -= y.mana; y.kalan = y.cd;
   firlat(r, y, x, yy, 1);
   if (lv(r, "yanki")) r.yanki.push({ t: 0.5, y, x, yy });
   return true;
+}
+/** Duvar büyüsü: haritaya çizilen yol şeride döner (barikat ve nöbetle aynı wallParcalari; boyu duvar gücüyle).
+ *  Başı büyü menzilinin içinde olmalı. */
+export function geceDuvarAt(r: GeceKosu, i: number, pts: WPt[]): boolean {
+  const y = r.yuvalar[i]; if (!y || !y.duvar || r.faz !== "oyun" || !yuvaHazir(r, y) || pts.length < 2) return false;
+  if (Math.hypot(pts[0][0] - r.x, pts[0][1] - r.y) > BUYU_MENZIL) return false;
+  const { segs } = wallParcalari(pts, y.duvar * (1 + lv(r, "genis_run") * 0.15), yetenekVar(r.s, y.id, "serbest"), yetenekVar(r.s, y.id, "halka"));
+  if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return false;
+  const kind: GeceSerit["kind"] = SPELL_FX[y.id]?.ignite || y.tur === "ates" ? "ates" : y.tur === "buz" ? "buz" : "yavas";
+  const dur = 7 * (yetenekVar(r.s, y.id, "kalici") ? KALICI_CARPAN : 1) * (kind === "ates" && lv(r, "yanan_iz") ? 1 + lv(r, "yanan_iz") * 0.3 : 1);
+  r.mana -= y.mana; y.kalan = y.cd;
+  for (const [ax, ay, bx, by] of segs) { r.seritler.push({ id: r.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, dmg: y.dmg, hit: [] });
+    r.fx.push({ k: "buyu", id: y.id, tur: y.tur, x: (ax + bx) / 2, y: (ay + by) / 2, r: 0 }); }
+  return true;
+}
+const segUzak = (px: number, py: number, l: { x1: number; y1: number; x2: number; y2: number }) => {
+  const vx = l.x2 - l.x1, vy = l.y2 - l.y1, u = Math.max(0, Math.min(1, ((px - l.x1) * vx + (py - l.y1) * vy) / (vx * vx + vy * vy || 1)));
+  return Math.hypot(px - (l.x1 + vx * u), py - (l.y1 + vy * u));
+};
+/** Şeritlerin etkisi: ateş tutuşturur (yanma sürer), buz dondurur, taş yavaşlatır; ilk girişte darbe. */
+function seritAdim(r: GeceKosu, dt: number) {
+  for (const l of r.seritler) { l.t -= dt;
+    for (const f of r.dusman) { if (f.hp <= 0 || segUzak(f.x, f.y, l) > f.r + 1.5) continue;
+      if (!l.hit.includes(f.id)) { l.hit.push(f.id); vur(r, f, l.dmg * (l.kind === "ates" ? 0.6 : 0.4), "buyu"); }
+      if (l.kind === "ates") { f.yanT = Math.max(f.yanT, 2.5); f.yanDps = Math.max(f.yanDps, l.dmg * 0.3); }
+      else if (l.kind === "buz") f.donT = Math.max(f.donT, 1.2); else f.yavasT = Math.max(f.yavasT, 1); } }
+  r.seritler = r.seritler.filter(l => l.t > 0);
 }
 function firlat(r: GeceKosu, y: GeceYuva, x: number, yy: number, kat: number) {
   if (y.form === "zincir" || y.tur === "simsek" || !ucar(y.tur)) { buyuAt(r, y, x, yy, kat); return; }
@@ -263,7 +297,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
   if (lv(r, "halka")) { r.halkaA += dt * 2.6; const n = 1 + lv(r, "halka");
     for (let i = 0; i < n; i++) { const a = r.halkaA + i * Math.PI * 2 / n, hx = r.x + Math.cos(a) * 14, hy = r.y + Math.sin(a) * 14;
       for (const f of r.dusman) if (f.hp > 0 && (f.vurT ?? 0) <= 0 && Math.hypot(f.x - hx, f.y - hy) < f.r + 2.5) { vur(r, f, 5 + lv(r, "halka") * 3, "ates"); f.vurT = 0.4; } } }
-  dostAdim(r, dt);
+  dostAdim(r, dt); seritAdim(r, dt);
   // alanlar
   for (const z of r.alanlar) { z.t -= dt; for (const f of r.dusman) if (f.hp > 0 && Math.hypot(f.x - z.x, f.y - z.y) < z.r) { if (z.tur === "ates") { f.yanT = Math.max(f.yanT, 0.6); f.yanDps = Math.max(f.yanDps, z.dps); } else f.yavasT = Math.max(f.yavasT, 0.4); } }
   r.alanlar = r.alanlar.filter(z => z.t > 0);
