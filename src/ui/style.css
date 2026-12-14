@@ -1150,3 +1150,23 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 /* sonsuz gece alt satırı: nişan alırken yükseklik değişmesin (büyü düğmesi başparmağın altında kalsın) */
 .gece-alt { height: 46px; overflow: hidden; }
 .gece-alt .hand { font-size: .92em; line-height: 1.1; flex: 3 !important; }
+
+/* ---------- Kervan kaçışı (yan oyun) ---------- */
+.kv-oyun { position: fixed; inset: 0; z-index: 60; background: var(--paper); display: flex; flex-direction: column; touch-action: none; user-select: none; }
+.kv-ust { padding: calc(var(--safe-top) + 8px) 12px 4px; display: flex; flex-direction: column; gap: 4px; }
+.kv-yol { position: relative; height: 18px; border: 1.5px solid var(--ink); border-radius: 9px; overflow: hidden; background: rgba(42,39,34,.06); }
+.kv-yol i { position: absolute; inset: 0 auto 0 0; background: var(--green); opacity: .55; }
+.kv-yol b { position: absolute; left: 8px; top: -2px; font: 700 15px var(--f-hand); }
+.kv-satir { display: flex; justify-content: space-between; font: 700 16px var(--f-hand); }
+.kv-takip.yakin { color: var(--red); animation: kvNabiz .5s infinite alternate; }
+@keyframes kvNabiz { to { opacity: .45; } }
+.kv-sahne { flex: 1; position: relative; min-height: 0; }
+.kv-sahne canvas { position: absolute; inset: 0; }
+.kv-alt { padding: 6px 12px calc(var(--safe-bottom, 0px) + 10px); display: flex; flex-direction: column; gap: 6px; }
+.kv-buyuler { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 6px; }
+.kv-buyu { display: grid; grid-template-columns: auto 1fr; column-gap: 6px; text-align: left; padding: 6px 8px; border: 2px solid; border-radius: 12px; background: var(--paper); }
+.kv-buyu .kv-run { grid-row: span 2; align-self: center; }
+.kv-buyu small { font-size: 11px; line-height: 1.15; color: var(--ink-soft); }
+.kv-buyu:disabled { opacity: .45; }
+.kv-hak i { display: inline-block; width: 12px; height: 12px; margin-left: 4px; border: 1.5px solid #2E6486; border-radius: 50%; vertical-align: middle; }
+.kv-hak i.on { background: #4F86B0; box-shadow: 0 0 6px rgba(80,150,220,.8); }
