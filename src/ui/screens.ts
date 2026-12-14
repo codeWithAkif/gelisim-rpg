@@ -178,7 +178,7 @@ function onuncuSatir(cfg: Config, s: GameState): string {
 }
 /** Anatomi sayfasında zayıf noktaların resimdeki yeri (0–1). Aşama resimleri (Gemini) son resimle aynı kompozisyonda çizilir. */
 const ANATOMI_AT: Record<"kurt" | "insan", Record<string, [number, number]>> = {
-  kurt: { boyun: [0.264, 0.416], burun: [0.09, 0.32], arka_bacak: [0.696, 0.673] },
+  kurt: { boyun: [0.30, 0.42], burun: [0.10, 0.37], arka_bacak: [0.82, 0.68] },   // aşama resimlerine göre (_1 karakalem, _2 iskeletli)
   insan: { boyun: [0.526, 0.199], bilek: [0.366, 0.488], diz: [0.579, 0.693] },
 };
 /** Gözlemlerdeki çizim: aşama resmi varsa o (dusman_<tür>_anatomi_1 kaba, _2 karakalem, _3 boyalı), bütün noktalar bulununca
