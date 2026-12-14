@@ -176,6 +176,23 @@ function onuncuSatir(cfg: Config, s: GameState): string {
   else ic = `<p class="hand" style="margin:0">${esc(_t`Ardıçtepe'de Karakoncolos. Bildiğin zayıf noktaları: ${zayif}/${IRBIS_IZ.length}.`)}</p>${(s.journal.irbis ?? []).map(id => `<p class="tiny" style="margin:0">· ${esc(IRBIS_IPUCU[IRBIS_IZ.indexOf(id as typeof IRBIS_IZ[number])] ?? "")}</p>`).join("")}`;
   return `<div class="page-sheet" style="border-left-color:#3A5E7A"><div class="ttl">${esc(_t("10. Ahd"))} · <span class="tiny">${esc(cfg.spell.get("yavrular")?.name ?? "")}</span></div>${ic}</div>`;
 }
+/** Anatomi sayfasında zayıf noktaların resimdeki yeri (0–1). Aşama resimleri (Gemini) son resimle aynı kompozisyonda çizilir. */
+const ANATOMI_AT: Record<"kurt" | "insan", Record<string, [number, number]>> = {
+  kurt: { boyun: [0.264, 0.416], burun: [0.09, 0.32], arka_bacak: [0.696, 0.673] },
+  insan: { boyun: [0.526, 0.199], bilek: [0.366, 0.488], diz: [0.579, 0.693] },
+};
+/** Gözlemlerdeki çizim: aşama resmi varsa o (dusman_<tür>_anatomi_1 kaba, _2 karakalem, _3 boyalı), bütün noktalar bulununca
+ *  son resim (dusman_<tür>_anatomi); aşama resmi yoksa titrek SVG eskiz. Bulunan noktalar resmin üstüne kırmızı halkayla işlenir. */
+function anatomiCizim(tur: "kurt" | "insan", detail: number, marks: { id: string; name: string }[], tumu: boolean, eskiz: () => string): string {
+  const son = artUrl(`dusman_${tur}_anatomi`);
+  if (tumu && son) return `<img class="anatomy" src="${son}" alt="">`;
+  const asama = detail < 12 ? 1 : detail < 25 ? 2 : 3;
+  const url = artUrl(`dusman_${tur}_anatomi_${asama}`) ?? (asama > 1 ? artUrl(`dusman_${tur}_anatomi_${asama - 1}`) : undefined);
+  if (!url) return eskiz();
+  const halka = marks.map(m => { const at = ANATOMI_AT[tur][m.id]; if (!at) return ""; const x = at[0] * 100, y = at[1] * 100;
+    return `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="var(--red)" stroke-width=".7"/><text x="${x + (x > 60 ? -5 : 5)}" y="${y - 4.5}" text-anchor="${x > 60 ? "end" : "start"}" font-family="var(--f-hand)" font-size="4.2" fill="var(--red)">${esc(m.name)}</text>`; }).join("");
+  return `<div class="anatomy-wrap"><img class="anatomy" src="${url}" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${halka}</svg></div>`;
+}
 /** Gözlemler: zayıf noktaların listesi; bulunmayanlar için ne gerektiği, altta da eksik yeteneği neyin geliştirdiği. */
 function zayifListe(cfg: Config, s: GameState, def: string, seen: string[]): string {
   const nereden = (a: string) => cfg.data.activities.filter(x => x.gains.some(g => g.attribute === a)).sort((x, y) => (y.gains.find(g => g.attribute === a)!.w) - (x.gains.find(g => g.attribute === a)!.w)).slice(0, 3).map(x => x.name);
@@ -252,17 +269,15 @@ export function defterScreen(cfg: Config, s: GameState, page = 0, ui: UiState = 
   const insanDetay = analiz + (s.attrs.anatomi_insan?.level ?? 0) * 2;   // insan eskizi: gözlem ve insan anatomisiyle oturur
   const humanMarks = (s.journal.insan ?? []).map(id => ENEMIES.haydut.weakPoints.find(w => w.id === id)!).filter(Boolean);
   const humanCard = s.journal.insan !== undefined ? _t`<div class="card"><div class="entry-head"><span class="entry-title">İnsan</span><span class="entry-meta">${humanMarks.length}/${ENEMIES.haydut.weakPoints.length} zayıf nokta</span></div>
-      ${humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300, detail: insanDetay, iskelet: humanMarks.length === ENEMIES.haydut.weakPoints.length })}
+      ${anatomiCizim("insan", insanDetay, humanMarks, humanMarks.length === ENEMIES.haydut.weakPoints.length, () => humanSketch({ marks: humanMarks.map(w => ({ name: w.name, at: w.at })), width: 300, detail: insanDetay, iskelet: humanMarks.length === ENEMIES.haydut.weakPoints.length }))}
       ${zayifListe(cfg, s, "haydut", s.journal.insan ?? [])}
       <p style="margin:0;font-size:14px" class="muted">${humanMarks.length === ENEMIES.haydut.weakPoints.length ? _t("Üç zayıf noktayı da buldun; Zehra'nın dersindeki gibi kemiklerin yerini de çizdin.") : insanDetay < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; insanın yapısını görmeye başladın.")}</p></div>` : "";
   if (sawWolf || humanCard) pages.push({ title: _t("Gözlemler"), ic: "gozlem", html: _t`<section class="sec"><h2>Gözlemler</h2>
       <p class="muted tiny" style="margin:0">Savaşta bir düşmana dokunup "Gözle" dersen bir turunu harcar; bilgin yetiyorsa zayıf noktası buraya işlenir. Bulduğun noktaya nişan alınca kritik şansın artar.</p>${humanCard}
       <div class="card"><div class="entry-head"><span class="entry-title">Kurt</span><span class="entry-meta">${wolfMarks.length}/${ENEMIES.kurt.weakPoints.length} zayıf nokta</span></div>
-      ${wolfMarks.length === ENEMIES.kurt.weakPoints.length && artUrl("dusman_kurt_anatomi")
-        ? _t`<img class="anatomy" src="${artUrl("dusman_kurt_anatomi")}" alt="Kurt anatomisi"><p class="hand blue" style="margin:0">Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.</p>`
-        : wolfSketch({ detail: analiz, marks: wolfMarks.map(w => ({ name: w.name, at: w.at })), width: 300 })}
+      ${anatomiCizim("kurt", analiz, wolfMarks, wolfMarks.length === ENEMIES.kurt.weakPoints.length, () => wolfSketch({ detail: analiz, marks: wolfMarks.map(w => ({ name: w.name, at: w.at })), width: 300 }))}
       ${zayifListe(cfg, s, "kurt", s.journal.kurt ?? [])}
-      <p style="margin:0;font-size:14px" class="muted">${analiz < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; hayvanın yapısını görmeye başladın.")}</p></div></section>` });
+      <p style="margin:0;font-size:14px" class="muted">${wolfMarks.length === ENEMIES.kurt.weakPoints.length ? _t("Üç zayıf noktayı da buldun; Zehra'nın gösterdiği gibi iskeletini de çizdin.") : analiz < 12 ? _t("Çizimin kaba. Gözlem yeteneğin geliştikçe detaylar oturur (resim dersi işe yarar).") : _t("Çizgilerin netleşti; hayvanın yapısını görmeye başladın.")}</p></div></section>` });
   const parts = PARTNERS.filter(p => stake(s, p.id) > 0);
   if (parts.length || (s.ledger ?? []).length) pages.push({ title: _t("Hesap"), ic: "hesap", html: _t`<section class="sec"><h2>Hesap defteri</h2>
     <p class="hand blue" style="margin:0">Cebinde ${s.money} bakır${parts.length ? _t` · ortaklıklarda ${parts.reduce((a, p) => a + stake(s, p.id), 0)} bakır` : ""}</p>
