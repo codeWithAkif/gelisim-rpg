@@ -57,6 +57,7 @@ export interface GameState {
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
   dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
+  gece?: { enIyi: number; enDalga: number; kosu: number };   // Sonsuz gece yan oyunu: en iyi puan, en uzun dalga, koşu sayısı (engine/gece.ts)
   kendiRun?: [number, number][];               // 10. Ahd: oyuncunun kendi çizdiği rün (engine/onuncu.ts), 0–1 kutusunda
   story: { reached: string[]; flags: Record<string, number> };
   /** Teslim bekleyen işler: iş bitti ama ödülü veren başka yerde; yanına varınca verir (engine/quests.ts teslimEt). */

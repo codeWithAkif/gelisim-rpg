@@ -39,6 +39,7 @@ import { secimUygula } from "../engine/secim";
 import { playMini } from "./minigame";
 import { skillEase } from "../engine/timing";
 import { openSiege } from "./siege-view";
+import { openGece } from "./gece-view";
 import { openStealth } from "./stealth-view";
 import { diyarScreen } from "./diyar-screen";
 import { openScavHub } from "./scav-view";
@@ -1079,6 +1080,7 @@ export function startApp(root: HTMLElement) {
       onNew: z => { titleOpen = false; newGameNow(z); },
       zorluk: s.zorluk ?? "guz",
       onZorluk: z => { s.zorluk = z; persist(); },
+      onGece: () => openGece(cfg, s, persist, openTitle),   // yan oyun: kaydın kopyasıyla (engine/gece.ts)
     });
   }
 

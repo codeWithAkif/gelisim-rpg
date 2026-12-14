@@ -16,6 +16,7 @@ import {
   startWave, step, shoot, canShoot, siegeSpells, cast, restBetween, finishSiege, spellAim, castThrow, castWall, THROW_RANGE, wallLen,
 } from "../engine/siege";
 import { ENEMIES } from "../content/world";
+import { geceAdim, geceDalgaBaslat, geceSec, gecePerk, type GeceKosu } from "../engine/gece";
 import type { GainReport } from "../engine/progression";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
@@ -37,9 +38,9 @@ const CX = ARENA.w / 2, CY = ARENA.h / 2;
 const imgCache = new Map<string, HTMLImageElement | null>();
 const img = (key: string) => { if (!imgCache.has(key)) { const u = artUrl(key); imgCache.set(key, u ? Object.assign(new Image(), { src: u }) : null); } const i = imgCache.get(key)!; return i && i.complete && i.naturalWidth ? i : null; };
 
-function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, onEnd: (won: boolean, gains: GainReport, heroes: string[]) => void, persist: () => void, called: string[] = []) {
-  const sg: Siege = createSiege(cfg, s, def, seed, called);
-  const el = document.createElement("div"); el.className = "siege"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kuşatma"));
+function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, onEnd: (won: boolean, gains: GainReport, heroes: string[]) => void, persist: () => void, called: string[] = [], gece?: { kosu: GeceKosu; bitti: () => void }) {
+  const sg: Siege = gece ? gece.kosu.sg : createSiege(cfg, s, def, seed, called);
+  const el = document.createElement("div"); el.className = gece ? "siege gece-arena" : "siege"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kuşatma"));
   el.innerHTML = `<div class="siege-top"><div class="siege-title hand"></div><div class="siege-bars"><div class="gb"><div class="gf" id="sgHp" style="background:var(--red)"></div></div><div class="gb"><div class="gf" id="sgMana" style="background:var(--blue)"></div></div></div></div>
     <div class="siege-stage"><canvas></canvas></div><div class="siege-panel"></div>`;
   document.body.appendChild(el);
@@ -73,18 +74,23 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   /* ---------- panel ---------- */
   function renderPanel() {
     const t = el.querySelector<HTMLElement>(".siege-title")!;
-    t.textContent = `${def.name} · ${sg.phase === "build" ? _t("hazırlık") : _t`dalga ${Math.min(sg.wave + 1, def.waves.length)}/${def.waves.length}`}`;
+    t.textContent = gece ? (sg.phase === "build" ? _t("Sonsuz gece · hazırlık") : _t`Sonsuz gece · dalga ${sg.phase === "fight" ? sg.wave + 1 : sg.wave} · ${sg.stats.kills} av`) : `${def.name} · ${sg.phase === "build" ? _t("hazırlık") : _t`dalga ${Math.min(sg.wave + 1, def.waves.length)}/${def.waves.length}`}`;
+    if (gece && sg.phase === "rest" && gece.kosu.secenek?.length) {
+      // dalga arası: üç güçlenmeden biri (engine/gece.ts)
+      panel.innerHTML = _t`<p class="hand green" style="margin:0">${sg.wave}. dalga geride kaldı. Birini seç:</p>` + `<div class="gece-perkler">${gece.kosu.secenek.map(id => { const p = gecePerk(cfg, id)!; return `<button class="btn gece-perk" data-perk="${id}"><b class="hand">${esc(p.ad)}</b><small>${esc(p.metin)}</small></button>`; }).join("")}</div>`;
+      return;
+    }
     if (sg.phase === "build" || sg.phase === "rest") {
-      const restCard = sg.phase === "rest" ? _t`<p class="hand green" style="margin:0">Dalga ${sg.wave}/${def.waves.length} geride kaldı. Soluklan: can, mana ve barikatlar biraz toparlandı, bir kazık daha var.</p>` : "";
+      const restCard = gece ? (sg.phase === "rest" ? _t`<p class="hand green" style="margin:0">Soluklan: can ve mana biraz toparlanır. Kazıklarını yeniden diz.</p>` : _t`<p class="hand" style="margin:0">Gece bitmez. Ne kadar dayanabilirsin?</p>`) : sg.phase === "rest" ? _t`<p class="hand green" style="margin:0">Dalga ${sg.wave}/${def.waves.length} geride kaldı. Soluklan: can, mana ve barikatlar biraz toparlandı, bir kazık daha var.</p>` : "";
       panel.innerHTML = _t`${restCard}<p class="tiny" style="margin:0">${petMode ? _t("Karabaş'ın bekleyeceği yere dokun.") : _t("Barikatı sürükleyerek çiz; dokunursan kalkar.")}</p>
         <div class="row"><span class="hand">Kazık: <b>${sg.budget}</b></span>${sg.pet ? _t`<button class="btn small ${petMode ? "primary" : ""}" data-s="pet">Karabaş'ı yerleştir</button>` : ""}
-        <span style="flex:1"></span><button class="btn primary" data-s="go">${sg.phase === "rest" ? _t("Sonraki dalga") : _t("Savaşı başlat")}</button></div>`;
+        <span style="flex:1"></span>${gece ? _t`<button class="btn small" data-s="birak">Bırak</button>` : ""}<button class="btn primary" data-s="go">${sg.phase === "rest" ? _t("Sonraki dalga") : gece ? _t("Gece başlasın") : _t("Savaşı başlat")}</button></div>`;
       return;
     }
     if (sg.phase === "fight") {
       const sp = siegeSpells(cfg, s, sg); const bow = canShoot(s, sg);
       // zamanlama oyunları açıksa büyü burada da aklından çizilir; düğmeler yalnız dolma süresini gösterir
-      const drawMode = settings().timing && s.knownElements.length > 0;
+      const drawMode = (settings().timing || !!gece) && s.knownElements.length > 0;   // sonsuz gecede büyü hep çizilir
       const armedName = armed ? sp.find(x => x.id === armed)?.name ?? "" : "";
       if (drawMode) {
         panel.innerHTML = _t`<div class="row"><button class="btn small blue" data-s="draw" ${sg.mana >= 3 || cevreAcik(s) ? "" : "disabled"}>Büyü çiz · mana ${Math.floor(sg.mana)}</button>${armed ? _t`<span class="hand">${esc(armedName)}</span><button class="btn small" data-s="disarm">Vazgeç</button>${sg.ag?.baglar.length || bagSec ? _t`<button class="btn small" data-s="coz" style="color:#7A2E1A">Bağı çöz</button>` : ""}` : ""}</div>
@@ -109,7 +115,9 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   panel.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b || b.disabled) return;
     if (b.dataset.s === "pet") { petMode = !petMode; renderPanel(); return; }
-    if (b.dataset.s === "go") { if (sg.phase === "rest") restBetween(s, sg); petMode = false; startWave(sg); sfx("beat"); buzz("medium"); renderPanel(); return; }
+    if (b.dataset.s === "birak" && gece) { sg.hp = 0; sg.phase = "lost"; return; }
+    if (b.dataset.perk && gece) { if (geceSec(cfg, gece.kosu, b.dataset.perk)) { sfx("perfect"); buzz("medium"); } renderPanel(); return; }
+    if (b.dataset.s === "go") { if (gece) geceDalgaBaslat(gece.kosu); else { if (sg.phase === "rest") restBetween(s, sg); startWave(sg); } petMode = false; sfx("beat"); buzz("medium"); renderPanel(); return; }
     if (b.dataset.spell) { arm(armed === b.dataset.spell ? null : b.dataset.spell); sfx("tap"); renderPanel(); }
     if (b.dataset.s === "disarm") { arm(null); sfx("tap"); renderPanel(); }
     if (b.dataset.s === "coz") { if (sg.ag) sg.ag.baglar = []; bagSec = undefined; sfx("tap"); renderPanel(); }
@@ -306,7 +314,7 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   let last = performance.now(); let raf = 0; let cdTick = 0; let ended = false; let frozen = false;   // frozen: büyü çizilirken zaman durur
   const loop = (now: number) => {
     const dt = (now - last) / 1000; last = now;
-    const before = sg.phase; if (!frozen) step(cfg, s, sg, dt);
+    const before = sg.phase; if (!frozen) { if (gece) geceAdim(cfg, gece.kosu, dt); else step(cfg, s, sg, dt); }
     // atılan top kavis çizerek uçar; vuruş motorda top yere inince olur (engine/spellfx.ts ucusSn), görüntü de o an çıkar
     const batch = sg.fx.splice(0);
     for (const f of batch) {
@@ -351,12 +359,18 @@ function openSiegeInner(cfg: Config, s: GameState, def: SiegeDef, seed: number, 
   function finish() {
     kalp(null);
     cancelAnimationFrame(raf); ro.disconnect();
+    if (gece) { el.remove(); sfx("lose"); buzz("long"); gece.bitti(); return; }
     const r = finishSiege(cfg, s, sg); persist(); el.remove();
     sfx(r.won ? "win" : "lose"); if (!r.won) buzz("long");
     onEnd(r.won, r.gains, sg.helpers.map(h => h.id));
   }
   const ro = new ResizeObserver(layout); ro.observe(stage);
   layout(); renderPanel(); raf = requestAnimationFrame(loop);
+}
+
+/** Sonsuz gece (engine/gece.ts): barikat ekranı, kopya kayıtla; koşu bitince bitti() çağrılır. */
+export function openGeceArena(cfg: Config, kosu: GeceKosu, bitti: () => void) {
+  openSiegeInner(cfg, kosu.s, kosu.sg.def, kosu.sg.seed, () => {}, () => {}, [], { kosu, bitti });
 }
 
 /** İlk girişte öğüt, sonra ekran. */
