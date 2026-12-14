@@ -246,6 +246,12 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   /** Yapı: zemini, duvarları (uzaktan yakına), yıkıntısı ve yerindeki malzeme. */
   function yapiCiz(a: Yapi, now: number) {
     const ca = Math.cos(a.aci), sa = Math.sin(a.aci);
+    if (a.tur === "tas") { kagit("yol_tasi", a.x, a.y); return; }
+    const kim = a.kalip ? img("gece_" + a.kalip.resim) : null;
+    if (a.kalip && kim) { const kp = a.kalip, [sx, sy] = [X(a.x - ((kp.x0 + kp.x1) / 2) / kp.s), Y(a.y + (kp.yOn - kp.yArka) / kp.s / 2 - kp.yOn / kp.s)];   // resim: tabanı duvar engeline oturur
+      g.save(); g.shadowColor = "rgba(40,30,20,.3)"; g.shadowOffsetX = k * 0.5; g.shadowOffsetY = k * 0.6; g.shadowBlur = k * 0.8;
+      g.drawImage(kim, sx, sy, kim.naturalWidth / kp.s * k, kim.naturalHeight / kp.s * k); g.restore();
+      ganimetCiz(a, now); return; }
     if (a.tur !== "araba") { g.save(); g.translate(X(a.x), Y(a.y)); g.rotate(a.aci); g.fillStyle = a.tur === "agil" ? "rgba(150,128,86,.35)" : "rgba(120,98,70,.42)";
       g.beginPath(); g.rect(-a.en / 2 * k, -a.boy / 2 * k, a.en * k, a.boy * k); g.fill(); g.restore(); }
     if (a.tur === "harabe") for (let i = 0; i < 7; i++) { const u = ((a.seed * (i + 3)) % 97) / 97 - 0.5, v = ((a.seed * (i + 7)) % 89) / 89 - 0.5;   // yıkıntı taşları
@@ -256,6 +262,10 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if (a.tur === "harabe" && a.seed % 2 === 0) { const u = -a.en / 2 + 3.5, v = a.boy / 2 - 3; kagit("sandik", a.x + ca * u - sa * v, a.y + sa * u + ca * v); }   // arka köşede sandık, çuval
     // duvarlar: uzaktakiler önce (yakındaki önünü örter)
     a.duvarlar.map((d, i) => ({ d, i })).sort((p, q) => (p.d.y1 + p.d.y2) - (q.d.y1 + q.d.y2)).forEach(({ d, i }) => duvarCiz(d, a, a.seed + i));
+    ganimetCiz(a, now);
+  }
+  /** Yapının yerindeki malzeme (alınmadıysa); gündüz hafif parıltıyla. */
+  function ganimetCiz(a: Yapi, now: number) {
     for (const t of a.ganimet) { if (!ganimetVar(r.hz, t)) continue; const x = X(t.x), y = Y(t.y);
       if (gunEvresi(r.t).gunduz) { const p = 0.5 + Math.sin(now / 400 + t.x) * 0.2; g.fillStyle = `rgba(255,236,170,${p * 0.45})`; g.beginPath(); g.ellipse(x, y, k * 4, k * 1.8, 0, 0, 7); g.fill(); }   // gündüz göze çarpsın
       if (t.tur === "odun" && !kagit((a.seed + t.x) % 2 > 1 ? "odun_2" : "odun", t.x, t.y)) { g.lineCap = "round"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) { const lx = x + (j - (2 - i) / 2) * k * 1.4, ly = y - i * k * 1.1;   // istif: uçları görünen kütükler
