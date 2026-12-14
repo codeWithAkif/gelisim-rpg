@@ -1,12 +1,19 @@
 # Sonsuz gece (yan oyun, prototip)
 
-Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp 5–10 dakika oynanan hayatta kalma koşusu.
+Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp birkaç dakika oynanan hayatta kalma koşusu. Barikattan farkı: sen yürürsün, harita sonsuz, sürüler gelir, yolda yerler bulursun.
 
-- **Motor:** `src/engine/gece.ts`, barikat motorunun (`engine/siege.ts`) üstünde. Kural tek yerde kalır: büyü, ok, kazık, köpek barikattaki gibi işler.
-- **Kayıt:** koşu kaydın `structuredClone` kopyasıyla oynanır; ana kayda yalnız `s.gece = { enIyi, enDalga, kosu }` yazılır.
-- **Dalgalar:** `geceDalga(n)`: 3 + 1.3n düşman; kurt → haydut (2) → baltacı (4) → kar kurdu (6) → avcı (9); her 5. dalgada önder (muhafız, 10'dan sonra Akyele). Can çarpanı dalga başına +%7 (`GECE_GUC`). Sıradaki dalga hep hazır durur ki motor "kazandın" demesin.
-- **Güçlenmeler:** dalga bitince uygun olanlardan üçü sunulur (`geceSecenekCek`), biri seçilir (`geceSec`). Kılıç, can, şifa, mana, mana akışı (`sg.manaHiz`), çabuk el (`sg.cdHiz`), rün ustalığı, ok, kazık, çivi, refleks, köpek.
-- **Büyü:** hep rün çizerek (çizerken zaman durur). Hiç element bilmeyen ateşi bilir; her ustalıkta en kolay büyü atılabilir olur.
-- **Puan:** dalga × 100 + av × 10.
-- **Ekran:** `ui/gece-view.ts` (giriş, sonuç), `ui/siege-view.ts` `openGeceArena` (gece kipi: güçlenme kartları, Bırak, karanlık kenar). Deneme kancası `window.__gece`.
-- **Sonra:** kadim yardımcılar, başka haritalar, günlük tohum.
+- **Motor:** `src/engine/gece.ts` (kendi simülasyonu; büyü verisi ve ustalık ana oyundan). **Ekran:** `src/ui/gece-view.ts`. Deneme kancası `window.__gece`.
+- **Kayıt:** koşu kaydın `structuredClone` kopyasıyla oynanır; ana kayda yalnız `s.gece = { enIyi, enSure, kosu }` yazılır.
+- **Başlangıç:** yalnız yay. Ok sınırsız, hep en yakındakine kendiliğinden atılır (yürürken de). Kılıç, büyü ve köpek haritada bulunur.
+- **Yürümek:** arenada parmağı sürükle (sanal çubuk). Kamera kahramanı izler; çevre 40 birimlik karelere tohumla serpilir.
+- **Sürü:** zamanla sıklaşır (`geceSuru`): kurt → haydut (40 sn) → baltacı (90) → kar kurdu (150) → avcı (220); yarım dakikada bir seçme, 150/300/450/600. saniyede önder. Can ana oyundakinin %45'iyle başlar, zamanla (karesel) artar; ısırık %60.
+- **Kor ve seviye:** düşenin koru çekilir (16 birim); kor dolunca oyun durur, üç güçlenmeden biri seçilir (`PERKLER`, her biri 2–3 kademe). Büyü, kılıç, köpek güçlenmeleri ancak onlar bulununca gelir.
+- **Yerler** (`yerKoy`, yürüdüğün yöne, ekranın dışında; ekran kenarında ok gösterir):
+  - **Rün taşı:** bir rün yuvası açar (en çok 3). Rün çizince büyü yuvaya oturur ve dolduğu her an en kalabalık yere atılır. Çizerken zaman yavaşlar (`CIZIM_ZAMAN`), durmaz. Gece sahnesinde deney bedeli yok.
+  - **Kule:** üstündeyken ısırılmazsın, kule sarsılır ve yıkılır; kuledeyken bir ok fazla, menzil uzun, kor iki kat. Çıkınca kuşatma gelir.
+  - **Kazıklı barikat:** 12 parçalı halka, iki gedik. Dışarıdan gelen kazığa takılır, can kaybeder, kazığı kemirir; gedikten girer.
+  - **Yolcular:** 2–3 kişi; bir dakika korursan bir kuleye girerler, oradan ara ara ok atarlar (okçu kulesi).
+  - **Karabaş** (kayıttaki evcilin adı): yarım dakika korursan peşine takılır, yaklaşanı ısırır.
+  - **Terk edilmiş kervan:** kılıç (yakın dövüş).
+- **Puan:** saniye + av × 5.
+- **Sonra:** kâğıt kesik diorama görünüşü (Gemini katmanları), kadim yardımcılar, günlük tohum, geceler arası kalıcı ilerleme.

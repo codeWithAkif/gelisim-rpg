@@ -1104,12 +1104,15 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .zayif-liste .zayif-ok { color: var(--green, #3D6B35); }
 .zayif-liste .zayif-hazir { color: var(--blue); }
 
-/* Sonsuz gece: dalga arası üç güçlenme (ui/siege-view.ts, engine/gece.ts) */
+/* Sonsuz gece (ui/gece-view.ts, engine/gece.ts): güçlenme kartları, rün yuvaları, kor çubuğu */
 .gece-perkler { display: grid; grid-template-columns: 1fr; gap: 6px; }
 .gece-perk { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 10px; white-space: normal; }
 .gece-perk b { font-size: 1.15em; }
 .gece-perk small { color: var(--ink-soft); }
-/* gece: ortada ateşin ışığı, kenarlar karanlık (çizim tuvalin üstünde, dokunmayı engellemez) */
-.siege.gece-arena .siege-stage { position: relative; }
-.siege.gece-arena .siege-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse at 50% 50%, rgba(255,190,110,.10) 0%, rgba(30,34,60,0) 22%, rgba(22,26,48,.42) 62%, rgba(14,16,32,.62) 100%); }
+.gece-yuvalar { display: flex; gap: 6px; }
+.gece-yuvalar .gece-yuva { flex: 1; min-width: 0; }
+.gece-yuva.bos { opacity: .55; border-style: dashed; }
+.gece-ciz { flex: 1; font-size: 1.25em; }
+.gece-oyun .siege-stage { touch-action: none; }
+.gece-kor { margin-top: 4px; height: 6px; }
+.gece-kor .gf { background: #D9822B; }

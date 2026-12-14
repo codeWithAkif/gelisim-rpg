@@ -56,7 +56,6 @@ export type SiegeFx =
 
 export interface Siege {
   kadim?: boolean;                                 // ahdin son savaşında karşı taraf yetişti
-  manaHiz?: number; cdHiz?: number;                // Sonsuz gece güçlenmeleri (engine/gece.ts): mana dolumu, büyü dolumu çarpanı
   kadimEvre?: KadimEvre; kadimT?: number;          // son savaşın akışı (engine/kadim-yardim.ts): evrenin başladığı an
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
@@ -360,9 +359,9 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   if (sg.inis) sg.inis = sg.inis.filter(e => e.t > 0);
   // doğanlar
   while (sg.queue.length && sg.queue[0].at <= sg.time) { const q = sg.queue.shift()!; spawn(sg, q.def, q.side, rng); if (q.grup) sg.foes[sg.foes.length - 1].grup = q.grup; }
-  for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt * (sg.cdHiz ?? 1));
+  for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt);
   sg.bowCd = Math.max(0, sg.bowCd - dt); sg.meleeCd = Math.max(0, sg.meleeCd - dt);
-  sg.mana = Math.min(sg.maxMana, sg.mana + dt * 0.35 * (sg.manaHiz ?? 1));
+  sg.mana = Math.min(sg.maxMana, sg.mana + dt * 0.35);
   // oklar
   for (const a of sg.arrows) {
     const nx = a.x + a.vx * dt, ny = a.y + a.vy * dt; a.life -= dt;
