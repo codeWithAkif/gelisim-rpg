@@ -7124,5 +7124,6 @@
 "Şafak söktü. Sürü çekiliyor; nefeslen.": "Dawn breaks. The pack draws back; catch your breath.",
 "Güneş battı. {0}. gece başlıyor!": "The sun has set. Night {0} begins!",
 "{0} · gündüz, {1} sn · {2} av": "{0} · day, {1} s · {2} kills",
-"{0} · {1}. gece · {2} av · {3}. seviye": "{0} · night {1} · {2} kills · level {3}"
+"{0} · {1}. gece · {2} av · {3}. seviye": "{0} · night {1} · {2} kills · level {3}",
+"Çevreden çektin: mana gitmedi, büyü iki kat vurdu.": "You drew from the land: no mana spent, the spell hit twice as hard."
 }

@@ -10,7 +10,9 @@ import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
 import { ENEMIES } from "../content/world";
 import { castDrawPrompt } from "./gesture-view";
-import { cevreNesnesi } from "./bag-ciz";
+import { cevreNesnesi, cekisCiz, dugumHalkasi, kiragi, CEKIS_MS } from "./bag-ciz";
+import { parsel as cevreParsel, yakinKaynaklar, BAG_CINS, BAG_YAKIN, PARSEL } from "../engine/gece-cevre";
+import { bagSiniri, CINS } from "../engine/bag";
 import { quad, drawQuad, walkFrame, gait } from "./anim";
 import { chainFx, drawBolt, drawImpact, impact, type BoltFx, type Impact, type Pt } from "./lightning";
 import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
@@ -19,7 +21,6 @@ import { artUrl } from "./art";
 import { esc } from "./sketch";
 import { kazikCiz } from "./kazik-ciz";
 import { sfx, buzz, buyuSesi, kalp, howl, sceneAmbience } from "./feel";
-import { Rng } from "../engine/rng";
 import { GECE_GORSEL } from "../content/gece-gorsel";
 import { karanlik, ayAcik, KAR_SN, type Isik, isikDuzeyi } from "../engine/gece-isik";
 
@@ -77,13 +78,11 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   let kx = r.x, ky = r.y;
   const X = (x: number) => W / 2 + (x - kx) * k, Y = (y: number) => H / 2 + (y - ky) * k;
   // çevre süsü: harita sonsuz, 40 birimlik karelere tohumla serpilir (aynı kare hep aynı görünür)
-  const PARSEL = 40; const parseller = new Map<string, { cins: string; x: number; y: number }[]>();
-  const parsel = (i: number, j: number) => { const key = i + "," + j; let p = parseller.get(key);
-    if (!p) { const rng = new Rng(r.seed ^ (i * 73856093) ^ (j * 19349663)); p = Array.from({ length: rng.int(1, 4) }, () => ({ cins: rng.pick(["agac", "agac", "ot", "cali", "kaya", "su"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL })).filter(o => Math.hypot(o.x, o.y) > 14);
-      // yerdeki lekeler (çimen öbeği, toprak, yaprak): görseli varsa nesnelerin altına
-      if (rng.next() < 0.55) p.unshift({ cins: rng.pick(["leke_cimen", "leke_cimen", "leke_toprak", "leke_yaprak"]), x: i * PARSEL + rng.next() * PARSEL, y: j * PARSEL + rng.next() * PARSEL });
-      parseller.set(key, p); }
-    return p; };
+  const parsel = (i: number, j: number) => cevreParsel(r.seed, i, j);   // motorla aynı serpiştirme (bağ bu nesnelere kurulur)
+  // çevre bağı: güç çekişi (dünya biriminde tutulur, her karede ekrana çevrilir)
+  const cekisler: { yol: [number, number][]; t0: number; ates: boolean }[] = [];
+  /** Bağdan çıkmış nesnenin görünüşü: donan ağaç solar ve kırağı tutar, kuruyan sararır, yanan kararır, tükenen kaynak solar. */
+  const IZ_FILTRE: Record<string, string> = { don: "saturate(.25) brightness(1.25) hue-rotate(150deg)", kurur: "sepia(1) saturate(.7) brightness(.72)", tutus: "brightness(.32) sepia(.4)", tukendi: "grayscale(.85) brightness(.85)" };
 
   /* ---------- dokunma: sanal çubuk ---------- */
   let cubuk: { id: number; x: number; y: number; cx: number; cy: number } | null = null;
@@ -278,7 +277,9 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       // rüzgârda hafifçe sallanır; yanından kurt geçerse çalı, ağaç daha çok kıpırdar
       const bitki = o.cins === "agac" || o.cins === "cali" || o.cins === "ot";
       const sal = bitki ? Math.sin(now / 1300 + o.x * 0.7) * 0.018 * ruzgar + (r.dusman.some(f => Math.abs(f.x - o.x) < 5 && Math.abs(f.y - o.y) < 4) ? Math.sin(now / 70 + o.x) * 0.06 : 0) : 0;
-      if (!kagit(CEVRE[o.cins] ?? "", o.x, o.y, o.x % 2 > 1, "none", 1, o.cins === "ot" ? 0.55 : 1, sal)) cevreNesnesi(g, o.cins === "cali" ? "ot" : o.cins, X(o.x), Y(o.y), k, false, false); }
+      const iz = r.iz[o.id];
+      if (!kagit(CEVRE[o.cins] ?? "", o.x, o.y, o.x % 2 > 1, iz ? IZ_FILTRE[iz] : "none", 1, o.cins === "ot" ? 0.55 : 1, iz ? 0 : sal)) cevreNesnesi(g, o.cins === "cali" ? "ot" : o.cins, X(o.x), Y(o.y), k, iz === "don", iz === "tukendi", iz === "kurur" || iz === "tutus");
+      if (iz === "don") kiragi(g, X(o.x), Y(o.y) - k * (o.cins === "agac" ? 6 : 1), k * 4); }
     // yerler: barikat halkası, kule, bekleyen yolcu
     for (const b of r.yerler) {
       if (b.tur === "barikat") { const n = b.parca.length;
@@ -360,6 +361,11 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     // duvar çizilirken parmağın yolu (karanlığın üstünde)
     if (duvarYol && duvarYol.pts.length > 1) { g.strokeStyle = "rgba(255,150,60,.95)"; g.lineWidth = k * 1.2; g.lineCap = "round"; g.setLineDash([k * 2, k * 1.5]); g.beginPath();
       duvarYol.pts.forEach((p, i) => i ? g.lineTo(X(p[0]), Y(p[1])) : g.moveTo(X(p[0]), Y(p[1]))); g.stroke(); g.setLineDash([]); }
+    // bağ: büyü seçiliyken dibindeki kaynak halkalanır (büyü ondan çekecek); çekiş zincirden akar
+    if (secili !== null && bagSiniri(r.s) > 0) { const o = yakinKaynaklar(r.seed, r.x, r.y, BAG_YAKIN).find(q => !r.iz[q.id]);
+      if (o) dugumHalkasi(g, X(o.x), Y(o.y), k * 4.5, CINS[BAG_CINS[o.cins]].tur, now, true); }
+    for (let i = cekisler.length - 1; i >= 0; i--) if (now - cekisler[i].t0 > CEKIS_MS * 1.6) cekisler.splice(i, 1);
+    cekisCiz(g, cekisler.map(e => ({ ...e, yol: e.yol.map(([x, y]) => [X(x), Y(y) - k * 4] as [number, number]) })), now, Math.max(1, k / 3));
     if (flash > 0) { g.fillStyle = `rgba(160,20,20,${flash * 0.25})`; g.fillRect(0, 0, W, H); }
     // en yakın bekleyen yere ok: ekranın kenarında
     const hedef = r.yerler.filter(b => b.durum === "bekliyor").sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y))[0];
@@ -394,6 +400,8 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (f.k === "yara") { flash = 1; shake = 6; sfx("hurt"); buzz("light"); }
       if (f.k === "olum" && now - sesT > 90) { sesT = now; sfx("thunk"); }
       if (f.k === "kor") sfx("coin");
+      if (f.k === "bag") { cekisler.push({ yol: f.yol, t0: now, ates: f.yon === "ice" }); sfx("perfect"); buzz("medium");
+        say(f.ilk ? _t("Çevreden çektin: mana gitmedi, büyü iki kat vurdu.") : f.metin, f.yon === "ice" ? "#9E3423" : "#2E6486", f.ilk); }
       if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); }
         else { say(_t`Güneş battı. ${f.gece}. gece başlıyor!`, "#7A2E1A"); sfx("hurt"); howl(); buzz("heavy"); } }
       if (f.k === "seviye") { say(_t`${f.n}. seviye!`, C("--green")); sfx("perfect"); buzz("heavy"); }

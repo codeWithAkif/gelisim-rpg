@@ -16,6 +16,8 @@ import { buyuGuc, yetenekVar } from "./buyugelisim";
 import { wallLength } from "./roomobj";
 import { Rng } from "./rng";
 import { ENEMIES } from "../content/world";
+import { bagSiniri, bedelOde, yeniAg, CEVRE_GUC, CINS, type BagAg, type Bedel, type Dugum, type Etki } from "./bag";
+import { bagKaynaklari, BAG_CINS } from "./gece-cevre";
 
 /** Harita sonsuz; kamp ateşi başlangıçta (0,0). Ekran kahramanı izler. */
 export const OYUNCU_R = 3, KOR_R = 16, DUSMAN_TAVAN = 45;
@@ -69,6 +71,7 @@ export type GeceFx =
   | { k: "atis"; x: number; y: number }
   | { k: "kilic"; x: number; y: number; r: number } | { k: "olum"; x: number; y: number } | { k: "yara"; dmg: number }
   | { k: "seviye"; n: number } | { k: "gun"; gunduz: boolean; gece: number } | { k: "onder"; ad: string } | { k: "kor" }
+  | { k: "bag"; yol: [number, number][]; yon: "ice" | "disari"; metin: string; ilk: boolean }
   | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "kopek_geldi" | "sahin_geldi"; ad?: string; n?: number; x: number; y: number };
 
 export interface GeceKosu {
@@ -85,6 +88,7 @@ export interface GeceKosu {
   kilic: boolean; kopekAd: string; sahinAd: string;   // kılıç bulundu mu; hayvanların adı (kayıttaki evcil o türdense onun adı)
   kor: number; seviye: number; oldurme: number; dogum: number; onderNo: number; nextId: number;
   perk: Record<string, number>; secenek: string[];
+  ag: BagAg; iz: Record<string, Etki | "tukendi">;   // çevre bağı: büyük kaynakların yorgunluğu; kurumuş, donmuş, yanmış ya da tükenmiş nesneler
   fx: GeceFx[];
 }
 
@@ -129,7 +133,7 @@ export function geceBaslat(cfg: Config, kayit: GameState, seed: number): GeceKos
   const mh = maxHp(cfg, s), mm = Math.max(30, maxMana(cfg, s));
   return { s, seed, t: 0, faz: "oyun", x: 0, y: 0, yon: [0, 0], hp: mh, maxHp: mh, mana: mm, maxMana: mm, zirh: totalArmor(s),
     kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], dostlar: [], seritler: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.id === "kopek" ? s.pet.name : _t("Karabaş"), sahinAd: s.pet?.id === "sahin" ? s.pet.name : "Ayaz", // dil:yok (ad)
-    kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], fx: [] };
+    kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], ag: yeniAg(), iz: {}, fx: [] };
 }
 /** Seviye atlamak için gereken kor. */
 export const korGerek = (seviye: number) => 3 + seviye * 2 + Math.floor(seviye * seviye / 4);
@@ -191,6 +195,23 @@ export const BUYU_MENZIL = 55;
 export const yuvaAlan = (r: GeceKosu, y: GeceYuva) => y.r * (1 + lv(r, "genis_run") * 0.25);
 /** Büyü atılabilir mi: yuva dolmuş ve mana yetiyor. */
 export const yuvaHazir = (r: GeceKosu, y: GeceYuva) => y.kalan <= 0 && r.mana >= y.mana;
+/** Çevre bağı (engine/bag.ts kuralı, yerleşim gece-cevre.ts): büyü bir kaynağın dibinde atılırsa güç ondan gelir,
+ *  arkasında hizada ikinci bir kaynak varsa bedeli o öder. Bağlı büyü mana harcamaz, CEVRE_GUC kat vurur.
+ *  Kurumuş, donmuş, yanmış canlı ve tükenmiş kaynak bir daha bağlanmaz. Buz ısıyı verir: bedeli ödeyen ağaç tutuşur, meşale olur. */
+export function geceBag(r: GeceKosu, tx: number, ty: number, tur: string): Bedel | null {
+  const sec = bagKaynaklari(r.seed, r.x, r.y, tx, ty, Math.min(2, bagSiniri(r.s)), id => !!r.iz[id]); if (!sec.length) return null;
+  const dg: Dugum[] = [{ id: "ben", cins: "ben", x: r.x, y: r.y }, ...sec.map(o => ({ id: o.id, cins: BAG_CINS[o.cins], x: o.x, y: o.y }))];
+  const ids = dg.map(d => d.id);   // ben, birinci, ikinci
+  const buz = tur === "buz";
+  r.ag.baglar = ids.slice(1).map((id, i) => buz ? { a: ids[i], b: id } : { a: id, b: ids[i] });
+  const ilk = !r.s.story?.flags.cevre_ilk;
+  const bd = bedelOde(r.s, r.ag, dg, tur); r.ag.baglar = []; if (!bd) return null;
+  const d = bd.dugum, canli = CINS[d.cins].tur === "canli";
+  if (canli) r.iz[d.id] = bd.etki; else if (bd.tukendi) r.iz[d.id] = "tukendi";
+  if (canli && bd.etki === "tutus") r.alanlar.push({ x: d.x, y: d.y, r: 7, t: 9, tur: "ates", dps: 8 + r.t / 25 });   // tutuşan ağaç: meşale
+  r.fx.push({ k: "bag", yol: bd.yol.map(q => [q.x, q.y] as [number, number]), yon: bd.yon, metin: bd.metin, ilk });
+  return bd;
+}
 /** Seçilen yuvadaki büyüyü haritada işaretlenen yere at: kahramandan çıkar, menzil kadar gider, uçup düşer.
  *  Şimşek ve zincir elden çakar (hedefe en yakın düşmandan atlar). */
 export function geceBuyuAt(r: GeceKosu, i: number, tx: number, ty: number): boolean {
@@ -201,8 +222,9 @@ export function geceBuyuAt(r: GeceKosu, i: number, tx: number, ty: number): bool
     const nx = -dy / (L || 1), ny = dx / (L || 1), h = y.duvar / 2;
     return geceDuvarAt(r, i, [[x - nx * h, yy - ny * h], [x + nx * h, yy + ny * h]]);
   }
-  r.mana -= y.mana; y.kalan = y.cd;
-  firlat(r, y, x, yy, 1);
+  const bag = geceBag(r, x, yy, y.tur);
+  if (!bag) r.mana -= y.mana; y.kalan = y.cd;
+  firlat(r, y, x, yy, bag ? CEVRE_GUC : 1);
   if (lv(r, "yanki")) r.yanki.push({ t: 0.5, y, x, yy });
   return true;
 }
@@ -215,8 +237,9 @@ export function geceDuvarAt(r: GeceKosu, i: number, pts: WPt[]): boolean {
   if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return false;
   const kind: GeceSerit["kind"] = SPELL_FX[y.id]?.ignite || y.tur === "ates" ? "ates" : y.tur === "buz" ? "buz" : "yavas";
   const dur = 7 * (yetenekVar(r.s, y.id, "kalici") ? KALICI_CARPAN : 1) * (kind === "ates" && lv(r, "yanan_iz") ? 1 + lv(r, "yanan_iz") * 0.3 : 1);
-  r.mana -= y.mana; y.kalan = y.cd;
-  for (const [ax, ay, bx, by] of segs) { r.seritler.push({ id: r.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, dmg: y.dmg, hit: [] });
+  const ort = pts[Math.floor(pts.length / 2)], bag = geceBag(r, ort[0], ort[1], y.tur);
+  if (!bag) r.mana -= y.mana; y.kalan = y.cd;
+  for (const [ax, ay, bx, by] of segs) { r.seritler.push({ id: r.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, dmg: y.dmg * (bag ? CEVRE_GUC : 1), hit: [] });
     r.fx.push({ k: "buyu", id: y.id, tur: y.tur, x: (ax + bx) / 2, y: (ay + by) / 2, r: 0 }); }
   return true;
 }
