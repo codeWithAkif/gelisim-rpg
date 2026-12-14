@@ -1,5 +1,6 @@
-// Sonsuz gece: gündüz hazırlığı. Şafakta çevreye odun yığını, kazık demeti, barut fıçısı ve bir kurt yatağı düşer.
-// Üstünden geçince toplarsın (taşıma), sonra:
+// Sonsuz gece: gündüz hazırlığı. Malzeme yerinde durur (gece-yer.ts): harabede barut fıçısı, barakada ve kırık arabada odun,
+// ağılda ve barakada kazık. Alınan şafakta yeniden olur. Şafakta ayrıca uzakta bir kurt yatağı belirir.
+// Yanından geçince toplarsın (taşıma), sonra:
 //  · Ocak kur (3 odun): gece yanar, ışık verir; kurt ateşin halkasına giremez (önder ve haydut girer, haydut ateşi tekmeleyip söndürür).
 //    Yakıt yalnız gece yanar; yanından geçerken elindeki odunu kendiliğinden atarsın.
 //  · Kazık çak: duvar gibi haritaya çizilir (barikatla aynı wallParcalari ve kazık çizimi); kurt geçemez, kazığı kemirir, kazık can alır.
@@ -11,22 +12,24 @@ import { _t } from "../i18n";
 import { Rng } from "./rng";
 import { reaction, type Cause } from "./roomobj";
 import { wallParcalari, type WPt } from "./spellfx";
+import { yapilar, yapiUstunde, type Ganimet, type GanimetTur } from "./gece-yer";
 import { vur, type GeceKosu, type GeceDusman } from "./gece";
 
-export type ToplanirTur = "odun" | "kazik" | "fici";
-export interface GeceToplanir { id: number; tur: ToplanirTur; x: number; y: number }
+export type ToplanirTur = GanimetTur;
 export interface GeceOcak { id: number; x: number; y: number; yakit: number }
 export interface GeceKazik { id: number; x1: number; y1: number; x2: number; y2: number; hp: number; max: number }
 export interface GeceFici { id: number; x: number; y: number }
 export interface GeceYatak { x: number; y: number; yandi: boolean }
 export interface Hazirlik {
   tasima: Record<ToplanirTur, number>;
-  toplanir: GeceToplanir[]; ocaklar: GeceOcak[]; kaziklar: GeceKazik[]; ficilar: GeceFici[];
+  /** Alınan ganimet: kimlik → hangi günde alındı (o şafağa dek yok). */
+  alinan: Record<string, number>; gun: number;
+  ocaklar: GeceOcak[]; kaziklar: GeceKazik[]; ficilar: GeceFici[];
   yatak: GeceYatak | null;
   /** Bu gece sürünün yoğunluğu (yatak yakıldıysa < 1). */
   suruCarpan: number;
 }
-export const yeniHazirlik = (): Hazirlik => ({ tasima: { odun: 0, kazik: 0, fici: 0 }, toplanir: [], ocaklar: [], kaziklar: [], ficilar: [], yatak: null, suruCarpan: 1 });
+export const yeniHazirlik = (): Hazirlik => ({ tasima: { odun: 0, kazik: 0, fici: 0 }, alinan: {}, gun: 0, ocaklar: [], kaziklar: [], ficilar: [], yatak: null, suruCarpan: 1 });
 
 /** Bir yığında kaç tane; taşıma sınırı. */
 export const YIGIN: Record<ToplanirTur, number> = { odun: 2, kazik: 3, fici: 1 };
@@ -34,15 +37,13 @@ export const TASIMA_EN: Record<ToplanirTur, number> = { odun: 12, kazik: 12, fic
 export const TOPLA_R = 6, OCAK_ODUN = 3, OCAK_R = 16, OCAK_YAKIT = 35, OCAK_EN = 70, ODUN_YAKIT = 12, OCAK_ARA = 12;
 export const KAZIK_BOY = 3, KAZIK_CAN = 6, FICI_R = 13, YATAK_R = 6, YATAK_SURU = 0.55;
 
-/** Şafak: hazırlık malzemesi ve kurt yatağı serpilir. */
+/** Ganimet yerinde mi (bugün alınmadı)? */
+export const ganimetVar = (h: Hazirlik, g: Ganimet) => h.alinan[g.id] === undefined || h.alinan[g.id] < h.gun;
+/** Şafak: alınan malzeme yerine gelir; uzakta, yoldan ve yapıdan uzak bir kurt yatağı belirir. */
 export function safakSerp(r: GeceKosu, rng: Rng) {
-  const h = r.hz; h.suruCarpan = 1;
-  const koy = (tur: ToplanirTur, en: number, boy: number) => { const a = rng.next() * Math.PI * 2, d = en + rng.next() * (boy - en); h.toplanir.push({ id: r.nextId++, tur, x: r.x + Math.cos(a) * d, y: r.y + Math.sin(a) * d }); };
-  for (let i = 0; i < 4; i++) koy("odun", 18, 60);
-  for (let i = 0; i < 2; i++) koy("kazik", 20, 60);
-  koy("fici", 25, 60);
-  h.toplanir = h.toplanir.slice(-16);
-  const a = rng.next() * Math.PI * 2, d = 65 + rng.next() * 20; h.yatak = { x: r.x + Math.cos(a) * d, y: r.y + Math.sin(a) * d, yandi: false };
+  const h = r.hz; h.suruCarpan = 1; h.gun++;
+  for (let i = 0; i < 12; i++) { const a = rng.next() * Math.PI * 2, d = 65 + rng.next() * 20, x = r.x + Math.cos(a) * d, y = r.y + Math.sin(a) * d;
+    if (!yapiUstunde(r.seed, x, y) || i === 11) { h.yatak = { x, y, yandi: false }; break; } }
 }
 /** Alacakaranlık: yakılmamış yatak gizlenir; yakıldıysa bu gece sürü seyrek. */
 export function geceInerken(r: GeceKosu) { const h = r.hz; h.suruCarpan = h.yatak?.yandi ? YATAK_SURU : 1; h.yatak = null; }
@@ -50,10 +51,10 @@ export function geceInerken(r: GeceKosu) { const h = r.hz; h.suruCarpan = h.yata
 /** Her adım: toplama, ocak yakıtı ve besleme, yatak yakma, ateşin fıçıları patlatması. */
 export function hazirlikAdim(r: GeceKosu, dt: number, gunduz: boolean) {
   const h = r.hz;
-  for (const t of h.toplanir) if (Math.hypot(t.x - r.x, t.y - r.y) < TOPLA_R && h.tasima[t.tur] < TASIMA_EN[t.tur]) {
-    h.tasima[t.tur] = Math.min(TASIMA_EN[t.tur], h.tasima[t.tur] + YIGIN[t.tur]); (t as { alindi?: boolean }).alindi = true;
-    r.fx.push({ k: "hz", ne: "topla", tur: t.tur, x: t.x, y: t.y }); }
-  h.toplanir = h.toplanir.filter(t => !(t as { alindi?: boolean }).alindi);
+  for (const a of yapilar(r.seed, r.x, r.y, TOPLA_R)) for (const t of a.ganimet)
+    if (ganimetVar(h, t) && Math.hypot(t.x - r.x, t.y - r.y) < TOPLA_R && h.tasima[t.tur] < TASIMA_EN[t.tur]) {
+      h.tasima[t.tur] = Math.min(TASIMA_EN[t.tur], h.tasima[t.tur] + YIGIN[t.tur]); h.alinan[t.id] = h.gun;
+      r.fx.push({ k: "hz", ne: "topla", tur: t.tur, x: t.x, y: t.y }); }
   for (const o of h.ocaklar) {
     if (!gunduz && o.yakit > 0) o.yakit = Math.max(0, o.yakit - dt);
     for (const f of r.dusman) if (f.insan && f.hp > 0 && Math.hypot(f.x - o.x, f.y - o.y) < 4) o.yakit = Math.max(0, o.yakit - 6 * dt);   // haydut ateşi dağıtır

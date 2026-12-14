@@ -62,3 +62,17 @@ Top-right: a patch of bare brown earth and mud with small pebbles and a few fain
 Bottom-left: a patch of fallen autumn leaves and pine needles over dark soil, rust and ochre tones.
 Bottom-right: a patch of scorched burnt ground, black and dark brown ash in the middle fading to singed brown grass at the edges, a few dim glowing orange embers.
 ```
+
+## Grup 11: yoldaki malzeme (kırık araba, istif odun, kazık demeti, barut fıçısı)
+
+Oyunda: `gece_araba`, `gece_odun`, `gece_kazik_demet`, `gece_fici`. Araba yolun üstünde durur, odun barakanın ve arabanın
+yanında, kazık ağılda, fıçı yıkık taş evin içinde. Gelene dek kodla çizilir.
+
+```
+A 2x2 grid of four separate objects on a plain pure white background, each object alone and centered in its own cell with clear white space between cells, no borders, no text, no ground shadows, no people, no animals. Every object is seen from a high three-quarter angle (looking down about 45 degrees) so both its top and its front are visible, like a cut-out paper piece for a tabletop diorama. Style: hand-drawn ink line art with light watercolor wash, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands, storybook illustration, neutral daylight.
+Top-left: a broken two-wheeled wooden ox cart abandoned on a dirt road, one wheel snapped off and lying flat beside it so the cart bed tilts down to that side, the two long shafts resting on the ground, split firewood logs and a few planks spilling out of the bed, much wider than tall.
+Top-right: a neat stacked pile of split firewood logs, round cut ends facing the viewer, bound with a rope, about as wide as tall.
+Bottom-left: a bundle of five or six sharpened wooden stakes tied together with rope, lying on the ground at a slight angle, pale fresh points, wider than tall.
+Bottom-right: a single small dark oak powder keg with two rusty iron hoops and a faded red cross painted on its side, a short fuse on top, standing upright.
+```
+

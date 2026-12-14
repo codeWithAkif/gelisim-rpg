@@ -1,5 +1,5 @@
 // Sonsuz gece görselleri: kâğıt kesik diorama. Dosya adı `gece_<kimlik>.webp`; gelmeyen görselde sahne eski kod çizimine döner.
-// İstemler docs/gorsel-istekleri-gece.md, bölme tools/gorsel-bol.py (grup 7–10). Ölçü dünya biriminde (kahraman ≈ 14 boy).
+// İstemler docs/gorsel-istekleri-gece.md, bölme tools/gorsel-bol.py (grup 7–11). Ölçü dünya biriminde (kahraman ≈ 14 boy).
 export interface GeceGorsel { id: string; boy?: number; en?: number }
 export const GECE_GORSEL: Record<string, GeceGorsel> = {
   // grup 7: çevre
@@ -10,4 +10,6 @@ export const GECE_GORSEL: Record<string, GeceGorsel> = {
   yolcu_1: { id: "yolcu_1", boy: 14 }, yolcu_2: { id: "yolcu_2", boy: 14 }, yolcu_3: { id: "yolcu_3", boy: 13.5 }, yolcu_4: { id: "yolcu_4", boy: 14 },
   // grup 10: yerdeki lekeler (üstten bakış) ve yanık toprak
   leke_cimen: { id: "leke_cimen", en: 22 }, leke_toprak: { id: "leke_toprak", en: 20 }, leke_yaprak: { id: "leke_yaprak", en: 18 }, yanik: { id: "yanik", en: 20 },
+  // grup 11: yoldaki malzeme (gelene dek kod çizimi: gece-view arabaCiz, istif odun, kazık, fıçı)
+  araba: { id: "araba", en: 17 }, odun: { id: "odun", en: 7 }, kazik_demet: { id: "kazik_demet", en: 8 }, fici: { id: "fici", boy: 5 },
 };
