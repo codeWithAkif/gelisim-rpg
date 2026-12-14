@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, type GeceKosu, type YerTur } from "../src/engine/gece";
+import { geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
 
 const kurt = (x: number, y: number, id = 300) => ({ id, def: "kurt", x, y, hp: 999, max: 999, hiz: 0, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 9, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
 const kos = (r: GeceKosu, sn: number, dur = true) => { for (let t = 0; t < sn && r.faz !== "bitti"; t += 0.05) { if (r.faz === "secim") { if (!dur) return; geceSec(r, r.secenek[0]); } geceAdim(r, 0.05); } };
@@ -107,7 +107,7 @@ describe("Sonsuz gece", () => {
 });
 
 describe("Sonsuz gece: yoldaki yerler", () => {
-  const yeniYer = (r: GeceKosu, tur: YerTur) => { r.yerT = 0; r.yerNo = ({ run: 0, kule: 1, kopek: 2, yolcu: 3, kilic: 4, barikat: 5 })[tur]; r.dogum = 99; geceAdim(r, 0.01); return r.yerler[r.yerler.length - 1]; };
+  const yeniYer = (r: GeceKosu, tur: YerTur) => { r.yerT = 0; r.yerNo = ({ run: 0, kule: 1, kopek: 2, yolcu: 3, kilic: 4, sahin: 5, barikat: 6 } as Record<YerTur, number>)[tur]; r.dogum = 99; geceAdim(r, 0.01); return r.yerler[r.yerler.length - 1]; };
   it("harita sonsuz: yürüdükçe yeni yerler çıkar, eskiler geride kalır", () => {
     const r = geceBaslat(cfg, newGame(cfg, 11), 1); r.hp = r.maxHp = 1e9; r.yon = [1, 0];
     for (let i = 0; i < 20 * 120; i++) { if (r.faz === "secim") geceSec(r, r.secenek[0]); geceAdim(r, 0.05); }
@@ -148,21 +148,34 @@ describe("Sonsuz gece: yoldaki yerler", () => {
     const kv = yeniYer(r, "kilic"); expect(kv.tur).toBe("kilic"); r.x = kv.x; r.y = kv.y; geceAdim(r, 0.05); expect(r.kilic).toBe(true);
     expect(yeniYer(r, "kilic").tur).not.toBe("kilic");
   });
-  it("Karabaş: yarım dakika korunursa peşine takılır", () => {
-    const r = geceBaslat(cfg, newGame(cfg, 18), 8); const b = yeniYer(r, "kopek"); expect(b.tur).toBe("kopek");
-    r.x = b.x; r.y = b.y; r.hp = r.maxHp = 1e9; geceAdim(r, 0.05); expect(b.durum).toBe("aktif");
-    r.dusman = []; r.dogum = 1e9; b.dogT = 1e9; for (let t = 0; t < KOPEK_SN + 1; t += 0.05) geceAdim(r, 0.05);
-    expect(r.kopekler).toHaveLength(1); expect(yeniYer(r, "kopek").tur).not.toBe("kopek");
-  });
-  it("yolcular: bir dakika korunursa kuleye girer ve oradan ok atar; ölürlerse kaybolur", () => {
+  it("korumak yanında beklemektir: halkanın dışındayken sayaç durur", () => {
     const r = geceBaslat(cfg, newGame(cfg, 14), 4); const b = yeniYer(r, "yolcu"); expect(b.kisi!.length).toBeGreaterThanOrEqual(2);
     r.x = b.x; r.y = b.y; r.hp = r.maxHp = 1e9; geceAdim(r, 0.05); expect(b.durum).toBe("aktif");
-    r.dusman = []; r.dogum = 1e9; b.dogT = 1e9;
-    for (let t = 0; t < YOLCU_SN + 1; t += 0.05) geceAdim(r, 0.05);
+    r.dusman = []; r.dogum = 1e9; b.dogT = 1e9; const s0 = b.sure!;
+    r.x = b.x + KORUMA_R + 5; for (let i = 0; i < 40; i++) { r.x = b.x + KORUMA_R + 5; r.y = b.y; geceAdim(r, 0.05); } expect(b.sure).toBeCloseTo(s0, 5);
+    r.x = b.x; r.y = b.y; for (let t = 0; t < YOLCU_SN + 1; t += 0.05) { r.dusman = []; geceAdim(r, 0.05); }
     expect(b.tur).toBe("kule"); expect(b.okcu).toBe(b.kisi!.length);
     r.dusman = [kurt(b.x + 30, b.y)]; for (let i = 0; i < 60; i++) geceAdim(r, 0.05);
     expect(r.dusman[0].hp).toBeLessThan(999);
-    const r2 = geceBaslat(cfg, newGame(cfg, 15), 5); const b2 = yeniYer(r2, "yolcu"); r2.x = b2.x; r2.y = b2.y; geceAdim(r2, 0.05);
-    b2.kisi!.forEach(k => k.hp = 0); geceAdim(r2, 0.05); expect(r2.yerler.includes(b2)).toBe(false);
+  });
+  const kurtar = (r: GeceKosu, tur: YerTur) => { const b = yeniYer(r, tur); expect(b.tur).toBe(tur);
+    r.x = b.x; r.y = b.y; r.hp = r.maxHp = 1e9; geceAdim(r, 0.05); r.dogum = 1e9; b.dogT = 1e9;
+    for (let t = 0; t < KOPEK_SN + 1; t += 0.05) { r.dusman = []; geceAdim(r, 0.05); } return b; };
+  it("Karabaş peşine takılmaz: ara ara çıkıp gelir, dört beş kurdu teker teker indirir, pençe izi bırakır", () => {
+    const r = geceBaslat(cfg, newGame(cfg, 18), 8); kurtar(r, "kopek");
+    expect(r.dostlar).toHaveLength(1); expect(r.dostlar[0].faz).toBe("yok"); expect(yeniYer(r, "kopek").tur).not.toBe("kopek");
+    r.dostlar[0].cd = 0; r.yerler = [];
+    r.dusman = Array.from({ length: 8 }, (_, i) => ({ ...kurt(r.x + 15 + i * 3, r.y + (i % 2) * 4, 400 + i), hp: 20, max: 20 }));
+    let pence = 0; for (let i = 0; i < 80; i++) { geceAdim(r, 0.05); pence += r.fx.filter(f => f.k === "pence").length; r.fx = []; }
+    expect(pence).toBe(4); expect(8 - r.dusman.length).toBeGreaterThanOrEqual(4);
+    for (let i = 0; i < 60; i++) geceAdim(r, 0.05); expect(r.dostlar[0].faz).toBe("yok"); expect(r.dostlar[0].cd).toBeGreaterThan(5);
+  });
+  it("şahin: kurtarılınca ara ara en güçlüsüne dalar, çevresini sersemletir", () => {
+    const r = geceBaslat(cfg, newGame(cfg, 19), 9); kurtar(r, "sahin");
+    expect(r.dostlar.map(d => d.tur)).toEqual(["sahin"]); r.dostlar[0].cd = 0; r.yerler = [];
+    const guclu = { ...kurt(r.x + 20, r.y, 500), hp: 3000, max: 3000 }; const yan = { ...kurt(r.x + 24, r.y, 501), hp: 10, max: 10 };
+    r.dusman = [kurt(r.x + 8, r.y, 502), guclu, yan];
+    let dalis = 0; for (let i = 0; i < 40 && !dalis; i++) { geceAdim(r, 0.05); dalis += r.fx.filter(f => f.k === "dalis").length; r.fx = []; }
+    expect(dalis).toBe(1); expect(guclu.hp).toBeLessThan(3000); expect(yan.donT).toBeGreaterThan(0);
   });
 });
