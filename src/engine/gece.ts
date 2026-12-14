@@ -29,9 +29,9 @@ export const CIZIM_ZAMAN = 0.2;
 /** Sürüdeki düşmanın canı, ana oyundakinin bu katı (bir iki vuruşta düşsün; zamanla artar). Isırık da hafiftir. */
 export const GECE_CAN = 0.45, GECE_ISIRIK = 0.6;
 /** Önderler: bu saniyelerde gelir. */
-export const ONDER_SN = [130, 320, 510, 700];   // her gecenin sonunda, şafaktan önce (gece 150 + gündüz 40 sn döngüsü)
+export const ONDER_SN = [245, 405, 565, 725];   // ikinci geceden başlayarak her gecenin sonunda, şafaktan önce (gece 100 + gündüz 60 sn döngüsü)
 /** Gece ve gündüz: GECE_SN saniye gece, sonra GUNDUZ_SN saniye gündüz (nefeslenme). Gündüz sürü seyrekleşir, ısırık hafifler, önder gelmez. */
-export const GECE_SN = 150, GUNDUZ_SN = 40, SAFAK_SN = 6;
+export const GECE_SN = 100, GUNDUZ_SN = 60, SAFAK_SN = 6;
 /** t anında: gündüz mü, kaçıncı gece, evrenin bitmesine kaç sn, aydınlık (0 gece … 1 gündüz; şafak ve alacakaranlıkta yumuşak geçiş). */
 export function gunEvresi(t: number): { gunduz: boolean; gece: number; kalan: number; aydinlik: number } {
   const D = GECE_SN + GUNDUZ_SN, n = Math.floor(t / D), m = t - n * D, gunduz = m >= GECE_SN;
@@ -163,10 +163,10 @@ function turler(t: number): string[] {
 }
 /** t saniyesinde kaç saniyede bir, kaçar kaçar doğar; can çarpanı. */
 export function geceSuru(t: number): { ara: number; grup: number; can: number } {
-  return { ara: Math.max(0.6, 2.2 - t / 120), grup: 1 + Math.floor(t / 120), can: GECE_CAN * (1 + t / 90 + (t / 180) ** 2) };
+  return { ara: Math.max(0.7, 2.2 - t / 180), grup: 1 + Math.floor(t / 180), can: GECE_CAN * (1 + t / 150 + (t / 300) ** 2) };
 }
 /** Isırık zamanla sertleşir: sürü seyrekleşir ama her biri daha çok acıtır. */
-export function geceIsirik(t: number): number { return GECE_ISIRIK * (1 + t / 150);
+export function geceIsirik(t: number): number { return GECE_ISIRIK * (1 + t / 300);
 }
 function dog(r: GeceKosu, def: string, rng: Rng, o: { secme?: boolean; onder?: boolean } = {}) {
   const d = ENEMIES[def]; if (!d) return;
@@ -407,7 +407,7 @@ function yerKoy(r: GeceKosu, rng: Rng) {
     && !(tu === "run" && r.yuvaSayi + r.yerler.filter(b => b.tur === "run" && b.durum !== "bitti").length >= RUN_EN);
   let tur: YerTur = "kule"; for (let i = 0; i < dizi.length; i++) { const tu = dizi[(r.yerNo + i) % dizi.length]; if (var_(tu)) { tur = tu; r.yerNo += i; break; } }
   const [yx, yy] = r.yon; const a = Math.hypot(yx, yy) > 0.1 ? Math.atan2(yy, yx) + (rng.next() - 0.5) * 1.4 : rng.next() * Math.PI * 2;
-  const R = 75 + rng.next() * 30;
+  const R = tur === "run" ? 48 + rng.next() * 12 : 75 + rng.next() * 30;   // rün taşı yakına düşer, kolay bulunur
   const b: GeceYer = { id: r.nextId++, tur, x: r.x + Math.cos(a) * R, y: r.y + Math.sin(a) * R, durum: "bekliyor", hp: 0, max: 0, parca: [] };
   const pay = tur === "barikat" ? BARIKAT_R + 3 : 8; for (let i = 0; i < 12 && yapilar(r.seed, b.x, b.y, pay).length; i++) { b.x += Math.cos(a) * 10; b.y += Math.sin(a) * 10; }   // yapının üstüne kurulmaz
   if (tur === "kule") { b.max = b.hp = 40 + r.t / 6; }

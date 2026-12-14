@@ -495,10 +495,14 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     cekisCiz(g, cekisler.map(e => ({ ...e, yol: e.yol.map(([x, y]) => [X(x), Y(y) - k * 4] as [number, number]) })), now, Math.max(1, k / 3));
     if (flash > 0) { g.fillStyle = `rgba(160,20,20,${flash * 0.25})`; g.fillRect(0, 0, W, H); }
     // en yakın bekleyen yere ok: ekranın kenarında
-    const hedef = r.yerler.filter(b => b.durum === "bekliyor").sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y))[0];
+    // rün taşı beklerken ok hep ona (büyü ancak rünle gelir); yoksa en yakın yere
+    const bekleyen = r.yerler.filter(b => b.durum === "bekliyor").sort((a, b) => Math.hypot(a.x - r.x, a.y - r.y) - Math.hypot(b.x - r.x, b.y - r.y));
+    const hedef = bekleyen.find(b => b.tur === "run") ?? bekleyen[0];
+    if (hedef?.tur === "run") { const sx = X(hedef.x), sy = Y(hedef.y); if (sx > 0 && sx < W && sy > 0 && sy < H) {   // ekrandayken nabız gibi atan halka
+      g.strokeStyle = `rgba(120,170,255,${0.5 + 0.4 * Math.sin(now / 250)})`; g.lineWidth = 3; g.beginPath(); g.ellipse(sx, sy, k * (6 + 1.5 * Math.sin(now / 250)), k * 3.5, 0, 0, 7); g.stroke(); } }
     if (hedef) { const sx = X(hedef.x), sy = Y(hedef.y); if (sx < 0 || sx > W || sy < 0 || sy > H) {
       const a = Math.atan2(sy - H / 2, sx - W / 2); const m = 26; const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
-      g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = "rgba(250,240,210,.9)"; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
+      g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = hedef.tur === "run" ? "rgba(140,185,255,.95)" : "rgba(250,240,210,.9)"; if (hedef.tur === "run") g.scale(1.4, 1.4); g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
       g.fillStyle = "rgba(250,240,210,.95)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(hedef.tur === "kule" ? _t("Kule") : hedef.tur === "barikat" ? _t("Barikat") : hedef.tur === "run" ? _t("Rün taşı") : hedef.tur === "kilic" ? _t("Kervan") : hedef.tur === "kopek" ? r.kopekAd : hedef.tur === "sahin" ? r.sahinAd : _t("Yolcular"), ex - Math.cos(a) * 22, ey - Math.sin(a) * 22 + 5); } }
     if (r.hz.yatak && !r.hz.yatak.yandi) { const sx = X(r.hz.yatak.x), sy = Y(r.hz.yatak.y); if (sx < 0 || sx > W || sy < 0 || sy > H) {   // kurt yatağına ok (gündüz)
       const a = Math.atan2(sy - H / 2, sx - W / 2); const m = 26; const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
