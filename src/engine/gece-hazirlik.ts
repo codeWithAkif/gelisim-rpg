@@ -15,13 +15,15 @@ import { wallParcalari, type WPt } from "./spellfx";
 import { yapilar, yapiUstunde, type Ganimet, type GanimetTur } from "./gece-yer";
 import { vur, type GeceKosu, type GeceDusman } from "./gece";
 
-export type ToplanirTur = GanimetTur;
+export type ToplanirTur = Exclude<GanimetTur, "azik">;
 export interface GeceOcak { id: number; x: number; y: number; yakit: number }
 export interface GeceKazik { id: number; x1: number; y1: number; x2: number; y2: number; hp: number; max: number }
 export interface GeceFici { id: number; x: number; y: number }
 export interface GeceYatak { x: number; y: number; yandi: boolean }
 export interface Hazirlik {
   tasima: Record<ToplanirTur, number>;
+  /** Son ısırıktan beri geçen sn (dinlenme için) ve şu anki can dolum hızı (sn başına, görünüş için). */
+  yaraT: number; sifa: number;
   /** Alınan ganimet: kimlik → hangi günde alındı (o şafağa dek yok). */
   alinan: Record<string, number>; gun: number;
   ocaklar: GeceOcak[]; kaziklar: GeceKazik[]; ficilar: GeceFici[];
@@ -29,12 +31,14 @@ export interface Hazirlik {
   /** Bu gece sürünün yoğunluğu (yatak yakıldıysa < 1). */
   suruCarpan: number;
 }
-export const yeniHazirlik = (): Hazirlik => ({ tasima: { odun: 0, kazik: 0, fici: 0 }, alinan: {}, gun: 0, ocaklar: [], kaziklar: [], ficilar: [], yatak: null, suruCarpan: 1 });
+export const yeniHazirlik = (): Hazirlik => ({ tasima: { odun: 0, kazik: 0, fici: 0 }, alinan: {}, gun: 0, ocaklar: [], kaziklar: [], ficilar: [], yatak: null, suruCarpan: 1, yaraT: 0, sifa: 0 });
 
 /** Bir yığında kaç tane; taşıma sınırı. */
 export const YIGIN: Record<ToplanirTur, number> = { odun: 2, kazik: 3, fici: 1 };
 export const TASIMA_EN: Record<ToplanirTur, number> = { odun: 12, kazik: 12, fici: 2 };
 export const TOPLA_R = 6, OCAK_ODUN = 3, OCAK_R = 16, OCAK_YAKIT = 35, OCAK_EN = 70, ODUN_YAKIT = 12, OCAK_ARA = 12;
+/** İyileşme: gündüz DINLEN sn ısırılmazsan GUN_SIFA, yanan ocağın halkasında (gece de) OCAK_SIFA; en yüksek canın sn başına payı. Azık canın AZIK kadarını doldurur. */
+export const DINLEN = 3, GUN_SIFA = 0.015, OCAK_SIFA = 0.012, AZIK = 0.35;
 export const KAZIK_BOY = 3, KAZIK_CAN = 6, FICI_R = 13, YATAK_R = 6, YATAK_SURU = 0.55;
 
 /** Ganimet yerinde mi (bugün alınmadı)? */
@@ -52,7 +56,9 @@ export function geceInerken(r: GeceKosu) { const h = r.hz; h.suruCarpan = h.yata
 export function hazirlikAdim(r: GeceKosu, dt: number, gunduz: boolean) {
   const h = r.hz;
   for (const a of yapilar(r.seed, r.x, r.y, TOPLA_R)) for (const t of a.ganimet)
-    if (ganimetVar(h, t) && Math.hypot(t.x - r.x, t.y - r.y) < TOPLA_R && h.tasima[t.tur] < TASIMA_EN[t.tur]) {
+    if (!ganimetVar(h, t) || Math.hypot(t.x - r.x, t.y - r.y) >= TOPLA_R) continue;
+    else if (t.tur === "azik") { if (r.hp < r.maxHp) { const n = Math.min(r.maxHp - r.hp, Math.round(r.maxHp * AZIK)); r.hp += n; h.alinan[t.id] = h.gun; r.fx.push({ k: "hz", ne: "azik", n, x: t.x, y: t.y }); } }   // canın tamsa bırakır
+    else if (h.tasima[t.tur] < TASIMA_EN[t.tur]) {
       h.tasima[t.tur] = Math.min(TASIMA_EN[t.tur], h.tasima[t.tur] + YIGIN[t.tur]); h.alinan[t.id] = h.gun;
       r.fx.push({ k: "hz", ne: "topla", tur: t.tur, x: t.x, y: t.y }); }
   for (const o of h.ocaklar) {
@@ -60,6 +66,10 @@ export function hazirlikAdim(r: GeceKosu, dt: number, gunduz: boolean) {
     for (const f of r.dusman) if (f.insan && f.hp > 0 && Math.hypot(f.x - o.x, f.y - o.y) < 4) o.yakit = Math.max(0, o.yakit - 6 * dt);   // haydut ateşi dağıtır
     if (h.tasima.odun > 0 && o.yakit <= OCAK_EN - ODUN_YAKIT && Math.hypot(o.x - r.x, o.y - r.y) < TOPLA_R) { h.tasima.odun--; o.yakit += ODUN_YAKIT; r.fx.push({ k: "hz", ne: "besle", x: o.x, y: o.y }); }
   }
+  // iyileşme: gündüz dinlenince, ya da yanan ocağın başında
+  h.yaraT += dt; const ocakta = h.ocaklar.some(o => o.yakit > 0 && Math.hypot(o.x - r.x, o.y - r.y) < OCAK_R);
+  h.sifa = r.hp < r.maxHp ? Math.max(gunduz && h.yaraT >= DINLEN ? GUN_SIFA : 0, ocakta ? OCAK_SIFA : 0) * r.maxHp : 0;
+  if (h.sifa > 0) r.hp = Math.min(r.maxHp, r.hp + h.sifa * dt);
   if (h.yatak && !h.yatak.yandi && gunduz && Math.hypot(h.yatak.x - r.x, h.yatak.y - r.y) < YATAK_R) { h.yatak.yandi = true; r.fx.push({ k: "hz", ne: "yatak", x: h.yatak.x, y: h.yatak.y }); }
   // ateş alanı ve ateş şeridi değen fıçıyı patlatır
   for (const fc of [...h.ficilar]) {

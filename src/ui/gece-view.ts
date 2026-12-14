@@ -271,7 +271,15 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (t.tur === "odun" && !kagit((a.seed + t.x) % 2 > 1 ? "odun_2" : "odun", t.x, t.y)) { g.lineCap = "round"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) { const lx = x + (j - (2 - i) / 2) * k * 1.4, ly = y - i * k * 1.1;   // istif: uçları görünen kütükler
         g.fillStyle = "#8A5A32"; g.strokeStyle = "#3A2614"; g.lineWidth = 1; g.beginPath(); g.ellipse(lx, ly, k * 0.72, k * 0.62, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#D2A86E"; g.beginPath(); g.ellipse(lx, ly, k * 0.4, k * 0.34, 0, 0, 7); g.fill(); } }
       else if (t.tur === "kazik" && !kagit("kazik_demet", t.x, t.y)) kazikCiz(g, x - k * 3, y, x + k * 3, y, 0, -1, k * 0.6, 1, a.seed, false);
-      else if (t.tur === "fici" && !kagit("fici", t.x, t.y)) ficiCiz(t.x, t.y); }
+      else if (t.tur === "fici" && !kagit("fici", t.x, t.y)) ficiCiz(t.x, t.y);
+      else if (t.tur === "azik" && !kagit("azik", t.x, t.y)) azikCiz(x, y); }
+  }
+  /** Azık: düğümlü bez bohça, yanında somun. */
+  function azikCiz(x: number, y: number) { g.lineWidth = 1.2; g.strokeStyle = "#3A2614";
+    g.fillStyle = "#C9B48A"; g.beginPath(); g.ellipse(x - k * 0.6, y - k * 1.1, k * 1.7, k * 1.3, 0, 0, 7); g.fill(); g.stroke();
+    g.beginPath(); g.moveTo(x - k * 1.2, y - k * 2.3); g.lineTo(x - k * 0.6, y - k * 1.9); g.lineTo(x, y - k * 2.4); g.stroke();   // düğüm
+    g.fillStyle = "#B0773A"; g.beginPath(); g.ellipse(x + k * 1.4, y - k * 0.6, k * 1.2, k * 0.7, 0, 0, 7); g.fill(); g.stroke();
+    g.strokeStyle = "#E3C08A"; g.beginPath(); g.moveTo(x + k * 1.0, y - k * 0.9); g.lineTo(x + k * 1.3, y - k * 0.5); g.moveTo(x + k * 1.5, y - k * 1.0); g.lineTo(x + k * 1.8, y - k * 0.6); g.stroke();
   }
   const ficiCiz = (x: number, y: number, s2 = 1) => { const ww = k * 3.4 * s2, hh = k * 4.2 * s2; g.save(); g.translate(X(x), Y(y)); g.lineWidth = 1.6; g.strokeStyle = "#1E160E";
     g.fillStyle = "#4B3A2A"; g.beginPath(); g.moveTo(-ww / 2, 0); g.lineTo(-ww * 0.58, -hh / 2); g.lineTo(-ww / 2, -hh); g.lineTo(ww / 2, -hh); g.lineTo(ww * 0.58, -hh / 2); g.lineTo(ww / 2, 0); g.closePath(); g.fill(); g.stroke();
@@ -281,6 +289,8 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   function hazirCiz(now: number) {
     const h = r.hz, gun = gunEvresi(r.t).gunduz;
     const fici = ficiCiz;
+    if (h.sifa > 0) { g.fillStyle = "rgba(70,150,80,.75)"; g.font = `700 ${Math.round(k * 2.6)}px Caveat, cursive`; g.textAlign = "center";   // can doluyor: yükselen artılar
+      for (let i = 0; i < 3; i++) { const u = ((now / 1100) + i / 3) % 1; g.globalAlpha = 1 - u; g.fillText("+", X(r.x) + (i - 1) * k * 2.2, Y(r.y) - k * (7 + u * 6)); } g.globalAlpha = 1; }
     if (h.yatak) { const x = X(h.yatak.x), y = Y(h.yatak.y);   // kurt yatağı: kemikli kuytu; yakılınca kül
       g.fillStyle = h.yatak.yandi ? "rgba(60,50,45,.55)" : "rgba(52,40,30,.7)"; g.beginPath(); g.ellipse(x, y, k * 7, k * 3.6, 0, 0, 7); g.fill();
       g.strokeStyle = h.yatak.yandi ? "rgba(30,25,20,.6)" : "#E8DCC0"; g.lineWidth = Math.max(1.5, k * 0.5); for (let i = 0; i < 4; i++) { const a = i * 1.7; g.beginPath(); g.moveTo(x + Math.cos(a) * k * 4, y + Math.sin(a) * k * 1.6); g.lineTo(x + Math.cos(a + 0.6) * k * 5.5, y + Math.sin(a + 0.6) * k * 2.2); g.stroke(); }
@@ -541,10 +551,11 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
         else if (f.ne === "ocak") { say(_t("Ocak yandı. Kurt ateşin halkasına giremez."), "#B8601E"); sfx("fire"); buzz("medium"); }
         else if (f.ne === "kazik" || f.ne === "fici") { sfx("thunk"); buzz("light"); }
         else if (f.ne === "patla") { impacts.push(Object.assign(impact(X(f.x), Y(f.y), FICI_R * k, (now | 0) % 997, now), { color: "255,170,70" })); shake = Math.max(shake, 12); flash = Math.max(flash, 0.3); sfx("thunder"); buzz("heavy"); }
+        else if (f.ne === "azik") { say(_t`Azık buldun: +${f.n ?? 0} can.`, C("--green")); sfx("good"); buzz("light"); }
         else if (f.ne === "yatak") { say(_t("Kurt yatağını yaktın! Bu gece sürü seyrek gelir."), C("--green")); sfx("fire"); buzz("medium"); } }
       if (f.k === "bag") { cekisler.push({ yol: f.yol, t0: now, ates: f.yon === "ice" }); sfx("perfect"); buzz("medium");
         say(f.ilk ? _t("Çevreden çektin: mana gitmedi, büyü iki kat vurdu.") : f.metin, f.yon === "ice" ? "#9E3423" : "#2E6486", f.ilk); }
-      if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); setTimeout(() => say(_t("Odun, kazık, fıçı topla; kurt yatağını bul."), "#7A5A2E", false), 1600); }
+      if (f.k === "gun") { if (f.gunduz) { say(_t("Şafak söktü. Sürü çekiliyor; nefeslen."), "#B8860B"); sfx("good"); setTimeout(() => say(_t("Odun, kazık, fıçı topla; kurt yatağını bul. Isırılmazsan can dolar."), "#7A5A2E", false), 1600); }
         else { say(_t`Güneş battı. ${f.gece}. gece başlıyor!`, "#7A2E1A"); sfx("hurt"); howl(); buzz("heavy"); } }
       if (f.k === "seviye") { say(_t`${f.n}. seviye!`, C("--green")); sfx("perfect"); buzz("heavy"); }
       if (f.k === "yer" && f.tur === "kurtuldu") { const b = r.yerler.find(q => q.okcu && Math.hypot(q.x - f.x, q.y - f.y) < 0.5);

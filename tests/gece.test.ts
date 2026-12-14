@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { parsel, yakinKaynaklar, bagKaynaklari } from "../src/engine/gece-cevre";
 import { CEVRE_GUC } from "../src/engine/bag";
-import { ocakKur, kazikCak, ficiKoy, ficiVur, ganimetVar, OCAK_R, OCAK_YAKIT } from "../src/engine/gece-hazirlik";
+import { ocakKur, kazikCak, ficiKoy, ficiVur, ganimetVar, OCAK_R, OCAK_YAKIT, AZIK, DINLEN } from "../src/engine/gece-hazirlik";
 import { yapilar, yatayYol, yolUzak, yapiUstunde, duvardanIt } from "../src/engine/gece-yer";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
@@ -243,10 +243,20 @@ describe("Sonsuz gece: gündüz hazırlığı", () => {
   it("malzeme yerinde durur: harabede fıçı, arabada odun, ağılda kazık; alınan şafakta yerine gelir; şafakta kurt yatağı", () => {
     const r = yeni(); const ys = yapilar(r.seed, 0, 0, 900);
     const ilk = (t: string) => ys.find(a => a.tur === t)!;
-    expect(ilk("harabe").ganimet.every(g => g.tur === "fici")).toBe(true); expect(ilk("araba").ganimet.every(g => g.tur === "odun")).toBe(true); expect(ilk("agil").ganimet.every(g => g.tur === "kazik")).toBe(true);
+    expect(ilk("harabe").ganimet.every(g => g.tur === "fici" || g.tur === "azik")).toBe(true); expect(ilk("harabe").ganimet.some(g => g.tur === "azik")).toBe(true); expect(ilk("araba").ganimet.every(g => g.tur === "odun")).toBe(true); expect(ilk("agil").ganimet.every(g => g.tur === "kazik")).toBe(true);
     const g = ilk("araba").ganimet[0]; r.x = g.x; r.y = g.y; geceAdim(r, 0.05); expect(r.hz.tasima.odun).toBeGreaterThanOrEqual(2);
     const once = r.hz.tasima.odun; r.x += 0.01; geceAdim(r, 0.05); expect(r.hz.tasima.odun).toBe(once);   // alınan yerinde yok
     expect(ganimetVar(r.hz, g)).toBe(false); r.x += 50; r.t = GECE_SN - 0.02; geceAdim(r, 0.05); expect(ganimetVar(r.hz, g)).toBe(true); expect(r.hz.yatak).not.toBeNull();
+  });
+  it("iyileşme: gündüz ısırılmazsan can dolar, ısırık durdurur; ocak başında gece de dolar; azık canın bir kısmını doldurur", () => {
+    const r = yeni(); r.maxHp = 100; r.hp = 20; r.x = 500; r.y = 500;
+    r.t = 10; kos(r, 2); expect(r.hp).toBe(20);   // gece, ocak yok: dolmaz
+    r.t = GECE_SN + 10; kos(r, DINLEN + 2); const h1 = r.hp; expect(h1).toBeGreaterThan(20);
+    const f = kurt(r, r.x + 1, r.y); kos(r, 1.5); expect(r.hp).toBeLessThan(h1 + 1);   // ısırılınca dinlenme kesilir
+    f.hp = 0; r.dusman = []; r.t = 10; r.hp = 20; r.hz.tasima.odun = 3; ocakKur(r); kos(r, 2); expect(r.hp).toBeGreaterThan(20);
+    const r2 = yeni(); r2.maxHp = 100; r2.hp = 10; const a = yapilar(r2.seed, 0, 0, 900).find(y => y.ganimet.some(g => g.tur === "azik"))!; const g = a.ganimet.find(q => q.tur === "azik")!;
+    r2.x = g.x; r2.y = g.y; geceAdim(r2, 0.01); expect(r2.hp).toBeCloseTo(10 + AZIK * 100, 0); expect(ganimetVar(r2.hz, g)).toBe(false);
+    const r3 = yeni(); r3.maxHp = r3.hp = 100; r3.x = g.x; r3.y = g.y; geceAdim(r3, 0.01); expect(ganimetVar(r3.hz, g)).toBe(true);   // can tamsa yerinde kalır
   });
   it("ocak: 3 odunla kurulur, gece kurt halkaya giremez, önder girer; yakıt gece biter", () => {
     const r = yeni(); r.hz.tasima.odun = 3; expect(ocakKur(r)).toBe(true); expect(r.hz.tasima.odun).toBe(0);

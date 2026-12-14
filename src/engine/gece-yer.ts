@@ -11,7 +11,7 @@ import { Rng } from "./rng";
 
 export const YOL_ARA = 230, YOL_EN = 7, YAPI_ARA = 150;
 export type YapiTur = "harabe" | "baraka" | "agil" | "araba" | "tas";
-export type GanimetTur = "odun" | "kazik" | "fici";
+export type GanimetTur = "odun" | "kazik" | "fici" | "azik";   // azık taşınmaz: bulunca yenir, can doldurur
 export interface Ganimet { id: string; tur: GanimetTur; x: number; y: number }
 /** Engel parçası: kalınlığı olan doğru parçası (taş duvar, tahta duvar, kazık çit). */
 export interface Duvar { x1: number; y1: number; x2: number; y2: number; kalin: number; cins: "tas" | "tahta" | "cit" }
@@ -20,8 +20,8 @@ export interface Yapi { id: string; tur: YapiTur; x: number; y: number; aci: num
  *  Duvar engelleri bu tabana oturur; kapı ön duvarda (kapı hep öne, bakana döner; resim döndürülmez). dolu: içine girilmez. */
 export interface Kalip { resim: string; s: number; x0: number; x1: number; yArka: number; yOn: number; kapi?: [number, number]; dolu?: boolean; cins: Duvar["cins"]; ganimet: [GanimetTur, number, number][] }
 export const KALIP: Record<"harabe" | "baraka" | "agil", Kalip> = {
-  harabe: { resim: "harabe", s: 19, x0: 55, x1: 475, yArka: 118, yOn: 325, kapi: [222, 313], cins: "tas", ganimet: [["fici", 150, 230], ["fici", 385, 215]] },
-  baraka: { resim: "baraka", s: 24, x0: 42, x1: 380, yArka: 160, yOn: 295, dolu: true, cins: "tahta", ganimet: [["odun", 420, 300], ["kazik", 10, 305]] },
+  harabe: { resim: "harabe", s: 19, x0: 55, x1: 475, yArka: 118, yOn: 325, kapi: [222, 313], cins: "tas", ganimet: [["fici", 150, 230], ["fici", 385, 215], ["azik", 268, 245]] },
+  baraka: { resim: "baraka", s: 24, x0: 42, x1: 380, yArka: 160, yOn: 295, dolu: true, cins: "tahta", ganimet: [["odun", 420, 300], ["kazik", 10, 305], ["azik", 230, 318]] },
   agil: { resim: "agil", s: 15, x0: 67, x1: 460, yArka: 92, yOn: 240, kapi: [207, 307], cins: "cit", ganimet: [["kazik", 150, 170], ["kazik", 410, 262]] },
 };
 /** Kalıbın pikselini dünyaya çevirir (yapı merkezi cx, cy; taban ortası merkezde). */

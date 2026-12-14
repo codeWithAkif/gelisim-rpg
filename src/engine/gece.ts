@@ -75,7 +75,7 @@ export type GeceFx =
   | { k: "kilic"; x: number; y: number; r: number } | { k: "olum"; x: number; y: number } | { k: "yara"; dmg: number }
   | { k: "seviye"; n: number } | { k: "gun"; gunduz: boolean; gece: number } | { k: "onder"; ad: string } | { k: "kor" }
   | { k: "bag"; yol: [number, number][]; yon: "ice" | "disari"; metin: string; ilk: boolean }
-  | { k: "hz"; ne: "topla" | "besle" | "ocak" | "kazik" | "fici" | "patla" | "yatak"; tur?: "odun" | "kazik" | "fici"; x: number; y: number }
+  | { k: "hz"; ne: "topla" | "besle" | "ocak" | "kazik" | "fici" | "patla" | "yatak" | "azik"; tur?: "odun" | "kazik" | "fici"; n?: number; x: number; y: number }
   | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "kopek_geldi" | "sahin_geldi"; ad?: string; n?: number; x: number; y: number };
 
 export interface GeceKosu {
@@ -365,7 +365,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
     if (L <= OYUNCU_R + f.r) {
       if (diken) vur(r, f, 3 + lv(r, "diken") * 4, "diken");
       if (r.kulede) { if (f.atk <= 0) { r.kulede.hp -= f.onder ? 4 : 1; f.atk = 1; } continue; }   // kulenin üstündesin: dişleri ulaşmaz, kuleyi sarsar
-      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * geceIsirik(r.t) * (f.onder ? 1.5 : 1) * (gun.gunduz ? GUNDUZ.isirik : 1); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
+      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * geceIsirik(r.t) * (f.onder ? 1.5 : 1) * (gun.gunduz ? GUNDUZ.isirik : 1); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.hz.yaraT = 0; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
       continue;
     }
     const v = f.hiz * (f.yavasT > 0 ? 0.45 : 1) * dt; let nx = f.x + dx / L * v, ny = f.y + dy / L * v;
