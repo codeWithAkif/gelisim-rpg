@@ -1,4 +1,5 @@
 // Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+import { masaRakipleri, mangalaOturur, mangalaKayit } from "./mangala";
 import { _t } from "../i18n";
 import { USTA_YER, USTA_KADEME, ustaSiradaki, ustaYapilir, ustaSeviye } from "./usta";
 import { barikatAcik, BARIKAT_KILIT } from "./encounter";
@@ -35,7 +36,7 @@ import { diyarOpen } from "./estate";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp" | "mola";
+  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp" | "mola" | "mangala";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
   set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
@@ -87,6 +88,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (HOME_PLACES.includes(placeId) && !(s.estate?.house) && diyarOpen(s)) { const c = canBuyHouse(cfg, s, placeId); out.push({ act: "house", id: placeId, label: _t`Ev kur: ${HOUSES[0].name}`, sub: _t`${HOUSES[0].cost.money} bakır + ${Object.entries(HOUSES[0].cost.items).map(([k, n]) => `${n} ${k}`).join(", ")} · ${HOUSES[0].desc}`, disabled: placeId === s.location ? (c.ok ? undefined : c.reason) : _t("Oraya git") }); }
   if (placeId === OLCER_PLACE && olcerOpen(s)) { const l = nextLevel(s); const n = solvedLevels(s).length; const c = canStartOlcer(s);
     out.push({ act: "olcer", id: l.id, label: _t`Ölçer işi: ${l.title}`, sub: n >= OLCER_LEVELS.length ? _t("Hepsini çözdün · alıştırma") : _t`Isıyı ölç ve taşı · ${n}/${OLCER_LEVELS.length}`, disabled: c.ok ? undefined : c.reason }); }
+  // mangala masası: yerin rakipleriyle bakırına bir el
+  for (const rk of masaRakipleri(placeId)) { const c = mangalaOturur(s, rk); const k = mangalaKayit(s);
+    out.push({ act: "mangala", id: rk.id, label: _t`Mangala oyna: ${npc(rk.id).name}`, sub: _t`Oyunu ${rk.tarzAd} · en çok ${rk.bahis} bakır · ${k.galip[rk.id] ?? 0}/${k.oyun[rk.id] ?? 0} yendin`, disabled: c.ok ? undefined : c.reason }); }
   // sonsuz nöbet: ne kadar dayanacaksın (güçlenmeler yalnız o nöbette)
   const ns = nobetSite(placeId);
   if (ns && !ns.unlock(s) && acik(s, "nobet")) out.push({ act: "nobet", id: placeId, label: _t`Nöbet tut: ${ns.name}`, sub: _t`Sonsuz dalga · rekor ${nobetSave(s).best[placeId] ?? 0}. dalga`, disabled: placeId === s.location ? undefined : _t("Oraya git") });

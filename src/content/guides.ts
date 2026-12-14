@@ -2,7 +2,7 @@
 // Kim söylüyor, hangi portreyle. Savaştaki adım adım dersler (Hasan, Zehra) engine/coach.ts içinde.
 import { _t } from "../i18n";
 export interface Guide { who: string; portrait?: string; title: string; steps: string[] }
-export const GUIDES: Record<"barikat" | "gizlenme" | "harabe" | "olcer" | "nobet", Guide> = {
+export const GUIDES: Record<"barikat" | "gizlenme" | "harabe" | "olcer" | "nobet" | "mangala", Guide> = {
   nobet: { who: _t("Hasan"), portrait: "portre_hasan", title: _t("Sonsuz nöbet"), steps: [
     _t("Kulenin tepesindesin. Menzile gireni yayla kendiliğinden vurursun; yayın yoksa yalnız yanına geleni."),
     _t("Düşenlerden kırıntı toplanır. Alttan hasarı, hızı, canı, menzili yükselt. Hepsi yalnız bu nöbet için."),
@@ -39,5 +39,10 @@ export const GUIDES: Record<"barikat" | "gizlenme" | "harabe" | "olcer" | "nobet
     _t("Isı kaybolmaz, bir yerden bir yere gider. Önce ısıyı alacağın yere, sonra yolla bağlı komşusuna dokun: bir birim taşınır."),
     _t("Bazı yerlerin ısısı görünmez. \"Ölç\" ile önce bak; ölçmeden boş yerden taşımaya kalkarsan hamlen boşa gider."),
     _t("Hamlen de ölçümün de sınırlı. Hesabı önce kafanda yap, sonra taşı."),
+  ] },
+  mangala: { who: _t("Mangala"), title: _t("Taş ve kuyu"), steps: [
+    _t("Alt sıradaki altı kuyu senin, sağdaki uzun kuyu hazinen. Bir kuyuna dokun: taşlar saat yönünün tersine birer birer düşer."),
+    _t("Son taşı hazinene düşürürsen bir daha oynarsın. Rakibin kuyusunu çift yaparsan hepsini alırsın."),
+    _t("Her rakibin bir huyu var: kimi aceleci, kimi açgözlü, kimi tuzak kurar. Ona göre oyna."),
   ] },
 };

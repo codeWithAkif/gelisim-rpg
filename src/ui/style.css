@@ -1116,3 +1116,10 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .gece-oyun .siege-stage { touch-action: none; }
 .gece-kor { margin-top: 4px; height: 6px; }
 .gece-kor .gf { background: #D9822B; }
+/* mangala masası */
+.mg-tahta { max-height: 40vh; }
+.mg-kuyu.can { cursor: pointer; }
+.mg-kuyu.can path { stroke: var(--blue); }
+.mg-kuyu.son path { fill: rgba(200,150,60,.22); }
+.mg-sayi { font: 700 4.2px var(--f-hand); fill: var(--ink-soft); }
+.mg-ad { font: 600 3.3px var(--f-hand); fill: var(--ink-soft); }
