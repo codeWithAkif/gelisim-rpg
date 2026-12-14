@@ -12,8 +12,10 @@ Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp birkaç 
   - **Rün taşı:** bir rün yuvası açar (en çok 3). Rün çizince büyü yuvaya oturur; yuvaya dokunup haritada hedefe dokunursun (`geceBuyuAt`): büyü kahramandan uçar (menzil `BUYU_MENZIL`), inince vurur; şimşek elden çakar. Kendiliğinden atılmaz. Çizerken ve nişan alırken zaman yavaşlar (`CIZIM_ZAMAN`), durmaz. Gece sahnesinde deney bedeli yok.
   - **Kule:** üstündeyken ısırılmazsın, kule sarsılır ve yıkılır; kuledeyken bir ok fazla, menzil uzun, kor iki kat. Çıkınca kuşatma gelir.
   - **Kazıklı barikat:** 12 parçalı halka, iki gedik. Dışarıdan gelen kazığa takılır, can kaybeder, kazığı kemirir; gedikten girer.
-  - **Yolcular:** 2–3 kişi; bir dakika korursan bir kuleye girerler, oradan ara ara ok atarlar (okçu kulesi).
-  - **Karabaş** (kayıttaki evcilin adı): yarım dakika korursan peşine takılır, yaklaşanı ısırır.
+  - **Korumak = yanında beklemek** (`KORUMA_R` halkası): içindeyken sayaç akar, sürü sana gelir; dışına çıkınca sayaç durur ("yanına gel"). Korunanlar ölmez.
+  - **Yolcular:** 2–3 kişi; bir dakika yanlarında beklersen bir kuleye girerler, oradan ara ara ok atarlar (okçu kulesi).
+  - **Karabaş** (kayıttaki evcil köpekse onun adı): yarım dakika yanında beklersen kurtulur. Peşine takılmaz; 20 sn'de bir kenardan koşa koşa gelir, 4 kurdu (kademeyle 5–7) teker teker tek ısırıkta indirir (önderi yalnız yaralar), kırmızı pençe izi bırakır, gider (`dostAdim`, "Sadık diş").
+  - **Şahin** (Ayaz; kayıttaki evcil şahinse onun adı): kanadı yaralı; yarım dakika yanında beklersen kurtulur. 24 sn'de bir gökten en güçlüsüne (önce önder) dalar, sert vurur, çevresini sersemletir; gölgesi yerde görünür ("Gök avcısı").
   - **Terk edilmiş kervan:** kılıç (yakın dövüş).
 - **Puan:** saniye + av × 5.
 - **Sonra:** kâğıt kesik diorama görünüşü (Gemini katmanları), kadim yardımcılar, günlük tohum, geceler arası kalıcı ilerleme.

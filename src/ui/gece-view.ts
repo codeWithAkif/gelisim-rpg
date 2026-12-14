@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, YOLCU_R, type GeceKosu, type GeceSonuc } from "../engine/gece";
+import { geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
 import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
@@ -135,6 +135,8 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   const pops: { x: number; y: number; t: number; text: string; color: string; big?: boolean }[] = [];
   const bolts: BoltFx[] = []; const impacts: Impact[] = []; const boyalar: Boya[] = []; const embers: Ember[] = [];
   const savurus: { t: number; r: number }[] = []; let flash = 0, shake = 0, sesT = 0;
+  const pences: { x: number; y: number; t: number; a: number }[] = [];   // köpeğin, şahinin bıraktığı kırmızı pençe izleri (dünya koordinatı)
+  for (const key of ["anim_kopek_yuru", "anim_sahin_yuru", "dusman_kopek", "dusman_sahin"]) { img(key); quad(key, 0); }   // ara ara gelenler ilk gelişte görünsün
   const ucuslar: Ucus[] = []; let yayT = 0, yaySag = false;   // atılan büyüler; yay çekişi (anim_kahraman_yay kareleri)
 
   function figure(key: string | null, x: number, y: number, h: number, sag: boolean, filter = "none", alpha = 1) {
@@ -152,6 +154,25 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     g.lineWidth = 1; for (let i = 1; i < 5; i++) { g.beginPath(); g.moveTo(bx - w * 0.45, by - h * i / 5); g.lineTo(bx + w * 0.45, by - h * i / 5); g.stroke(); }
     if (can < 0.66) { g.strokeStyle = "#4A3A2A"; g.lineWidth = 2; g.beginPath(); g.moveTo(bx - w * 0.1, by - h * 0.9); g.lineTo(bx + w * 0.08, by - h * 0.6); g.lineTo(bx - w * 0.12, by - h * 0.3); if (can < 0.33) { g.moveTo(bx + w * 0.3, by - h * 0.7); g.lineTo(bx + w * 0.15, by - h * 0.2); } g.stroke(); }
     if (aktif) { g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(bx - 20, by + 4, 40, 4); g.fillStyle = "#7A5A2E"; g.fillRect(bx - 20, by + 4, 40 * Math.max(0, can), 4); }
+  }
+  /** Yanında beklenecek yer: halka (içindeyken sayaç akar; dışındaysan soluk ve durur), kişiler, sayaç. */
+  function bekleyenCiz(b: GeceYer) {
+    const icinde = Math.hypot(r.x - b.x, r.y - b.y) < KORUMA_R, aktif = b.durum === "aktif";
+    if (aktif) { g.strokeStyle = icinde ? "rgba(60,110,140,.7)" : "rgba(60,110,140,.35)"; g.setLineDash([4, 5]); g.lineWidth = 2; g.beginPath(); g.arc(X(b.x), Y(b.y), KORUMA_R * k, 0, 7); g.stroke(); g.setLineDash([]); }
+    let ust = 10;
+    if (b.tur === "yolcu") { ust = 16; for (const q of b.kisi!) figure("poz_kahraman_durus", q.x, q.y, 14, q.x > b.x, "sepia(.7) hue-rotate(60deg) brightness(.85)"); }
+    else if (b.tur === "kopek") { if (!figure("dusman_kopek", b.x, b.y, 7.5, false)) figure("dusman_kurt", b.x, b.y, 7.5, false, ENEMIES.kopek?.tint ?? "none"); }
+    else { ust = 9; figure("dusman_sahin", b.x, b.y, 6, false); }
+    g.fillStyle = aktif && !icinde ? "rgba(60,90,120,.45)" : C("--blue"); g.font = "700 22px Caveat, cursive"; g.textAlign = "center";
+    g.fillText(aktif ? String(Math.ceil(b.sure ?? 0)) : "!", X(b.x), Y(b.y) - ust * k);
+    if (aktif && !icinde) { g.font = "700 15px Caveat, cursive"; g.fillText(_t("yanına gel"), X(b.x), Y(b.y) - ust * k + 16); }
+  }
+  /** Kırmızı pençe izi: üç kavisli çizik, yavaşça solar. */
+  function penceCiz(now: number) {
+    for (let i = pences.length - 1; i >= 0; i--) { const p = pences[i], a = 1 - (now - p.t) / 2500; if (a <= 0) { pences.splice(i, 1); continue; }
+      const px = X(p.x), py = Y(p.y); g.save(); g.translate(px, py); g.rotate(p.a); g.strokeStyle = `rgba(150,25,20,${0.85 * a})`; g.lineCap = "round";
+      for (let j = -1; j <= 1; j++) { g.lineWidth = k * (j ? 0.55 : 0.7); g.beginPath(); g.moveTo(-k * 2.6, j * k * 1.3 - k * 0.6); g.quadraticCurveTo(0, j * k * 1.3 + k * 0.5, k * 2.6, j * k * 1.3 - k * 0.4); g.stroke(); }
+      g.restore(); }
   }
   function ciz(now: number) {
     g.save(); if (shake > 0) g.translate((Math.random() - 0.5) * shake, (Math.random() - 0.5) * shake);
@@ -180,28 +201,21 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (b.tur === "kilic" && b.durum === "bekliyor") { const bx = X(b.x), by = Y(b.y); g.strokeStyle = "#6B4A2E"; g.lineWidth = 2; g.fillStyle = "#A27D52";
         g.beginPath(); g.ellipse(bx - k * 3, by - k, k * 2.4, k * 2.4, 0, 0, 7); g.stroke(); g.fillRect(bx - k * 6, by - k * 1.5, k * 8, k * 2.5); g.strokeRect(bx - k * 6, by - k * 1.5, k * 8, k * 2.5);
         g.strokeStyle = "#5A5F66"; g.lineWidth = 2.4; g.beginPath(); g.moveTo(bx + k * 3, by); g.lineTo(bx + k * 3.5, by - k * 7); g.stroke(); g.lineWidth = 3; g.beginPath(); g.moveTo(bx + k * 2, by - k * 5.5); g.lineTo(bx + k * 5, by - k * 5.2); g.stroke(); }
-      if (b.tur === "kopek" && b.durum !== "bitti") { const q = b.kisi![0];
-        if (q.hp > 0) { if (!figure("dusman_kopek", q.x, q.y, 7.5, false)) figure("dusman_kurt", q.x, q.y, 7.5, false, ENEMIES.kopek?.tint ?? "none");
-          if (b.durum === "aktif") { g.strokeStyle = "rgba(60,110,140,.55)"; g.setLineDash([4, 5]); g.lineWidth = 2; g.beginPath(); g.arc(X(b.x), Y(b.y), YOLCU_R * k, 0, 7); g.stroke(); g.setLineDash([]);
-            g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(q.x) - 10, Y(q.y) + 4, 20, 3); g.fillStyle = C("--green"); g.fillRect(X(q.x) - 10, Y(q.y) + 4, 20 * q.hp / q.max, 3); }
-          g.fillStyle = C("--blue"); g.font = "700 22px Caveat, cursive"; g.textAlign = "center"; g.fillText(b.durum === "aktif" ? String(Math.ceil(b.sure ?? 0)) : "!", X(b.x), Y(b.y) - 10 * k); } }
-      if (b.tur === "yolcu" && b.durum !== "bitti") { const flt = "sepia(.7) hue-rotate(60deg) brightness(.85)";
-        if (b.durum === "aktif") { g.strokeStyle = "rgba(60,110,140,.55)"; g.setLineDash([4, 5]); g.lineWidth = 2; g.beginPath(); g.arc(X(b.x), Y(b.y), YOLCU_R * k, 0, 7); g.stroke(); g.setLineDash([]); }
-        for (const q of b.kisi!) if (q.hp > 0) { figure("poz_kahraman_durus", q.x, q.y, 14, q.x > b.x, flt);
-          if (b.durum === "aktif") { g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(q.x) - 10, Y(q.y) + 4, 20, 3); g.fillStyle = C("--green"); g.fillRect(X(q.x) - 10, Y(q.y) + 4, 20 * q.hp / q.max, 3); } }
-        g.fillStyle = C("--blue"); g.font = "700 22px Caveat, cursive"; g.textAlign = "center";
-        g.fillText(b.durum === "aktif" ? String(Math.ceil(b.sure ?? 0)) : "!", X(b.x), Y(b.y) - 16 * k); }
+      if ((b.tur === "kopek" || b.tur === "sahin" || b.tur === "yolcu") && b.durum !== "bitti") bekleyenCiz(b);
     }
     // alanlar
     r.alanlar.forEach((z, i) => { if (z.tur === "ates") { const a = Math.min(1, z.t); const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * k); gr.addColorStop(0, `rgba(70,40,20,${0.45 * a})`); gr.addColorStop(1, "rgba(70,40,20,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * k, 0, 7); g.fill();
         // yanık toprak; üstünde birkaç küçük alev (alanın tamamı yakar, alev yalnız işaret)
         for (let j = 0; j < 3; j++) { const aa = j * 2.1 + i; drawFlames(g, embers, X(z.x + Math.cos(aa) * z.r * 0.45), Y(z.y + Math.sin(aa) * z.r * 0.35), k * 1.8, i * 13 + j * 5, now, a); } }
       else { const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * k); gr.addColorStop(0, "rgba(110,85,50,.55)"); gr.addColorStop(1, "rgba(110,85,50,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * k, 0, 7); g.fill(); } });
-    boyaCiz(g, boyalar, now);
+    boyaCiz(g, boyalar, now); penceCiz(now);
     // korlar
     for (const o of r.korlar) { const p = 0.6 + Math.sin(now / 160 + o.x) * 0.25; g.fillStyle = `rgba(255,${o.deger > 1 ? 120 : 170},60,${p})`; g.beginPath(); g.arc(X(o.x), Y(o.y), k * (o.deger > 3 ? 1.5 : o.deger > 1 ? 1.1 : 0.75), 0, 7); g.fill(); }
-    // köpekler
-    for (const d of r.kopekler) { const q = quad("anim_kopek_yuru", walkFrame(now, 3, 10)); if (q) drawQuad(g, q, X(d.x), Y(d.y), 7 * k, d.x < r.x, "none"); else figure("dusman_kopek", d.x, d.y, 7, false); }
+    // köpek (yerden koşar) ve şahin (gölgesi yerde, kendisi havada)
+    for (const d of r.dostlar) { if (d.faz === "yok") continue;
+      if (d.tur === "kopek") { const q = quad("anim_kopek_yuru", walkFrame(now, 3, 18)); if (q) drawQuad(g, q, X(d.x), Y(d.y), 7 * k, d.x < r.x, "none"); else figure("dusman_kopek", d.x, d.y, 7, false); }
+      else { g.fillStyle = "rgba(40,30,20,.25)"; g.beginPath(); g.ellipse(X(d.x), Y(d.y), k * 2.5, k * 1, 0, 0, 7); g.fill();
+        const q = quad("anim_sahin_yuru", walkFrame(now, 5, 14)); if (q) drawQuad(g, q, X(d.x), Y(d.y - d.h), 8 * k, d.x < r.x, "none"); else figure("dusman_sahin", d.x, d.y - d.h, 8, false); } }
     // düşmanlar (arkadakiler önce)
     for (const f of [...r.dusman].sort((a, b) => a.y - b.y)) {
       const d = ENEMIES[f.def]; const sag = r.x > f.x; const h = (f.insan ? 15 : 9.5) * (d.scale ?? 1) * (f.r / ((d.scale ? 4.2 : 3.2)));
@@ -246,7 +260,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if (hedef) { const sx = X(hedef.x), sy = Y(hedef.y); if (sx < 0 || sx > W || sy < 0 || sy > H) {
       const a = Math.atan2(sy - H / 2, sx - W / 2); const m = 26; const ex = Math.max(m, Math.min(W - m, W / 2 + Math.cos(a) * W)), ey = Math.max(m, Math.min(H - m, H / 2 + Math.sin(a) * H));
       g.save(); g.translate(ex, ey); g.rotate(a); g.fillStyle = "rgba(250,240,210,.9)"; g.beginPath(); g.moveTo(14, 0); g.lineTo(-8, -9); g.lineTo(-4, 0); g.lineTo(-8, 9); g.closePath(); g.fill(); g.restore();
-      g.fillStyle = "rgba(250,240,210,.95)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(hedef.tur === "kule" ? _t("Kule") : hedef.tur === "barikat" ? _t("Barikat") : hedef.tur === "run" ? _t("Rün taşı") : hedef.tur === "kilic" ? _t("Kervan") : hedef.tur === "kopek" ? r.kopekAd : _t("Yolcular"), ex - Math.cos(a) * 22, ey - Math.sin(a) * 22 + 5); } }
+      g.fillStyle = "rgba(250,240,210,.95)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(hedef.tur === "kule" ? _t("Kule") : hedef.tur === "barikat" ? _t("Barikat") : hedef.tur === "run" ? _t("Rün taşı") : hedef.tur === "kilic" ? _t("Kervan") : hedef.tur === "kopek" ? r.kopekAd : hedef.tur === "sahin" ? r.sahinAd : _t("Yolcular"), ex - Math.cos(a) * 22, ey - Math.sin(a) * 22 + 5); } }
     // sayılar
     for (let i = pops.length - 1; i >= 0; i--) { const p = pops[i]; const t = (now - p.t) / (p.big ? 1300 : 650); if (t > 1) { pops.splice(i, 1); continue; }
       g.globalAlpha = 1 - t; g.fillStyle = p.color; g.font = `700 ${p.big ? 22 : 13}px Caveat, cursive`; g.textAlign = "center"; g.fillText(p.text, X(p.x), Y(p.y) - t * 26); g.globalAlpha = 1; }
@@ -264,7 +278,9 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     kx += (r.x - kx) * Math.min(1, dt * 8); ky += (r.y - ky) * Math.min(1, dt * 8);
     let vurSes = 0;
     for (const f of r.fx.splice(0)) {
-      if (f.k === "vur") { if (pops.length < 40) pops.push({ x: f.x, y: f.y - 6, t: now, text: `−${f.dmg}`, color: f.by === "ates" ? "#C2571E" : f.by === "kopek" ? C("--green") : f.by === "buyu" ? C("--blue") : C("--ink") }); vurSes++; }
+      if (f.k === "vur") { if (pops.length < 40) pops.push({ x: f.x, y: f.y - 6, t: now, text: `−${f.dmg}`, color: f.by === "ates" ? "#C2571E" : f.by === "kopek" ? "#962019" : f.by === "sahin" ? "#7A5A2E" : f.by === "buyu" ? C("--blue") : C("--ink") }); vurSes++; }
+      if (f.k === "pence") { pences.push({ x: f.x, y: f.y, t: now, a: (Math.random() - 0.5) * 1.6 }); if (pences.length > 40) pences.shift(); }
+      if (f.k === "dalis") { impacts.push(Object.assign(impact(X(f.x), Y(f.y), f.r * k * 0.8, (now | 0) % 997, now), { color: "200,180,140" })); shake = Math.max(shake, 5); sfx("clang"); }
       if (f.k === "kilic") savurus.push({ t: now, r: f.r });
       if (f.k === "atis") { yayT = now + 320; yaySag = f.x > r.x; if (now - sesT > 120) sfx("ok"); }
       if (f.k === "ucus") ucusEkle(ucuslar, X(f.from[0]), Y(f.from[1]) - k * 8, X(f.x), Y(f.y), buyuRenk(f.id, f.tur), f.tur === "ates", now, k * 1.8, f.sure * 1000);
@@ -272,9 +288,9 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (f.k === "olum" && now - sesT > 90) { sesT = now; sfx("thunk"); }
       if (f.k === "kor") sfx("coin");
       if (f.k === "seviye") { say(_t`${f.n}. seviye!`, C("--green")); sfx("perfect"); buzz("heavy"); }
-      if (f.k === "yer") { const m = f.tur === "kule" ? _t("Kuleye çıktın! Dişleri sana ulaşmaz, ama kuleyi sarsarlar.") : f.tur === "barikat" ? _t("Barikatın içindesin! Sürü kazıklara takılır.") : f.tur === "run" ? _t`Rün taşı! ${f.n ?? 1}. rün yuvası açıldı: büyü çizebilirsin.` : f.tur === "kilic" ? _t("Terk edilmiş kervanda bir kılıç! Yanına geleni artık biçersin.") : f.tur === "kopek" ? _t`${r.kopekAd} sıkışmış! Yarım dakika koru.` : f.tur === "kopek_geldi" ? _t`${f.ad ?? ""} peşine takıldı!` : f.tur === "yolcu" ? _t("Yolcuları bir dakika koru!") : f.tur === "kurtuldu" ? _t`Kurtuldular! ${f.n ?? 0} kişi kuleye girdi, oradan ok atacaklar.` : f.tur === "dustu" ? _t`${f.ad ?? ""} düştü.` : f.tur === "kayip" ? _t("Yolcuların hepsi düştü.") : _t("Yıkıldı!");
-        const kotu = f.tur === "dustu" || f.tur === "yikildi" || f.tur === "kayip";
-        say(m, kotu ? "#7A2E1A" : C("--green")); sfx(f.tur === "kurtuldu" || f.tur === "kopek_geldi" || f.tur === "run" || f.tur === "kilic" ? "perfect" : kotu ? "clang" : "beat"); buzz("medium"); }
+      if (f.k === "yer") { const m = f.tur === "kule" ? _t("Kuleye çıktın! Dişleri sana ulaşmaz, ama kuleyi sarsarlar.") : f.tur === "barikat" ? _t("Barikatın içindesin! Sürü kazıklara takılır.") : f.tur === "run" ? _t`Rün taşı! ${f.n ?? 1}. rün yuvası açıldı: büyü çizebilirsin.` : f.tur === "kilic" ? _t("Terk edilmiş kervanda bir kılıç! Yanına geleni artık biçersin.") : f.tur === "kopek" ? _t`${r.kopekAd} sıkışmış! Yarım dakika yanında bekle.` : f.tur === "sahin" ? _t`${r.sahinAd} kanadından yaralı! Yarım dakika yanında bekle.` : f.tur === "kopek_geldi" ? _t`${f.ad ?? ""} kurtuldu! Ara ara çıkıp gelir, sürüyü dağıtır.` : f.tur === "sahin_geldi" ? _t`${f.ad ?? ""} göğe yükseldi! Ara ara en güçlüsüne dalar.` : f.tur === "yolcu" ? _t("Yolcuların yanında bir dakika bekle!") : f.tur === "kurtuldu" ? _t`Kurtuldular! ${f.n ?? 0} kişi kuleye girdi, oradan ok atacaklar.` : _t("Yıkıldı!");
+        const kotu = f.tur === "yikildi";
+        say(m, kotu ? "#7A2E1A" : C("--green")); sfx(f.tur === "kurtuldu" || f.tur === "kopek_geldi" || f.tur === "sahin_geldi" || f.tur === "run" || f.tur === "kilic" ? "perfect" : kotu ? "clang" : "beat"); buzz("medium"); }
       if (f.k === "onder") { say(_t`Önder geliyor: ${f.ad}!`, "#7A2E1A"); sfx("hurt"); buzz("heavy"); shake = 10; }
       if (f.k === "buyu") {
         buyuSesi(f.tur);

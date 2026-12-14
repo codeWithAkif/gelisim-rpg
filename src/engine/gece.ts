@@ -30,24 +30,33 @@ export interface GeceKor { x: number; y: number; deger: number }
 export interface GeceAlan { x: number; y: number; r: number; t: number; tur: "ates" | "camur"; dps: number }
 export interface GeceOk { x: number; y: number; vx: number; vy: number; dmg: number; t: number; delen?: number; vurdu?: number[] }
 export interface GeceYuva { id: string; ad: string; tur: BuyuTuru | "other"; form: string; cd: number; kalan: number; mana: number; dmg: number; r: number }
-export interface GeceKopek { x: number; y: number; cd: number }
+/** Kurtardığın hayvanlar peşine takılmaz: ara ara kendiliğinden çıkıp gelir, iş görür, gider.
+ *  Köpek: dörder beşer kurdu teker teker hızla indirir (kırmızı pençe izi). Şahin: gökten en güçlüsüne dalar, çevresini sersemletir. */
+export type DostTur = "kopek" | "sahin";
+export interface GeceDost { tur: DostTur; ad: string; faz: "yok" | "av" | "don"; cd: number; x: number; y: number; h: number; kalan: number; bekle: number; hedef?: number }
 /** Yolda karşına çıkan yerler: kule (üstündeyken ısırılmazsın, kule sarsılır), kazıklı barikat (sürü kazığa takılır),
- *  yolcular (bir dakika korursan bir kuleye girer, oradan ara ara ok atarlar), Karabaş (yarım dakika korursan peşine takılır),
+ *  yolcular (bir dakika yanlarında beklersen bir kuleye girer, oradan ara ara ok atarlar), Karabaş ve şahin (yarım dakika yanında beklersen
+ *  kurtulur, ara ara çıkıp gelir),
  *  rün taşı (bir rün yuvası açar; büyü ancak böyle gelir), terk edilmiş kervan (kılıç). Koşu yalnız sınırsız okla başlar. */
-export type YerTur = "kule" | "barikat" | "yolcu" | "kopek" | "run" | "kilic";
+export type YerTur = "kule" | "barikat" | "yolcu" | "kopek" | "sahin" | "run" | "kilic";
 export interface GeceKisi { ad: string; x: number; y: number; hp: number; max: number }
 export interface GeceYer { id: number; tur: YerTur; x: number; y: number; durum: "bekliyor" | "aktif" | "bitti"; hp: number; max: number; parca: number[];
   kisi?: GeceKisi[]; sure?: number; okcu?: number; okCd?: number; dogT?: number }
 export const KULE_R = 5, BARIKAT_R = 14, BARIKAT_PARCA = 12, YOLCU_SN = 60, KOPEK_SN = 30, RUN_EN = 3, ALMA_R = 6, YOLCU_R = 12, KULE_OK_MENZIL = 70;
+/** Korumak = yanında beklemek: bu halkanın içindeyken sayaç akar, dışına çıkınca durur. */
+export const KORUMA_R = 18;
+/** Köpek ve şahin kaç saniyede bir gelir (güçlenmeyle kısalır). */
+export const KOPEK_ARA = 20, SAHIN_ARA = 24;
 export const YOLCULAR = [_t("Oduncu"), _t("Çoban"), _t("Kervancı"), _t("Değirmenci"), _t("Demirci çırağı"), _t("Sürgün asker"), _t("Ebe kadın"), _t("Seyis")];
 export type GeceFx =
-  | { k: "vur"; x: number; y: number; dmg: number; by: "kilic" | "ok" | "buyu" | "ates" | "kopek" | "diken" | "kor" }
+  | { k: "vur"; x: number; y: number; dmg: number; by: "kilic" | "ok" | "buyu" | "ates" | "kopek" | "sahin" | "diken" | "kor" }
+  | { k: "pence"; x: number; y: number } | { k: "dalis"; x: number; y: number; r: number }
   | { k: "buyu"; id: string; tur: BuyuTuru | "other"; x: number; y: number; r: number; zincir?: [number, number][] }
   | { k: "ucus"; id: string; tur: BuyuTuru | "other"; from: [number, number]; x: number; y: number; sure: number }
   | { k: "atis"; x: number; y: number }
   | { k: "kilic"; x: number; y: number; r: number } | { k: "olum"; x: number; y: number } | { k: "yara"; dmg: number }
   | { k: "seviye"; n: number } | { k: "onder"; ad: string } | { k: "kor" }
-  | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "dustu" | "kayip" | "kopek_geldi"; ad?: string; n?: number; x: number; y: number };
+  | { k: "yer"; tur: YerTur | "yikildi" | "kurtuldu" | "kopek_geldi" | "sahin_geldi"; ad?: string; n?: number; x: number; y: number };
 
 export interface GeceKosu {
   s: GameState;              // kaydın kopyası: koşuda ne olursa olsun ana kayıt değişmez
@@ -55,12 +64,12 @@ export interface GeceKosu {
   x: number; y: number; yon: [number, number];    // kahraman ve parmağın gösterdiği yön (0–1)
   hp: number; maxHp: number; mana: number; maxMana: number; zirh: number;
   kilicCd: number; okCd: number; dikenCd: number; halkaA: number;
-  dusman: GeceDusman[]; korlar: GeceKor[]; alanlar: GeceAlan[]; oklar: GeceOk[]; kopekler: GeceKopek[];
+  dusman: GeceDusman[]; korlar: GeceKor[]; alanlar: GeceAlan[]; oklar: GeceOk[]; dostlar: GeceDost[];
   yerler: GeceYer[]; yerT: number; yerNo: number; kulede?: GeceYer;
   yuvalar: GeceYuva[]; yuvaSayi: number;
   ucan: { t: number; y: GeceYuva; x: number; yy: number; kat: number }[];   // havadaki büyüler
   yanki: { t: number; y: GeceYuva; x: number; yy: number }[];             // yankı güçlenmesi: az sonra aynı yere    // açılmış rün yuvası (rün taşıyla; 0: büyü yok)
-  kilic: boolean; kopekAd: string;           // kılıç bulundu mu; köpeğin adı (kayıttaki evcil, yoksa Karabaş)
+  kilic: boolean; kopekAd: string; sahinAd: string;   // kılıç bulundu mu; hayvanların adı (kayıttaki evcil o türdense onun adı)
   kor: number; seviye: number; oldurme: number; dogum: number; onderNo: number; nextId: number;
   perk: Record<string, number>; secenek: string[];
   fx: GeceFx[];
@@ -86,7 +95,8 @@ export const PERKLER: PerkDef[] = [
   { id: "cabuk", ad: _t("Çabuk el"), metin: _t("Rün yuvaları daha çabuk dolar."), en: 3, uygun: buyulu },
   { id: "akis", ad: _t("Mana akışı"), metin: _t("Mana daha çabuk dolar."), en: 3, uygun: buyulu },
   { id: "halka", ad: _t("Dönen korlar"), metin: _t("Çevrende dönen korlar değdiğini yakar."), en: 3 },
-  { id: "kopek", ad: _t("Sadık diş"), metin: _t("Köpeğin daha sert ısırır, daha uzağa koşar."), en: 3, uygun: r => r.kopekler.length > 0 },
+  { id: "kopek", ad: _t("Sadık diş"), metin: _t("Köpeğin daha sık gelir, her gelişte bir kurt fazla indirir."), en: 3, uygun: r => dostVar(r, "kopek") },
+  { id: "sahin", ad: _t("Gök avcısı"), metin: _t("Şahinin daha sık dalar, daha sert vurur, daha geniş sersemletir."), en: 3, uygun: r => dostVar(r, "sahin") },
   { id: "diken", ad: _t("Dikenli hırka"), metin: _t("Sana değen düşman diken yer."), en: 3 },
   { id: "miknatis", ad: _t("Kor mıknatısı"), metin: _t("Korları daha uzaktan çekersin."), en: 2 },
   { id: "kor_sifa", ad: _t("Kor şifası"), metin: _t("Topladığın her kor biraz can verir."), en: 2 },
@@ -105,7 +115,7 @@ export function geceBaslat(cfg: Config, kayit: GameState, seed: number): GeceKos
   if (!s.knownElements.length) s.knownElements = ["el_ates"];
   const mh = maxHp(cfg, s), mm = Math.max(30, maxMana(cfg, s));
   return { s, seed, t: 0, faz: "oyun", x: 0, y: 0, yon: [0, 0], hp: mh, maxHp: mh, mana: mm, maxMana: mm, zirh: totalArmor(s),
-    kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], kopekler: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.name || _t("Karabaş"),
+    kilicCd: 0, okCd: 0, dikenCd: 0, halkaA: 0, dusman: [], korlar: [], alanlar: [], oklar: [], dostlar: [], yerler: [], yerT: 18, yerNo: 0, yuvalar: [], yuvaSayi: 0, ucan: [], yanki: [], kilic: false, kopekAd: s.pet?.id === "kopek" ? s.pet.name : _t("Karabaş"), sahinAd: s.pet?.id === "sahin" ? s.pet.name : "Ayaz", // dil:yok (ad)
     kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], fx: [] };
 }
 /** Seviye atlamak için gereken kor. */
@@ -253,11 +263,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
   if (lv(r, "halka")) { r.halkaA += dt * 2.6; const n = 1 + lv(r, "halka");
     for (let i = 0; i < n; i++) { const a = r.halkaA + i * Math.PI * 2 / n, hx = r.x + Math.cos(a) * 14, hy = r.y + Math.sin(a) * 14;
       for (const f of r.dusman) if (f.hp > 0 && (f.vurT ?? 0) <= 0 && Math.hypot(f.x - hx, f.y - hy) < f.r + 2.5) { vur(r, f, 5 + lv(r, "halka") * 3, "ates"); f.vurT = 0.4; } } }
-  // köpekler
-  for (const k of r.kopekler) { k.cd -= dt; const f = enYakin(r, k.x, k.y, 30 + lv(r, "kopek") * 10);
-    const gx = f ? f.x : r.x + 6, gy = f ? f.y : r.y + 4, d = Math.hypot(gx - k.x, gy - k.y);
-    if (f && d < f.r + 2.5) { if (k.cd <= 0) { vur(r, f, 6 + r.t / 60 + lv(r, "kopek") * 4, "kopek"); f.yavasT = Math.max(f.yavasT, 0.8); k.cd = 0.9; } }
-    else if (d > 1) { const v = 30 * dt; k.x += (gx - k.x) / d * Math.min(v, d); k.y += (gy - k.y) / d * Math.min(v, d); } }
+  dostAdim(r, dt);
   // alanlar
   for (const z of r.alanlar) { z.t -= dt; for (const f of r.dusman) if (f.hp > 0 && Math.hypot(f.x - z.x, f.y - z.y) < z.r) { if (z.tur === "ates") { f.yanT = Math.max(f.yanT, 0.6); f.yanDps = Math.max(f.yanDps, z.dps); } else f.yavasT = Math.max(f.yavasT, 0.4); } }
   r.alanlar = r.alanlar.filter(z => z.t > 0);
@@ -269,12 +275,6 @@ export function geceAdim(r: GeceKosu, dt: number) {
     f.atk -= dt; f.yavasT = Math.max(0, f.yavasT - dt);
     if (Math.hypot(f.x - r.x, f.y - r.y) > 150 && !f.onder) { f.hp = 0; continue; }   // çok geride kalan sürüden kopar
     if (f.donT > 0) { f.donT -= dt; continue; }
-    // korunan yolcular yakındaysa onlara saldırır
-    const yd = korunan(r, f);
-    if (yd) { const L = Math.hypot(yd.x - f.x, yd.y - f.y) || 1;
-      if (L <= 2.5 + f.r) { if (f.atk <= 0) { yd.hp -= rng.int(f.dmg[0], f.dmg[1]) * GECE_ISIRIK; f.atk = 1.4; } }
-      else { const v = f.hiz * (f.yavasT > 0 ? 0.45 : 1) * dt; f.x += (yd.x - f.x) / L * v; f.y += (yd.y - f.y) / L * v; }
-      continue; }
     const dx = r.x - f.x, dy = r.y - f.y, L = Math.hypot(dx, dy) || 1;
     if (L <= OYUNCU_R + f.r) {
       if (diken) vur(r, f, 3 + lv(r, "diken") * 4, "diken");
@@ -310,8 +310,8 @@ export function barikatParca(b: GeceYer, aci: number): number { const n = b.parc
 /** Yeni yer: yürüdüğün yöne doğru, ekranın biraz dışında. Kule, barikat, yolcu sırayla karışık gelir. */
 function yerKoy(r: GeceKosu, rng: Rng) {
   // önce rün taşı ve köpek, sonra karışık; bulunanlar (köpek, kılıç, üç rün) bir daha gelmez
-  const dizi: YerTur[] = ["run", "kule", "kopek", "yolcu", "kilic", "barikat", "run", "kule", "yolcu", "barikat", "run"];
-  const var_ = (tu: YerTur) => !(tu === "kopek" && (r.kopekler.length || r.yerler.some(b => b.tur === "kopek"))) && !(tu === "kilic" && (r.kilic || r.yerler.some(b => b.tur === "kilic")))
+  const dizi: YerTur[] = ["run", "kule", "kopek", "yolcu", "kilic", "sahin", "barikat", "run", "kule", "yolcu", "barikat", "run"];
+  const var_ = (tu: YerTur) => !((tu === "kopek" || tu === "sahin") && (dostVar(r, tu) || r.yerler.some(b => b.tur === tu))) && !(tu === "kilic" && (r.kilic || r.yerler.some(b => b.tur === "kilic")))
     && !(tu === "run" && r.yuvaSayi + r.yerler.filter(b => b.tur === "run" && b.durum !== "bitti").length >= RUN_EN);
   let tur: YerTur = "kule"; for (let i = 0; i < dizi.length; i++) { const tu = dizi[(r.yerNo + i) % dizi.length]; if (var_(tu)) { tur = tu; r.yerNo += i; break; } }
   const [yx, yy] = r.yon; const a = Math.hypot(yx, yy) > 0.1 ? Math.atan2(yy, yx) + (rng.next() - 0.5) * 1.4 : rng.next() * Math.PI * 2;
@@ -319,7 +319,7 @@ function yerKoy(r: GeceKosu, rng: Rng) {
   const b: GeceYer = { id: r.nextId++, tur, x: r.x + Math.cos(a) * R, y: r.y + Math.sin(a) * R, durum: "bekliyor", hp: 0, max: 0, parca: [] };
   if (tur === "kule") { b.max = b.hp = 40 + r.t / 6; }
   if (tur === "barikat") { const gedik = rng.int(0, 11); b.parca = Array.from({ length: 12 }, (_, i) => i === gedik || i === (gedik + 6) % 12 ? -1 : BARIKAT_PARCA); }
-  if (tur === "kopek") b.kisi = [{ ad: r.kopekAd, x: b.x, y: b.y, hp: 26, max: 26 }];
+  if (tur === "kopek" || tur === "sahin") b.kisi = [{ ad: tur === "kopek" ? r.kopekAd : r.sahinAd, x: b.x, y: b.y, hp: 1, max: 1 }];
   if (tur === "yolcu") { const n = rng.int(2, 3); b.kisi = Array.from({ length: n }, (_, i) => ({ ad: YOLCULAR[(r.yerNo * 3 + i + rng.int(0, 7)) % YOLCULAR.length], x: b.x + Math.cos(i * 2.4) * 3, y: b.y + Math.sin(i * 2.4) * 3, hp: 22, max: 22 })); }
   r.yerNo++; r.yerler.push(b);
 }
@@ -337,7 +337,7 @@ function yerAdim(r: GeceKosu, dt: number, rng: Rng) {
     if (b.durum === "bekliyor") {
       if ((b.tur === "run" || b.tur === "kilic") && d < ALMA_R) { b.durum = "bitti"; if (b.tur === "run") r.yuvaSayi = Math.min(RUN_EN, r.yuvaSayi + 1); else r.kilic = true;
         kusat(r, b.x, b.y, 4 + Math.floor(r.t / 30), rng); r.fx.push({ k: "yer", tur: b.tur, n: r.yuvaSayi, x: b.x, y: b.y }); }
-      if ((b.tur === "yolcu" || b.tur === "kopek") && d < YOLCU_R) { b.durum = "aktif"; b.sure = b.tur === "kopek" ? KOPEK_SN : YOLCU_SN; b.dogT = 4; kusat(r, b.x, b.y, 5 + Math.floor(r.t / 30), rng); r.fx.push({ k: "yer", tur: b.tur, x: b.x, y: b.y }); }
+      if (bekleyen(b) && d < YOLCU_R) { b.durum = "aktif"; b.sure = b.tur === "yolcu" ? YOLCU_SN : KOPEK_SN; b.dogT = 4; kusat(r, b.x, b.y, 5 + Math.floor(r.t / 30), rng); r.fx.push({ k: "yer", tur: b.tur, x: b.x, y: b.y }); }
       if (b.tur === "kule" && d < KULE_R) { b.durum = "aktif"; kusat(r, b.x, b.y, 6 + Math.floor(r.t / 25), rng); r.fx.push({ k: "yer", tur: "kule", x: b.x, y: b.y }); }
       if (b.tur === "barikat" && d < BARIKAT_R - 3) { b.durum = "aktif"; kusat(r, b.x, b.y, 8 + Math.floor(r.t / 20), rng); r.fx.push({ k: "yer", tur: "barikat", x: b.x, y: b.y }); }
     }
@@ -345,14 +345,12 @@ function yerAdim(r: GeceKosu, dt: number, rng: Rng) {
       if (d < KULE_R) r.kulede = b;
       if (b.hp <= 0) { b.durum = "bitti"; if (r.kulede === b) { r.kulede = undefined; r.hp -= 3; r.fx.push({ k: "yara", dmg: 3 }); } r.fx.push({ k: "yer", tur: "yikildi", x: b.x, y: b.y }); }
     }
-    // yolcuları korumak: bir dakika; arada sürü üstlerine gelir. Sağ kalanlar bir kuleye girer, oradan ok atar
-    if (b.durum === "aktif" && (b.tur === "yolcu" || b.tur === "kopek")) {
+    // korumak = yanında beklemek: halkanın içindeyken sayaç akar (sürü sana gelir), dışına çıkınca durur
+    if (b.durum === "aktif" && bekleyen(b) && d < KORUMA_R) {
       b.sure! -= dt; b.dogT! -= dt;
-      for (const k of b.kisi!) if (k.hp <= 0 && k.max > 0) { k.max = 0; r.fx.push({ k: "yer", tur: "dustu", ad: k.ad, x: k.x, y: k.y }); }
-      const sag = b.kisi!.filter(k => k.hp > 0);
-      if (!sag.length) { b.durum = "bitti"; r.fx.push({ k: "yer", tur: "kayip", x: b.x, y: b.y }); }
-      else if (b.sure! <= 0 && b.tur === "kopek") { b.durum = "bitti"; r.kopekler.push({ x: b.x, y: b.y, cd: 0 }); r.fx.push({ k: "yer", tur: "kopek_geldi", ad: r.kopekAd, x: b.x, y: b.y }); }
-      else if (b.sure! <= 0) { b.tur = "kule"; b.durum = "aktif"; b.okcu = sag.length; b.okCd = 1; b.max = b.hp = 50 + r.t / 5; r.fx.push({ k: "yer", tur: "kurtuldu", n: sag.length, x: b.x, y: b.y }); }
+      if (b.sure! <= 0 && b.tur !== "yolcu") { b.durum = "bitti"; const tur = b.tur as DostTur;
+        r.dostlar.push({ tur, ad: b.kisi![0].ad, faz: "yok", cd: 3, x: b.x, y: b.y, h: 0, kalan: 0, bekle: 0 }); r.fx.push({ k: "yer", tur: tur === "kopek" ? "kopek_geldi" : "sahin_geldi", ad: b.kisi![0].ad, x: b.x, y: b.y }); }
+      else if (b.sure! <= 0) { const n = b.kisi!.length; b.tur = "kule"; b.durum = "aktif"; b.okcu = n; b.okCd = 1; b.max = b.hp = 50 + r.t / 5; r.fx.push({ k: "yer", tur: "kurtuldu", n, x: b.x, y: b.y }); }
       else if (b.dogT! <= 0) { b.dogT = Math.max(3, 7 - r.t / 120); kusat(r, b.x, b.y, 2 + Math.floor(r.t / 90), rng); }
     }
     // okçu kulesi: kurtardığın yolcular ara ara en yakın düşmana ok atar
@@ -363,11 +361,35 @@ function yerAdim(r: GeceKosu, dt: number, rng: Rng) {
   }
   r.yerler = r.yerler.filter(b => Math.hypot(b.x - r.x, b.y - r.y) < 260 && !(b.durum === "bitti" && b.tur !== "kule" && b.tur !== "barikat"));
 }
-/** Düşman yakınında korunan bir yolcu varsa (ve sen ondan uzaksan) ona saldırır. */
-function korunan(r: GeceKosu, f: GeceDusman): GeceKisi | undefined {
-  for (const b of r.yerler) if ((b.tur === "yolcu" || b.tur === "kopek") && b.durum === "aktif" && Math.hypot(b.x - f.x, b.y - f.y) < 40) {
-    const k = b.kisi!.filter(q => q.hp > 0).sort((p, q) => Math.hypot(p.x - f.x, p.y - f.y) - Math.hypot(q.x - f.x, q.y - f.y))[0];
-    if (k && Math.hypot(k.x - f.x, k.y - f.y) < Math.hypot(r.x - f.x, r.y - f.y)) return k;
+const bekleyen = (b: GeceYer) => b.tur === "yolcu" || b.tur === "kopek" || b.tur === "sahin";
+const dostVar = (r: GeceKosu, tur: DostTur) => r.dostlar.some(d => d.tur === tur);
+
+/* ---------- köpek ve şahin ---------- */
+/** Köpek ve şahin peşine takılmaz: süresi dolunca kenardan çıkıp gelir, işini görür, gider. */
+function dostAdim(r: GeceKosu, dt: number) {
+  for (const d of r.dostlar) {
+    const kopek = d.tur === "kopek", L = lv(r, d.tur);
+    if (d.faz === "yok") { d.cd -= dt; if (d.cd > 0) continue;
+      const ilk = enYakin(r, r.x, r.y, 70); if (!ilk) { d.cd = 1; continue; }
+      // kenardan gelir: köpek yerden, şahin yukarıdan
+      const a = Math.atan2(ilk.y - r.y, ilk.x - r.x) + Math.PI * 0.7; d.x = r.x + Math.cos(a) * 55; d.y = r.y + Math.sin(a) * 55; d.h = kopek ? 0 : 60;
+      d.faz = "av"; d.kalan = kopek ? 4 + L : 1; d.bekle = 0; d.hedef = undefined; continue; }
+    if (d.faz === "don") { const dx = d.x - r.x, dy = d.y - r.y, m = Math.hypot(dx, dy) || 1; d.x += dx / m * 90 * dt; d.y += dy / m * 90 * dt; if (!kopek) d.h += 60 * dt;
+      if (m > 70) { d.faz = "yok"; d.cd = (kopek ? KOPEK_ARA : SAHIN_ARA) * (1 - L * 0.15); } continue; }
+    // av
+    if (d.bekle > 0) { d.bekle -= dt; continue; }
+    let f = r.dusman.find(q => q.id === d.hedef && q.hp > 0);
+    if (!f) { f = kopek ? enYakin(r, d.x, d.y, 80) : r.dusman.filter(q => q.hp > 0 && Math.hypot(q.x - r.x, q.y - r.y) < 80).sort((p, q) => (q.onder ? 1e6 : q.hp) - (p.onder ? 1e6 : p.hp))[0];
+      if (!f || d.kalan <= 0) { d.faz = "don"; continue; } d.hedef = f.id; }
+    const dx = f.x - d.x, dy = f.y - d.y, m = Math.hypot(dx, dy), v = (kopek ? 110 : 75) * dt;
+    if (!kopek) d.h = Math.min(d.h, m * 0.8);
+    if (m > f.r + 1.5) { d.x += dx / m * Math.min(v, m); d.y += dy / m * Math.min(v, m); continue; }
+    if (kopek) {   // ısırır, indirir: önder değilse tek ısırıkta düşer
+      r.fx.push({ k: "pence", x: f.x, y: f.y }); vur(r, f, f.onder ? 25 + r.t / 10 + L * 10 : f.hp + 1, "kopek"); d.kalan--; d.hedef = undefined; d.bekle = 0.12;
+    } else {       // dalar: en güçlüsüne sert vurur, çevresindekiler sersemler
+      const R = 10 + L * 3; r.fx.push({ k: "dalis", x: f.x, y: f.y, r: R }); r.fx.push({ k: "pence", x: f.x, y: f.y });
+      for (const q of r.dusman) if (q !== f && q.hp > 0 && Math.hypot(q.x - f.x, q.y - f.y) < R) q.donT = Math.max(q.donT, 1.5 + L * 0.5);
+      f.donT = Math.max(f.donT, 1.5 + L * 0.5); vur(r, f, (40 + r.t / 5) * (1 + L * 0.5), "sahin"); d.kalan = 0; d.faz = "don"; }
   }
 }
 /** Seviye atlayınca üç güçlenme: en üst seviyeye varmamış ve uygun olanlardan, koşunun tohumuyla. */
