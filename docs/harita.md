@@ -141,8 +141,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Isik:5, KAR_SN:7, GUNDUZ_KARANLIK:9, AY_DONGU:11, ayAcik:12, karanlik:14, isikDuzeyi:20
 - **gece-yer.ts** (118 satır) — Sonsuz gece: haritanın yerleşimi. Gerçek bir yer: kıvrılan toprak yollar ve yol boyunca insan izleri. · Yıkık taş ev (harabe): duvarları yer yer çökmüş, kapısı 
   YOL_ARA:12, YapiTur:13, GanimetTur:14, Ganimet:15, Duvar:17, Yapi:18, Kalip:21, KALIP:22, kalipDunya:28, yatayYol:31, dikeyYol:32, yolUzak:35, yapilar:95, yapiUstunde:104, duvarUzak:106, duvardanIt:111
-- **gece.ts** (511 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu (yan oyun). Barikattan farkı: sen yürürsün (parmakla), sürüler gelir, öldürdükleri
-  OYUNCU_R:26, CIZIM_ZAMAN:28, GECE_CAN:30, ONDER_SN:32, GECE_SN:34, gunEvresi:36, GUNDUZ:42, GeceDusman:44, GeceKor:45, GeceSerit:47, GeceAlan:48, GeceOk:49, GeceYuva:50, DostTur:53, GeceDost:54, YerTur:59, GeceKisi:60, GeceYer:61, KULE_R:63, KORUMA_R:65, KOPEK_ARA:67, YOLCULAR:68, GeceFx:69, GeceKosu:81, GecePerk:101, PERKLER:105, gecePerk:130, geceBaslat:135, korGerek:144, geceRun:148, geceSuru:165, geceIsirik:169, vur:183, BUYU_MENZIL:199, yuvaAlan:200, yuvaHazir:202, geceBag:206, geceBuyuAt:228, geceDuvarAt:244, geceAdim:305 … (+5)
+- **gece.ts** (525 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu (yan oyun). Barikattan farkı: sen yürürsün (parmakla), sürüler gelir, öldürdükleri
+  OYUNCU_R:26, CIZIM_ZAMAN:28, GECE_CAN:30, ONDER_SN:32, GECE_SN:34, gunEvresi:36, GUNDUZ:42, GeceDusman:44, GeceKor:45, GeceSerit:47, GeceAlan:48, GeceOk:49, GeceYuva:50, DostTur:53, GeceDost:54, YerTur:59, GeceKisi:60, GeceYer:61, KULE_R:63, KORUMA_R:65, KOPEK_ARA:67, YOLCULAR:68, GeceFx:69, GeceKosu:81, GecePerk:101, PERKLER:105, gecePerk:130, geceBaslat:135, korGerek:144, geceRun:148, geceSuru:165, geceIsirik:169, vur:183, BUYU_MENZIL:199, yuvaAlan:200, yuvaHazir:202, geceBag:206, geceBuyuAt:228, geceOtoHedef:244, geceOtoAt:255 … (+7)
 - **gesture.ts** (179 satır) — Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma. Noktalar ekran pikseli; t milisaniye.
   P:6, pathLength:9, Swipe:14, swipeOf:16, angleDiff:22, dirScore:24, strokeHits:36, slashScore:45, RUNES:57, ELEMENT_RUNES:72, FORM_RUNES:73, runeKaydet:100, runeScore:102, girdapSkoru:118, recognize:146, spellRunes:152, castQuality:163, ornekKacis:170, ornekKesik:175
 - **harita-uret.ts** (172 satır) — Altıgen savaş haritaları her sefer aynı olmasın. - Yol pususu ve av: bölgeye göre (yayla, koru, ardıç bayırı, karlı yamaç) her sefer yeni harita üretilir. Her h
@@ -300,7 +300,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gece-view.ts** (596 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
+- **gece-view.ts** (605 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
   openGece:35
 - **gesture-view.ts** (481 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
   FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387, kendiRunPrompt:448

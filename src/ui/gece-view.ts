@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { gunEvresi, geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
+import { gunEvresi, geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceOtoAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
 import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
@@ -126,7 +126,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     if (secili !== null && !r.yuvalar[secili]) secili = null;
     panel.innerHTML = `<div class="gece-yuvalar">${yuvalar.map((y, i) => y ? `<button class="spell-btn gece-yuva ${secili === i ? "on" : ""}" data-yuva-sec="${i}"><span class="cdf" data-yuva="${i}"></span><b>${esc(y.ad)}</b><small>${_t`${y.mana} mana`}</small></button>` : _t`<span class="spell-btn off gece-yuva bos"><b>Boş yuva</b><small>rün çiz</small></span>`).join("")}</div>
       ${hazirSatir()}
-      <div class="row">${kazikMod ? _t`<span class="hand" style="flex:1"><b>Haritaya kazık hattını çiz.</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : secili !== null ? _t`<span class="hand" style="flex:1"><b>${r.yuvalar[secili]?.duvar ? _t("Haritaya duvarı çiz.") : _t("Haritada hedefe dokun.")}</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
+      <div class="row gece-alt">${kazikMod ? _t`<span class="hand" style="flex:1"><b>Haritaya kazık hattını çiz.</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : secili !== null ? _t`<span class="hand" style="flex:1"><b>${r.yuvalar[secili]?.duvar ? _t("Haritaya duvarı çiz.") : _t("Hedefe dokun ya da büyüye yine bas.")}</b></span><button class="btn small" data-g="vazgec">Vazgeç</button>` : r.yuvaSayi ? `<button class="btn primary gece-ciz" data-g="ciz">${_t("Rün çiz")}</button>` : _t`<span class="hand muted" style="flex:1">Büyü için bir rün taşı bul.</span>`}<span style="flex:1"></span><button class="btn small" data-g="birak">${_t("Bırak")}</button></div>`;
   }
   /** Gündüz hazırlığı: taşıdıkların ve ne kurabileceğin (ocak, kazık, fıçı). */
   function hazirSatir(): string {
@@ -139,13 +139,22 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   panel.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.perk) { if (geceSec(r, b.dataset.perk)) { sfx("perfect"); buzz("medium"); son = performance.now(); } renderPanel(); return; }
-    if (b.dataset.yuvaSec !== undefined) { const i = +b.dataset.yuvaSec; secili = secili === i ? null : i; kazikMod = false; cubuk = null; r.yon = [0, 0]; son = performance.now(); sfx("tap"); renderPanel(); return; }
+    if (b.dataset.yuvaSec !== undefined) return;   // yuva dokunma anında seçilir (aşağıda)
     if (b.dataset.g === "vazgec") { secili = null; kazikMod = false; sfx("tap"); renderPanel(); return; }
     if (b.dataset.g === "ocak") { if (!ocakKur(r)) { sfx("bad"); say(_t("Burada zaten bir ocak var."), "#7A2E1A", false); } renderPanel(); return; }
-    if (b.dataset.g === "kazik") { kazikMod = !kazikMod; secili = null; cubuk = null; r.yon = [0, 0]; sfx("tap"); renderPanel(); return; }
+    if (b.dataset.g === "kazik") { kazikMod = !kazikMod; secili = null; sfx("tap"); renderPanel(); return; }
     if (b.dataset.g === "fici") { ficiKoy(r); renderPanel(); return; }
     if (b.dataset.g === "birak") { r.hp = 0; r.faz = "bitti"; return; }
     if (b.dataset.g === "ciz") void runCiz();
+  });
+  // Yuva seçimi pointerdown'da: bir parmak çubuktayken ikinci parmağın dokunuşu tarayıcıda "click" üretmez.
+  panel.addEventListener("pointerdown", e => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-yuva-sec]"); if (!b || b.disabled) return; e.preventDefault();
+    { const i = +b.dataset.yuvaSec!; kazikMod = false; son = performance.now();   // yürüyüş sürer (çubuk bırakılmaz)
+      if (secili === i) {   // seçili yuvaya ikinci dokunuş: en kalabalık sürüye kendiliğinden at
+        if (geceOtoAt(r, i)) { sfx("spark"); buzz("light"); secili = null; } else { sfx("bad"); say(_t("Menzilde kurt yok."), "#7A2E1A", false); }
+        renderPanel(); return; }
+      secili = i; sfx("tap"); renderPanel(); return; }
   });
   const say = (t: string, renk = C("--ink"), buyuk = true) => pops.push({ x: r.x, y: r.y - 14, t: performance.now(), text: t, color: renk, big: buyuk });
   async function runCiz() {

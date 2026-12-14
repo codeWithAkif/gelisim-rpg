@@ -5,7 +5,7 @@ import { ocakKur, kazikCak, ficiKoy, ficiVur, ganimetVar, OCAK_R, OCAK_YAKIT, AZ
 import { yapilar, yatayYol, yolUzak, yapiUstunde, duvardanIt } from "../src/engine/gece-yer";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
+import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, geceOtoHedef, geceOtoAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
 
 const kurt = (x: number, y: number, id = 300) => ({ id, def: "kurt", x, y, hp: 999, max: 999, hiz: 0, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 9, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
 const kos = (r: GeceKosu, sn: number, dur = true) => { for (let t = 0; t < sn && r.faz !== "bitti"; t += 0.05) { if (r.faz === "secim") { if (!dur) return; geceSec(r, r.secenek[0]); } geceAdim(r, 0.05); } };
@@ -68,6 +68,13 @@ describe("Sonsuz gece", () => {
     // menzil dışı: menzilin ucuna düşer
     r.yuvalar[i].kalan = 0; r.fx = []; geceBuyuAt(r, i, r.x + 500, r.y); const u = r.fx.find(f => f.k === "ucus" || f.k === "buyu")!;
     expect(Math.hypot((u as { x: number }).x - r.x, (u as { y: number }).y - r.y)).toBeCloseTo(BUYU_MENZIL, 0);
+  });
+  it("kendiliğinden nişan: menzildeki en kalabalık sürüye atar; menzilde kurt yoksa atmaz", () => {
+    const r = geceBaslat(cfg, newGame(cfg, 8), 5); const y = ates(r)!; r.dogum = 1e9; r.mana = 999; const i = r.yuvalar.indexOf(y);
+    r.dusman = [kurt(r.x + 200, r.y, 1)]; expect(geceOtoHedef(r, i)).toBeNull(); expect(geceOtoAt(r, i)).toBe(false);
+    r.dusman = [kurt(r.x - 10, r.y, 2), ...[0, 1, 2].map(k => kurt(r.x + 35 + k, r.y + k, 10 + k))];
+    const h = geceOtoHedef(r, i)!; expect(h[0]).toBeGreaterThan(r.x + 30);   // tek yakın kurt değil, üçlü sürü
+    expect(geceOtoAt(r, i)).toBe(true); expect(y.kalan).toBeGreaterThan(0);
   });
   it("duvar büyüsü haritaya çizilen şerittir: ateş geçeni tutuşturur; dokununca hedefte düz duvar; menzil dışından başlamaz", () => {
     const r = geceBaslat(cfg, newGame(cfg, 21), 3); r.yuvaSayi = 2; r.mana = 999;
