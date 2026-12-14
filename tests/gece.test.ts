@@ -1,4 +1,6 @@
 import { describe, it, expect } from "vitest";
+import { parsel, yakinKaynaklar, bagKaynaklari } from "../src/engine/gece-cevre";
+import { CEVRE_GUC } from "../src/engine/bag";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
@@ -202,5 +204,31 @@ describe("Sonsuz gece: yoldaki yerler", () => {
     r.dusman = [kurt(r.x + 8, r.y, 502), guclu, yan];
     let dalis = 0; for (let i = 0; i < 40 && !dalis; i++) { geceAdim(r, 0.05); dalis += r.fx.filter(f => f.k === "dalis").length; r.fx = []; }
     expect(dalis).toBe(1); expect(guclu.hp).toBeLessThan(3000); expect(yan.donT).toBeGreaterThan(0);
+  });
+});
+
+describe("Sonsuz gece: çevre bağı (yerleşimle kurulur)", () => {
+  // ağacın dibinde, göleti arkana alıp ileri at: gölet · ağaç · sen · hedef bir doğru
+  const kur = (bag: number) => {
+    const s = newGame(cfg, 41); s.story!.reached.push(...(["kivilcim", "mektup"] as const).slice(0, bag));
+    const r = geceBaslat(cfg, s, 5); r.yuvaSayi = 1; r.mana = 100; geceRun(cfg, r, "ates_topu");
+    for (let i = -6; i < 6; i++) for (let j = -6; j < 6; j++) for (const a of parsel(r.seed, i, j)) { if (a.cins !== "agac") continue;
+      for (const b of yakinKaynaklar(r.seed, a.x, a.y, 30)) { if (b.cins !== "su") continue; const m = Math.hypot(a.x - b.x, a.y - b.y); if (m < 8) continue;
+        const ux = (a.x - b.x) / m, uy = (a.y - b.y) / m; const x = a.x + ux * 2, y = a.y + uy * 2, tx = x + ux * 30, ty = y + uy * 30;
+        const k = bagKaynaklari(r.seed, x, y, tx, ty, 2, () => false); if (k[0]?.id === a.id && k[1]?.id === b.id) { r.x = x; r.y = y; return { r, a, b, tx, ty }; } } }
+    throw new Error("uygun yer yok");
+  };
+  it("bağ açık değilse büyü manadan gider", () => {
+    const { r, tx, ty } = kur(0); expect(geceBuyuAt(r, 0, tx, ty)).toBe(true); expect(r.mana).toBeLessThan(100); expect(r.fx.some(f => f.k === "bag")).toBe(false);
+  });
+  it("tek bağ: dibindeki ağaçtan çeker, mana gitmez, ağaç donar ve bir daha bağlanmaz", () => {
+    const { r, a, tx, ty } = kur(1); expect(geceBuyuAt(r, 0, tx, ty)).toBe(true);
+    expect(r.mana).toBe(100); expect(r.iz[a.id]).toBe("don"); expect(r.ucan[0].kat).toBe(CEVRE_GUC);
+    expect(bagKaynaklari(r.seed, r.x, r.y, tx, ty, 2, id => !!r.iz[id]).map(o => o.id)).not.toContain(a.id);
+  });
+  it("iki bağ: hizadaki gölet bedeli öder, ağaç sağ kalır; yan atışta zincir kurulmaz", () => {
+    const { r, a, b, tx, ty } = kur(2); expect(geceBuyuAt(r, 0, tx, ty)).toBe(true);
+    expect(r.iz[a.id]).toBeUndefined(); expect(r.ag.kullanilan[b.id]).toBe(1); const f = r.fx.find(q => q.k === "bag"); expect(f && f.k === "bag" && f.yol.length).toBe(3);
+    const yan = bagKaynaklari(r.seed, r.x, r.y, r.x + (ty - r.y), r.y - (tx - r.x), 2, () => false); expect(yan.map(o => o.id)).not.toContain(b.id);
   });
 });
