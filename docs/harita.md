@@ -20,7 +20,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   CollKind:5, Collectible:6, COLLECTIBLES:12, COLL_KIND_NAMES:30, Find:33, FINDS:34, RelicFind:44, RELIC_FINDS:46, FINDS_PER_DAY:47, SEARCH_MINUTES:48, RequestDef:51, REQUESTS:52, REQUESTS_PER_DAY:63
 - **gear.ts** (88 satır) — Giyim ve silah kuşamı: hangi eşya nereye takılır, ne kadar korur, neyi güçlendirir. Baş, üst, alt, eller, iki takı; sağ el, sol el (ikinci silah ya da kalkan), 
   WearPart:7, GearMeta:8, GEAR:18, GEAR_CRAFTS:76
-- **gece-gorsel.ts** (16 satır) — Sonsuz gece görselleri: kâğıt kesik diorama. Dosya adı `gece_<kimlik>.webp`; gelmeyen görselde sahne eski kod çizimine döner. İstemler docs/gorsel-istekleri-gec
+- **gece-gorsel.ts** (18 satır) — Sonsuz gece görselleri: kâğıt kesik diorama. Dosya adı `gece_<kimlik>.webp`; gelmeyen görselde sahne eski kod çizimine döner. İstemler docs/gorsel-istekleri-gec
   GeceGorsel:3, GECE_GORSEL:4
 - **gorev-setleri.ts** (20 satır) — Görev setleri: hangi hikâyeyi takip ettiğin bir bakışta anlaşılsın. Her setin adı, kısa tanımı ve rengi; simgesi ui/sketch.ts SET_ICONS. Yan hikâye dizileri (ya
   GorevSetId:4, GorevSeti:5, GOREV_SETLERI:6, DIZI_ONEK:17, diziOf:19
@@ -294,7 +294,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gece-view.ts** (570 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
+- **gece-view.ts** (571 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
   openGece:35
 - **gesture-view.ts** (481 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
   FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387, kendiRunPrompt:448
