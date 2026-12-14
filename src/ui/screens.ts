@@ -190,7 +190,8 @@ function anatomiCizim(tur: "kurt" | "insan", detail: number, marks: { id: string
   const url = artUrl(`dusman_${tur}_anatomi_${asama}`) ?? (asama > 1 ? artUrl(`dusman_${tur}_anatomi_${asama - 1}`) : undefined);
   if (!url) return eskiz();
   const halka = marks.map(m => { const at = ANATOMI_AT[tur][m.id]; if (!at) return ""; const x = at[0] * 100, y = at[1] * 100;
-    return `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="var(--red)" stroke-width=".7"/><text x="${x + (x > 60 ? -5 : 5)}" y="${y - 4.5}" text-anchor="${x > 60 ? "end" : "start"}" font-family="var(--f-hand)" font-size="4.2" fill="var(--red)">${esc(m.name)}</text>`; }).join("");
+    const sol = x > 20 && x < 50;   // gövdenin solundaki nokta: yazı halkanın soluna, gövdenin üstüne düşmesin
+    return `<circle cx="${x}" cy="${y}" r="3.6" fill="none" stroke="var(--red)" stroke-width=".7"/><text x="${x + (sol ? -5 : 5)}" y="${y - 4.5}" text-anchor="${sol ? "end" : "start"}" font-family="var(--f-hand)" font-size="4.4" fill="var(--red)" stroke="var(--paper)" stroke-width="1.2" paint-order="stroke">${esc(m.name)}</text>`; }).join("");
   return `<div class="anatomy-wrap"><img class="anatomy" src="${url}" alt=""><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${halka}</svg></div>`;
 }
 /** Gözlemler: zayıf noktaların listesi; bulunmayanlar için ne gerektiği, altta da eksik yeteneği neyin geliştirdiği. */

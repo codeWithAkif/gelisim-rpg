@@ -318,8 +318,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openScav:128, openScavHub:680
 - **scene-view.ts** (230 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
-- **screens.ts** (879 satır)
-  UiState:60, gainList:71, Vital:81, vitals:82, Alert:93, alerts:94, DARK_WARN_MIN:111, timeNote:113, statusBar:122, nextCard:148, defterScreen:228, vucutScreen:364, cantaScreen:397, calisScreen:481, sessionSheet:527, KIND_NAMES:578, setChip:580, gorevlerPage:586, saglarHtml:632, pazarSection:645, runeSvg:716, ADIM_ADI:839, mideNotu:841, mutfakSection:849
+- **screens.ts** (880 satır)
+  UiState:60, gainList:71, Vital:81, vitals:82, Alert:93, alerts:94, DARK_WARN_MIN:111, timeNote:113, statusBar:122, nextCard:148, defterScreen:229, vucutScreen:365, cantaScreen:398, calisScreen:482, sessionSheet:528, KIND_NAMES:579, setChip:581, gorevlerPage:587, saglarHtml:633, pazarSection:646, runeSvg:717, ADIM_ADI:840, mideNotu:842, mutfakSection:850
 - **seek-view.ts** (114 satır) — Etrafa bak: yer resminin içine saklanmış şeyleri mercekle bulma oyunu. Mercek parmağını izler; içinde saklı şeyler büyür ve belirginleşir. Bırakırken merceğin o
   openSeek:21
 - **session-view.ts** (95 satır) — Çalışma oturumu: süre seçimi ve süren oturumun ekranı (kum saati, kalan süre, şimdiye kadarki kazanç).
