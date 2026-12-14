@@ -133,8 +133,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   GearSlot:12, WEAR_SLOTS:13, HAND_SLOTS:14, SLOT_NAMES:15, gearOf:19, isTwoHanded:28, wornIds:29, totalArmor:34, totalDodge:40, gearBonus:42, WeaponSet:46, honeMul:50, weaponSet:51, hasBow:65, slotsFor:68, equipGear:79, unequipGear:91, normalizeGear:93
 - **gece-cevre.ts** (51 satır) — Sonsuz gece çevresi: harita sonsuz; ağaç, çalı, kaya, gölet 40 birimlik karelere tohumla serpilir (aynı kare hep aynı). Yollar ve yapılar (harabe, baraka, ağıl,
   PARSEL:12, CevreNesne:13, BAG_CINS:15, BAG_YAKIN:17, parsel:21, yakinKaynaklar:32, bagKaynaklari:40
-- **gece-hazirlik.ts** (129 satır) — Sonsuz gece: gündüz hazırlığı. Malzeme yerinde durur (gece-yer.ts): harabede barut fıçısı, barakada ve kırık arabada odun, ağılda ve barakada kazık. Alınan şafa
-  ToplanirTur:18, GeceOcak:19, GeceKazik:20, GeceFici:21, GeceYatak:22, Hazirlik:23, yeniHazirlik:32, YIGIN:35, TASIMA_EN:36, TOPLA_R:37, KAZIK_BOY:38, ganimetVar:41, safakSerp:43, geceInerken:49, hazirlikAdim:52, ocakKur:71, kazikCak:76, ficiKoy:86, ficiVur:91, ficiDegdi:103, engel:106, segUzak:123, TOPLANIR_AD:128
+- **gece-hazirlik.ts** (139 satır) — Sonsuz gece: gündüz hazırlığı. Malzeme yerinde durur (gece-yer.ts): harabede barut fıçısı, barakada ve kırık arabada odun, ağılda ve barakada kazık. Alınan şafa
+  ToplanirTur:18, GeceOcak:19, GeceKazik:20, GeceFici:21, GeceYatak:22, Hazirlik:23, yeniHazirlik:34, YIGIN:37, TASIMA_EN:38, TOPLA_R:39, DINLEN:41, KAZIK_BOY:42, ganimetVar:45, safakSerp:47, geceInerken:53, hazirlikAdim:56, ocakKur:81, kazikCak:86, ficiKoy:96, ficiVur:101, ficiDegdi:113, engel:116, segUzak:133, TOPLANIR_AD:138
 - **gece-isik.ts** (24 satır) — Sonsuz gece ışığı: karanlığın koyuluğu (zamanla artar, ay çıkınca açılır) ve bir noktanın ne kadar aydınlık olduğu. Saf hesap; çizim ui/gece-view.ts geceCiz. Ku
   Isik:5, KAR_SN:7, GUNDUZ_KARANLIK:9, AY_DONGU:11, ayAcik:12, karanlik:14, isikDuzeyi:20
 - **gece-yer.ts** (118 satır) — Sonsuz gece: haritanın yerleşimi. Gerçek bir yer: kıvrılan toprak yollar ve yol boyunca insan izleri. · Yıkık taş ev (harabe): duvarları yer yer çökmüş, kapısı 
@@ -294,7 +294,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gece-view.ts** (585 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
+- **gece-view.ts** (596 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
   openGece:35
 - **gesture-view.ts** (481 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
   FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387, kendiRunPrompt:448

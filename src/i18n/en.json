@@ -7140,5 +7140,6 @@
 "Ateşe odun attın.": "You fed the fire.",
 "Ocak yandı. Kurt ateşin halkasına giremez.": "The fire is lit. Wolves cannot enter its ring.",
 "Kurt yatağını yaktın! Bu gece sürü seyrek gelir.": "You burned the wolf den! Tonight the pack comes thin.",
-"Odun, kazık, fıçı topla; kurt yatağını bul.": "Gather wood, stakes and kegs; find the wolf den."
+"Odun, kazık, fıçı topla; kurt yatağını bul. Isırılmazsan can dolar.": "Gather wood, stakes and kegs; find the wolf den. Your health returns if nothing bites you.",
+"Azık buldun: +{0} can.": "You found provisions: +{0} health."
 }
