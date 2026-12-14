@@ -44,6 +44,7 @@ import { openStealth } from "./stealth-view";
 import { diyarScreen } from "./diyar-screen";
 import { openScavHub } from "./scav-view";
 import { openNobetHub, lootText } from "./nobet-view";
+import { openMangala } from "./mangala-view";
 import { openOlcer } from "./olcer-view";
 import { canStartOlcer } from "../engine/olcer";
 import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, type Mode, type Context } from "../engine/encounter";
@@ -584,6 +585,13 @@ export function startApp(root: HTMLElement) {
       case "scav": doScav(id); break;
       case "av": doHunt(id); break;
       case "nobet": doNobet(id); break;
+      case "mangala": openMangala(cfg, s, id, persist, r => {
+        persist(); render();
+        modal(_t`<p class="hand muted" style="margin:0">Mangala</p><h2>${r.sonuc === 0 ? _t`${esc(r.ad)} yenildi` : r.sonuc === 1 ? _t`${esc(r.ad)} kazandı` : _t("Berabere")}</h2>
+          ${r.para ? `<p class="hand ${r.para > 0 ? "green" : "red"}" style="margin:0">${r.para > 0 ? _t`+${r.para} bakır` : _t`${r.para} bakır`}</p>` : ""}
+          ${r.ilk ? _t`<p class="hand blue" style="margin:0">Masadakiler adını konuştu: tanınırlık ve saygı +1</p>` : ""}
+          <h3>Gelişen</h3>${gainList(cfg, r.gains, 5)}`, [{ label: _t("Tamam"), cls: "primary", fn: () => storyTick() }]);
+      }); break;
       case "replay-quest": { delete s.quests[id]; sfx("page"); toast(_t("Görev yeniden açıldı: işi verenin yanına git, ödüller yine verilir.")); persist(); render(false); break; }
       case "market": tab = "canta"; ui.bagPage = "pazar"; render(false); break;
       case "study": tab = "calis"; sfx("page"); render(false); break;

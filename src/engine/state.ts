@@ -66,6 +66,7 @@ export interface GameState {
   journey?: Journey;                           // süren yolculuk                           // süren gerçek zamanlı çalışma
   alerts?: Record<string, boolean>;            // gösterilmiş uyarılar (tekrar etmesin)
   olcer?: { solved: string[] };                 // çözülen Ölçer işleri (ısı bulmacası)
+  mangala?: { galip: Record<string, number>; oyun: Record<string, number> };   // mangala: rakibe göre yengi ve oyun sayısı
   harabe?: Record<string, { stages: Record<number, number>; opened: number[]; keys: number[]; killed: number[]; ground: { item: string; x: number; floor: number }[]; doors?: Record<string, number>; level?: number; picked?: number[]; readyDay?: number }>;   // harabelerde boşaltılan sandıklar, açılan kapılar, öldürülen bekçiler, yerde kalanlar
   nightGains?: { day: number; gains: Record<string, number> }; // son uykuda işlenen gelişme (sabah Vücut'ta parlar)
   prep?: Record<string, { day: number; scout?: boolean; readWind?: boolean }>; // savaş öncesi yapılmış keşifler
