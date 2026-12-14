@@ -219,7 +219,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (b.tur === "kule" && b.durum !== "bitti") { const can = b.hp / Math.max(1, b.max), resimli = kagit("kule", b.x, b.y, false, can < 0.4 ? "brightness(.75) sepia(.3)" : "none");
         if (resimli) { if (b.durum === "aktif" && !b.okcu) { g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40, 4); g.fillStyle = "#7A5A2E"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40 * Math.max(0, can), 4); } }
         else kuleCiz(b.x, b.y, can, b.durum === "aktif" && !b.okcu);
-        const tepe = resimli ? 19 : 13;
+        const tepe = resimli ? 17 : 13;
         if (b.okcu) for (let i = 0; i < b.okcu; i++) figure("poz_kahraman_yay", b.x - 2.5 + i * 2.5, b.y - tepe, 8, i % 2 === 0, "sepia(.7) hue-rotate(60deg) brightness(.85)") || figure("poz_kahraman_durus", b.x - 2.5 + i * 2.5, b.y - tepe, 8, false, "sepia(.7) hue-rotate(60deg) brightness(.85)"); }
       if (b.tur === "kule" && b.durum === "bitti") { g.fillStyle = "rgba(110,100,85,.6)"; for (let i = 0; i < 7; i++) { g.beginPath(); g.ellipse(X(b.x + Math.cos(i * 2.3) * 4), Y(b.y + Math.sin(i * 2.3) * 3), k * 1.6, k * 1, i, 0, 7); g.fill(); } }
       if (b.tur === "run" && b.durum === "bekliyor" && kagit("run", b.x, b.y)) { const p = 0.35 + Math.sin(now / 300) * 0.25; const gr = g.createRadialGradient(X(b.x), Y(b.y) - k * 6, 0, X(b.x), Y(b.y) - k * 6, k * 7); gr.addColorStop(0, `rgba(120,200,255,${p})`); gr.addColorStop(1, "rgba(120,200,255,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(b.x), Y(b.y) - k * 6, k * 7, 0, 7); g.fill(); }
