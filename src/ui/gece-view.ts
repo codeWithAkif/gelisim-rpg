@@ -281,7 +281,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
     for (const l of h.kaziklar) { const L = Math.hypot(l.x2 - l.x1, l.y2 - l.y1) || 1; let ox = -(l.y2 - l.y1) / L, oy = (l.x2 - l.x1) / L;
       if (ox * ((l.x1 + l.x2) / 2 - r.x) + oy * ((l.y1 + l.y2) / 2 - r.y) < 0) { ox = -ox; oy = -oy; }   // uçlar senden dışarı bakar
       kazikCiz(g, X(l.x1), Y(l.y1), X(l.x2), Y(l.y2), ox, oy, k, l.hp / l.max, l.id, false); }
-    for (const f of h.ficilar) fici(f.x, f.y);
+    for (const f of h.ficilar) if (!kagit("fici", f.x, f.y)) fici(f.x, f.y);
   }
   /** Yerdeki leke (üstten bakış): gölgesiz, ortalı, hafif döndürülmüş. */
   function leke(id: string, x: number, y: number, alpha: number, aci = 0, olcek = 1): boolean {
