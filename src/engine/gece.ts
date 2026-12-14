@@ -17,7 +17,7 @@ import { Rng } from "./rng";
 import { ENEMIES } from "../content/world";
 
 /** Harita sonsuz; kamp ateşi başlangıçta (0,0). Ekran kahramanı izler. */
-export const OYUNCU_R = 3, KOR_R = 16, DUSMAN_TAVAN = 90;
+export const OYUNCU_R = 3, KOR_R = 16, DUSMAN_TAVAN = 45;
 /** Çizerken zamanın akışı (durmaz, yavaşlar). */
 export const CIZIM_ZAMAN = 0.2;
 /** Sürüdeki düşmanın canı, ana oyundakinin bu katı (bir iki vuruşta düşsün; zamanla artar). Isırık da hafiftir. */
@@ -90,6 +90,8 @@ export const PERKLER: PerkDef[] = [
   { id: "diken", ad: _t("Dikenli hırka"), metin: _t("Sana değen düşman diken yer."), en: 3 },
   { id: "miknatis", ad: _t("Kor mıknatısı"), metin: _t("Korları daha uzaktan çekersin."), en: 2 },
   { id: "kor_sifa", ad: _t("Kor şifası"), metin: _t("Topladığın her kor biraz can verir."), en: 2 },
+  // dolgu: sunulacak üç güçlenme kalmayınca gelir, tekrar tekrar seçilebilir
+  { id: "soluk", ad: _t("Soluklan"), metin: _t("Canının yarısı geri gelir."), en: Infinity, uygun: () => false, al: r => { r.hp = Math.min(r.maxHp, r.hp + r.maxHp / 2); } },
   { id: "post", ad: _t("Kalın post"), metin: _t("En yüksek canın dörtte bir artar."), en: 3, al: r => { const ek = Math.round(r.maxHp * 0.25); r.maxHp += ek; r.hp += ek; } },
   { id: "cevik", ad: _t("Çevik ayak"), metin: _t("Daha hızlı yürürsün."), en: 3 },
 ];
@@ -107,7 +109,7 @@ export function geceBaslat(cfg: Config, kayit: GameState, seed: number): GeceKos
     kor: 0, seviye: 1, oldurme: 0, dogum: 0, onderNo: 0, nextId: 1, perk: {}, secenek: [], fx: [] };
 }
 /** Seviye atlamak için gereken kor. */
-export const korGerek = (seviye: number) => 3 + seviye * 2;
+export const korGerek = (seviye: number) => 3 + seviye * 2 + Math.floor(seviye * seviye / 4);
 
 /* ---------- rün yuvaları ---------- */
 /** Çizilen büyü yuvaya oturur (doluysa en eskisi çıkar). Gece sahnesinde deney bedeli yok: geçerli her dizi tutar. */
@@ -129,7 +131,10 @@ function turler(t: number): string[] {
 }
 /** t saniyesinde kaç saniyede bir, kaçar kaçar doğar; can çarpanı. */
 export function geceSuru(t: number): { ara: number; grup: number; can: number } {
-  return { ara: Math.max(0.35, 2.2 - t / 100), grup: 1 + Math.floor(t / 70), can: GECE_CAN * (1 + t / 120 + (t / 240) ** 2) };
+  return { ara: Math.max(0.6, 2.2 - t / 120), grup: 1 + Math.floor(t / 120), can: GECE_CAN * (1 + t / 90 + (t / 180) ** 2) };
+}
+/** Isırık zamanla sertleşir: sürü seyrekleşir ama her biri daha çok acıtır. */
+export function geceIsirik(t: number): number { return GECE_ISIRIK * (1 + t / 150);
 }
 function dog(r: GeceKosu, def: string, rng: Rng, o: { secme?: boolean; onder?: boolean } = {}) {
   const d = ENEMIES[def]; if (!d) return;
@@ -137,7 +142,8 @@ function dog(r: GeceKosu, def: string, rng: Rng, o: { secme?: boolean; onder?: b
   const a = rng.next() * Math.PI * 2, R = 62 + rng.next() * 10;
   const x = r.x + Math.cos(a) * R, y = r.y + Math.sin(a) * R * 1.2;
   const insan = d.species === "insan"; const k = geceSuru(r.t).can * (o.onder ? 14 : o.secme ? 4 : 1);
-  const hiz = (insan ? 9 : 13) * (d.move / (insan ? 3 : 4)) * (o.onder ? 0.85 : o.secme ? 0.9 : 1);
+  // zamanla hızlanır: dördüncü dakikadan sonra kurt senden hızlı koşar, sonsuza dek kaçılmaz
+  const hiz = (insan ? 9 : 13) * (d.move / (insan ? 3 : 4)) * (o.onder ? 0.85 : o.secme ? 0.9 : 1) * (1 + r.t / 400);
   r.dusman.push({ id: r.nextId++, def, x, y, hp: d.hp * k, max: d.hp * k, hiz, dmg: o.onder ? [d.damage[0] + 3, d.damage[1] + 5] : d.damage, r: (d.scale ? 4.2 : 3.2) * (o.onder ? 1.8 : o.secme ? 1.35 : 1), insan, atk: 0.8, yavasT: 0, donT: 0, yanT: 0, yanDps: 0, ...o });
 }
 
@@ -273,7 +279,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
     if (L <= OYUNCU_R + f.r) {
       if (diken) vur(r, f, 3 + lv(r, "diken") * 4, "diken");
       if (r.kulede) { if (f.atk <= 0) { r.kulede.hp -= f.onder ? 4 : 1; f.atk = 1; } continue; }   // kulenin üstündesin: dişleri ulaşmaz, kuleyi sarsar
-      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * (f.onder ? 1 : GECE_ISIRIK); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
+      if (f.atk <= 0) { const ham = rng.int(f.dmg[0], f.dmg[1]) * geceIsirik(r.t) * (f.onder ? 1.5 : 1); const dmg = Math.max(1, Math.round(ham - r.zirh / 2)); r.hp -= dmg; r.fx.push({ k: "yara", dmg }); f.atk = f.insan ? 1.5 : 1.3; }
       continue;
     }
     const v = f.hiz * (f.yavasT > 0 ? 0.45 : 1) * dt; let nx = f.x + dx / L * v, ny = f.y + dy / L * v;
@@ -291,7 +297,7 @@ export function geceAdim(r: GeceKosu, dt: number) {
   // korlar: yakındakiler sana akar
   const cek = KOR_R * (1 + lv(r, "miknatis") * 0.8);
   for (const k of r.korlar) { const dx = r.x - k.x, dy = r.y - k.y, d = Math.hypot(dx, dy);
-    if (d < OYUNCU_R + 1.5) { r.kor += k.deger; k.deger = 0; r.fx.push({ k: "kor" }); if (lv(r, "kor_sifa")) r.hp = Math.min(r.maxHp, r.hp + lv(r, "kor_sifa") * 0.6); }
+    if (d < OYUNCU_R + 1.5) { r.kor += k.deger; k.deger = 0; r.fx.push({ k: "kor" }); if (lv(r, "kor_sifa")) r.hp = Math.min(r.maxHp, r.hp + lv(r, "kor_sifa") * 0.3); }
     else if (d < cek) { const v = Math.min(d, 60 * dt); k.x += dx / d * v; k.y += dy / d * v; } }
   r.korlar = r.korlar.filter(k => k.deger > 0);
   if (r.hp <= 0) { r.hp = 0; r.faz = "bitti"; return; }
@@ -369,6 +375,7 @@ export function geceSecenekCek(r: GeceKosu): string[] {
   const uygun = PERKLER.filter(p => lv(r, p.id) < p.en && (!p.uygun || p.uygun(r)));
   const rng = new Rng(r.seed + r.seviye * 7919); const out: string[] = [];
   while (out.length < 3 && uygun.length) out.push(uygun.splice(Math.floor(rng.next() * uygun.length), 1)[0].id);
+  if (out.length < 3) out.push("soluk");
   return out;
 }
 /** Güçlenmeyi seç (yalnız sunulanlardan); oyun sürer. */

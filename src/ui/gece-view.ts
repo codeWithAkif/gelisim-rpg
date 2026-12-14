@@ -98,7 +98,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
   function renderPanel() {
     panelSecim = r.faz === "secim";
     if (r.faz === "secim") {
-      panel.innerHTML = _t`<p class="hand green" style="margin:0">${r.seviye}. seviye! Birini seç:</p>` + `<div class="gece-perkler">${r.secenek.map(id => { const p = gecePerk(id)!; const n = (r.perk[id] ?? 0) + 1; return `<button class="btn gece-perk" data-perk="${id}"><b class="hand">${esc(p.ad)}${p.en > 1 ? ` <span class="muted">${n}/${p.en}</span>` : ""}</b><small>${esc(p.metin)}</small></button>`; }).join("")}</div>`;
+      panel.innerHTML = _t`<p class="hand green" style="margin:0">${r.seviye}. seviye! Birini seç:</p>` + `<div class="gece-perkler">${r.secenek.map(id => { const p = gecePerk(id)!; const n = (r.perk[id] ?? 0) + 1; return `<button class="btn gece-perk" data-perk="${id}"><b class="hand">${esc(p.ad)}${p.en > 1 && p.en < 99 ? ` <span class="muted">${n >= p.en ? _t("son kademe") : _t`kademe ${n}/${p.en}`}</span>` : ""}</b><small>${esc(p.metin)}</small></button>`; }).join("")}</div>`;
       return;
     }
     yuvaGor = r.yuvaSayi;
@@ -193,7 +193,9 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
         g.fillText(b.durum === "aktif" ? String(Math.ceil(b.sure ?? 0)) : "!", X(b.x), Y(b.y) - 16 * k); }
     }
     // alanlar
-    r.alanlar.forEach((z, i) => { if (z.tur === "ates") drawFlames(g, embers, X(z.x), Y(z.y), z.r * k, i * 13 + Math.round(z.x * 7), now, Math.min(1, z.t));
+    r.alanlar.forEach((z, i) => { if (z.tur === "ates") { const a = Math.min(1, z.t); const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * k); gr.addColorStop(0, `rgba(70,40,20,${0.45 * a})`); gr.addColorStop(1, "rgba(70,40,20,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * k, 0, 7); g.fill();
+        // yanık toprak; üstünde birkaç küçük alev (alanın tamamı yakar, alev yalnız işaret)
+        for (let j = 0; j < 3; j++) { const aa = j * 2.1 + i; drawFlames(g, embers, X(z.x + Math.cos(aa) * z.r * 0.45), Y(z.y + Math.sin(aa) * z.r * 0.35), k * 1.8, i * 13 + j * 5, now, a); } }
       else { const gr = g.createRadialGradient(X(z.x), Y(z.y), 0, X(z.x), Y(z.y), z.r * k); gr.addColorStop(0, "rgba(110,85,50,.55)"); gr.addColorStop(1, "rgba(110,85,50,0)"); g.fillStyle = gr; g.beginPath(); g.arc(X(z.x), Y(z.y), z.r * k, 0, 7); g.fill(); } });
     boyaCiz(g, boyalar, now);
     // korlar

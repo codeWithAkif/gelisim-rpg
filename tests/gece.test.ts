@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceSecenekCek, korGerek, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, type GeceKosu, type YerTur } from "../src/engine/gece";
+import { geceBaslat, geceAdim, geceSec, geceRun, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, type GeceKosu, type YerTur } from "../src/engine/gece";
 
 const kurt = (x: number, y: number, id = 300) => ({ id, def: "kurt", x, y, hp: 999, max: 999, hiz: 0, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 9, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
 const kos = (r: GeceKosu, sn: number, dur = true) => { for (let t = 0; t < sn && r.faz !== "bitti"; t += 0.05) { if (r.faz === "secim") { if (!dur) return; geceSec(r, r.secenek[0]); } geceAdim(r, 0.05); } };
@@ -84,6 +84,20 @@ describe("Sonsuz gece", () => {
     r.dusman.push(kurt(r.x + 14, r.y));
     r.dogum = 99; for (let i = 0; i < 40; i++) geceAdim(r, 0.05);
     expect(r.dusman.find(f => f.id === 300)!.hp).toBeLessThan(999);
+  });
+  it("her seviye bir öncekinden daha çok kor ister, artış da büyür", () => {
+    for (let s = 1; s < 40; s++) { expect(korGerek(s + 1)).toBeGreaterThan(korGerek(s)); expect(korGerek(s + 2) - korGerek(s + 1)).toBeGreaterThanOrEqual(korGerek(s + 1) - korGerek(s)); }
+  });
+  it("güçlenmeler tükenince boş kalmaz: tekrar seçilebilen Soluklan gelir", () => {
+    const r = geceBaslat(cfg, newGame(cfg, 6), 4); for (const p of PERKLER) r.perk[p.id] = p.en === Infinity ? 0 : p.en;
+    const sec = geceSecenekCek(r); expect(sec).toContain("soluk");
+    r.faz = "secim"; r.secenek = sec; r.hp = 1; expect(geceSec(r, "soluk")).toBe(true); expect(r.hp).toBeGreaterThan(r.maxHp / 2 - 1);
+  });
+  it("sürü seyrekleşir ama sertleşir; düşman zamanla hızlanır", () => {
+    expect(geceIsirik(300)).toBeGreaterThan(geceIsirik(0) * 2);
+    expect(geceSuru(600).grup).toBeLessThanOrEqual(6); expect(DUSMAN_TAVAN).toBeLessThanOrEqual(50);
+    const r = geceBaslat(cfg, newGame(cfg, 6), 4); r.t = 400; r.dogum = 0; geceAdim(r, 0.01);
+    expect(r.dusman.some(f => f.def === "kurt" && f.hiz > 20)).toBe(true);   // kahramandan hızlı
   });
   it("çizerken zaman yavaşlar ama durmaz", () => { expect(CIZIM_ZAMAN).toBeGreaterThan(0); expect(CIZIM_ZAMAN).toBeLessThan(0.5); });
   it("hiçbir şey yapmayan kahraman sonunda düşer (gece bitmez)", () => {
