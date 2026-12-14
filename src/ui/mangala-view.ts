@@ -21,6 +21,14 @@ function yer(i: number): { x: number; y: number; rx: number; ry: number } {
   const col = i < 6 ? i : 12 - i; return { x: 19.5 + col * 12.2, y: i < 6 ? 36 : 14, rx: 5.4, ry: 7.6 };
 }
 const TAS_RENK = ["#6F7F5C", "#9C5E3E", "#55657E", "#A88C4C", "#7A5C7A"];
+/** Resimli tahta (mangala_tahta, 900 × 241): kuyuların yeri resimden ölçüldü (alt sıra senin, üst sıra rakibin, sol hazine rakibin, sağ hazine senin). */
+const T_ALT: [number, number][] = [[182, 156], [288, 159], [391, 158], [502, 159], [607, 156], [714, 156]];
+const T_UST: [number, number][] = [[190, 59], [295, 62], [399, 62], [502, 60], [601, 60], [710, 60]];
+function tYer(i: number): { x: number; y: number; rx: number; ry: number } {
+  if (i === 6) return { x: 817, y: 105, rx: 40, ry: 82 };
+  if (i === 13) return { x: 86, y: 109, rx: 40, ry: 82 };
+  const [x, y] = i < 6 ? T_ALT[i] : T_UST[12 - i]; return { x, y, rx: 43, ry: 40 };
+}
 
 function openMangalaInner(cfg: Config, s: GameState, rakipId: string, persist: () => void, onEnd: (r: MangalaEnd) => void) {
   const rk = rakipAl(rakipId) as Rakip; const kisi = npc(rk.id); const ad = kisi?.name ?? rk.id;
@@ -34,6 +42,26 @@ function openMangalaInner(cfg: Config, s: GameState, rakipId: string, persist: (
   const soz = (k: keyof Rakip["laf"]) => { const a = rk.laf[k]; laf = a[rng.int(0, a.length - 1)]; };
   const bekle = (ms: number) => new Promise(r => setTimeout(r, ms));
 
+  /** Resimli tahtada kuyu: taşlar ayrı resim (mangala_tas_1–8), sarmal dizilir; sayı tahtanın dışında. */
+  const kuyuResim = (i: number) => {
+    const p = tYer(i), n = goster[i], hz = i === 6 || i === 13; const can = faz === "oyun" && !mesgul && t.sira === 0 && i < 6 && t.k[i] > 0;
+    let taslar = ""; const m = Math.min(n, hz ? 30 : 14), T = 27;
+    for (let j = 0; j < m; j++) { const a = j * 2.39996 + i, rr = m === 1 ? 0 : Math.sqrt((j + 0.5) / Math.max(m, 4)) * 0.62;
+      const x = p.x + Math.cos(a) * p.rx * rr, y = p.y + Math.sin(a) * p.ry * rr;
+      taslar += `<image href="${artUrl(`mangala_tas_${((i * 7 + j * 3) % 8) + 1}`)}" x="${(x - T / 2).toFixed(1)}" y="${(y - T * 0.42).toFixed(1)}" width="${T}" height="${T * 0.82}" transform="rotate(${(i * 37 + j * 53) % 50 - 25} ${x.toFixed(1)} ${y.toFixed(1)})"/>`; }
+    const ly = i < 6 || hz ? 268 : -12;
+    return `<g class="mg-kuyu${can ? " can" : ""}${son.includes(i) ? " son" : ""}" ${can ? `data-k="${i}" role="button" aria-label="${_t`Kuyu ${i + 1}: ${n} taş`}"` : ""}>
+      <ellipse cx="${p.x}" cy="${p.y}" rx="${p.rx}" ry="${p.ry}" class="mg-cukur"/>${taslar}
+      <text x="${p.x}" y="${ly}" text-anchor="middle" class="mg-sayi" style="font-size:26px">${n}</text></g>`;
+  };
+  const tahtaSvg = (kim: (p: 0 | 1) => string) => artUrl("mangala_tahta")
+    ? `<svg viewBox="0 -40 900 340" class="h-map mg-tahta"><image href="${artUrl("mangala_tahta")}" x="0" y="0" width="900" height="241"/>
+        ${Array.from({ length: 14 }, (_, i) => kuyuResim(i)).join("")}<text x="450" y="296" text-anchor="middle" class="mg-ad" style="font-size:22px">${esc(kim(1))} ↑ · ↓ ${esc(kim(0))}</text></svg>`
+    : `<svg viewBox="0 0 100 50" class="h-map mg-tahta">
+        <path d="${roughPath([[1.5, 4], [98.5, 3.5], [98.8, 46.5], [1.2, 46], [1.5, 4]], 0.5, 7, true)}" fill="rgba(160,115,60,.13)" stroke="var(--ink)" stroke-width=".55"/>
+        ${Array.from({ length: 14 }, (_, i) => kuyuSvg(i)).join("")}
+        <text x="50" y="26.4" text-anchor="middle" class="mg-ad">${esc(kim(1))} ↑ · ↓ ${esc(kim(0))}</text>
+      </svg>`;
   const kuyuSvg = (i: number) => {
     const p = yer(i), n = goster[i], hz = i === 6 || i === 13; const can = faz === "oyun" && !mesgul && t.sira === 0 && i < 6 && t.k[i] > 0;
     let taslar = ""; const m = Math.min(n, hz ? 30 : 18);
@@ -69,11 +97,7 @@ function openMangalaInner(cfg: Config, s: GameState, rakipId: string, persist: (
       <p class="hand muted" style="margin:0">Mangala · ${esc(ad)}${bahis ? _t` · ${bahis} bakırına` : ""}</p>
       <div class="odds"><span>${esc(ad)} <b>${goster[13]}</b></span><span>Sen <b>${goster[6]}</b></span></div>
       <p class="story-after mg-laf" style="margin:0;min-height:1.4em">${laf ? `“${esc(laf)}”` : ""}</p>
-      <svg viewBox="0 0 100 50" class="h-map mg-tahta">
-        <path d="${roughPath([[1.5, 4], [98.5, 3.5], [98.8, 46.5], [1.2, 46], [1.5, 4]], 0.5, 7, true)}" fill="rgba(160,115,60,.13)" stroke="var(--ink)" stroke-width=".55"/>
-        ${Array.from({ length: 14 }, (_, i) => kuyuSvg(i)).join("")}
-        <text x="50" y="26.4" text-anchor="middle" class="mg-ad">${esc(kim(1))} ↑ · ↓ ${esc(kim(0))}</text>
-      </svg>
+      ${tahtaSvg(kim)}
       <p class="hand ${faz === "son" ? (sonuc === 0 ? "green" : sonuc === 1 ? "red" : "") : ""}" style="margin:0;font-size:${faz === "son" ? 22 : 17}px">${durum}</p>
       <div class="row">${faz === "son" ? _t`<span style="flex:1"></span><button class="btn primary" data-o="end">Deftere işle</button>` : kalkSor ? _t`<span class="tiny red">Kalkarsan bu eli kaybedersin.</span><button class="btn small" data-o="kalk">Yine de kalk</button>` : _t`<button class="btn small" data-o="kalk">Masadan kalk</button>`}</div></div>`;
   };

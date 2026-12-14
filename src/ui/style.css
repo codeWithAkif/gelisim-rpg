@@ -1123,3 +1123,6 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .mg-kuyu.son path { fill: rgba(200,150,60,.22); }
 .mg-sayi { font: 700 4.2px var(--f-hand); fill: var(--ink-soft); }
 .mg-ad { font: 600 3.3px var(--f-hand); fill: var(--ink-soft); }
+.mg-cukur { fill: transparent; stroke: none; }
+.mg-kuyu.can .mg-cukur { stroke: rgba(46,100,134,.85); stroke-width: 4; stroke-dasharray: 10 6; }
+.mg-kuyu.son .mg-cukur { fill: rgba(240,190,90,.22); }
