@@ -76,3 +76,16 @@ Bottom-left: a bundle of five or six sharpened wooden stakes tied together with 
 Bottom-right: a single small dark oak powder keg with two rusty iron hoops and a faded red cross painted on its side, a short fuse on top, standing upright.
 ```
 
+
+## Grup 12: yapılar (yıkık taş ev, çökmüş baraka, ağıl, yol kenarı)
+
+Oyunda: `gece_harabe`, `gece_baraka`, `gece_agil`, `gece_yol_tasi`. Gelince yapılar kod çizimi yerine bu resimlerle
+gösterilir; duvar engelleri resmin taban çizgisine göre elle oturtulur (kapı hep öne, bakana döner). Önce grup 11.
+
+```
+A 2x2 grid of four separate objects on a plain pure white background, each object alone and centered in its own cell with clear white space between cells, no borders, no text, no ground shadows, no people, no animals. Every object is seen from a high three-quarter angle (looking down about 45 degrees) so both its top and its front are visible, like a cut-out paper piece for a tabletop diorama, the front side facing the viewer squarely (not rotated). Style: hand-drawn ink line art with light watercolor wash, muted earthy palette (ochre, sage, slate blue, rust), late medieval Anatolian highlands, storybook illustration, neutral daylight.
+Top-left: a roofless ruined rectangular house of rough grey fieldstone, about one and a half times wider than deep, walls waist to shoulder high and broken down in two places, an empty doorway in the middle of the front wall, packed earth floor inside with a few fallen stones and a charred beam, grass growing at the wall bases.
+Top-right: a small collapsed wooden shack of weathered vertical planks, the roof caved in with two or three rafters sticking up at angles, a doorway in the middle of the front wall, a stack of split firewood leaning against its right side.
+Bottom-left: an empty sheep pen seen from above at an angle, a rectangular fence of sharpened wooden stakes tied with rope, wider than deep, a gap for a gate in the middle of the front side, two or three stakes fallen over, trampled earth and some straw inside.
+Bottom-right: a single old roadside milestone, a short weathered grey stone pillar with a rounded top and a faint carved mark, a few small stones and tufts of grass at its base.
+```
