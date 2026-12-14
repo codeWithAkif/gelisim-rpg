@@ -10,7 +10,7 @@ import { APP_VERSION, APK_URL, lastUpdateStatus, updateLog } from "../update";
 import { currentBackup, decodeBackup, restoreBackup, type BackupInfo } from "../engine/save";
 import { ZORLUKLAR, ZORLUK_SIRA, type Zorluk } from "../engine/zorluk";
 
-export interface TitleOpts { hasSave: boolean; summary: string; onContinue: () => void; onNew: (z: Zorluk) => void; zorluk: Zorluk; onZorluk: (z: Zorluk) => void }
+export interface TitleOpts { hasSave: boolean; summary: string; onContinue: () => void; onNew: (z: Zorluk) => void; zorluk: Zorluk; onZorluk: (z: Zorluk) => void; onGece?: () => void }
 
 export function showTitle(o: TitleOpts) {
   const el = document.createElement("div");
@@ -37,7 +37,7 @@ export function showTitle(o: TitleOpts) {
       <p class="intro-text muted" style="text-align:center">${esc(MOTTO)}</p>
       ${o.hasSave ? `<p class="hand blue" style="text-align:center;margin:0">${esc(o.summary)}</p>` : ""}
       <div class="title-buttons">
-        ${o.hasSave ? _t`<button class="btn primary" data-x="continue">Devam et</button><button class="btn" data-x="new">Yeni oyun</button>` : _t`<button class="btn primary" data-x="start">Oyuna başla</button>`}
+        ${o.hasSave ? _t`<button class="btn primary" data-x="continue">Devam et</button>${o.onGece ? _t`<button class="btn blue" data-x="gece">Sonsuz gece</button>` : ""}<button class="btn" data-x="new">Yeni oyun</button>` : _t`<button class="btn primary" data-x="start">Oyuna başla</button>`}
         <button class="btn" data-x="settings">Ayarlar</button>
         ${o.hasSave ? _t`<button class="btn" data-x="backup">Kaydı yedekle</button>` : _t`<button class="btn" data-x="restore">Yedekten yükle</button>`}
       </div>
@@ -115,6 +115,7 @@ export function showTitle(o: TitleOpts) {
     if (b.dataset.bool) { saveSettings({ ...settings(), [b.dataset.bool]: b.dataset.val === "1" }); sfx("tap"); render(); return; }
     switch (b.dataset.x) {
       case "continue": el.remove(); o.onContinue(); return;
+      case "gece": el.remove(); o.onGece?.(); return;
       case "start": case "wipe": secilen = "guz"; view = "mevsim"; break;
       case "go-new": el.remove(); o.onNew(secilen); return;
       case "kis-ok": o.zorluk = "kis"; o.onZorluk("kis"); view = "ayarlar"; break;

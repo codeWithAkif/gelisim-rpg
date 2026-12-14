@@ -1103,3 +1103,13 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .zayif-liste { list-style: none; margin: 6px 0 4px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .zayif-liste .zayif-ok { color: var(--green, #3D6B35); }
 .zayif-liste .zayif-hazir { color: var(--blue); }
+
+/* Sonsuz gece: dalga arası üç güçlenme (ui/siege-view.ts, engine/gece.ts) */
+.gece-perkler { display: grid; grid-template-columns: 1fr; gap: 6px; }
+.gece-perk { display: flex; flex-direction: column; align-items: flex-start; text-align: left; padding: 8px 10px; white-space: normal; }
+.gece-perk b { font-size: 1.15em; }
+.gece-perk small { color: var(--ink-soft); }
+/* gece: ortada ateşin ışığı, kenarlar karanlık (çizim tuvalin üstünde, dokunmayı engellemez) */
+.siege.gece-arena .siege-stage { position: relative; }
+.siege.gece-arena .siege-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 50%, rgba(255,190,110,.10) 0%, rgba(30,34,60,0) 22%, rgba(22,26,48,.42) 62%, rgba(14,16,32,.62) 100%); }
