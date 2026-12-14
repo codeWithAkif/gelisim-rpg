@@ -51,7 +51,7 @@ export const DUNYA_SESI: Record<string, Kayit> = {
   thunder: { ses: "simsek", vol: 0.7 },
   splash: { ses: "su", vol: 0.85 },
   whoosh: { ses: "savrul", vol: 0.55 },
-  ok: { ses: "ok", vol: 0.6 },
+  ok: { ses: "yay", vol: 0.7, alt: ["yay_2"] },   // gerçek yay: bırakış ve okun uçuşu (eski arbalet kaydı mekanik duyuluyordu)
   bite: { ses: "isirik", vol: 0.7 },   // kurt ısırığı (savaş)
   yemek: { ses: "yemek", vol: 0.8 },   // bir şey yemek (çanta)
 };

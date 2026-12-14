@@ -18,4 +18,6 @@ Ana menüde **Sonsuz gece** düğmesi (kayıt varsa). Ara ara açılıp birkaç 
   - **Şahin** (Ayaz; kayıttaki evcil şahinse onun adı): kanadı yaralı; yarım dakika yanında beklersen kurtulur. 24 sn'de bir gökten en güçlüsüne (önce önder) dalar, sert vurur, çevresini sersemletir; gölgesi yerde görünür ("Gök avcısı").
   - **Terk edilmiş kervan:** kılıç (yakın dövüş).
 - **Puan:** saniye + av × 5.
-- **Sonra:** kâğıt kesik diorama görünüşü (Gemini katmanları), kadim yardımcılar, günlük tohum, geceler arası kalıcı ilerleme.
+- **Görünüş:** kâğıt kesik diorama. Ağaç, çalı, kaya, gölet, kule, rün taşı, kervan, kamp ocağı, yolcular ve yer lekeleri `gece_*` görselleriyle gelir (`src/content/gece-gorsel.ts`, istemler `docs/gorsel-istekleri-gece.md`, bölme `tools/gorsel-bol.py` 7–10). Kesikler hafif gölgeyle masaya yapışık durur; görsel yoksa eski kod çizimi.
+- **Ses:** ok atışı gerçek yay kaydı (`efekt_yay`, `efekt_yay_2`), dört savaş sahnesinde aynı.
+- **Sonra:** kadim yardımcılar, günlük tohum, geceler arası kalıcı ilerleme.
