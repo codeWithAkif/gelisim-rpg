@@ -239,6 +239,20 @@ export function geceBuyuAt(r: GeceKosu, i: number, tx: number, ty: number): bool
   if (lv(r, "yanki")) r.yanki.push({ t: 0.5, y, x, yy });
   return true;
 }
+/** Kendiliğinden nişan: menzildeki düşmanlardan, yuvanın alanında en çok komşusu olanın yeri (eşitse en yakın; önder iki sayılır).
+ *  Yürürken tek dokunuşla atmak için. Menzilde düşman yoksa null. */
+export function geceOtoHedef(r: GeceKosu, i: number): [number, number] | null {
+  const y = r.yuvalar[i]; if (!y) return null;
+  const alan = Math.max(6, yuvaAlan(r, y)), canli = r.dusman.filter(f => f.hp > 0 && Math.hypot(f.x - r.x, f.y - r.y) <= BUYU_MENZIL + f.r);
+  let en: GeceDusman | null = null, enP = -1, enD = Infinity;
+  for (const f of canli) {
+    let p = f.onder ? 2 : 1; for (const g of canli) if (g !== f && Math.hypot(g.x - f.x, g.y - f.y) <= alan) p += g.onder ? 2 : 1;
+    const d = Math.hypot(f.x - r.x, f.y - r.y); if (p > enP || (p === enP && d < enD)) { en = f; enP = p; enD = d; }
+  }
+  return en ? [en.x, en.y] : null;
+}
+/** Seçili yuvayı kendiliğinden nişanla at. */
+export const geceOtoAt = (r: GeceKosu, i: number) => { const h = geceOtoHedef(r, i); return !!h && geceBuyuAt(r, i, h[0], h[1]); };
 /** Duvar büyüsü: haritaya çizilen yol şeride döner (barikat ve nöbetle aynı wallParcalari; boyu duvar gücüyle).
  *  Başı büyü menzilinin içinde olmalı. */
 export function geceDuvarAt(r: GeceKosu, i: number, pts: WPt[]): boolean {

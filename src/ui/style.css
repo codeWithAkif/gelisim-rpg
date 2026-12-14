@@ -1146,3 +1146,7 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .dl-kart-run { display: flex; gap: 4px; }
 .dl-oduller { display: flex; flex-direction: column; gap: 8px; }
 .dl-halka { margin: 0; line-height: 1.5; }
+
+/* sonsuz gece alt satırı: nişan alırken yükseklik değişmesin (büyü düğmesi başparmağın altında kalsın) */
+.gece-alt { height: 46px; overflow: hidden; }
+.gece-alt .hand { font-size: .92em; line-height: 1.1; flex: 3 !important; }
