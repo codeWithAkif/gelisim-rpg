@@ -86,19 +86,66 @@ export function wolfSketch(opts: { detail: number; marks: { name: string; at: [n
   return _t`<svg width="${width}" height="${h}" viewBox="0 0 200 130" aria-label="Kurt eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
 }
 
-/** İnsan eskizi (savaş paneli ve gözlemler): zayıf noktalar 200 × 130 kutuda işaretlenir. */
-export function humanSketch(opts: { marks: { name: string; at: [number, number] }[]; width?: number; labels?: boolean; seed?: number }): string {
-  const { marks, width = 200, labels = true, seed = 3 } = opts;
-  const R = (pts: [number, number][], s: number) => `<path d="${roughPath(pts, 1, seed + s)}"/>`;
-  const body = `<circle cx="100" cy="17" r="10"/>` + R([[100, 27], [100, 32]], 1) + R([[88, 32], [112, 32], [110, 72], [90, 72]], 2).replace("/>", ' fill="rgba(42,39,34,.06)"/>')
-    + R([[90, 35], [72, 52], [60, 66]], 3) + R([[110, 35], [124, 52], [132, 64]], 4) + R([[95, 72], [93, 100], [92, 124]], 5) + R([[105, 72], [107, 100], [110, 124]], 6)
-    + R([[58, 66], [40, 40]], 7).replace("/>", ' stroke-width="2.5" opacity=".7"/>');
-  const mk = marks.map((m, i) => {
-    const x = m.at[0] * 200, y = m.at[1] * 130; const lx = x < 100 ? 4 : 140, ly = 12 + i * 15;
-    return `<g stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M${x - 5},${y - 5} L${x + 5},${y + 5} M${x + 5},${y - 5} L${x - 5},${y + 5}"/></g>
-      ${labels ? `<text x="${lx}" y="${ly}" font-family="var(--f-hand)" font-size="13" fill="var(--red)">${esc(m.name)}</text>` : ""}`;
-  }).join("");
-  return _t`<svg width="${width}" height="${Math.round(width * 0.65)}" viewBox="0 0 200 130" aria-label="İnsan eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${mk}</svg>`;
+/** İnsan hattı (200 × 130 kutuda, sağ eli boş, sol elinde kılıç): kurt eskizi gibi gelişen karakalem. */
+export const HUMAN_OUTLINE: [number, number][] = [[96, 26], [104, 26], [115, 31], [126, 50], [132, 65], [130, 69], [126, 67], [119, 52], [112, 40], [111, 55], [112, 72],
+  [113, 90], [114, 106], [113, 124], [118, 126], [106, 126], [106, 106], [103, 80], [100, 76], [97, 80], [94, 106], [94, 126], [82, 126], [87, 124], [86, 106], [87, 90],
+  [88, 72], [89, 55], [86, 42], [76, 54], [64, 66], [58, 68], [56, 64], [62, 58], [72, 46], [85, 31]];
+/** Etiketler işaretin hizasında, iki yandaki sütunlarda; üst üste binmesin diye aralanır. */
+function yanEtiket(marks: { name: string; at: [number, number] }[], W: number, H: number, sol: number, sag: number): string {
+  const yer = marks.map((m, i) => ({ m, i, x: m.at[0] * W, y: m.at[1] * H, sag: m.at[0] * W >= W / 2 }));
+  let out = "";
+  for (const yan of [false, true]) {
+    const list = yer.filter(e => e.sag === yan).sort((p, q) => p.y - q.y); let son = -99;
+    for (const e of list) {
+      const w = e.m.name.length * 6.4;   // yazının yaklaşık genişliği
+      let ly = Math.min(H - 4, Math.max(12, Math.max(e.y + 4, son + 15)));
+      // yazı işarete yetişiyorsa işaretin biraz üstüne çıkar
+      const carpar = yan ? sag - w < e.x + 8 : sol + w > e.x - 8;
+      if (carpar) ly = Math.max(12, Math.max(e.y - 12, son + 15));
+      son = ly;
+      const lx = yan ? sag : sol;
+      const ucX = yan ? Math.max(e.x + 6, sag - w - 3) : Math.min(e.x - 6, sol + w + 3);
+      out += `<path d="M${e.x},${e.y} L${ucX},${ly - 4}" stroke="var(--red)" stroke-width=".8" fill="none" stroke-dasharray="2 2"/>
+        <text x="${lx}" y="${ly}" text-anchor="${yan ? "end" : "start"}" font-family="var(--f-hand)" font-size="13" fill="var(--red)">${esc(e.m.name)}</text>`;
+    }
+  }
+  return out;
+}
+/** İnsan eskizi (savaş paneli ve gözlemler). detail: gözlem ve anatomi bilgisi; arttıkça çizim oturur, tarama gölgeler gelir.
+ *  iskelet: bütün zayıf noktalar bulununca kemiklerin yeri de soluk çizilir (kurt anatomisi gibi). */
+export function humanSketch(opts: { marks: { name: string; at: [number, number] }[]; width?: number; labels?: boolean; seed?: number; detail?: number; iskelet?: boolean }): string {
+  const { marks, width = 200, labels = true, seed = 3, detail = 20, iskelet = false } = opts;
+  const amp = detail < 12 ? 3.5 : detail < 25 ? 1.8 : 1.1;
+  const R = (pts: [number, number][], a: number, s: number, ek = "") => `<path d="${roughPath(pts, a, seed + s)}"${ek}/>`;
+  let body = `<path d="${roughPath(HUMAN_OUTLINE, amp, seed, true)}" fill="${detail >= 25 ? "rgba(42,39,34,.07)" : "none"}"/>`
+    + `<path d="${roughEllipse(100, 16, 8, 10, amp * 0.5, seed + 1)}"/>`
+    + R([[58, 66], [40, 40]], amp * 0.4, 7, ' stroke-width="2.2" opacity=".75"');   // kılıç
+  if (detail >= 12) {
+    body += `<path d="${roughPath(HUMAN_OUTLINE, amp * 1.3, seed + 9, true)}" opacity=".4"/>`;
+    body += `<circle cx="97" cy="15" r=".9" fill="var(--ink)"/><circle cx="103" cy="15" r=".9" fill="var(--ink)"/>` + R([[100, 16], [99, 19], [101, 19]], 0.3, 11, ' opacity=".6"');
+    body += R([[92, 30], [100, 38], [108, 30]], 0.6, 12, ' opacity=".55"');          // yaka
+    body += R([[89, 60], [111, 60]], 0.8, 13, ' opacity=".6"');                      // kemer
+    body += R([[54, 62], [62, 70]], 0.4, 14, ' opacity=".7"');                       // kabza
+    body += R([[87, 104], [93, 108]], 0.5, 15, ' opacity=".45"') + R([[107, 108], [113, 104]], 0.5, 16, ' opacity=".45"');   // diz kıvrımları
+  }
+  if (detail >= 25) {
+    // karakalem tarama: gövdenin ve bacakların gölgede kalan yanı
+    for (let i = 0; i < 8; i++) { const y = 36 + i * 4.5; body += `<path d="M${104 + (i % 2)},${y} L${110},${y + 4}" opacity=".35"/>`; }
+    for (let i = 0; i < 9; i++) { const y = 80 + i * 4.8; body += `<path d="M${107},${y} L${112},${y + 4}" opacity=".3"/>`; }
+    for (let i = 0; i < 5; i++) { const y = 8 + i * 3; body += `<path d="M${103},${y} L${107},${y + 3}" opacity=".3"/>`; }   // saç
+    body += R([[92, 33], [99, 35]], 0.4, 17, ' opacity=".45"') + R([[101, 35], [108, 33]], 0.4, 18, ' opacity=".45"');      // köprücük
+    body += R([[74, 52], [77, 56]], 0.4, 19, ' opacity=".45"') + R([[122, 50], [124, 55]], 0.4, 20, ' opacity=".45"');      // dirsekler
+    body += R([[41, 41], [57, 64]], 0.3, 21, ' opacity=".4" stroke-width=".8"');                                              // kılıç sırtı
+    body += `<path d="${roughEllipse(100, 127, 24, 2.5, 0.6, seed + 22)}" opacity=".3"/>`;                                    // yer gölgesi
+  }
+  if (detail >= 40) for (let i = 0; i < 6; i++) { const y = 40 + i * 5; body += `<path d="M${110},${y} L${105},${y + 4}" opacity=".22"/>`; }   // çapraz tarama
+  const kemik = iskelet ? `<g stroke="#8A6A3A" stroke-width=".9" opacity=".55" fill="none" stroke-dasharray="1 1.5">
+      ${R([[100, 27], [100, 70]], 0.3, 30)}${[36, 42, 48].map((y, i) => R([[92, y + 2], [100, y], [108, y + 2]], 0.3, 31 + i)).join("")}
+      ${R([[92, 70], [100, 74], [108, 70]], 0.3, 35)}${R([[95, 74], [94, 106], [93, 124]], 0.3, 36)}${R([[105, 74], [106, 106], [109, 124]], 0.3, 37)}
+      ${R([[89, 33], [74, 51], [61, 65]], 0.3, 38)}${R([[111, 33], [122, 51], [129, 66]], 0.3, 39)}</g>` : "";
+  const mk = marks.map(m => { const x = m.at[0] * 200, y = m.at[1] * 130;
+    return `<g stroke="var(--red)" stroke-width="2" stroke-linecap="round"><path d="M${x - 5},${y - 5} L${x + 5},${y + 5} M${x + 5},${y - 5} L${x - 5},${y + 5}"/></g>`; }).join("");
+  return _t`<svg width="${width}" height="${Math.round(width * 0.65)}" viewBox="0 0 200 130" aria-label="İnsan eskizi"><g fill="none" stroke="var(--ink)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round">${body}</g>${kemik}${mk}${labels ? yanEtiket(marks, 200, 130, 4, 196) : ""}</svg>`;
 }
 
 /** Vücut çizimi: kas grupları seviyesine göre koyulaşır, uykuda işlenecek kazanç kesikli yeşil çizilir. */

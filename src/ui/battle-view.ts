@@ -246,7 +246,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
       const adj = dist(p.x, p.y, tgt.x, tgt.y) === 1;
       const parts = pv.critParts.sort((a, c) => c.amount - a.amount).slice(0, 4).map(x => `${x.name} ${x.amount >= 0 ? "+" : ""}${x.amount.toFixed(1)}`).join(" · ");
       const pt = pushTarget(b, tgt);
-      body = _t`<div class="foe">${d.species === "insan" ? humanSketch({ marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false }) : wolfSketch({ detail: s.attrs.analiz?.level ?? 0, marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false, seed: tgt.uid.length * 13 })}
+      body = _t`<div class="foe">${d.species === "insan" ? humanSketch({ marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false, detail: (s.attrs.analiz?.level ?? 0) + (s.attrs.anatomi_insan?.level ?? 0) * 2 }) : wolfSketch({ detail: s.attrs.analiz?.level ?? 0, marks: known.map(w => ({ name: w.name, at: w.at })), width: 112, labels: false, seed: tgt.uid.length * 13 })}
         <div><div class="entry-head"><span class="entry-title" style="font-size:22px">${esc(tgt.name)}</span><span class="hpbar">${tgt.alert ? "" : "habersiz · "}can ${tgt.hp}/${tgt.maxHp}</span></div>
         <div class="odds"><span>İsabet <b>%${Math.round(pv.hit)}</b></span><span>Kritik <b>%${Math.round(pv.crit)}</b></span><span>Hasar <b>${pv.dmg[0]}–${pv.dmg[1]}</b></span></div>
         <div class="muted tiny">Kritik: ${esc(parts)}</div></div></div>
