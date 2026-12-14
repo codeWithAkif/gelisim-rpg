@@ -252,12 +252,13 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       g.fillStyle = "#9A9182"; g.strokeStyle = "rgba(40,30,22,.6)"; g.lineWidth = 1; g.beginPath(); g.ellipse(X(a.x + ca * u * a.en * 1.1 - sa * v * a.boy * 1.1), Y(a.y + sa * u * a.en * 1.1 + ca * v * a.boy * 1.1), k * 0.9, k * 0.6, i, 0, 7); g.fill(); g.stroke(); }
     if (a.tur === "baraka") { g.strokeStyle = "#5A3E24"; g.lineWidth = k * 0.9; g.lineCap = "round"; for (let i = 0; i < 3; i++) { const u = (i - 1) * 0.28;   // çökmüş çatının kirişleri
       g.beginPath(); g.moveTo(X(a.x + ca * u * a.en - sa * a.boy * 0.4), Y(a.y + sa * u * a.en + ca * a.boy * 0.4) - k * 2); g.lineTo(X(a.x + ca * (u + 0.15) * a.en + sa * a.boy * 0.3), Y(a.y + sa * (u + 0.15) * a.en - ca * a.boy * 0.3) - k * (i % 2 ? 4 : 1)); g.stroke(); } }
-    if (a.tur === "araba" && !kagit("araba", a.x, a.y + 1, Math.cos(a.aci) < 0)) arabaCiz(a);   // kırık at arabası
+    if (a.tur === "araba" && !kagit(a.seed % 2 ? "araba_2" : "araba", a.x, a.y + 1, a.seed % 3 === 0)) arabaCiz(a);   // kırık at arabası
+    if (a.tur === "harabe" && a.seed % 2 === 0) { const u = -a.en / 2 + 3.5, v = a.boy / 2 - 3; kagit("sandik", a.x + ca * u - sa * v, a.y + sa * u + ca * v); }   // arka köşede sandık, çuval
     // duvarlar: uzaktakiler önce (yakındaki önünü örter)
     a.duvarlar.map((d, i) => ({ d, i })).sort((p, q) => (p.d.y1 + p.d.y2) - (q.d.y1 + q.d.y2)).forEach(({ d, i }) => duvarCiz(d, a, a.seed + i));
     for (const t of a.ganimet) { if (!ganimetVar(r.hz, t)) continue; const x = X(t.x), y = Y(t.y);
       if (gunEvresi(r.t).gunduz) { const p = 0.5 + Math.sin(now / 400 + t.x) * 0.2; g.fillStyle = `rgba(255,236,170,${p * 0.45})`; g.beginPath(); g.ellipse(x, y, k * 4, k * 1.8, 0, 0, 7); g.fill(); }   // gündüz göze çarpsın
-      if (t.tur === "odun" && !kagit("odun", t.x, t.y)) { g.lineCap = "round"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) { const lx = x + (j - (2 - i) / 2) * k * 1.4, ly = y - i * k * 1.1;   // istif: uçları görünen kütükler
+      if (t.tur === "odun" && !kagit((a.seed + t.x) % 2 > 1 ? "odun_2" : "odun", t.x, t.y)) { g.lineCap = "round"; for (let i = 0; i < 3; i++) for (let j = 0; j < 3 - i; j++) { const lx = x + (j - (2 - i) / 2) * k * 1.4, ly = y - i * k * 1.1;   // istif: uçları görünen kütükler
         g.fillStyle = "#8A5A32"; g.strokeStyle = "#3A2614"; g.lineWidth = 1; g.beginPath(); g.ellipse(lx, ly, k * 0.72, k * 0.62, 0, 0, 7); g.fill(); g.stroke(); g.fillStyle = "#D2A86E"; g.beginPath(); g.ellipse(lx, ly, k * 0.4, k * 0.34, 0, 0, 7); g.fill(); } }
       else if (t.tur === "kazik" && !kagit("kazik_demet", t.x, t.y)) kazikCiz(g, x - k * 3, y, x + k * 3, y, 0, -1, k * 0.6, 1, a.seed, false);
       else if (t.tur === "fici" && !kagit("fici", t.x, t.y)) ficiCiz(t.x, t.y); }
@@ -401,7 +402,7 @@ function geceEkrani(cfg: Config, r: GeceKosu, bitti: () => void) {
       if (b.tur === "barikat") { const n = b.parca.length;
         for (let i = 0; i < n; i++) { if (b.parca[i] <= 0) continue; const a1 = -Math.PI + i / n * Math.PI * 2, a2 = a1 + Math.PI * 2 / n * 0.92; const am = (a1 + a2) / 2;
           kazikCiz(g, X(b.x + Math.cos(a1) * BARIKAT_R), Y(b.y + Math.sin(a1) * BARIKAT_R), X(b.x + Math.cos(a2) * BARIKAT_R), Y(b.y + Math.sin(a2) * BARIKAT_R), Math.cos(am), Math.sin(am), k, b.parca[i] / BARIKAT_PARCA, b.id * 13 + i, false); } }
-      if (b.tur === "kule" && b.durum !== "bitti") { const can = b.hp / Math.max(1, b.max), resimli = kagit("kule", b.x, b.y, false, can < 0.4 ? "brightness(.75) sepia(.3)" : "none");
+      if (b.tur === "kule" && b.durum !== "bitti") { const can = b.hp / Math.max(1, b.max), resimli = kagit(b.id % 2 ? "kule_kare" : "kule", b.x, b.y, false, can < 0.4 ? "brightness(.75) sepia(.3)" : "none");
         if (resimli) { if (b.durum === "aktif" && !b.okcu) { g.fillStyle = "rgba(234,224,200,.9)"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40, 4); g.fillStyle = "#7A5A2E"; g.fillRect(X(b.x) - 20, Y(b.y) + 6, 40 * Math.max(0, can), 4); } }
         else kuleCiz(b.x, b.y, can, b.durum === "aktif" && !b.okcu);
         const tepe = resimli ? 17 : 13;

@@ -11,5 +11,7 @@ export const GECE_GORSEL: Record<string, GeceGorsel> = {
   // grup 10: yerdeki lekeler (üstten bakış) ve yanık toprak
   leke_cimen: { id: "leke_cimen", en: 22 }, leke_toprak: { id: "leke_toprak", en: 20 }, leke_yaprak: { id: "leke_yaprak", en: 18 }, yanik: { id: "yanik", en: 20 },
   // grup 11: yoldaki malzeme (gelene dek kod çizimi: gece-view arabaCiz, istif odun, kazık, fıçı)
-  araba: { id: "araba", en: 17 }, odun: { id: "odun", en: 7 }, kazik_demet: { id: "kazik_demet", en: 8 }, fici: { id: "fici", boy: 5 },
+  araba: { id: "araba", en: 18 }, odun: { id: "odun", en: 8 }, kazik_demet: { id: "kazik_demet", en: 8 }, fici: { id: "fici", boy: 5 },
+  // grup 13 (11'in karışık gelişinden): ikinci araba ve odun, yıkık evin köşesindeki sandık yığını, kare taş kule
+  araba_2: { id: "araba_2", en: 18 }, odun_2: { id: "odun_2", en: 8 }, sandik: { id: "sandik", en: 9 }, kule_kare: { id: "kule_kare", boy: 26 },
 };
