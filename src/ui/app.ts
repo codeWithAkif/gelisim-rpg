@@ -45,6 +45,7 @@ import { diyarScreen } from "./diyar-screen";
 import { openScavHub } from "./scav-view";
 import { openNobetHub, lootText } from "./nobet-view";
 import { openMangala } from "./mangala-view";
+import { openDuello } from "./duello-view";
 import { openOlcer } from "./olcer-view";
 import { canStartOlcer } from "../engine/olcer";
 import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, type Mode, type Context } from "../engine/encounter";
@@ -1088,7 +1089,8 @@ export function startApp(root: HTMLElement) {
       onNew: z => { titleOpen = false; newGameNow(z); },
       zorluk: s.zorluk ?? "guz",
       onZorluk: z => { s.zorluk = z; persist(); },
-      onGece: () => openGece(cfg, s, persist, openTitle),   // yan oyun: kaydın kopyasıyla (engine/gece.ts)
+      onGece: () => openGece(cfg, s, persist, openTitle),
+      onDuello: () => openDuello(cfg, s, persist, openTitle),   // yan oyun: yalnız rekor yazılır (engine/duello.ts)   // yan oyun: kaydın kopyasıyla (engine/gece.ts)
     });
   }
 

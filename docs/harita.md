@@ -111,8 +111,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   donAcikMi:4
 - **dostluk.ts** (40 satır) — Dostluk: köylülere yardım ettikçe artar (0–10). Ustaların ders ücreti dostlukla iner, en sonda bedava olur.
   Tepki:8, BUYU_TEPKI:9, TEPKI_METIN:10, buyuAcikMi:14, tepki:15, DOST_ENFAZLA:16, DOST_ESIK:18, dostluk:19, dostArttir:20, dersCarpan:31, dersUcreti:36, dostRozet:39
-- **duello.ts** (129 satır) — Rün düellosu (yan oyun; çizim ui/duello-view.ts): Derya'nın sarnıcındaki su aynasında eski Ölçerlerin gölgeleriyle sıra sıra düello. Elinde rün kartları var; he
-  Unsur:10, UNSURLAR:11, YENER:13, yener:14, UNSUR_RUN:16, TUR_RUN:17, UNSUR_AD:18, KartTur:20, Kart:21, Kalkan:22, Niyet:23, Golge:24, DKosu:26, Duello:27, DOlay:33, KUT:36, cizimCarpan:38, GOLGE_GUC:41, GOLGELER:43, kosuBaslat:57, duelloBaslat:68, niyet:73, carp:75, kartOyna:83, turBitir:96, Odul:109, odulSecenek:111, odulAl:117, duelloSonu:124, duelloKaydet:126
+- **duello.ts** (137 satır) — Rün düellosu (yan oyun; çizim ui/duello-view.ts): Derya'nın sarnıcındaki su aynasında eski Ölçerlerin gölgeleriyle sıra sıra düello. Elinde rün kartları var; he
+  Unsur:10, UNSURLAR:11, YENER:13, yener:14, UNSUR_RUN:16, TUR_RUN:17, UNSUR_AD:18, KartTur:20, Kart:21, Kalkan:22, Niyet:23, Golge:24, DKosu:26, Duello:27, DOlay:33, KUT:36, cizimCarpan:38, GOLGE_GUC:41, GOLGELER:43, kosuBaslat:57, duelloBaslat:68, niyet:73, carp:75, kartOyna:83, turBitir:96, Odul:109, siradakiKarsi:111, odulSecenek:118, odulAl:125, duelloSonu:132, duelloKaydet:134
 - **encounter.ts** (115 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
   isBoss:11, isHuman:12, encounterSeed:15, rollFoes:25, Bonus:39, BASARI:42, basari:45, BASARI_TABAN:47, basariPayi:48, bonusOf:53, bonusMoney:56, Mode:61, Context:62, ModeOption:63, stealthGoal:68, barikatAcik:73, BARIKAT_KILIT:74, BARIKAT_BASKIN:77, modeOptions:78, BARIKAT_CARPAN:94, siegeFromFoes:95, groundOf:111
 - **enerji.ts** (63 satır) — Gün yorgunluğu ve mola (docs/yemek-plani.md "Enerji"): enerji çubuğunun bir tavanı var. Sabah dinçsin (100), öğleden sonra hafif düşer, akşam ağırlaşır; tavanı 
@@ -274,8 +274,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   hasSheet:12, Quad:13, quad:15, quadG:20, walkFrame:25, bowFrame:27, gait:29, drawQuad:34
 - **animseq.ts** (27 satır) — Sekanslı animasyonlar: Gifer paketinden gelen ızgaralı sayfa + kare sırası ve süreleri (src/content/anim-sekanslar.json, 0-tabanlı). Saf mantık (DOM yok): zaman
   Sekans:5, DURMA_SEKANSLARI:8, sekansVar:9, SEKANS_OLCEK:11, oynatmaListesi:13, sekansSuresi:18, sekansKaresi:20, rastgeleTekrar:26
-- **app.ts** (1101 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
-  startApp:110
+- **app.ts** (1103 satır) — Uygulama kabuğu: üst şerit, ekranlar, alt sekmeler, eylemler, kayıt.
+  startApp:111
 - **art.ts** (68 satır) — Çizilmiş görseller: src/assets/art altındaki dosyalar ada göre bulunur. portre_<npc>.webp, yer_<yer>.webp, esya_<eşya>.webp Görseli olmayanlar sketch.ts'teki es
   artUrl:11, personPic:14, itemPic:22, relicPic:29, structPic:35, motherPic:41, placePic:47, spriteHtml:56, petArt:61
 - **bag-ciz.ts** (100 satır) — Çevre büyüsünün ısı bağları: dört savaş sahnesi (altıgen, barikat, nöbet, harabe) bağı aynı çizer (kural engine/bag.ts). Titrek mürekkep çizgisi, akış yönünde o
@@ -290,6 +290,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   darkness:22, phase:30, PHASE_ICONS:39, applyDaylight:48
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
+- **duello-view.ts** (127 satır) — Rün düellosu ekranı (yan oyun): üstte gölge (canı, kalkanı, sıradaki niyeti), altta sen (can, kalkan, kut, eldeki kartlar). Karta dokun: maddenin ve biçimin işa
+  openDuello:23
 - **etki-hud.ts** (37 satır) — Oyuncunun durum etkileri sağ üstte (engine/etkiler.ts): dört savaş sahnesi aynı rozetleri gösterir. Rozete dokununca ne yaptığı yazar. Her karede yeniden çizmem
   etkiHudHtml:17, etkiHudBagla:21
 - **feel.ts** (349 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
@@ -354,7 +356,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Boya:6, BOYALI:8, YERINDE:10, AHIT_TAMAM:12, ahitGorunus:13, boyaSure:14, boyaEkle:18, boyaCiz:22, Ucus:125, UCUS:127, ucusSure:128, ucusEkle:131, ucusNokta:136, ucusCiz:140
 - **stealth-view.ts** (192 satır) — Gizlenme ekranı: parmağını basılı tut, oraya doğru sinsice yürürsün; bırakınca durursun. "Koş" hızlı ama sesli. "Taş at": dokunduğun yere taş düşer, yakın bekçi
   openStealth:191
-- **title.ts** (146 satır) — Açılış menüsü: devam et, yeni oyun (sıfırlama), ayarlar.
+- **title.ts** (147 satır) — Açılış menüsü: devam et, yeni oyun (sıfırlama), ayarlar.
   TitleOpts:13, showTitle:15
 - **trade-view.ts** (93 satır) — Kervan kurma penceresi: nereye, ne yük, kim korur. Kâr tahmini ve yolun tehlikesi yola çıkmadan görünür.
   openCaravan:18

@@ -41,14 +41,14 @@ export const cizimCarpan = (q: number) => q < ESIK ? 0 : 0.4 + 0.9 * Math.min(1,
 export const GOLGE_GUC = 1.4, GOLGE_CAN = 1.5;
 const N = (tur: Niyet["tur"], unsur: Unsur, guc: number): Niyet => ({ tur, unsur, guc: tur === "guclen" ? guc : Math.round(guc * GOLGE_GUC) });
 export const GOLGELER: Golge[] = [
-  { id: "cirak", ad: _t("Çırak gölgesi"), unvan: _t("ateşi yeni tanıyan"), can: 22, laf: _t("Ben de bir zamanlar senin gibi çizerdim."),
-    desen: [N("vur", "ates", 5), N("koru", "ates", 4), N("vur", "ates", 6)] },
-  { id: "kalfa", ad: _t("Kalfa gölgesi"), unvan: _t("suyla toprağı karıştıran"), can: 28, laf: _t("Su yolunu bulur. Sen bulabilecek misin?"),
+  { id: "cirak", ad: _t("Çırak gölgesi"), unvan: _t("ateşi yeni tanıyan"), can: 26, laf: _t("Ben de bir zamanlar senin gibi çizerdim."),
+    desen: [N("vur", "ates", 6), N("koru", "ates", 4), N("vur", "ates", 7)] },
+  { id: "kalfa", ad: _t("Kalfa gölgesi"), unvan: _t("suyla toprağı karıştıran"), can: 32, laf: _t("Su yolunu bulur. Sen bulabilecek misin?"),
     desen: [N("vur", "su", 6), N("koru", "toprak", 6), N("vur", "toprak", 7), N("guclen", "su", 2)] },
   { id: "ayaz", ad: _t("Ayaz kalfası"), unvan: _t("soğuğu sabırla örer"), can: 34, laf: _t("Acele eden donar."),
     desen: [N("koru", "ayaz", 8), N("vur", "ayaz", 8), N("vur", "hava", 6), N("guclen", "ayaz", 2), N("vur", "ayaz", 9)] },
-  { id: "simsek", ad: _t("Şimşek ustası"), unvan: _t("hızlı ve öfkeli"), can: 38, laf: _t("Gök bir kez çakar. İkincisine sen kalmazsın."),
-    desen: [N("vur", "simsek", 9), N("vur", "hava", 7), N("koru", "simsek", 7), N("vur", "simsek", 11)] },
+  { id: "simsek", ad: _t("Şimşek ustası"), unvan: _t("hızlı ve öfkeli"), can: 36, laf: _t("Gök bir kez çakar. İkincisine sen kalmazsın."),
+    desen: [N("vur", "simsek", 8), N("koru", "simsek", 7), N("vur", "hava", 6), N("guclen", "simsek", 2), N("vur", "simsek", 10)] },
   { id: "derin", ad: _t("Sınav ustası"), unvan: _t("bütün maddeleri bilen"), can: 48, laf: _t("Her işaretin bir karşılığı var. Benimkilerin de."),
     desen: [N("vur", "ates", 9), N("koru", "su", 9), N("vur", "toprak", 10), N("guclen", "hava", 3), N("vur", "ayaz", 11), N("vur", "simsek", 12)] },
 ];
@@ -107,11 +107,19 @@ export function turBitir(k: DKosu, d: Duello, rng: Rng) {
 
 /* ---------- ödül ve koşunun sonu ---------- */
 export type Odul = { k: "kart"; kart: Omit<Kart, "id"> } | { k: "sifa"; n: number } | { k: "usta" } | { k: "guclendir"; unsur: Unsur };
-/** Yengiden sonra üç ödül: yeni bir kart (gölgenin maddesinden ya da rastgele), şifa, ustalık. */
+/** Sıradaki gölgenin en çok vurduğu madde ve onu yenen madde (ödül kartı çoğunlukla buna karşı gelir: hazırlanabilesin). */
+export function siradakiKarsi(k: DKosu): { golge: Golge; unsur: Unsur; karsi: Unsur } | null {
+  const g = GOLGELER[k.sira]; if (!g) return null; const say: Partial<Record<Unsur, number>> = {};
+  for (const n of g.desen) if (n.tur === "vur") say[n.unsur] = (say[n.unsur] ?? 0) + n.guc;
+  const unsur = (Object.entries(say).sort((a, b) => b[1] - a[1])[0]?.[0] ?? g.desen[0].unsur) as Unsur;
+  return { golge: g, unsur, karsi: UNSURLAR.find(x => YENER[x] === unsur)! };
+}
+/** Yengiden sonra üç ödül: yeni bir kart (çoğunlukla sıradaki gölgeye karşı kalkan), şifa, ustalık ya da bir maddeyi güçlendirme. */
 export function odulSecenek(k: DKosu, g: Golge, rng: Rng): Odul[] {
-  const gu = g.desen.map(n => n.unsur); const u = rng.next() < 0.6 ? gu[rng.int(0, gu.length - 1)] : UNSURLAR[rng.int(0, UNSURLAR.length - 1)];
+  const sk = siradakiKarsi(k); const gu = g.desen.map(n => n.unsur);
+  const u = sk && rng.next() < 0.75 ? sk.karsi : rng.next() < 0.5 ? gu[rng.int(0, gu.length - 1)] : UNSURLAR[rng.int(0, UNSURLAR.length - 1)];
   const varUnsur = [...new Set(k.deste.map(c => c.unsur))];
-  return [{ k: "kart", kart: { unsur: u, tur: rng.next() < 0.5 ? "vur" : "koru", guc: 7 } }, { k: "sifa", n: 14 },
+  return [{ k: "kart", kart: { unsur: u, tur: sk && u === sk.karsi ? "koru" : rng.next() < 0.5 ? "vur" : "koru", guc: 7 } }, { k: "sifa", n: 14 },
     rng.next() < 0.5 ? { k: "usta" } : { k: "guclendir", unsur: varUnsur[rng.int(0, varUnsur.length - 1)] }];
 }
 export function odulAl(k: DKosu, o: Odul) {
