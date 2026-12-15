@@ -47,6 +47,7 @@ import { openNobetHub, lootText } from "./nobet-view";
 import { openMangala } from "./mangala-view";
 import { openDuello } from "./duello-view";
 import { openKervan } from "./kervan-view";
+import { openDerin } from "./derin-view";
 import { openOlcer } from "./olcer-view";
 import { canStartOlcer } from "../engine/olcer";
 import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, type Mode, type Context } from "../engine/encounter";
@@ -1092,7 +1093,8 @@ export function startApp(root: HTMLElement) {
       onZorluk: z => { s.zorluk = z; persist(); },
       onGece: () => openGece(cfg, s, persist, openTitle),
       onDuello: () => openDuello(cfg, s, persist, openTitle),   // yan oyun: yalnız rekor yazılır (engine/duello.ts)
-      onKervan: () => openKervan(s, persist, openTitle),   // yan oyun: yalnız rekor yazılır (engine/kervan-kacis.ts)
+      onKervan: () => openKervan(s, persist, openTitle),
+      onDerin: () => openDerin(cfg, s, persist, openTitle),   // yan oyun: kaydın kopyasıyla, yalnız rekor yazılır (engine/derin-harabe.ts)   // yan oyun: yalnız rekor yazılır (engine/kervan-kacis.ts)
     });
   }
 

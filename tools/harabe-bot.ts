@@ -3,12 +3,12 @@
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { GOREVLER, hedefGuc, GUC_OZELLIKLERI, GUC_OLCEK } from "../src/engine/curve";
-import { healRun, SCAV_SITES, createScav, stepScav, setInput, ladderAt, EXIT_X, dash, shootArrow, castSpell, leave, atExit, freeRange, harabeSave } from "../src/engine/scavenge";
+import { healRun, SCAV_SITES, createScav, stepScav, setInput, ladderAt, EXIT_X, dash, shootArrow, castSpell, leave, atExit, freeRange, harabeSave, type ScavSite } from "../src/engine/scavenge";
 
 export interface HarabeSonuc { sonuc: "exit" | "dead" | "zaman"; t: number; hp: number; para: number; canta: Record<string, number>; ev: Record<string, number> }
-export function oyna(siteId: string, seed: number, skill: number, gorev = 0, seviye = 1): HarabeSonuc {
+export function oyna(siteId: string | ScavSite, seed: number, skill: number, gorev = 0, seviye = 1): HarabeSonuc {
   const s = newGame(cfg, seed); if (gorev) { for (const g of GOREVLER.filter(x => x.no <= gorev && !x.yeni)) s.story.reached.push(g.tas); const ort = 10 + (hedefGuc(gorev) - 1) / GUC_OLCEK; for (const id of GUC_OZELLIKLERI) s.attrs[id] = { level: ort, pending: 0, peak: ort, lastUsedDay: s.day }; } s.quests.kurt = { status: "bitti", count: 1 }; s.location = "koru"; s.energy = 90; s.inventory.ok = 12; s.equipped.bow = "av_yayi"; s.inventory.av_yayi = 1; s.inventory.sargi_bezi = 3;
-  const site = SCAV_SITES.find(x => x.id === siteId)!; if (seviye > 1) harabeSave(s, siteId).level = seviye;
+  const site = typeof siteId === "string" ? SCAV_SITES.find(x => x.id === siteId)! : siteId; if (seviye > 1) harabeSave(s, site.id).level = seviye;   // Derin harabe kendi harabesini verir
   const n = createScav(cfg, s, site, seed, { kind: "yumruk", bow: true, heals: { sargi_bezi: 3 } }); const ev: Record<string, number> = {}; let t = 0;
   while (n.phase === "play" && t < 600) {
     t += 0.05; const dusman = n.foes.filter(f => !f.idle && f.floor === n.floor && f.climbT <= 0); const yakin = dusman.sort((p, q) => Math.abs(p.x - n.px) - Math.abs(q.x - n.px))[0]; let dx = 0, dy = 0;
