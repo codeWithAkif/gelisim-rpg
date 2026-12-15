@@ -93,6 +93,10 @@ Sola ve sağa nişan için ayrı sayfa gerekmez: kod `araba_yay` ve `araba_buyu`
 - **haydut_atli_arkadan**:
   > ONE 2x2 sprite sheet: a bandit on a dark brown horse galloping away from the viewer, seen from directly behind and slightly above: horse rump and tail, rider's back in a dark hooded cloak, right arm holding a burning torch high. Gallop cycle in 4 frames, same scale and position. Watercolor and ink, muted colors, warm torch glow. Plain solid pure white background, no ground, no shadow, no text.
 
+## Durum
+
+13 sayfa geldi ve oyunda (0.1.302): ayrıntı `docs/kervan-kacisi.md` "Çizimler". Yay pozu şimdilik okçu nişan alınca oynar; oklu kurt vurma tasarımı açık.
+
 ## Kod tarafı notları (sonra)
 - Sayfalar kesilip hücre hücre kaydedilir (`tools/kare-sayfasi.py`). Yol ve duvarlar: geometri bugünkü perspektif çiziminden; yüzey `kervan_manzara` 2. ve 3. hücre ile `createPattern` olarak doldurulur, üstüne hafif kâğıt dokusu ve kenarlarda titrek mürekkep çizgisi kalır.
 - Ağaçlar, engeller, rün taşları: derinliğe göre `S/z` ile ölçeklenip uzaktan yakına çizilir (bugünkü sıralama).
