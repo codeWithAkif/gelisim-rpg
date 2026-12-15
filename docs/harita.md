@@ -113,8 +113,6 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   donAcikMi:4
 - **dostluk.ts** (40 satır) — Dostluk: köylülere yardım ettikçe artar (0–10). Ustaların ders ücreti dostlukla iner, en sonda bedava olur.
   Tepki:8, BUYU_TEPKI:9, TEPKI_METIN:10, buyuAcikMi:14, tepki:15, DOST_ENFAZLA:16, DOST_ESIK:18, dostluk:19, dostArttir:20, dersCarpan:31, dersUcreti:36, dostRozet:39
-- **duello.ts** (137 satır) — Rün düellosu (yan oyun; çizim ui/duello-view.ts): Derya'nın sarnıcındaki su aynasında eski Ölçerlerin gölgeleriyle sıra sıra düello. Elinde rün kartları var; he
-  Unsur:10, UNSURLAR:11, YENER:13, yener:14, UNSUR_RUN:16, TUR_RUN:17, UNSUR_AD:18, KartTur:20, Kart:21, Kalkan:22, Niyet:23, Golge:24, DKosu:26, Duello:27, DOlay:33, KUT:36, cizimCarpan:38, GOLGE_GUC:41, GOLGELER:43, kosuBaslat:57, duelloBaslat:68, niyet:73, carp:75, kartOyna:83, turBitir:96, Odul:109, siradakiKarsi:111, odulSecenek:118, odulAl:125, duelloSonu:132, duelloKaydet:134
 - **encounter.ts** (115 satır) — Karşılaşmalar: kaç düşman çıkar, gece ne değişir, hangi savaş şekilleriyle karşılanır. Her karşılaşmada (görev savaşı ya da yolda pusu) oyuncu nasıl savaşacağın
   isBoss:11, isHuman:12, encounterSeed:15, rollFoes:25, Bonus:39, BASARI:42, basari:45, BASARI_TABAN:47, basariPayi:48, bonusOf:53, bonusMoney:56, Mode:61, Context:62, ModeOption:63, stealthGoal:68, barikatAcik:73, BARIKAT_KILIT:74, BARIKAT_BASKIN:77, modeOptions:78, BARIKAT_CARPAN:94, siegeFromFoes:95, groundOf:111
 - **enerji.ts** (63 satır) — Gün yorgunluğu ve mola (docs/yemek-plani.md "Enerji"): enerji çubuğunun bir tavanı var. Sabah dinçsin (100), öğleden sonra hafif düşer, akşam ağırlaşır; tavanı 
@@ -143,8 +141,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Isik:5, KAR_SN:7, GUNDUZ_KARANLIK:9, AY_DONGU:11, ayAcik:12, karanlik:14, isikDuzeyi:20
 - **gece-yer.ts** (118 satır) — Sonsuz gece: haritanın yerleşimi. Gerçek bir yer: kıvrılan toprak yollar ve yol boyunca insan izleri. · Yıkık taş ev (harabe): duvarları yer yer çökmüş, kapısı 
   YOL_ARA:12, YapiTur:13, GanimetTur:14, Ganimet:15, Duvar:17, Yapi:18, Kalip:21, KALIP:22, kalipDunya:28, yatayYol:31, dikeyYol:32, yolUzak:35, yapilar:95, yapiUstunde:104, duvarUzak:106, duvardanIt:111
-- **gece.ts** (525 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu (yan oyun). Barikattan farkı: sen yürürsün (parmakla), sürüler gelir, öldürdükleri
-  OYUNCU_R:26, CIZIM_ZAMAN:28, GECE_CAN:30, ONDER_SN:32, GECE_SN:34, gunEvresi:36, GUNDUZ:42, GeceDusman:44, GeceKor:45, GeceSerit:47, GeceAlan:48, GeceOk:49, GeceYuva:50, DostTur:53, GeceDost:54, YerTur:59, GeceKisi:60, GeceYer:61, KULE_R:63, KORUMA_R:65, KOPEK_ARA:67, YOLCULAR:68, GeceFx:69, GeceKosu:81, GecePerk:101, PERKLER:105, gecePerk:130, geceBaslat:135, korGerek:144, geceRun:148, geceSuru:165, geceIsirik:169, vur:183, BUYU_MENZIL:199, yuvaAlan:200, yuvaHazir:202, geceBag:206, geceBuyuAt:228, geceOtoHedef:244, geceOtoAt:255 … (+7)
+- **gece.ts** (551 satır) — Sonsuz gece: ana oyunun yanında, ara ara açılan kısa bir hayatta kalma koşusu (yan oyun). Barikattan farkı: sen yürürsün (parmakla), sürüler gelir, öldürdükleri
+  OYUNCU_R:27, CIZIM_ZAMAN:29, GECE_CAN:31, ONDER_SN:33, GECE_SN:35, gunEvresi:37, GUNDUZ:43, GeceDusman:45, GeceKor:46, GeceSerit:48, GeceAlan:49, GeceOk:50, GeceYuva:51, DostTur:54, GeceDost:55, YerTur:60, GeceKisi:61, GeceYer:62, KULE_R:64, KORUMA_R:66, KOPEK_ARA:68, YOLCULAR:69, GeceFx:70, GeceKosu:82, GecePerk:102, PERKLER:106, gecePerk:131, geceBaslat:136, korGerek:145, geceRun:149, geceSuru:166, geceIsirik:170, vur:184, BUYU_MENZIL:200, yuvaAlan:201, yuvaHazir:203, geceBag:207, geceBuyuAt:229, geceOtoHedef:245, geceOtoAt:256 … (+13)
 - **gesture.ts** (179 satır) — Parmak hareketlerini okumak (DOM yok): kaydırma yönü, kesik çizgisi, işaret (rün) tanıma. Noktalar ekran pikseli; t milisaniye.
   P:6, pathLength:9, Swipe:14, swipeOf:16, angleDiff:22, dirScore:24, strokeHits:36, slashScore:45, RUNES:57, ELEMENT_RUNES:72, FORM_RUNES:73, runeKaydet:100, runeScore:102, girdapSkoru:118, recognize:146, spellRunes:152, castQuality:163, ornekKacis:170, ornekKesik:175
 - **harita-uret.ts** (172 satır) — Altıgen savaş haritaları her sefer aynı olmasın. - Yol pususu ve av: bölgeye göre (yayla, koru, ardıç bayırı, karlı yamaç) her sefer yeni harita üretilir. Her h
@@ -163,12 +161,16 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   JourneyEvent:16, MS_PER_GAME_MIN:18, Journey:20, startJourney:45, journeyProgress:70, journeyLeftMs:75, journeyPoint:80, dueEvent:89, pauseJourney:95, resumeJourney:96, canUseChoice:98, EventOutcome:103, resolveEvent:105, finishJourney:157, turnBack:170
 - **kadim-yardim.ts** (47 satır) — Kadim yardım: ahdin son savaşında, can azalınca ahdin karşı tarafı (kargalar, yaşlı ardıç, göl, bölük, sürü…) bir kez yetişir. Büyünün kendi etkisini (engine/ma
   KADIM_ESIK:9, KADIM_TUR:11, KADIM_SN:13, KADIM_HASAR:15, kadimOf:17, kadimDusuk:19, kadimGelir:21, TAKVIYE:30, KADIM_GECIKME_TUR:31, KADIM_GECIKME_SN:32, KADIM_ARA_SN:33, KadimEvre:34, KadimEtki:37, kadimEtki:38
+- **kart-deste.ts** (218 satır) — Kart düellosu desteleri: oyuncunun destesi kayıttan kurulur (büyüler, silah, yay, adamlar, evcil, kuşam, şifa), rakiplerin desteleri sabit. Ağırlık kartın temel
+  DESTE:15, dostAgirlik:19, etkiAgirlik:23, silahAgirlik:35, dost:38, buyu:41, cagir:44, silah:47, ustalikEki:56, buyuKarti:59, silahKarti:78, evcilKarti:86, adamKarti:94, temelKartlar:108, oyuncuDestesi:124, Rakip:153, RAKIPLER:156, rakip:205, KartKayit:208, kartKayit:209, rakipAcik:211, kartKaydet:215
+- **kart.ts** (216 satır) — Kart düellosu (yan oyun): karşılıklı kart oyunu. İki kahraman, her birinin destesi, eli ve masası. Her tur nefes bir artar (en çok 10); kartın ağırlığı kadar ne
+  KTip:7, Etki:9, Ozellik:12, Fx:14, KartDef:15, Birim:22, ElKart:23, Taraf:24, Hedef:29, Olay:30, Mac:37, NEFES_MAX:39, macBaslat:44, cek:55, turBitir:70, hasar:83, hedefIster:96, buyuHedefleri:98, oynanabilir:105, kartOyna:108, saldirabilir:138, saldiriHedefleri:145, saldir:151, yzAdim:168, yzTur:215
 - **kaynak.ts** (18 satır) — Büyünün gücünün kaynağı. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur. Kendi manan: normal güç, bedelsiz. Çevre: sahnede ısı ba
   kaynakGuc:9, cevredenMi:11, cevreCarpan:13, atisMana:15, cevirmenAcik:17
 - **kervan-eslik.ts** (85 satır) — Eşlik: oyuncu kervanla birlikte yola çıkar. Kervan oyuncunun adımıyla (arabalar yüzünden daha yavaş) yürür; yolda pusu olursa haydutları oyuncu karşılar. Varınc
   eslikKervan:17, eslikDusman:19, eslikPlan:25, kervanlaGit:36, eslikPusuSonuc:59, eslikVaris:70
-- **kervan-kacis.ts** (150 satır) — Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar. Üç şerit: kaya, kütük, çukur şeridi kapa
-  KBOY:12, KHIZ:14, KOVA_HIZ:16, HAYDUT_X:18, HAYDUT_EK:19, TAKIP_ILK:21, SERIT:22, SARS:24, SARS_HIZ:25, HASAR:26, OK_SURE:28, RUN_MAX:29, KTur:31, ENGEL:32, KEngel:33, KOk:34, KBuyu:36, KBUYULER:37, KBUYU_RUN:38, KBUYU_AD:39, KBUYU_NE:40, KOlay:44, Kacis:48, kacisBuyulari:56, kacisBaslat:61, kervanHiz:67, kovaHiz:69, seritDegis:86, kacisAdim:93, kacisBuyu:126, kacisPuan:141, kacisKaydet:144
+- **kervan-kacis.ts** (152 satır) — Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar. Üç şerit: kaya, kütük, çukur şeridi kapa
+  CIZIM_ESIK:10, cizimCarpan:11, KBOY:14, KHIZ:16, KOVA_HIZ:18, HAYDUT_X:20, HAYDUT_EK:21, TAKIP_ILK:23, SERIT:24, SARS:26, SARS_HIZ:27, HASAR:28, OK_SURE:30, RUN_MAX:31, KTur:33, ENGEL:34, KEngel:35, KOk:36, KBuyu:38, KBUYULER:39, KBUYU_RUN:40, KBUYU_AD:41, KBUYU_NE:42, KOlay:46, Kacis:50, kacisBuyulari:58, kacisBaslat:63, kervanHiz:69, kovaHiz:71, seritDegis:88, kacisAdim:95, kacisBuyu:128, kacisPuan:143, kacisKaydet:146
 - **magic.ts** (326 satır)
   SPELL_FX:22, baseElements:52, hexRange:58, hexArea:59, SpellOption:62, spellOptions:64, areaHexes:89, SpellPreview:95, previewSpell:96, castSpell:125, failedCast:266, kilitliBuyular:273, kilitliHtml:276, BAG_MENZIL_HEX:282, hexDugumler:285, hexDugumAt:297, hexBagKur:302, hexBagDenetle:306
 - **mangala.ts** (127 satır) — Mangala: Anadolu'nun taş ve kuyu oyunu (yan oyun; çizim ui/mangala-view.ts). Saf kural, yapay zekâ ve sonuç; DOM yok. Tahta: 0–5 senin kuyuların (soldan sağa), 
@@ -296,8 +298,6 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openDerin:16
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
-- **duello-view.ts** (127 satır) — Rün düellosu ekranı (yan oyun): üstte gölge (canı, kalkanı, sıradaki niyeti), altta sen (can, kalkan, kut, eldeki kartlar). Karta dokun: maddenin ve biçimin işa
-  openDuello:23
 - **etki-hud.ts** (37 satır) — Oyuncunun durum etkileri sağ üstte (engine/etkiler.ts): dört savaş sahnesi aynı rozetleri gösterir. Rozete dokununca ne yaptığı yazar. Her karede yeniden çizmem
   etkiHudHtml:17, etkiHudBagla:21
 - **feel.ts** (349 satır) — His: ses efektleri, ortam sesi ve titreşim. Dünya sesleri (vuruş, büyü, para…) gerçek kayıttır (src/assets/ses/efekt_*.ogg, hangi olayın hangi kaydı çaldığı eng
@@ -306,8 +306,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Ember:3, drawFlames:5, drawEmbers:21
 - **foe-pose.ts** (53 satır) — Tek karelik düşman çizimlerini canlandırır (yürüme sekmesi, saldırı öncesi çömelme, saldırıda atılma, darbede geri savrulma). Saf hesap: çizim tarafı sonucu tuv
   Pose:6, PoseIn:7, attackFrame:22, REST:31, foePose:32
-- **gece-view.ts** (605 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
-  openGece:35
+- **gece-view.ts** (622 satır) — Sonsuz gece (yan oyun): giriş sayfası, koşu ekranı, sonuç. Kurallar engine/gece.ts'te; burada çizim ve dokunma. Yürümek: arenada parmağını sürükle (sanal çubuk)
+  openGece:36
 - **gesture-view.ts** (481 satır) — Savaşta parmak hareketleri: kurdun üstünden kesik çekmek, atılan kurttan kaçmak, büyünün işaretini çizmek, kurdu sürükleyip itmek. Hepsi kısa bir katmanda oynan
   FoeArt:87, foeArt:88, slashPrompt:107, dodgePrompt:192, runePrompt:263, castDrawPrompt:304, pushPrompt:357, bowPrompt:387, kendiRunPrompt:448
 - **guide.ts** (32 satır) — İlk girişte öğüt: konuşanın portresi, sayfa sayfa kısa cümleler, en sonda "Başla". Bir kez gösterilir (s.story.flags.ogretici_<anahtar>); sonra doğrudan oyuna g
@@ -316,6 +316,10 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   KavgaOpts:9, playKavga:20
 - **intro.ts** (35 satır) — Giriş görselleri: çizilmiş sahne görseli varsa o, yoksa titrek çizgili eskiz (ana menüde kullanılır). Oyunun açılışı artık sahne olarak oynar: content/scenes.ts
   art:7
+- **kart-fx.ts** (154 satır) — Kart düellosu efektleri (tuval): alev topu (fire-fx.ts ile, barikat ve nöbetteki alevin aynısı), ok, buz, kaya, su, rüzgâr mermileri; ısırık, pençe, kılıç, yumr
+  Nokta:6, MERMI:12, MERMI_SN:13, mermiCiz:16, vurusCiz:52, simsekCiz:102, sifaCiz:115, zirhCiz:121, sayiCiz:128, fxIkon:135
+- **kart-view.ts** (245 satır) — Kart düellosu ekranı (yan oyun): rakip seçimi ve deste önizlemesi; masa (üstte rakip, altta sen), elin altta. Kartına dokun: seçilir; yine dokun ya da masana do
+  kartYazi:21, kartHtml:44, openKart:51
 - **kazik-ciz.ts** (42 satır) — Kazık barikat çizimi: barikat savaşında ve nöbette aynı. İki yatay kütük, düşmana doğru eğik, ucu sivriltilmiş kazıklar; yerde gölge. Hasar aldıkça kazıklar eks
   KazikRenk:3, kazikCiz:12
 - **kervan-view.ts** (262 satır) — Kervan kaçışı ekranı (yan oyun): yandan bakış, kervan sağa koşar; üç şerit üst üste. Kurtlar, sonra haydutlar soldan kovalar. Yolun üstüne dokun ya da yukarı ka

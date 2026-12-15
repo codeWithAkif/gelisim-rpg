@@ -1,12 +1,14 @@
 // Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar.
 // Üç şerit: kaya, kütük, çukur şeridi kapatır (çarpınca sarsılırsın: yavaşlar, yük düşer); sandık mal, rün taşı büyü hakkı verir.
 // Haydutlar geçide girince okçular şeridine nişan alır (önce gölgesi düşer): şerit değiştir.
-// Büyü bir rün çizimiyle atılır; gücü çizimin kalitesine göre (duello.ts cizimCarpan, aynı kural).
+// Büyü bir rün çizimiyle atılır; gücü çizimin kalitesine göre (cizimCarpan).
 // Saf TypeScript: ekran ui/kervan-view.ts.
 import { _t } from "../i18n";
 import type { GameState } from "./state";
 import { Rng } from "./rng";
-import { cizimCarpan } from "./duello";
+/** Çizim kalitesi (0–1) büyünün gücünü çarpar: dağılan büyü (ESIK altı) boşa gider. */
+export const CIZIM_ESIK = 0.3;
+export const cizimCarpan = (q: number) => q < CIZIM_ESIK ? 0 : 0.4 + 0.9 * Math.min(1, q);
 
 /** Geçidin boyu (m). Buraya varan kurtulur. */
 export const KBOY = 1200;

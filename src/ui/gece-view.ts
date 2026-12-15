@@ -4,7 +4,7 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { gunEvresi, geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceOtoAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
+import { gunEvresi, geceBaslat, geceAdim, geceSec, geceRun, geceBuyuAt, geceOtoAt, geceDuvarAt, yuvaHazir, BUYU_MENZIL, geceBitir, geceRekorSil, GECE_ODUL, type GeceOdul, gecePerk, korGerek, CIZIM_ZAMAN, BARIKAT_R, BARIKAT_PARCA, KORUMA_R, YOLCULAR, type GeceKosu, type GeceYer, type GeceSonuc } from "../engine/gece";
 import { cizimdenBuyu, cizimIsaretleri, kadimHemen, kadimDiziler } from "../engine/synthesis";
 import { skillEase } from "../engine/timing";
 import { buyuRenk } from "../engine/spellfx";
@@ -19,6 +19,7 @@ import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } fr
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
+import { itemInfo } from "../engine/inventory";
 import { kazikCiz } from "./kazik-ciz";
 import { sfx, buzz, buyuSesi, kalp, howl, sceneAmbience } from "./feel";
 import { GECE_GORSEL } from "../content/gece-gorsel";
@@ -38,30 +39,46 @@ export function openGece(cfg: Config, s: GameState, persist: () => void, kapat: 
   document.body.appendChild(el);
   let son: { sonuc: GeceSonuc; kosu: GeceKosu } | null = null;
   const rekor = () => { const g = s.gece; return g?.kosu ? _t`<p class="hand blue" style="text-align:center;margin:0">En iyi: ${g.enIyi} puan · en uzun ${sure(g.enSure ?? 0)} · ${g.kosu} gece</p>` : ""; };
+  const esyaYaz = (e: Record<string, number>) => Object.entries(e).map(([id, n]) => `${esc(itemInfo(cfg, id).name)}${n > 1 ? ` ×${n}` : ""}`).join(", ");
+  /** Ödül tablosu: her gecenin ana oyundaki karşılığı; bugün ödüllenmiş geceler işaretli. */
+  const odulTablo = () => {
+    const bugun = s.gece?.odulGun === s.day ? s.gece.odulGece ?? 0 : 0;
+    return `<div class="card tiny gece-odul"><div><b>${_t("Şafağına vardığın her gece:")}</b>${GECE_ODUL.map((o, i) => `<br><span class="${i < bugun ? "muted" : ""}">${i < bugun ? "✓ " : ""}${_t`${i + 1}. gece`}${i === GECE_ODUL.length - 1 ? "+" : ""}: ${_t`${o.bakir} bakır`}, ${esyaYaz(o.esya)}</span>`).join("")}
+      <br><span class="muted">${bugun ? _t`Bugün ${bugun} gecenin ödülünü aldın; daha çok gece atlatırsan fazlası gelir. Ertesi gün yeniden.` : _t("Ödül her oyun gününde bir kez verilir.")}</span></div></div>`;
+  };
+  const odulYaz = (o: GeceOdul) => {
+    if (!o.geceler) return `<p class="intro-text muted" style="text-align:center">${_t("İlk şafağı göremedin; ödül yok.")}</p>`;
+    if (!o.bakir) return `<p class="intro-text muted" style="text-align:center">${_t`${o.geceler} gece atlattın; bugünün ödülünü zaten aldın.`}</p>`;
+    const bir = Object.keys(o.birakilan).length ? _t`<br><span class="red">Çantana sığmadı: ${esyaYaz(o.birakilan)}</span>` : "";
+    return `<div class="card gece-odul"><div>${_t`<b>${o.geceler} gece atlattın.</b> Ana oyuna götürdüğün: ${o.bakir} bakır`}${Object.keys(o.esya).length ? ", " + esyaYaz(o.esya) : ""}${bir}</div></div>`;
+  };
   const render = () => {
     if (!son) el.innerHTML = _t`<div class="intro-page">
       <h1 class="title-name">Sonsuz gece</h1>
       <p class="intro-text">Gece hiç bitmez. Kurtlar, sonra haydutlar karanlıktan sürü sürü gelir. Parmağınla yürü; yayın en yakındakine kendiliğinden atar, okun bitmez.</p>
       <p class="intro-text">Yolda kule, kazıklı barikat, sıkışmış yolcular, rün taşları bulursun. Rün taşı bir yuva açar: rün çiz, büyü yuvaya oturur; yuvaya dokun, haritada hedefe dokun. Düşenlerin korunu topla; kor dolunca üç güçlenmeden birini seç.</p>
-      <p class="intro-text muted tiny">Bu gece ana kaydına dokunmaz: yalnız en iyi sonucun deftere yazılır.</p>
+      <p class="intro-text muted tiny">Gecede ne olursa olsun ana kaydın değişmez; yalnız şafağına vardığın her gece için ana oyuna ödül getirirsin.</p>
+      ${odulTablo()}
       ${rekor()}
-      <div class="intro-foot"><button class="btn" data-g="geri">Geri</button><button class="btn primary" data-g="basla">Ateşi yak</button></div></div>`;
+      <div class="intro-foot"><button class="btn" data-g="geri">Geri</button>${s.gece?.kosu ? _t`<button class="btn small" data-g="sil">Rekoru sil</button>` : ""}<button class="btn primary" data-g="basla">Ateşi yak</button></div></div>`;
     else { const r = son.sonuc; el.innerHTML = _t`<div class="intro-page">
       <h1 class="title-name">Sabah olmadı</h1>
       <p class="intro-text" style="text-align:center"><b>${sure(r.sure)}</b> dayandın, <b>${r.oldurme}</b> düşman indirdin, <b>${r.seviye}</b>. seviyeye vardın.</p>
       <p class="hand ${r.rekor ? "green" : ""}" style="text-align:center;font-size:1.6em;margin:0">${r.puan} puan${r.rekor ? _t(" · yeni rekor!") : ""}</p>
       ${Object.keys(son.kosu.perk).length ? `<p class="tiny muted" style="text-align:center">${Object.entries(son.kosu.perk).map(([id, n]) => esc(gecePerk(id)?.ad ?? id) + (n > 1 ? ` ${n}` : "")).join(" · ")}</p>` : ""}
+      ${odulYaz(r.odul)}
       ${rekor()}
       <div class="intro-foot"><button class="btn" data-g="geri">Menüye dön</button><button class="btn primary" data-g="basla">Bir gece daha</button></div></div>`; }
   };
   el.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.g === "geri") { el.remove(); sfx("page"); kapat(); return; }
+    if (b.dataset.g === "sil") { if (confirm(_t("Sonsuz gece rekoru silinsin mi? (Ödüller kalır.)"))) { geceRekorSil(s); persist(); son = null; sfx("page"); render(); } return; }
     if (b.dataset.g === "basla") {
       sfx("beat"); el.style.display = "none";
       const kosu = geceBaslat(cfg, s, (Date.now() & 0x7fffffff) | 0);
       (window as unknown as { __gece?: GeceKosu }).__gece = kosu;   // deneme kancası (ekran betikleri)
-      geceEkrani(cfg, kosu, () => { son = { sonuc: geceBitir(s, kosu), kosu }; persist(); el.style.display = ""; render(); });
+      geceEkrani(cfg, kosu, () => { son = { sonuc: geceBitir(s, kosu, cfg), kosu }; persist(); el.style.display = ""; render(); });
     }
   });
   render();

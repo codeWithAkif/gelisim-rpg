@@ -57,8 +57,8 @@ export interface GameState {
   kaynak?: "k_mana" | "k_cevre";             // büyü kaynağı (engine/kaynak.ts)
   dost?: Record<string, number>;               // köylülerle dostluk puanı 0–10 (engine/dostluk.ts); eski kayıtta yok
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
-  gece?: { enIyi: number; enSure?: number; kosu: number };   // Sonsuz gece yan oyunu: en iyi puan, en uzun dayanılan saniye, koşu sayısı (engine/gece.ts)
-  duello?: { enIyi: number; kosu: number };   // Rün düellosu yan oyunu: en çok yenilen gölge, koşu sayısı (engine/duello.ts)
+  gece?: { enIyi: number; enSure?: number; kosu: number; odulGun?: number; odulGece?: number };   // Sonsuz gece yan oyunu: en iyi puan, en uzun dayanılan saniye, koşu sayısı; ödülün verildiği gün ve o gün ödüllenen gece sayısı (engine/gece.ts)
+  kart?: { galip: Record<string, number>; oyun: number };   // Kart düellosu yan oyunu: rakip başına galibiyet, oyun sayısı (engine/kart-deste.ts)
   kacis?: { enIyi: number; vardi: number; kosu: number };   // Kervan kaçışı yan oyunu: en iyi puan, varış ve koşu sayısı (engine/kervan-kacis.ts)
   derin?: { enIyi: number; enDerin: number; kosu: number };   // Derin harabe yan oyunu: en iyi puan, geçilen (çıkışına varılan) en derin kat, koşu sayısı (engine/derin-harabe.ts)
   kendiRun?: [number, number][];               // 10. Ahd: oyuncunun kendi çizdiği rün (engine/onuncu.ts), 0–1 kutusunda
