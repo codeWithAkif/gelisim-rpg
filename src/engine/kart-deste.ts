@@ -11,7 +11,7 @@ import { est } from "./estate";
 import { heroDef } from "../content/estate";
 import { _t } from "../i18n";
 import { basariSay, odulVer, type Verilen } from "./yan-odul";
-import type { KartDef, Ozellik, Fx, Etki } from "./kart";
+import type { KartDef, Ozellik, Fx, Etki, Guc } from "./kart";
 
 export const DESTE = 20;
 const OZ_BEDEL: Record<Ozellik, number> = { koruyucu: 1, atak: 2, uzak: 1, sifaci: 1, kart: 2, zirhla: 1 };
@@ -30,6 +30,7 @@ export function etkiAgirlik(e: Etki, n: number): number {
     case "zirh": return sinir(Math.round(n / 2.5), 1, 10);
     case "sifa": return sinir(Math.round(n / 3), 1, 10);
     case "guclen": return sinir(n * 2 + 1, 1, 10);
+    case "cek": return sinir(n, 1, 10);
     default: return 1;
   }
 }
@@ -46,7 +47,7 @@ export function cagir(id: string, ad: string, birim: KartDef, adet: number, o: {
   return { id, ad, tip: "buyu", etki: "cagir", cagir: birim, adet, agirlik: sinir(birim.agirlik * adet, 1, 10), fx: o.fx ?? birim.fx, resim: o.resim ?? birim.resim, kaynak: o.kaynak };
 }
 export function silah(id: string, ad: string, atk: number, dur: number, o: { fx?: Fx; ekAtk?: number; ekDur?: number; resim?: string; kaynak?: string; uzak?: boolean } = {}): KartDef {
-  return { id, ad, tip: "silah", agirlik: silahAgirlik(atk, dur), atk: atk + (o.ekAtk ?? 0), dur: dur + (o.ekDur ?? 0), fx: o.fx ?? "kilic", resim: o.resim, kaynak: o.kaynak, ozellik: o.uzak ? ["uzak"] : undefined };
+  return { id, ad, tip: "silah", agirlik: silahAgirlik(atk, dur) + (o.uzak ? 1 : 0), atk: atk + (o.ekAtk ?? 0), dur: dur + (o.ekDur ?? 0), fx: o.fx ?? "kilic", resim: o.resim, kaynak: o.kaynak, ozellik: o.uzak ? ["uzak"] : undefined };
 }
 
 /* ---------- oyuncunun destesi ---------- */
@@ -116,7 +117,9 @@ export function temelKartlar(): KartDef[] {
   const kazan = buyu("kazan", _t("Kaynar kazan"), "alan", 1, { fx: "ates", kaynak: "temel" });
   const aga = dost("koy_agasi", _t("Köy ağası"), 4, 5, { oz: ["koruyucu"], fx: "kilic", resim: "dusman_h_savasci", kaynak: "temel" });
   const avci = dost("yasli_avci", _t("Yaşlı avcı"), 3, 2, { oz: ["uzak"], fx: "ok", resim: "dusman_h_okcu", kaynak: "temel" });
-  return [bekci, coban, tas, demirci, koylu, kazan, aga, avci, coban, bekci, tas, demirci, koylu, aga, kalkan, kazan, tas, avci, coban, kalkan];
+  const sapanci = dost("sapanci", _t("Sapancı çocuk"), 1, 1, { oz: ["uzak"], fx: "kaya", resim: "dusman_koylu", kaynak: "temel" });
+  const erzak = buyu("erzak", _t("Erzak torbası"), "cek", 2, { fx: "sifa", resim: "esya_bez_torba", kaynak: "temel" });
+  return [bekci, coban, tas, demirci, sapanci, kazan, aga, avci, erzak, bekci, tas, demirci, koylu, aga, kalkan, kazan, erzak, avci, coban, kalkan];
 }
 
 const SIFA_ESYA: Record<string, number> = { ekmek: 3, peynir: 3, sargi_bezi: 5, yara_merhemi: 8 };
@@ -133,7 +136,9 @@ export function oyuncuDestesi(cfg: Config, s: GameState): KartDef[] {
     const yay = itemInfo(cfg, s.equipped.bow);
     const n = yuv(1 + (yay.damage ?? 5) / 5);
     const ok = buyu("ok_atisi", _t("Ok atışı"), "hasar", n, { fx: "ok", ek: ustalikEki(n, level(s, "okculuk")), resim: "esya_" + s.equipped.bow, kaynak: "silah" });
-    for (let i = 0; i < Math.min(2, s.inventory.ok ?? 0); i++) d.push(ok);
+    // yay kahramanın elinde silah olur: uzaktan vurur, karşılık yemez
+    d.push(silah("yay_" + s.equipped.bow, yay.name, Math.max(1, n - 1), 2, { fx: "ok", uzak: true, ekAtk: ustalikEki(Math.max(1, n - 1), level(s, "okculuk")), ekDur: (s.inventory.ok ?? 0) >= 10 ? 1 : 0, resim: "esya_" + s.equipped.bow, kaynak: "silah" }));
+    d.push(ok);
   }
   const buyuler = spellOptions(cfg, s).map(o => o.spell)
     .sort((a, b) => ((b.damage ?? 0) + (b.area ?? 0) * 2 + (b.mastery ? level(s, b.mastery) : 0)) - ((a.damage ?? 0) + (a.area ?? 0) * 2 + (a.mastery ? level(s, a.mastery) : 0)));
@@ -148,6 +153,15 @@ export function oyuncuDestesi(cfg: Config, s: GameState): KartDef[] {
   const kes = d.slice(0, DESTE); const temel = temelKartlar();
   for (let i = 0; kes.length < DESTE; i++) kes.push(temel[i]);
   return kes;
+}
+
+/** Kahraman gücü ana oyundaki kuşamdan: yay varsa ok atışı, iyi bir yakın silah (vuruş 6+) varsa siper, yoksa soluklan (kart çek).
+ *  Okçuluk 70'te ok, kılıç 40'ta siper bir artar. */
+export function oyuncuGucu(cfg: Config, s: GameState): Guc {
+  if (s.equipped.bow) return { tur: "ok", n: 1 + (level(s, "okculuk") >= 70 ? 1 : 0), ad: _t("Ok at") };
+  const w = s.equipped.weapon ? itemInfo(cfg, s.equipped.weapon).damage ?? 0 : 0;
+  if (w >= 6) return { tur: "siper", n: 3 + (level(s, "kilic") >= 40 ? 1 : 0), ad: _t("Siper al") };
+  return { tur: "soluk", n: 1, ad: _t("Soluklan") };
 }
 
 /* ---------- rakipler ---------- */

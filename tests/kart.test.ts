@@ -1,10 +1,10 @@
-// Kart düellosu: kural (nefes, koruyucu, uzak, atak, donma, yorgunluk), kayıttan deste, ağırlık-güç, rakip sırası.
+// Kart düellosu: kural (nefes, koruyucu, uzak, atak, donma, yorgunluk, kahraman gücü, kart çekme), kayıttan deste, ağırlık-güç, rakip sırası.
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { est } from "../src/engine/estate";
-import { macBaslat, kartOyna, saldir, turBitir, saldiriHedefleri, saldirabilir, yzTur, cek, EL_MAX, NEFES_MAX, type Mac, type KartDef } from "../src/engine/kart";
-import { dost, buyu, silah, oyuncuDestesi, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki } from "../src/engine/kart-deste";
+import { macBaslat, kartOyna, saldir, turBitir, saldiriHedefleri, saldirabilir, yzTur, cek, gucKullan, gucKullanabilir, gucHedefleri, EL_MAX, NEFES_MAX, GUC_BEDEL, type Mac, type KartDef } from "../src/engine/kart";
+import { dost, buyu, silah, oyuncuDestesi, oyuncuGucu, temelKartlar, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki } from "../src/engine/kart-deste";
 import { oyna, ornekler } from "../tools/kart-denge";
 
 const bos = (n = 20): KartDef[] => Array(n).fill(dost("k", "K", 1, 1));
@@ -117,7 +117,35 @@ test("rakipler sırayla açılır; kayıt yalnız galibiyet ve oyun sayısı", (
 
 test("denge: yeni oyuncu ilk rakibi çoğunlukla yener, sonuncuyu yenemez; ileri oyuncu sonuncuyu yarı yarıya", () => {
   const [[, yeni], , [, ileri]] = ornekler(); const N = 60;
-  const oran = (s: typeof yeni, r: number) => { const d = oyuncuDestesi(cfg, s); let w = 0; for (let i = 0; i < N; i++) if (oyna(d, RAKIPLER[r], 500 + i).kazandi) w++; return w / N; };
+  const oran = (s: typeof yeni, r: number) => { const d = oyuncuDestesi(cfg, s), g = oyuncuGucu(cfg, s); let w = 0; for (let i = 0; i < N; i++) if (oyna(d, RAKIPLER[r], 500 + i, g).kazandi) w++; return w / N; };
   expect(oran(yeni, 0)).toBeGreaterThan(0.9); expect(oran(yeni, 1)).toBeGreaterThan(0.8); expect(oran(yeni, RAKIPLER.length - 1)).toBeLessThan(0.1);
+  expect(oran(yeni, RAKIPLER.findIndex(r => r.id === "haydut"))).toBeGreaterThan(0.55);   // haydutlar yeni oyuncuya geçilebilir
   const son = oran(ileri, RAKIPLER.length - 1); expect(son).toBeGreaterThan(0.3); expect(son).toBeLessThan(0.85);
+});
+
+test("kahraman gücü: turda bir, 2 nefes; ok karşılık yemez ve koruyucuya takılmaz; siper zırh, soluk kart çeker", () => {
+  const m = mac(); m.taraf[0].guc = { tur: "ok", n: 1, ad: "Ok" };
+  masaya(m, 1, dost("k", "K", 3, 5, { oz: ["koruyucu"] })); const arka = masaya(m, 1, dost("b", "B", 2, 1));
+  m.taraf[0].nefes = 1; expect(gucKullanabilir(m)).toBe(false);
+  m.taraf[0].nefes = 5; expect(gucHedefleri(m).some(h => h.uid === arka.uid)).toBe(true);
+  const can = m.taraf[0].can;
+  expect(gucKullan(m)).toBe(false);   // ok hedef ister
+  expect(gucKullan(m, { t: 1, uid: arka.uid })).toBe(true);
+  expect(m.taraf[1].masa.some(b => b.uid === arka.uid)).toBe(false); expect(m.taraf[0].can).toBe(can); expect(m.taraf[0].nefes).toBe(5 - GUC_BEDEL);
+  expect(gucKullan(m, { t: 1 })).toBe(false);   // bu tur kullandı
+  turBitir(m); turBitir(m); expect(m.taraf[0].gucKullandi).toBe(false);
+  const s = mac(); s.taraf[0].guc = { tur: "siper", n: 3, ad: "S" }; s.taraf[0].nefes = 2; expect(gucKullan(s)).toBe(true); expect(s.taraf[0].zirh).toBe(3);
+  const c = mac(); c.taraf[0].guc = { tur: "soluk", n: 1, ad: "C" }; c.taraf[0].nefes = 2; const el = c.taraf[0].el.length; expect(gucKullan(c)).toBe(true); expect(c.taraf[0].el.length).toBe(el + 1);
+  c.taraf[0].deste = []; turBitir(c); turBitir(c); c.taraf[0].nefes = 5; expect(gucKullanabilir(c)).toBe(false);   // deste boşken soluklanmaz (yorgunluk yemesin)
+});
+
+test("güç kuşamdan: yay ok, iyi silah siper, yoksa soluk; yay silah olarak karşılık yemez; erzak iki kart çeker", () => {
+  const s = newGame(cfg, 7); expect(oyuncuGucu(cfg, s).tur).toBe("soluk");
+  s.equipped.weapon = "odun_baltasi"; expect(oyuncuGucu(cfg, s)).toMatchObject({ tur: "siper", n: 3 });
+  s.equipped.bow = "av_yayi"; s.inventory.ok = 4; expect(oyuncuGucu(cfg, s)).toMatchObject({ tur: "ok", n: 1 });
+  const yay = oyuncuDestesi(cfg, s).find(d => d.tip === "silah" && d.ozellik?.includes("uzak"))!; expect(yay).toBeTruthy();
+  const m = mac(); m.taraf[0].silah = { def: yay, atk: yay.atk!, dur: yay.dur! }; const b = masaya(m, 1, dost("b", "B", 4, 9));
+  const can = m.taraf[0].can; expect(saldir(m, { t: 0 }, { t: 1, uid: b.uid })).toBe(true); expect(m.taraf[0].can).toBe(can);
+  const erzak = temelKartlar().find(d => d.id === "erzak")!; expect(erzak.etki).toBe("cek");
+  const e = mac(); e.taraf[0].nefes = 10; const n = e.taraf[0].el.length; kartOyna(e, ele(e, 0, erzak)); expect(e.taraf[0].el.length).toBe(n + 2);
 });

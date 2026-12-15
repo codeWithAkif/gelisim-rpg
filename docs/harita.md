@@ -161,10 +161,10 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   JourneyEvent:16, MS_PER_GAME_MIN:18, Journey:20, startJourney:45, journeyProgress:70, journeyLeftMs:75, journeyPoint:80, dueEvent:89, pauseJourney:95, resumeJourney:96, canUseChoice:98, EventOutcome:103, resolveEvent:105, finishJourney:157, turnBack:170
 - **kadim-yardim.ts** (47 satır) — Kadim yardım: ahdin son savaşında, can azalınca ahdin karşı tarafı (kargalar, yaşlı ardıç, göl, bölük, sürü…) bir kez yetişir. Büyünün kendi etkisini (engine/ma
   KADIM_ESIK:9, KADIM_TUR:11, KADIM_SN:13, KADIM_HASAR:15, kadimOf:17, kadimDusuk:19, kadimGelir:21, TAKVIYE:30, KADIM_GECIKME_TUR:31, KADIM_GECIKME_SN:32, KADIM_ARA_SN:33, KadimEvre:34, KadimEtki:37, kadimEtki:38
-- **kart-deste.ts** (237 satır) — Kart düellosu desteleri: oyuncunun destesi kayıttan kurulur (büyüler, silah, yay, adamlar, evcil, kuşam, şifa), rakiplerin desteleri sabit. Ağırlık kartın temel
-  DESTE:16, dostAgirlik:20, etkiAgirlik:24, silahAgirlik:36, dost:39, buyu:42, cagir:45, silah:48, ustalikEki:57, buyuKarti:60, silahKarti:79, evcilKarti:87, adamKarti:95, temelKartlar:109, oyuncuDestesi:125, Rakip:154, RAKIPLER:157, rakip:218, KartKayit:221, kartKayit:222, rakipAcik:224, kartOdulu:229, kartKaydet:231
-- **kart.ts** (216 satır) — Kart düellosu (yan oyun): karşılıklı kart oyunu. İki kahraman, her birinin destesi, eli ve masası. Her tur nefes bir artar (en çok 10); kartın ağırlığı kadar ne
-  KTip:7, Etki:9, Ozellik:12, Fx:14, KartDef:15, Birim:22, ElKart:23, Taraf:24, Hedef:29, Olay:30, Mac:37, NEFES_MAX:39, macBaslat:44, cek:55, turBitir:70, hasar:83, hedefIster:96, buyuHedefleri:98, oynanabilir:105, kartOyna:108, saldirabilir:138, saldiriHedefleri:145, saldir:151, yzAdim:168, yzTur:215
+- **kart-deste.ts** (251 satır) — Kart düellosu desteleri: oyuncunun destesi kayıttan kurulur (büyüler, silah, yay, adamlar, evcil, kuşam, şifa), rakiplerin desteleri sabit. Ağırlık kartın temel
+  DESTE:16, dostAgirlik:20, etkiAgirlik:24, silahAgirlik:37, dost:40, buyu:43, cagir:46, silah:49, ustalikEki:58, buyuKarti:61, silahKarti:80, evcilKarti:88, adamKarti:96, temelKartlar:110, oyuncuDestesi:128, oyuncuGucu:160, Rakip:168, RAKIPLER:171, rakip:232, KartKayit:235, kartKayit:236, rakipAcik:238, kartOdulu:243, kartKaydet:245
+- **kart.ts** (253 satır) — Kart düellosu (yan oyun): karşılıklı kart oyunu. İki kahraman, her birinin destesi, eli ve masası. Her tur nefes bir artar (en çok 10); kartın ağırlığı kadar ne
+  KTip:7, Etki:9, GucTur:12, Guc:13, Ozellik:16, Fx:18, KartDef:19, Birim:26, ElKart:27, Taraf:28, Hedef:34, Olay:35, Mac:42, NEFES_MAX:44, macBaslat:50, cek:61, turBitir:76, hasar:89, hedefIster:102, buyuHedefleri:104, oynanabilir:111, kartOyna:114, gucKullanabilir:146, gucHedefIster:150, gucHedefleri:152, gucKullan:157, saldirabilir:169, saldiriHedefleri:176, saldir:182, yzAdim:199, yzTur:252
 - **kaynak.ts** (18 satır) — Büyünün gücünün kaynağı. Dört savaş sahnesi (altıgen, barikat, nöbet, harabe) aynı kuralı buradan okur. Kendi manan: normal güç, bedelsiz. Çevre: sahnede ısı ba
   kaynakGuc:9, cevredenMi:11, cevreCarpan:13, atisMana:15, cevirmenAcik:17
 - **kervan-eslik.ts** (85 satır) — Eşlik: oyuncu kervanla birlikte yola çıkar. Kervan oyuncunun adımıyla (arabalar yüzünden daha yavaş) yürür; yolda pusu olursa haydutları oyuncu karşılar. Varınc
@@ -320,8 +320,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   art:7
 - **kart-fx.ts** (154 satır) — Kart düellosu efektleri (tuval): alev topu (fire-fx.ts ile, barikat ve nöbetteki alevin aynısı), ok, buz, kaya, su, rüzgâr mermileri; ısırık, pençe, kılıç, yumr
   Nokta:6, MERMI:12, MERMI_SN:13, mermiCiz:16, vurusCiz:52, simsekCiz:102, sifaCiz:115, zirhCiz:121, sayiCiz:128, fxIkon:135
-- **kart-view.ts** (250 satır) — Kart düellosu ekranı (yan oyun): rakip seçimi ve deste önizlemesi; masa (üstte rakip, altta sen), elin altta. Kartına dokun: seçilir; yine dokun ya da masana do
-  kartYazi:23, kartHtml:46, openKart:53
+- **kart-view.ts** (265 satır) — Kart düellosu ekranı (yan oyun): rakip seçimi ve deste önizlemesi; masa (üstte rakip, altta sen), elin altta. Kartına dokun: seçilir; yine dokun ya da masana do
+  kartYazi:23, gucYazi:42, kartHtml:52, openKart:59
 - **kazik-ciz.ts** (42 satır) — Kazık barikat çizimi: barikat savaşında ve nöbette aynı. İki yatay kütük, düşmana doğru eğik, ucu sivriltilmiş kazıklar; yerde gölge. Hasar aldıkça kazıklar eks
   KazikRenk:3, kazikCiz:12
 - **kervan-view.ts** (314 satır) — Kervan kaçışı ekranı (yan oyun): kamera arabanın arkasında (üçüncü şahıs); yol ufka doğru daralır, engeller ufuktan üstümüze gelir. Kurtlar, sonra atlı haydutla
