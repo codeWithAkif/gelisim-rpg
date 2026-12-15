@@ -61,9 +61,9 @@ describe("altıgende ateş duvarı", () => {
   });
 });
 
-describe("ateş halkası (ateş duvarı Sv5): senin çevrende doğar, genişleyerek büyür", () => {
+describe("ateş halkası (ateş duvarı Sv5): çizdiğin yerde doğar, genişleyerek büyür", () => {
   const daire = (cx: number, cy: number, r: number): [number, number][] => Array.from({ length: 17 }, (_, i) => [cx + Math.cos(i / 16 * Math.PI * 2) * r, cy + Math.sin(i / 16 * Math.PI * 2) * r]);
-  it("barikat: kapalı daire nerede çizilirse çizilsin halka kahramanın çevresinde açılır; cephe geçtiği kurdu yakar, sonunda yanan çember kalır", async () => {
+  it("barikat: halka çizdiğin yerde, çizdiğin boyda doğar ve büyür; cephe geçtiği kurdu yakar, sonunda yanan çember kalır", async () => {
     const { createSiege, castWall, step, SIEGES, ARENA } = await import("../src/engine/siege");
     const { discover } = await import("../src/engine/synthesis");
     const { ATES_HALKASI, halkaR } = await import("../src/engine/spellfx");
@@ -71,32 +71,33 @@ describe("ateş halkası (ateş duvarı Sv5): senin çevrende doğar, genişleye
       const s = newGame(cfg, 5); s.knownElements = ["el_ates"]; s.attrs.ates.level = 30; s.mana = 99; discover(s, "sy_el_ates_duvar"); s.buyuPuan = { sy_el_ates_duvar: puan };
       const sg = createSiege(cfg, s, Object.values(SIEGES)[0], 3); sg.phase = "fight"; sg.mana = 99; sg.queue = []; sg.foes = []; return { s, sg };
     };
-    const CX = ARENA.w / 2, CY = ARENA.h / 2;
+    const HX = ARENA.w / 2 + 20, HY = ARENA.h / 2 - 30;
     const { s, sg } = kur(ESIK[4]);
-    expect(castWall(cfg, s, sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(CX + 20, CY - 30, 10)).ok).toBe(true);
-    expect(sg.halkalar).toHaveLength(1); expect(sg.halkalar![0].x).toBe(CX); expect(sg.halkalar![0].y).toBe(CY);
-    sg.foes.push({ id: 999, def: "kurt", x: CX + 15, y: CY, hp: 400, max: 400, speed: 0, dmg: [0, 0], atkCd: 99, slowT: 0, stunT: 0, burnT: 0, side: 0, r: 2.5 } as never);
-    const r0 = halkaR(sg.halkalar![0]);
-    step(cfg, s, sg, 0.1); expect(halkaR(sg.halkalar![0])).toBeGreaterThan(r0);              // büyüyor
+    expect(castWall(cfg, s, sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(HX, HY, 10)).ok).toBe(true);
+    expect(sg.halkalar).toHaveLength(1); const h = sg.halkalar![0];
+    expect(Math.abs(h.x - HX)).toBeLessThan(1); expect(Math.abs(h.y - HY)).toBeLessThan(1);          // çizdiğin yerde
+    expect(h.r0).toBeGreaterThan(8); expect(h.rMax).toBeCloseTo(h.r0 + ATES_HALKASI.buyume);          // çizdiğin boydan büyür
+    const disari = h.r0 + 8;
+    sg.foes.push({ id: 999, def: "kurt", x: HX + disari, y: HY, hp: 400, max: 400, speed: 0, dmg: [0, 0], atkCd: 99, slowT: 0, stunT: 0, burnT: 0, side: 0, r: 2.5 } as never);
+    step(cfg, s, sg, 0.1); expect(halkaR(sg.halkalar![0])).toBeGreaterThan(h.r0);              // büyüyor
     for (let i = 0; i < 15; i++) step(cfg, s, sg, 0.1);
     const kurt = sg.foes.find(f => f.id === 999)!; expect(kurt.hp).toBeLessThan(400); expect(kurt.burnT).toBeGreaterThan(0);
     expect(sg.halkalar).toHaveLength(0);
-    const halka = sg.zones.filter(z => z.kind === "ates" && Math.abs(Math.hypot(z.x - CX, z.y - CY) - ATES_HALKASI.rAlan) < 1.5);
-    expect(halka.length).toBeGreaterThan(20);
-    // Sv4'te kapalı daire çizildiği yerde durağan halka olur (genişlemez)
-    const b = kur(ESIK[3]); expect(castWall(cfg, b.s, b.sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(CX + 20, CY - 30, 10)).ok).toBe(true);
+    expect(sg.zones.filter(z => z.kind === "ates" && Math.abs(Math.hypot(z.x - h.x, z.y - h.y) - h.rMax) < 1.5).length).toBeGreaterThan(20);
+    // Sv4'te halka çizildiği yerde durağan kalır (genişlemez)
+    const b = kur(ESIK[3]); expect(castWall(cfg, b.s, b.sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(HX, HY, 10)).ok).toBe(true);
     expect(b.sg.halkalar ?? []).toHaveLength(0); expect(b.sg.zones.length).toBeGreaterThan(10);
   });
-  it("altıgen savaş: halka halka dışa yanar, içindeki düşman yanar; hedef nerede olursa olsun merkez sensin", async () => {
+  it("altıgen savaş: hedefin çevresinde doğar, halka halka dışa yanar; senin altıgenin yanmaz", async () => {
     const s = newGame(cfg, 2); s.knownElements.push("el_ates"); s.attrs.ates.level = 12; s.mana = 40; s.spellbook = ["sy_el_ates_duvar"]; s.buyuPuan = { sy_el_ates_duvar: ESIK[4] };
     const b = createBattle(cfg, s, "mera", ["kurt"], 9); const e = enemies(b)[0]; const p = player(b); b.weather = "acik";
     for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) b.tiles[y][x] = "cayir";
-    p.x = 4; p.y = 4; e.x = 6; e.y = 4; const hp0 = e.hp; b.events = [];
-    const log = castSpell(cfg, s, b, "sy_el_ates_duvar", 6, 4)!;
+    p.x = 2; p.y = 4; e.x = 5; e.y = 4; const hp0 = e.hp; b.events = [];
+    const log = castSpell(cfg, s, b, "sy_el_ates_duvar", 5, 4)!;
     expect(log).toContain("halka");
-    const evs = b.events.filter(v => v.k === "halka") as { k: "halka"; hexes: [number, number][] }[];
-    expect(evs).toHaveLength(3); expect(evs[0].hexes.length).toBeLessThan(evs[2].hexes.length);   // her halka bir öncekinden geniş
-    expect(evs[0].hexes.every(([x, y]) => dist(x, y, 4, 4) === 1)).toBe(true);
-    expect(b.fire["4,4"]).toBeUndefined(); expect(e.hp).toBeLessThan(hp0);
+    const evs = b.events.filter(v => v.k === "halka") as { k: "halka"; at: [number, number]; hexes: [number, number][] }[];
+    expect(evs).toHaveLength(3); expect(evs[0].at).toEqual([5, 4]); expect(evs[0].hexes.length).toBeLessThan(evs[2].hexes.length);
+    expect(evs[0].hexes.every(([x, y]) => dist(x, y, 5, 4) <= 1)).toBe(true);
+    expect(b.fire["2,4"]).toBeUndefined(); expect(e.hp).toBeLessThan(hp0);
   });
 });

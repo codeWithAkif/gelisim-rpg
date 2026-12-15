@@ -7485,8 +7485,8 @@
 "Varınca sıradaki geçit açılır.": "Reach the end to open the next pass.",
 "{0}. geçit açıldı: {1} adım!": "Pass {0} opened: {1} steps!",
 "Ateş halkası": "Ring of fire",
-"Kapalı daire çizersen halka senin çevrende doğar, genişleyerek büyür; geçtiği düşmanı yakar.": "Draw a closed circle and the ring is born around you and grows outward, burning every foe it passes.",
 "Halka {0}'i yaktı: {1}.": "The ring burned {0}: {1}.",
-"Çevrende bir ateş halkası açıldı.": "A ring of fire opened around you.",
-"beşinci seviye: {0}": "fifth level: {0}"
+"beşinci seviye: {0}": "fifth level: {0}",
+"Çizdiğin halka yerinde genişleyerek büyür; geçtiği düşmanı yakar, sonunda yanan çember kalır.": "The ring you draw grows outward where it stands, burning every foe it passes and leaving a burning circle.",
+"Bir ateş halkası açıldı, genişleyerek büyüyor.": "A ring of fire opened and is spreading outward."
 }

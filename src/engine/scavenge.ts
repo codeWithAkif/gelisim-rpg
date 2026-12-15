@@ -671,9 +671,9 @@ function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; s
 }
 /** Duvar büyüsü: oyuncunun önüne (WALL_GAP uzakta) uzun bir şerit. Ateş duvarı yanan şerittir (içindekini tutuşturur, kurtlar girmez, yağı tutuşturur); buz ve öteki duvarlar kurtları durduran engeldir. Kapalı kapıya ya da kilide çarpmaz, önünde biter. */
 function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
-  // ateş halkası (Sv5): harabede çizim yok; halka senin çevrende doğar, iki yana genişler (kural engine/spellfx.ts)
+  // ateş halkası (Sv5): harabede çizim yok; Sv3 halkası iki yanında kurulur, Sv5'te o halka dışa genişler (kural engine/spellfx.ts)
   if (sp.kind === "ates" && sp.yet?.includes("yayilan")) {
-    (n.halkalar ??= []).push({ x: n.px, y: 0, t: 0, rMax: WALL_GAP + wallLength(sp.wall ?? 3), vurdu: [], floor: n.floor, dmg: n.dmg * sp.mul * 0.5 * spellMul(n) * ATES_HALKASI.hasar * 2, kt: sp.yet.includes("kalici") ? KALICI_CARPAN : 1 });
+    (n.halkalar ??= []).push({ x: n.px, y: 0, t: 0, r0: WALL_GAP, rMax: WALL_GAP + wallLength(sp.wall ?? 3), vurdu: [], floor: n.floor, dmg: n.dmg * sp.mul * 0.5 * spellMul(n) * ATES_HALKASI.hasar * 2, kt: sp.yet.includes("kalici") ? KALICI_CARPAN : 1 });
     n.fx.push({ k: "combo", tag: _t("Ateş halkası"), x: n.px, floor: n.floor }); return;
   }
   // halka (Sv3): harabede çizim yok; duvar iki yanına birden kurulur
