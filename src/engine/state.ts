@@ -60,6 +60,7 @@ export interface GameState {
   gece?: { enIyi: number; enSure?: number; kosu: number };   // Sonsuz gece yan oyunu: en iyi puan, en uzun dayanılan saniye, koşu sayısı (engine/gece.ts)
   duello?: { enIyi: number; kosu: number };   // Rün düellosu yan oyunu: en çok yenilen gölge, koşu sayısı (engine/duello.ts)
   kacis?: { enIyi: number; vardi: number; kosu: number };   // Kervan kaçışı yan oyunu: en iyi puan, varış ve koşu sayısı (engine/kervan-kacis.ts)
+  derin?: { enIyi: number; enDerin: number; kosu: number };   // Derin harabe yan oyunu: en iyi puan, geçilen (çıkışına varılan) en derin kat, koşu sayısı (engine/derin-harabe.ts)
   kendiRun?: [number, number][];               // 10. Ahd: oyuncunun kendi çizdiği rün (engine/onuncu.ts), 0–1 kutusunda
   story: { reached: string[]; flags: Record<string, number> };
   /** Teslim bekleyen işler: iş bitti ama ödülü veren başka yerde; yanına varınca verir (engine/quests.ts teslimEt). */

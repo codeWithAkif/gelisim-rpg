@@ -125,8 +125,9 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
   });
 }
 
-export function openScav(cfg: Config, s: GameState, siteId: string, persist: () => void, onEnd: (r: ScavResult) => void, load: Loadout = defaultLoadout(cfg, s)) {
-  const site = scavSite(siteId)!; const n: Scav = createScav(cfg, s, site, (s.seed * 29 + s.day * 811 + Math.floor(s.minute)) | 0, load);
+export function openScav(cfg: Config, s: GameState, siteId: string | ScavSite, persist: () => void, onEnd: (r: ScavResult) => void, load: Loadout = defaultLoadout(cfg, s)) {
+  // yan oyun (Derin harabe) kendi harabesini verir
+  const site = typeof siteId === "string" ? scavSite(siteId)! : siteId; const n: Scav = createScav(cfg, s, site, (s.seed * 29 + s.day * 811 + Math.floor(s.minute)) | 0, load);
   const el = document.createElement("div"); el.className = "siege nobet scav"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Harabe araması"));
   el.innerHTML = _t`<div class="nb-top"><button class="btn small" data-c="pause">Ⅱ</button><div class="sc-hud"><span id="scMoney"></span><span class="raid-pill" id="scRaid"></span><span id="scDanger"></span></div></div>
     <div class="siege-stage"><canvas></canvas><div class="nb-tip" id="scTip"></div>

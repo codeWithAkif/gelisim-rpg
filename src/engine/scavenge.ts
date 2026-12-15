@@ -130,6 +130,8 @@ export const SITE_RULES: Record<string, SiteRule> = {
   karacam_sarnic: { id: "karanlik", name: _t("Karanlık"), desc: _t("Görüş kısa; bekçiler de seni geç fark eder (yakından uyanırlar).") },
   ardic_kul: { id: "duman", name: _t("Duman"), desc: _t("Dumandan arama %30 yavaş.") },
 };
+// Derin harabe (yan oyun, engine/derin-harabe.ts): katlar sırayla bu kuralları alır; kural aynı, adı derin_<kural>.
+for (const [k, v] of [["derin_camur", "koru_agil"], ["derin_karanlik", "karacam_sarnic"], ["derin_tuzak", "koru_kosk"], ["derin_duman", "ardic_kul"]]) SITE_RULES[k] = SITE_RULES[v];
 export const siteRule = (site: { id: string }): SiteRule | undefined => SITE_RULES[site.id];
 const ruleOf = (n: { site: { id: string } }) => SITE_RULES[n.site.id]?.id;
 /** Bir yerdeki harabeler, kolaydan zora. */
