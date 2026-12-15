@@ -247,8 +247,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   Unlock:11, UNLOCKS:20, isUnlocked:52, acik:54, ACILIM_BAYRAK:59, acilimGoc:60, newUnlocks:67
 - **usta.ts** (32 satır) — Usta işi: Demirci Kemal kuşandığın silahı parayla yeniden döver. Geç oyunda biriken para güce dönüşür. Her kademe kalıcı +%5 silah hasarı; kademeler hikâyeyle a
   USTA_YER:8, USTA_KADEME:10, ustaSeviye:16, ustaPay:17, ustaSiradaki:18, ustaYapilir:19, ustaIsi:27
-- **yan-odul.ts** (103 satır) — Yan oyun ödülleri: başlık ekranındaki yan oyunlar (Sonsuz gece, Kart düellosu, Kervan kaçışı, Derin harabe) ana oyuna az bir şey getirir. Küçük ödül bakır ve sa
-  YanOyun:13, YanKayit:14, GUNLUK:16, BUYUK_HER:18, Odul:20, Verilen:21, odulVer:24, emanet:30, emanetKoy:31, emanetAl:33, emanetVar:39, basariSay:42, yanKayit:50, buyugeKalan:52, buyukHakVer:53, ODUL_SILAH:57, ODUL_YAY:58, BuyukSecenek:59, buyukSecenekler:68, buyukAl:86, esikOdulu:98
+- **yan-odul.ts** (104 satır) — Yan oyun ödülleri: başlık ekranındaki yan oyunlar (Sonsuz gece, Kart düellosu, Kervan kaçışı, Derin harabe) ana oyuna az bir şey getirir. Küçük ödül bakır ve sa
+  YanOyun:13, YanKayit:14, GUNLUK:16, BUYUK_HER:18, Odul:20, Verilen:21, odulVer:24, emanet:30, emanetKoy:31, emanetAl:33, emanetVar:39, basariSay:42, yanKayit:50, buyugeKalan:52, buyukHakVer:53, ODUL_SILAH:57, ODUL_YAY:58, BuyukSecenek:59, buyukSecenekler:68, buyukAl:87, esikOdulu:99
 - **yemek-oyun.ts** (45 satır) — Yemek yapma mini oyununun puanları (çizim ui/mutfak-view.ts). Her adım tarifin gerçek işidir; puan 0–1. El alışkanlığı (ease 0–0.3) pencereleri genişletir. DOM 
   dograPuan:7, yogurPuan:13, YIRTIK:17, acPuan:18, eklePuan:23, aralikPuan:25, karistirPuan:27, kavurPuan:31, ALTIN:33, yuzPuan:34, yemekPuani:40
 - **yemek.ts** (196 satır) — Yemek: öğün saatleri, tok tutma süresi, enerji ve açlık çarpanı, ocak ve kamp, pişirme (docs/yemek-plani.md). Kural tek yerde: bütün açlık ve yorgunluk düşüşler
@@ -374,5 +374,5 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   TitleOpts:13, showTitle:15
 - **trade-view.ts** (93 satır) — Kervan kurma penceresi: nereye, ne yük, kim korur. Kâr tahmini ve yolun tehlikesi yola çıkmadan görünür.
   openCaravan:18
-- **yan-odul-view.ts** (53 satır) — Yan oyun ödüllerinin görünüşü: ana oyuna götürülen küçük ödül, büyük ödül seçimi, emanet sandığı (çanta ekranında). Kural engine/yan-odul.ts.
-  esyaYazi:13, verilenHtml:16, buyukHtml:25, buyukSec:32, buyukBagla:38, emanetHtml:47
+- **yan-odul-view.ts** (54 satır) — Yan oyun ödüllerinin görünüşü: ana oyuna götürülen küçük ödül, büyük ödül seçimi, emanet sandığı (çanta ekranında). Kural engine/yan-odul.ts.
+  esyaYazi:13, verilenHtml:16, buyukHtml:25, buyukSec:32, buyukBagla:39, emanetHtml:48

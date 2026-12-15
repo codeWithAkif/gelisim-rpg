@@ -40,3 +40,10 @@ test("büyük ödül: elindekinden iyi silah, yay ya da ok, büyünün bir üst 
   buyukAl(cfg, s, b.id); expect(buyuSv(s, "ates_topu")).toBe(4); expect(s.buyuPuan.ates_topu).toBe(ESIK[3]); expect(s.buyukBekleyen).toBe(0);
   s.inventory.bekcibasi_kilici = 1; s.buyukBekleyen = 1; expect(buyukSecenekler(cfg, s).some(x => x.tur === "silah")).toBe(false);   // en iyisi elinde
 });
+
+test("büyük ödül silahı çantaya sığmazsa emanet sandığına gider ve bu söylenir", () => {
+  const s = newGame(cfg, 4); s.buyukBekleyen = 1;
+  const sil = buyukSecenekler(cfg, s).find(x => x.tur === "silah")!; expect(sil).toBeTruthy();
+  s.inventory = {}; for (let i = 0; i < 40; i++) s.inventory["tas" + i] = 1;   // çanta dolu
+  const x = buyukAl(cfg, s, sil.id)!; expect(x.emanete[sil.esya!]).toBe(1); expect(s.emanet?.[sil.esya!]).toBe(1);
+});

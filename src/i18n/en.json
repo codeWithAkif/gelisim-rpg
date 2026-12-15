@@ -7443,9 +7443,7 @@
 "<b>Ana oyuna götürdüğün:</b> {0}": "<b>Brought to the main game:</b> {0}",
 "Büyük ödül!": "Big reward!",
 "{0} hak": "{0} picks",
-"Birini seç:": "Pick one:",
 "{0}: yeni yetenek açıldı.": "{0}: new ability unlocked.",
-"{0} senin.": "{0} is yours.",
 "Emanet sandığı": "Keeping chest",
 "Yan oyunlardan getirdiklerin. Çantanda yer açınca al.": "What you brought from the side games. Take it once your bag has room.",
 "Al": "Take",
@@ -7488,5 +7486,8 @@
 "Halka {0}'i yaktı: {1}.": "The ring burned {0}: {1}.",
 "beşinci seviye: {0}": "fifth level: {0}",
 "Çizdiğin halka yerinde genişleyerek büyür; geçtiği düşmanı yakar, sonunda yanan çember kalır.": "The ring you draw grows outward where it stands, burning every foe it passes and leaving a burning circle.",
-"Bir ateş halkası açıldı, genişleyerek büyüyor.": "A ring of fire opened and is spreading outward."
+"Bir ateş halkası açıldı, genişleyerek büyüyor.": "A ring of fire opened and is spreading outward.",
+"{0} senin. Çantana sığmadı: emanet sandığında (Çanta ekranı) bekliyor.": "{0} is yours. It didn't fit in your bag: it's waiting in the keepsake chest (Bag screen).",
+"{0} senin, çantanda.": "{0} is yours, in your bag.",
+"Üçünden yalnız birini seç; seçmediklerin gider:": "Pick only one of the three; the others are lost:"
 }

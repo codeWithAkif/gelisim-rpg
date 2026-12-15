@@ -83,16 +83,17 @@ export function buyukSecenekler(cfg: Config, s: GameState): BuyukSecenek[] {
   return out.slice(0, 3);
 }
 /** Büyük ödülü al (bekleyen hak varsa ve seçenek geçerliyse). */
-export function buyukAl(cfg: Config, s: GameState, id: string): BuyukSecenek | undefined {
+/** Seçilen büyük ödülü verir; emanete: çantaya sığmayıp emanet sandığına giden (yoksa boş). */
+export function buyukAl(cfg: Config, s: GameState, id: string): (BuyukSecenek & { emanete: Record<string, number> }) | undefined {
   if (!(s.buyukBekleyen ?? 0)) return undefined;
   const sec = buyukSecenekler(cfg, s).find(x => x.id === id); if (!sec) return undefined;
-  s.buyukBekleyen! -= 1;
-  if (sec.tur === "silah") odulVer(cfg, s, { bakir: 0, esya: { [sec.esya!]: 1 } });
-  else if (sec.tur === "yay") odulVer(cfg, s, { bakir: 0, esya: { [ODUL_YAY]: 1, ok: ODUL_OK } });
-  else if (sec.tur === "ok") odulVer(cfg, s, { bakir: 0, esya: { ok: ODUL_OK } });
-  else if (sec.tur === "bakir") odulVer(cfg, s, { bakir: ODUL_BAKIR, esya: { yara_merhemi: 1 } });
+  s.buyukBekleyen! -= 1; let v: Verilen | undefined;
+  if (sec.tur === "silah") v = odulVer(cfg, s, { bakir: 0, esya: { [sec.esya!]: 1 } });
+  else if (sec.tur === "yay") v = odulVer(cfg, s, { bakir: 0, esya: { [ODUL_YAY]: 1, ok: ODUL_OK } });
+  else if (sec.tur === "ok") v = odulVer(cfg, s, { bakir: 0, esya: { ok: ODUL_OK } });
+  else if (sec.tur === "bakir") v = odulVer(cfg, s, { bakir: ODUL_BAKIR, esya: { yara_merhemi: 1 } });
   else if (sec.buyu) { (s.buyuPuan ??= {})[sec.buyu] = ESIK[sec.sv! - 1]; (s.buyuKart ??= []).push(`${sec.buyu}:${sec.sv}`); }
-  return sec;
+  return { ...sec, emanete: v?.emanete ?? {} };
 }
 /** Eşik ödülü (gece ve derin harabe): ulaşılan değer her BUYUK_HER katında bir kez. Yeni hak sayısını döner. */
 export function esikOdulu(s: GameState, verilen: number, ulasilan: number): { hak: number; yeni: number } {
