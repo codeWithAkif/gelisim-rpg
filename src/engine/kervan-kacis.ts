@@ -5,6 +5,8 @@
 // Saf TypeScript: ekran ui/kervan-view.ts.
 import { _t } from "../i18n";
 import type { GameState } from "./state";
+import type { Config } from "./config";
+import { basariSay, odulVer, type Verilen } from "./yan-odul";
 import { Rng } from "./rng";
 /** Çizim kalitesi (0–1) büyünün gücünü çarpar: dağılan büyü (ESIK altı) boşa gider. */
 export const CIZIM_ESIK = 0.3;
@@ -143,9 +145,13 @@ export function kacisBuyu(k: Kacis, tur: KBuyu, q: number): boolean {
 export const kacisPuan = (k: Kacis) => Math.round(k.x / 10) + (k.faz === "vardi" ? k.yuk + k.mal * 15 : k.mal * 5);
 
 /** Rekoru kayda yaz (ana oyuna başka dokunmaz). */
-export function kacisKaydet(s: GameState, k: Kacis): { puan: number; rekor: boolean } {
+/** Varışın ana oyundaki küçük ödülü: 2 bakır, yükün yarısından çoğu kurtulduysa +1, her sandık mal +1 (en çok 6). */
+export const kacisOdulu = (k: Kacis) => Math.min(6, 2 + (k.yuk >= 50 ? 1 : 0) + k.mal);
+export function kacisKaydet(cfg: Config, s: GameState, k: Kacis): { puan: number; rekor: boolean; verilen?: Verilen; sayildi: boolean } {
   const puan = kacisPuan(k); const r = s.kacis ?? { enIyi: 0, vardi: 0, kosu: 0 };
   const rekor = puan > r.enIyi;
   s.kacis = { enIyi: Math.max(r.enIyi, puan), vardi: r.vardi + (k.faz === "vardi" ? 1 : 0), kosu: r.kosu + 1 };
-  return { puan, rekor };
+  if (k.faz !== "vardi") return { puan, rekor, sayildi: false };
+  const b = basariSay(s, "kervan"); if (!b.sayildi) return { puan, rekor, sayildi: false };
+  return { puan, rekor, verilen: odulVer(cfg, s, { bakir: kacisOdulu(k) }), sayildi: true };
 }

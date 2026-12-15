@@ -109,8 +109,8 @@ test("bütün büyülerin kartı var ve ağırlığı 1–10", () => {
 test("rakipler sırayla açılır; kayıt yalnız galibiyet ve oyun sayısı", () => {
   const s = newGame(cfg, 1);
   expect(rakipAcik(s, RAKIPLER[0].id)).toBe(true); expect(rakipAcik(s, RAKIPLER[1].id)).toBe(false);
-  kartKaydet(s, RAKIPLER[0].id, false); expect(rakipAcik(s, RAKIPLER[1].id)).toBe(false);
-  kartKaydet(s, RAKIPLER[0].id, true); expect(rakipAcik(s, RAKIPLER[1].id)).toBe(true);
+  kartKaydet(cfg, s, RAKIPLER[0].id, false); expect(rakipAcik(s, RAKIPLER[1].id)).toBe(false);
+  kartKaydet(cfg, s, RAKIPLER[0].id, true); expect(rakipAcik(s, RAKIPLER[1].id)).toBe(true);
   expect(kartKayit(s)).toEqual({ galip: { [RAKIPLER[0].id]: 1 }, oyun: 2 });
   for (const r of RAKIPLER) expect(r.deste().length).toBe(DESTE);
 });
@@ -118,6 +118,6 @@ test("rakipler sırayla açılır; kayıt yalnız galibiyet ve oyun sayısı", (
 test("denge: yeni oyuncu ilk rakibi çoğunlukla yener, sonuncuyu yenemez; ileri oyuncu sonuncuyu yarı yarıya", () => {
   const [[, yeni], , [, ileri]] = ornekler(); const N = 60;
   const oran = (s: typeof yeni, r: number) => { const d = oyuncuDestesi(cfg, s); let w = 0; for (let i = 0; i < N; i++) if (oyna(d, RAKIPLER[r], 500 + i).kazandi) w++; return w / N; };
-  expect(oran(yeni, 0)).toBeGreaterThan(0.6); expect(oran(yeni, 4)).toBeLessThan(0.1);
-  const son = oran(ileri, 4); expect(son).toBeGreaterThan(0.3); expect(son).toBeLessThan(0.85);
+  expect(oran(yeni, 0)).toBeGreaterThan(0.9); expect(oran(yeni, 1)).toBeGreaterThan(0.8); expect(oran(yeni, RAKIPLER.length - 1)).toBeLessThan(0.1);
+  const son = oran(ileri, RAKIPLER.length - 1); expect(son).toBeGreaterThan(0.3); expect(son).toBeLessThan(0.85);
 });
