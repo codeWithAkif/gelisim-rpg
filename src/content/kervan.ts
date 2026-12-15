@@ -43,6 +43,10 @@ export const kampYollari = (P: (id: string) => [number, number]): Road[] => [
   { a: "demirhane", b: "haydut_kizilyar", kind: "patika", pts: [P("demirhane"), [636, 704], xy("haydut_kizilyar")] },
   { a: "yayla", b: "haydut_buzyalak", kind: "patika", pts: [P("yayla"), [470, 520], xy("haydut_buzyalak")] },
   { a: "dere", b: "haydut_sazlik", kind: "patika", pts: [P("dere"), [512, 858], xy("haydut_sazlik")] },
+  // Yatağın kendi bölgesinden de doğrudan patika: Karaçam'dan gidene Taşpınar'a dönmek gerekmesin.
+  { a: "karacam", b: "haydut_kizilyar", kind: "patika", pts: [P("karacam"), [742, 806], xy("haydut_kizilyar")] },
+  { a: "ayaz_gecit", b: "haydut_buzyalak", kind: "patika", pts: [P("ayaz_gecit"), [520, 446], xy("haydut_buzyalak")] },
+  { a: "ardic", b: "haydut_sazlik", kind: "patika", pts: [P("ardic"), [430, 1010], xy("haydut_sazlik")] },
 ];
 
 /* ---------- at ---------- */

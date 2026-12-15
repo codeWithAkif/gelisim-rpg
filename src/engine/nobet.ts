@@ -28,7 +28,7 @@ import { addItem } from "./inventory";
 import { spellOptions } from "./magic";
 import { scavSpellInfo } from "./scavenge";
 import { spellAim, wallLen, THROW_RANGE, type SiegeAim } from "./siege";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
+import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, halkaIlerle, halkaBitti, halkaParcalari, ATES_HALKASI, type YayilanHalka, KALICI_CARPAN, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, itilmis, type WPt, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { SPELL_FX } from "./magic";
 import { weaponSet, hasBow } from "./gear";
 import { trapEffect, barricadeMul, trapsOwned, owned, civiHasar, CIVI_ARALIK, kazikSayisi } from "./engineering";
@@ -128,6 +128,7 @@ export const dipteki = (n: Pick<Nobet, "foes">) => n.foes.filter(f => Math.hypot
 export interface Nobet {
   yuksek?: number;                                 // 10. Ahd: toprak yavrusu kuleyi yükseltti, kalan saniye (menzil artar)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  halkalar?: (YayilanHalka & { mul: number; dur: number })[];   // genişleyen ateş halkaları (ateş duvarı Sv5, engine/spellfx.ts)
   cevre?: Dugum[];                                 // kulenin çevresi: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
   donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
   kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
@@ -417,6 +418,11 @@ export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: numbe
   }
   const fire = !!SPELL_FX[id]?.ignite || sp.kind === "ates"; const kind: NLine["kind"] = fire ? "ates" : sp.kind === "buz" ? "buz" : "yavas";
   const dur = (sp.dur ?? 7) * (yet.includes("kalici") ? KALICI_CARPAN : 1); buyuSay(n.kullan ??= {}, id); if (cev) nobetBedel(n, sp0.kind, buyuHasar(n) * sp.mul);
+  if (ring && kind === "ates" && yet.includes("yayilan")) {   // ateş halkası: kulenin çevresinde doğar ve büyür (kural engine/spellfx.ts)
+    (n.halkalar ??= []).push({ x: TOWER.x, y: TOWER.y, t: 0, rMax: ATES_HALKASI.rAlan, vurdu: [], mul: sp.mul, dur });
+    n.fx.push({ k: "spell", id, kind: sp.kind, x: TOWER.x, y: TOWER.y, r: ATES_HALKASI.rAlan, hits: [] });
+    sp0.cd = sp0.max; n.stats.skills++; return { ok: true };
+  }
   for (const [ax, ay, bx, by] of segs) {
     n.lines.push({ id: n.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: dur, max: dur, kind, mul: sp.mul, hit: [] });
     n.fx.push({ k: "spell", id, kind: sp.kind, x: ax, y: ay, r: 0, x2: bx, y2: by, hits: [], wall: true });
@@ -430,6 +436,13 @@ const segDistN = (px: number, py: number, l: { x1: number; y1: number; x2: numbe
 };
 /** Şeritlerin etkisi: ateş tutuşturur (yanma sürer), buz dondurur, taş yavaşlatır; her düşman bir şeride ilk girişte bir darbe alır. */
 function stepLines(n: Nobet, dt: number) {
+  if (n.halkalar?.length) {
+    for (const h of n.halkalar) {
+      for (const id of halkaIlerle(h, dt, n.foes.filter(f => f.hp > 0))) { const f = n.foes.find(q => q.id === id)!; hurt(n, f, buyuHasar(n) * h.mul * ATES_HALKASI.hasar, false); f.burn = Math.max(f.burn, 3.5); f.burnMul = Math.max(f.burnMul ?? 1, 2.5 * h.mul); }
+      if (halkaBitti(h)) for (const [ax, ay, bx, by] of halkaParcalari(h)) n.lines.push({ id: n.nextId++, x1: ax, y1: ay, x2: bx, y2: by, t: h.dur, max: h.dur, kind: "ates", mul: h.mul, hit: [...h.vurdu] });
+    }
+    n.halkalar = n.halkalar.filter(h => !halkaBitti(h));
+  }
   for (const l of n.lines) {
     l.t -= dt;
     for (const f of n.foes) {

@@ -237,3 +237,15 @@ test("yem: peynir bırakılır, kurt yemeğe gider ve oyalanır; peynir yoksa b�
   const w = n.foes.find(f => f.def.includes("kurt")); if (w) { w.idle = false; w.floor = n.floor; w.x = n.px + 40; for (let i = 0; i < 40; i++) _st(n, 0.05); expect(Math.abs(w.x - n.px)).toBeLessThan(40); }
   expect(YEM_SURE).toBeGreaterThan(0);
 });
+
+test("ateş halkası (ateş duvarı Sv5): harabede iki yana açılan alev cephesi iki yandaki kurdu yakar, kapalı kapının ötesine geçmez", () => {
+  const n = mk(); n.px = 60; n.face = 1; n.doors = [{ floor: 0, x: 48, level: 1, hp: 200, state: "closed" }];
+  n.spell = { id: "sy_el_ates_duvar", kind: "ates", name: "Ateş duvarı", cd: 0, max: 3, mul: 3, r: 8, wall: 3, yet: ["serbest", "halka", "kalici", "yayilan"] } as never;
+  const sag = wolf(75); const sol = wolf(52); const kapiArdi = wolf(40); n.foes.push(sag, sol, kapiArdi);
+  expect(castSpell(n)).toBe(true); run(n, 0.5);
+  expect(n.halkalar?.length ?? 0).toBeLessThanOrEqual(1);
+  run(n, 1.5);
+  expect(sag.burn).toBeGreaterThan(0); expect(sol.burn).toBeGreaterThan(0); expect(kapiArdi.burn ?? 0).toBe(0);
+  expect(n.halkalar).toHaveLength(0); const z = n.zones.filter(q => q.kind === "ates"); expect(z.length).toBe(2);
+  expect(z.every(q => q.x > 48)).toBe(true);
+});

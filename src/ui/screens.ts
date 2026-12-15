@@ -3,7 +3,7 @@ import { pazarHtml } from "./pazar-view";
 import { agirMi, agirKalan, agirKapasite } from "../engine/agir-is";
 import { enerjiTavani, molaYeter, uykuVakti } from "../engine/enerji";
 import { tanidikDurum } from "../engine/tanidik";
-import { buyuPuan, svOf, yetenekler, ESIK, SV_MAX } from "../engine/buyugelisim";
+import { buyuPuan, svBuyu, svMax, yetenekler, ESIK } from "../engine/buyugelisim";
 // Ekranlar. Bilgi sayfaları: Defter (Görevler dahil), Vücut. Karar sayfaları: Çanta, Harita (Çalış yer kartından açılır).
 import { dersUcreti, dostluk, dostRozet, tepki, TEPKI_METIN } from "../engine/dostluk";
 import { notListesi } from "../engine/notlar";
@@ -759,7 +759,7 @@ function kaynakHtml(s: GameState): string {
 }
 /** Büyünün seviye çubuğu ve yetenekleri: açılanlar koyu, kilitliler soluk. */
 function gelisimHtml(s: GameState, id: string): string {
-  const puan = buyuPuan(s, id), sv = svOf(puan), yet = yetenekler(id);
+  const puan = buyuPuan(s, id), sv = svBuyu(id, puan), yet = yetenekler(id), SV_MAX = svMax(id);
   const sonraki = sv < SV_MAX ? ESIK[sv] : 0; const oran = sv >= SV_MAX ? 1 : (puan - ESIK[sv - 1]) / (ESIK[sv] - ESIK[sv - 1]);
   const satir = yet.map((y, i) => _t`<li class="${sv >= i + 2 ? "" : "muted"}"><b>Sv${i + 2}</b> ${esc(y.ad)}: ${esc(y.not)}</li>`).join("");
   return _t`<div class="gel"><div class="row" style="gap:8px;align-items:center"><b class="hand">Sv${sv}</b><div class="gel-bar"><i style="width:${Math.round(oran * 100)}%"></i></div><span class="tiny muted">${sv >= SV_MAX ? _t("en üst") : `${puan}/${sonraki}`}</span></div><details class="gel-det"><summary class="tiny">${_t("Seviyeler")}</summary><ul class="gel-list tiny">${satir}</ul></details></div>`;

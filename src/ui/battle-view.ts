@@ -21,7 +21,7 @@ import { settings } from "./settings";
 import { sfx, buzz, buyuSesi, atisSesi, kalp } from "./feel";
 import { TERRAIN, ENEMIES, MAPS } from "../content/world";
 import { esc, wolfSketch, humanSketch } from "./sketch";
-import { spellOptions, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast, hexDugumler, hexDugumAt, hexBagKur, hexBagDenetle, BAG_MENZIL_HEX } from "../engine/magic";
+import { spellOptions, kilitliBuyular, yapilabilirOnce, previewSpell, castSpell, hexRange, areaHexes, SPELL_FX, failedCast, hexDugumler, hexDugumAt, hexBagKur, hexBagDenetle, BAG_MENZIL_HEX } from "../engine/magic";
 import { cevreAcik, bagSiniri, onizleMetni, CINS, bagDokun, isiYonu } from "../engine/bag";
 import { cevredenMi } from "../engine/kaynak";
 import { MapRenderer } from "./battle-render";
@@ -141,6 +141,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     R.lock(true);
     // yeni tutuşan yerler, canlandırma sırası gelince görünsün
     for (const e of evs) if (e.k === "ignite") R.hideFire(key(...e.at));
+    for (const e of evs) if (e.k === "halka") for (const h of e.hexes) R.hideFire(key(...h));
     for (const e of evs) if (e.k === "throw") R.hideFire(key(...e.to));
     for (const e of evs) if (e.k === "gelis") e.uids.forEach((id, i) => { const u = b.units.find(x => x.uid === id); if (u) R.gizle(u, e.at[i]); });
     for (const e of evs) if (e.k === "cast" && !e.fizzle) for (const [x, y] of areaHexes(b, cfg.spell.get(e.spell)!, e.to[0], e.to[1])) R.hideFire(key(x, y));
@@ -173,6 +174,7 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
           await R.wait(250); break;
         }
         case "ignite": R.showFire(key(...e.at)); await R.wait(120); break;
+        case "halka": for (const h of e.hexes) R.showFire(key(...h)); buzz("light"); await R.wait(220); break;
         case "cekis": { cekisEkle(R.cekisler, e.yol.map(h => { const q = R.center(...h); return [q.cx, q.cy - R.size * 0.3] as [number, number]; }), e.yon, performance.now()); sfx("perfect"); buzz("medium"); await R.wait(380); break; }
         case "bag": { const c0 = R.center(...e.at); R.float(c0.cx, c0.cy - 18, e.etki === "don" ? _t("dondu") : e.etki === "tutus" ? _t("tutuştu") : e.etki === "kurur" ? _t("kurudu") : _t("yuttu"), e.etki === "don" ? "#3C6E8C" : e.etki === "tutus" ? "#C2571E" : e.etki === "kurur" ? "#7A5A2E" : "#2E6486"); sfx(e.etki === "tutus" ? "whoosh" : "tap"); await R.wait(300); break; }
         case "burn": R.flash(e.uid); R.floatAt(e.uid, `${e.kan ? _t("kanıyor") : _t("yanıyor")} −${e.dmg}`, e.kan ? "#9E3423" : "#C2571E"); await R.wait(300); break;
@@ -263,14 +265,15 @@ export function openBattle(cfg: Config, s: GameState, sc: Scenario, plan: Plan, 
     } else {
       body = _t`<p class="muted tiny" style="margin:0">Mavi taralı altıgenlere dokunarak yürü, düşmana dokunarak incele. Kırmızı gölge: düşmanın bir sonraki turda saldırabileceği yer.${b.night || b.weather === "sis" ? _t(" Görüşün kısıtlı.") : ""}</p>`;
     }
-    const spells = spellOptions(cfg, s, b.ag);
+    const kilitli = new Set(kilitliBuyular(cfg, s).map(k => k.id));   // bilip yapamadıkların: gri, sağda
+    const spells = yapilabilirOnce(spellOptions(cfg, s, b.ag), o => kilitli.has(o.spell.id));
     const secilir = (id: string) => spellOptions(cfg, cevreAcik(s) ? { ...s, mana: 999 } as GameState : s, b.ag).find(o => o.spell.id === id)?.ok;   // manan yetmese de seçilir: bağ kurarsan çevreden çeker
     // zamanlama oyunları açıksa büyü aklından çizilir (dizi gösterilmez); kapalıysa listeden seçilir
     const drawMode = settings().timing && s.knownElements.length > 0;
     const known = spells.filter(o => o.ok).map(o => o.spell.name);
     const tools = mode.k === "normal" ? _t`<div class="actions">
       ${drawMode ? _t`<button class="btn small blue" data-b="draw" ${!can ? "disabled" : ""}>Büyü çiz · mana ${Math.floor(s.mana)}</button>`
-        : spells.map(o => `<button class="btn small blue" data-spell="${esc(o.spell.id)}" ${!secilir(o.spell.id) || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${cevredenMi(b.ag, fxKind(SPELL_FX[o.spell.id])) ? _t("çevreden ×2") : o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
+        : spells.map(o => `<button class="btn small blue${kilitli.has(o.spell.id) ? " gri" : ""}" data-spell="${esc(o.spell.id)}" ${!secilir(o.spell.id) || !can ? "disabled" : ""} title="${esc(o.reason ?? "")}">${esc(o.spell.name)} · ${cevredenMi(b.ag, fxKind(SPELL_FX[o.spell.id])) ? _t("çevreden ×2") : o.spell.manaCost ?? 0}${!o.ok && o.reason && !o.reason.startsWith("Mana") ? ` <small>(${esc(o.reason)})</small>` : ""}</button>`).join("")}
       ${b.torch.has && !b.torch.thrown ? _t`<button class="btn small" data-b="torch" ${!can ? "disabled" : ""}>Meşale at</button>` : ""}
       <button class="btn small" data-b="defend" ${!can ? "disabled" : ""}>Savun</button>
     </div>${drawMode && known.length ? _t`<p class="muted tiny" style="margin:0">Bildiklerin: ${esc(known.slice(0, 8).join(", "))}${known.length > 8 ? _t` ve ${known.length - 8} büyü daha` : ""}. Dizileri defterinde.</p>` : ""}` : "";

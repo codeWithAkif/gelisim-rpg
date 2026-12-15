@@ -1260,3 +1260,5 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .kt-guc.secili { border-color: #B8461E; background: #F3E2C8; }
 .kt-guc:disabled { opacity: .45; }
 .kt-guc-tanit { display: flex; gap: 8px; align-items: center; padding: 6px 8px; border: 1.5px dashed var(--ink-soft); border-radius: 10px; font-size: 14px; }
+/* bilip yapamadığın büyü: gri, dizinin sonunda (dört savaş sahnesinde aynı) */
+.btn.gri, .spell-btn.gri, .nb-skill.gri, .lo-tile.gri { filter: grayscale(1); opacity: .42; border-style: dashed; }

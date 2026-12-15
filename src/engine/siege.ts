@@ -14,9 +14,9 @@ import { DAY_MINUTES } from "./state";
 import { applyGain, realUse, type GainReport } from "./progression";
 import { maxHp, KACIS } from "./combat";
 import { maxMana } from "./derived";
-import { spellOptions, SPELL_FX } from "./magic";
+import { spellOptions, SPELL_FX, yapilabilirOnce } from "./magic";
 import { spellSequence } from "./synthesis";
-import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, type WPt } from "./spellfx";
+import { boltStyle, combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, ucusSn, ucar, wallParcalari, KALICI_CARPAN, TUR_HASAR, ITME, itilmis, halkaIlerle, halkaBitti, halkaParcalari, ATES_HALKASI, type WPt, type YayilanHalka } from "./spellfx";
 import { Rng } from "./rng";
 import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc } from "./onuncu";
 import { ENEMIES, GAME_ITEMS, CONFIG_WEAPON_DAMAGE } from "../content/world";
@@ -59,6 +59,7 @@ export interface Siege {
   kadimEvre?: KadimEvre; kadimT?: number;          // son savaşın akışı (engine/kadim-yardim.ts): evrenin başladığı an
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  halkalar?: (YayilanHalka & { dmg: number; dps: number; kt: number })[];   // genişleyen ateş halkaları (ateş duvarı Sv5, engine/spellfx.ts)
   cevre?: Dugum[];                                 // bağlanabilen çevre: ağaç, ot, yalak, kaya (engine/bag.ts arenaCevre)
   donmus?: string[];                               // ısısı (ya da gücü) çekilmiş canlılar (bağlanamaz)
   kurumus?: string[];                              // bunlardan gücü çekilip kuruyanlar (çizimde kırağı yerine solgun)
@@ -199,16 +200,16 @@ export function shoot(s: GameState, sg: Siege, angle: number, power: number): bo
   sg.bowCd = BOW_COOLDOWN; sg.stats.shots++; sg.fx.push({ k: "shoot" });
   return true;
 }
-export interface SiegeSpell { id: string; name: string; cd: number; mana: number; cevre?: boolean; r: number; dmg: number; ok: boolean; reason?: string; left: number }
+export interface SiegeSpell { id: string; name: string; cd: number; mana: number; cevre?: boolean; r: number; dmg: number; ok: boolean; reason?: string; left: number; /** bilinir ama ustalık yetmiyor: gri, sonda */ kilitli: boolean }
 export function siegeSpells(cfg: Config, s: GameState, sg: Siege): SiegeSpell[] {
-  return spellOptions(cfg, { ...s, mana: 999 } as GameState).map(o => {   // bildiğin ama ustalığı yetmeyen büyü de listelenir (sebebi yazar)
+  return yapilabilirOnce(spellOptions(cfg, { ...s, mana: 999 } as GameState).map(o => {   // bildiğin ama ustalığı yetmeyen büyü de listelenir (sebebi yazar)
     const sp = o.spell; const m = sp.mastery ? s.attrs[sp.mastery]?.level ?? 0 : 0;
     const cd = Math.max(2.5, 3 + (sp.castTime ?? 1) * 2.2 - m / 12) * buyuDolma(s, sp.id);
     const left = sg.spellCd[sp.id] ?? 0;
     const kind = fxKind(SPELL_FX[sp.id]); const mana = atisMana(sg.ag, kind, sp.manaCost ?? 0);
     const reason = !o.ok ? o.reason : left > 0 ? _t("Doluyor") : sg.mana < mana ? _t("Mana yok") : undefined;
-    return { id: sp.id, name: sp.name, cd, mana, cevre: cevredenMi(sg.ag, kind), r: (6 + (sp.area ?? 0) * 4) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * cevreCarpan(sg.ag, kind) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left };
-  });
+    return { id: sp.id, name: sp.name, cd, mana, cevre: cevredenMi(sg.ag, kind), r: (6 + (sp.area ?? 0) * 4) * alanKat(acikYetenek(s, sp.id)), dmg: Math.round((sp.damage ?? 10) * (0.45 + m / 60) * kaynakGuc(s) * cevreCarpan(sg.ag, kind) * buyuGuc(s, sp.id)), ok: !reason && sg.phase === "fight", reason, left, kilitli: !o.ok };
+  }), x => x.kilitli);
 }
 /** Büyünün ısı türü (engine/bag.ts isiYonu için). */
 export const siegeTur = (id: string) => fxKind(SPELL_FX[id]);
@@ -245,6 +246,11 @@ export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: n
   if (!ring && segs.some(g => segDist(CX, CY, { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }) < PLAYER_R + 2)) return { ok: false, reason: _t("Kendi üstüne kuramazsın") };
   const fx = SPELL_FX[id] ?? {}; const kalici = yetenekVar(s, id, "kalici") ? KALICI_CARPAN : 1;
   const sp = pay(cfg, s, sg, id); if (!sp) return { ok: false, reason: _t("Büyü hazır değil") };
+  if (ring && fx.ignite && yetenekVar(s, id, "yayilan")) {   // ateş halkası: çizilen yerde değil, senin çevrende doğar ve büyür
+    (sg.halkalar ??= []).push({ x: CX, y: CY, t: 0, rMax: ATES_HALKASI.rAlan, vurdu: [], dmg: Math.round(sp.dmg * ATES_HALKASI.hasar), dps: Math.max(3, Math.round(sp.dmg * 0.3)), kt: kalici });
+    sg.fx.push({ k: "cast", spell: id, x: CX, y: CY, r: ATES_HALKASI.rAlan, fire: true });
+    return { ok: true };
+  }
   for (const [ax, ay, bx, by] of segs) {
     const L = Math.hypot(bx - ax, by - ay); const mx = (ax + bx) / 2, my = (ay + by) / 2;
     sg.fx.push({ k: "cast", spell: id, x: mx, y: my, r: L / 2, fire: !!fx.ignite, line: [ax, ay, bx, by] });
@@ -362,6 +368,14 @@ export function step(cfg: Config, s: GameState, sg: Siege, dt: number) {
   for (const k of Object.keys(sg.spellCd)) sg.spellCd[k] = Math.max(0, sg.spellCd[k] - dt);
   sg.bowCd = Math.max(0, sg.bowCd - dt); sg.meleeCd = Math.max(0, sg.meleeCd - dt);
   sg.mana = Math.min(sg.maxMana, sg.mana + dt * 0.35);
+  // ateş halkası: cephe geçtiği düşmanı yakar; bitince yanan çember olarak kalır
+  if (sg.halkalar?.length) {
+    for (const h of sg.halkalar) {
+      for (const id of halkaIlerle(h, dt, sg.foes.filter(f => f.hp > 0).map(f => ({ id: f.id, x: f.x, y: f.y, r: f.r })))) { const f = sg.foes.find(q => q.id === id)!; damage(sg, f, h.dmg, "buyu"); ignite(f, h.dps); }
+      if (halkaBitti(h)) for (const [ax, ay, bx, by] of halkaParcalari(h)) for (let i = 0; i < 3; i++) sg.zones.push({ x: ax + (bx - ax) * i / 3, y: ay + (by - ay) * i / 3, r: 3.2, kind: "ates", t: 7 * h.kt, dps: h.dps });
+    }
+    sg.halkalar = sg.halkalar.filter(h => !halkaBitti(h));
+  }
   // oklar
   for (const a of sg.arrows) {
     const nx = a.x + a.vx * dt, ny = a.y + a.vy * dt; a.life -= dt;

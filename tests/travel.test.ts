@@ -71,3 +71,9 @@ test("Çalış sayfası: yeri olmayan her yerde, yeri olan yalnız orada yapıl�
   const s = newGame(cfg, 1); s.location = "yayla";
   expect(activityHere(s, "kosu")).toBe(true); expect(activityHere(s, "tirmanma")).toBe(true); expect(activityHere(s, "yuzme")).toBe(false);
 });
+test("haydut yatağına kendi bölgesinden doğrudan gidilir, Taşpınar'a dönülmez", () => {
+  expect(route("karacam", "haydut_kizilyar")!.places).toEqual(["karacam", "haydut_kizilyar"]);
+  expect(route("ayaz_gecit", "haydut_buzyalak")!.places).toEqual(["ayaz_gecit", "haydut_buzyalak"]);
+  expect(route("ardic", "haydut_sazlik")!.places).toEqual(["ardic", "haydut_sazlik"]);
+  expect(route("demirhane", "haydut_kizilyar")!.places).toEqual(["demirhane", "haydut_kizilyar"]);
+});

@@ -4,18 +4,19 @@
 import { etkiHudBagla } from "./etki-hud";
 import { oyuncuEtkileri } from "../engine/etkiler";
 import { _t } from "../i18n";
-import { nobetDugumler, nobetBagKur, nobetBagDenetle } from "../engine/nobet";
+import { SPELL_KIND, nobetDugumler, nobetBagKur, nobetBagDenetle } from "../engine/nobet";
+import { scavSpellInfo } from "../engine/scavenge";
 import { cevreAcik, bagSiniri, CINS, kalan, bagDokun, isiYonu } from "../engine/bag";
 import { cevredenMi } from "../engine/kaynak";
 import { bagCizgisi, dugumHalkasi, cevreNesnesi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
 import type { Config } from "../engine/config";
 import { withGuide } from "./guide";
 import { castDrawPrompt } from "./gesture-view";
-import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { drawFlames, drawEmbers, drawAtesHalkasi, type Ember } from "./fire-fx";
 import { kazikCiz } from "./kazik-ciz";
 import { KULE_OTURUS, KULE_VARSAYILAN, EL_YUKSEK } from "../content/kule-cizim";
 import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } from "./spell-paint";
-import { buyuRenk } from "../engine/spellfx";
+import { buyuRenk, halkaR } from "../engine/spellfx";
 import { THROW_RANGE, wallLen } from "../engine/siege";
 import { settings } from "./settings";
 import { skillEase } from "../engine/timing";
@@ -28,7 +29,7 @@ import {
 import { ENEMIES } from "../content/world";
 import { hasBow } from "../engine/gear";
 import { structure, owned } from "../engine/engineering";
-import { spellOptions, kilitliHtml } from "../engine/magic";
+import { spellOptions, kilitliHtml, kilitliBuyular } from "../engine/magic";
 import { artUrl, itemPic } from "./art";
 import { itemInfo } from "../engine/inventory";
 import { esc } from "./sketch";
@@ -161,7 +162,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
   const drawMode = settings().timing && s.knownElements.length > 0;
   function renderSpells() {
     const ids = Object.keys(n.spells); const k = ids.join() + (drawMode ? "|ciz" : "") + `|${n.ag?.baglar.length ?? 0}${bagSec ?? ""}`; if (k === barKey) return; barKey = k;
-    spellBar.innerHTML = (drawMode ? _t`<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + `<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>${n.ag?.baglar.length || bagSec ? _t("Bağı çöz") : _t("Vazgeç")}</small></button>` + ids.map(id => `<button class="nb-skill ${armed === id ? "armed" : ""}" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("");
+    spellBar.innerHTML = (drawMode ? _t`<button class="nb-skill draw" data-draw="1"><span class="ic">✎</span><small>Büyü çiz</small></button>` : "") + `<button class="nb-skill cancel" data-cancel="1" hidden><span class="ic">✕</span><small>${n.ag?.baglar.length || bagSec ? _t("Bağı çöz") : _t("Vazgeç")}</small></button>` + ids.map(id => `<button class="nb-skill ${armed === id ? "armed" : ""}" data-spell="${id}" aria-label="${esc(n.spells[id].name)}"><span class="cdf"></span><span class="ic">${SPELL_ICON[n.spells[id].kind]}</span><small>${esc(n.spells[id].name)}</small></button>`).join("") + kilitliBuyular(cfg, s).map(k => `<button class="nb-skill gri" disabled title="${esc(k.reason)}"><span class="ic">${SPELL_ICON[(SPELL_KIND[k.id] ?? scavSpellInfo(cfg, k.id))?.kind as SpellKind] ?? "✦"}</span><small>${esc(k.name)}</small></button>`).join("");
     const cb = spellBar.querySelector<HTMLElement>(".cancel"); if (cb) cb.hidden = !armed;
   }
   spellBar.addEventListener("click", e => {
@@ -406,6 +407,7 @@ export function openNobet(cfg: Config, s: GameState, place: string, persist: () 
       g.restore();
     }
     // yere çizilmiş şeritler: ateş duvarı alev alev yanar; buz ve taş duvarı kendi renginde
+    for (const [i, h] of (n.halkalar ?? []).entries()) drawAtesHalkasi(g, embers, X(h.x), Y(h.y), halkaR(h) * scale, 1, now, i * 31);   // genişleyen ateş halkası
     for (const l of n.lines) {
       const len = Math.hypot(l.x2 - l.x1, l.y2 - l.y1); const nSeg = Math.max(2, Math.round(len / 3.2)); const fade = Math.min(1, l.t / 1.2);
       for (let i = 0; i <= nSeg; i++) { const x = l.x1 + (l.x2 - l.x1) * i / nSeg, y = l.y1 + (l.y2 - l.y1) * i / nSeg;
