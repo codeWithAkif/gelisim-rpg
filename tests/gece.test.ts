@@ -5,20 +5,30 @@ import { ocakKur, kazikCak, ficiKoy, ficiVur, ganimetVar, OCAK_R, OCAK_YAKIT, AZ
 import { yapilar, yatayYol, yolUzak, yapiUstunde, duvardanIt } from "../src/engine/gece-yer";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, geceOtoHedef, geceOtoAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
+import { gunEvresi, GECE_SN, GUNDUZ_SN, geceDuvarAt, geceBaslat, geceAdim, geceSec, geceRun, geceBag, geceBitir, geceOdulVer, geceOdulu, geceRekorSil, atlatilanGece, GECE_ODUL, geceSuru, geceIsirik, geceSecenekCek, korGerek, DUSMAN_TAVAN, geceBuyuAt, geceOtoHedef, geceOtoAt, BUYU_MENZIL, barikatParca, PERKLER, ONDER_SN, CIZIM_ZAMAN, BARIKAT_R, YOLCU_SN, KOPEK_SN, KORUMA_R, type GeceKosu, type YerTur } from "../src/engine/gece";
 
 const kurt = (x: number, y: number, id = 300) => ({ id, def: "kurt", x, y, hp: 999, max: 999, hiz: 0, dmg: [1, 1] as [number, number], r: 3, insan: false, atk: 9, yavasT: 0, donT: 0, yanT: 0, yanDps: 0 });
 const kos = (r: GeceKosu, sn: number, dur = true) => { for (let t = 0; t < sn && r.faz !== "bitti"; t += 0.05) { if (r.faz === "secim") { if (!dur) return; geceSec(r, r.secenek[0]); } geceAdim(r, 0.05); } };
 const ates = (r: GeceKosu) => { r.yuvaSayi = Math.max(r.yuvaSayi, 2); return geceRun(cfg, r, "ates_topu") ?? geceRun(cfg, r, cfg.data.spells.find(s => s.mastery && s.damage)!.id); };
 
 describe("Sonsuz gece", () => {
-  it("koşu kaydın kopyasıyla oynanır; ana kayda yalnız rekor yazılır", () => {
+  it("koşu kaydın kopyasıyla oynanır; ana kayda rekor (ve şafak görülmediyse ödül yok)", () => {
     const s = newGame(cfg, 7); const once = JSON.stringify(s);
     const r = geceBaslat(cfg, s, 11); r.s.attrs.kilic.level += 50; r.s.knownElements.push("el_su"); kos(r, 20);
     expect(JSON.stringify(s)).toBe(once);
     const son = geceBitir(s, r); expect(son.puan).toBe(Math.floor(r.t) + r.oldurme * 5);
     expect(s.gece).toEqual({ enIyi: son.puan, enSure: son.sure, kosu: 1 });
-    expect(son.rekor).toBe(son.puan > 0);
+    expect(son.rekor).toBe(son.puan > 0); expect(son.odul.geceler).toBe(0); expect(s.money).toBe(JSON.parse(once).money);
+  });
+  it("şafağına varılan her gece ana oyuna ödül; aynı gün yalnız fazlası; rekoru silmek ödülü yenilemez", () => {
+    const s = newGame(cfg, 7); const para = s.money, ok = s.inventory.ok ?? 0;
+    expect(atlatilanGece(GECE_SN - 1)).toBe(0); expect(atlatilanGece(GECE_SN + 1)).toBe(1); expect(atlatilanGece(2 * (GECE_SN + GUNDUZ_SN) + GECE_SN + 1)).toBe(3);
+    const a = geceOdulVer(cfg, s, 2); expect(a.bakir).toBe(GECE_ODUL[0].bakir + GECE_ODUL[1].bakir); expect(s.money).toBe(para + a.bakir); expect(s.inventory.ok).toBe(ok + 4);
+    const b = geceOdulVer(cfg, s, 2); expect(b.bakir).toBe(0); expect(b.gunluk).toBe(true);
+    const c = geceOdulVer(cfg, s, 3); expect(c.bakir).toBe(GECE_ODUL[2].bakir);
+    expect(geceOdulu(9)).toBe(GECE_ODUL.at(-1));
+    s.gece!.enIyi = 500; s.gece!.kosu = 4; geceRekorSil(s); expect(s.gece!.enIyi).toBe(0); expect(geceOdulVer(cfg, s, 3).bakir).toBe(0);
+    s.day++; expect(geceOdulVer(cfg, s, 1).bakir).toBe(GECE_ODUL[0].bakir);   // ertesi gün yeniden
   });
   it("hiç element bilmeyen ateşi bilir", () => {
     const s = newGame(cfg, 3); s.knownElements = [];

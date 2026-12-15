@@ -7,6 +7,7 @@ import { _t } from "../i18n";
 import { config, type Config } from "./config";
 import type { GameState } from "./state";
 import { maxHp } from "./combat";
+import { addItem } from "./inventory";
 import { maxMana } from "./derived";
 import { weaponSet, totalArmor } from "./gear";
 import { SPELL_FX } from "./magic";
@@ -514,11 +515,36 @@ export function geceSec(r: GeceKosu, id: string): boolean {
   r.secenek = []; r.faz = "oyun"; return true;
 }
 
-export interface GeceSonuc { sure: number; oldurme: number; seviye: number; puan: number; rekor: boolean }
+/** Şafağına varılan her gecenin ana oyundaki ödülü (n. gece). Dördüncüden sonrası dördüncünün aynısı. */
+export const GECE_ODUL: { bakir: number; esya: Record<string, number> }[] = [
+  { bakir: 6, esya: { ok: 4 } },
+  { bakir: 10, esya: { sargi_bezi: 1 } },
+  { bakir: 14, esya: { yara_merhemi: 1 } },
+  { bakir: 18, esya: { kartal_tuyu: 1 } },
+];
+export const geceOdulu = (n: number) => GECE_ODUL[Math.min(n, GECE_ODUL.length) - 1];
+/** Şafağına varılan gece sayısı (gündüze çıkılan her gece). */
+export const atlatilanGece = (t: number) => { const g = gunEvresi(t); return g.gunduz ? g.gece : g.gece - 1; };
+export interface GeceOdul { geceler: number; bakir: number; esya: Record<string, number>; birakilan: Record<string, number>; gunluk: boolean }
+/** Ödül her oyun gününde bir kez: o gün zaten ödüllenen geceler sayılmaz, fazlası verilir (ana oyun oynanmadan sınırsız toplanmasın). */
+export function geceOdulVer(cfg: Config, kayit: GameState, geceler: number): GeceOdul {
+  const g = (kayit.gece ??= { enIyi: 0, enSure: 0, kosu: 0 });
+  const once = g.odulGun === kayit.day ? g.odulGece ?? 0 : 0;
+  const o: GeceOdul = { geceler, bakir: 0, esya: {}, birakilan: {}, gunluk: once > 0 && geceler <= once };
+  for (let n = once + 1; n <= geceler; n++) { const x = geceOdulu(n); o.bakir += x.bakir; for (const [id, k] of Object.entries(x.esya)) o.esya[id] = (o.esya[id] ?? 0) + k; }
+  if (geceler > once) { g.odulGun = kayit.day; g.odulGece = geceler; }
+  kayit.money += o.bakir;
+  for (const [id, k] of Object.entries(o.esya)) { const b = addItem(cfg, kayit, id, k); if (b) o.birakilan[id] = b; }
+  return o;
+}
+/** Rekoru sil (ödül günlüğü kalır: silmek yeniden ödül almanın yolu olmasın). */
+export function geceRekorSil(kayit: GameState) { const g = kayit.gece; if (!g) return; g.enIyi = 0; g.enSure = 0; g.kosu = 0; }
+
+export interface GeceSonuc { sure: number; oldurme: number; seviye: number; puan: number; rekor: boolean; odul: GeceOdul }
 /** Koşu bitti: puan (her saniye 1, her av 5) ve ana kayda en iyi sonuç. */
-export function geceBitir(kayit: GameState, r: GeceKosu): GeceSonuc {
+export function geceBitir(kayit: GameState, r: GeceKosu, cfg: Config = config): GeceSonuc {
   const sure = Math.floor(r.t), puan = sure + r.oldurme * 5;
   const g = (kayit.gece ??= { enIyi: 0, enSure: 0, kosu: 0 });
   const rekor = puan > g.enIyi; g.kosu++; g.enIyi = Math.max(g.enIyi, puan); g.enSure = Math.max(g.enSure ?? 0, sure);
-  return { sure, oldurme: r.oldurme, seviye: r.seviye, puan, rekor };
+  return { sure, oldurme: r.oldurme, seviye: r.seviye, puan, rekor, odul: geceOdulVer(cfg, kayit, atlatilanGece(r.t)) };
 }
