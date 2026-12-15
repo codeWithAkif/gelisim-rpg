@@ -2,12 +2,12 @@
 // npx vite-node tools/kart-denge.ts
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
-import { macBaslat, yzTur, type KartDef } from "../src/engine/kart";
-import { oyuncuDestesi, RAKIPLER } from "../src/engine/kart-deste";
+import { macBaslat, yzTur, type KartDef, type Guc } from "../src/engine/kart";
+import { oyuncuDestesi, oyuncuGucu, RAKIPLER } from "../src/engine/kart-deste";
 import { est } from "../src/engine/estate";
 
-export function oyna(deste: KartDef[], r: typeof RAKIPLER[number], seed: number) {
-  const m = macBaslat({ ad: "oyuncu", deste }, { ad: r.ad, can: r.can, deste: r.deste() }, seed);
+export function oyna(deste: KartDef[], r: typeof RAKIPLER[number], seed: number, guc?: Guc) {
+  const m = macBaslat({ ad: "oyuncu", deste, guc }, { ad: r.ad, can: r.can, deste: r.deste() }, seed);
   for (let i = 0; i < 80 && m.kazanan === undefined; i++) yzTur(m);
   return { kazandi: m.kazanan === 0, tur: m.tur };
 }
@@ -30,8 +30,8 @@ export function ornekler(): [string, GameState][] {
 {
   const N = 200;
   for (const [ad, s] of ornekler()) {
-    const d = oyuncuDestesi(cfg, s);
-    console.log(`\n${ad}: ${d.map(k => `${k.ad}(${k.agirlik}:${k.tip === "dost" ? k.atk + "/" + k.can : k.tip === "silah" ? k.atk + "x" + k.dur : (k.etki ?? "") + (k.deger ?? "")})`).join(", ")}`);
-    for (const r of RAKIPLER) { let w = 0, t = 0; for (let i = 0; i < N; i++) { const x = oyna(d, r, 1000 + i); if (x.kazandi) w++; t += x.tur; } console.log(`  ${r.id.padEnd(8)} %${Math.round(w / N * 100)}  ort. tur ${(t / N / 2).toFixed(1)}`); }
+    const d = oyuncuDestesi(cfg, s); const g = oyuncuGucu(cfg, s);
+    console.log(`\n${ad} (güç ${g.tur} ${g.n}): ${d.map(k => `${k.ad}(${k.agirlik}:${k.tip === "dost" ? k.atk + "/" + k.can : k.tip === "silah" ? k.atk + "x" + k.dur : (k.etki ?? "") + (k.deger ?? "")})`).join(", ")}`);
+    for (const r of RAKIPLER) { let w = 0, t = 0; for (let i = 0; i < N; i++) { const x = oyna(d, r, 1000 + i, g); if (x.kazandi) w++; t += x.tur; } console.log(`  ${r.id.padEnd(8)} %${Math.round(w / N * 100)}  ort. tur ${(t / N / 2).toFixed(1)}`); }
   }
 }

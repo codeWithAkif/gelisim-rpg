@@ -6,7 +6,11 @@ import { Rng } from "./rng";
 
 export type KTip = "dost" | "buyu" | "silah";
 /** Büyünün ya da eşyanın etkisi. */
-export type Etki = "hasar" | "alan" | "zincir" | "dondur" | "zirh" | "sifa" | "cagir" | "guclen";
+export type Etki = "hasar" | "alan" | "zincir" | "dondur" | "zirh" | "sifa" | "cagir" | "guclen" | "cek";
+/** Kahraman gücü (her tur bir kez, GUC_BEDEL nefes): ok (n hasar, karşılık yok, koruyucuya takılmaz), siper (n zırh), soluk (n kart çek).
+ *  Oyuncunun gücü ana oyundaki kuşamından gelir (kart-deste.ts oyuncuGucu). */
+export type GucTur = "ok" | "siper" | "soluk";
+export interface Guc { tur: GucTur; n: number; ad: string }
 /** Dostun özelliği. koruyucu: önce o vurulur. atak: indiği tur saldırır. uzak: saldırınca karşılık yemez.
  *  sifaci: senin turunun sonunda kahramanına şifa. kart: inince bir kart çektirir. zirhla: inince kahramana zırh. */
 export type Ozellik = "koruyucu" | "atak" | "uzak" | "sifaci" | "kart" | "zirhla";
@@ -24,6 +28,7 @@ export interface ElKart { uid: number; def: KartDef }
 export interface Taraf {
   ad: string; resim?: string; can: number; max: number; zirh: number; nefes: number; nefesMax: number;
   deste: KartDef[]; el: ElKart[]; masa: Birim[]; silah?: { def: KartDef; atk: number; dur: number }; saldirdi: boolean; donuk: number; yorgun: number;
+  guc?: Guc; gucKullandi: boolean;
 }
 /** Hedef: tarafın kahramanı (uid yok) ya da masasındaki bir birim. */
 export interface Hedef { t: 0 | 1; uid?: number }
@@ -33,18 +38,19 @@ export type Olay =
   | { k: "vur"; kaynak?: Hedef; hedef: Hedef; dmg: number; fx: Fx }
   | { k: "sifa"; hedef: Hedef; n: number } | { k: "zirh"; t: 0 | 1; n: number }
   | { k: "dondur"; hedef: Hedef } | { k: "ol"; hedef: Hedef; def: KartDef } | { k: "cek"; t: 0 | 1; yandi?: KartDef }
-  | { k: "yorgun"; t: 0 | 1; dmg: number } | { k: "tur"; t: 0 | 1 } | { k: "guclen"; t: 0 | 1; n: number } | { k: "kirildi"; t: 0 | 1 };
+  | { k: "yorgun"; t: 0 | 1; dmg: number } | { k: "tur"; t: 0 | 1 } | { k: "guclen"; t: 0 | 1; n: number } | { k: "kirildi"; t: 0 | 1 } | { k: "guc"; t: 0 | 1; guc: Guc; hedef?: Hedef };
 export interface Mac { taraf: [Taraf, Taraf]; sira: 0 | 1; tur: number; kazanan?: 0 | 1; olay: Olay[]; uid: number; rng: Rng }
 
-export const NEFES_MAX = 10, EL_MAX = 7, MASA_MAX = 5, KAHRAMAN_CAN = 30, ILK_EL = 3;
+export const NEFES_MAX = 10, EL_MAX = 7, MASA_MAX = 5, KAHRAMAN_CAN = 30, ILK_EL = 3, GUC_BEDEL = 2;
 
 const birimDen = (m: Mac, def: KartDef): Birim => ({ uid: m.uid++, def, atk: def.atk ?? 0, can: def.can ?? 1, max: def.can ?? 1, uyku: !def.ozellik?.includes("atak"), saldirdi: false, donuk: 0 });
 const ozel = (b: Birim, o: Ozellik) => !!b.def.ozellik?.includes(o);
 
-export function macBaslat(a: { ad: string; resim?: string; can?: number; deste: KartDef[] }, b: { ad: string; resim?: string; can?: number; deste: KartDef[] }, seed: number): Mac {
+type TarafGir = { ad: string; resim?: string; can?: number; deste: KartDef[]; guc?: Guc };
+export function macBaslat(a: TarafGir, b: TarafGir, seed: number): Mac {
   const rng = new Rng(seed || 1);
   const karis = (d: KartDef[]) => { const x = [...d]; for (let i = x.length - 1; i > 0; i--) { const j = Math.floor(rng.next() * (i + 1)); [x[i], x[j]] = [x[j], x[i]]; } return x; };
-  const taraf = (o: typeof a): Taraf => ({ ad: o.ad, resim: o.resim, can: o.can ?? KAHRAMAN_CAN, max: o.can ?? KAHRAMAN_CAN, zirh: 0, nefes: 0, nefesMax: 0, deste: karis(o.deste), el: [], masa: [], saldirdi: false, donuk: 0, yorgun: 0 });
+  const taraf = (o: typeof a): Taraf => ({ ad: o.ad, resim: o.resim, can: o.can ?? KAHRAMAN_CAN, max: o.can ?? KAHRAMAN_CAN, zirh: 0, nefes: 0, nefesMax: 0, deste: karis(o.deste), el: [], masa: [], saldirdi: false, donuk: 0, yorgun: 0, guc: o.guc, gucKullandi: false });
   const m: Mac = { taraf: [taraf(a), taraf(b)], sira: 0, tur: 0, olay: [], uid: 1, rng };
   for (let i = 0; i < ILK_EL; i++) { cek(m, 0); cek(m, 1); }
   cek(m, 1);   // ikinci oynayan bir kart fazla alır
@@ -61,7 +67,7 @@ export function cek(m: Mac, t: 0 | 1) {
 
 function turBasla(m: Mac, t: 0 | 1) {
   const x = m.taraf[t]; m.sira = t; m.tur++;
-  x.nefesMax = Math.min(NEFES_MAX, x.nefesMax + 1); x.nefes = x.nefesMax; x.saldirdi = false;
+  x.nefesMax = Math.min(NEFES_MAX, x.nefesMax + 1); x.nefes = x.nefesMax; x.saldirdi = false; x.gucKullandi = false;
   for (const b of x.masa) { b.uyku = false; b.saldirdi = false; }
   m.olay.push({ k: "tur", t }); cek(m, t);
 }
@@ -129,8 +135,33 @@ export function kartOyna(m: Mac, elUid: number, hedef?: Hedef): boolean {
     case "zirh": x.zirh += n; m.olay.push({ k: "zirh", t, n }); break;
     case "sifa": sifa(m, { t }, n); break;
     case "guclen": for (const b of x.masa) { b.atk += n; } m.olay.push({ k: "guclen", t, n }); break;
+    case "cek": for (let i = 0; i < n; i++) cek(m, t); break;
     case "cagir": for (let i = 0; i < (d.adet ?? 1) && x.masa.length < MASA_MAX && d.cagir; i++) { const b = birimDen(m, d.cagir); x.masa.push(b); m.olay.push({ k: "oyna", t, def: d.cagir, uid: b.uid }); } break;
   }
+  return true;
+}
+
+/* ---------- kahraman gücü ---------- */
+/** Güç şimdi kullanılabilir mi: sıradaki tarafın gücü var, bu tur kullanmadı, nefesi yetiyor (soluk için destede kart olmalı). */
+export function gucKullanabilir(m: Mac): boolean {
+  const x = m.taraf[m.sira];
+  return m.kazanan === undefined && !!x.guc && !x.gucKullandi && x.nefes >= GUC_BEDEL && (x.guc.tur !== "soluk" || x.deste.length > 0);
+}
+export const gucHedefIster = (g?: Guc) => g?.tur === "ok";
+/** Ok gücünün hedefleri: karşı kahraman ve karşı masanın hepsi (büyü gibi koruyucuya takılmaz). */
+export function gucHedefleri(m: Mac): Hedef[] {
+  const o: 0 | 1 = m.sira === 0 ? 1 : 0;
+  return [{ t: o }, ...m.taraf[o].masa.map(b => ({ t: o, uid: b.uid }))];
+}
+/** Kahraman gücünü kullan. */
+export function gucKullan(m: Mac, hedef?: Hedef): boolean {
+  if (!gucKullanabilir(m)) return false;
+  const t = m.sira, x = m.taraf[t], g = x.guc!;
+  if (gucHedefIster(g) && (!hedef || !gucHedefleri(m).some(h => h.t === hedef.t && h.uid === hedef.uid) || !var_(m, hedef))) return false;
+  x.nefes -= GUC_BEDEL; x.gucKullandi = true; m.olay.push({ k: "guc", t, guc: g, hedef });
+  if (g.tur === "ok") hasar(m, hedef!, g.n, "ok", { t });
+  else if (g.tur === "siper") { x.zirh += g.n; m.olay.push({ k: "zirh", t, n: g.n }); }
+  else for (let i = 0; i < g.n; i++) cek(m, t);
   return true;
 }
 
@@ -187,9 +218,15 @@ export function yzAdim(m: Mac): boolean {
       case "zirh": dene(n * 0.5, k.uid); break;
       case "guclen": dene(x.masa.length * n * 1.2 - 0.5, k.uid); break;
       case "cagir": if (x.masa.length < MASA_MAX) dene(2 + d.agirlik * 1.4, k.uid); break;
+      case "cek": dene(x.el.length + n <= EL_MAX && x.deste.length >= n ? 1.5 + n * 1.2 : 0, k.uid); break;
     }
   }
   if (en) { const e = en as { uid: number; hedef?: Hedef }; if (kartOyna(m, e.uid, e.hedef)) return true; }
+  // 1b) kahraman gücü: kartlardan artan nefesle
+  if (gucKullanabilir(m)) { const g = x.guc!;
+    if (g.tur === "ok") { const olen = y.masa.filter(b => b.can <= g.n).sort((a, b) => deger(b) - deger(a))[0];
+      if (gucKullan(m, olen ? { t: o, uid: olen.uid } : { t: o })) return true; }
+    else if (g.tur === "siper" || x.el.length + g.n <= EL_MAX) { if (gucKullan(m)) return true; } }
   // 2) saldırı
   const kaynaklar: Hedef[] = [...x.masa.map(b => ({ t, uid: b.uid })), { t }].filter(h => saldirabilir(m, h));
   if (!kaynaklar.length) return false;

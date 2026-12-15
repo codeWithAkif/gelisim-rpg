@@ -5,8 +5,8 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { type Mac, type KartDef, type Hedef, type Birim, type Olay, macBaslat, kartOyna, saldir, turBitir, yzAdim, oynanabilir, hedefIster, buyuHedefleri, saldirabilir, saldiriHedefleri, NEFES_MAX } from "../engine/kart";
-import { oyuncuDestesi, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, type Rakip } from "../engine/kart-deste";
+import { type Mac, type KartDef, type Hedef, type Birim, type Olay, macBaslat, kartOyna, saldir, turBitir, yzAdim, oynanabilir, hedefIster, buyuHedefleri, saldirabilir, saldiriHedefleri, NEFES_MAX, GUC_BEDEL, gucKullan, gucKullanabilir, gucHedefIster, gucHedefleri, type Guc } from "../engine/kart";
+import { oyuncuDestesi, oyuncuGucu, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, type Rakip } from "../engine/kart-deste";
 import { artUrl, itemPic } from "./art";
 import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
 import { GUNLUK, buyugeKalan } from "../engine/yan-odul";
@@ -24,7 +24,7 @@ export function kartYazi(d: KartDef): string {
   const n = d.deger ?? 0;
   if (d.tip === "dost") return (d.ozellik ?? []).map(o => o === "koruyucu" ? _t("Koruyucu") : o === "atak" ? _t("Atak: hemen saldırır") : o === "uzak" ? _t("Uzaktan: karşılık yemez")
     : o === "sifaci" ? _t`Tur sonu kahramana +${d.ozDeger ?? 2} can` : o === "kart" ? _t("İnince kart çektirir") : _t`İnince +${d.ozDeger ?? 3} zırh`).join(" · ");
-  if (d.tip === "silah") return _t`Silah: ${d.atk} vuruş × ${d.dur}`;
+  if (d.tip === "silah") return d.ozellik?.includes("uzak") ? _t`Yay: ${d.atk} vuruş × ${d.dur}, karşılık yemez` : _t`Silah: ${d.atk} vuruş × ${d.dur}`;
   switch (d.etki) {
     case "hasar": return _t`${n} hasar`;
     case "dondur": return n ? _t`${n} hasar, dondurur` : _t("Dondurur: bir tur saldıramaz");
@@ -34,9 +34,15 @@ export function kartYazi(d: KartDef): string {
     case "sifa": return _t`+${n} can`;
     case "guclen": return _t`Masandakilere +${n} saldırı`;
     case "cagir": return _t`${d.adet ?? 1} × ${d.cagir?.ad ?? ""} (${d.cagir?.atk}/${d.cagir?.can})`;
+    case "cek": return _t`${n} kart çek`;
   }
   return "";
 }
+/** Kahraman gücünün yazısı (görünen metin). */
+export function gucYazi(g: Guc): string {
+  return g.tur === "ok" ? _t`${g.n} hasar, karşılık yemez, koruyucuya takılmaz` : g.tur === "siper" ? _t`+${g.n} zırh` : _t`${g.n} kart çek`;
+}
+const GUC_FX: Record<Guc["tur"], Fx> = { ok: "ok", siper: "zirh", soluk: "sifa" };
 function resimHtml(d: KartDef, boy: number): string {
   if (d.resim?.startsWith("esya_")) return itemPic(d.resim.slice(5), boy);
   const u = d.resim ? artUrl(d.resim) : undefined;
@@ -66,11 +72,12 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
       ${son ? (son.kazandi ? (son.odul.sayildi ? verilenHtml(cfg, son.odul.verilen) : `<p class="tiny muted" style="margin:0">${_t`Bugünlük kart ödülü bitti (günde ${GUNLUK.kart} galibiyet); ertesi gün yeniden.`}</p>`) : _t`<p class="hand red" style="margin:0">Desteni güçlendir: büyü ustalığın, silahın, adamların ve evcilin kartlarını büyütür.</p>`) : ""}
       ${buyukHtml(cfg, s)}
       <p class="tiny muted" style="margin:0">${_t`Her galibiyet ana oyuna biraz bakır getirir; ${buyugeKalan(s, "kart")} galibiyet sonra büyük ödül.`}</p>
-      <div class="card tiny"><div><b>Nasıl:</b> Her tur bir nefes fazla (en çok ${NEFES_MAX}); kartın sol üstündeki sayı ağırlığıdır, o kadar nefes ister. Dostlar masaya iner, bir tur sonra saldırır. Kartına dokun, sonra hedefine. Koruyucu önce vurulmalı. Karşı kahramanın canı biterse kazanırsın.</div></div>
+      <div class="card tiny"><div><b>Nasıl:</b> Her tur bir nefes fazla (en çok ${NEFES_MAX}); kartın sol üstündeki sayı ağırlığıdır, o kadar nefes ister. Dostlar masaya iner, bir tur sonra saldırır. Kartına dokun, sonra hedefine. Saldırınca iki taraf birbirine vurur; ok simgeli (uzaktan) dostlar ve yay karşılık yemez. Koruyucu önce vurulmalı. Karşı kahramanın canı biterse kazanırsın.</div></div>
       <h3 style="margin:4px 0 0">Rakip</h3>
       <div class="kt-rakipler">${RAKIPLER.map(r => { const acik = rakipAcik(s, r.id), g = k.galip[r.id] ?? 0;
         return `<button class="kt-rakip${r.id === secRakip ? " secili" : ""}" data-r="${r.id}" ${acik ? "" : "disabled"}>${artUrl(r.resim) ? `<img src="${artUrl(r.resim)}" alt="" width="44" height="44">` : ""}
           <span><b>${esc(r.ad)}</b><br><span class="tiny">${acik ? esc(r.aciklama) : _t("Öncekini yen.")}</span></span>${g ? `<i class="tiny green">✓${g}</i>` : ""}</button>`; }).join("")}</div>
+      ${(() => { const gc = oyuncuGucu(cfg, s); return `<div class="kt-guc-tanit">${fxIkon(GUC_FX[gc.tur], 22)}<span>${_t`<b>Kahraman gücü: ${gc.ad}</b> (${GUC_BEDEL} nefes, turda bir) · ${gucYazi(gc)}`}<br><span class="tiny muted">${_t("Yay kuşanınca ok atar, iyi bir silahla siper alır, yoksa soluklanıp kart çeker.")}</span></span></div>`; })()}
       <h3 style="margin:4px 0 0">Desten <span class="tiny muted">(${deste.length} kart; oyunda kazandıkların)</span></h3>
       ${[...gruplar].map(([g, ks]) => `<p class="tiny muted" style="margin:2px 0 0">${esc(ad[g] ?? g)}</p><div class="kt-onizle">${[...new Map(ks.map(d => [d.id, d])).values()].map(d => { const n = ks.filter(x => x.id === d.id).length; return `<span class="kt-onizle-k">${kartHtml(d, { kucuk: true })}${n > 1 ? `<i>×${n}</i>` : ""}</span>`; }).join("")}</div>`).join("")}
       ${k.oyun ? _t`<p class="hand blue" style="margin:0">${Object.values(k.galip).reduce((a, b) => a + b, 0)} galibiyet · ${k.oyun} oyun</p>` : ""}
@@ -89,14 +96,14 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
 
   /* ---------- maç ---------- */
   function oyun(r: Rakip) {
-    const m: Mac = macBaslat({ ad: s.name || _t("Sen"), resim: "poz_kahraman_durus", deste: oyuncuDestesi(cfg, s) }, { ad: r.ad, resim: r.resim, can: r.can, deste: r.deste() }, (Date.now() % 100000) + 1);
+    const m: Mac = macBaslat({ ad: s.name || _t("Sen"), resim: "poz_kahraman_durus", deste: oyuncuDestesi(cfg, s), guc: oyuncuGucu(cfg, s) }, { ad: r.ad, resim: r.resim, can: r.can, deste: r.deste() }, (Date.now() % 100000) + 1);
     const ek = document.createElement("div"); ek.className = "kt-ekran"; ek.setAttribute("role", "dialog"); ek.setAttribute("aria-label", _t("Kart düellosu"));
     document.body.appendChild(ek);
     const tuval = document.createElement("canvas"); tuval.className = "kt-fx"; document.body.appendChild(tuval);
     const g = tuval.getContext("2d")!;
     const boyut = () => { const d = window.devicePixelRatio || 1; tuval.width = innerWidth * d; tuval.height = innerHeight * d; tuval.style.width = innerWidth + "px"; tuval.style.height = innerHeight + "px"; g.setTransform(d, 0, 0, d, 0, 0); };
     boyut(); addEventListener("resize", boyut);
-    type Sec = { k: "el"; uid: number } | { k: "kaynak"; h: Hedef } | null;
+    type Sec = { k: "el"; uid: number } | { k: "kaynak"; h: Hedef } | { k: "guc" } | null;
     let sec: Sec = null, mesgul = false, bitti = false, ipucu = "";
 
     const hKey = (h: Hedef) => h.uid === undefined ? `k${h.t}` : `u${h.uid}`;
@@ -105,6 +112,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
     const hedefler = (): Hedef[] => {
       if (!sec || m.sira !== 0) return [];
       if (sec.k === "kaynak") return saldiriHedefleri(m);
+      if (sec.k === "guc") return gucHedefleri(m);
       const k = m.taraf[0].el.find(e => e.uid === (sec as { uid: number }).uid); return k && hedefIster(k.def) ? buyuHedefleri(m, k.def) : [];
     };
     const birimHtml = (b: Birim, t: 0 | 1, hs: Hedef[]) => {
@@ -131,7 +139,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
         <div class="kt-masa kt-m1">${m.taraf[1].masa.map(b => birimHtml(b, 1, hs)).join("") || `<span class="tiny muted">${_t("Masa boş")}</span>`}</div>
         <div class="kt-orta"><span class="hand">${esc(ipucu || (m.sira === 0 ? _t("Senin sıran") : _t("Rakip düşünüyor…")))}</span></div>
         <div class="kt-masa kt-m0${seciliKart && !hedefIster(seciliKart.def) ? " birak" : ""}" data-h="masa">${ben.masa.map(b => birimHtml(b, 0, hs)).join("") || `<span class="tiny muted">${seciliKart && !hedefIster(seciliKart.def) ? _t("Buraya bırak") : _t("Masan boş")}</span>`}</div>
-        <div class="kt-alt">${kahramanHtml(0, hs)}<div class="kt-dugmeler"><button class="btn small" data-o="pes">${_t("Pes et")}</button><button class="btn primary kt-tur${m.sira === 0 && !ben.el.some(k => oynanabilir(m, k)) && !ben.masa.some(b => saldirabilir(m, { t: 0, uid: b.uid })) && !saldirabilir(m, { t: 0 }) ? " vurgu" : ""}" data-o="tur" ${m.sira !== 0 || mesgul ? "disabled" : ""}>${_t("Turu bitir")}</button></div></div>
+        <div class="kt-alt">${kahramanHtml(0, hs)}<div class="kt-dugmeler">${ben.guc ? `<button class="kt-guc${sec?.k === "guc" ? " secili" : ""}${m.sira === 0 && gucKullanabilir(m) ? " hazir" : ""}" data-o="guc" ${m.sira !== 0 || mesgul || !gucKullanabilir(m) ? "disabled" : ""} title="${esc(gucYazi(ben.guc))}">${fxIkon(GUC_FX[ben.guc.tur], 18)}<span>${esc(ben.guc.ad)}</span><b>${GUC_BEDEL}</b></button>` : ""}<button class="btn small" data-o="pes">${_t("Pes et")}</button><button class="btn primary kt-tur${m.sira === 0 && !ben.el.some(k => oynanabilir(m, k)) && !ben.masa.some(b => saldirabilir(m, { t: 0, uid: b.uid })) && !saldirabilir(m, { t: 0 }) && !gucKullanabilir(m) ? " vurgu" : ""}" data-o="tur" ${m.sira !== 0 || mesgul ? "disabled" : ""}>${_t("Turu bitir")}</button></div></div>
         <div class="kt-el">${ben.el.map(k => kartHtml(k.def, { uid: k.uid, oynar: m.sira === 0 && oynanabilir(m, k), secili: seciliKart?.uid === k.uid })).join("")}</div>`;
     };
 
@@ -176,6 +184,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
         else if (o.k === "dondur") { const b = yer(o.hedef); anim(t, 600, (p, now) => vurusCiz(g, "buz", b, p, now, embers)); t += 120; }
         else if (o.k === "ol") { const e = elmn(o.hedef); const d = t + 200; setTimeout(() => e?.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform: "rotate(-12deg) translateY(14px)" }], { duration: 380, fill: "forwards" }), d); t = d + 120; }
         else if (o.k === "guclen") { setTimeout(() => sfx("beat"), t); t += 150; }
+        else if (o.k === "guc") { const e = elmn({ t: o.t }); e?.animate([{ transform: "none" }, { transform: "scale(1.06)" }, { transform: "none" }], { duration: 300 }); if (o.t === 1 || o.guc.tur !== "ok") setTimeout(() => sfx(o.guc.tur === "soluk" ? "draw" : "tap"), t); t += 120; }
         else if (o.k === "kirildi") { setTimeout(() => sfx("miss"), t); }
         else if (o.k === "yorgun") { ipucu = o.t === 0 ? _t`Desten bitti: yorgunluk ${o.dmg}` : _t`Rakibin destesi bitti: yorgunluk ${o.dmg}`; }
         else if (o.k === "cek" && o.yandi && o.t === 0) { ipucu = _t`Elin dolu: ${o.yandi.ad} yandı`; }
@@ -213,6 +222,11 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
       const o = t.closest<HTMLElement>("[data-o]")?.dataset.o;
       if (o === "pes") { if (confirm(_t("Pes edip masadan kalkılsın mı?"))) { m.kazanan = 1; await bitir(); } return; }
       if (m.sira !== 0) return;
+      if (o === "guc") {
+        const g = m.taraf[0].guc; if (!g || !gucKullanabilir(m)) return;
+        if (gucHedefIster(g)) { if (sec?.k === "guc") { sec = null; ipucu = ""; } else { sec = { k: "guc" }; ipucu = _t("Oku kime atsın?"); sfx("tap"); } ciz(); return; }
+        sec = null; ipucu = ""; await uygula(() => gucKullan(m)); return;
+      }
       if (o === "tur") { sec = null; ipucu = ""; await uygula(() => { turBitir(m); return true; }); await rakipTuru(); return; }
       const kart = t.closest<HTMLElement>("[data-e]"); const hEl = t.closest<HTMLElement>("[data-h]");
       // elden kart
@@ -229,6 +243,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
           const h: Hedef = key.startsWith("k") ? { t: +key.slice(1) as 0 | 1 } : { t: m.taraf[0].masa.some(b => b.uid === +key.slice(1)) ? 0 : 1, uid: +key.slice(1) };
           if (sec && hedefler().some(x => ayni(x, h))) {
             const s0 = sec; sec = null; ipucu = "";
+            if (s0.k === "guc") { await uygula(() => gucKullan(m, h)); return; }
             if (s0.k === "el") { const r0 = ek.querySelector<HTMLElement>(`[data-e="${s0.uid}"]`)?.getBoundingClientRect(); await uygula(() => kartOyna(m, s0.uid, h), r0); }
             else await uygula(() => saldir(m, s0.h, h));
             return;
