@@ -5,7 +5,7 @@ import { _t, yerel } from "../i18n";
 import { scavDugumler, scavBagKur, scavBagDenetle, KAT_BIRIM } from "../engine/scavenge";
 import { cevreAcik, bagSiniri, CINS, bagDokun, type Dugum } from "../engine/bag";
 import { bagCizgisi, dugumHalkasi, cekisEkle, cekisCiz, type Cekis } from "./bag-ciz";
-import { kilitliHtml } from "../engine/magic";
+import { kilitliHtml, kilitliBuyular } from "../engine/magic";
 import { dropBait, zoneAt } from "../engine/scavenge";
 import { castDrawPrompt } from "./gesture-view";
 import { chainFx, skyFx, drawBolt, drawImpact, type BoltFx, type Impact, type Pt } from "./lightning";
@@ -29,9 +29,9 @@ import { artUrl, itemPic, structPic } from "./art";
 import { esc, roughPath } from "./sketch";
 import { quadG } from "./anim";
 import { DURMA_SEKANSLARI, sekansKaresi, rastgeleTekrar, SEKANS_OLCEK } from "./animseq";
-import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
+import { drawFlames, drawEmbers, drawAtesCephe, type Ember } from "./fire-fx";
 import { BOYALI, YERINDE, boyaEkle, boyaCiz, type Boya } from "./spell-paint";
-import { buyuRenk } from "../engine/spellfx";
+import { buyuRenk, halkaR } from "../engine/spellfx";
 import { OBJ_INFO } from "../engine/roomobj";
 import { sfx, buzz, howl, harabeAudio, harabeSteps, woodHit, buyuSesi, atisSesi, kalp } from "./feel";
 import { ekranYon } from "../engine/ses";
@@ -75,7 +75,7 @@ function openScavHubInner(cfg: Config, s: GameState, place: string, persist: () 
       <h3 class="lo-title">Yanına ne alırsın?</h3>
       ${sec("Silah", _t("birini seç"), wOpts.map((o, i) => tile(`data-w="${i}"`, isSel(o), o.off ? `<span class="lo-two">${itemPic(o.id!, 46)}${itemPic(o.off, 46)}</span>` : itemPic(o.id!, 54), o.label, shortNote(o.note))).join("") + tile(`data-w="-1"`, sel.kind === "yumruk", `<i class="lo-fist">✊</i>`, "Yumruk", _t("silahsız")))}
       ${bowOpt ? sec("Yay", _t("açık ya da kapalı"), tile(`data-t="bow"`, !!sel.bow, itemPic(s.equipped.bow ?? "av_yayi", 54), bowOpt.label, shortNote(bowOpt.note))) : ""}
-      ${spOpts.length ? sec(_t("Büyü"), _t`en çok ${MAX_SPELLS}`, spOpts.map((o, i) => tile(`data-sp="${i}"`, !!sel.spells?.includes(o.id!), spellIc(o.id!, o.label), o.label, _t("çizerek hazırlanır"))).join("")) : ""}
+      ${spOpts.length || kilitliBuyular(cfg, s).some(k => scavSpellInfo(cfg, k.id)) ? sec(_t("Büyü"), _t`en çok ${MAX_SPELLS}`, spOpts.map((o, i) => tile(`data-sp="${i}"`, !!sel.spells?.includes(o.id!), spellIc(o.id!, o.label), o.label, _t("çizerek hazırlanır"))).join("") + kilitliBuyular(cfg, s).filter(k => scavSpellInfo(cfg, k.id)).map(k => `<button class="lo-tile gri" disabled><span class="ic">${spellIc(k.id, k.name)}</span><b>${esc(k.name)}</b><small>${esc(k.reason)}</small></button>`).join("")) : ""}
       ${kilitliHtml(cfg, s, esc)}
       ${trOpts.length ? sec(_t("Tuzak"), _t("birini seç"), trOpts.map((o, i) => tile(`data-tr="${i}"`, sel.trap === o.id, structPic(o.id!, 54) || itemPic(o.id!, 54), o.label.replace(/^Tuzak: /, ""), o.note.split(";")[0])).join("")) : ""}
       ${healOpts.length ? sec(_t("İyileştirme"), _t`en çok ${MAX_HEALS}`, healOpts.map(h => tile(`data-h="${h.id}"`, (sel.heals?.[h.id] ?? 0) > 0, itemPic(h.id, 54) + ((sel.heals?.[h.id] ?? 0) > 0 ? `<em class="lo-n">×${sel.heals![h.id]}</em>` : ""), h.name, _t`elinde ${h.owned}`)).join("")) : ""}
@@ -249,6 +249,7 @@ export function openScav(cfg: Config, s: GameState, siteId: string | ScavSite, p
   if (import.meta.env.DEV) (window as unknown as { __scavIdle?: (id: string) => void }).__scavIdle = (id: string) => { idle = { id, t0: performance.now(), rep: 2 }; };   // yalnız geliştirme: durma animasyonunu zorla başlat
   /** Yere dökülmüş şeritler (yağ, çamur, su, yanan yağ) ve oda nesneleri (avize, barut/yağ/çamur/su fıçısı). Kural: engine/roomobj.ts. Alev çizimi ortak (ui/fire-fx.ts). */
   function roomObjects(now: number) {
+    for (const [i, h] of (n.halkalar ?? []).entries()) drawAtesCephe(g, embers, X(h.x), gy(h.floor) + 3, halkaR(h) * sc(), now, i * 31, 14 * sc() / 2);   // ateş halkası: iki yana koşan cephe
     for (const z of n.zones) { const x = X(z.x); if (x < -80 || x > W + 80) continue; const y = gy(z.floor) + 3, rx = z.r * sc(), ry = Math.max(3, rx * 0.16);
       g.save();
       if (z.kind === "ates") { g.fillStyle = "rgba(20,12,6,.55)"; g.beginPath(); g.ellipse(x, y, rx, ry, 0, 0, 7); g.fill(); const k = Math.min(1, z.t / 1.2); const cnt = Math.max(3, Math.round(z.r / 3.5)); for (let i = 0; i < cnt; i++) drawFlames(g, embers, x + (cnt === 1 ? 0 : (i / (cnt - 1) - 0.5) * 1.7 * rx), y, Math.min(rx * 0.5, 4.2 * sc()), z.id * 3 + i, now, k); }

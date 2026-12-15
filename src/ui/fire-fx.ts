@@ -25,3 +25,17 @@ export function drawEmbers(g: CanvasRenderingContext2D, embers: Ember[], now: nu
     g.fillStyle = e.smoke ? `rgba(90,85,80,${0.35 * (1 - k)})` : `rgba(255,190,90,${1 - k})`; g.beginPath(); g.arc(x, y, e.smoke ? 2 + k * 5 : 1.4, 0, 7); g.fill();
   }
 }
+/** Genişleyen ateş halkası (ateş duvarı Sv5): sıcak bir çember ve üstünde alev dilleri. ryK < 1 halkayı yerde yatık gösterir.
+ *  Barikat ve nöbette aynı; harabede yandan görüldüğü için yalnız iki ucu (sağ ve sol cephe) çizilir. */
+export function drawAtesHalkasi(g: CanvasRenderingContext2D, embers: Ember[], cx: number, cy: number, r: number, ryK: number, now: number, seed: number, alpha = 1) {
+  g.save(); g.globalAlpha = alpha * 0.8; g.strokeStyle = "rgba(255,150,50,.55)"; g.lineWidth = Math.max(4, r * 0.12);
+  g.beginPath(); g.ellipse(cx, cy, r, r * ryK, 0, 0, 7); g.stroke();
+  g.strokeStyle = "rgba(255,225,140,.7)"; g.lineWidth = 1.6; g.beginPath(); g.ellipse(cx, cy, r, r * ryK, 0, 0, 7); g.stroke(); g.restore();
+  const n = Math.max(8, Math.round((Math.PI * 2 * r) / 22)); const sz = Math.max(8, Math.min(16, r * 0.22));
+  for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2; drawFlames(g, embers, cx + Math.cos(a) * r, cy + Math.sin(a) * r * ryK, sz, seed + i * 7, now, alpha); }
+}
+/** Harabede (yandan) halka: oyuncunun iki yanında dışa koşan iki alev cephesi. */
+export function drawAtesCephe(g: CanvasRenderingContext2D, embers: Ember[], cx: number, cy: number, r: number, now: number, seed: number, sz: number) {
+  g.save(); g.strokeStyle = "rgba(255,150,50,.5)"; g.lineWidth = 3; g.beginPath(); g.ellipse(cx, cy, r, Math.max(3, r * 0.16), 0, 0, 7); g.stroke(); g.restore();
+  for (const d of [-1, 1]) for (let i = 0; i < 3; i++) drawFlames(g, embers, cx + d * (r - i * sz * 0.5), cy, sz * (1 - i * 0.22), seed + i * 5 + (d > 0 ? 50 : 0), now, 1 - i * 0.25);
+}

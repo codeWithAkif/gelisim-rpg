@@ -124,3 +124,29 @@ export function wallParcalari(pts: WPt[], maxLen: number, serbest: boolean, halk
   return { segs: [[a[0], a[1], x2, y2]], ring: false };
 }
 export const KALICI_CARPAN = 2;   // kalıcı duvar: süre ve dayanıklılık iki kat
+
+/* ---------- ateş halkası (ateş duvarı Sv5): büyücünün çevresinde doğar, genişleyerek büyür ----------
+ * Barikat ve nöbette kapalı daire çizince, altıgen savaşta ve harabede her atışta (orada çizim yok, halka zaten hep açık).
+ * Cephe geçtiği düşmanı bir kez yakar ve tutuşturur; en büyük yarıçapa varınca orada yanan bir halka olarak kalır. */
+/** Altıgen savaşta halka bu kadar altıgen dışa büyür. */
+export const HALKA_HEX = 3;
+export const ATES_HALKASI = { r0: 3, sure: 1.1, hasar: 0.7, rAlan: 24 };   // rAlan: barikat ve nöbette varılan yarıçap
+export interface YayilanHalka { x: number; y: number; t: number; rMax: number; vurdu: number[] }
+/** Halkanın yarıçapı: başta hızlı açılır, sona doğru yavaşlar. */
+export function halkaR(h: YayilanHalka): number { const u = Math.min(1, h.t / ATES_HALKASI.sure); return ATES_HALKASI.r0 + (h.rMax - ATES_HALKASI.r0) * (1 - (1 - u) * (1 - u)); }
+export const halkaBitti = (h: YayilanHalka) => h.t >= ATES_HALKASI.sure;
+/** Halkayı dt ilerletir; cephesinin bu adımda geçtiği (daha önce vurulmamış) hedeflerin kimliklerini döner. */
+export function halkaIlerle(h: YayilanHalka, dt: number, hedefler: { id: number; x: number; y: number; r: number }[]): number[] {
+  const r1 = halkaR(h); h.t += dt; const r2 = halkaR(h); const out: number[] = [];
+  for (const f of hedefler) {
+    if (h.vurdu.includes(f.id)) continue; const d = Math.hypot(f.x - h.x, f.y - h.y);
+    if (d + f.r >= r1 - 0.5 && d - f.r <= r2) { h.vurdu.push(f.id); out.push(f.id); }
+  }
+  return out;
+}
+/** Halka bitince geride kalan yanan çember: N parça. */
+export function halkaParcalari(h: YayilanHalka, N = 12): WSeg[] {
+  const segs: WSeg[] = [];
+  for (let i = 0; i < N; i++) { const a = i / N * Math.PI * 2, b = (i + 1) / N * Math.PI * 2; segs.push([h.x + Math.cos(a) * h.rMax, h.y + Math.sin(a) * h.rMax, h.x + Math.cos(b) * h.rMax, h.y + Math.sin(b) * h.rMax]); }
+  return segs;
+}

@@ -14,9 +14,16 @@ describe("büyü gelişimi", () => {
     expect(buyuGuc(s, "ates_topu")).toBeCloseTo(1.05); expect(buyuDolma(s, "ates_topu")).toBeCloseTo(0.95);
     expect(yetenekVar(s, "ates_topu", "cift")).toBe(true); expect(yetenekVar(s, "ates_topu", "iki_hedef")).toBe(false);
   });
-  it("temiz çizim çift puan; her büyünün üç yeteneği var", () => {
+  it("temiz çizim çift puan; her büyünün üç yeteneği var, ateş duvarının dört (Sv5 ateş halkası)", () => {
     const s = newGame(cfg, 1); buyuKaydet(s, "ates_topu", 0.9); expect(s.buyuPuan!.ates_topu).toBe(2);
-    for (const id of ["ates_topu", "sy_el_ates_duvar", "simsek_zinciri", "camur_tuzagi"]) expect(yetenekler(id)).toHaveLength(3);
+    for (const id of ["ates_topu", "simsek_zinciri", "camur_tuzagi"]) expect(yetenekler(id)).toHaveLength(3);
+    expect(yetenekler("sy_el_ates_duvar").map(y => y.id)).toEqual(["serbest", "halka", "kalici", "yayilan"]);
+  });
+  it("Sv5 yalnız beşinci yeteneği olan büyüde: ateş duvarı 140 puanda Sv5, ateş topu Sv4'te kalır", () => {
+    const s = newGame(cfg, 1); s.buyuPuan = { sy_el_ates_duvar: ESIK[4] - 1, ates_topu: 500 };
+    expect(buyuSv(s, "sy_el_ates_duvar")).toBe(4); expect(buyuSv(s, "ates_topu")).toBe(4);
+    expect(buyuKaydet(s, "sy_el_ates_duvar")).toBe(5); expect(yetenekVar(s, "sy_el_ates_duvar", "yayilan")).toBe(true);
+    expect(buyuKaydet(s, "ates_topu")).toBeUndefined(); expect(s.buyuKart).toEqual(["sy_el_ates_duvar:5"]);
   });
 });
 
@@ -43,7 +50,7 @@ describe("duvar çizimi ve zincir", () => {
   it("zincir seviyeyle uzar", () => { expect(zincirEk([])).toBe(0); expect(zincirEk(["zincir1"])).toBe(1); expect(zincirEk(["zincir1", "zincir2", "catal"])).toBe(4); });
 });
 
-import { createBattle, enemies, player } from "../src/engine/combat";
+import { createBattle, enemies, player, dist } from "../src/engine/combat";
 import { castSpell } from "../src/engine/magic";
 describe("altıgende ateş duvarı", () => {
   it("buz değil alev şeridi kurar", () => {
@@ -51,5 +58,45 @@ describe("altıgende ateş duvarı", () => {
     const b = createBattle(cfg, s, "mera", ["kurt"], 9); const e = enemies(b)[0]; const p = player(b); p.x = e.x; p.y = Math.min(b.h - 1, e.y + 2); b.weather = "acik";
     const log = castSpell(cfg, s, b, "sy_el_ates_duvar", e.x, Math.max(0, e.y + 1))!;
     expect(log).toContain("alev"); expect(log).not.toContain("buz"); expect(Object.keys(b.walls)).toHaveLength(0); expect(Object.keys(b.fire).length).toBeGreaterThan(0);
+  });
+});
+
+describe("ateş halkası (ateş duvarı Sv5): senin çevrende doğar, genişleyerek büyür", () => {
+  const daire = (cx: number, cy: number, r: number): [number, number][] => Array.from({ length: 17 }, (_, i) => [cx + Math.cos(i / 16 * Math.PI * 2) * r, cy + Math.sin(i / 16 * Math.PI * 2) * r]);
+  it("barikat: kapalı daire nerede çizilirse çizilsin halka kahramanın çevresinde açılır; cephe geçtiği kurdu yakar, sonunda yanan çember kalır", async () => {
+    const { createSiege, castWall, step, SIEGES, ARENA } = await import("../src/engine/siege");
+    const { discover } = await import("../src/engine/synthesis");
+    const { ATES_HALKASI, halkaR } = await import("../src/engine/spellfx");
+    const kur = (puan: number) => {
+      const s = newGame(cfg, 5); s.knownElements = ["el_ates"]; s.attrs.ates.level = 30; s.mana = 99; discover(s, "sy_el_ates_duvar"); s.buyuPuan = { sy_el_ates_duvar: puan };
+      const sg = createSiege(cfg, s, Object.values(SIEGES)[0], 3); sg.phase = "fight"; sg.mana = 99; sg.queue = []; sg.foes = []; return { s, sg };
+    };
+    const CX = ARENA.w / 2, CY = ARENA.h / 2;
+    const { s, sg } = kur(ESIK[4]);
+    expect(castWall(cfg, s, sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(CX + 20, CY - 30, 10)).ok).toBe(true);
+    expect(sg.halkalar).toHaveLength(1); expect(sg.halkalar![0].x).toBe(CX); expect(sg.halkalar![0].y).toBe(CY);
+    sg.foes.push({ id: 999, def: "kurt", x: CX + 15, y: CY, hp: 400, max: 400, speed: 0, dmg: [0, 0], atkCd: 99, slowT: 0, stunT: 0, burnT: 0, side: 0, r: 2.5 } as never);
+    const r0 = halkaR(sg.halkalar![0]);
+    step(cfg, s, sg, 0.1); expect(halkaR(sg.halkalar![0])).toBeGreaterThan(r0);              // büyüyor
+    for (let i = 0; i < 15; i++) step(cfg, s, sg, 0.1);
+    const kurt = sg.foes.find(f => f.id === 999)!; expect(kurt.hp).toBeLessThan(400); expect(kurt.burnT).toBeGreaterThan(0);
+    expect(sg.halkalar).toHaveLength(0);
+    const halka = sg.zones.filter(z => z.kind === "ates" && Math.abs(Math.hypot(z.x - CX, z.y - CY) - ATES_HALKASI.rAlan) < 1.5);
+    expect(halka.length).toBeGreaterThan(20);
+    // Sv4'te kapalı daire çizildiği yerde durağan halka olur (genişlemez)
+    const b = kur(ESIK[3]); expect(castWall(cfg, b.s, b.sg, "sy_el_ates_duvar", 0, 0, 0, 0, daire(CX + 20, CY - 30, 10)).ok).toBe(true);
+    expect(b.sg.halkalar ?? []).toHaveLength(0); expect(b.sg.zones.length).toBeGreaterThan(10);
+  });
+  it("altıgen savaş: halka halka dışa yanar, içindeki düşman yanar; hedef nerede olursa olsun merkez sensin", async () => {
+    const s = newGame(cfg, 2); s.knownElements.push("el_ates"); s.attrs.ates.level = 12; s.mana = 40; s.spellbook = ["sy_el_ates_duvar"]; s.buyuPuan = { sy_el_ates_duvar: ESIK[4] };
+    const b = createBattle(cfg, s, "mera", ["kurt"], 9); const e = enemies(b)[0]; const p = player(b); b.weather = "acik";
+    for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) b.tiles[y][x] = "cayir";
+    p.x = 4; p.y = 4; e.x = 6; e.y = 4; const hp0 = e.hp; b.events = [];
+    const log = castSpell(cfg, s, b, "sy_el_ates_duvar", 6, 4)!;
+    expect(log).toContain("halka");
+    const evs = b.events.filter(v => v.k === "halka") as { k: "halka"; hexes: [number, number][] }[];
+    expect(evs).toHaveLength(3); expect(evs[0].hexes.length).toBeLessThan(evs[2].hexes.length);   // her halka bir öncekinden geniş
+    expect(evs[0].hexes.every(([x, y]) => dist(x, y, 4, 4) === 1)).toBe(true);
+    expect(b.fire["4,4"]).toBeUndefined(); expect(e.hp).toBeLessThan(hp0);
   });
 });

@@ -283,3 +283,19 @@ test("oklar kulenin malı: çantadaki ok harcanmaz; stok bitince yay susar, köy
   expect(n2.oklar).toBeGreaterThan(okStok(0)); expect(n2.okYardim[0]).toBeGreaterThan(az); expect(n2.okYardim[1]).toBeGreaterThan(cok);
   expect(okStok(99)).toBeLessThanOrEqual(okStok(98) + 1e-9);   // tavanı var
 });
+
+test("ateş halkası (ateş duvarı Sv5): kapalı daire kulenin çevresinde genişleyen halka açar; geçtiği kurdu tutuşturur, sonunda yanan çember kalır", async () => {
+  const { useWall, addNobetSpell, TOWER, stepNobet } = await import("../src/engine/nobet");
+  const { discover } = await import("../src/engine/synthesis");
+  const { ATES_HALKASI } = await import("../src/engine/spellfx");
+  const { s, n } = withFire(); s.buyuPuan = { sy_el_ates_duvar: 140 };
+  discover(s, "sy_el_ates_duvar"); addNobetSpell(cfg, s, n, "sy_el_ates_duvar"); n.spells.sy_el_ates_duvar.cd = 0;
+  n.foes = []; const w = wolf(n, TOWER.x + 16, TOWER.y);
+  const daire = Array.from({ length: 17 }, (_, i) => [TOWER.x - 25 + Math.cos(i / 16 * Math.PI * 2) * 10, TOWER.y + 25 + Math.sin(i / 16 * Math.PI * 2) * 10] as [number, number]);
+  expect(useWall(n, "sy_el_ates_duvar", 0, 0, 0, 0, daire).ok).toBe(true);
+  expect(n.halkalar).toHaveLength(1); expect(n.halkalar![0].x).toBe(TOWER.x);
+  for (let i = 0; i < 30; i++) stepNobet(s, n, 0.05);
+  expect(w.hp).toBeLessThan(200); expect(w.burn).toBeGreaterThan(0);
+  expect(n.halkalar).toHaveLength(0);
+  expect(n.lines.filter(l => l.kind === "ates" && Math.abs(Math.hypot(l.x1 - TOWER.x, l.y1 - TOWER.y) - ATES_HALKASI.rAlan) < 0.5).length).toBe(12);
+});

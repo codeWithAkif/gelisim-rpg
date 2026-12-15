@@ -44,6 +44,7 @@ export type BattleEvent =
   | { k: "attack"; uid: string; target: string; hit: boolean; crit: boolean; dmg: number; power?: boolean; ambush?: boolean }
   | { k: "cast"; spell: string; from: XY; to: XY; fizzle: boolean; hits: { uid: string; dmg: number }[] }
   | { k: "ignite"; at: XY }
+  | { k: "halka"; at: XY; hexes: XY[] }   // ateş halkası (ateş duvarı Sv5): bir halka birden tutuşur, sonraki bir dışında
   | { k: "bag"; at: XY; etki: "don" | "tutus" | "kurur" | "yut" }
   | { k: "cekis"; yol: XY[]; yon: "ice" | "disari" }   // bağlı büyünün gücü zincirden akar (ui/bag-ciz.ts cekisCiz)
   | { k: "burn"; uid: string; dmg: number; kan?: boolean }

@@ -3,6 +3,7 @@ import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame, type GameState } from "../src/engine/state";
 import { createSiege, placeBarricade, startWave, step, shoot, cast, siegeSpells, restBetween, finishSiege, SIEGES, ARENA, placePet, escalate, guardOf, MAX_ESCALATION, KURT_ISIRIK, PLAYER_R, type Siege } from "../src/engine/siege";
+import { kilitliBuyular } from "../src/engine/magic";
 
 const CX = ARENA.w / 2, CY = ARENA.h / 2;
 /** Basit oyuncu: en yakın düşmana ok atar, büyü hazırsa kalabalığa atar. */
@@ -150,4 +151,14 @@ test("kurt: yanına yapışınca ısırır, sürü birlikteyken daha çok tuttur
   const tek = yapisik(1), uc = yapisik(3);
   expect(tek.tutan).toBeGreaterThan(tek.isirik * 0.3);                 // tek kurt da gerçekten ısırıyor
   expect(uc.tutan / uc.isirik).toBeGreaterThan(tek.tutan / tek.isirik); // sürü bonusu
+});
+
+test("bilip yapamadığın büyü dizinin sonunda durur; yapabildiklerin önde", () => {
+  const s = newGame(cfg, 2); s.knownElements = ["el_ates", "el_su", "el_toprak"]; s.attrs.ates.level = 8;
+  const sg = createSiege(cfg, s, SIEGES.agil, 4); startWave(sg);
+  const sp = siegeSpells(cfg, s, sg);
+  const ilkKilitli = sp.findIndex(x => x.kilitli);
+  expect(ilkKilitli).toBeGreaterThan(0);                       // önde yapılabilir olan var, arkada kilitli
+  expect(sp.slice(ilkKilitli).every(x => x.kilitli)).toBe(true);
+  expect(kilitliBuyular(cfg, s).map(k => k.id).sort()).toEqual(sp.filter(x => x.kilitli).map(x => x.id).sort());
 });

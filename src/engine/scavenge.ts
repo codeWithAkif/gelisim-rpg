@@ -22,7 +22,7 @@ import { ENEMIES } from "../content/world";
 import { addItem, removeItem, capacity } from "./inventory";
 import { weaponSet, hasBow, totalArmor, slotsFor, gearOf } from "./gear";
 import { spellOptions, SPELL_FX } from "./magic";
-import { boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, KALICI_CARPAN, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, type BoltStyle, type BuyuTuru } from "./spellfx";
+import { halkaIlerle, halkaBitti, halkaR, ATES_HALKASI, type YayilanHalka, boltStyle, combo, wets, bounces, BOUNCE_MUL, BOUNCE_RANGE, WET_SECS, ECHO_MUL, ECHO_DELAY, PATLAMA_R, KALICI_CARPAN, WALL_BOUNCE_MUL, MAX_WALL_BOUNCES, ROOM_CEIL, ITME, KAYA_SERSEM, PERDE, TUR_HASAR, type BoltStyle, type BuyuTuru } from "./spellfx";
 import { trapsOwned, trapEffect } from "./engineering";
 import { STRUCTURES } from "../content/engineering";
 import { petMul } from "./pet";
@@ -312,6 +312,7 @@ export interface Scav {
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
+  halkalar?: (YayilanHalka & { floor: number; dmg: number; kt: number })[];   // ateş halkası (ateş duvarı Sv5): iki yana açılan alev cephesi; y kullanılmaz
   durum?: GameState;                               // oyun durumu: bağın iz yazması için (kaydedilmez)
   zk?: number;                                     // eğri zorluk çarpanı (curve.ts zorlukOlcek)
   borcK?: boolean;                                 // denge borcu kademe 2+: baskına bir kurt daha
@@ -670,6 +671,11 @@ function launchSpell(n: Scav, q: { dir: 1 | -1; floor: number; slope?: number; s
 }
 /** Duvar büyüsü: oyuncunun önüne (WALL_GAP uzakta) uzun bir şerit. Ateş duvarı yanan şerittir (içindekini tutuşturur, kurtlar girmez, yağı tutuşturur); buz ve öteki duvarlar kurtları durduran engeldir. Kapalı kapıya ya da kilide çarpmaz, önünde biter. */
 function placeWall(n: Scav, dir: 1 | -1, sp: SpellSlot, yanki = false) {
+  // ateş halkası (Sv5): harabede çizim yok; halka senin çevrende doğar, iki yana genişler (kural engine/spellfx.ts)
+  if (sp.kind === "ates" && sp.yet?.includes("yayilan")) {
+    (n.halkalar ??= []).push({ x: n.px, y: 0, t: 0, rMax: WALL_GAP + wallLength(sp.wall ?? 3), vurdu: [], floor: n.floor, dmg: n.dmg * sp.mul * 0.5 * spellMul(n) * ATES_HALKASI.hasar * 2, kt: sp.yet.includes("kalici") ? KALICI_CARPAN : 1 });
+    n.fx.push({ k: "combo", tag: _t("Ateş halkası"), x: n.px, floor: n.floor }); return;
+  }
   // halka (Sv3): harabede çizim yok; duvar iki yanına birden kurulur
   if (!yanki && sp.yet?.includes("halka")) placeWall(n, dir === 1 ? -1 : 1, sp, true);
   const len = wallLength(sp.wall ?? 3); const [lo, hi] = freeRange(n, n.floor); const wall = wallBetween(n, n.floor, n.px, n.px + dir * (WALL_GAP + len));
@@ -941,6 +947,18 @@ export function stepScav(n: Scav, dt: number) {
   n.time += dt; if ((n.yuksek ?? 0) > 0) n.yuksek = Math.max(0, n.yuksek! - dt); n.atkFx = Math.max(0, n.atkFx - dt); n.castT = Math.max(0, n.castT - dt); n.foundT = Math.max(0, n.foundT - dt);
   // baskın sayacı yalnız bekçiler fark edince işler; baskından sonra 10 sn durur
   if (n.alerted) { if (n.raidHold > 0) n.raidHold = Math.max(0, n.raidHold - dt); else { n.raidT -= dt; if (n.raidT <= 0) spawnRaid(n); } }
+  if (n.halkalar?.length) {
+    for (const h of n.halkalar) {
+      const hedef = n.foes.filter(f => f.floor === h.floor && f.climbT <= 0 && f.hp > 0 && wallBetween(n, h.floor, h.x, f.x) === undefined).map(f => ({ id: f.id, x: f.x, y: 0, r: 2 }));
+      for (const id of halkaIlerle(h, dt, hedef)) { const f = n.foes.find(q => q.id === id); if (f) strike(n, f, "ates", h.dmg); }
+      if (halkaBitti(h)) {   // en dışta iki yanda yanan birer şerit kalır (kapalı kapının ötesine geçmez)
+        const [lo, hi] = freeRange(n, h.floor);
+        for (const d of [-1, 1]) { const w = wallBetween(n, h.floor, h.x, h.x + d * h.rMax); const x = Math.max(lo + 3, Math.min(hi - 3, w !== undefined ? w - d * 3 : h.x + d * halkaR(h)));
+          n.zones.push({ id: n.zid++, kind: "ates", x, floor: h.floor, r: 3, t: WALL_FIRE_SECS * h.kt, pow: 1 }); igniteZones(n, x, h.floor, 3); }
+      }
+    }
+    n.halkalar = n.halkalar.filter(h => !halkaBitti(h));
+  }
   for (const q of [...n.spellQ]) { q.t -= dt; if (q.t <= 0) { n.spellQ = n.spellQ.filter(x => x !== q); launchSpell(n, q); } }
   if (n.spell) n.spell.cd = Math.max(0, n.spell.cd - dt);
   if (n.spell2) n.spell2.cd = Math.max(0, n.spell2.cd - dt);

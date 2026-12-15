@@ -15,7 +15,7 @@ import { RELIC_SPELLS } from "../content/spells";
 import { synthSpells, type Fx } from "../content/synthesis";
 import { hasRelic } from "./relics";
 import { YAVRU_ID, YUKSEL, yavruPlan, yavruSeviye, yavruGuc, type Parca } from "./onuncu";
-import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN, TUR_HASAR, ITME_HEX } from "./spellfx";
+import { combo, wets, bounces, fxKind, BOUNCE_MUL, BOUNCE_HEX, ECHO_MUL, KALICI_CARPAN, ATES_HALKASI, HALKA_HEX, TUR_HASAR, ITME_HEX } from "./spellfx";
 import { yor } from "./yemek";
 
 /** Büyülerin fiziksel sonuçları (config'deki "Fiziksel etki" metninin oyun karşılığı). */
@@ -203,7 +203,21 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       const yet = acikYetenek(s, spellId); const kac = yet.includes("halka") ? 7 : yet.includes("serbest") ? 5 : 3;
       const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, kac);
       const els = baseElements(cfg, spellId); const alev = els.includes("el_ates") || !!fx.ignite;
-      if (alev) {   // ateş duvarı: buz değil, yanan bir sıra; hayvanlar girmez, geçen yanar
+      if (alev && yet.includes("yayilan") && b.weather !== "yagmur") {
+        // ateş halkası (Sv5, kural engine/spellfx.ts): senin çevrende doğar, halka halka dışa büyür; geçtiği düşmanı yakar
+        const me = player(b); const sure = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1));
+        for (let d = 1; d <= HALKA_HEX; d++) {
+          const hexes: XY[] = [];
+          for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (dist(x, y, me.x, me.y) === d && !TERRAIN[b.tiles[y][x]].blocks) { hexes.push([x, y]); b.fire[x + "," + y] = sure; }
+          b.events.push({ k: "halka", at: [me.x, me.y], hexes });
+          for (const e of enemies(b)) if (e.hp > 0 && dist(e.x, e.y, me.x, me.y) === d) {
+            const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * ATES_HALKASI.hasar); e.hp = Math.max(0, e.hp - dm); hits.push({ uid: e.uid, dmg: dm });
+            parts.push(_t`Halka ${e.name}'i yaktı: ${dm}.`); if (ENEMIES[e.def!]?.species === "hayvan") e.scared = true;
+            const m = moraleCheck(b, e); if (m) parts.push(m.trim());
+          }
+        }
+        parts.push(_t("Çevrende bir ateş halkası açıldı."));
+      } else if (alev) {   // ateş duvarı: buz değil, yanan bir sıra; hayvanlar girmez, geçen yanar
         if (b.weather === "yagmur") parts.push(_t("Yağmur alevi bastırıyor."));
         else { spots.forEach(([x, y]) => { b.fire[x + "," + y] = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1)); b.events.push({ k: "ignite", at: [x, y] }); }); parts.push(_t("Önünde bir sıra alev yandı.")); }
       } else {
@@ -273,6 +287,8 @@ export function failedCast(s: GameState, b: Battle, reason: string): string {
 export function kilitliBuyular(cfg: Config, s: GameState): { id: string; name: string; reason: string }[] {
   return spellOptions(cfg, { ...s, mana: 999 } as GameState).filter(o => !o.ok && o.known && o.reason).map(o => ({ id: o.spell.id, name: o.spell.name, reason: o.reason! }));
 }
+/** Büyü dizisi: yapabildiklerin önce, bilip yapamadıkların (ustalık yetmiyor) sonda; kendi aralarında sıra korunur. Dört sahnede aynı. */
+export function yapilabilirOnce<T>(l: T[], kilitli: (x: T) => boolean): T[] { return [...l.filter(x => !kilitli(x)), ...l.filter(kilitli)]; }
 export const kilitliHtml = (cfg: Config, s: GameState, esc: (t: string) => string): string => {
   const k = kilitliBuyular(cfg, s); return k.length ? _t`<p class="tiny red" style="margin:4px 0 0"><b>Henüz kullanamazsın:</b> ${k.map(x => `${esc(x.name)} (${esc(x.reason)})`).join(", ")}. Çalışarak ustalığını artır.</p>` : "";
 };

@@ -8,7 +8,7 @@ import type { Config } from "./config";
 import type { GameState } from "./state";
 import { addItem, itemInfo } from "./inventory";
 import { spellOptions } from "./magic";
-import { buyuPuan, svOf, ESIK, SV_MAX, yetenekler } from "./buyugelisim";
+import { buyuPuan, svBuyu, svMax, ESIK, yetenekler } from "./buyugelisim";
 
 export type YanOyun = "gece" | "kart" | "kervan" | "derin";
 export interface YanKayit { gun: number; bugun: number; sayi: number }
@@ -73,11 +73,12 @@ export function buyukSecenekler(cfg: Config, s: GameState): BuyukSecenek[] {
   if (!s.equipped.bow && !sahip(s, ODUL_YAY)) out.push({ id: "yay", tur: "yay", ad: itemInfo(cfg, ODUL_YAY).name, not: _t`${ODUL_OK} okla`, esya: ODUL_YAY });
   else out.push({ id: "ok", tur: "ok", ad: _t`${ODUL_OK} ok`, not: _t("Sadağa"), esya: "ok" });
   // büyü: bir üst seviyeye en yakın olan (Sv4 gizli yetenek)
-  const buyuler = spellOptions(cfg, s).map(o => o.spell).filter(sp => svOf(buyuPuan(s, sp.id)) < SV_MAX)
-    .sort((a, b) => (buyuPuan(s, b.id) - ESIK[svOf(buyuPuan(s, b.id)) - 1]) - (buyuPuan(s, a.id) - ESIK[svOf(buyuPuan(s, a.id)) - 1]) || svOf(buyuPuan(s, b.id)) - svOf(buyuPuan(s, a.id)));
+  const sv0 = (id: string) => svBuyu(id, buyuPuan(s, id));
+  const buyuler = spellOptions(cfg, s).map(o => o.spell).filter(sp => sv0(sp.id) < svMax(sp.id))
+    .sort((a, b) => (buyuPuan(s, b.id) - ESIK[sv0(b.id) - 1]) - (buyuPuan(s, a.id) - ESIK[sv0(a.id) - 1]) || sv0(b.id) - sv0(a.id));
   const b = buyuler[0];
-  if (b) { const sv = svOf(buyuPuan(s, b.id)) + 1; const y = yetenekler(b.id)[sv - 2];
-    out.push({ id: "buyu:" + b.id, tur: "buyu", ad: _t`${b.name}: Sv${sv}`, not: sv === SV_MAX ? _t`gizli dördüncü seviye: ${y?.ad ?? ""}` : _t`yeni yetenek: ${y?.ad ?? ""}`, buyu: b.id, sv }); }
+  if (b) { const sv = sv0(b.id) + 1; const y = yetenekler(b.id)[sv - 2];
+    out.push({ id: "buyu:" + b.id, tur: "buyu", ad: _t`${b.name}: Sv${sv}`, not: sv === 4 ? _t`gizli dördüncü seviye: ${y?.ad ?? ""}` : sv === 5 ? _t`beşinci seviye: ${y?.ad ?? ""}` : _t`yeni yetenek: ${y?.ad ?? ""}`, buyu: b.id, sv }); }
   if (out.length < 3) out.push({ id: "bakir", tur: "bakir", ad: _t`${ODUL_BAKIR} bakır ve yara merhemi`, not: _t("Kesene") });
   return out.slice(0, 3);
 }
