@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisBuyulari, kacisKaydet, kacisPuan, kovaHiz, kervanHiz, KBOY, KHIZ, HAYDUT_X, HASAR, OK_SURE, TAKIP_ILK, ENGEL, type Kacis } from "../src/engine/kervan-kacis";
+import { kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisBuyulari, kacisKaydet, kacisOdulu, kacisPuan, kovaHiz, kervanHiz, KBOY, KHIZ, HAYDUT_X, HASAR, OK_SURE, TAKIP_ILK, ENGEL, type Kacis } from "../src/engine/kervan-kacis";
 import { Rng } from "../src/engine/rng";
 import { newGame } from "../src/engine/state";
 import { config as cfg } from "../src/engine/config";
@@ -55,8 +55,9 @@ describe("Kervan kaçışı (yan oyun)", () => {
     const rng = new Rng(5), k = kacisBaslat([]); bos(k); k.takip = 40; k.t = -1e4; k.hizT = 1e9;   // kovalayan geride kalır, oklar savrulur
     for (let i = 0; i < 4000 && k.faz === "oyun"; i++) kacisAdim(k, 0.05, rng);
     expect(k.faz).toBe("vardi"); expect(k.x).toBe(KBOY);
-    const s = newGame(cfg, 1); const a = kacisKaydet(s, k); expect(a.rekor).toBe(true); expect(s.kacis).toEqual({ enIyi: kacisPuan(k), vardi: 1, kosu: 1 });
-    expect(kacisKaydet(s, kacisBaslat([])).rekor).toBe(false); expect(s.kacis!.kosu).toBe(2);
+    const s = newGame(cfg, 1); const para = s.money; const a = kacisKaydet(cfg, s, k); expect(a.rekor).toBe(true); expect(s.kacis).toEqual({ enIyi: kacisPuan(k), vardi: 1, kosu: 1 });
+    expect(a.sayildi).toBe(true); expect(s.money).toBe(para + kacisOdulu(k)); expect(kacisOdulu(k)).toBeLessThanOrEqual(6);
+    const b = kacisKaydet(cfg, s, kacisBaslat([])); expect(b.rekor).toBe(false); expect(b.sayildi).toBe(false); expect(s.kacis!.kosu).toBe(2);
     expect(TAKIP_ILK).toBeGreaterThan(0);
   });
   it("denge (bot): iyi oyuncu çoğunlukla varır, zayıf çoğunlukla varamaz", () => {

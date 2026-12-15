@@ -19,7 +19,8 @@ import { BOYALI, boyaEkle, boyaCiz, ucusEkle, ucusCiz, type Boya, type Ucus } fr
 import { drawFlames, drawEmbers, type Ember } from "./fire-fx";
 import { artUrl } from "./art";
 import { esc } from "./sketch";
-import { itemInfo } from "../engine/inventory";
+import { verilenHtml, buyukHtml, buyukBagla, esyaYazi } from "./yan-odul-view";
+import { BUYUK_HER } from "../engine/yan-odul";
 import { kazikCiz } from "./kazik-ciz";
 import { sfx, buzz, buyuSesi, kalp, howl, sceneAmbience } from "./feel";
 import { GECE_GORSEL } from "../content/gece-gorsel";
@@ -39,18 +40,17 @@ export function openGece(cfg: Config, s: GameState, persist: () => void, kapat: 
   document.body.appendChild(el);
   let son: { sonuc: GeceSonuc; kosu: GeceKosu } | null = null;
   const rekor = () => { const g = s.gece; return g?.kosu ? _t`<p class="hand blue" style="text-align:center;margin:0">En iyi: ${g.enIyi} puan · en uzun ${sure(g.enSure ?? 0)} · ${g.kosu} gece</p>` : ""; };
-  const esyaYaz = (e: Record<string, number>) => Object.entries(e).map(([id, n]) => `${esc(itemInfo(cfg, id).name)}${n > 1 ? ` ×${n}` : ""}`).join(", ");
-  /** Ödül tablosu: her gecenin ana oyundaki karşılığı; bugün ödüllenmiş geceler işaretli. */
+  /** Ödül tablosu: her gecenin ana oyundaki karşılığı; bugün ödüllenmiş geceler işaretli. Büyük ödül eşikleri altta. */
   const odulTablo = () => {
-    const bugun = s.gece?.odulGun === s.day ? s.gece.odulGece ?? 0 : 0;
-    return `<div class="card tiny gece-odul"><div><b>${_t("Şafağına vardığın her gece:")}</b>${GECE_ODUL.map((o, i) => `<br><span class="${i < bugun ? "muted" : ""}">${i < bugun ? "✓ " : ""}${_t`${i + 1}. gece`}${i === GECE_ODUL.length - 1 ? "+" : ""}: ${_t`${o.bakir} bakır`}, ${esyaYaz(o.esya)}</span>`).join("")}
-      <br><span class="muted">${bugun ? _t`Bugün ${bugun} gecenin ödülünü aldın; daha çok gece atlatırsan fazlası gelir. Ertesi gün yeniden.` : _t("Ödül her oyun gününde bir kez verilir.")}</span></div></div>`;
+    const bugun = s.gece?.odulGun === s.day ? s.gece.odulGece ?? 0 : 0; const by = s.gece?.buyukGece ?? 0;
+    return `<div class="card tiny gece-odul"><div><b>${_t("Şafağına vardığın her gece:")}</b>${GECE_ODUL.map((o, i) => `<br><span class="${i < bugun ? "muted" : ""}">${i < bugun ? "✓ " : ""}${_t`${i + 1}. gece`}${i === GECE_ODUL.length - 1 ? "+" : ""}: ${[_t`${o.bakir} bakır`, esyaYazi(cfg, o.esya ?? {})].filter(Boolean).join(", ")}</span>`).join("")}
+      <br><span class="muted">${bugun ? _t`Bugün ${bugun} gecenin ödülünü aldın; daha çok gece atlatırsan fazlası gelir. Ertesi gün yeniden.` : _t("Ödül her oyun gününde bir kez verilir.")}</span>
+      <br><b>${_t`${by + BUYUK_HER}. gecenin sabahını görürsen büyük ödül`}</b> ${_t("(silah, yay ya da büyünün bir üst seviyesi)")}</div></div>`;
   };
   const odulYaz = (o: GeceOdul) => {
     if (!o.geceler) return `<p class="intro-text muted" style="text-align:center">${_t("İlk şafağı göremedin; ödül yok.")}</p>`;
-    if (!o.bakir) return `<p class="intro-text muted" style="text-align:center">${_t`${o.geceler} gece atlattın; bugünün ödülünü zaten aldın.`}</p>`;
-    const bir = Object.keys(o.birakilan).length ? _t`<br><span class="red">Çantana sığmadı: ${esyaYaz(o.birakilan)}</span>` : "";
-    return `<div class="card gece-odul"><div>${_t`<b>${o.geceler} gece atlattın.</b> Ana oyuna götürdüğün: ${o.bakir} bakır`}${Object.keys(o.esya).length ? ", " + esyaYaz(o.esya) : ""}${bir}</div></div>`;
+    if (!o.bakir && !Object.keys(o.esya).length) return `<p class="intro-text muted" style="text-align:center">${_t`${o.geceler} gece atlattın; bugünün ödülünü zaten aldın.`}</p>`;
+    return verilenHtml(cfg, o);
   };
   const render = () => {
     if (!son) el.innerHTML = _t`<div class="intro-page">
@@ -59,6 +59,7 @@ export function openGece(cfg: Config, s: GameState, persist: () => void, kapat: 
       <p class="intro-text">Yolda kule, kazıklı barikat, sıkışmış yolcular, rün taşları bulursun. Rün taşı bir yuva açar: rün çiz, büyü yuvaya oturur; yuvaya dokun, haritada hedefe dokun. Düşenlerin korunu topla; kor dolunca üç güçlenmeden birini seç.</p>
       <p class="intro-text muted tiny">Gecede ne olursa olsun ana kaydın değişmez; yalnız şafağına vardığın her gece için ana oyuna ödül getirirsin.</p>
       ${odulTablo()}
+      ${buyukHtml(cfg, s)}
       ${rekor()}
       <div class="intro-foot"><button class="btn" data-g="geri">Geri</button>${s.gece?.kosu ? _t`<button class="btn small" data-g="sil">Rekoru sil</button>` : ""}<button class="btn primary" data-g="basla">Ateşi yak</button></div></div>`;
     else { const r = son.sonuc; el.innerHTML = _t`<div class="intro-page">
@@ -67,9 +68,11 @@ export function openGece(cfg: Config, s: GameState, persist: () => void, kapat: 
       <p class="hand ${r.rekor ? "green" : ""}" style="text-align:center;font-size:1.6em;margin:0">${r.puan} puan${r.rekor ? _t(" · yeni rekor!") : ""}</p>
       ${Object.keys(son.kosu.perk).length ? `<p class="tiny muted" style="text-align:center">${Object.entries(son.kosu.perk).map(([id, n]) => esc(gecePerk(id)?.ad ?? id) + (n > 1 ? ` ${n}` : "")).join(" · ")}</p>` : ""}
       ${odulYaz(r.odul)}
+      ${buyukHtml(cfg, s)}
       ${rekor()}
       <div class="intro-foot"><button class="btn" data-g="geri">Menüye dön</button><button class="btn primary" data-g="basla">Bir gece daha</button></div></div>`; }
   };
+  buyukBagla(el, cfg, s, persist, () => render());
   el.addEventListener("click", e => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button"); if (!b) return;
     if (b.dataset.g === "geri") { el.remove(); sfx("page"); kapat(); return; }

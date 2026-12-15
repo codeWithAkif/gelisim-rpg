@@ -8,6 +8,8 @@ import type { GameState } from "../engine/state";
 import { type Mac, type KartDef, type Hedef, type Birim, type Olay, macBaslat, kartOyna, saldir, turBitir, yzAdim, oynanabilir, hedefIster, buyuHedefleri, saldirabilir, saldiriHedefleri, NEFES_MAX } from "../engine/kart";
 import { oyuncuDestesi, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, type Rakip } from "../engine/kart-deste";
 import { artUrl, itemPic } from "./art";
+import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
+import { GUNLUK, buyugeKalan } from "../engine/yan-odul";
 import { esc } from "./sketch";
 import { sfx, buzz, type Sfx } from "./feel";
 import { MERMI, MERMI_SN, VURUS_SN, mermiCiz, vurusCiz, simsekCiz, sifaCiz, zirhCiz, sayiCiz, fxIkon, type Nokta } from "./kart-fx";
@@ -52,7 +54,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
   const el = document.createElement("div"); el.className = "olcer kartd"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kart düellosu"));
   document.body.appendChild(el);
   let secRakip = RAKIPLER.filter(r => rakipAcik(s, r.id)).at(-1)!.id;
-  let son: { kazandi: boolean; r: Rakip } | null = null;
+  let son: { kazandi: boolean; r: Rakip; odul: ReturnType<typeof kartKaydet> } | null = null;
 
   const giris = () => {
     const k = kartKayit(s); const deste = oyuncuDestesi(cfg, s);
@@ -61,7 +63,9 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
     el.innerHTML = _t`<div class="olcer-inner">
       <p class="hand muted" style="margin:0">Kart düellosu</p>
       <h2 style="margin:0">${son ? (son.kazandi ? _t`${son.r.ad} yenildi` : _t`${son.r.ad} kazandı`) : _t("Masaya otur")}</h2>
-      ${son ? (son.kazandi ? _t`<p class="hand green" style="margin:0">Galibiyet deftere yazıldı.</p>` : _t`<p class="hand red" style="margin:0">Desteni güçlendir: büyü ustalığın, silahın, adamların ve evcilin kartlarını büyütür.</p>`) : ""}
+      ${son ? (son.kazandi ? (son.odul.sayildi ? verilenHtml(cfg, son.odul.verilen) : `<p class="tiny muted" style="margin:0">${_t`Bugünlük kart ödülü bitti (günde ${GUNLUK.kart} galibiyet); ertesi gün yeniden.`}</p>`) : _t`<p class="hand red" style="margin:0">Desteni güçlendir: büyü ustalığın, silahın, adamların ve evcilin kartlarını büyütür.</p>`) : ""}
+      ${buyukHtml(cfg, s)}
+      <p class="tiny muted" style="margin:0">${_t`Her galibiyet ana oyuna biraz bakır getirir; ${buyugeKalan(s, "kart")} galibiyet sonra büyük ödül.`}</p>
       <div class="card tiny"><div><b>Nasıl:</b> Her tur bir nefes fazla (en çok ${NEFES_MAX}); kartın sol üstündeki sayı ağırlığıdır, o kadar nefes ister. Dostlar masaya iner, bir tur sonra saldırır. Kartına dokun, sonra hedefine. Koruyucu önce vurulmalı. Karşı kahramanın canı biterse kazanırsın.</div></div>
       <h3 style="margin:4px 0 0">Rakip</h3>
       <div class="kt-rakipler">${RAKIPLER.map(r => { const acik = rakipAcik(s, r.id), g = k.galip[r.id] ?? 0;
@@ -73,6 +77,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
       <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">${son ? _t("Yeniden otur") : _t("Kartları dağıt")}</button></div></div>`;
     el.scrollTop = 0;
   };
+  buyukBagla(el, cfg, s, persist, () => giris());
   el.addEventListener("click", e => {
     const t = e.target as HTMLElement;
     const r = t.closest<HTMLElement>("[data-r]")?.dataset.r; if (r) { secRakip = r; sfx("tap"); giris(); return; }
@@ -187,9 +192,9 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
     }
     async function bitir() {
       bitti = true; const kazandi = m.kazanan === 0;
-      kartKaydet(s, r.id, kazandi); persist(); sfx(kazandi ? "win" : "lose"); buzz(kazandi ? "long" : "heavy");
+      const odul = kartKaydet(cfg, s, r.id, kazandi); persist(); sfx(kazandi ? "win" : "lose"); buzz(kazandi ? "long" : "heavy");
       ipucu = kazandi ? _t("Kazandın!") : _t("Kaybettin."); ciz(); await bekle(1300);
-      kapan(); son = { kazandi, r }; el.style.display = ""; giris();
+      kapan(); son = { kazandi, r, odul }; el.style.display = ""; giris();
     }
     const kapan = () => { cancelAnimationFrame(dongu); removeEventListener("resize", boyut); ek.remove(); tuval.remove(); };
     async function rakipTuru() {

@@ -17,18 +17,21 @@ describe("Sonsuz gece", () => {
     const r = geceBaslat(cfg, s, 11); r.s.attrs.kilic.level += 50; r.s.knownElements.push("el_su"); kos(r, 20);
     expect(JSON.stringify(s)).toBe(once);
     const son = geceBitir(s, r); expect(son.puan).toBe(Math.floor(r.t) + r.oldurme * 5);
-    expect(s.gece).toEqual({ enIyi: son.puan, enSure: son.sure, kosu: 1 });
+    expect(s.gece).toMatchObject({ enIyi: son.puan, enSure: son.sure, kosu: 1 });
     expect(son.rekor).toBe(son.puan > 0); expect(son.odul.geceler).toBe(0); expect(s.money).toBe(JSON.parse(once).money);
   });
   it("şafağına varılan her gece ana oyuna ödül; aynı gün yalnız fazlası; rekoru silmek ödülü yenilemez", () => {
     const s = newGame(cfg, 7); const para = s.money, ok = s.inventory.ok ?? 0;
     expect(atlatilanGece(GECE_SN - 1)).toBe(0); expect(atlatilanGece(GECE_SN + 1)).toBe(1); expect(atlatilanGece(2 * (GECE_SN + GUNDUZ_SN) + GECE_SN + 1)).toBe(3);
-    const a = geceOdulVer(cfg, s, 2); expect(a.bakir).toBe(GECE_ODUL[0].bakir + GECE_ODUL[1].bakir); expect(s.money).toBe(para + a.bakir); expect(s.inventory.ok).toBe(ok + 4);
+    const a = geceOdulVer(cfg, s, 2); expect(a.bakir).toBe(GECE_ODUL[0].bakir + GECE_ODUL[1].bakir); expect(s.money).toBe(para + a.bakir); expect(s.inventory.ok).toBe(ok + 2); expect(a.buyuk).toBe(0);
     const b = geceOdulVer(cfg, s, 2); expect(b.bakir).toBe(0); expect(b.gunluk).toBe(true);
     const c = geceOdulVer(cfg, s, 3); expect(c.bakir).toBe(GECE_ODUL[2].bakir);
     expect(geceOdulu(9)).toBe(GECE_ODUL.at(-1));
     s.gece!.enIyi = 500; s.gece!.kosu = 4; geceRekorSil(s); expect(s.gece!.enIyi).toBe(0); expect(geceOdulVer(cfg, s, 3).bakir).toBe(0);
     s.day++; expect(geceOdulVer(cfg, s, 1).bakir).toBe(GECE_ODUL[0].bakir);   // ertesi gün yeniden
+    expect(geceOdulVer(cfg, s, 6).buyuk).toBe(1); expect(s.buyukBekleyen).toBe(1); expect(geceOdulVer(cfg, s, 7).buyuk).toBe(0);   // 5. gece eşiği bir kez
+    s.day++; expect(geceOdulVer(cfg, s, 11).buyuk).toBe(1);   // 10. gece eşiği
+    for (const o of GECE_ODUL) expect(o.bakir).toBeLessThanOrEqual(3);   // küçük ödül az kalsın
   });
   it("hiç element bilmeyen ateşi bilir", () => {
     const s = newGame(cfg, 3); s.knownElements = [];

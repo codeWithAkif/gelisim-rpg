@@ -10,6 +10,7 @@ import { itemInfo } from "./inventory";
 import { est } from "./estate";
 import { heroDef } from "../content/estate";
 import { _t } from "../i18n";
+import { basariSay, odulVer, type Verilen } from "./yan-odul";
 import type { KartDef, Ozellik, Fx, Etki } from "./kart";
 
 export const DESTE = 20;
@@ -154,6 +155,18 @@ export interface Rakip { id: string; ad: string; resim: string; can: number; aci
 const kat = (...x: [KartDef, number][]) => x.flatMap(([k, n]) => Array(n).fill(k) as KartDef[]);
 
 export const RAKIPLER: Rakip[] = [
+  { id: "tilki", ad: _t("Kümes tilkileri"), resim: "dusman_kurt", can: 14, aciklama: _t("Küçük ve korkak; yeni başlayan için."),
+    deste: () => kat(
+      [dost("tilki_yavrusu", _t("Tilki yavrusu"), 1, 1, { fx: "isirik", resim: "dusman_kurt" }), 8],
+      [dost("tilki", _t("Tilki"), 1, 2, { fx: "isirik", resim: "dusman_kurt" }), 8],
+      [dost("kurnaz_tilki", _t("Kurnaz tilki"), 2, 2, { fx: "isirik", resim: "dusman_kurt" }), 4]) },
+  { id: "kopek", ad: _t("Başıboş köpekler"), resim: "dusman_kopek", can: 18, aciklama: _t("Havlar, ısırır; ama dağılırlar."),
+    deste: () => kat(
+      [dost("enik", _t("Enik"), 1, 1, { fx: "isirik", resim: "dusman_kopek" }), 4],
+      [dost("sokak_kopegi", _t("Sokak köpeği"), 1, 2, { fx: "isirik", resim: "dusman_kopek" }), 6],
+      [dost("kopek_sefi", _t("Sürü başı köpek"), 2, 3, { fx: "isirik", resim: "dusman_kopek" }), 4],
+      [dost("kuduz", _t("Kuduz köpek"), 2, 1, { oz: ["atak"], fx: "isirik", resim: "dusman_kopek" }), 3],
+      [buyu("havlama", _t("Havlama"), "guclen", 1, { fx: "isirik" }), 3]) },
   { id: "kurt", ad: _t("Akyele'nin sürüsü"), resim: "dusman_akyele", can: 24, aciklama: _t("Kurtlar çabuk gelir, az dayanır."),
     deste: () => kat(
       [dost("kurt_yavrusu", _t("Kurt yavrusu"), 1, 1, { fx: "isirik", resim: "dusman_kurt" }), 4],
@@ -212,6 +225,12 @@ export function rakipAcik(s: GameState, id: string): boolean {
   const i = RAKIPLER.findIndex(r => r.id === id); if (i <= 0) return true;
   return (kartKayit(s).galip[RAKIPLER[i - 1].id] ?? 0) > 0;
 }
-export function kartKaydet(s: GameState, rakipId: string, kazandi: boolean) {
-  const k = kartKayit(s); k.oyun++; if (kazandi) k.galip[rakipId] = (k.galip[rakipId] ?? 0) + 1;
+/** Galibiyetin ana oyundaki küçük ödülü: rakip sırası kadar bakır (ilk rakip 1). */
+export const kartOdulu = (rakipId: string) => Math.max(1, RAKIPLER.findIndex(r => r.id === rakipId) + 1);
+/** Maçı yaz; galibiyet günlük sınır içindeyse ödül verir ve büyük ödül sayacını yürütür (engine/yan-odul.ts). */
+export function kartKaydet(cfg: Config, s: GameState, rakipId: string, kazandi: boolean): { verilen?: Verilen; buyuk: boolean; sayildi: boolean } {
+  const k = kartKayit(s); k.oyun++; if (!kazandi) return { buyuk: false, sayildi: false };
+  k.galip[rakipId] = (k.galip[rakipId] ?? 0) + 1;
+  const b = basariSay(s, "kart"); if (!b.sayildi) return { buyuk: false, sayildi: false };
+  return { verilen: odulVer(cfg, s, { bakir: kartOdulu(rakipId) }), buyuk: b.buyuk, sayildi: true };
 }

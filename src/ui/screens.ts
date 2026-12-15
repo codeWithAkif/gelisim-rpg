@@ -43,6 +43,7 @@ import { gearOf, slotsFor, weaponSet, totalArmor, totalDodge, gearBonus, wornIds
 import { CHAPTERS, ELEMENT_PAGES, type Milestone } from "../content/story";
 import { NPCS, ENEMIES, teacherOf, MARKETS, CRAFTS, GAME_ITEMS } from "../content/world";
 import { besinYazi, bugunBesin } from "../engine/besin";
+import { emanetHtml } from "./yan-odul-view";
 import { esc, inkBar, roughPath, roughEllipse, wolfSketch, humanSketch, bodySketch, VITAL_ICONS, ICONS, STRUCT_ICONS, SET_ICONS, SEG_ICONS, DEFTER_ICONS } from "./sketch";
 import { personPic, itemPic, motherPic, artUrl, petArt, structPic, relicPic } from "./art";
 import { RELICS } from "../content/relics";
@@ -474,6 +475,7 @@ export function cantaScreen(cfg: Config, s: GameState, ui: UiState): string {
       return `<button role="tab" class="inv-tab ${tab === x.id ? "on" : ""}" data-act="invtab" data-id="${x.id}" aria-selected="${tab === x.id}">${x.name}<small>${n}</small></button>`; }).join("")}</div>
     <div class="grid">${cells || _t`<p class="muted tiny" style="grid-column:1/-1;margin:6px 0">Bu bölmede bir şey yok.</p>`}</div>
     ${bugunBesin(s) ? _t`<p class="tiny blue" style="margin:4px 2px">Bugün besleyici yedin; bu gece gelişim: ${esc(bugunBesin(s))}.</p>` : ""}
+    ${emanetHtml(cfg, s)}
     <section class="sec inv-detail">${detail}</section>
   </div>`;
 }

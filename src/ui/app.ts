@@ -46,6 +46,8 @@ import { openScavHub } from "./scav-view";
 import { openNobetHub, lootText } from "./nobet-view";
 import { openMangala } from "./mangala-view";
 import { openKart } from "./kart-view";
+import { buyukSec } from "./yan-odul-view";
+import { emanetAl } from "../engine/yan-odul";
 import { openKervan } from "./kervan-view";
 import { openDerin } from "./derin-view";
 import { openOlcer } from "./olcer-view";
@@ -474,6 +476,8 @@ export function startApp(root: HTMLElement) {
       case "mal-al": openMal(id, "al"); break;
       case "mal-sat": openMal(id, "sat"); break;
       case "buy": { const r = buy(cfg, s, id); sfx(r.ok ? "coin" : "bad"); toast(r.ok ? _t`${itemInfo(cfg, id).name} aldın.` : r.reason ?? ""); persist(); render(); break; }
+      case "emanet": { const n = emanetAl(cfg, s, id); if (n) { sfx("good"); toast(_t`${itemInfo(cfg, id).name} çantaya alındı (${n}).`); } else { sfx("bad"); toast(_t("Çantanda yer yok.")); } persist(); render(); break; }
+      case "buyuk": { const y = buyukSec(cfg, s, id); if (y) { toast(y); persist(); render(); } break; }
       case "drop": { if (drop(cfg, s, id)) { toast(_t`${itemInfo(cfg, id).name} bırakıldı.`); ui.sel = undefined; persist(); render(); } break; }
       case "unequip": { const r = unequip(cfg, s, id as GearSlot); toast(r.ok ? _t("Çıkardın; çantana koydun.") : r.reason ?? ""); ui.sel = undefined; persist(); render(); break; }
       case "sleep": openSleep(); break;
@@ -1093,7 +1097,7 @@ export function startApp(root: HTMLElement) {
       onZorluk: z => { s.zorluk = z; persist(); },
       onGece: () => openGece(cfg, s, persist, openTitle),
       onKart: () => openKart(cfg, s, persist, openTitle),   // yan oyun: kazanılanlar deste olur; yalnız galibiyetler yazılır (engine/kart.ts)
-      onKervan: () => openKervan(s, persist, openTitle),
+      onKervan: () => openKervan(cfg, s, persist, openTitle),
       onDerin: () => openDerin(cfg, s, persist, openTitle),   // yan oyun: kaydın kopyasıyla, yalnız rekor yazılır (engine/derin-harabe.ts)   // yan oyun: yalnız rekor yazılır (engine/kervan-kacis.ts)
     });
   }

@@ -3,7 +3,7 @@
 import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
-import { type DerinKosu, derinBaslat, derinHazirla, derinSonuc, derinSoluklan, derinIn, derinCik, derinKaydet, derinSite, cantaDeger } from "../engine/derin-harabe";
+import { type DerinKosu, derinBaslat, derinHazirla, derinSonuc, derinSoluklan, derinIn, derinCik, derinKaydet, derinSite, cantaDeger, bekcibasiDerin } from "../engine/derin-harabe";
 import { siteRule, TIER_NAMES } from "../engine/scavenge";
 import { ENEMIES } from "../content/world";
 import { maxHp } from "../engine/combat";
@@ -12,11 +12,12 @@ import { openScav } from "./scav-view";
 import { itemPic } from "./art";
 import { esc } from "./sketch";
 import { sfx, buzz } from "./feel";
+import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
 
 export function openDerin(cfg: Config, s: GameState, persist: () => void, kapat: () => void) {
   const el = document.createElement("div"); el.className = "olcer derin"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Derin harabe"));
   document.body.appendChild(el);
-  let k: DerinKosu | null = null, sifa = 0, son: { puan: number; rekor: boolean } | null = null;
+  let k: DerinKosu | null = null, sifa = 0, son: ReturnType<typeof derinKaydet> | null = null;
   const rekorYaz = () => { const r = s.derin; return r?.kosu ? _t`<p class="hand blue" style="margin:0">En iyi: ${r.enIyi} puan · geçilen en derin kat ${r.enDerin} · ${r.kosu} iniş</p>` : ""; };
   const cantaYaz = (c: Record<string, number>, bakir: number) => {
     const e = Object.entries(c);
@@ -27,17 +28,19 @@ export function openDerin(cfg: Config, s: GameState, persist: () => void, kapat:
   const onizle = (d: number) => {
     const x = derinSite(d), rl = siteRule(x);
     const kim = [...new Set(x.foes.map(f => ENEMIES[f]?.name ?? f))].join(", ");
-    return _t`<div class="card tiny"><div><b>${d}. derinlik</b> · ${TIER_NAMES[x.tier]} · ${x.floors} kat, ${x.rooms} oda · ${esc(kim)}${rl ? _t`<br><b>${rl.name}:</b> ${rl.desc}` : ""}${d % 5 === 0 ? _t("<br><b>Bekçibaşı</b> bu derinlikte; mühürlü sandığı o bekler.") : ""}</div></div>`;
+    return _t`<div class="card tiny"><div><b>${d}. derinlik</b> · ${TIER_NAMES[x.tier]} · ${x.floors} kat, ${x.rooms} oda · ${esc(kim)}${rl ? _t`<br><b>${rl.name}:</b> ${rl.desc}` : ""}${bekcibasiDerin(d) ? _t("<br><b>Bekçibaşı</b> bu derinlikte; mühürlü sandığı o bekler.") : ""}</div></div>`;
   };
   const draw = () => {
     if (!k || son) {
       el.innerHTML = _t`<div class="olcer-inner">
         <p class="hand muted" style="margin:0">Derin harabe</p><h2 style="margin:0">${son && k ? (k.sonuc === "cikti" ? _t`${k.derinlik}. derinlikten sağ çıktın` : _t`${k.derinlik}. derinlikte düştün`) : _t("Aşağı inen merdivenler")}</h2>
-        ${son && k ? (k.sonuc === "cikti" ? _t`<p class="story-after" style="margin:0">Gün ışığına çıktın. Çantan seninle.</p>${cantaYaz(k.canta, k.bakir)}` : k.kayip && (Object.keys(k.kayip.canta).length || k.kayip.bakir) ? _t`<p class="story-after" style="margin:0">Çanta aşağıda kaldı:</p>${cantaYaz(k.kayip.canta, k.kayip.bakir)}` : _t`<p class="story-after" style="margin:0">Aşağıda kimse seni beklemiyordu.</p>`)
+        ${son && k ? (k.sonuc === "cikti" ? _t`<p class="story-after" style="margin:0">Gün ışığına çıktın. Çantanın değeri puana yazıldı; en değerlisinden birini yanına aldın.</p>${cantaYaz(k.canta, k.bakir)}` : k.kayip && (Object.keys(k.kayip.canta).length || k.kayip.bakir) ? _t`<p class="story-after" style="margin:0">Çanta aşağıda kaldı:</p>${cantaYaz(k.kayip.canta, k.kayip.bakir)}` : _t`<p class="story-after" style="margin:0">Aşağıda kimse seni beklemiyordu.</p>`)
           + _t`<p class="hand ${son.rekor ? "green" : ""}" style="text-align:center;font-size:1.6em;margin:0">${son.puan} puan${son.rekor ? _t(" · yeni rekor!") : ""}</p>`
         : _t`<p class="story-after" style="margin:0">Sarnıcın en dibinde bir kapak var; altında merdiven, merdivenin altında başka bir harabe, onun da altında bir başkası. Her inişte daha çok bekçi, daha karanlık katlar.</p>
-        <div class="card tiny"><b>Nasıl:</b> Her derinlik bir harabe araması. Çıkışa varınca kamp: bulduğun her şey çantaya girer. Sonra seç: daha derine in ya da yukarı çık. Çıkarsan çanta seninle; ölürsen bu inişte topladığın her şey aşağıda kalır. Can katlar arasında taşınır; kampta biraz soluklanırsın. Her beşinci derinlikte bekçibaşı.</div>
-        <p class="tiny muted" style="margin:0">Bu iniş ana kaydına dokunmaz: yalnız en iyi sonucun deftere yazılır.</p>`}
+        <div class="card tiny"><b>Nasıl:</b> Her derinlik bir harabe araması. Çıkışa varınca kamp: bulduğun her şey çantaya girer. Sonra seç: daha derine in ya da yukarı çık. Çıkarsan çantanın değeri puan olur; ölürsen hepsi aşağıda kalır. Can katlar arasında taşınır; kampta biraz soluklanırsın. İlk iki derinlik giriş katı, kolaydır. Yedinci derinlikte, sonra her beşte bir bekçibaşı.</div>
+        <p class="tiny muted" style="margin:0">İniş ana kaydını değiştirmez. Sağ çıkınca ana oyuna birkaç bakır ve çantanın en değerli eşyasından biri gelir (günde iki kez); 5., 10., 15. derinliği ilk geçişinde büyük ödül.</p>`}
+        ${son?.verilen ? verilenHtml(cfg, son.verilen) : son && k?.sonuc === "cikti" && !son.sayildi ? `<p class="tiny muted" style="margin:0">${_t("Bugünlük derin harabe ödülü bitti; ertesi gün yeniden.")}</p>` : ""}
+        ${buyukHtml(cfg, s)}
         ${rekorYaz()}
         <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">${son ? _t("Yeniden in") : _t("Kapağı kaldır")}</button></div></div>`;
       return;
@@ -60,6 +63,7 @@ export function openDerin(cfg: Config, s: GameState, persist: () => void, kapat:
       draw();
     });
   };
+  buyukBagla(el, cfg, s, persist, () => draw());
   el.addEventListener("click", e => {
     const o = (e.target as HTMLElement).closest<HTMLElement>("[data-o]")?.dataset.o;
     if (o === "cik") { el.remove(); sfx("page"); kapat(); return; }
