@@ -33,7 +33,7 @@ export function derinSite(d: number): ScavSite {
   if (d <= DERIN_KOLAY) return {
     id: "derin", place: "koru", tier: 1, name: _t`Derin harabe · ${d}. derinlik`, desc: "",
     floors: 1, rooms: 2 + d, vault: false, guards: d, raids: 1, raidSize: 1, foes: ["kurt"], spotsPerFloor: 4, names: ADLAR,
-    loot: LOOT(1), unlock: () => null,
+    loot: LOOT(1), unlock: () => null, asagi: true,
   };
   const e = derinEtkin(d);
   const kural = DERIN_KURAL[(e - 1) % DERIN_KURAL.length];
@@ -45,7 +45,7 @@ export function derinSite(d: number): ScavSite {
     floors: Math.min(5, 1 + Math.ceil(e / 3)), rooms: Math.min(7, 3 + Math.ceil(e / 2)), vault: e >= 3,
     guards: 2 + Math.floor(e / 3), raids: Math.min(4, 1 + Math.floor(e / 3)), raidSize: 2,
     foes, spotsPerFloor: 4, names: ADLAR, loot: LOOT(e),
-    unlock: () => null,
+    unlock: () => null, asagi: true,
   };
 }
 

@@ -2,7 +2,7 @@
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
-import { createScav, stepScav, leave, finishScav, siteRule, type ScavResult } from "../src/engine/scavenge";
+import { createScav, stepScav, leave, finishScav, siteRule, atStairs, descend, type ScavResult } from "../src/engine/scavenge";
 import { maxHp } from "../src/engine/combat";
 import { derinSite, derinBaslat, derinHazirla, derinSonuc, derinSoluklan, derinIn, derinCik, derinKaydet, derinPuan, derinEtkin, bekcibasiDerin, cantaDeger, KAMP_SIFA } from "../src/engine/derin-harabe";
 
@@ -58,4 +58,13 @@ test("5. derinliği ilk geçişte büyük ödül hakkı; bir daha aynı eşikte 
   const s = newGame(cfg, 6); const k = derinBaslat(cfg, s); k.derinlik = 6; k.faz = "kamp"; derinCik(k);
   expect(derinKaydet(cfg, s, k).buyuk).toBe(1); expect(s.buyukBekleyen).toBe(1);
   const k2 = derinBaslat(cfg, s); k2.derinlik = 7; k2.faz = "kamp"; derinCik(k2); expect(derinKaydet(cfg, s, k2).buyuk).toBe(0);
+});
+
+test("aşağı inen merdiven: yalnız derin harabede, zemin katın sağ ucunda; inince sonuç asagi işaretli, oyundan çıkmadan sıradaki derinlik", () => {
+  const k = derinBaslat(cfg, newGame(cfg, 3)); const n = createScav(cfg, k.s, derinHazirla(k), 7);
+  expect(n.asagiX).toBeGreaterThan(n.w / 2); expect(createScav(cfg, newGame(cfg, 3), derinSite(1).id === "derin" ? { ...derinSite(1), asagi: false } : derinSite(1), 7).asagiX).toBeUndefined();
+  expect(atStairs(n)).toBe(false); expect(descend(n)).toBe(false);   // girişteyken değil
+  n.px = n.asagiX!; expect(atStairs(n)).toBe(true); expect(descend(n)).toBe(true); expect(n.phase).toBe("over");
+  const r = finishScav(cfg, k.s, n); expect(r.asagi).toBe(true); expect(r.result).toBe("exit");
+  derinSonuc(k, r); expect(k.faz).toBe("kamp"); derinIn(k); expect(k.derinlik).toBe(2);
 });
