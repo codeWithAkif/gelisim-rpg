@@ -114,15 +114,19 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
   const yazilar: { t: number; m: string; r: string }[] = [];
   const say = (m2: string, r = "#2A2722") => yazilar.push({ t: performance.now(), m: m2, r });
   const sarsinti = { t: 0 };
+  /** Arabadaki kahramanın pozu: bekler; büyüde döner, işaret atar, geri döner; çarpınca tutunur; okçu nişan alınca ok atar. */
+  const poz = { tur: "bekle" as "bekle" | "buyu" | "yay" | "sars", t: 0 }, itildi = { t: -9999 };
+  for (const ad of ["bekle", "don", "yay", "buyu", "sars"]) for (let i = 1; i <= 4; i++) img(`kervan_oyuncu_${ad}_${i}`);   // kareler önceden yüklensin (ilk dönüşte boş kalmasın)
+  for (let i = 1; i <= 4; i++) { img(`kervan_kurt_kos_${i}`); img(`kervan_kurt_vuruldu_${i}`); img(`kervan_haydut_${i}`); }
   const kirilan: { x: number; serit: number; tur: KTur; t: number }[] = [];
   const olaylar = (now: number) => {
     for (const o of k.olay) {
-      if (o.k === "carpti") { sfx("hurt"); buzz("medium"); sarsinti.t = now; say(o.tur === "cukur" ? _t("Çukur!") : o.tur === "kutuk" ? _t("Kütük!") : _t("Kaya!"), "#B8461E"); }
+      if (o.k === "carpti") { sfx("hurt"); buzz("medium"); sarsinti.t = now; poz.tur = "sars"; poz.t = now; say(o.tur === "cukur" ? _t("Çukur!") : o.tur === "kutuk" ? _t("Kütük!") : _t("Kaya!"), "#B8461E"); }
       else if (o.k === "aldi") { sfx(o.tur === "run" ? "spark" : "good"); say(o.tur === "run" ? _t("+1 rün") : _t("+1 sandık"), o.tur === "run" ? "#8FC6EE" : "#BFE3A0"); }
-      else if (o.k === "nisan") sfx("bad");
-      else if (o.k === "ok" && o.vurdu) { sfx("hurt"); buzz("medium"); sarsinti.t = now; say(_t("Ok!"), "#B8461E"); }
+      else if (o.k === "nisan") { sfx("bad"); if (poz.tur === "bekle") { poz.tur = "yay"; poz.t = now; } }
+      else if (o.k === "ok" && o.vurdu) { sfx("hurt"); buzz("medium"); sarsinti.t = now; poz.tur = "sars"; poz.t = now; say(_t("Ok!"), "#B8461E"); }
       else if (o.k === "haydut") { sfx("beat"); say(_t("Haydutlar katıldı!"), "#E0A060"); }
-      else if (o.k === "buyu") { if (o.c <= 0) { sfx("bad"); say(_t("İşaret dağıldı."), "#F0E8D2"); } else { sfx("perfect"); buzz("light"); } }
+      else if (o.k === "buyu") { if (o.c <= 0) { sfx("bad"); say(_t("İşaret dağıldı."), "#F0E8D2"); } else { sfx("perfect"); buzz("light"); poz.tur = "buyu"; poz.t = now; if (o.tur === "ates" || o.tur === "hava") itildi.t = now; } }
       else if (o.k === "kirdi") for (const e of k.engeller) if (e.alindi && e.x > k.x && ["kaya", "kutuk", "cukur"].includes(e.tur) && !kirilan.some(q => q.x === e.x && q.serit === e.serit)) kirilan.push({ x: e.x, serit: e.serit, tur: e.tur, t: now });
     }
     k.olay = [];
@@ -130,6 +134,15 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
 
   /* ---------- çizim yardımcıları (birim metre; p.s piksel/metre) ---------- */
   const embers: Ember[] = [];
+  /** Sulu boya desen (yol, kaya duvar); resim yüklenince bir kez kurulur. */
+  const desenler = new Map<string, [CanvasPattern, HTMLCanvasElement]>();
+  const desen = (key: string): [CanvasPattern, HTMLCanvasElement] | null => { const im = img(key); if (!im) return null;   // aynalı 2×2: karo ek yeri görünmez
+    let d = desenler.get(key); if (!d) { const w = im.naturalWidth, h = im.naturalHeight, c = document.createElement("canvas"); c.width = w * 2; c.height = h * 2; const x = c.getContext("2d")!;
+      for (const [sx, sy] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) { x.setTransform(sx, 0, 0, sy, sx < 0 ? w * 2 : 0, sy < 0 ? h * 2 : 0); x.drawImage(im, 0, 0); }
+      d = [g.createPattern(c, "repeat")!, c]; desenler.set(key, d); } return d; };
+  /** Resmi genişliğe göre çiz: alt kenarı y'de (taban payı alt), ortası x'te. */
+  const resimEn = (key: string, x: number, y: number, w: number, alt = 0.06) => { const im = img(key); if (!im) return false; const h = w * im.naturalHeight / im.naturalWidth;
+    g.drawImage(im, x - w / 2, y - h * (1 - alt), w, h); return true; };
   const resim = (key: string, x: number, y: number, h: number, filtre = "none") => { const im = img(key); if (!im) return false; const w = h * im.naturalWidth / im.naturalHeight;
     g.save(); g.filter = filtre; g.drawImage(im, x - w / 2, y - h * 0.92, w, h); g.restore(); return true; };
   const dag = (taban: number, boy: number, tohum: number, renk: string, kay: number) => {   // ufuktaki dağ sırtı (yol döndükçe az kayar)
@@ -137,26 +150,41 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     for (let px = 0; px <= W + 8; px += 8) { const wx = (px + k.x * kay - camLat * 6 * kay) / 60; const i = Math.floor(wx), f = wx - i; const h = (gur(i + tohum) * (1 - f) + gur(i + 1 + tohum) * f) * boy + gur(px * 0.37 + tohum) * 3;
       g.lineTo(px, taban - h); }
     g.lineTo(W + 8, taban); g.closePath(); g.fill(); };
-  const cam = (z: number, lat: number, boy: number) => {   // yol kenarında karaçam: üst üste titrek üçgenler
-    const p = P(z, lat), s2 = p.s * boy; g.fillStyle = "#3B3A30"; g.fillRect(p.x - s2 * 0.04, p.y - s2 * 0.25, s2 * 0.08, s2 * 0.25);
+  const AGAC = ["kervan_cam_1", "kervan_cam_2", "kervan_cam_3", "kervan_ardic"];
+  const cam = (z: number, lat: number, boy: number, cesit: number) => {   // yol kenarında karaçam (sulu boya; yoksa titrek üçgenler)
+    const p = P(z, lat), s2 = p.s * boy;
+    if (resim(AGAC[cesit], p.x, p.y, (cesit === 3 ? 0.45 : 1) * s2)) return; g.fillStyle = "#3B3A30"; g.fillRect(p.x - s2 * 0.04, p.y - s2 * 0.25, s2 * 0.08, s2 * 0.25);
     g.fillStyle = "#2F3D33"; g.strokeStyle = "#1F2620"; g.lineWidth = Math.max(0.6, p.s * 0.05);
     for (let j = 0; j < 3; j++) { const ty = p.y - s2 * (0.2 + j * 0.27), gw = s2 * (0.3 - j * 0.07);
       g.beginPath(); g.moveTo(p.x - gw, ty); g.lineTo(p.x + gw * 0.05, ty - s2 * 0.42); g.lineTo(p.x + gw, ty + s2 * 0.02); g.closePath(); g.fill(); g.stroke(); } };
-  const kaya = (p: { x: number; y: number; s: number }) => { if (!resim("gece_kaya", p.x, p.y, p.s * 1.5)) { g.fillStyle = "#777"; g.beginPath(); g.arc(p.x, p.y - p.s * 0.45, p.s * 0.6, 0, 7); g.fill(); } };
+  const kaya = (p: { x: number; y: number; s: number }) => { if (!resimEn("kervan_kaya", p.x, p.y, p.s * 1.7) && !resim("gece_kaya", p.x, p.y, p.s * 1.5)) { g.fillStyle = "#777"; g.beginPath(); g.arc(p.x, p.y - p.s * 0.45, p.s * 0.6, 0, 7); g.fill(); } };
   const kutuk = (p: { x: number; y: number; s: number }) => {   // yola enine yatmış kütük: uçları görünen silindir
+    if (resimEn("kervan_kutuk", p.x, p.y, p.s * 2.4, 0.1)) return;
     const w = p.s * 1.1, r = p.s * 0.34; g.lineWidth = Math.max(1, p.s * 0.04); g.strokeStyle = "#3B2A1A"; g.fillStyle = "#7A5A3A";
     g.beginPath(); g.rect(p.x - w, p.y - r * 2, w * 2, r * 2); g.fill(); g.stroke();
     g.strokeStyle = "rgba(59,42,26,.6)"; g.beginPath(); g.moveTo(p.x - w * 0.8, p.y - r * 1.4); g.lineTo(p.x + w * 0.5, p.y - r * 1.5); g.moveTo(p.x - w * 0.5, p.y - r * 0.7); g.lineTo(p.x + w * 0.7, p.y - r * 0.6); g.stroke();
     g.fillStyle = "#C9A06A"; g.strokeStyle = "#3B2A1A"; for (const sx of [-1, 1]) { g.beginPath(); g.ellipse(p.x + sx * w, p.y - r, r * 0.45, r, 0, 0, 7); g.fill(); g.stroke(); } };
   const cukur = (z: number, lat: number) => {   // yerde çukur: yer düzleminde elips
-    const p = P(z, lat), ry = Math.max(1.5, 0.7 * CH * S / (z * z)); g.fillStyle = "rgba(24,20,16,.9)"; g.strokeStyle = "#1A1714"; g.lineWidth = 1.2;
+    const p = P(z, lat), ry = Math.max(1.5, 0.7 * CH * S / (z * z));
+    const ci = img("kervan_cukur"); if (ci) { const w = p.s * 2.1, h = Math.min(w * ci.naturalHeight / ci.naturalWidth, ry * 2.8); g.drawImage(ci, p.x - w / 2, p.y - h / 2, w, h); return; }
+    g.fillStyle = "rgba(24,20,16,.9)"; g.strokeStyle = "#1A1714"; g.lineWidth = 1.2;
     g.beginPath(); g.ellipse(p.x, p.y, p.s * 0.95, ry, 0, 0, 7); g.fill(); g.stroke();
     g.fillStyle = "rgba(140,112,72,.55)"; g.beginPath(); g.ellipse(p.x, p.y - ry * 0.2, p.s * 0.85, ry * 0.7, 0, Math.PI, 0); g.fill(); };
   const runTasi = (p: { x: number; y: number; s: number }, now: number) => {
-    const sz = p.s * 1.35, x = p.x, y = p.y, n = 0.5 + 0.5 * Math.sin(now / 200); g.save(); g.shadowColor = "rgba(80,150,220,.9)"; g.shadowBlur = 8 + n * 12;
+    const sz = p.s * 1.35, x = p.x, y = p.y, n = 0.5 + 0.5 * Math.sin(now / 200);
+    if (img("kervan_run_ayaz")) { const hl = g.createRadialGradient(x, y - sz * 0.5, 1, x, y - sz * 0.5, sz * (0.8 + n * 0.3)); hl.addColorStop(0, "rgba(140,200,255,.55)"); hl.addColorStop(1, "rgba(140,200,255,0)");
+      g.fillStyle = hl; g.beginPath(); g.arc(x, y - sz * 0.5, sz * (0.8 + n * 0.3), 0, 7); g.fill(); resim("kervan_run_ayaz", x, y, sz); return; } g.save(); g.shadowColor = "rgba(80,150,220,.9)"; g.shadowBlur = 8 + n * 12;
     g.fillStyle = "#5E7C94"; g.strokeStyle = "#1F3446"; g.lineWidth = 1.6; g.beginPath(); g.moveTo(x - sz * 0.35, y); g.lineTo(x - sz * 0.25, y - sz * 0.8); g.lineTo(x + sz * 0.2, y - sz * 0.9); g.lineTo(x + sz * 0.35, y); g.closePath(); g.fill(); g.stroke(); g.restore();
     g.strokeStyle = `rgba(170,220,255,${0.6 + n * 0.4})`; g.lineWidth = Math.max(1.2, sz * 0.05); g.beginPath(); g.moveTo(x - sz * 0.1, y - sz * 0.65); g.lineTo(x + sz * 0.05, y - sz * 0.4); g.lineTo(x - sz * 0.08, y - sz * 0.2); g.stroke(); };
-  const sandik = (p: { x: number; y: number; s: number }) => { if (!resim("gece_sandik", p.x, p.y, p.s * 1.05)) { g.fillStyle = "#9B7650"; g.fillRect(p.x - p.s * 0.4, p.y - p.s * 0.6, p.s * 0.8, p.s * 0.6); } };
+  const sandik = (p: { x: number; y: number; s: number }) => { if (!resimEn("kervan_sandik", p.x, p.y, p.s * 1.1) && !resim("gece_sandik", p.x, p.y, p.s * 1.05)) { g.fillStyle = "#9B7650"; g.fillRect(p.x - p.s * 0.4, p.y - p.s * 0.6, p.s * 0.8, p.s * 0.6); } };
+  /** Kahramanın şu anki karesi. Büyü ve ok: önce döner (dön 1→4), işi yapar, geri döner (dön 4→1). */
+  const oyuncuKare = (now: number) => {
+    const dt = now - poz.t, a = (n: string) => `kervan_oyuncu_${n}`;
+    if (poz.tur === "sars") { if (dt < 520) return a(`sars_${1 + Math.floor(dt / 130) % 4}`); poz.tur = "bekle"; }
+    if (poz.tur === "buyu" || poz.tur === "yay") { const is = poz.tur === "buyu" ? 640 : 720;
+      if (dt < 220) return a(`don_${1 + Math.floor(dt / 55)}`); if (dt < 220 + is) return a(`${poz.tur}_${1 + Math.min(3, Math.floor((dt - 220) / (is / 4)))}`);
+      if (dt < 440 + is) return a(`don_${4 - Math.floor((dt - 220 - is) / 55)}`); poz.tur = "bekle"; }
+    return a(`bekle_${[1, 1, 2, 1, 1, 3, 1, 4][Math.floor(now / 650) % 8]}`); };
   /** Kervan arkadan: örtülü araba, iki tekerlek, sallanan fener; içinde sandıklar. */
   const kervan = (now: number) => {
     const sars = Math.max(0, 1 - (now - sarsinti.t) / 400), p = P(ZA, laneLat(gsY)), u = p.s;
@@ -167,6 +195,12 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     g.save(); g.translate(p.x, p.y - Math.abs(Math.sin(now / 60)) * sars * u * 0.1); g.rotate(egim + sall);
     g.lineJoin = "round"; g.lineCap = "round"; g.strokeStyle = "#2A2722"; g.lineWidth = Math.max(1.2, u * 0.035);
     g.fillStyle = "rgba(0,0,0,.35)"; g.beginPath(); g.ellipse(0, 0, u * 1.15, u * 0.16, 0, 0, 7); g.fill();   // gölge
+    const ai = img("kervan_araba");
+    if (ai) { const w = u * 2.6, h = w * ai.naturalHeight / ai.naturalWidth; g.drawImage(ai, -w / 2, -h * 0.97, w, h);   // sulu boya açık araba, sürücü ve at önde
+      const fx = w * 0.3, fy = -h * 0.8, fl = g.createRadialGradient(fx, fy, 1, fx, fy, u * 1.1); fl.addColorStop(0, "rgba(255,200,110,.4)"); fl.addColorStop(1, "rgba(255,200,110,0)");
+      g.fillStyle = fl; g.beginPath(); g.arc(fx, fy, u * 1.1, 0, 7); g.fill();
+      const ok = img(oyuncuKare(now)); if (ok) { const ph = w * 0.44, pw = ph * ok.naturalWidth / ok.naturalHeight; g.drawImage(ok, -pw / 2 - w * 0.02, -h * 0.33 - ph * 0.96, pw, ph); }   // kasada diz çökmüş kahraman
+      g.restore(); return; }
     // tekerlekler (arkadan ince görünür) ve dingil
     g.beginPath(); g.moveTo(-u * 0.9, -u * 0.45); g.lineTo(u * 0.9, -u * 0.45); g.stroke();
     for (const sx of [-1, 1]) { g.fillStyle = "#5A4128"; g.beginPath(); g.ellipse(sx * u * 0.92, -u * 0.45, u * 0.11, u * 0.45, 0, 0, 7); g.fill(); g.stroke();
@@ -191,6 +225,11 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
   /** Kurt arkadan (kervana koşar): gövde, iki arka bacak (dörtnala), kuyruk, kulaklar; donuksa kırağı rengi. */
   const kurt = (z: number, lat: number, now: number, i: number) => {
     const p = P(z, lat), u = p.s, donuk = k.ayazT > 0, b = donuk ? 0 : Math.sin(now / 65 + i * 1.9), y = p.y - Math.max(0, b) * u * 0.08;
+    const vt = now - itildi.t, kare = donuk ? "kervan_kurt_kos_2" : vt < 700 ? `kervan_kurt_vuruldu_${1 + Math.min(3, Math.floor(vt / 175))}` : `kervan_kurt_kos_${1 + (Math.floor(now / 95) + i) % 4}`, ki = img(kare);
+    if (ki) {   // sulu boya kurt: resim sağa bakar, sağ yandakiler ortaya dönsün diye aynalanır; donuksa kırağı rengi
+      const w = u * 1.35, h = w * ki.naturalHeight / ki.naturalWidth; g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(p.x, p.y, u * 0.4, u * 0.08, 0, 0, 7); g.fill();
+      g.save(); g.translate(p.x, p.y); if (lat > camLat + 0.3) g.scale(-1, 1); if (donuk) g.filter = "grayscale(.7) brightness(1.25) sepia(.3) hue-rotate(170deg)";
+      g.drawImage(ki, -w / 2, -h * 0.95, w, h); g.restore(); return; }
     const govde = donuk ? "#A9C6D3" : "#5A5148", koyu = donuk ? "#5C7F8E" : "#2A2722";
     g.lineCap = "round"; g.strokeStyle = koyu; g.lineWidth = Math.max(1.2, u * 0.09);
     g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(p.x, p.y, u * 0.38, u * 0.08, 0, 0, 7); g.fill();
@@ -203,6 +242,10 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
   /** Atlı haydut arkadan: atın sağrısı ve kuyruğu, dörtnala arka bacaklar; kukuletalı binici, elinde meşale. */
   const haydut = (z: number, lat: number, now: number) => {
     const p = P(z, lat), u = p.s, b = Math.sin(now / 75), y = p.y - Math.abs(b) * u * 0.06;
+    const hi = img(`kervan_haydut_${1 + Math.floor(now / 110) % 4}`);
+    if (hi) { const hh = u * 2.6, hw = hh * hi.naturalWidth / hi.naturalHeight; g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(p.x, p.y, u * 0.5, u * 0.1, 0, 0, 7); g.fill();
+      g.drawImage(hi, p.x - hw / 2, y - hh * 0.97, hw, hh); const fx = p.x - hw / 2 + hw * 0.78, fy = y - hh * 0.97 + hh * 0.08;   // meşalenin ışığı
+      const fl = g.createRadialGradient(fx, fy, 1, fx, fy, u * 1.2); fl.addColorStop(0, "rgba(255,170,80,.35)"); fl.addColorStop(1, "rgba(255,170,80,0)"); g.fillStyle = fl; g.beginPath(); g.arc(fx, fy, u * 1.2, 0, 7); g.fill(); return; }
     g.lineCap = "round"; g.lineJoin = "round"; g.strokeStyle = "#1E1814"; g.lineWidth = Math.max(1, u * 0.035);
     g.fillStyle = "rgba(0,0,0,.3)"; g.beginPath(); g.ellipse(p.x, p.y, u * 0.5, u * 0.1, 0, 0, 7); g.fill();
     for (const sx of [-1, 1]) { const ad = b * sx; g.lineWidth = Math.max(1.4, u * 0.11); g.strokeStyle = "#3A2A1E";
@@ -228,10 +271,19 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
   const ciz = (now: number) => {
     const cz = camZ(), YOL = LW * 1.5 + 0.4, DUVAR = YOL + 5.5;
     // gök, ay, yıldızlar, dağlar
-    const gk = g.createLinearGradient(0, 0, 0, hor); gk.addColorStop(0, "#1E2333"); gk.addColorStop(1, "#4A4A58"); g.fillStyle = gk; g.fillRect(0, 0, W, hor + 2);
-    g.fillStyle = "rgba(240,232,210,.8)"; for (let j = 0; j < 26; j++) { g.beginPath(); g.arc(gur(j + 50) * W, gur(j + 80) * hor * 0.8, 0.6 + gur(j + 99), 0, 7); g.fill(); }
-    g.fillStyle = "rgba(240,232,210,.9)"; g.beginPath(); g.arc(W * 0.78, hor * 0.3, 13, 0, 7); g.fill();
-    dag(hor + 2, hor * 0.55, 11, "#2C2F3C", 0.05); dag(hor + 2, hor * 0.3, 37, "#3B3A40", 0.12);
+    const gok = img("kervan_gok");
+    if (gok) {   // sulu boya gök ve dağlar: resmin alt kısmı (dağlar ufukta), yana hafif kayar
+      const dw = W * 1.14, dh = hor + 14, sh = gok.naturalHeight * 0.74;   // ayı ve üst gökyüzünü dışarıda bırak, dağlar ufukta uzak dursun
+      g.drawImage(gok, 0, gok.naturalHeight - sh, gok.naturalWidth, sh, -W * 0.07 - camLat * 5, 0, dw, dh);
+      g.fillStyle = "rgba(24,26,52,.32)"; g.fillRect(0, 0, W, hor + 14);
+      const ay = g.createRadialGradient(W * 0.8, hor * 0.14, 2, W * 0.8, hor * 0.14, 30); ay.addColorStop(0, "rgba(245,240,220,.95)"); ay.addColorStop(0.4, "rgba(245,240,220,.85)"); ay.addColorStop(0.45, "rgba(220,225,240,.25)"); ay.addColorStop(1, "rgba(220,225,240,0)");
+      g.fillStyle = ay; g.beginPath(); g.arc(W * 0.8, hor * 0.14, 30, 0, 7); g.fill();
+    } else {
+      const gk = g.createLinearGradient(0, 0, 0, hor); gk.addColorStop(0, "#1E2333"); gk.addColorStop(1, "#4A4A58"); g.fillStyle = gk; g.fillRect(0, 0, W, hor + 2);
+      g.fillStyle = "rgba(240,232,210,.8)"; for (let j = 0; j < 26; j++) { g.beginPath(); g.arc(gur(j + 50) * W, gur(j + 80) * hor * 0.8, 0.6 + gur(j + 99), 0, 7); g.fill(); }
+      g.fillStyle = "rgba(240,232,210,.9)"; g.beginPath(); g.arc(W * 0.78, hor * 0.3, 13, 0, 7); g.fill();
+      dag(hor + 2, hor * 0.55, 11, "#2C2F3C", 0.05); dag(hor + 2, hor * 0.3, 37, "#3B3A40", 0.12);
+    }
     // zemin
     g.fillStyle = "#3A342C"; g.fillRect(0, hor, W, H - hor);
     const zNear = Math.max(0.6, CH * S / (H - hor + 40)), zFar = UZAK;
@@ -240,12 +292,28 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
       const h1 = 4 + gur(n + (sx > 0 ? 7 : 3)) * 5, h2 = 4 + gur(n - 1 + (sx > 0 ? 7 : 3)) * 5;
       const a = P(z, sx * DUVAR), b2 = P(z2, sx * DUVAR), c = P(z2, sx * DUVAR, h2), d = P(z, sx * DUVAR, h1);
       const ton = 40 + Math.round(gur(n * 3.1) * 14) + Math.round((1 - z / zFar) * 16);
-      g.fillStyle = `rgb(${ton + 8},${ton + 4},${ton})`; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath(); g.fill();
+      const dd = desen("kervan_duvar"); const yuz = () => { g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x + sx * 0.5, b2.y + 0.5); g.lineTo(c.x + sx * 0.5, c.y); g.lineTo(d.x, d.y); g.closePath(); };
+      if (dd) { const [pt, im] = dd, sc = P((z + z2) / 2, 0).s * 12 / im.width;   // kaya dokusu: her parça kendi yerine yapışık (6 m bir karo)
+        pt.setTransform(new DOMMatrix([sc, 0, 0, sc, d.x - (((n * 2) % 12) / 12) * im.width * sc * sx, d.y])); g.fillStyle = pt; yuz(); g.fill();
+        g.fillStyle = `rgba(28,30,44,${0.3 + (z / zFar) * 0.45})`; yuz(); g.fill(); }
+      else { g.fillStyle = `rgb(${ton + 8},${ton + 4},${ton})`; yuz(); g.fill(); }
       g.strokeStyle = "rgba(20,18,16,.5)"; g.lineWidth = 1; g.beginPath(); g.moveTo(d.x, d.y); g.lineTo(c.x, c.y); g.stroke(); }
     // yol: toprak yüzey, kenar çizgileri, şerit kesikleri (yol akar)
     const yA = P(zFar, -YOL), yB = P(zFar, YOL), yC = P(zNear, YOL), yD = P(zNear, -YOL);
-    const yg = g.createLinearGradient(0, hor, 0, H); yg.addColorStop(0, "#5E5444"); yg.addColorStop(1, "#8C7A5E"); g.fillStyle = yg;
-    g.beginPath(); g.moveTo(yA.x, yA.y); g.lineTo(yB.x, yB.y); g.lineTo(yC.x, yC.y); g.lineTo(yD.x, yD.y); g.closePath(); g.fill();
+    const yd = desen("kervan_yol");
+    if (yd) {   // toprak yol dokusu: uzaktan yakına şeritler, doku yola yapışık akar (bir karo yolun eni, KARO m boyu)
+      const [pt, im] = yd, T = im.width, KARO = 9, EN = DUVAR + 0.6;   // aynalı karo 9 m (yarısı 4,5 m); yol kenarından duvara kadar toprak
+      // satır satır (mode-7 gibi): her 2 px'lik ekran satırı kendi derinliğinde örneklenir, şerit ekleri görünmez
+      for (let y = Math.floor(P(zFar, 0).y); y < H; y += 2) { const z = CH * S / (y + 1 - hor); if (z < zNear * 0.6) break;
+        const s = S / z, sxx = KARO * s / T, v = (-(cz + z) * T / KARO) % T, x0 = W / 2 + (-EN - camLat) * s, x1 = W / 2 + (EN - camLat) * s;
+        pt.setTransform(new DOMMatrix([sxx, 0, 0, sxx, W / 2 + (1.7 - camLat) * s, y - sxx * v])); g.fillStyle = pt; g.fillRect(x0, y, x1 - x0, 2.2); }   // ayna ekseni yolun ortasında durmasın
+      const gece = g.createLinearGradient(0, hor, 0, H); gece.addColorStop(0, "rgba(28,30,48,.6)"); gece.addColorStop(1, "rgba(28,30,48,.18)"); g.fillStyle = gece; g.fillRect(0, hor, W, H - hor);
+      g.fillStyle = "rgba(22,20,26,.45)";   // yol dışı (kenar) daha karanlık
+      for (const sx of [-1, 1]) { const a = P(zFar, sx * YOL), b2 = P(zFar, sx * EN), c = P(zNear, sx * EN), d = P(zNear, sx * YOL); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b2.x, b2.y); g.lineTo(c.x, c.y); g.lineTo(d.x, d.y); g.closePath(); g.fill(); }
+    } else {
+      const yg = g.createLinearGradient(0, hor, 0, H); yg.addColorStop(0, "#5E5444"); yg.addColorStop(1, "#8C7A5E"); g.fillStyle = yg;
+      g.beginPath(); g.moveTo(yA.x, yA.y); g.lineTo(yB.x, yB.y); g.lineTo(yC.x, yC.y); g.lineTo(yD.x, yD.y); g.closePath(); g.fill();
+    }
     g.strokeStyle = "#2A2722"; g.lineWidth = 1.6; for (const sx of [-1, 1]) { g.beginPath(); for (let z = zFar; z >= zNear; z -= 1) { const q = P(z, sx * (YOL + (gur(Math.floor(cz + z)) - 0.5) * 0.25)); g.lineTo(q.x, q.y); } g.stroke(); }
     g.fillStyle = "rgba(42,39,34,.35)";
     for (const lat of [-LW / 2, LW / 2]) for (let wx = Math.ceil((cz + zNear) / 5) * 5; wx < cz + 45; wx += 5) { const z1 = wx - cz, z2 = z1 + 2.2; if (z1 < zNear) continue;
@@ -253,14 +321,15 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     // tekerlek izleri ve taşlar (yolun aktığını gösterir)
     g.fillStyle = "rgba(42,39,34,.3)"; for (let n = Math.ceil(cz + zNear); n < cz + 40; n++) { if (gur(n * 1.7) > 0.45) continue; const q = P(n - cz, (gur(n * 2.3) - 0.5) * YOL * 2); g.beginPath(); g.ellipse(q.x, q.y, Math.max(0.6, q.s * 0.08), Math.max(0.4, q.s * 0.03), 0, 0, 7); g.fill(); }
     // geçidin ağzı: ufukta ışık
-    const kalan = KBOY - k.x; if (kalan < zFar) { const q = P(kalan + KAMGERI - 1, 0), w2 = q.s * (DUVAR + 1); const ag = g.createRadialGradient(q.x, q.y - w2 * 0.3, 1, q.x, q.y - w2 * 0.3, w2);
+    const kalan = KBOY - k.x; if (kalan < zFar) { const q = P(kalan + KAMGERI - 1, 0), w2 = q.s * (DUVAR + 1);
+      resimEn("kervan_gecit", q.x, q.y, w2 * 2.3, 0.04); const ag = g.createRadialGradient(q.x, q.y - w2 * 0.3, 1, q.x, q.y - w2 * 0.3, w2);
       ag.addColorStop(0, "rgba(255,226,160,.75)"); ag.addColorStop(1, "rgba(255,226,160,0)"); g.fillStyle = ag; g.fillRect(q.x - w2, q.y - w2 * 1.3, w2 * 2, w2 * 1.4); }
 
     /* sahne nesneleri: uzaktan yakına sıralı çizilir */
     const liste: { z: number; f: () => void }[] = [];
     const ekle = (z: number, f: () => void) => { if (z > zNear * 0.6 && z < zFar) liste.push({ z, f }); };
     for (let n = Math.ceil((cz + zNear) / 7); n * 7 < cz + zFar; n++) for (const sx of [-1, 1]) { const r = gur(n * 5.3 + sx); if (r < 0.25) continue;
-      const z = n * 7 + gur(n + sx * 3) * 4 - cz, lat = sx * (YOL + 1.2 + r * 3.2); ekle(z, () => cam(z, lat, 4 + r * 3)); }
+      const z = n * 7 + gur(n + sx * 3) * 4 - cz, lat = sx * (YOL + 1.2 + r * 3.2); const ce = Math.floor(gur(n * 2.7 + sx * 5) * 4); ekle(z, () => cam(z, lat, 4 + r * 3, ce)); }
     for (const e of k.engeller) { if (e.alindi) continue; const z = e.x - cz, lat = laneLat(e.serit);
       if (e.tur === "cukur") ekle(z + 0.5, () => cukur(z, lat));
       else ekle(z, () => { const p = P(z, lat); if (e.tur === "kaya") kaya(p); else if (e.tur === "kutuk") kutuk(p); else if (e.tur === "sandik") sandik(p); else runTasi(p, now); }); }
