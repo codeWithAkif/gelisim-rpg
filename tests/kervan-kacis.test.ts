@@ -68,6 +68,14 @@ describe("Kervan kaçışı (yan oyun)", () => {
     k.run = 0; expect(kacisBuyu(k, "ates", 1)).toBe(false);
     expect(kacisBuyulari([])).toEqual(["ates"]); expect(kacisBuyu(kacisBaslat([]), "ayaz", 1)).toBe(false);   // bilmediğin madde
   });
+  it("ateş: kurda çizilen ateş topu, yola çizilen ateş duvarı (bütün yol, süresince geçeni yakar)", () => {
+    const rng = new Rng(8), k = kacisBaslat(["el_ates"]); bos(k); sessiz(k); k.run = 5; k.yuk = 1e6;
+    const a = kovaEkle(k, "kurt", 0, 12), b = kovaEkle(k, "kurt", 2, 14), h = kovaEkle(k, "haydut", 1, 16);
+    kacisBuyu(k, "ates", 0.9, { serit: 1, d: 5, ates: "duvar" }); expect(k.duvarlar).toHaveLength(1); expect(k.kova).toHaveLength(3);
+    for (let i = 0; i < 80; i++) kacisAdim(k, 0.05, rng);
+    expect(k.kova.includes(a)).toBe(false); expect(k.kova.includes(b)).toBe(false); expect(h.can).toBeLessThan(2);   // iki şeritteki kurt da yandı, atlı da yandı
+    for (let i = 0; i < 100; i++) kacisAdim(k, 0.05, rng); expect(k.duvarlar).toHaveLength(0);   // söndü
+  });
   it("geçide varan kurtulur; rekor kayda yazılır", () => {
     const rng = new Rng(5), k = kacisBaslat([]); bos(k); sessiz(k); k.hizT = 1e9;   // kovalayan yok, oklar savrulur
     for (let i = 0; i < 4000 && k.faz === "oyun"; i++) kacisAdim(k, 0.05, rng);

@@ -35,7 +35,7 @@ export function openKervan(cfg: Config, s: GameState, persist: () => void, kapat
     if (!son) el.innerHTML = _t`<div class="olcer-inner">
       <p class="hand muted" style="margin:0">Kervan kaçışı</p><h2 style="margin:0">Dar geçitte gece</h2>
       <p class="story-after" style="margin:0">Kervan karanlıkta yakalandı. Geçidin ağzına ${KBOY} adım var; arkadan kurtlar geliyor, yolun yarısından sonra haydutlar da katılır.</p>
-      <div class="card tiny"><b>Nasıl:</b> Arabanın arkasındasın; yol ufuktan üstüne akar. Kervanın soluna ya da sağına dokun (ya da yana kaydır): o yana şerit değiştirirsin. Kaya, kütük, çukur seni sarsar: yavaşlarsın, yük düşer. Sandık mal, mavi rün taşı büyü hakkı verir. Okçunun kırmızı gölgesi şeridine düşerse kaç. Kurtlar tek tek yaklaşır, yetişen ısırır: kurda dokun, ok at (yay yavaş dolar). Büyü kartına bas, rünü hedefin üstüne çiz: kurdun üstüne alev, ayaz; öne toprak engel kırar, arkaya duvar diker.</div>
+      <div class="card tiny"><b>Nasıl:</b> Arabanın arkasındasın; yol ufuktan üstüne akar. Kervanın soluna ya da sağına dokun (ya da yana kaydır): o yana şerit değiştirirsin. Kaya, kütük, çukur seni sarsar: yavaşlarsın, yük düşer. Sandık mal, mavi rün taşı büyü hakkı verir. Okçunun kırmızı gölgesi şeridine düşerse kaç. Kurtlar tek tek yaklaşır, yetişen ısırır: kurda dokun, ok at (yay yavaş dolar). Büyü kartına bas, rünü hedefin üstüne çiz: ateş kurda çizilirse ateş topu, yola çizilirse ateş duvarı; toprak öne engel kırar, arkaya kaya diker.</div>
       <p class="tiny muted" style="margin:0">${_t`Her varış ana oyuna birkaç bakır getirir; ${buyugeKalan(s, "kervan")} varış sonra büyük ödül.`}</p>
       ${buyukHtml(cfg, s)}
       ${r?.kosu ? _t`<p class="hand blue" style="margin:0">En iyi: ${r.enIyi} puan · ${r.vardi}/${r.kosu} kez vardın</p>` : ""}
@@ -111,10 +111,10 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     for (const h of hedefler) { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r * pay && d < ed) { ed = d; en = h; } } return en; };
   /** Rünün ortası nereye düştü: kovalayanın üstü, kervanın önü ya da arkadaki yol. */
   const hedefBul = (x: number, y: number): KHedef => {
-    const h = hedefAt(x, y, 1.5); if (h) return { serit: h.v.serit, d: h.v.d };
+    const h = hedefAt(x, y, 1.5); if (h) return { serit: h.v.serit, d: h.v.d, ates: "top" };
     const ka = P(ZA, laneLat(gsY)); if (y < ka.y - ka.s * 0.4) return { on: true };
     const z = Math.max(zNe() * 0.8, Math.min(ZA - 0.95, CH * S / Math.max(1, y - hor))), lat = (x - W / 2) * z / S + camLat;
-    return { serit: Math.max(0, Math.min(SERIT - 1, Math.round(lat / LW) + 1)), d: Math.max(0.5, kovaD(z)) }; };
+    return { serit: Math.max(0, Math.min(SERIT - 1, Math.round(lat / LW) + 1)), d: Math.max(0.5, kovaD(z)), ates: "duvar" }; };
   sahne.addEventListener("pointerdown", e => { if (k.faz !== "oyun") return;
     if (secili) { ciziyor = true; iz = [yerel(e)]; sahne.setPointerCapture(e.pointerId); return; }
     bas = { id: e.pointerId, x: e.clientX }; });
@@ -162,7 +162,7 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
       else if (o.k === "isirdi") { sfx("hurt"); buzz("medium"); sarsinti.t = now; poz.tur = "sars"; poz.t = now; vurus.set(o.id, now); say(o.tur === "haydut" ? _t("Haydut yetişti!") : _t("Kurt ısırdı!"), "#B8461E"); }
       else if (o.k === "ok" && o.vurdu) { sfx("hurt"); buzz("medium"); sarsinti.t = now; poz.tur = "sars"; poz.t = now; say(_t("Ok!"), "#B8461E"); }
       else if (o.k === "haydut") { sfx("beat"); say(_t("Haydutlar katıldı!"), "#E0A060"); }
-      else if (o.k === "buyu") { if (o.c <= 0) { sfx("bad"); say(_t("İşaret dağıldı."), "#F0E8D2"); } else { sfx("perfect"); buzz("light"); poz.tur = "buyu"; poz.t = now; etkiler.push({ tur: o.tur, h: o.hedef, c: o.c, t: now }); } }
+      else if (o.k === "buyu") { if (o.c <= 0) { sfx("bad"); say(_t("İşaret dağıldı."), "#F0E8D2"); } else { sfx("perfect"); buzz("light"); poz.tur = "buyu"; poz.t = now; if (o.tur === "ates") say(o.hedef.ates === "duvar" ? _t("Ateş duvarı") : _t("Ateş topu"), "#E0A060"); etkiler.push({ tur: o.tur, h: o.hedef, c: o.c, t: now }); } }
       else if (o.k === "kirdi") for (const e of k.engeller) if (e.alindi && e.x > k.x && ["kaya", "kutuk", "cukur"].includes(e.tur) && !kirilan.some(q => q.x === e.x && q.serit === e.serit)) kirilan.push({ x: e.x, serit: e.serit, tur: e.tur, t: now });
     }
     k.olay = [];
@@ -384,7 +384,9 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
         const an = Math.atan2(b2.y - a.y, b2.x - a.x); g.strokeStyle = "#2A2722"; g.lineWidth = 2; g.beginPath(); g.moveTo(ox - Math.cos(an) * p.s * 0.5, oy - Math.sin(an) * p.s * 0.5); g.lineTo(ox, oy); g.stroke();
         g.fillStyle = "#F0E8D2"; g.font = `700 ${18 + f * 8}px Caveat, cursive`; g.textAlign = "center"; g.fillText("!", p.x, p.y - p.s * 0.9); }); }
     // kaya duvarlar (toprak arkaya): şeridin üstünde, yerde durur, geride kalır
-    for (const w of k.duvarlar) { const z = kovaZ(w.d); ekle(z, () => { const p = P(z, laneLat(w.serit)); if (!resimEn("kervan_kaya", p.x, p.y, p.s * 2.2)) kaya(p); }); }
+    for (const w of k.duvarlar) { const z = kovaZ(w.d); if (z <= zNear * 0.6) continue;
+      if (w.tur === "ates") ekle(z, () => { for (let i = -4; i <= 4; i++) { const p = P(z, i * LW * 0.42); if (p.x < -60 || p.x > W + 60) continue; drawFlames(g, embers, p.x, p.y, p.s * 0.42, i * 3.1 + w.id, now, Math.min(1, w.t)); } });   // bir sıra alev, yolun enince (barikat ve nöbetle aynı alev)
+      else ekle(z, () => { const p = P(z, laneLat(w.serit)); if (!resimEn("kervan_kaya", p.x, p.y, p.s * 2.2)) kaya(p); }); }
     // kovalayanlar: her biri kendi şeridinde, mesafesine göre derinlikte; alt kenarın gerisindekiler sayılır
     hedefler = []; let altta = 0, alttaD = 99;
     for (const v of k.kova) { const z = kovaZ(v.d), hl = laneLat(v.serit) + (gur(v.id) - 0.5) * 0.8;
@@ -402,6 +404,7 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
       const h = e.h; if ("on" in h) continue;   // öne: kırılan engel ve hız çizgileri ayrı çizilir
       const z = kovaZ(h.d), lat = laneLat(h.serit); if (z <= zNear * 0.6) continue;
       ekle(z - 0.02, () => { const p = P(z, lat);
+        if (e.tur === "ates" && h.ates === "duvar") return;
         if (e.tur === "ates") { const r = ALEV_R * e.c * p.s * 0.5; g.fillStyle = `rgba(255,150,60,${0.28 * (1 - f)})`; g.beginPath(); g.ellipse(p.x, p.y, r * (0.5 + f), r * 0.35 * (0.5 + f), 0, 0, 7); g.fill();
           drawFlames(g, embers, p.x, p.y, p.s * 0.9 * e.c, e.t % 7, now, 1 - f); }
         else if (e.tur === "ayaz") { const r = AYAZ_R * e.c * p.s * 0.5 * Math.min(1, f * 3); g.strokeStyle = `rgba(200,235,250,${1 - f})`; g.fillStyle = `rgba(170,215,240,${0.3 * (1 - f)})`; g.lineWidth = 2.5;
