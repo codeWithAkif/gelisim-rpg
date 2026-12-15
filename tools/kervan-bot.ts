@@ -1,6 +1,7 @@
 // Kervan kaçışı botu (denge ölçümü): her `tepki` saniyede bir bakar; önündeki en yakın engeli olmayan şeride geçer,
-// nişanlanan şeritten kaçar, kovalayan yaklaşınca büyü atar. Çizim kalitesi q (0-1), `hata` olasılıkla yanlış şeride geçer.
-import { type Kacis, kacisBaslat, kacisAdim, seritDegis, kacisBuyu, ENGEL, SERIT } from "../src/engine/kervan-kacis";
+// nişanlanan şeritten kaçar; yay dolunca en yakın kovalayana ok atar (ıska: hata×3 + (1−q)×0,3; küçük, kımıldayan hedefe dokunmak), iki kovalayan
+// yakınsa alev topu, biri dibindeyse ayaz atar (rün hedefin üstüne). Çizim kalitesi q (0-1), `hata` olasılıkla yanlış şeride geçer.
+import { type Kacis, kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisOkAt, ENGEL, SERIT } from "../src/engine/kervan-kacis";
 import { Rng } from "../src/engine/rng";
 
 export interface BotAyar { q: number; tepki: number; hata: number; gorus: number }
@@ -18,8 +19,14 @@ export function botKosu(seed: number, a: BotAyar, bilinen = ["el_ates", "el_ayaz
     let en = k.serit; for (let s = 0; s < SERIT; s++) if (puan(s) > puan(en)) en = s;
     if (brng.next() < a.hata) en = Math.max(0, Math.min(SERIT - 1, k.serit + (brng.next() < 0.5 ? -1 : 1)));
     if (en !== k.serit) seritDegis(k, Math.sign(en - k.serit));
-    if (k.run > 0 && k.takip < 7) kacisBuyu(k, k.buyular.includes("ayaz") ? "ayaz" : "ates", a.q);
-    else if (k.run >= 2 && k.takip < 14) kacisBuyu(k, k.buyular.includes("ates") ? "ates" : k.buyular[0], a.q);
+    const yakin = [...k.kova].sort((x, y) => x.d - y.d);
+    if (yakin.length && k.dolum <= 0 && brng.next() >= a.hata * 3 + (1 - a.q) * 0.3) kacisOkAt(k, yakin[0].id);
+    const v = yakin[0];
+    if (v && k.run > 0) {
+      const komsu = yakin.filter(w => Math.hypot((w.serit - v.serit) * 3, w.d - v.d) < 4).length;
+      if (komsu >= 2 && v.d < 14 && k.buyular.includes("ates")) kacisBuyu(k, "ates", a.q, { serit: v.serit, d: v.d });
+      else if (v.d < 4) kacisBuyu(k, k.buyular.includes("ayaz") ? "ayaz" : k.buyular[0], a.q, { serit: v.serit, d: v.d });
+    }
   }
   return k;
 }

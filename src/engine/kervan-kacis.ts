@@ -1,7 +1,9 @@
 // Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar.
 // Üç şerit: kaya, kütük, çukur şeridi kapatır (çarpınca sarsılırsın: yavaşlar, yük düşer); sandık mal, rün taşı büyü hakkı verir.
-// Haydutlar geçide girince okçular şeridine nişan alır (önce gölgesi düşer): şerit değiştir.
-// Büyü bir rün çizimiyle atılır; gücü çizimin kalitesine göre (cizimCarpan).
+// Kovalayanlar tek tek: her kurdun (sonra atlı haydudun) kendi şeridi ve mesafesi var; arabaya yetişen ısırır (yük düşer).
+// Yay sınırsız ama yavaş dolar: bir kurda dokun, ok atılır. Haydut iki ok ister; atlı haydut varken okçular şeridine nişan alır.
+// Büyü rünü hedefin üstüne çizilir (kacisBuyu hedefi): arkaya çizilen kovalayana, öne çizilen yola işler.
+// Gücü çizimin kalitesine göre (cizimCarpan).
 // Saf TypeScript: ekran ui/kervan-view.ts.
 import { _t } from "../i18n";
 import type { GameState } from "./state";
@@ -16,13 +18,22 @@ export const cizimCarpan = (q: number) => q < CIZIM_ESIK ? 0 : 0.4 + 0.9 * Math.
 export const KBOY = 1200;
 /** Kervanın hızı (m/sn). */
 export const KHIZ = 10;
-/** Kovalayanın ilk hızı ve saniyede artışı. */
-export const KOVA_HIZ = 9.3, KOVA_ART = 0.014;
-/** Haydutlar bu mesafeden sonra katılır: kovalayan hızlanır, okçular atar. */
+/** Kovalayanın kervana göre yaklaşma hızı (m/sn): kurt başta, zamanla artar; atlı haydut daha hızlı. */
+export const KURT_YAKLAS = 1.6, YAKLAS_ART = 0.012, HAYDUT_YAKLAS = 2.4;
+/** Haydutlar bu mesafeden sonra katılır: atlılar da gelir, atlı varken okçular atar. */
 export const HAYDUT_X = 420;
-export const HAYDUT_EK = 0.5;
-/** Başta kovalayan ne kadar geride (m) ve en çok ne kadar geride kalabilir. */
-export const TAKIP_ILK = 24, TAKIP_MAX = 40;
+/** Kovalayan en çok bu kadar geride (m); gerisi kaybolur. Yeni gelen bu uzaklıktan çıkar. */
+export const TAKIP_MAX = 40, TAKIP_ILK = 24;
+/** Aynı anda en çok kaç kovalayan (haydutlar katılınca artar); yeni kovalayan aralığı (sn, ilerledikçe kısalır). */
+export const KOVA_EN = 4, KOVA_EN_HAYDUT = 6, DOGUS = [3.7, 1.8] as const;
+/** Yetişen kovalayanın ısırığı (yük) ve ısırdıktan sonra düştüğü mesafe. */
+export const ISIRIK = { kurt: 11, haydut: 15 } as const, ISIRIK_GERI = 9;
+/** Yay: sınırsız ok, dolması yavaş (sn); okun uçuşu mesafeyle uzar. Can: kurt 1, haydut 2. */
+export const OK_DOLUM = 2.4, CAN = { kurt: 1, haydut: 2 } as const;
+/** Büyü etkileri (çizim katı c ile çarpılır): alev yarıçapı (m), ayaz yarıçapı ve süresi, rüzgâr itişi, toprak duvarı sersemletmesi, öndeki kırma uzunluğu. */
+export const ALEV_R = 4.5, AYAZ_R = 8, AYAZ_SURE = 3.2, RUZGAR_IT = 12, SERSEM = 2.2, KIR_ON = 35;
+/** Mesafe ölçüsünde bir şerit kaç metre sayılır. */
+export const SERIT_M = 3;
 export const SERIT = 3;
 /** Çarpma: sarsıntı süresi (sn), sarsılırken hız katı, yük kaybı. */
 export const SARS = { kaya: 1, kutuk: 0.8, cukur: 0.6 } as const;
@@ -36,23 +47,35 @@ export type KTur = "kaya" | "kutuk" | "cukur" | "sandik" | "run";
 export const ENGEL: KTur[] = ["kaya", "kutuk", "cukur"];
 export interface KEngel { id: number; x: number; serit: number; tur: KTur; alindi?: boolean }
 export interface KOk { id: number; serit: number; t: number }
-/** Büyüler: ateş arkaya alev şeridi (kovalayanı iter), ayaz kovalayanı dondurur, toprak öndeki engelleri kırar, hava hız verir ve okları savurur. */
+/** Kovalayan: şeridi, kervanın kaç m gerisinde, canı; donuk ya da sersem iken durur (geride kalır). */
+export interface KKova { id: number; tur: "kurt" | "haydut"; serit: number; d: number; can: number; donT: number; sersemT: number; seritT: number }
+/** Oyuncunun uçan oku (hedefe t sn sonra varır). */
+export interface KMermi { id: number; hedef: number; t: number }
+/** Yere dikilen kaya duvar (toprak arkaya): şeridi ve kervanın kaç m gerisinde (yerde durduğu için uzaklaşır). */
+export interface KDuvar { id: number; serit: number; d: number }
+/** Büyünün hedefi: öne (yol) ya da arkaya bir noktaya (şerit, kervanın kaç m gerisi). */
+export type KHedef = { on: true } | { serit: number; d: number };
+/** Büyüler (rün hedefin üstüne): alev topu çevresindekileri yakar; ayaz çevresini dondurur (donuk olan tek okla kırılır);
+ * toprak önde engelleri kırar, arkada şeride kaya duvar diker; rüzgâr arkada kovalayanları savurur, önde kervanı hızlandırır. İkisi de okları dağıtır. */
 export type KBuyu = "ates" | "ayaz" | "toprak" | "hava";
 export const KBUYULER: KBuyu[] = ["ates", "ayaz", "toprak", "hava"];
 export const KBUYU_RUN: Record<KBuyu, string> = { ates: "el_ates", ayaz: "el_ayaz", toprak: "el_toprak", hava: "el_hava" };
-export const KBUYU_AD: Record<KBuyu, string> = { ates: _t("Alev şeridi"), ayaz: _t("Ayaz"), toprak: _t("Toprak yarığı"), hava: _t("Rüzgâr") };
+export const KBUYU_AD: Record<KBuyu, string> = { ates: _t("Alev topu"), ayaz: _t("Ayaz"), toprak: _t("Toprak yarığı"), hava: _t("Rüzgâr") };
 export const KBUYU_NE: Record<KBuyu, string> = {
-  ates: _t("Arkaya alev: kovalayanı iter, yavaşlatır."), ayaz: _t("Kovalayanı yerinde dondurur."),
-  toprak: _t("Öndeki kayaları, kütükleri kırar."), hava: _t("Kervanı hızlandırır, okları savurur."),
+  ates: _t("Kurdun üstüne çiz: çevresini yakar."), ayaz: _t("Üstüne çiz: çevresini dondurur, tek ok kırar."),
+  toprak: _t("Öne çiz: engel kırar. Arkaya: kaya duvar."), hava: _t("Arkaya: savurur. Öne: kervanı hızlandırır."),
 };
 export type KOlay =
   | { k: "carpti"; tur: KTur; serit: number } | { k: "aldi"; tur: KTur } | { k: "ok"; serit: number; vurdu: boolean }
-  | { k: "nisan"; serit: number } | { k: "haydut" } | { k: "buyu"; tur: KBuyu; c: number } | { k: "kirdi"; n: number };
+  | { k: "nisan"; serit: number } | { k: "haydut" } | { k: "buyu"; tur: KBuyu; c: number; hedef: KHedef } | { k: "kirdi"; n: number }
+  | { k: "atti"; hedef: number } | { k: "vurdu"; id: number; oldu: boolean } | { k: "dustu"; id: number; tur: KKova["tur"]; serit: number; d: number }
+  | { k: "isirdi"; id: number; tur: KKova["tur"] } | { k: "geldi"; id: number; tur: KKova["tur"] } | { k: "carpdu"; id: number };
 
 export interface Kacis {
   x: number; t: number; serit: number; takip: number; yuk: number; mal: number; run: number;
-  sarsT: number; hizT: number; atesT: number; ayazT: number; okT: number;
+  sarsT: number; hizT: number; okT: number; dolum: number; dogT: number;
   engeller: KEngel[]; oklar: KOk[]; sonX: number; nextId: number; haydut: boolean;
+  kova: KKova[]; mermiler: KMermi[]; duvarlar: KDuvar[];
   buyular: KBuyu[]; faz: "oyun" | "vardi" | "yakalandi" | "dagildi"; olay: KOlay[];
 }
 
@@ -63,14 +86,24 @@ export function kacisBuyulari(bilinen: string[]): KBuyu[] {
 }
 
 export function kacisBaslat(bilinen: string[]): Kacis {
-  return { x: 0, t: 0, serit: 1, takip: TAKIP_ILK, yuk: 100, mal: 0, run: 1, sarsT: 0, hizT: 0, atesT: 0, ayazT: 0, okT: 3,
-    engeller: [], oklar: [], sonX: 30, nextId: 1, haydut: false, buyular: kacisBuyulari(bilinen), faz: "oyun", olay: [] };
+  const k: Kacis = { x: 0, t: 0, serit: 1, takip: TAKIP_ILK, yuk: 100, mal: 0, run: 1, sarsT: 0, hizT: 0, okT: 3, dolum: 0, dogT: DOGUS[0],
+    engeller: [], oklar: [], sonX: 30, nextId: 1, haydut: false, kova: [], mermiler: [], duvarlar: [], buyular: kacisBuyulari(bilinen), faz: "oyun", olay: [] };
+  for (const [s, d] of [[0, TAKIP_ILK], [2, TAKIP_ILK + 6]]) kovaEkle(k, "kurt", s, d);
+  return k;
 }
+export function kovaEkle(k: Kacis, tur: KKova["tur"], serit: number, d: number): KKova {
+  const v: KKova = { id: k.nextId++, tur, serit, d, can: CAN[tur], donT: 0, sersemT: 0, seritT: 2 + (k.nextId % 5) * 0.7 }; k.kova.push(v); return v;
+}
+/** En yakın kovalayanın mesafesi (yoksa TAKIP_MAX). */
+export const enYakin = (k: Kacis) => k.kova.reduce((m, v) => Math.min(m, v.d), TAKIP_MAX);
+/** Kovalayan duruyor mu (donuk ya da sersem). */
+export const duruyor = (v: KKova) => v.donT > 0 || v.sersemT > 0;
+/** Kovalayanın kervana göre yaklaşma hızı (durursa kervanın hızıyla geride kalır). */
+export const yaklasma = (k: Kacis, v: KKova) => duruyor(v) ? -kervanHiz(k) : (v.tur === "haydut" ? HAYDUT_YAKLAS : KURT_YAKLAS) + k.t * YAKLAS_ART + (k.sarsT > 0 ? KHIZ * (1 - SARS_HIZ) : 0) - (k.hizT > 0 ? KHIZ * 0.5 : 0);
+const uzaklik = (v: { serit: number; d: number }, h: { serit: number; d: number }) => Math.hypot((v.serit - h.serit) * SERIT_M, v.d - h.d);
 
 /** Kervanın o anki hızı. */
 export const kervanHiz = (k: Kacis) => KHIZ * (k.sarsT > 0 ? SARS_HIZ : 1) * (k.hizT > 0 ? 1.5 : 1);
-/** Kovalayanın o anki hızı: zamanla artar, haydutlar katılınca bir daha; ayaz durdurur, alev yavaşlatır. */
-export const kovaHiz = (k: Kacis) => (KOVA_HIZ + k.t * KOVA_ART + (k.haydut ? HAYDUT_EK : 0)) * (k.ayazT > 0 ? 0 : k.atesT > 0 ? 0.4 : 1);
 
 /** Yolu önden üret: sıralar arası mesafe ilerledikçe kısalır; bir sırada en çok iki şerit kapanır (biri hep açık). */
 function uret(k: Kacis, rng: Rng) {
@@ -97,11 +130,11 @@ export function seritDegis(k: Kacis, yon: number): boolean {
 export function kacisAdim(k: Kacis, dt: number, rng: Rng) {
   if (k.faz !== "oyun") return;
   k.t += dt;
-  for (const n of ["sarsT", "hizT", "atesT", "ayazT"] as const) k[n] = Math.max(0, k[n] - dt);
+  for (const n of ["sarsT", "hizT", "dolum"] as const) k[n] = Math.max(0, k[n] - dt);
   const v = kervanHiz(k), x0 = k.x;
   k.x += v * dt;
-  k.takip = Math.min(TAKIP_MAX, k.takip + (v - kovaHiz(k)) * dt);
-  if (!k.haydut && k.x >= HAYDUT_X) { k.haydut = true; k.okT = 1.5; k.olay.push({ k: "haydut" }); }
+  kovalar(k, dt, rng);
+  if (!k.haydut && k.x >= HAYDUT_X) { k.haydut = true; k.okT = 1.5; k.olay.push({ k: "haydut" }); const h = kovaEkle(k, "haydut", rng.int(0, SERIT - 1), TAKIP_MAX - 4); k.olay.push({ k: "geldi", id: h.id, tur: h.tur }); }
   uret(k, rng);
   // kervanın burnu x + 1'de: bu adımda geçtiği sıralar
   for (const e of k.engeller) {
@@ -113,7 +146,7 @@ export function kacisAdim(k: Kacis, dt: number, rng: Rng) {
   }
   k.engeller = k.engeller.filter(e => e.x > k.x - 20);
   // okçular: şeride nişan alır, gölgesi düşer, OK_SURE sonra ok iner
-  if (k.haydut) {
+  if (k.haydut && k.kova.some(v => v.tur === "haydut")) {
     k.okT -= dt;
     if (k.okT <= 0) { k.oklar.push({ id: k.nextId++, serit: k.serit, t: OK_SURE }); k.olay.push({ k: "nisan", serit: k.serit });
       k.okT = Math.max(1.6, 3.6 - 2 * (k.x - HAYDUT_X) / (KBOY - HAYDUT_X)) + rng.next() * 0.8; }
@@ -121,25 +154,68 @@ export function kacisAdim(k: Kacis, dt: number, rng: Rng) {
       if (o.t <= 0) { const vurdu = o.serit === k.serit && k.hizT <= 0; if (vurdu) { k.yuk -= HASAR.ok; k.sarsT = Math.max(k.sarsT, 0.4); } k.olay.push({ k: "ok", serit: o.serit, vurdu }); } }
     k.oklar = k.oklar.filter(o => o.t > 0);
   }
-  if (k.yuk <= 0) { k.yuk = 0; k.faz = "dagildi"; }
-  else if (k.takip <= 0) { k.takip = 0; k.faz = "yakalandi"; }
+  k.takip = enYakin(k);
+  if (k.yuk <= 0) { k.yuk = 0; k.faz = k.olay.some(o => o.k === "isirdi") ? "yakalandi" : "dagildi"; }
   else if (k.x >= KBOY) { k.x = KBOY; k.faz = "vardi"; }
 }
 
-/** Büyü at: bir rün hakkı harcar; çizim dağıldıysa (cizimCarpan 0) hak boşa gider. */
-export function kacisBuyu(k: Kacis, tur: KBuyu, q: number): boolean {
+/** Kovalayanlar: yaklaşır, şerit değiştirir (yaklaşınca kervanın şeridine), yetişince ısırıp geri düşer; duvara çarpar; yenileri gelir. Oklar uçar. */
+function kovalar(k: Kacis, dt: number, rng: Rng) {
+  const v0 = kervanHiz(k);
+  for (const w of k.duvarlar) w.d += v0 * dt;
+  k.duvarlar = k.duvarlar.filter(w => w.d < TAKIP_MAX);
+  for (const v of k.kova) {
+    v.donT = Math.max(0, v.donT - dt); v.sersemT = Math.max(0, v.sersemT - dt);
+    const d0 = v.d; v.d -= yaklasma(k, v) * dt;
+    if (!duruyor(v)) { v.seritT -= dt;
+      if (v.seritT <= 0) { v.seritT = 1.6 + rng.next() * 2.4; const hedef = v.d < 8 ? k.serit : rng.int(0, SERIT - 1); v.serit += Math.sign(hedef - v.serit); } }
+    for (const w of k.duvarlar) if (w.serit === v.serit && d0 >= w.d && v.d < w.d + 0.6) {   // duvara toslar
+      v.can--; v.sersemT = SERSEM; v.d = w.d + 1.5; k.olay.push({ k: "carpdu", id: v.id }); w.d = TAKIP_MAX + 1; }
+    if (v.d <= 0 && v.can > 0) { k.yuk -= ISIRIK[v.tur]; k.sarsT = Math.max(k.sarsT, 0.4); v.d = ISIRIK_GERI; k.olay.push({ k: "isirdi", id: v.id, tur: v.tur }); }
+  }
+  for (const m of k.mermiler) { m.t -= dt; if (m.t > 0) continue; const v = k.kova.find(q => q.id === m.hedef); if (!v) continue;
+    v.can = v.donT > 0 ? 0 : v.can - 1; k.olay.push({ k: "vurdu", id: v.id, oldu: v.can <= 0 }); }
+  k.mermiler = k.mermiler.filter(m => m.t > 0);
+  for (const v of k.kova) if (v.can <= 0) k.olay.push({ k: "dustu", id: v.id, tur: v.tur, serit: v.serit, d: v.d });
+  k.kova = k.kova.filter(v => v.can > 0 && v.d < TAKIP_MAX + 6);
+  // yeni gelenler: ilerledikçe sıklaşır; haydutlar katılınca atlılar da
+  k.dogT -= dt; const en = k.haydut ? KOVA_EN_HAYDUT : KOVA_EN;
+  if (k.dogT <= 0) { const p = Math.min(1, k.x / KBOY); k.dogT = DOGUS[0] + (DOGUS[1] - DOGUS[0]) * p + rng.next() * 1.5;
+    if (k.kova.length < en) { const tur = k.haydut && rng.chance(35) ? "haydut" : "kurt"; const v = kovaEkle(k, tur, rng.int(0, SERIT - 1), TAKIP_MAX - rng.next() * 4); k.olay.push({ k: "geldi", id: v.id, tur }); } }
+}
+
+/** Ok at: sınırsız ama yay dolmadan (OK_DOLUM) atılmaz. Ok hedefe mesafesiyle orantılı sürede varır. */
+export function kacisOkAt(k: Kacis, hedef: number): boolean {
+  const v = k.kova.find(q => q.id === hedef); if (k.faz !== "oyun" || k.dolum > 0 || !v) return false;
+  k.dolum = OK_DOLUM; k.mermiler.push({ id: k.nextId++, hedef, t: 0.15 + v.d * 0.012 }); k.olay.push({ k: "atti", hedef }); return true;
+}
+
+/** Büyü at: bir rün hakkı harcar; çizim dağıldıysa (cizimCarpan 0) hak boşa gider. Hedef rünün çizildiği yer. */
+export function kacisBuyu(k: Kacis, tur: KBuyu, q: number, hedef: KHedef = { on: true }): boolean {
   if (k.faz !== "oyun" || k.run < 1 || !k.buyular.includes(tur)) return false;
   k.run--; const c = cizimCarpan(q);
-  k.olay.push({ k: "buyu", tur, c });
+  // alev ve ayaz önde iş görmez: en yakın kovalayana gider (bağışlayıcı)
+  if ("on" in hedef && (tur === "ates" || tur === "ayaz")) { const v = [...k.kova].sort((a, b) => a.d - b.d)[0]; hedef = v ? { serit: v.serit, d: v.d } : { serit: k.serit, d: 6 }; }
+  k.olay.push({ k: "buyu", tur, c, hedef });
   if (c <= 0) return true;
-  if (tur === "ates") { k.takip = Math.min(TAKIP_MAX, k.takip + 9 * c); k.atesT = 3 * c; }
-  else if (tur === "ayaz") k.ayazT = 2.6 * c;
-  else if (tur === "hava") { k.hizT = 3 * c; k.oklar = []; }
-  else { const on = k.x + 35 * c; let n = 0;
-    for (const e of k.engeller) if (!e.alindi && ENGEL.includes(e.tur) && e.x > k.x && e.x <= on) { e.alindi = true; n++; }
-    k.olay.push({ k: "kirdi", n }); }
+  if ("on" in hedef) {
+    if (tur === "hava") { k.hizT = 3 * c; k.oklar = []; }
+    else if (tur === "toprak") { const on = k.x + KIR_ON * c; let n = 0;
+      for (const e of k.engeller) if (!e.alindi && ENGEL.includes(e.tur) && e.x > k.x && e.x <= on) { e.alindi = true; n++; }
+      k.olay.push({ k: "kirdi", n }); }
+    return true;
+  }
+  const h = hedef;
+  if (tur === "ates") for (const v of k.kova) { if (uzaklik(v, h) <= ALEV_R * c) v.can -= 2; }
+  else if (tur === "ayaz") for (const v of k.kova) { if (uzaklik(v, h) <= AYAZ_R * c) v.donT = AYAZ_SURE * c; }
+  else if (tur === "hava") { k.oklar = []; for (const v of k.kova) if (Math.abs(v.serit - h.serit) <= 1) { v.d = Math.min(TAKIP_MAX, v.d + RUZGAR_IT * c * (v.serit === h.serit ? 1 : 0.6)); v.sersemT = Math.max(v.sersemT, 0.6); } }
+  else k.duvarlar.push({ id: k.nextId++, serit: h.serit, d: Math.max(1, Math.min(h.d, enYakinSeritte(k, h.serit) - 1.5)) });
+  for (const v of k.kova) if (v.can <= 0) k.olay.push({ k: "dustu", id: v.id, tur: v.tur, serit: v.serit, d: v.d });
+  k.kova = k.kova.filter(v => v.can > 0);
   return true;
 }
+/** Şeritteki en yakın kovalayan (yoksa 12 m): duvar onun önüne dikilir. */
+const enYakinSeritte = (k: Kacis, s: number) => k.kova.filter(v => v.serit === s).reduce((m, v) => Math.min(m, v.d), 12);
 
 /** Puan: varırsan kalan yük ve mal; varamazsan gidilen yol. */
 export const kacisPuan = (k: Kacis) => Math.round(k.x / 10) + (k.faz === "vardi" ? k.yuk + k.mal * 15 : k.mal * 5);

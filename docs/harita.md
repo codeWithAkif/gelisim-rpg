@@ -169,8 +169,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   kaynakGuc:9, cevredenMi:11, cevreCarpan:13, atisMana:15, cevirmenAcik:17
 - **kervan-eslik.ts** (85 satır) — Eşlik: oyuncu kervanla birlikte yola çıkar. Kervan oyuncunun adımıyla (arabalar yüzünden daha yavaş) yürür; yolda pusu olursa haydutları oyuncu karşılar. Varınc
   eslikKervan:17, eslikDusman:19, eslikPlan:25, kervanlaGit:36, eslikPusuSonuc:59, eslikVaris:70
-- **kervan-kacis.ts** (158 satır) — Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar. Üç şerit: kaya, kütük, çukur şeridi kapa
-  CIZIM_ESIK:12, cizimCarpan:13, KBOY:16, KHIZ:18, KOVA_HIZ:20, HAYDUT_X:22, HAYDUT_EK:23, TAKIP_ILK:25, SERIT:26, SARS:28, SARS_HIZ:29, HASAR:30, OK_SURE:32, RUN_MAX:33, KTur:35, ENGEL:36, KEngel:37, KOk:38, KBuyu:40, KBUYULER:41, KBUYU_RUN:42, KBUYU_AD:43, KBUYU_NE:44, KOlay:48, Kacis:52, kacisBuyulari:60, kacisBaslat:65, kervanHiz:71, kovaHiz:73, seritDegis:90, kacisAdim:97, kacisBuyu:130, kacisPuan:145, kacisOdulu:149, kacisKaydet:150
+- **kervan-kacis.ts** (234 satır) — Kervan kaçışı (yan oyun): gece, dar geçit. Kervan sağa, geçidin ağzına koşar; kurtlar, sonra haydutlar arkadan kovalar. Üç şerit: kaya, kütük, çukur şeridi kapa
+  CIZIM_ESIK:14, cizimCarpan:15, KBOY:18, KHIZ:20, KURT_YAKLAS:22, HAYDUT_X:24, TAKIP_MAX:26, KOVA_EN:28, ISIRIK:30, OK_DOLUM:32, ALEV_R:34, SERIT_M:36, SERIT:37, SARS:39, SARS_HIZ:40, HASAR:41, OK_SURE:43, RUN_MAX:44, KTur:46, ENGEL:47, KEngel:48, KOk:49, KKova:51, KMermi:53, KDuvar:55, KHedef:57, KBuyu:60, KBUYULER:61, KBUYU_RUN:62, KBUYU_AD:63, KBUYU_NE:64, KOlay:68, Kacis:74, kacisBuyulari:83, kacisBaslat:88, kovaEkle:94, enYakin:98, duruyor:100, yaklasma:102, kervanHiz:106 … (+7)
 - **magic.ts** (326 satır)
   SPELL_FX:22, baseElements:52, hexRange:58, hexArea:59, SpellOption:62, spellOptions:64, areaHexes:89, SpellPreview:95, previewSpell:96, castSpell:125, failedCast:266, kilitliBuyular:273, kilitliHtml:276, BAG_MENZIL_HEX:282, hexDugumler:285, hexDugumAt:297, hexBagKur:302, hexBagDenetle:306
 - **mangala.ts** (127 satır) — Mangala: Anadolu'nun taş ve kuyu oyunu (yan oyun; çizim ui/mangala-view.ts). Saf kural, yapay zekâ ve sonuç; DOM yok. Tahta: 0–5 senin kuyuların (soldan sağa), 
@@ -324,7 +324,7 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   kartYazi:23, gucYazi:42, kartHtml:52, openKart:59
 - **kazik-ciz.ts** (42 satır) — Kazık barikat çizimi: barikat savaşında ve nöbette aynı. İki yatay kütük, düşmana doğru eğik, ucu sivriltilmiş kazıklar; yerde gölge. Hasar aldıkça kazıklar eks
   KazikRenk:3, kazikCiz:12
-- **kervan-view.ts** (383 satır) — Kervan kaçışı ekranı (yan oyun): kamera arabanın arkasında (üçüncü şahıs); yol ufka doğru daralır, engeller ufuktan üstümüze gelir. Kurtlar, sonra atlı haydutla
+- **kervan-view.ts** (455 satır) — Kervan kaçışı ekranı (yan oyun): kamera arabanın arkasında (üçüncü şahıs); yol ufka doğru daralır, engeller ufuktan üstümüze gelir. Kurtlar, sonra atlı haydutla
   openKervan:29
 - **lightning.ts** (81 satır) — Şimşek efekti: kırılan ana hat + dallar, üç katman parlama, vuruş patlaması, kıvılcım. Geometri saf ve tohumludur (test edilir); çizim canvas'a eklemeli (lighte
   Pt:3, Bolt:4, bolt:16, chain:29, skyBolt:35, BoltFx:37, boltLife:40, drawBolt:42, Impact:51, impact:52, drawImpact:55, chainFx:69, skyFx:75
