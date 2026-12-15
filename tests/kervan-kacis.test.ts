@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisBuyulari, kacisKaydet, kacisOdulu, kacisPuan, kervanHiz, kacisOkAt, kovaEkle, KBOY, KHIZ, HAYDUT_X, HASAR, OK_SURE, OK_DOLUM, ISIRIK, ISIRIK_GERI, TAKIP_ILK, ENGEL, type Kacis } from "../src/engine/kervan-kacis";
+import { kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisBuyulari, kacisKaydet, kacisOdulu, kacisPuan, kervanHiz, kacisOkAt, kovaEkle, seviyeBoy, acikSeviye, haydutX, SEVIYE_EN, KBOY, KHIZ, HAYDUT_X, HASAR, OK_SURE, OK_DOLUM, ISIRIK, ISIRIK_GERI, TAKIP_ILK, ENGEL, type Kacis } from "../src/engine/kervan-kacis";
 import { Rng } from "../src/engine/rng";
 import { newGame } from "../src/engine/state";
 import { config as cfg } from "../src/engine/config";
@@ -80,7 +80,7 @@ describe("Kervan kaçışı (yan oyun)", () => {
     const rng = new Rng(5), k = kacisBaslat([]); bos(k); sessiz(k); k.hizT = 1e9;   // kovalayan yok, oklar savrulur
     for (let i = 0; i < 4000 && k.faz === "oyun"; i++) kacisAdim(k, 0.05, rng);
     expect(k.faz).toBe("vardi"); expect(k.x).toBe(KBOY);
-    const s = newGame(cfg, 1); const para = s.money; const a = kacisKaydet(cfg, s, k); expect(a.rekor).toBe(true); expect(s.kacis).toEqual({ enIyi: kacisPuan(k), vardi: 1, kosu: 1 });
+    const s = newGame(cfg, 1); const para = s.money; const a = kacisKaydet(cfg, s, k); expect(a.rekor).toBe(true); expect(s.kacis).toMatchObject({ enIyi: kacisPuan(k), vardi: 1, kosu: 1 });
     expect(a.sayildi).toBe(true); expect(s.money).toBe(para + kacisOdulu(k)); expect(kacisOdulu(k)).toBeLessThanOrEqual(6);
     const b = kacisKaydet(cfg, s, kacisBaslat([])); expect(b.rekor).toBe(false); expect(b.sayildi).toBe(false); expect(s.kacis!.kosu).toBe(2);
     expect(TAKIP_ILK).toBeGreaterThan(0);
@@ -89,5 +89,14 @@ describe("Kervan kaçışı (yan oyun)", () => {
     const oran = (a: { q: number; tepki: number; hata: number; gorus: number }) => { let n = 0; for (let i = 1; i <= 60; i++) if (botKosu(i, a).faz === "vardi") n++; return n / 60; };
     const iyi = oran({ q: 0.9, tepki: 0.2, hata: 0.01, gorus: 28 }), orta = oran({ q: 0.65, tepki: 0.3, hata: 0.04, gorus: 20 }), zayif = oran({ q: 0.4, tepki: 0.5, hata: 0.15, gorus: 11 });
     expect(iyi).toBeGreaterThan(0.65); expect(orta).toBeGreaterThan(0.3); expect(orta).toBeLessThan(0.93); expect(zayif).toBeLessThan(0.35);
+  });
+  it("seviyeler: geçit 400 adımdan başlar, her seviye 200 uzar; açık en yüksek seviyeye varınca sıradaki açılır; ilk geçitte haydut yok", () => {
+    expect([1, 2, 3, 4, 5].map(seviyeBoy)).toEqual([400, 600, 800, 1000, 1200]); expect(seviyeBoy(SEVIYE_EN)).toBe(KBOY);
+    const s = newGame(cfg, 2); expect(acikSeviye(s)).toBe(1);
+    const k1 = kacisBaslat([], 1); expect(k1.boy).toBe(400); expect(haydutX(k1)).toBe(Infinity); expect(haydutX(kacisBaslat([], 3))).toBe(280);
+    const rng = new Rng(9); bos(k1); sessiz(k1); for (let i = 0; i < 2000 && k1.faz === "oyun"; i++) kacisAdim(k1, 0.05, rng);
+    expect(k1.faz).toBe("vardi"); expect(k1.haydut).toBe(false); expect(kacisKaydet(cfg, s, k1).yeniSeviye).toBe(2); expect(acikSeviye(s)).toBe(2);
+    const k2 = kacisBaslat([], 1); k2.faz = "vardi"; expect(kacisKaydet(cfg, s, k2).yeniSeviye).toBeUndefined(); expect(acikSeviye(s)).toBe(2);   // eski geçit açmaz
+    const k3 = kacisBaslat([], 2); k3.faz = "yakalandi"; kacisKaydet(cfg, s, k3); expect(acikSeviye(s)).toBe(2);
   });
 });

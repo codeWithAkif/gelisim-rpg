@@ -1154,6 +1154,7 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .kv-buyu small { font-size: 11px; line-height: 1.15; color: var(--ink-soft); }
 .kv-buyu:disabled { opacity: .45; }
 .kv-buyu.secili { box-shadow: 0 0 0 3px currentColor, 0 0 14px rgba(240,200,120,.6); transform: translateY(-2px); }
+.kv-seviye { display: flex; flex-wrap: wrap; gap: 6px; }
 .kv-yay { display: inline-flex; align-items: center; gap: 6px; font-size: 17px; margin-left: 10px; }
 .kv-yay i { display: inline-block; width: 60px; height: 9px; border: 1.5px solid var(--ink); border-radius: 5px; overflow: hidden; }
 .kv-yay b { display: block; height: 100%; background: var(--ink-soft); }
