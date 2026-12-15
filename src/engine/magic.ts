@@ -204,19 +204,19 @@ export function castSpell(cfg: Config, s: GameState, b: Battle, spellId: string,
       const spots = [[tx, ty] as [number, number], ...neighbors(b, tx, ty)].filter(([x, y]) => !unitAt(b, x, y) && !TERRAIN[b.tiles[y][x]].blocks).slice(0, kac);
       const els = baseElements(cfg, spellId); const alev = els.includes("el_ates") || !!fx.ignite;
       if (alev && yet.includes("yayilan") && b.weather !== "yagmur") {
-        // ateş halkası (Sv5, kural engine/spellfx.ts): senin çevrende doğar, halka halka dışa büyür; geçtiği düşmanı yakar
-        const me = player(b); const sure = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1));
+        // ateş halkası (Sv5, kural engine/spellfx.ts): Sv3 halkası gibi hedefi ve çevresini sarar, halka halka dışa büyür; geçtiği düşmanı yakar
+        const me = player(b), mx = tx, my = ty; const sure = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1));
         for (let d = 1; d <= HALKA_HEX; d++) {
           const hexes: XY[] = [];
-          for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if (dist(x, y, me.x, me.y) === d && !TERRAIN[b.tiles[y][x]].blocks) { hexes.push([x, y]); b.fire[x + "," + y] = sure; }
-          b.events.push({ k: "halka", at: [me.x, me.y], hexes });
-          for (const e of enemies(b)) if (e.hp > 0 && dist(e.x, e.y, me.x, me.y) === d) {
+          for (let y = 0; y < b.h; y++) for (let x = 0; x < b.w; x++) if ((d === 1 ? dist(x, y, mx, my) <= 1 : dist(x, y, mx, my) === d) && !(x === me.x && y === me.y) && !TERRAIN[b.tiles[y][x]].blocks) { hexes.push([x, y]); b.fire[x + "," + y] = sure; }
+          b.events.push({ k: "halka", at: [mx, my], hexes });
+          for (const e of enemies(b)) if (e.hp > 0 && (d === 1 ? dist(e.x, e.y, mx, my) <= 1 : dist(e.x, e.y, mx, my) === d)) {
             const dm = Math.round(rng.int(pv.dmg[0], pv.dmg[1]) * power * ATES_HALKASI.hasar); e.hp = Math.max(0, e.hp - dm); hits.push({ uid: e.uid, dmg: dm });
             parts.push(_t`Halka ${e.name}'i yaktı: ${dm}.`); if (ENEMIES[e.def!]?.species === "hayvan") e.scared = true;
             const m = moraleCheck(b, e); if (m) parts.push(m.trim());
           }
         }
-        parts.push(_t("Çevrende bir ateş halkası açıldı."));
+        parts.push(_t("Bir ateş halkası açıldı, genişleyerek büyüyor."));
       } else if (alev) {   // ateş duvarı: buz değil, yanan bir sıra; hayvanlar girmez, geçen yanar
         if (b.weather === "yagmur") parts.push(_t("Yağmur alevi bastırıyor."));
         else { spots.forEach(([x, y]) => { b.fire[x + "," + y] = Math.round(3 * sureKat(yet) * (yet.includes("kalici") ? KALICI_CARPAN : 1)); b.events.push({ k: "ignite", at: [x, y] }); }); parts.push(_t("Önünde bir sıra alev yandı.")); }

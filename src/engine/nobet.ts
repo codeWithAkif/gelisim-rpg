@@ -410,7 +410,7 @@ export function useSpell(n: Nobet, id: SpellId, tx?: number, ty?: number, yanki 
 export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
   const sp0 = n.spells[id]; if (!sp0 || sp0.cd > 0 || n.phase !== "play" || n.prep) return { ok: false, reason: _t("Büyü hazır değil") };
   const yet = sp0.yet ?? []; nobetBagDenetle(n); const cev = cevredenMi(n.ag, sp0.kind); const sp = cev ? { ...sp0, mul: sp0.mul * CEVRE_GUC } : sp0;
-  const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], sp.len ?? wallLen(id), yet.includes("serbest"), yet.includes("halka"));
+  const { segs, ring, merkez } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], sp.len ?? wallLen(id), yet.includes("serbest"), yet.includes("halka"));
   if (segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0) < 4) return { ok: false, reason: _t("Daha uzun çiz") };
   for (const [ax, ay, bx, by] of segs) {
     const vx = bx - ax, vy = by - ay; const u = Math.max(0, Math.min(1, ((TOWER.x - ax) * vx + (TOWER.y - ay) * vy) / ((vx * vx + vy * vy) || 1)));
@@ -418,9 +418,10 @@ export function useWall(n: Nobet, id: SpellId, x1: number, y1: number, x2: numbe
   }
   const fire = !!SPELL_FX[id]?.ignite || sp.kind === "ates"; const kind: NLine["kind"] = fire ? "ates" : sp.kind === "buz" ? "buz" : "yavas";
   const dur = (sp.dur ?? 7) * (yet.includes("kalici") ? KALICI_CARPAN : 1); buyuSay(n.kullan ??= {}, id); if (cev) nobetBedel(n, sp0.kind, buyuHasar(n) * sp.mul);
-  if (ring && kind === "ates" && yet.includes("yayilan")) {   // ateş halkası: kulenin çevresinde doğar ve büyür (kural engine/spellfx.ts)
-    (n.halkalar ??= []).push({ x: TOWER.x, y: TOWER.y, t: 0, rMax: ATES_HALKASI.rAlan, vurdu: [], mul: sp.mul, dur });
-    n.fx.push({ k: "spell", id, kind: sp.kind, x: TOWER.x, y: TOWER.y, r: ATES_HALKASI.rAlan, hits: [] });
+  if (ring && merkez && kind === "ates" && yet.includes("yayilan")) {   // ateş halkası: çizdiğin yerde doğar ve genişleyerek büyür (kural engine/spellfx.ts)
+    const [hx, hy, hr] = merkez;
+    (n.halkalar ??= []).push({ x: hx, y: hy, t: 0, r0: hr, rMax: hr + ATES_HALKASI.buyume, vurdu: [], mul: sp.mul, dur });
+    n.fx.push({ k: "spell", id, kind: sp.kind, x: hx, y: hy, r: hr, hits: [] });
     sp0.cd = sp0.max; n.stats.skills++; return { ok: true };
   }
   for (const [ax, ay, bx, by] of segs) {

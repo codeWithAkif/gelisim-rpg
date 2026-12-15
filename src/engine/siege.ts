@@ -241,14 +241,15 @@ export function castThrow(cfg: Config, s: GameState, sg: Siege, id: string, tx: 
 }
 /** Haritaya çizilen duvar: ateş duvarı yanan bir şerittir (geçen tutuşur, hayvan kaçar); buz ve taş engel kurar. */
 export function castWall(cfg: Config, s: GameState, sg: Siege, id: string, x1: number, y1: number, x2: number, y2: number, pts?: WPt[]): { ok: boolean; reason?: string } {
-  const { segs, ring } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], wallLen(id), yetenekVar(s, id, "serbest"), yetenekVar(s, id, "halka"));
+  const { segs, ring, merkez } = wallParcalari(pts && pts.length > 1 ? pts : [[x1, y1], [x2, y2]], wallLen(id), yetenekVar(s, id, "serbest"), yetenekVar(s, id, "halka"));
   const total = segs.reduce((t, g) => t + Math.hypot(g[2] - g[0], g[3] - g[1]), 0); if (total < 4) return { ok: false, reason: _t("Daha uzun çiz") };
   if (!ring && segs.some(g => segDist(CX, CY, { x1: g[0], y1: g[1], x2: g[2], y2: g[3] }) < PLAYER_R + 2)) return { ok: false, reason: _t("Kendi üstüne kuramazsın") };
   const fx = SPELL_FX[id] ?? {}; const kalici = yetenekVar(s, id, "kalici") ? KALICI_CARPAN : 1;
   const sp = pay(cfg, s, sg, id); if (!sp) return { ok: false, reason: _t("Büyü hazır değil") };
-  if (ring && fx.ignite && yetenekVar(s, id, "yayilan")) {   // ateş halkası: çizilen yerde değil, senin çevrende doğar ve büyür
-    (sg.halkalar ??= []).push({ x: CX, y: CY, t: 0, rMax: ATES_HALKASI.rAlan, vurdu: [], dmg: Math.round(sp.dmg * ATES_HALKASI.hasar), dps: Math.max(3, Math.round(sp.dmg * 0.3)), kt: kalici });
-    sg.fx.push({ k: "cast", spell: id, x: CX, y: CY, r: ATES_HALKASI.rAlan, fire: true });
+  if (ring && merkez && fx.ignite && yetenekVar(s, id, "yayilan")) {   // ateş halkası: çizdiğin yerde doğar ve genişleyerek büyür
+    const [hx, hy, hr] = merkez;
+    (sg.halkalar ??= []).push({ x: hx, y: hy, t: 0, r0: hr, rMax: hr + ATES_HALKASI.buyume, vurdu: [], dmg: Math.round(sp.dmg * ATES_HALKASI.hasar), dps: Math.max(3, Math.round(sp.dmg * 0.3)), kt: kalici });
+    sg.fx.push({ k: "cast", spell: id, x: hx, y: hy, r: hr, fire: true });
     return { ok: true };
   }
   for (const [ax, ay, bx, by] of segs) {

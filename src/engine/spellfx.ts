@@ -104,7 +104,7 @@ export type WPt = [number, number];
 export type WSeg = [number, number, number, number];
 export const HALKA_YARICAP: [number, number] = [7, 16];
 /** Çizilen yolu duvar parçalarına çevirir. Serbest çizim (Sv2) kıvrık yolu izler; halka (Sv3) kapalı çizimi daireye çevirir. */
-export function wallParcalari(pts: WPt[], maxLen: number, serbest: boolean, halka: boolean): { segs: WSeg[]; ring: boolean } {
+export function wallParcalari(pts: WPt[], maxLen: number, serbest: boolean, halka: boolean): { segs: WSeg[]; ring: boolean; merkez?: [number, number, number] } {
   const a = pts[0], z = pts[pts.length - 1]; if (!a || !z) return { segs: [], ring: false };
   let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
   if (halka && pts.length > 6 && len > 18 && Math.hypot(z[0] - a[0], z[1] - a[1]) < len * 0.22) {
@@ -112,7 +112,7 @@ export function wallParcalari(pts: WPt[], maxLen: number, serbest: boolean, halk
     const r = Math.max(HALKA_YARICAP[0], Math.min(HALKA_YARICAP[1], pts.reduce((t, p) => t + Math.hypot(p[0] - cx, p[1] - cy), 0) / pts.length));
     const N = 10; const segs: WSeg[] = [];
     for (let i = 0; i < N; i++) { const t1 = i / N * Math.PI * 2, t2 = (i + 1) / N * Math.PI * 2; segs.push([cx + Math.cos(t1) * r, cy + Math.sin(t1) * r, cx + Math.cos(t2) * r, cy + Math.sin(t2) * r]); }
-    return { segs, ring: true };
+    return { segs, ring: true, merkez: [cx, cy, r] };
   }
   if (serbest && pts.length > 2) {
     const cap = maxLen * 1.6; const N = 6; const use = Math.min(len, cap); const out: WPt[] = [a]; let acc = 0, next = use / N, k = 1;
@@ -125,19 +125,20 @@ export function wallParcalari(pts: WPt[], maxLen: number, serbest: boolean, halk
 }
 export const KALICI_CARPAN = 2;   // kalıcı duvar: süre ve dayanıklılık iki kat
 
-/* ---------- ateş halkası (ateş duvarı Sv5): büyücünün çevresinde doğar, genişleyerek büyür ----------
- * Barikat ve nöbette kapalı daire çizince, altıgen savaşta ve harabede her atışta (orada çizim yok, halka zaten hep açık).
+/* ---------- ateş halkası (ateş duvarı Sv5): çizdiğin halka yerinde durur ama genişleyerek büyür ----------
+ * Barikat ve nöbette kapalı daireyi istediğin yere çizersin; halka orada, çizdiğin boyda doğar ve ATES_HALKASI.buyume kadar büyür.
+ * Altıgen savaşta hedef altıgenin çevresinde, harabede önündeki duvarın yerinde (orada çizim yok) aynı şey olur.
  * Cephe geçtiği düşmanı bir kez yakar ve tutuşturur; en büyük yarıçapa varınca orada yanan bir halka olarak kalır. */
-/** Altıgen savaşta halka bu kadar altıgen dışa büyür. */
+/** Altıgen savaşta halka hedefin çevresinde bu kadar altıgen dışa büyür. */
 export const HALKA_HEX = 3;
-export const ATES_HALKASI = { r0: 3, sure: 1.1, hasar: 0.7, rAlan: 24 };   // rAlan: barikat ve nöbette varılan yarıçap
-export interface YayilanHalka { x: number; y: number; t: number; rMax: number; vurdu: number[] }
-/** Halkanın yarıçapı: başta hızlı açılır, sona doğru yavaşlar. */
-export function halkaR(h: YayilanHalka): number { const u = Math.min(1, h.t / ATES_HALKASI.sure); return ATES_HALKASI.r0 + (h.rMax - ATES_HALKASI.r0) * (1 - (1 - u) * (1 - u)); }
+export const ATES_HALKASI = { sure: 1.1, hasar: 0.7, buyume: 12 };   // buyume: barikat ve nöbette yarıçapa eklenen
+export interface YayilanHalka { x: number; y: number; t: number; r0: number; rMax: number; vurdu: number[] }
+/** Halkanın yarıçapı: çizilen boydan başlar, başta hızlı açılır, sona doğru yavaşlar. */
+export function halkaR(h: YayilanHalka): number { const u = Math.min(1, h.t / ATES_HALKASI.sure); return h.r0 + (h.rMax - h.r0) * (1 - (1 - u) * (1 - u)); }
 export const halkaBitti = (h: YayilanHalka) => h.t >= ATES_HALKASI.sure;
-/** Halkayı dt ilerletir; cephesinin bu adımda geçtiği (daha önce vurulmamış) hedeflerin kimliklerini döner. */
+/** Halkayı dt ilerletir; cephesinin bu adımda geçtiği (daha önce vurulmamış) hedeflerin kimliklerini döner. İlk adımda çizilen halkanın üstündekiler de yanar. */
 export function halkaIlerle(h: YayilanHalka, dt: number, hedefler: { id: number; x: number; y: number; r: number }[]): number[] {
-  const r1 = halkaR(h); h.t += dt; const r2 = halkaR(h); const out: number[] = [];
+  const r1 = h.t === 0 ? h.r0 - 2 : halkaR(h); h.t += dt; const r2 = halkaR(h); const out: number[] = [];
   for (const f of hedefler) {
     if (h.vurdu.includes(f.id)) continue; const d = Math.hypot(f.x - h.x, f.y - h.y);
     if (d + f.r >= r1 - 0.5 && d - f.r <= r2) { h.vurdu.push(f.id); out.push(f.id); }

@@ -25,7 +25,7 @@ const Y: Record<Yetenek, YetenekBilgi> = {
   catal: { id: "catal", ad: _t("Çatallanma"), not: _t("Her sıçramada iki kola ayrılır.") },
   genis: { id: "genis", ad: _t("Geniş"), not: _t("Etki alanı %35 büyür.") },
   uzun: { id: "uzun", ad: _t("Uzun süre"), not: _t("Etki süresi %50 uzar.") },
-  yayilan: { id: "yayilan", ad: _t("Ateş halkası"), not: _t("Kapalı daire çizersen halka senin çevrende doğar, genişleyerek büyür; geçtiği düşmanı yakar.") },
+  yayilan: { id: "yayilan", ad: _t("Ateş halkası"), not: _t("Çizdiğin halka yerinde genişleyerek büyür; geçtiği düşmanı yakar, sonunda yanan çember kalır.") },
   yavas: { id: "yavas", ad: _t("Ağır etki"), not: _t("Yavaşlatma ve sersemletme iki kat sürer.") },
 };
 /** Büyünün Sv2, Sv3, Sv4 yetenekleri: imza büyülerde özel, gerisinde biçime göre. */

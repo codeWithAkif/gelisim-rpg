@@ -31,8 +31,8 @@ Seviye ayrıca küçük bir sayısal pay verir: Sv başına %5 güç, %5 daha az
 
 ## Ateş halkası (ateş duvarı Sv5)
 
-Kapalı daire çizince halka çizildiği yerde değil, **senin çevrende** doğar ve genişleyerek büyür. Cephe geçtiği her düşmanı bir kez yakar ve tutuşturur; en büyük yarıçapa varınca orada yanan bir çember olarak kalır (kalıcı yeteneğiyle süresi ×2). Kural `engine/spellfx.ts` (`ATES_HALKASI`, `halkaIlerle`, `halkaR`), çizim `ui/fire-fx.ts` (`drawAtesHalkasi`, `drawAtesCephe`).
+Halkayı Sv3'teki gibi istediğin yere çizersin; Sv5'te o halka **çizdiğin yerde, çizdiğin boydan** başlayıp genişleyerek büyür. Cephe geçtiği her düşmanı bir kez yakar ve tutuşturur; en büyük yarıçapa varınca orada yanan bir çember olarak kalır (kalıcı yeteneğiyle süresi ×2). Kural `engine/spellfx.ts` (`ATES_HALKASI`, `halkaIlerle`, `halkaR`), çizim `ui/fire-fx.ts` (`drawAtesHalkasi`, `drawAtesCephe`).
 
-- Barikat ve nöbet: kapalı daire çizersen; halka kahramanın (kulenin) çevresinde 3'ten 24 birime 1,1 sn'de açılır.
-- Altıgen savaş: her atışta (çizim yok); 1, 2, 3 altıgen uzaktaki halkalar sırayla tutuşur, içlerindeki düşman yanar. Yağmurda olmaz.
-- Harabe (yandan görünüm): her atışta iki yana koşan iki alev cephesi; kapalı kapının ötesine geçmez, sonunda iki uçta yanan şerit kalır.
+- Barikat ve nöbet: kapalı daireyi nereye çizersen orada; yarıçap çizilen boydan 12 birim daha büyür (1,1 sn).
+- Altıgen savaş (çizim yok): Sv3 gibi hedefi ve çevresini sarar, sonra 2 ve 3 altıgen uzağa sırayla yayılır. Senin altıgenin yanmaz. Yağmurda olmaz.
+- Harabe (yandan görünüm, çizim yok): Sv3 halkası iki yanında kurulur; Sv5'te iki alev cephesi oradan dışa koşar. Kapalı kapının ötesine geçmez, sonunda iki uçta yanan şerit kalır.
