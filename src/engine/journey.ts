@@ -100,7 +100,7 @@ export function canUseChoice(s: GameState, need?: string): boolean {
   return true;
 }
 
-export interface EventOutcome { text: string; gains: GainReport; battle?: boolean; foes?: string[] }
+export interface EventOutcome { text: string; gains: GainReport; battle?: boolean; foes?: string[]; /** kervan pusunda kaçış: arayüz Kervan kaçışını oynatır (engine/kervan-eslik.ts) */ kacis?: boolean }
 /** Seçimi uygular. Ek süre (dakika) yolculuğa gerçek zamanlı eklenir. */
 export function resolveEvent(cfg: Config, s: GameState, choice: string, now: number): EventOutcome {
   const due = dueEvent(s, now) ?? (s.journey ? (() => { const ev = s.journey!.events.find(e => !e.done); return ev ? { ev, def: TRAVEL_EVENTS.find(d => d.id === ev.id)! } : null; })() : null);
@@ -109,7 +109,7 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
   const j = s.journey; const rng = new Rng(j.seed); due.ev.done = true;
   const extra = (min: number) => { j.durMs += min * MS_PER_GAME_MIN; j.minutes += min; };
   const lv = (a: string) => s.attrs[a]?.level ?? 0;
-  let text = ""; let battle = false;
+  let text = ""; let battle = false; let kacis = false;
   const wolf = s.region === "ayazkale" ? "kar_kurdu" : "kurt";
   let foes: string[] = [wolf];
   switch (`${due.def.id}:${choice}`) {
@@ -118,6 +118,7 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
     case "bakir:al": s.money += 3; yolOf(s).bakirAldi = s.day; text = _t("Üç bakırı cebine koydun."); break;
     case "bakir:teslim": yolOf(s).emanet = (yolOf(s).emanet ?? 0) + 3; text = _t("Bakırları ayrı bir keseye koydun; köye varınca muhtara bırakacaksın."); break;
     case "kervan_pusu:savas": text = _t("Arabaların önüne geçtin; haydutlar sana döndü."); battle = true; foes = due.ev.foes ?? ["haydut", "haydut"]; break;
+    case "kervan_pusu:kac": text = _t("Atları kamçıladın; arabalar geçide doğru fırladı. Arkadan kurtlar ve atlı haydutlar geliyor."); kacis = true; break;
     case "kervan_pusu:birak": text = _t("Bir arabanın ipini kestin; haydutlar yüke saldırırken öbürlerini kaçırdınız."); break;
     case "kurt:savas": text = _t("Kurdun karşısına dikildin."); battle = true; break;
     case "suru:savas": text = _t("Sırtını bir kayaya verdin; sürü çember çiziyor."); battle = true; foes = [wolf, wolf, wolf]; break;
@@ -150,7 +151,7 @@ export function resolveEvent(cfg: Config, s: GameState, choice: string, now: num
   }
   j.seed = rng.seed;
   log(s, `${due.def.title}: ${text}`, "info");
-  return { text, gains, battle, foes: battle ? foes : undefined };
+  return { text, gains, battle, foes: battle ? foes : undefined, ...(kacis ? { kacis } : {}) };
 }
 
 /** Varınca: süre, yorgunluk, yürüme kazancı ve konum. */

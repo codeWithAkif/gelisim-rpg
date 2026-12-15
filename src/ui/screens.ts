@@ -1,4 +1,5 @@
 import { _t } from "../i18n";
+import { alinanIlanlar, oyunYeri } from "../engine/ilan";
 import { pazarHtml } from "./pazar-view";
 import { agirMi, agirKalan, agirKapasite } from "../engine/agir-is";
 import { enerjiTavani, molaYeter, uykuVakti } from "../engine/enerji";
@@ -25,7 +26,7 @@ import { openSideStories } from "../engine/story";
 import type { Config } from "../engine/config";
 import { type GameState, clock, minutesLeft, minutesToDark, repOf, isNight } from "../engine/state";
 import { DEFERRED_CATEGORIES, lastNight, sinceStart, type GainReport } from "../engine/progression";
-import { questList, npc, gorevSeti, setIlerleme } from "../engine/quests";
+import { questList, npc, gorevSeti, setIlerleme, secimli } from "../engine/quests";
 import { GOREV_SETLERI, type GorevSetId } from "../content/gorev-setleri";
 import { maxHp } from "../engine/combat";
 import { maxMana } from "../engine/derived";
@@ -562,7 +563,7 @@ function sellList(cfg: Config, s: GameState): string {
 
 /** Günlük küçük istekler (köylülerden). */
 function dailyCards(cfg: Config, s: GameState): string {
-  const reqs = acik(s, "istek") ? dailyRequests(s) : [];
+  const reqs = acik(s, "istek") ? dailyRequests(s).filter(r => r.alindi) : [];   // yalnız üstlendiklerin; ötekiler kişide teklif olarak bekler
   if (!reqs.length) return "";
   return _t`<section class="sec"><h2>Bugünün küçük istekleri</h2>${reqs.map(r => {
     const want = Object.entries(r.def.want).map(([k, n]) => `${itemPic(k, 22)} ${esc(itemInfo(cfg, k).name)} <b>${Math.min(n, s.inventory[k] ?? 0)}/${n}</b>`).join(" · ");
@@ -573,6 +574,14 @@ function dailyCards(cfg: Config, s: GameState): string {
     return _t`<div class="entry${r.done ? " done" : ""}"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(r.npcName)}</span>${setChip("gunluk")}</div>
       <p style="margin:0">"${esc(r.def.text)}"</p><div class="want">${want}</div><div class="row"><span class="rl">${r.def.money} bakır${r.def.gift ? _t(" ve hediye") : ""} · güven</span>${act}</div></div>`;
   }).join("")}<p class="muted tiny" style="margin:0">İstekler her sabah yenilenir.</p></section>`;
+}
+
+/** Panodan üstlendiğin ilanlar: oyunun yeri ve ödül. */
+function ilanCards(s: GameState): string {
+  const ils = alinanIlanlar(s).filter(v => !v.bitti); if (!ils.length) return "";
+  return `<section class="sec"><h2>${_t("Üstlendiğin ilanlar")}</h2>${ils.map(v => { const y = oyunYeri(v.def.oyun).yer;
+    return `<div class="entry"><div class="entry-head"><span class="entry-title" style="font-size:19px">${esc(v.def.ad)}</span></div>
+      <p style="margin:0">${esc(v.def.metin)}</p><div class="row"><span class="rl">${_t`${v.def.odul} bakır · güven`}</span><button class="btn small blue" data-act="show-place" data-id="${y}">${esc(place(y)?.name ?? "")} · ${_t("haritada göster")}</button></div></div>`; }).join("")}<p class="muted tiny" style="margin:0">${_t("Bitirmediğin ilan ertesi gün de durur.")}</p></section>`;
 }
 
 /** Görevin türü: neyi takip edeceğin anlaşılsın. */
@@ -591,7 +600,8 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
   const kindOrder = { ana: 0, hikaye: 1, yan: 2 } as const; const stOrder = { aktif: 0, yeni: 1, kilitli: 2, bitti: 3 } as const;
   const localFirst = (q: { def: { at: string } }) => (PLACES.find(p => p.id === q.def.at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
   const setF = ui.jobSet && ui.jobSet !== "hepsi" ? ui.jobSet : null;
-  const all = questList(s).filter(q => !setF || gorevSeti(q.def) === setF).sort((a, b) => stOrder[a.status] - stOrder[b.status] || localFirst(a) - localFirst(b) || kindOrder[questKind(a.def)] - kindOrder[questKind(b.def)]);
+  // seçimli işler (yan iş, yan hikâye) üstlenmeden Görevler'de görünmez: veren kişinin yanında teklif olarak bekler
+  const all = questList(s).filter(q => !(secimli(q.def) && (q.status === "yeni" || q.status === "kilitli")) && (!setF || gorevSeti(q.def) === setF)).sort((a, b) => stOrder[a.status] - stOrder[b.status] || localFirst(a) - localFirst(b) || kindOrder[questKind(a.def)] - kindOrder[questKind(b.def)]);
   const open = all.filter(q => q.status === "aktif" || q.status === "yeni");
   const closed = all.filter(q => q.status === "bitti");
   const next = all.filter(q => q.status === "kilitli");
@@ -626,7 +636,7 @@ export function gorevlerPage(cfg: Config, s: GameState, ui: UiState = {}): strin
   const empty = (m: string) => `<p class="muted" style="margin:0">${m}</p>`;
   const body = tab === "biten" ? `<section class="sec">${closed.map(card).join("") || empty(_t("Henüz bitirdiğin bir iş yok."))}</section>`
     : tab === "sonraki" ? _t`<section class="sec"><p class="muted tiny" style="margin:0">Henüz açılmamış işler. Önce yazan işi bitirince bunlar açılır.</p>${next.map(card).join("") || empty(_t("Bilinen başka iş yok; insanlarla konuştukça yenileri çıkar."))}</section>`
-    : `<section class="sec"><p class="muted tiny" style="margin:0">${s.region && s.region !== "taspinar" ? _t("Önce bulunduğun yerin işleri.") : _t("Önemli iş, veren için değerli bir şey demektir.")}</p>${open.map(card).join("") || empty(_t("Şu an açık bir iş yok. Köyü dolaş, insanlarla tanış."))}</section>${dailyCards(cfg, s)}`;
+    : `<section class="sec"><p class="muted tiny" style="margin:0">${s.region && s.region !== "taspinar" ? _t("Önce bulunduğun yerin işleri.") : _t("Önemli iş, veren için değerli bir şey demektir.")}</p>${open.map(card).join("") || empty(_t("Şu an açık bir iş yok. Köyü dolaş, insanlarla tanış."))}</section>${dailyCards(cfg, s)}${ilanCards(s)}`;
   return _t`<section class="sec"><h2>Görevler</h2></section>${seg}${suzgec + body}`;
 }
 

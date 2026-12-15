@@ -17,7 +17,7 @@ export function koseOf(a: PlaceAction, lodging: boolean): KoseId | undefined {
     case "sleep": return lodging ? "konak" : undefined;
     case "mutfak": case "tarif": case "feast": return "ocak";
     case "market": case "at-al": case "pet-adopt": case "caravan": case "partner": return "pazar";
-    case "hire": return "ilan";
+    case "hire": case "ilan-al": return "ilan";
     case "usta": return "usta";
     case "oku": return "isaret";
     case "session-pick": case "study": return "calisma";

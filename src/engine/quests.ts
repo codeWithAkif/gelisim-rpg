@@ -12,6 +12,7 @@ import { dostArttir, dostluk, tepki } from "./dostluk";
 import { grantRelic } from "./relics";
 import type { Relic } from "../content/relics";
 import { diziOf, type GorevSetId } from "../content/gorev-setleri";
+import { CHAPTERS } from "../content/story";
 import { isinHazirligi } from "./hazirlik";
 import { aciktir, yor } from "./yemek";
 
@@ -142,3 +143,24 @@ export function setIlerleme(s: GameState, set: GorevSetId): { bitti: number; top
   const qs = QUESTS.filter(q => gorevSeti(q) === set); return { bitti: qs.filter(q => s.quests[q.id]?.status === "bitti").length, toplam: qs.length };
 }
 export const KIND_ORDER: Record<QuestKind, number> = { ana: 0, hikaye: 1, yan: 2 };
+
+/* ---------- seçimle alınan işler ----------
+ * Ana hikâye işleri kendiliğinden gelir (hikâye sayfası üstlendirir, Görevler'de görünür). Geri kalan her iş (yan iş, yan hikâye,
+ * diziler, ahitler) veren kişinin yanında teklif edilir: alırsan Görevler'de görünür, almazsan teklif onda bekler.
+ * Ana hikâyenin bir işi gerektirdiği yan işler (requires zinciri) ve ana sayfaların üstlendirdikleri ana yoldadır, seçimli değildir. */
+let anaYol: Set<string> | undefined;
+function anaYolu(): Set<string> {
+  if (anaYol) return anaYol;
+  const set = new Set<string>(); const ekle = (id: string) => { if (set.has(id)) return; set.add(id); for (const r of QUESTS.find(q => q.id === id)?.requires ?? []) ekle(r); };
+  for (const q of QUESTS) if (questKind(q) === "ana") ekle(q.id);
+  const ids = new Set(QUESTS.map(q => q.id));
+  for (const ch of CHAPTERS) for (const m of ch.milestones) {
+    if (m.side || diziOf(m.id)) continue;
+    if (m.accept) ekle(m.accept);
+    // ana sayfanın beklediği işler: reached içinde adı geçen iş kimlikleri (done(s, "kopek") gibi)
+    for (const x of m.reached.toString().matchAll(/["'`]([a-z0-9_]+)["'`]/g)) if (ids.has(x[1])) ekle(x[1]);
+  }
+  return (anaYol = set);
+}
+/** Bu iş seçimle mi alınır (teklif edilir, kendiliğinden gelmez)? */
+export const secimli = (def: QuestDef) => !anaYolu().has(def.id);

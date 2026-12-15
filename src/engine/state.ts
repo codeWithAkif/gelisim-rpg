@@ -79,7 +79,8 @@ export interface GameState {
   seen?: string[];                             // haritada açılmış yerler (yoksa hepsi açık: eski kayıt)
   collection?: Record<string, number>;         // defterdeki koleksiyon: bulunan → ilk bulunduğu gün
   searched?: { day: number; found: Record<string, number>; tries: Record<string, number> };
-  requests?: { day: number; ids: string[]; done: string[] };
+  requests?: { day: number; ids: string[]; done: string[]; alinan?: string[] };   // alinan: kişiden üstlendiğin istekler (seçimle)
+  ilan?: { gun: number; ids: string[]; alinan: string[]; biten: string[]; notlar?: string[] };   // İlan panosu: bugünkü ilanlar, üstlenilenler, bitenler (engine/ilan.ts)
   relics?: string[];                           // kadim eşyalar
   pet?: Pet; homePets?: Pet[];                   // evcil hayvan (yanında) ve evde yaşayanlar (engine/pet.ts)
   estate?: Estate;                               // Diyar: ev, işletme, adamlar (engine/estate.ts)

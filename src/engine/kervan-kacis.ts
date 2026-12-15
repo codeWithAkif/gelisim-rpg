@@ -8,7 +8,8 @@
 import { _t } from "../i18n";
 import type { GameState } from "./state";
 import type { Config } from "./config";
-import { basariSay, odulVer, type Verilen } from "./yan-odul";
+import { yanBasari } from "./ilan";
+import { basariSay, buyukHakVer, odulVer, type Verilen } from "./yan-odul";
 import { Rng } from "./rng";
 /** Çizim kalitesi (0–1) büyünün gücünü çarpar: dağılan büyü (ESIK altı) boşa gider. */
 export const CIZIM_ESIK = 0.3;
@@ -239,6 +240,8 @@ export function kacisKaydet(cfg: Config, s: GameState, k: Kacis): { puan: number
   const yeniSeviye = k.faz === "vardi" && k.seviye >= acik && acik < SEVIYE_EN ? acik + 1 : undefined;   // açık en yüksek seviyeye varınca sıradaki açılır
   s.kacis = { ...r, enIyi: Math.max(r.enIyi, puan), vardi: r.vardi + (k.faz === "vardi" ? 1 : 0), kosu: r.kosu + 1, seviye: yeniSeviye ?? acik };
   if (k.faz !== "vardi") return { puan, rekor, sayildi: false };
+  if (yeniSeviye) buyukHakVer(s);   // yeni bir seviyeyi ilk aşışta büyük ödül hakkı
+  yanBasari(s, "kervan", k.seviye);   // üstlenilen ilan (günlük sınırdan bağımsız)
   const b = basariSay(s, "kervan"); if (!b.sayildi) return { puan, rekor, sayildi: false, yeniSeviye };
   return { puan, rekor, verilen: odulVer(cfg, s, { bakir: kacisOdulu(k) }), sayildi: true, yeniSeviye };
 }

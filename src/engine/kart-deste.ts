@@ -10,7 +10,8 @@ import { itemInfo } from "./inventory";
 import { est } from "./estate";
 import { heroDef } from "../content/estate";
 import { _t } from "../i18n";
-import { basariSay, odulVer, type Verilen } from "./yan-odul";
+import { yanBasari } from "./ilan";
+import { basariSay, buyukHakVer, odulVer, type Verilen } from "./yan-odul";
 import type { KartDef, Ozellik, Fx, Etki, Guc } from "./kart";
 
 export const DESTE = 20;
@@ -244,7 +245,10 @@ export const kartOdulu = (rakipId: string) => Math.max(1, RAKIPLER.findIndex(r =
 /** Maçı yaz; galibiyet günlük sınır içindeyse ödül verir ve büyük ödül sayacını yürütür (engine/yan-odul.ts). */
 export function kartKaydet(cfg: Config, s: GameState, rakipId: string, kazandi: boolean): { verilen?: Verilen; buyuk: boolean; sayildi: boolean } {
   const k = kartKayit(s); k.oyun++; if (!kazandi) return { buyuk: false, sayildi: false };
+  const ilk = !(k.galip[rakipId] ?? 0);
   k.galip[rakipId] = (k.galip[rakipId] ?? 0) + 1;
-  const b = basariSay(s, "kart"); if (!b.sayildi) return { buyuk: false, sayildi: false };
-  return { verilen: odulVer(cfg, s, { bakir: kartOdulu(rakipId) }), buyuk: b.buyuk, sayildi: true };
+  if (ilk) buyukHakVer(s);   // her rakibi ilk yenişte büyük ödül hakkı (günlük sınırdan bağımsız)
+  yanBasari(s, "kart", RAKIPLER.findIndex(r => r.id === rakipId) + 1);   // üstlenilen ilan
+  const b = basariSay(s, "kart"); if (!b.sayildi) return { buyuk: ilk, sayildi: false };
+  return { verilen: odulVer(cfg, s, { bakir: kartOdulu(rakipId) }), buyuk: b.buyuk || ilk, sayildi: true };
 }

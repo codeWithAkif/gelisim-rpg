@@ -6,7 +6,7 @@ import { config as cfg } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { useHeal } from "../engine/healing";
 import { sleep, eat, type GainReport } from "../engine/progression";
-import { barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
+import { secimli, barikatYapildi, acceptQuest, walkQuest, completeQuest, itemName, teslimBurada, teslimEt, type RewardReport, npc } from "../engine/quests";
 import { maxHp, canDusuk } from "../engine/combat";
 import { MOLA, tavanaUy, uykuVakti, UYANMA, beklemeHesapla, uykuPayi, dinlenmeOnizle } from "../engine/enerji";
 import { kadranHtml, kadranIbre, kadranBagla, saatStr } from "./saat-kadran";
@@ -48,8 +48,10 @@ import { openMangala } from "./mangala-view";
 import { openKart } from "./kart-view";
 import { buyukSec } from "./yan-odul-view";
 import { emanetAl } from "../engine/yan-odul";
-import { openKervan } from "./kervan-view";
+import { openKervan, kervanKacisiOyna } from "./kervan-view";
 import { openDerin } from "./derin-view";
+import { ilanAl, ilanNotlari } from "../engine/ilan";
+import type { YanOyun } from "../engine/yan-odul";
 import { openOlcer } from "./olcer-view";
 import { canStartOlcer } from "../engine/olcer";
 import { rollFoes, bonusOf, modeOptions, stealthGoal, siegeFromFoes, groundOf, type Mode, type Context } from "../engine/encounter";
@@ -67,13 +69,13 @@ import { sfx, buzz, ambience, unlockAudio, travelSteps } from "./feel";
 import { playMusic } from "./music";
 import { scapeOf, musicCandidates } from "../engine/soundscape";
 import { darkness } from "./daylight";
-import { beginSearch, collectFind, deliverRequest } from "../engine/explore";
+import { beginSearch, collectFind, deliverRequest, istekAl } from "../engine/explore";
 import { openSeek } from "./seek-view";
 import { dostluk } from "../engine/dostluk";
 import { ustaIsi } from "../engine/usta";
 import { sell, partner, partnerLock, stake, invest, withdraw, nightlyFinance, ortakOran, ortakBeklenen, ortakCarpan } from "../engine/finance";
 import { nightlyTrade, buyPaper, hasPaper, feast, tradeOpen, kurtarmaPlan, kurtarmayaGit, kurtarmaSonuc } from "../engine/trade";
-import { eslikPusuSonuc, eslikVaris } from "../engine/kervan-eslik";
+import { eslikPusuSonuc, eslikVaris, kacisSeviyesi } from "../engine/kervan-eslik";
 import { kamp } from "../content/kervan";
 import { baskinYapilir, kampDusman, kampBosalt } from "../engine/haydut";
 import { atAl, atSat, atGece } from "../engine/at";
@@ -290,7 +292,9 @@ export function startApp(root: HTMLElement) {
       playScene(SCENES[sahneSec(s.story.flags, m.scene!)], sahneOpts(), () => {
         // sahnede söz verilen iş kendiliğinden üstlenilir
         if (m.id === "suru_basi" && !hasRelic(s, "kor_tasi")) { grantRelic(cfg, s, "kor_tasi"); toast(_t("Kadim kor taşı artık sende.")); persist(); render(); }
-        if (m.accept && s.quests[m.accept]?.status !== "aktif" && !(s.quests[m.accept]?.count)) { acceptQuest(s, m.accept); persist(); render(); }
+        // yalnız ana hikâyenin işi kendiliğinden üstlenilir; yan iş veren kişide teklif olarak bekler (engine/quests.ts secimli)
+        { const ad = m.accept ? QUESTS.find(q => q.id === m.accept) : undefined;
+          if (ad && !secimli(ad) && s.quests[ad.id]?.status !== "aktif" && !(s.quests[ad.id]?.count)) { acceptQuest(s, ad.id); persist(); render(); } }
         // 10. Ahd: yavru ölürken bir kadim eşya verilir; ahitten sonra rün çizilir (engine/onuncu.ts)
         if (m.id === AH10.avci && s.story.flags.ah_on_kefaret === undefined) { kefaretSec(() => playScenes(k + 1)); return; }
         if (m.id === AH10.ahit && !s.kendiRun?.length) { runCiz(() => playScenes(k + 1)); return; }
@@ -614,6 +618,10 @@ export function startApp(root: HTMLElement) {
       case "back-map": tab = "harita"; sfx("page"); render(false); break;
       case "jobtab": ui.jobTab = id as UiState["jobTab"]; sfx("page"); render(false); break;
       case "jobset": ui.jobSet = id; sfx("tap"); render(false); break;
+      case "ilan-al": { const r = ilanAl(s, id); if (!r.ok) { toast(r.reason ?? ""); break; } sfx("page"); persist(); render(); toast(_t("İlanı üstlendin; oyunun yerine git.")); break; }
+      case "yanoyun": { const don = () => { persist(); render(); const n = ilanNotlari(s); if (n.length) { persist(); toast(n.join(" ")); } };
+        const ac = { gece: openGece, kart: openKart, derin: openDerin, kervan: openKervan }[id as YanOyun]; if (ac) ac(cfg, s, persist, don); break; }
+      case "istek-al": { const r = istekAl(s, id); if (!r.ok) { toast(r.reason ?? ""); break; } sfx("page"); persist(); render(); toast(_t("İsteği üstlendin; Görevler'de.")); break; }
       case "deliver": {
         const r = deliverRequest(cfg, s, id);
         if (!r.ok) { toast(r.reason ?? ""); break; }
@@ -1024,9 +1032,16 @@ export function startApp(root: HTMLElement) {
         bg.remove();
         const kervanPusu = due.def.id === "kervan_pusu";
         const out = resolveEvent(cfg, s, b.dataset.c!, Date.now());
-        if (kervanPusu && !out.battle) out.text += " " + eslikPusuSonuc(s, "birak");
+        if (kervanPusu && !out.battle && !out.kacis) out.text += " " + eslikPusuSonuc(s, "birak");
         persist();
         const cont = () => { eventOpen = false; resumeJourney(s, Date.now()); persist(); render(); journeyTick(); };
+        if (out.kacis) {   // kervan kaçışı: yolun tehlikesi kadar zor bir geçit; sağlam kalan yük kurtulur
+          kervanKacisiOyna(s, kacisSeviyesi(s), k => {
+            const vardi = k.faz === "vardi"; const txt = eslikPusuSonuc(s, "kac", { vardi, yuk: k.yuk }); persist();
+            modal(`<h2>${esc(vardi ? _t("Kurtuldun") : _t("Yakalandın"))}</h2><p style="font-size:17px">${esc(out.text + " " + txt)}</p>`, [{ label: _t("Yola devam"), cls: "primary", fn: cont }]);
+          });
+          return;
+        }
         if (out.battle) {
           const foes = rollFoes(s, out.foes ?? ["kurt"], "yol" + s.day + Math.floor(s.minute)); const night = isNight(s);
           const spoils = (won: boolean) => won ? (addItem(cfg, s, "deri", night ? 2 : 1) ? "" : _t` ${night ? _t("İki") : _t("Bir")} deri yüzdün.`) : "";

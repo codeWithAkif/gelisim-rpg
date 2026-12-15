@@ -18,3 +18,19 @@ Başlık ekranındaki yan oyunlar (Sonsuz gece, Kart düellosu, Kervan kaçış�
   - **Büyü:** bilinen büyülerden bir üst seviyeye en yakın olanı bir seviye atlar (`buyuPuan` eşiğe çekilir). Sv4 "gizli dördüncü seviye"dir; yeteneği seçenekte yazar.
   - Hiçbiri yoksa 25 bakır ve yara merhemi.
   Seçim yan oyunun sonuç ekranında ya da ana oyunda emanet sandığında yapılır; hak bekler.
+
+## Dünyadaki yerleri ve İlan panosu
+Yan oyunlar başlık ekranından başka dünyada da oynanır (`engine/ilan.ts` `OYUN_YERLERI`, yerin "buradasın" kartında "Oyna"):
+- Sonsuz gece: Hasan'ın yaylası (kurtlar işi bitince).
+- Kart düellosu: Karaçam Kervan hanı.
+- Derin harabe: Karaçam Eski sarnıç.
+- Kervan kaçışı: Kar geçidi. Ayrıca kervan eşliğinde pusuda "Atları kamçıla, geçide kaç" seçilirse kaçış oynanır: varırsan yük sarsıntıda az dökülür, yakalanırsan haydutlar çoğunu alır (`engine/kervan-eslik.ts` `eslikPusuSonuc`).
+- Mangala: yerlerin masaları (`masaRakipleri`).
+
+İlan panosu Taşpınar meydanında ve Karaçam çarşısında, İlan tahtası köşesinde durur. Her gün her panoda en çok iki ilan çıkar (oyunun yeri açıksa). İlanı panoda üstlenirsin; oyunun yerinde hedefi tutturunca (gece sayısı, rakip sırası, derinlik, seviye) ilanın bakırı ve bölgede güven gelir. Bu, oyunun günlük ödül sınırından bağımsızdır. Bitirmediğin ilan ertesi gün de durur.
+
+## Seçimli işler
+Ana hikâye işleri ve ana sayfaların beklediği işler kendiliğinden gelir. Yan işler, yan hikâyeler, ahitler ve günlük istekler veren kişide "İş teklifi" olarak bekler; üstlenmezsen kişinin yanına dönünce yine alırsın (`engine/quests.ts` `secimli`).
+
+## Sürekli büyük ödül
+Kart düellosunda her rakibi ilk yenişte (7 rakip, 7 hak) ve her 5 sayılan galibiyette bir büyük ödül hakkı doğar. Kervan kaçışında her yeni seviyeyi ilk aşışta ve her 5 varışta bir. Gece ve derin harabe kendi eşikleriyle (5., 10., 15. …).

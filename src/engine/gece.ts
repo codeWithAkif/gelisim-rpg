@@ -3,6 +3,7 @@
 // atlarsın ve büyünün davranışını değiştiren üç güçlenmeden birini seçersin. Rün çizince büyü bir yuvaya oturur;
 // yuvaya dokunup haritada işaretlediğin yere atarsın (kahramandan uçar). Çizerken ve nişan alırken zaman yavaşlar.
 // Koşu kaydın kopyasıyla oynanır: ana kayda yalnız en iyi sonuç yazılır. Saf simülasyon (DOM yok).
+import { yanBasari } from "./ilan";
 import { _t } from "../i18n";
 import { config, type Config } from "./config";
 import type { GameState } from "./state";
@@ -547,6 +548,7 @@ export interface GeceSonuc { sure: number; oldurme: number; seviye: number; puan
 export function geceBitir(kayit: GameState, r: GeceKosu, cfg: Config = config): GeceSonuc {
   const sure = Math.floor(r.t), puan = sure + r.oldurme * 5;
   const g = (kayit.gece ??= { enIyi: 0, enSure: 0, kosu: 0 });
+  yanBasari(kayit, "gece", atlatilanGece(r.t));   // üstlenilen ilan
   const rekor = puan > g.enIyi; g.kosu++; g.enIyi = Math.max(g.enIyi, puan); g.enSure = Math.max(g.enSure ?? 0, sure);
   return { sure, oldurme: r.oldurme, seviye: r.seviye, puan, rekor, odul: geceOdulVer(cfg, kayit, atlatilanGece(r.t)) };
 }
