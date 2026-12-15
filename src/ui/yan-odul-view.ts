@@ -25,14 +25,15 @@ const ikon = (cfg: Config, x: BuyukSecenek) => x.esya ? itemPic(x.esya, 40) : x.
 export function buyukHtml(cfg: Config, s: GameState, cantada = false): string {
   const n = s.buyukBekleyen ?? 0; if (!n) return "";
   const sec = buyukSecenekler(cfg, s);
-  return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${_t("Büyük ödül!")}</b>${n > 1 ? ` <span class="tiny">(${_t`${n} hak`})</span>` : ""}<br><span class="tiny">${_t("Birini seç:")}</span></div>
+  return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${_t("Büyük ödül!")}</b>${n > 1 ? ` <span class="tiny">(${_t`${n} hak`})</span>` : ""}<br><span class="tiny">${_t("Üçünden yalnız birini seç; seçmediklerin gider:")}</span></div>
     <div class="yo-secenek">${sec.map(x => `<button class="yo-sec" ${cantada ? `data-act="buyuk" data-id="${esc(x.id)}"` : `data-buyuk="${esc(x.id)}"`}>${ikon(cfg, x)}<span><b>${esc(x.ad)}</b><br><span class="tiny">${esc(x.not)}</span></span></button>`).join("")}</div></div>`;
 }
 /** Büyük ödülü al ve kısa bir yazı dön. */
 export function buyukSec(cfg: Config, s: GameState, id: string): string | undefined {
   const x = buyukAl(cfg, s, id); if (!x) return undefined;
   sfx("perfect"); buzz("heavy");
-  return x.tur === "buyu" ? _t`${x.ad}: yeni yetenek açıldı.` : _t`${x.ad} senin.`;
+  if (x.tur === "buyu") return _t`${x.ad}: yeni yetenek açıldı.`;
+  return Object.keys(x.emanete).length ? _t`${x.ad} senin. Çantana sığmadı: emanet sandığında (Çanta ekranı) bekliyor.` : _t`${x.ad} senin, çantanda.`;
 }
 /** Yan oyun ekranında büyük ödül düğmelerini bağla (kök öğeye bir kez). */
 export function buyukBagla(kok: HTMLElement, cfg: Config, s: GameState, persist: () => void, yenile: () => void) {
