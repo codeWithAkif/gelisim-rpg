@@ -7478,5 +7478,10 @@
 "Bekçibaşı burada": "The Head Warden is here",
 "Merdivende soluklandın: +{0} can": "You caught your breath on the stairs: +{0} health",
 "Aşağı": "Down",
-"↓ aşağı": "↓ down"
+"↓ aşağı": "↓ down",
+"{0}. geçit · kilitli": "Pass {0} · locked",
+"{0}. geçit · {1} adım": "Pass {0} · {1} steps",
+"Bu geçitte yalnız kurtlar var. Varınca sıradaki geçit açılır.": "Only wolves in this pass. Reach the end to open the next pass.",
+"Varınca sıradaki geçit açılır.": "Reach the end to open the next pass.",
+"{0}. geçit açıldı: {1} adım!": "Pass {0} opened: {1} steps!"
 }

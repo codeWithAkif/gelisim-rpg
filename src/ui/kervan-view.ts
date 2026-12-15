@@ -7,7 +7,7 @@ import type { GameState } from "../engine/state";
 import type { Config } from "../engine/config";
 import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
 import { GUNLUK, buyugeKalan } from "../engine/yan-odul";
-import { type Kacis, type KBuyu, type KTur, type KHedef, type KKova, kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisOkAt, kacisKaydet, kacisPuan, duruyor, KBOY, KBUYU_AD, KBUYU_NE, KBUYU_RUN, RUN_MAX, OK_SURE, OK_DOLUM, SERIT, HAYDUT_X, ALEV_R, AYAZ_R } from "../engine/kervan-kacis";
+import { type Kacis, type KBuyu, type KTur, type KHedef, type KKova, kacisBaslat, kacisAdim, seritDegis, kacisBuyu, kacisOkAt, kacisKaydet, kacisPuan, duruyor, seviyeBoy, acikSeviye, haydutX, SEVIYE_EN, KBUYU_AD, KBUYU_NE, KBUYU_RUN, RUN_MAX, OK_SURE, OK_DOLUM, SERIT, ALEV_R, AYAZ_R } from "../engine/kervan-kacis";
 import { RUNES, runeScore, pathLength } from "../engine/gesture";
 import { skillEase } from "../engine/timing";
 import { Rng } from "../engine/rng";
@@ -29,35 +29,45 @@ const KAMGERI = 8.5, ZA = 5.5, LW = 2.6, UZAK = 70;
 export function openKervan(cfg: Config, s: GameState, persist: () => void, kapat: () => void) {
   const el = document.createElement("div"); el.className = "olcer kervan"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kervan kaçışı"));
   document.body.appendChild(el);
-  let son: (ReturnType<typeof kacisKaydet> & { k: Kacis }) | null = null;
+  let son: (ReturnType<typeof kacisKaydet> & { k: Kacis }) | null = null, sec = acikSeviye(s);
+  /** Seviye seçimi: açılmış geçitler; sıradaki kilitli görünür. */
+  const seviyeler = () => { const a = acikSeviye(s);
+    return `<div class="kv-seviye">${Array.from({ length: Math.min(SEVIYE_EN, a + 1) }, (_, i) => i + 1).map(lv => lv > a
+      ? `<button class="btn small" disabled>${_t`${lv}. geçit · kilitli`}</button>`
+      : `<button class="btn small ${lv === sec ? "primary" : ""}" data-lv="${lv}">${_t`${lv}. geçit · ${seviyeBoy(lv)} adım`}</button>`).join("")}</div>
+      ${sec === 1 ? `<p class="tiny muted" style="margin:0">${_t("Bu geçitte yalnız kurtlar var. Varınca sıradaki geçit açılır.")}</p>` : `<p class="tiny muted" style="margin:0">${_t("Varınca sıradaki geçit açılır.")}</p>`}`; };
   const giris = () => {
     const r = s.kacis;
     if (!son) el.innerHTML = _t`<div class="olcer-inner">
       <p class="hand muted" style="margin:0">Kervan kaçışı</p><h2 style="margin:0">Dar geçitte gece</h2>
-      <p class="story-after" style="margin:0">Kervan karanlıkta yakalandı. Geçidin ağzına ${KBOY} adım var; arkadan kurtlar geliyor, yolun yarısından sonra haydutlar da katılır.</p>
+      <p class="story-after" style="margin:0">Kervan karanlıkta yakalandı. Geçidin ağzına ${seviyeBoy(sec)} adım var; arkadan kurtlar geliyor, yolun yarısından sonra haydutlar da katılır.</p>
       <div class="card tiny"><b>Nasıl:</b> Arabanın arkasındasın; yol ufuktan üstüne akar. Kervanın soluna ya da sağına dokun (ya da yana kaydır): o yana şerit değiştirirsin. Kaya, kütük, çukur seni sarsar: yavaşlarsın, yük düşer. Sandık mal, mavi rün taşı büyü hakkı verir. Okçunun kırmızı gölgesi şeridine düşerse kaç. Kurtlar tek tek yaklaşır, yetişen ısırır: kurda dokun, ok at (yay yavaş dolar). Büyü kartına bas, rünü hedefin üstüne çiz: ateş kurda çizilirse ateş topu, yola çizilirse ateş duvarı; toprak öne engel kırar, arkaya kaya diker.</div>
       <p class="tiny muted" style="margin:0">${_t`Her varış ana oyuna birkaç bakır getirir; ${buyugeKalan(s, "kervan")} varış sonra büyük ödül.`}</p>
       ${buyukHtml(cfg, s)}
       ${r?.kosu ? _t`<p class="hand blue" style="margin:0">En iyi: ${r.enIyi} puan · ${r.vardi}/${r.kosu} kez vardın</p>` : ""}
       <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">Kervanı sür</button></div></div>`;
+    if (!son) el.querySelector(".olcer-inner > .row")!.insertAdjacentHTML("beforebegin", seviyeler());
     else { const k = son.k; const vardi = k.faz === "vardi";
       el.innerHTML = _t`<div class="olcer-inner">
       <p class="hand muted" style="margin:0">Kervan kaçışı</p><h2 style="margin:0">${vardi ? _t("Geçidin ağzına vardın!") : k.faz === "yakalandi" ? _t("Yakalandın") : _t("Araba dağıldı")}</h2>
-      <p class="story-after" style="margin:0">${vardi ? _t`Kurtlar geçidin dibinde kaldı. Yükün %${Math.round(k.yuk)} sağlam, ${k.mal} sandık kurtardın.` : _t`${Math.round(k.x)} adım gidebildin; geçide ${Math.round(KBOY - k.x)} adım kalmıştı.`}</p>
+      <p class="story-after" style="margin:0">${vardi ? _t`Kurtlar geçidin dibinde kaldı. Yükün %${Math.round(k.yuk)} sağlam, ${k.mal} sandık kurtardın.` : _t`${Math.round(k.x)} adım gidebildin; geçide ${Math.round(k.boy - k.x)} adım kalmıştı.`}</p>
       <p class="hand ${son.rekor ? "green" : ""}" style="text-align:center;font-size:1.6em;margin:0">${son.puan} puan${son.rekor ? _t(" · yeni rekor!") : ""}</p>
       ${son.sayildi ? verilenHtml(cfg, son.verilen) : vardi ? `<p class="tiny muted" style="margin:0">${_t`Bugünlük kervan ödülü bitti (günde ${GUNLUK.kervan} varış); ertesi gün yeniden.`}</p>` : ""}
       ${buyukHtml(cfg, s)}
       ${r?.kosu ? _t`<p class="hand blue" style="margin:0">En iyi: ${r.enIyi} puan · ${r.vardi}/${r.kosu} kez vardın</p>` : ""}
-      <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">Bir daha</button></div></div>`; }
+      <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">Bir daha</button></div></div>`;
+      if (son.yeniSeviye) el.querySelector(".olcer-inner > h2")!.insertAdjacentHTML("afterend", `<p class="hand green" style="margin:0;font-size:1.3em">${_t`${son.yeniSeviye}. geçit açıldı: ${seviyeBoy(son.yeniSeviye)} adım!`}</p>`);
+      el.querySelector(".olcer-inner > .row")!.insertAdjacentHTML("beforebegin", seviyeler()); }
   };
   buyukBagla(el, cfg, s, persist, () => giris());
   el.addEventListener("click", e => {
     const o = (e.target as HTMLElement).closest<HTMLElement>("[data-o]")?.dataset.o;
+    const lv = (e.target as HTMLElement).closest<HTMLElement>("[data-lv]")?.dataset.lv; if (lv) { sec = +lv; sfx("tap"); giris(); return; }
     if (o === "cik") { el.remove(); sfx("page"); kapat(); return; }
     if (o === "basla") { sfx("beat"); el.style.display = "none";
-      const k = kacisBaslat(s.knownElements);
+      const k = kacisBaslat(s.knownElements, sec);
       (window as unknown as { __kervan?: Kacis }).__kervan = k;   // deneme kancası (ekran betikleri)
-      kacisEkrani(s, k, () => { son = { ...kacisKaydet(cfg, s, k), k }; persist(); el.style.display = ""; giris(); }); }
+      kacisEkrani(s, k, () => { son = { ...kacisKaydet(cfg, s, k), k }; if (son.yeniSeviye) sec = son.yeniSeviye; persist(); el.style.display = ""; giris(); }); }
   });
   giris();
 }
@@ -155,7 +165,7 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
       if (o.k === "carpti") { sfx("hurt"); buzz("medium"); sarsinti.t = now; poz.tur = "sars"; poz.t = now; say(o.tur === "cukur" ? _t("Çukur!") : o.tur === "kutuk" ? _t("Kütük!") : _t("Kaya!"), "#B8461E"); }
       else if (o.k === "aldi") { sfx(o.tur === "run" ? "spark" : "good"); say(o.tur === "run" ? _t("+1 rün") : _t("+1 sandık"), o.tur === "run" ? "#8FC6EE" : "#BFE3A0"); }
       else if (o.k === "nisan") sfx("bad");
-      else if (o.k === "atti") { sfx("tap"); poz.tur = "yay"; poz.t = now; const v = k.kova.find(q => q.id === o.hedef); ucanOk.push({ hedef: o.hedef, t0: now, dur: (0.15 + (v?.d ?? 10) * 0.012) * 1000, x: 0, y: 0 }); }
+      else if (o.k === "atti") { sfx("tap"); poz.tur = "yay"; poz.t = now; const v = k.kova.find(q => q.id === o.hedef); ucanOk.push({ hedef: o.hedef, t0: now, dur: (0.25 + (v?.d ?? 10) * 0.015) * 1000, x: 0, y: 0 }); }
       else if (o.k === "vurdu") { vurus.set(o.id, now); sfx(o.oldu ? "good" : "beat"); }
       else if (o.k === "carpdu") { vurus.set(o.id, now); sfx("beat"); }
       else if (o.k === "dustu") { olenler.push({ tur: o.tur, d: o.d, lat: ekranKova.get(o.id) ?? laneLat(o.serit), t: now }); ekranKova.delete(o.id); }
@@ -300,8 +310,8 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
 
   let onceki = performance.now(), raf = 0;
   const yaz = () => {
-    const p = k.x / KBOY; const yol = el.querySelector<HTMLElement>(".kv-yol i")!; yol.style.width = `${p * 100}%`;
-    el.querySelector(".kv-yol b")!.textContent = _t`Geçide ${Math.max(0, Math.round(KBOY - k.x))} adım`;
+    const p = k.x / k.boy; const yol = el.querySelector<HTMLElement>(".kv-yol i")!; yol.style.width = `${p * 100}%`;
+    el.querySelector(".kv-yol b")!.textContent = _t`Geçide ${Math.max(0, Math.round(k.boy - k.x))} adım`;
     el.querySelector(".kv-yuk")!.innerHTML = _t`Yük <b>%${Math.round(k.yuk)}</b> · sandık ${k.mal}`;
     const tk = el.querySelector<HTMLElement>(".kv-takip")!; tk.textContent = _t`${k.haydut ? _t("Haydutlar") : _t("Kurtlar")} ${Math.round(k.takip)} adım geride`; tk.classList.toggle("yakin", k.takip < 8);
     if (k.run !== sonRun) { sonRun = k.run; if (k.run < 1) secili = null; panel(); }
@@ -360,7 +370,7 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     // tekerlek izleri ve taşlar (yolun aktığını gösterir)
     g.fillStyle = "rgba(42,39,34,.3)"; for (let n = Math.ceil(cz + zNear); n < cz + 40; n++) { if (gur(n * 1.7) > 0.45) continue; const q = P(n - cz, (gur(n * 2.3) - 0.5) * YOL * 2); g.beginPath(); g.ellipse(q.x, q.y, Math.max(0.6, q.s * 0.08), Math.max(0.4, q.s * 0.03), 0, 0, 7); g.fill(); }
     // geçidin ağzı: ufukta ışık
-    const kalan = KBOY - k.x; if (kalan < zFar) { const q = P(kalan + KAMGERI - 1, 0), w2 = q.s * (DUVAR + 1);
+    const kalan = k.boy - k.x; if (kalan < zFar) { const q = P(kalan + KAMGERI - 1, 0), w2 = q.s * (DUVAR + 1);
       resimEn("kervan_gecit", q.x, q.y, w2 * 2.3, 0.04); const ag = g.createRadialGradient(q.x, q.y - w2 * 0.3, 1, q.x, q.y - w2 * 0.3, w2);
       ag.addColorStop(0, "rgba(255,226,160,.75)"); ag.addColorStop(1, "rgba(255,226,160,0)"); g.fillStyle = ag; g.fillRect(q.x - w2, q.y - w2 * 1.3, w2 * 2, w2 * 1.4); }
 
@@ -381,7 +391,8 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
         g.strokeStyle = `rgba(150,32,25,${0.4 + f * 0.6})`; g.fillStyle = `rgba(150,32,25,${0.12 + f * 0.25})`; g.lineWidth = 2; g.setLineDash([5, 4]);
         g.beginPath(); g.ellipse(p.x, p.y, p.s * (1.1 - f * 0.4), ry * (1.1 - f * 0.4), 0, 0, 7); g.fill(); g.stroke(); g.setLineDash([]);
         const a = P(z + 3, lat + sx * (DUVAR - 0.5), 6), b2 = P(z, lat, 1), ox = a.x + (b2.x - a.x) * f, oy = a.y + (b2.y - a.y) * f - Math.sin(f * Math.PI) * p.s * 0.8;
-        const an = Math.atan2(b2.y - a.y, b2.x - a.x); g.strokeStyle = "#2A2722"; g.lineWidth = 2; g.beginPath(); g.moveTo(ox - Math.cos(an) * p.s * 0.5, oy - Math.sin(an) * p.s * 0.5); g.lineTo(ox, oy); g.stroke();
+        const an = Math.atan2(b2.y - a.y, b2.x - a.x); g.lineCap = "round";   // düşman oku: açık kenarlı kalın gövde, gece de seçilsin
+        for (const [r2, w2] of [["rgba(240,232,210,.85)", 5], ["#2A2722", 2.6]] as const) { g.strokeStyle = r2; g.lineWidth = w2; g.beginPath(); g.moveTo(ox - Math.cos(an) * p.s * 0.6, oy - Math.sin(an) * p.s * 0.6); g.lineTo(ox, oy); g.stroke(); }
         g.fillStyle = "#F0E8D2"; g.font = `700 ${18 + f * 8}px Caveat, cursive`; g.textAlign = "center"; g.fillText("!", p.x, p.y - p.s * 0.9); }); }
     // kaya duvarlar (toprak arkaya): şeridin üstünde, yerde durur, geride kalır
     for (const w of k.duvarlar) { const z = kovaZ(w.d); if (z <= zNear * 0.6) continue;
@@ -419,7 +430,14 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     for (let i = ucanOk.length - 1; i >= 0; i--) { const o = ucanOk[i], f = (now - o.t0) / o.dur, h = hedefler.find(q => q.v.id === o.hedef); if (h) { o.x = h.x; o.y = h.y; }
       if (f > 1 || (!h && !o.x)) { ucanOk.splice(i, 1); continue; }
       const sx = kp0.x, sy = kp0.y - kp0.s * 1.4, x = sx + (o.x - sx) * f, y = sy + (o.y - sy) * f - Math.sin(f * Math.PI) * 20, an = Math.atan2(o.y - sy, o.x - sx);
-      g.strokeStyle = "#2A2722"; g.lineWidth = 2; g.beginPath(); g.moveTo(x - Math.cos(an) * 16, y - Math.sin(an) * 16); g.lineTo(x, y); g.stroke(); }
+      // ateşli ok: parlayan kuyruk izi, kalın gövde, alevli uç
+      const cx2 = Math.cos(an), sy2 = Math.sin(an), L2 = 34;
+      const iz2 = g.createLinearGradient(x - cx2 * 70, y - sy2 * 70, x, y); iz2.addColorStop(0, "rgba(255,140,40,0)"); iz2.addColorStop(1, "rgba(255,190,90,.85)");
+      g.strokeStyle = iz2; g.lineWidth = 8; g.lineCap = "round"; g.beginPath(); g.moveTo(x - cx2 * 70, y - sy2 * 70 + Math.sin(f * Math.PI) * 6); g.lineTo(x, y); g.stroke();
+      g.strokeStyle = "#1E1814"; g.lineWidth = 3.2; g.beginPath(); g.moveTo(x - cx2 * L2, y - sy2 * L2); g.lineTo(x, y); g.stroke();
+      g.strokeStyle = "#F0E8D2"; g.lineWidth = 2; g.beginPath(); for (const s3 of [-1, 1]) { g.moveTo(x - cx2 * L2, y - sy2 * L2); g.lineTo(x - cx2 * (L2 + 7) - sy2 * 5 * s3, y - sy2 * (L2 + 7) + cx2 * 5 * s3); } g.stroke();   // tüy
+      const fl2 = g.createRadialGradient(x, y, 0, x, y, 19); fl2.addColorStop(0, "rgba(255,240,180,1)"); fl2.addColorStop(0.4, "rgba(255,150,40,.9)"); fl2.addColorStop(1, "rgba(255,90,20,0)");
+      g.fillStyle = fl2; g.beginPath(); g.arc(x, y, 19, 0, 7); g.fill(); drawFlames(g, embers, x, y + 4, 9, o.hedef % 7, now, 0.9); }
     // geride kalan kovalayanlar: alt kenarda gösterge
     if (altta) { g.fillStyle = alttaD < 34 ? "#E06A50" : "rgba(240,232,210,.9)"; g.font = "700 16px Caveat, cursive"; g.textAlign = "center"; g.fillText(`▼ ${altta}`, W / 2, H - 8); }
     // rün: seçiliyken köşede rehber ve yazı, çizilen iz
@@ -435,7 +453,7 @@ function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
     if (k.hizT > 0) { g.strokeStyle = "rgba(240,236,220,.55)"; g.lineWidth = 1.4; for (let j = 0; j < 12; j++) { const a = gur(j + 9) * Math.PI * 2, f = (now / 400 + gur(j + 20)) % 1, r1 = 30 + f * W * 0.6, r2 = r1 + 30 + f * 40;
       g.beginPath(); g.moveTo(W / 2 + Math.cos(a) * r1, hor + Math.sin(a) * r1 * 0.6); g.lineTo(W / 2 + Math.cos(a) * r2, hor + Math.sin(a) * r2 * 0.6); g.stroke(); } }
     // haydut uyarısı yaklaşırken
-    if (!k.haydut && HAYDUT_X - k.x < 40) { g.fillStyle = "rgba(240,232,210,.9)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(_t("Arkada meşaleler…"), W / 2, H - 26); }
+    if (!k.haydut && haydutX(k) - k.x < 40) { g.fillStyle = "rgba(240,232,210,.9)"; g.font = "700 15px Caveat, cursive"; g.textAlign = "center"; g.fillText(_t("Arkada meşaleler…"), W / 2, H - 26); }
     // uçan yazılar: kervanın üstünde
     const kp = P(ZA, laneLat(gsY));
     for (let i = yazilar.length - 1; i >= 0; i--) { const y2 = yazilar[i], f = (now - y2.t) / 900; if (f > 1) { yazilar.splice(i, 1); continue; }

@@ -59,7 +59,7 @@ export interface GameState {
   borc?: number;                               // denge borcu (engine/borc.ts); eski kayıtta yok = 0
   gece?: { enIyi: number; enSure?: number; kosu: number; odulGun?: number; odulGece?: number; buyukGece?: number };   // Sonsuz gece yan oyunu: en iyi puan, en uzun dayanılan saniye, koşu sayısı; ödülün verildiği gün ve o gün ödüllenen gece sayısı (engine/gece.ts)
   kart?: { galip: Record<string, number>; oyun: number };   // Kart düellosu yan oyunu: rakip başına galibiyet, oyun sayısı (engine/kart-deste.ts)
-  kacis?: { enIyi: number; vardi: number; kosu: number };   // Kervan kaçışı yan oyunu: en iyi puan, varış ve koşu sayısı (engine/kervan-kacis.ts)
+  kacis?: { enIyi: number; vardi: number; kosu: number; seviye?: number };   // Kervan kaçışı yan oyunu: en iyi puan, varış ve koşu sayısı, açık en yüksek seviye (engine/kervan-kacis.ts)
   derin?: { enIyi: number; enDerin: number; kosu: number; buyukDerin?: number };   // Derin harabe yan oyunu: en iyi puan, geçilen (çıkışına varılan) en derin kat, koşu sayısı (engine/derin-harabe.ts)
   yanOdul?: Partial<Record<"gece" | "kart" | "kervan" | "derin", { gun: number; bugun: number; sayi: number }>>;   // yan oyun başarıları: gün, o gün sayılan, toplam (engine/yan-odul.ts)
   emanet?: Record<string, number>;   // emanet sandığı: yan oyun ödüllerinden çantaya sığmayanlar
