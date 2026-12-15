@@ -4,7 +4,7 @@ import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { est } from "../src/engine/estate";
 import { macBaslat, kartOyna, saldir, turBitir, saldiriHedefleri, saldirabilir, yzTur, cek, gucKullan, gucKullanabilir, gucHedefleri, EL_MAX, NEFES_MAX, GUC_BEDEL, type Mac, type KartDef } from "../src/engine/kart";
-import { dost, buyu, silah, oyuncuDestesi, oyuncuGucu, temelKartlar, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki } from "../src/engine/kart-deste";
+import { dost, buyu, silah, oyuncuDestesi, oyuncuGucu, temelKartlar, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki, odulSeviyesi, rakipMasasi, kartOdulleri, kartOdulAl, alinanOduller, bekleyenOdul, AVANTAJ_CAN } from "../src/engine/kart-deste";
 import { oyna, ornekler } from "../tools/kart-denge";
 
 const bos = (n = 20): KartDef[] => Array(n).fill(dost("k", "K", 1, 1));
@@ -120,7 +120,7 @@ test("denge: yeni oyuncu ilk rakibi çoğunlukla yener, sonuncuyu yenemez; ileri
   const oran = (s: typeof yeni, r: number) => { const d = oyuncuDestesi(cfg, s), g = oyuncuGucu(cfg, s); let w = 0; for (let i = 0; i < N; i++) if (oyna(d, RAKIPLER[r], 500 + i, g).kazandi) w++; return w / N; };
   expect(oran(yeni, 0)).toBeGreaterThan(0.9); expect(oran(yeni, 1)).toBeGreaterThan(0.8); expect(oran(yeni, RAKIPLER.length - 1)).toBeLessThan(0.1);
   expect(oran(yeni, RAKIPLER.findIndex(r => r.id === "haydut"))).toBeGreaterThan(0.55);   // haydutlar yeni oyuncuya geçilebilir
-  const son = oran(ileri, RAKIPLER.length - 1); expect(son).toBeGreaterThan(0.3); expect(son).toBeLessThan(0.85);
+  const son = oran(ileri, RAKIPLER.findIndex(r => r.id === "dag")); expect(son).toBeGreaterThan(0.3); expect(son).toBeLessThan(0.85);
 });
 
 test("kahraman gücü: turda bir, 2 nefes; ok karşılık yemez ve koruyucuya takılmaz; siper zırh, soluk kart çeker", () => {
@@ -148,4 +148,25 @@ test("güç kuşamdan: yay ok, iyi silah siper, yoksa soluk; yay silah olarak ka
   const can = m.taraf[0].can; expect(saldir(m, { t: 0 }, { t: 1, uid: b.uid })).toBe(true); expect(m.taraf[0].can).toBe(can);
   const erzak = temelKartlar().find(d => d.id === "erzak")!; expect(erzak.etki).toBe("cek");
   const e = mac(); e.taraf[0].nefes = 10; const n = e.taraf[0].el.length; kartOyna(e, ele(e, 0, erzak)); expect(e.taraf[0].el.length).toBe(n + 2);
+});
+
+test("30 seviye; her 3. seviyede üç ödül, her yenişte biri; tekrar girişte rakibe tek avantaj", () => {
+  expect(RAKIPLER.length).toBe(30);
+  expect(new Set(RAKIPLER.map(r => r.id)).size).toBe(30);
+  for (const r of RAKIPLER) expect(r.deste().length).toBe(DESTE);
+  const s = newGame(cfg, 3); const r3 = RAKIPLER[2];
+  expect(odulSeviyesi(r3)).toBe(true); expect(odulSeviyesi(RAKIPLER[1])).toBe(false);
+  expect(rakipMasasi(s, r3.id).can).toBe(r3.can);
+  expect(kartKaydet(cfg, s, RAKIPLER[1].id, true).odul).toBe(false);
+  expect(kartKaydet(cfg, s, r3.id, true).odul).toBe(true);
+  expect(rakipMasasi(s, r3.id).can).toBe(r3.can + AVANTAJ_CAN);
+  expect(kartOdulleri(cfg, s, r3.id).length).toBe(3);
+  expect(kartKaydet(cfg, s, r3.id, true).odul).toBe(false);   // bekleyen varken ikinci hak birikmez
+  const para = s.money; expect(kartOdulAl(cfg, s, r3.id, "bakir")).toBeTruthy(); expect(s.money).toBeGreaterThan(para);
+  expect(kartOdulAl(cfg, s, r3.id, "silah")).toBeUndefined();   // hak yok
+  for (let i = 0; i < 4; i++) { s.day++; kartKaydet(cfg, s, r3.id, true); const b = bekleyenOdul(s); if (b) kartOdulAl(cfg, s, b, kartOdulleri(cfg, s, b).find(x => !alinanOduller(s, b).includes(x.id === "ok" ? "buyu" : x.id))!.id); }
+  expect(alinanOduller(s, r3.id).length).toBe(3);
+  expect(bekleyenOdul(s)).toBeUndefined();
+  for (let i = 0; i < 3; i++) kartKaydet(cfg, s, r3.id, true);
+  expect(rakipMasasi(s, r3.id).can).toBe(r3.can + AVANTAJ_CAN);   // avantaj büyümez
 });

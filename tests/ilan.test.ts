@@ -55,9 +55,3 @@ test("yan oyunlar yerlerinde açılır; ilan işi İlan tahtası köşesine gide
   expect(placeActions(cfg, s, "karacam_han").some(a => a.act === "yanoyun" && a.id === "kart")).toBe(true);
 });
 
-test("kart: her rakibi ilk yenişte büyük ödül hakkı; ikinci yenişte yalnız sayaç", () => {
-  const s = oyun();
-  for (const r of RAKIPLER) { const once = s.buyukBekleyen ?? 0; s.day++; expect(kartKaydet(cfg, s, r.id, true).buyuk, r.id).toBe(true); expect(s.buyukBekleyen).toBeGreaterThan(once); }
-  const once = s.buyukBekleyen; s.day++; kartKaydet(cfg, s, RAKIPLER[0].id, true);
-  expect(s.buyukBekleyen).toBe(once);   // 8. galibiyet: ne ilk yeniş ne 5'in katı
-});

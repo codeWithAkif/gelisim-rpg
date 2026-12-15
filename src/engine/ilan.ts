@@ -27,7 +27,7 @@ export const ILANLAR: IlanDef[] = [
   { id: "il_gece", oyun: "gece", pano: ["koy_meydani"], ad: _t("Gece bekçisi aranıyor"), metin: _t("Hasan'ın sürüsüne bekçi lazım. Yaylada iki şafak gör."), hedef: 2, odul: 14 },
   { id: "il_gece_uzun", oyun: "gece", pano: ["koy_meydani", "karacam"], ad: _t("Uzun gece"), metin: _t("Yayladaki ağıl dört gece bekçisiz kalacak. Dört şafak gör."), hedef: 4, odul: 30 },
   { id: "il_kart", oyun: "kart", pano: ["karacam", "koy_meydani"], ad: _t("Hanın masasına oyuncu"), metin: _t("Yaren hanın kart masasına oyuncu arıyor. Bir el kazan."), hedef: 1, odul: 10 },
-  { id: "il_kart_usta", oyun: "kart", pano: ["karacam"], ad: _t("Masanın ustasını yen"), metin: _t("Handa üçüncü masadaki adamı kimse yenemiyor. Sen yen."), hedef: 3, odul: 24 },
+  { id: "il_kart_usta", oyun: "kart", pano: ["karacam"], ad: _t("Masanın ustasını yen"), metin: _t("Handa altıncı masadaki adamı kimse yenemiyor. Sen yen."), hedef: 6, odul: 24 },
   { id: "il_derin", oyun: "derin", pano: ["karacam"], ad: _t("Sarnıca inecek cesur"), metin: _t("Sarnıcın dibinden haber getirene ödül: üçüncü derinliğe in, sağ çık."), hedef: 3, odul: 18 },
   { id: "il_kervan", oyun: "kervan", pano: ["karacam", "koy_meydani"], ad: _t("Geçide sürücü"), metin: _t("Kar geçidinden araba geçirecek sürücü aranıyor. İkinci seviyede ya da üstünde geçide var."), hedef: 2, odul: 16 },
 ];

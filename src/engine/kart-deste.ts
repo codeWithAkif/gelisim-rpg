@@ -11,7 +11,8 @@ import { est } from "./estate";
 import { heroDef } from "../content/estate";
 import { _t } from "../i18n";
 import { yanBasari } from "./ilan";
-import { basariSay, buyukHakVer, odulVer, type Verilen } from "./yan-odul";
+import { basariSay, odulVer, buyukSecenekler, ODUL_SILAH, type Verilen } from "./yan-odul";
+import { ESIK } from "./buyugelisim";
 import type { KartDef, Ozellik, Fx, Etki, Guc } from "./kart";
 
 export const DESTE = 20;
@@ -166,10 +167,12 @@ export function oyuncuGucu(cfg: Config, s: GameState): Guc {
 }
 
 /* ---------- rakipler ---------- */
-export interface Rakip { id: string; ad: string; resim: string; can: number; aciklama: string; deste: () => KartDef[] }
+export interface Rakip { id: string; ad: string; resim: string; can: number; aciklama: string; deste: () => KartDef[]; seviye: number; adim: number }
+type Aile = Omit<Rakip, "seviye" | "adim">;
 const kat = (...x: [KartDef, number][]) => x.flatMap(([k, n]) => Array(n).fill(k) as KartDef[]);
 
-export const RAKIPLER: Rakip[] = [
+/** Yedi rakip ailesi; her aile birkaç seviye olur (aşağıda RAKIPLER). */
+const AILELER: Aile[] = [
   { id: "tilki", ad: _t("Kümes tilkileri"), resim: "dusman_kurt", can: 14, aciklama: _t("Küçük ve korkak; yeni başlayan için."),
     deste: () => kat(
       [dost("tilki_yavrusu", _t("Tilki yavrusu"), 1, 1, { fx: "isirik", resim: "dusman_kurt" }), 8],
@@ -230,25 +233,78 @@ export const RAKIPLER: Rakip[] = [
       [dost("kayhan", _t("Kayhan"), 4, 6, { oz: ["koruyucu"], fx: "pence", resim: "dusman_kayhan" }), 3],
       [dost("irbis", _t("İrbis"), 6, 5, { oz: ["atak"], fx: "pence", resim: "dusman_irbis" }), 3]) },
 ];
+/** Ailenin kaç seviyesi var: toplam SEVIYE_SAYI. */
+const AILE_SEVIYE = [3, 4, 4, 4, 5, 5, 5];
+export const SEVIYE_SAYI = AILE_SEVIYE.reduce((a, b) => a + b, 0);
+/** Aile içinde ileri seviye: kahraman +2 can her adımda; dostlar 2. adımdan +1 can, 4. adımda +1 saldırı. Ağırlık değişmez. */
+function guclendir(d: KartDef, adim: number): KartDef {
+  if (!adim) return d;
+  const ekAtk = adim >= 4 ? 1 : 0, ekCan = adim >= 2 ? 1 : 0;
+  if (d.tip === "dost") return { ...d, atk: (d.atk ?? 0) + ekAtk, can: (d.can ?? 0) + ekCan };
+  if (d.cagir) return { ...d, cagir: guclendir(d.cagir, adim) };
+  return d;
+}
+/** 30 seviye: her ailenin ilk seviyesi ailenin kendisi (eski kayıtlardaki kimlik), sonrakiler "aile_2", "aile_3" … */
+export const RAKIPLER: Rakip[] = AILELER.flatMap((a, i) => Array.from({ length: AILE_SEVIYE[i] }, (_, adim): Omit<Rakip, "seviye"> =>
+  ({ ...a, id: adim ? `${a.id}_${adim + 1}` : a.id, can: a.can + adim * 2, adim, deste: () => a.deste().map(d => guclendir(d, adim)) })))
+  .map((r, i) => ({ ...r, seviye: i + 1 }));
 export const rakip = (id: string) => RAKIPLER.find(r => r.id === id) ?? RAKIPLER[0];
 
 /* ---------- kayıt ---------- */
-export interface KartKayit { galip: Record<string, number>; oyun: number }
+export interface KartKayit { galip: Record<string, number>; oyun: number; odul?: Record<string, string[]>; bekleyen?: string[] }
 export const kartKayit = (s: GameState): KartKayit => (s.kart ??= { galip: {}, oyun: 0 });
-/** Rakip açık mı: ilki hep, sonrakiler bir öncekini yenince. */
+/** Seviye açık mı: ilki hep; sonrakiler bir öncekini (ya da daha ilerisini) yenince. Eski kayıtta yenilen aile seviyesi de açık kalır. */
 export function rakipAcik(s: GameState, id: string): boolean {
   const i = RAKIPLER.findIndex(r => r.id === id); if (i <= 0) return true;
-  return (kartKayit(s).galip[RAKIPLER[i - 1].id] ?? 0) > 0;
+  const g = kartKayit(s).galip; return RAKIPLER.slice(i - 1).some(r => (g[r.id] ?? 0) > 0);
 }
-/** Galibiyetin ana oyundaki küçük ödülü: rakip sırası kadar bakır (ilk rakip 1). */
-export const kartOdulu = (rakipId: string) => Math.max(1, RAKIPLER.findIndex(r => r.id === rakipId) + 1);
-/** Maçı yaz; galibiyet günlük sınır içindeyse ödül verir ve büyük ödül sayacını yürütür (engine/yan-odul.ts). */
-export function kartKaydet(cfg: Config, s: GameState, rakipId: string, kazandi: boolean): { verilen?: Verilen; buyuk: boolean; sayildi: boolean } {
-  const k = kartKayit(s); k.oyun++; if (!kazandi) return { buyuk: false, sayildi: false };
-  const ilk = !(k.galip[rakipId] ?? 0);
+/** Tekrar girişte rakibin tek avantajı: bu seviyeyi bir kez yendiysen rakip +AVANTAJ_CAN canla başlar (yenişlerle büyümez). */
+export const AVANTAJ_CAN = 3;
+export const rakipAvantaj = (s: GameState, id: string) => (kartKayit(s).galip[id] ?? 0) > 0 ? AVANTAJ_CAN : 0;
+/** Masadaki rakip: seviyenin destesi, canı ve tekrar avantajı. */
+export function rakipMasasi(s: GameState, id: string) { const r = rakip(id); return { ad: r.ad, resim: r.resim, can: r.can + rakipAvantaj(s, id), deste: r.deste() }; }
+
+/** Galibiyetin ana oyundaki küçük ödülü: seviyenin dörtte biri kadar bakır (en az 1). */
+export const kartOdulu = (rakipId: string) => Math.max(1, Math.ceil(rakip(rakipId).seviye / 4));
+/** Her ODUL_ARALIK seviyede bir ödül seviyesi: üç ödül sunar; her yenişte biri alınır. */
+export const ODUL_ARALIK = 3;
+export const odulSeviyesi = (r: Rakip) => r.seviye % ODUL_ARALIK === 0;
+export interface KartOdul { id: "silah" | "buyu" | "ok" | "bakir"; ad: string; not: string; esya?: Record<string, number>; bakir?: number; buyu?: string; sv?: number }
+/** Ödül seviyesinin üç ödülü (silah ve bakır sabit, büyü o anki en yakın üst seviye; büyü yoksa ok). */
+export function kartOdulleri(cfg: Config, s: GameState, id: string): KartOdul[] {
+  const r = rakip(id); if (!odulSeviyesi(r)) return [];
+  const t = r.seviye / ODUL_ARALIK;   // 1..10
+  const w = ODUL_SILAH[Math.min(ODUL_SILAH.length - 1, Math.floor((t - 1) / 2))]; const wi = itemInfo(cfg, w);
+  const out: KartOdul[] = [{ id: "silah", ad: wi.name, not: _t`vuruş ${wi.damage ?? 0}`, esya: { [w]: 1 } }];
+  const b = buyukSecenekler(cfg, s).find(x => x.tur === "buyu");
+  out.push(b ? { id: "buyu", ad: b.ad, not: b.not, buyu: b.buyu, sv: b.sv } : { id: "ok", ad: _t`${10 + 2 * t} ok`, not: _t("Sadağa"), esya: { ok: 10 + 2 * t } });
+  out.push({ id: "bakir", ad: _t`${6 + 4 * t} bakır ve merhem`, not: _t("Kesene"), bakir: 6 + 4 * t, esya: { yara_merhemi: 1 + Math.floor(t / 4) } });
+  return out;
+}
+/** Bu seviyeden alınmış ödüller (büyü ile ok aynı yuvadır). */
+export const alinanOduller = (s: GameState, id: string) => kartKayit(s).odul?.[id] ?? [];
+const yuva = (x: string) => (x === "ok" ? "buyu" : x);
+/** Seçilmeyi bekleyen ödül seviyesi (ilki). */
+export const bekleyenOdul = (s: GameState) => kartKayit(s).bekleyen?.[0];
+/** Bekleyen ödülden birini al: alınmamış olmalı. Verileni döner. */
+export function kartOdulAl(cfg: Config, s: GameState, id: string, sec: string): (KartOdul & { emanete: Record<string, number> }) | undefined {
+  const k = kartKayit(s); if (!k.bekleyen?.includes(id)) return undefined;
+  const o = kartOdulleri(cfg, s, id).find(x => x.id === sec); const al = alinanOduller(s, id);
+  if (!o || al.includes(yuva(o.id))) return undefined;
+  let v: Verilen | undefined;
+  if (o.buyu && o.sv) { (s.buyuPuan ??= {})[o.buyu] = ESIK[o.sv - 1]; (s.buyuKart ??= []).push(`${o.buyu}:${o.sv}`); }
+  else v = odulVer(cfg, s, { bakir: o.bakir ?? 0, esya: o.esya });
+  (k.odul ??= {})[id] = [...al, yuva(o.id)];
+  k.bekleyen = k.bekleyen.filter(x => x !== id); if (!k.bekleyen.length) delete k.bekleyen;
+  return { ...o, emanete: v?.emanete ?? {} };
+}
+/** Maçı yaz. Galibiyet: günlük sınır içindeyse küçük bakır; ödül seviyesinde alınmamış ödül kaldıysa seçim hakkı (sınırsız). */
+export function kartKaydet(cfg: Config, s: GameState, rakipId: string, kazandi: boolean): { verilen?: Verilen; sayildi: boolean; odul: boolean } {
+  const k = kartKayit(s); k.oyun++; if (!kazandi) return { sayildi: false, odul: false };
   k.galip[rakipId] = (k.galip[rakipId] ?? 0) + 1;
-  if (ilk) buyukHakVer(s);   // her rakibi ilk yenişte büyük ödül hakkı (günlük sınırdan bağımsız)
-  yanBasari(s, "kart", RAKIPLER.findIndex(r => r.id === rakipId) + 1);   // üstlenilen ilan
-  const b = basariSay(s, "kart"); if (!b.sayildi) return { buyuk: ilk, sayildi: false };
-  return { verilen: odulVer(cfg, s, { bakir: kartOdulu(rakipId) }), buyuk: b.buyuk || ilk, sayildi: true };
+  yanBasari(s, "kart", rakip(rakipId).seviye);   // üstlenilen ilan
+  const odul = odulSeviyesi(rakip(rakipId)) && alinanOduller(s, rakipId).length < 3 && !k.bekleyen?.includes(rakipId);
+  if (odul) (k.bekleyen ??= []).push(rakipId);
+  const b = basariSay(s, "kart", false); if (!b.sayildi) return { sayildi: false, odul };
+  return { verilen: odulVer(cfg, s, { bakir: kartOdulu(rakipId) }), sayildi: true, odul };
 }
