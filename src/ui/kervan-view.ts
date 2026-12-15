@@ -72,6 +72,12 @@ export function openKervan(cfg: Config, s: GameState, persist: () => void, kapat
   giris();
 }
 
+/** Ana oyunda kervan pusundan kaçış: doğrudan oyunu açar (giriş ekranı yok), bitince sonucu verir. Rekor ve yan oyun ödülü sayılmaz. */
+export function kervanKacisiOyna(s: GameState, seviye: number, bitti: (k: Kacis) => void) {
+  const k = kacisBaslat(s.knownElements, seviye);
+  (window as unknown as { __kervan?: Kacis }).__kervan = k;
+  kacisEkrani(s, k, () => bitti(k));
+}
 function kacisEkrani(s: GameState, k: Kacis, bitti: () => void) {
   const el = document.createElement("div"); el.className = "kv-oyun"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", _t("Kervan kaçışı"));
   el.innerHTML = `<div class="kv-ust"><div class="kv-yol"><i></i><b></b></div><div class="kv-satir"><span class="kv-yuk"></span><span class="kv-takip"></span></div></div>

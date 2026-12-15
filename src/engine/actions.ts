@@ -1,4 +1,5 @@
 // Bir yerde ne yapılabilir: haritadaki yer kartı bunu gösterir, oradan doğrudan yapılır.
+import { panoIlanlari, oyunlarBurada, oyunYeri } from "./ilan";
 import { masaRakipleri, mangalaOturur, mangalaKayit } from "./mangala";
 import { _t } from "../i18n";
 import { USTA_YER, USTA_KADEME, ustaSiradaki, ustaYapilir, ustaSeviye } from "./usta";
@@ -6,7 +7,7 @@ import { barikatAcik, BARIKAT_KILIT } from "./encounter";
 import { isaretlerAt, okunabilir } from "./okuma";
 import type { Config } from "./config";
 import type { GameState } from "./state";
-import { barikatYapildi, questList, npc, questKind, KIND_ORDER, gorevSeti, adimSeti } from "./quests";
+import { barikatYapildi, questList, npc, questKind, KIND_ORDER, gorevSeti, adimSeti, secimli } from "./quests";
 import type { GorevSetId } from "../content/gorev-setleri";
 import { minutesLeft } from "./state";
 import { canSearch, dailyRequests } from "./explore";
@@ -36,7 +37,7 @@ import { diyarOpen } from "./estate";
 import { homeBed, candidatesAt, canHire, canBuyHouse, HOUSES, HOME_PLACES, ROLE_NAMES } from "./estate";
 
 export interface PlaceAction {
-  act: "accept" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp" | "mola" | "mangala";
+  act: "accept" | "istek-al" | "fight" | "walk" | "search" | "deliver" | "session-pick" | "study" | "market" | "show-place" | "partner" | "sleep" | "scav" | "pet-adopt" | "hire" | "house" | "olcer" | "caravan" | "paper" | "feast" | "mpage" | "oku" | "nobet" | "av" | "baskin" | "at-al" | "usta" | "tarif" | "mutfak" | "kamp" | "mola" | "mangala" | "ilan-al" | "yanoyun";
   id: string; label: string; sub?: string; disabled?: string; primary?: boolean;
   set?: GorevSetId;                                // iş satırıysa hangi sete ait (simgesi görünür)
 }
@@ -51,9 +52,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   for (const q of qs) if (q.status === "aktif" && q.def.at === placeId)
     out.push({ disabled: q.def.id === "t_barikat" && !barikatYapildi(s) ? _t("Önce El işi'nden kazık barikatı yap") : undefined, act: q.def.battle || q.def.siege ? "fight" : "walk", set: gorevSeti(q.def), id: q.def.id, label: q.def.siege ? _t`Savun: ${q.def.title}` : q.def.battle ? _t`Savaş: ${q.def.title}` : `${q.def.doneText ?? _t("Yap")}: ${q.def.title}`, sub: q.def.siege ? _t("Dalga dalga saldırı; önce barikat kurarsın.") : q.def.battle ? _t("Göğüs göğüse, barikat ya da gizlenerek.") : `${q.def.minutes} dk`, primary: true });
   for (const q of qs) if (q.status === "yeni" && NPC_PLACE[q.def.giverNpc] === placeId)
-    out.push({ act: "accept", set: gorevSeti(q.def), id: q.def.id, label: _t`İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
+    out.push({ act: "accept", set: gorevSeti(q.def), id: q.def.id, label: secimli(q.def) ? _t`İş teklifi: ${q.def.title}` : _t`İşi üstlen: ${q.def.title}`, sub: `${npc(q.def.giverNpc).name} · ${place(q.def.at)?.name ?? ""}` });
   if (acik(s, "istek")) for (const r of dailyRequests(s)) if (r.place === placeId && !r.done)
-    out.push({ act: "deliver", set: "gunluk", id: r.def.id, label: _t`${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : _t("Çantanda yeterince yok") });
+    out.push(!r.alindi && !r.have ? { act: "istek-al", set: "gunluk", id: r.def.id, label: _t`${r.npcName}'in isteği: üstlen`, sub: r.def.text, disabled: placeId === s.location ? undefined : _t("Oraya git") } : { act: "deliver", set: "gunluk", id: r.def.id, label: _t`${r.npcName}'in isteği`, sub: r.def.text, disabled: r.have ? undefined : _t("Çantanda yeterince yok") });
   if (FINDS[placeId] && acik(s, "kesif")) { const c = placeId === s.location ? canSearch(s) : { ok: true }; out.push({ act: "search", id: "", label: _t`Etrafı ara (${SEARCH_MINUTES} dk)`, disabled: c.ok ? undefined : c.reason }); }
   // mutfak: tarif öğren, ocak varsa pişir, yoksa kamp kur (engine/yemek.ts)
   if (acik(s, "mutfak")) { const bilir = mutfakOf(s).tarifler.length > 0;
@@ -88,6 +89,9 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
   if (HOME_PLACES.includes(placeId) && !(s.estate?.house) && diyarOpen(s)) { const c = canBuyHouse(cfg, s, placeId); out.push({ act: "house", id: placeId, label: _t`Ev kur: ${HOUSES[0].name}`, sub: _t`${HOUSES[0].cost.money} bakır + ${Object.entries(HOUSES[0].cost.items).map(([k, n]) => `${n} ${k}`).join(", ")} · ${HOUSES[0].desc}`, disabled: placeId === s.location ? (c.ok ? undefined : c.reason) : _t("Oraya git") }); }
   if (placeId === OLCER_PLACE && olcerOpen(s)) { const l = nextLevel(s); const n = solvedLevels(s).length; const c = canStartOlcer(s);
     out.push({ act: "olcer", id: l.id, label: _t`Ölçer işi: ${l.title}`, sub: n >= OLCER_LEVELS.length ? _t("Hepsini çözdün · alıştırma") : _t`Isıyı ölç ve taşı · ${n}/${OLCER_LEVELS.length}`, disabled: c.ok ? undefined : c.reason }); }
+  // ilan panosu: günün ilanları (üstlen; işi oyunun yerinde yap) ve bu yerde oynanan yan oyunlar
+  for (const v of panoIlanlari(s, placeId)) if (!v.bitti) out.push({ act: "ilan-al", id: v.def.id, label: v.alindi ? _t`İlan: ${v.def.ad} (üstlendin)` : _t`İlan: ${v.def.ad}`, sub: _t`${v.def.metin} · ${v.def.odul} bakır · ${place(oyunYeri(v.def.oyun).yer)?.name ?? ""}`, disabled: v.alindi ? _t("Üstlendin") : placeId === s.location ? undefined : _t("Oraya git") });
+  for (const o of oyunlarBurada(s, placeId)) out.push({ act: "yanoyun", id: o.oyun, label: o.ad, sub: o.sub, disabled: placeId === s.location ? undefined : _t("Oraya git") });
   // mangala masası: yerin rakipleriyle bakırına bir el
   for (const rk of masaRakipleri(placeId)) { const c = mangalaOturur(s, rk); const k = mangalaKayit(s);
     out.push({ act: "mangala", id: rk.id, label: _t`Mangala oyna: ${npc(rk.id).name}`, sub: _t`Oyunu ${rk.tarzAd} · en çok ${rk.bahis} bakır · ${k.galip[rk.id] ?? 0}/${k.oyun[rk.id] ?? 0} yendin`, disabled: c.ok ? undefined : c.reason }); }
@@ -121,7 +125,7 @@ export function placeActions(cfg: Config, s: GameState, placeId: string): PlaceA
 export function nextHint(s: GameState): PlaceAction | null {
   const q = questList(s).find(v => v.status === "aktif" && v.def.at !== s.location);
   if (q) return { act: "show-place", id: q.def.at, label: _t`Sıradaki iş: ${q.def.title}`, sub: _t`${place(q.def.at)?.name ?? ""} tarafında` };
-  const n = questList(s).find(v => v.status === "yeni" && NPC_PLACE[v.def.giverNpc] !== s.location);
+  const n = questList(s).find(v => v.status === "yeni" && !secimli(v.def) && NPC_PLACE[v.def.giverNpc] !== s.location);
   if (n) return { act: "show-place", id: NPC_PLACE[n.def.giverNpc], label: _t`Yeni iş: ${n.def.title}`, sub: `${npc(n.def.giverNpc).name}: ${place(NPC_PLACE[n.def.giverNpc])?.name ?? ""}` };
   const m = nextMilestone(s);
   return m?.hint ? { act: "show-place", id: "", label: m.title, sub: m.hint } : null;
@@ -135,7 +139,7 @@ export function nextStep(s: GameState): NextStep | null {
   const r = stepCore(s);
   // ana iş gösterilirken süren bir yan hikâye varsa kartın altında adıyla anılır
   if (r && r.kind === "ana" && !r.also) {
-    const side = questList(s).find(v => (v.status === "aktif" || v.status === "yeni") && questKind(v.def) === "hikaye" && v.def.title !== r.title);
+    const side = questList(s).find(v => (v.status === "aktif" || (v.status === "yeni" && !secimli(v.def))) && questKind(v.def) === "hikaye" && v.def.title !== r.title);
     if (side) r.also = { title: side.def.title, kind: "hikaye", set: gorevSeti(side.def) };
     else { const ss = openSideStories(s)[0]; if (ss) r.also = { title: ss.title, kind: "hikaye", set: adimSeti(ss) }; }
   }
@@ -152,7 +156,7 @@ function stepCore(s: GameState): NextStep | null {
   if (tz && !s.journey) { const g = npc(tz.giverNpc), yer = NPC_PLACE[tz.giverNpc];
     return { title: tz.title, text: _t`İş bitti. ${g.name} ödülünü verecek: ${place(yer)?.name ?? ""} tarafına dön.`, act: "show-place", id: yer, button: _t("Haritada göster"), kind: questKind(tz), set: gorevSeti(tz) }; }
   const local = (at: string) => (place(at)?.region ?? "taspinar") === (s.region ?? "taspinar") ? 0 : 1;
-  const open = questList(s).filter(q => q.status === "aktif" || q.status === "yeni")
+  const open = questList(s).filter(q => q.status === "aktif" || (q.status === "yeni" && !secimli(q.def)))   // seçimli iş teklifi Sıradaki adım'a girmez
     .sort((a, b) => (a.status === "aktif" ? 0 : 1) - (b.status === "aktif" ? 0 : 1) || KIND_ORDER[questKind(a.def)] - KIND_ORDER[questKind(b.def)] || (a.def.repeatable ? 1 : 0) - (b.def.repeatable ? 1 : 0) || local(a.def.at) - local(b.def.at));   // tekrarlanan iş hikâyeyi bekletmez
   // ana hikâyenin sıradaki sayfası bir göreve bağlı değilse (ör. Ateş çalış) ve önde ana görev yoksa, önce o gösterilir
   const m0 = nextMilestone(s);

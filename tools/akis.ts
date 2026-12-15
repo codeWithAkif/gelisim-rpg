@@ -7,7 +7,7 @@ import { newGame } from "../src/engine/state";
 import { nextStep } from "../src/engine/actions";
 import { acceptQuest, completeQuest, teslimBurada, teslimEt } from "../src/engine/quests";
 import { advanceStory, currentChapter, nextMilestone } from "../src/engine/story";
-import { questList } from "../src/engine/quests";
+import { questList, secimli } from "../src/engine/quests";
 import { repOf } from "../src/engine/state";
 import { newUnlocks, acilimGoc } from "../src/engine/unlocks";
 import { arrive, place, isOpen } from "../src/engine/travel";
@@ -44,7 +44,15 @@ function ilerle() {
 ilerle();
 let son = ""; let ayni = 0;
 for (let i = 0; i < 2000; i++) {
-  const st = nextStep(s); if (!st) { yaz("\n(son: sıradaki adım yok)"); break; }
+  // yan işler seçimle alınır (engine/quests.ts secimli): akış, her teklifi alan bir oyuncuyu oynar
+  for (const v of questList(s)) if (v.status === "yeni" && secimli(v.def) && !v.def.repeatable) { acceptQuest(s, v.def.id); yaz(`   (teklifi aldı: ${v.def.title})`); }
+  const st = nextStep(s);
+  if (!st) {   // sıradaki adım yoksa rastlantıyla başlayan ahitler: oyuncu o yerde etrafı arar ya da oraya varır
+    const izler = AHIT_IZ.filter(r => bekleyenIz(s, r.yer).includes(r));
+    if (izler.length) { for (const r of izler) { s.story.flags[r.bayrak] = s.day; yaz(`   (oyuncu: ${place(r.yer)?.name} ${r.nasil === "var" ? "yerine var" : "yerinde etrafı ara"}; rastlantı çıktı)`); } ilerle(); continue; }
+    const m0 = nextMilestone(s); if (m0 && ELLE[m0.id]) { ELLE[m0.id](s); yaz(`   (oyuncu: ${m0.hint})`); ilerle(); continue; }
+    yaz("\n(son: sıradaki adım yok)"); break;
+  }
   const k = `${st.act}:${st.id}:${st.title}`; if (k === son) { if (++ayni > 3) { yaz(`\n(takıldı: ${st.title}: ${st.text})`); break; } } else { son = k; ayni = 0; }
   const q = QUESTS.find(x => x.id === st.id);
   if (!st.act && s.quests["t_barikat"]?.status === "aktif" && !(s.yapi?.kazik_barikat?.n)) { (s as any).yapi ??= {}; (s as any).yapi.kazik_barikat = { n: 3 }; yaz("   (El işi: kazık barikatı yapıldı)"); continue; }

@@ -10,6 +10,7 @@ import type { GameState } from "./state";
 import { type ScavSite, type ScavResult, harabeSave } from "./scavenge";
 import { maxHp } from "./combat";
 import { itemInfo } from "./inventory";
+import { yanBasari } from "./ilan";
 import { basariSay, odulVer, esikOdulu, type Odul, type Verilen } from "./yan-odul";
 
 /** Derinlik derinlik kural sırası (5'te bir kuralsız kat; seviye 5'in katlarında bekçibaşı da gelir). */
@@ -112,6 +113,7 @@ export function derinKaydet(cfg: Config, s: GameState, k: DerinKosu): { puan: nu
   s.derin = { ...r, enIyi: Math.max(r.enIyi, puan), enDerin: Math.max(r.enDerin, enDerin), kosu: r.kosu + 1 };
   const e = esikOdulu(s, r.buyukDerin ?? 0, enDerin); s.derin.buyukDerin = e.yeni;
   const out = { puan, rekor: puan > r.enIyi, sayildi: false, buyuk: e.hak };
+  if (k.sonuc === "cikti") yanBasari(s, "derin", k.derinlik);   // üstlenilen ilan
   if (k.sonuc !== "cikti" || !basariSay(s, "derin", false).sayildi) return out;
   return { ...out, sayildi: true, verilen: odulVer(cfg, s, derinOdulu(cfg, k)) };
 }

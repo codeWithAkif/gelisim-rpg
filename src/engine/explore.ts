@@ -141,7 +141,7 @@ export function searchHere(cfg: Config, s: GameState): SearchResult {
 }
 
 /* ---------- günlük istekler ---------- */
-export interface RequestView { def: RequestDef; done: boolean; have: boolean; here: boolean; npcName: string; place: string }
+export interface RequestView { def: RequestDef; done: boolean; have: boolean; here: boolean; npcName: string; place: string; /** kişiden üstlendin mi (istek seçimle alınır) */ alindi: boolean }
 export function dailyRequests(s: GameState): RequestView[] {
   if (!s.requests || s.requests.day !== s.day || (!s.requests.ids.length && s.metNpcs.length)) {
     const pool = REQUESTS.filter(r => s.metNpcs.includes(r.npc));
@@ -154,15 +154,25 @@ export function dailyRequests(s: GameState): RequestView[] {
   }
   return s.requests.ids.map(id => {
     const def = REQUESTS.find(r => r.id === id)!;
-    return { def, done: s.requests!.done.includes(id), have: Object.entries(def.want).every(([k, n]) => (s.inventory[k] ?? 0) >= n),
+    return { def, done: s.requests!.done.includes(id), alindi: (s.requests!.alinan ?? []).includes(id), have: Object.entries(def.want).every(([k, n]) => (s.inventory[k] ?? 0) >= n),
       here: s.location === NPC_PLACE[def.npc], npcName: NPCS.find(n => n.id === def.npc)?.name ?? def.npc, place: NPC_PLACE[def.npc] };
   });
+}
+/** İsteği kişiden üstlen: yanındayken. Almazsan istek gün boyu onda bekler; alırsan Görevler'de görünür. */
+export function istekAl(s: GameState, id: string): { ok: boolean; reason?: string } {
+  const v = dailyRequests(s).find(r => r.def.id === id);
+  if (!v || v.done) return { ok: false, reason: _t("Böyle bir istek yok") };
+  if (!v.here) return { ok: false, reason: _t`${v.npcName} burada değil` };
+  if (!v.alindi) (s.requests!.alinan ??= []).push(id);
+  log(s, _t`${v.npcName}'in isteğini üstlendin.`, "quest");
+  return { ok: true };
 }
 export function deliverRequest(cfg: Config, s: GameState, id: string): { ok: boolean; reason?: string; text?: string } {
   const v = dailyRequests(s).find(r => r.def.id === id);
   if (!v) return { ok: false, reason: _t("Böyle bir istek yok") };
   if (v.done) return { ok: false, reason: _t("Bunu zaten getirdin") };
   if (!v.here) return { ok: false, reason: _t`${v.npcName} burada değil` };
+  if (!v.alindi) (s.requests!.alinan ??= []).push(id);   // yanındayken getirdiysen alıp verirsin
   if (!v.have) return { ok: false, reason: _t("Çantanda yeterince yok") };
   for (const [k, n] of Object.entries(v.def.want)) removeItem(s, k, n);
   s.money += v.def.money;

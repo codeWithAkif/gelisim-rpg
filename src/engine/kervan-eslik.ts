@@ -55,14 +55,27 @@ export function kervanlaGit(cfg: Config, s: GameState, to: Region, cargo: Record
   }
   return { ok: true };
 }
-/** Yoldaki pusunun sonucu: savunduysan yük güvende; kaybettin ya da bıraktıysan bir kısmı gider. */
-export function eslikPusuSonuc(s: GameState, sonuc: "won" | "lost" | "birak"): string {
+/** Pusudan kaçış (Kervan kaçışı): yolun tehlikesi geçidin zorluğunu belirler (1–5). */
+export function kacisSeviyesi(s: GameState): number {
+  const c = eslikKervan(s); const r = c ? route(c.from, c.to) : undefined;
+  return Math.max(1, Math.min(5, Math.ceil((r?.danger ?? 20) / 12)));
+}
+/** Kaçışta yükün ne kadarı gider: varırsan yalnız araba sarsıntısında düşen (sağlam yükün tersi, en çok yarısı); varamazsan çoğu. */
+export const kacisKaybi = (vardi: boolean, yuk: number) => vardi ? Math.min(0.5, Math.max(0, (100 - yuk) / 200)) : 0.6;
+/** Yoldaki pusunun sonucu: savunduysan yük güvende; kaybettin ya da bıraktıysan bir kısmı gider. Kaçtıysan (kac) sağlam kalan yüke göre. */
+export function eslikPusuSonuc(s: GameState, sonuc: "won" | "lost" | "birak" | "kac", kacis?: { vardi: boolean; yuk: number }): string {
   const c = eslikKervan(s); if (!c) return "";
   c.pusuOldu = true; c.yarali = [...c.guards];
   if (sonuc === "won") { c.durum = "puskurttu"; c.not = _t("Haydutlar yolu kesti; kervanı sen savundun."); return _t("Arabalar sağlam; yük yerinde."); }
-  const frac = sonuc === "birak" ? 0.3 : 0.55; let lost = 0;
+  const frac = sonuc === "kac" ? kacisKaybi(!!kacis?.vardi, kacis?.yuk ?? 0) : sonuc === "birak" ? 0.3 : 0.55; let lost = 0;
   for (const [id, k] of Object.entries(c.cargo)) { const l = Math.round(k * frac); c.cargo[id] = k - l; lost += l; }
+  if (sonuc === "kac" && kacis?.vardi) {
+    c.durum = lost ? "yagmalandi" : "puskurttu"; c.kayip = (c.kayip ?? 0) + lost;
+    c.not = lost ? _t`Geçide kaçtın; sarsıntıda ${lost} denk yük yola döküldü.` : _t("Geçide kaçtın; yükün hepsi sağlam.");
+    return lost ? _t`Geçide vardın. Sarsıntıda ${lost} denk yük döküldü.` : _t("Geçide vardın; yükün hepsi sağlam.");
+  }
   c.durum = "yagmalandi"; c.kayip = (c.kayip ?? 0) + lost;
+  if (sonuc === "kac") { c.not = _t`Kaçamadın; haydutlar ${lost} denk yükle kaçtı.`; return _t`Yakalandın. Haydutlar ${lost} denk yükle kaçtı.`; }
   c.not = sonuc === "birak" ? _t`Pusuda bir arabayı bıraktın; ${lost} denk gitti.` : _t`Haydutlar ağır bastı; ${lost} denk yükle kaçtılar.`;
   return sonuc === "birak" ? _t`${lost} denk yük haydutlarda kaldı.` : _t`Haydutlar ${lost} denk yükle kaçtı.`;
 }

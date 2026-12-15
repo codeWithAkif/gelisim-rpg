@@ -130,3 +130,18 @@ test("eşlikte pusuyu bırakmak yükün bir kısmını götürür", () => {
   expect(eslikPusuSonuc(s, "birak")).toMatch(/denk/);
   expect(Object.values(eslikKervan(s)!.cargo).reduce((a, b) => a + b, 0)).toBeLessThan(8);
 });
+
+test("pusudan kaçış: yolun tehlikesi geçidin zorluğu; sağlam varırsan yük kurtulur, yakalanırsan çoğu gider", async () => {
+  const { kacisSeviyesi, kacisKaybi } = await import("../src/engine/kervan-eslik");
+  const s = trader(); buyCart(s); s.money = 600;
+  expect(kervanlaGit(cfg, s, "karacam", { peynir_kalibi: 8 }, [], 0, 1000).ok).toBe(true);
+  expect(kacisSeviyesi(s)).toBeGreaterThanOrEqual(1); expect(kacisSeviyesi(s)).toBeLessThanOrEqual(5);
+  expect(kacisKaybi(true, 100)).toBe(0); expect(kacisKaybi(true, 40)).toBeLessThan(kacisKaybi(false, 40));
+  expect(eslikPusuSonuc(s, "kac", { vardi: true, yuk: 100 })).toMatch(/sağlam/);
+  expect(Object.values(eslikKervan(s)!.cargo).reduce((a, b) => a + b, 0)).toBe(8);
+  eslikPusuSonuc(s, "kac", { vardi: false, yuk: 0 });
+  expect(Object.values(eslikKervan(s)!.cargo).reduce((a, b) => a + b, 0)).toBe(3);
+  // olay seçeneği: kaç, arayüze kaçışı oynatmasını söyler
+  const { TRAVEL_EVENTS } = await import("../src/content/travel-events");
+  expect(TRAVEL_EVENTS.find(e => e.id === "kervan_pusu")!.choices.map(c => c.id)).toContain("kac");
+});

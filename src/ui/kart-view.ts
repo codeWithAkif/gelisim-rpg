@@ -6,10 +6,10 @@ import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { type Mac, type KartDef, type Hedef, type Birim, type Olay, macBaslat, kartOyna, saldir, turBitir, yzAdim, oynanabilir, hedefIster, buyuHedefleri, saldirabilir, saldiriHedefleri, NEFES_MAX, GUC_BEDEL, gucKullan, gucKullanabilir, gucHedefIster, gucHedefleri, type Guc } from "../engine/kart";
-import { oyuncuDestesi, oyuncuGucu, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, type Rakip } from "../engine/kart-deste";
+import { oyuncuDestesi, oyuncuGucu, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, rakipMasasi, rakipAvantaj, odulSeviyesi, kartOdulleri, alinanOduller, bekleyenOdul, kartOdulAl, ODUL_ARALIK, AVANTAJ_CAN, type Rakip } from "../engine/kart-deste";
 import { artUrl, itemPic } from "./art";
 import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
-import { GUNLUK, buyugeKalan } from "../engine/yan-odul";
+import { GUNLUK } from "../engine/yan-odul";
 import { esc } from "./sketch";
 import { sfx, buzz, type Sfx } from "./feel";
 import { MERMI, MERMI_SN, VURUS_SN, mermiCiz, vurusCiz, simsekCiz, sifaCiz, zirhCiz, sayiCiz, fxIkon, type Nokta } from "./kart-fx";
@@ -71,12 +71,15 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
       <h2 style="margin:0">${son ? (son.kazandi ? _t`${son.r.ad} yenildi` : _t`${son.r.ad} kazandı`) : _t("Masaya otur")}</h2>
       ${son ? (son.kazandi ? (son.odul.sayildi ? verilenHtml(cfg, son.odul.verilen) : `<p class="tiny muted" style="margin:0">${_t`Bugünlük kart ödülü bitti (günde ${GUNLUK.kart} galibiyet); ertesi gün yeniden.`}</p>`) : _t`<p class="hand red" style="margin:0">Desteni güçlendir: büyü ustalığın, silahın, adamların ve evcilin kartlarını büyütür.</p>`) : ""}
       ${buyukHtml(cfg, s)}
-      <p class="tiny muted" style="margin:0">${_t`Her galibiyet ana oyuna biraz bakır getirir; ${buyugeKalan(s, "kart")} galibiyet sonra büyük ödül.`}</p>
+      ${odulSecimHtml()}
+      <p class="tiny muted" style="margin:0">${_t`Her galibiyet ana oyuna biraz bakır getirir. Her ${ODUL_ARALIK}. seviyede üç ödül (🎁) var: her yenişte birini alırsın; yeniden girişte rakip küçük bir avantajla (+${AVANTAJ_CAN} can) başlar.`}</p>
       <div class="card tiny"><div><b>Nasıl:</b> Her tur bir nefes fazla (en çok ${NEFES_MAX}); kartın sol üstündeki sayı ağırlığıdır, o kadar nefes ister. Dostlar masaya iner, bir tur sonra saldırır. Kartına dokun, sonra hedefine. Saldırınca iki taraf birbirine vurur; ok simgeli (uzaktan) dostlar ve yay karşılık yemez. Koruyucu önce vurulmalı. Karşı kahramanın canı biterse kazanırsın.</div></div>
       <h3 style="margin:4px 0 0">Rakip</h3>
-      <div class="kt-rakipler">${RAKIPLER.map(r => { const acik = rakipAcik(s, r.id), g = k.galip[r.id] ?? 0;
-        return `<button class="kt-rakip${r.id === secRakip ? " secili" : ""}" data-r="${r.id}" ${acik ? "" : "disabled"}>${artUrl(r.resim) ? `<img src="${artUrl(r.resim)}" alt="" width="44" height="44">` : ""}
-          <span><b>${esc(r.ad)}</b><br><span class="tiny">${acik ? esc(r.aciklama) : _t("Öncekini yen.")}</span></span>${g ? `<i class="tiny green">✓${g}</i>` : ""}</button>`; }).join("")}</div>
+      <div class="kt-seviyeler">${RAKIPLER.map(r => { const acik = rakipAcik(s, r.id), g = k.galip[r.id] ?? 0, kalan = odulSeviyesi(r) ? 3 - alinanOduller(s, r.id).length : 0;
+        return `<button class="kt-sv${r.id === secRakip ? " secili" : ""}${g ? " yenildi" : ""}" data-r="${r.id}" ${acik ? "" : "disabled"} aria-label="${esc(_t`Seviye ${r.seviye}`)}"><b>${r.seviye}</b>${kalan ? `<i>🎁${kalan < 3 ? kalan : ""}</i>` : g ? "<i>✓</i>" : ""}</button>`; }).join("")}</div>
+      ${(() => { const r = rakip(secRakip), g = k.galip[r.id] ?? 0, av = rakipAvantaj(s, r.id), al = alinanOduller(s, r.id).length;
+        return `<div class="kt-rakip secili">${artUrl(r.resim) ? `<img src="${artUrl(r.resim)}" alt="" width="44" height="44">` : ""}<span><b>${esc(_t`Seviye ${r.seviye}: ${r.ad}`)}</b><br><span class="tiny">${esc(r.aciklama)} ${esc(_t`Can ${r.can + av}`)}${av ? esc(_t` (tekrar girişte +${av})`) : ""}</span>
+          ${odulSeviyesi(r) ? `<br><span class="tiny">🎁 ${al < 3 ? esc(_t`Üç ödülden ${al} tanesini aldın; yenince birini daha seç.`) : esc(_t("Üç ödülü de aldın."))}</span>` : ""}</span>${g ? `<i class="tiny green">✓${g}</i>` : ""}</div>`; })()}
       ${(() => { const gc = oyuncuGucu(cfg, s); return `<div class="kt-guc-tanit">${fxIkon(GUC_FX[gc.tur], 22)}<span>${_t`<b>Kahraman gücü: ${gc.ad}</b> (${GUC_BEDEL} nefes, turda bir) · ${gucYazi(gc)}`}<br><span class="tiny muted">${_t("Yay kuşanınca ok atar, iyi bir silahla siper alır, yoksa soluklanıp kart çeker.")}</span></span></div>`; })()}
       <h3 style="margin:4px 0 0">Desten <span class="tiny muted">(${deste.length} kart; oyunda kazandıkların)</span></h3>
       ${[...gruplar].map(([g, ks]) => `<p class="tiny muted" style="margin:2px 0 0">${esc(ad[g] ?? g)}</p><div class="kt-onizle">${[...new Map(ks.map(d => [d.id, d])).values()].map(d => { const n = ks.filter(x => x.id === d.id).length; return `<span class="kt-onizle-k">${kartHtml(d, { kucuk: true })}${n > 1 ? `<i>×${n}</i>` : ""}</span>`; }).join("")}</div>`).join("")}
@@ -84,9 +87,23 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
       <div class="row"><button class="btn" data-o="cik">Çık</button><span style="flex:1"></span><button class="btn primary" data-o="basla">${son ? _t("Yeniden otur") : _t("Kartları dağıt")}</button></div></div>`;
     el.scrollTop = 0;
   };
+  /** Bekleyen kart ödülü: seviyenin üç ödülü, alınmış olanlar kapalı. */
+  function odulSecimHtml(): string {
+    const id = bekleyenOdul(s); if (!id) return "";
+    const al = alinanOduller(s, id);
+    return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${esc(_t`Seviye ${rakip(id).seviye} ödülü`)}</b><br><span class="tiny">${esc(_t("Birini seç. Ötekiler kalır: bu seviyeyi yeniden yenince birini daha alırsın."))}</span></div>
+      <div class="yo-secenek">${kartOdulleri(cfg, s, id).map(x => { const alindi = al.includes(x.id === "ok" ? "buyu" : x.id);
+        return `<button class="yo-sec" data-kodul="${esc(x.id)}" ${alindi ? "disabled" : ""}>${x.esya ? itemPic(Object.keys(x.esya)[0], 40) : fxIkon("simsek", 34)}<span><b>${esc(x.ad)}</b><br><span class="tiny">${esc(alindi ? _t("alındı") : x.not)}</span></span></button>`; }).join("")}</div></div>`;
+  }
   buyukBagla(el, cfg, s, persist, () => giris());
   el.addEventListener("click", e => {
     const t = e.target as HTMLElement;
+    const ko = t.closest<HTMLElement>("[data-kodul]")?.dataset.kodul;
+    if (ko) { const id = bekleyenOdul(s); const x = id ? kartOdulAl(cfg, s, id, ko) : undefined; if (!x) return;
+      persist(); sfx("perfect"); buzz("heavy"); giris();
+      const not = document.createElement("div"); not.className = "yo-toast";
+      not.textContent = x.buyu ? _t`${x.ad}: yeni yetenek açıldı.` : Object.keys(x.emanete).length ? _t`${x.ad} senin. Çantana sığmadı: emanet sandığında (Çanta ekranı) bekliyor.` : _t`${x.ad} senin, çantanda.`;
+      document.body.appendChild(not); setTimeout(() => not.remove(), 2600); return; }
     const r = t.closest<HTMLElement>("[data-r]")?.dataset.r; if (r) { secRakip = r; sfx("tap"); giris(); return; }
     const o = t.closest<HTMLElement>("[data-o]")?.dataset.o;
     if (o === "cik") { el.remove(); sfx("page"); kapat(); return; }
@@ -96,7 +113,7 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
 
   /* ---------- maç ---------- */
   function oyun(r: Rakip) {
-    const m: Mac = macBaslat({ ad: s.name || _t("Sen"), resim: "poz_kahraman_durus", deste: oyuncuDestesi(cfg, s), guc: oyuncuGucu(cfg, s) }, { ad: r.ad, resim: r.resim, can: r.can, deste: r.deste() }, (Date.now() % 100000) + 1);
+    const m: Mac = macBaslat({ ad: s.name || _t("Sen"), resim: "poz_kahraman_durus", deste: oyuncuDestesi(cfg, s), guc: oyuncuGucu(cfg, s) }, rakipMasasi(s, r.id), (Date.now() % 100000) + 1);
     const ek = document.createElement("div"); ek.className = "kt-ekran"; ek.setAttribute("role", "dialog"); ek.setAttribute("aria-label", _t("Kart düellosu"));
     document.body.appendChild(ek);
     const tuval = document.createElement("canvas"); tuval.className = "kt-fx"; document.body.appendChild(tuval);

@@ -28,5 +28,5 @@ export const TRAVEL_EVENTS: TravelEventDef[] = [
   { id: "tokez", title: _t("Taşlı yokuş"), weight: 2, when: { patika: true }, text: _t("Yokuş gevşek taşlarla dolu. Bir taş ayağının altından kaydı."),
     choices: [{ id: "devam", label: _t("Dengeni bul") }] },
   { id: "kervan_pusu", title: _t("Kervana pusu"), weight: 0, when: { ozel: true }, text: _t("Yolun iki yanındaki kayalardan adamlar indi; ilk arabanın atını tuttular. Haydutlar yükü istiyor."),
-    choices: [{ id: "savas", label: _t("Kervanı savun") }, { id: "birak", label: _t("Bir arabayı bırak, ötekileri kaçır") }] },
+    choices: [{ id: "savas", label: _t("Kervanı savun") }, { id: "kac", label: _t("Atları kamçıla, geçide kaç") }, { id: "birak", label: _t("Bir arabayı bırak, ötekileri kaçır") }] },
 ];

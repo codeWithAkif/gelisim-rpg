@@ -1192,6 +1192,13 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 .kt-atk { left: -6px; background: #C98A2B; } .kt-can { right: -6px; background: var(--red); } .kt-dur { right: -6px; background: #6B6355; }
 .kt-can.yarali { color: #FFD27A; }
 .kt-rakipler { display: flex; flex-direction: column; gap: 6px; }
+.kt-seviyeler { display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px; }
+.kt-sv { position: relative; padding: 6px 0 8px; background: var(--paper); border: 1.5px solid var(--ink-soft); border-radius: 8px; color: var(--ink); font: inherit; }
+.kt-sv b { font-size: 1.15em; }
+.kt-sv i { position: absolute; right: 2px; bottom: 0; font-size: .7em; font-style: normal; }
+.kt-sv.yenildi { background: #E6E9D6; }
+.kt-sv.secili { border: 2.5px solid var(--blue); background: #E4DECB; }
+.kt-sv:disabled { opacity: .4; }
 .kt-rakip { display: flex; align-items: center; gap: 8px; text-align: left; padding: 6px 8px; background: var(--paper); border: 1.5px solid var(--ink-soft); border-radius: 10px; color: var(--ink); font: inherit; }
 .kt-rakip.secili { border: 2.5px solid var(--blue); background: #E4DECB; }
 .kt-rakip:disabled { opacity: .45; }
