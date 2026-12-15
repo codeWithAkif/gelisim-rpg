@@ -1163,6 +1163,12 @@ button.chip { background: none; cursor: pointer; font-family: inherit; }
 
 /* ---------- Derin harabe (yan oyun) ---------- */
 .dr-canta { display: flex; flex-wrap: wrap; gap: 6px; }
+.dr-levha { position: fixed; left: 50%; top: 34%; transform: translate(-50%, -50%); z-index: 90; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 12px 22px; border-radius: 14px; background: rgba(20,17,14,.86); color: #EFE6CC; font: 700 17px var(--f-hand); text-align: center; transition: opacity .6s; animation: drLevha .5s ease-out; }
+.dr-levha b { font-size: 30px; }
+.dr-levha .green { color: #9BD36B; }
+.dr-levha.git { opacity: 0; }
+@keyframes drLevha { from { opacity: 0; transform: translate(-50%, -30%); } }
 .dr-esya { display: inline-flex; align-items: center; gap: 4px; border: 1.5px solid var(--ink); border-radius: 10px; padding: 2px 8px 2px 2px; font: 700 15px var(--f-hand); background: var(--paper-2); }
 .dr-esya i { font-style: normal; color: var(--ink-soft); }
 

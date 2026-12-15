@@ -209,8 +209,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   OPERATORLER:10, Operator:11, KAYNAKLAR:13, Kaynak:14, KOSULLAR:16, KOSUL_CARPAN:17, TUT_SURE:18, Cumle:20, Derleme:21, Hata:22, Secenek:23, ayristir:27, derle:44
 - **save.ts** (47 satır) — Offline kayıt: tarayıcı/uygulama deposu. Capacitor web görünümünde de kalıcıdır.
   load:8, save:15, reset:16, freezeSaves:24, encodeBackup:27, BackupInfo:30, decodeBackup:32, currentBackup:41, restoreBackup:44
-- **scavenge.ts** (1220 satır)
-  SpellKind:38, SPELL_KIND:39, scavSpellInfo:48, ROOM_W:57, EXIT_X:58, siteW:60, ROOM_WIDTHS:62, roomEdges:63, roomIndex:69, ladderAt:71, ScavSite:78, TIER_NAMES:86, SCAV_SITES:89, scavSite:123, SiteRule:125, SITE_RULES:126, siteRule:135, sitesAt:138, HarabeSave:141, harabeSave:142, layoutSeed:146, siteLevel:148, LOOT_MONEY:151, RENEW_DAYS:153, SiteReward:154, SITE_REWARDS:155, CHEST_ID:163, rewardFor:164, siteProgress:169, SCAV_ENERGY:174, canStartScav:175, step:189, SCAV_SHOTS_AT:191, ScavTraits:192, TraitLine:196, scavTraits:199, traitLines:217, FoundWeapon:235, FOUND_WEAPONS:236, LoadKind:246 … (+88)
+- **scavenge.ts** (1227 satır)
+  SpellKind:38, SPELL_KIND:39, scavSpellInfo:48, ROOM_W:57, EXIT_X:58, siteW:60, ROOM_WIDTHS:62, roomEdges:63, roomIndex:69, ladderAt:71, ScavSite:78, TIER_NAMES:87, SCAV_SITES:90, scavSite:124, SiteRule:126, SITE_RULES:127, siteRule:136, sitesAt:139, HarabeSave:142, harabeSave:143, layoutSeed:147, siteLevel:149, LOOT_MONEY:152, RENEW_DAYS:154, SiteReward:155, SITE_REWARDS:156, CHEST_ID:164, rewardFor:165, siteProgress:170, SCAV_ENERGY:175, canStartScav:176, step:190, SCAV_SHOTS_AT:192, ScavTraits:193, TraitLine:197, scavTraits:200, traitLines:218, FoundWeapon:236, FOUND_WEAPONS:237, LoadKind:247 … (+90)
 - **secim.ts** (30 satır) — Sahnedeki konuşma seçimlerinin sonucu: kazanç ve dostluk (content/taspinar.ts SECIM_ETKI, yan-hikaye.ts YAN_SECIM, chapters.ts ANA_SECIM). Final kanıtlarının so
   secimUygula:13, finalSecimIsle:25
 - **ses.ts** (99 satır) — Kayıtlı efekt sesleri: hangi olay hangi kaydı çalar (src/assets/ses/efekt_<ad>.ogg, kaynaklar KAYNAKLAR.md). Kural tek yerde: bir büyü türü dört savaş sahnesind
@@ -296,8 +296,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   buyuResmi:14, buyuResimleriCiz:41
 - **daylight.ts** (67 satır) — Gün ışığı: oyun saatine göre arayüzün renkleri kademeli değişir. Şafakta açılır, akşam önce sıcak alacakaranlığa sonra geceye kararır.
   darkness:22, phase:30, PHASE_ICONS:39, applyDaylight:48
-- **derin-view.ts** (76 satır) — Derin harabe ekranı (yan oyun): giriş, her derinlik bir harabe araması (scav-view.ts openScav), aralarda kamp. Kampta: bulduğun çanta, canın, sıradaki derinlik;
-  openDerin:17
+- **derin-view.ts** (66 satır) — Derin harabe ekranı (yan oyun): giriş, her derinlik bir harabe araması (scav-view.ts openScav). Harabenin sağ ucundaki merdivenden inersen oyundan çıkmadan sıra
+  openDerin:16
 - **diyar-screen.ts** (154 satır) — Diyar sayfası: rütbe, ev, işletmeler, adamlar, görev panosu. Karar sayfası.
   diyarScreen:24
 - **etki-hud.ts** (37 satır) — Oyuncunun durum etkileri sağ üstte (engine/etkiler.ts): dört savaş sahnesi aynı rozetleri gösterir. Rozete dokununca ne yaptığı yazar. Her karede yeniden çizmem
@@ -350,8 +350,8 @@ Otomatik üretilir: `node tools/harita.mjs`. Elle düzenleme. Dosya, satır say�
   openPlan:18
 - **saat-kadran.ts** (57 satır) — Saat kadranı (uyu ya da dinlen): 24 saatlik defter çizimi. Gece yarısı altta, öğlen üstte; ibreyi sürükleyerek uyanacağın ya da dinlenmeyi bitireceğin saati seç
   saatStr:17, kadranIbre:33, kadranHtml:40, kadranBagla:44
-- **scav-view.ts** (682 satır) — Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
-  openScav:128, openScavHub:681
+- **scav-view.ts** (691 satır) — Harabe araması ekranı: yan kesit, çok katlı yapı. Dokun: oraya yürür; mercek simgesine dokun: arar; çıkışa varınca çıkarsın.
+  openScav:128, openScavHub:690
 - **scene-view.ts** (230 satır) — Sahne oynatıcı: hikâyenin büyük anlarını sinema gibi gösterir. Karanlık zemin, üstte ve altta şerit, yavaşça yakınlaşan görsel, satır satır beliren yazı, sahnen
   SceneOpts:12, playScene:16
 - **screens.ts** (882 satır)

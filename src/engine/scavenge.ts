@@ -82,6 +82,7 @@ export interface ScavSite {
   raids: number; raidSize: number;                 // fark edilince gelecek baskın sayısı ve ilk baskının büyüklüğü
   foes: string[]; spotsPerFloor: number; names: string[]; loot: LootEntry[];
   unlock: (s: GameState) => string | null;
+  asagi?: boolean;                                 // Derin harabe: zemin katın sağ ucunda aşağı inen merdiven (bir sonraki derinliğe)
 }
 export const TIER_NAMES = ["", _t("Kolay"), _t("Orta"), _t("Zor"), _t("Çok zor")] as const;
 const done = (s: GameState, q: string) => (s.quests[q]?.count ?? 0) > 0 || s.quests[q]?.status === "bitti";
@@ -307,6 +308,7 @@ export interface TrapSlot { id: string; state: "hand" | "placed" | "cool"; x: nu
 export interface Dog { x: number; floor: number; state: "yanda" | "av" | "don"; t: number; cd: number; moving: boolean; face: 1 | -1; lag: number }
 export interface SpellSlot { id: string; kind: SpellKind; name: string; cd: number; max: number; mul: number; r: number; bolt?: BoltStyle | null; wall?: number; yet?: Yetenek[]; yv?: { sv: number; guc: number } }
 export interface Scav {
+  asagiX?: number; asagi?: boolean;                // aşağı inen merdivenin yeri (site.asagi); inildiyse asagi
   yuksek?: number;                                 // 10. Ahd: toprak yavrusunun kaya sütunu, kalan saniye (yakın dövüşçü ulaşamaz)
   yem?: number; yemKul?: number; baits?: { x: number; floor: number; t: number }[];   // yem: peynir (en çok 2); kurtlar yemi yerken oyalanır
   ag?: BagAg;                                      // çevre büyüsünün ısı bağları (engine/bag.ts)
@@ -471,6 +473,7 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
   const dropsLeft = drops.filter(d => !(sv.picked ?? []).includes(d.id));
   const ground: GItem[] = sv.ground.map((g, i) => ({ id: i + 1, ...g }));
   return {
+    asagiX: site.asagi ? freeSpan(0)[1] - 8 : undefined,
     site, seed, rng: run, w: W, edges, alerted: false, drops: dropsLeft, picked: [], mats: { ...mats0 }, matsStart: { ...mats0 }, hitStop: 0, slowT: 0, dashT: 0, dashCd: 0, dashDir: 1, level, perks, learned: [], guardCount: site.guards + (bossOn ? 1 : 0), killed: [...sv.killed], time: 0, phase: "play", load, px: EXIT_X + 6, py: 0, floor: 0, face: 1, moving: false, climbing: false, input: { dx: 0, dy: 0 }, hp: Math.max(1, Math.round((s.hp || mh) * 1.4 * tr.hp)), maxHp: Math.round(mh * 1.4 * tr.hp),
     spots, searchId: 0, searchWait: 0, foes: alive, borcK, zk, ag: yeniAg(), durum: s, yem: Math.min(YEM_EN_COK, s.inventory.peynir ?? 0), yemKul: 0, baits: [], nextId: gid2, wave: 0, raidT: tr.firstRaid, raidHold: 0, spellQ: [], bag: {}, bagCap: tr.bagCap, money: 0, ammo, ammoStart: ammo, bow, dmg: (6 + lv("okculuk") / 4 + lv("ust_govde") / 10) * gucCarpan(cfg, s), melee: melee * gucCarpan(cfg, s), rate: 0.9 + lv("refleks") / 80,
     atkCd: 0, atkFx: 0, weaponName, dual, bowName, foundWeapons: [], weaponId: "", castT: 0, foundT: 0, armor: totalArmor(s), tr, searched: 0, shots: 0, kills: 0, found: 0, fx: [],
@@ -483,6 +486,10 @@ export function createScav(cfg: Config, s: GameState, site0: ScavSite, seed: num
 export function setInput(n: Scav, dx: number, dy: number) { n.input = { dx: Math.max(-1, Math.min(1, dx)), dy: Math.max(-1, Math.min(1, dy)) }; }
 export const atExit = (n: Scav) => !n.climbing && n.floor === 0 && n.px <= EXIT_X + 3;
 export function leave(n: Scav): boolean { if (!atExit(n) || n.phase === "over") return false; n.phase = "over"; n.result = "exit"; return true; }
+/** Aşağı inen merdivenin başında mı (Derin harabe). */
+export const atStairs = (n: Scav) => n.asagiX !== undefined && !n.climbing && n.floor === 0 && Math.abs(n.px - n.asagiX) <= 5;
+/** Merdivenden aşağı in: harabe çıkış gibi biter (bulunanlar alınır), sonuçta asagi işaretli. */
+export function descend(n: Scav): boolean { if (!atStairs(n) || n.phase === "over") return false; n.phase = "over"; n.result = "exit"; n.asagi = true; return true; }
 /** Yakındaki (±8 birim) bitmemiş arama noktası. */
 /** Mühürlü sandık: bekçibaşı ayaktayken açılmaz. */
 export const sealed = (n: Scav, q: Spot) => q.id === CHEST_ID && n.foes.some(f => f.boss);
@@ -1131,7 +1138,7 @@ export function stepScav(n: Scav, dt: number) {
 }
 
 /* ---------- bitiş ---------- */
-export interface ScavResult { level: number; leveledUp?: number; learned: string[]; result: "exit" | "dead"; items: Record<string, number>; lostItems: Record<string, number>; money: number; dropped: Record<string, number>; minutes: number; gains: GainReport; kills: number; waves: number; searched: number; weaponParts: string[]; progress: { done: number; total: number } }
+export interface ScavResult { asagi?: boolean; level: number; leveledUp?: number; learned: string[]; result: "exit" | "dead"; items: Record<string, number>; lostItems: Record<string, number>; money: number; dropped: Record<string, number>; minutes: number; gains: GainReport; kills: number; waves: number; searched: number; weaponParts: string[]; progress: { done: number; total: number } }
 /** Harabedeki ilerlemeyi kayda yazar: sandıklar, kapılar, anahtarlar, öldürülen bekçiler, yerde kalanlar. */
 function saveRun(s: GameState, n: Scav, dead: boolean) {
   const sv = harabeSave(s, n.site.id);
@@ -1177,7 +1184,7 @@ export function finishScav(cfg: Config, s: GameState, n: Scav): ScavResult {
   const k = 1.4 * n.tr.hp; s.hp = dead ? yenilgiCan(s, maxHp(cfg, s), Math.max(1, Math.round(n.maxHp / k * 0.2))) : Math.max(1, Math.min(maxHp(cfg, s), Math.round(n.hp / k)));   // harabede can 1,4 kat (dayanmayla daha çok) ölçeklidir
   const minutes = Math.min(120, 20 + Math.round(n.time / 3)); s.minute = Math.min(DAY_MINUTES, s.minute + minutes);
   yor(s, SCAV_ENERGY - Math.min(12, n.wave * 2)); aciktir(s, 5);
-  return { level: n.level, leveledUp, learned, result: n.result ?? "exit", items, lostItems, money, dropped, minutes, gains, kills: n.kills, waves: n.wave, searched: n.searched, weaponParts, progress: prog };
+  return { asagi: n.asagi, level: n.level, leveledUp, learned, result: n.result ?? "exit", items, lostItems, money, dropped, minutes, gains, kills: n.kills, waves: n.wave, searched: n.searched, weaponParts, progress: prog };
 }
 
 /** Harabede yara sar: önce çantadan, yoksa cebinden; can 1,4 kat ölçeklidir. */
