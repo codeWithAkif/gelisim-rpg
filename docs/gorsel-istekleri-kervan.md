@@ -95,7 +95,7 @@ Sola ve sağa nişan için ayrı sayfa gerekmez: kod `araba_yay` ve `araba_buyu`
 
 ## Durum
 
-13 sayfa geldi ve oyunda (0.1.302): ayrıntı `docs/kervan-kacisi.md` "Çizimler". Yay pozu şimdilik okçu nişan alınca oynar; oklu kurt vurma tasarımı açık.
+13 sayfa geldi ve oyunda (0.1.302): ayrıntı `docs/kervan-kacisi.md` "Çizimler". Yay pozu kahraman ok atınca oynar (kovalayana dokun).
 
 ## Kod tarafı notları (sonra)
 - Sayfalar kesilip hücre hücre kaydedilir (`tools/kare-sayfasi.py`). Yol ve duvarlar: geometri bugünkü perspektif çiziminden; yüzey `kervan_manzara` 2. ve 3. hücre ile `createPattern` olarak doldurulur, üstüne hafif kâğıt dokusu ve kenarlarda titrek mürekkep çizgisi kalır.
