@@ -111,7 +111,7 @@ export function derinKaydet(cfg: Config, s: GameState, k: DerinKosu): { puan: nu
   const puan = derinPuan(cfg, k); const r = s.derin ?? { enIyi: 0, enDerin: 0, kosu: 0 };
   const enDerin = k.sonuc === "cikti" ? k.derinlik : k.derinlik - 1;
   s.derin = { ...r, enIyi: Math.max(r.enIyi, puan), enDerin: Math.max(r.enDerin, enDerin), kosu: r.kosu + 1 };
-  const e = esikOdulu(s, r.buyukDerin ?? 0, enDerin); s.derin.buyukDerin = e.yeni;
+  const e = esikOdulu(s, r.buyukDerin ?? 0, enDerin, "derin"); s.derin.buyukDerin = e.yeni;
   const out = { puan, rekor: puan > r.enIyi, sayildi: false, buyuk: e.hak };
   if (k.sonuc === "cikti") yanBasari(s, "derin", k.derinlik);   // üstlenilen ilan
   if (k.sonuc !== "cikti" || !basariSay(s, "derin", false).sayildi) return out;

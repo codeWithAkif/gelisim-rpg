@@ -3,7 +3,8 @@ import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { capacity, slotsUsed } from "../src/engine/inventory";
-import { odulVer, emanetAl, basariSay, buyukSecenekler, buyukAl, esikOdulu, buyugeKalan, GUNLUK, BUYUK_HER, ODUL_OK } from "../src/engine/yan-odul";
+import { odulVer, emanetAl, basariSay, buyukSecenekler, buyukAl, esikOdulu, buyugeKalan, GUNLUK, BUYUK_HER, ODUL_OK, YAN_ODULLER, buyuAdayi, buyuAtlat } from "../src/engine/yan-odul";
+import { itemInfo } from "../src/engine/inventory";
 import { buyuSv, ESIK } from "../src/engine/buyugelisim";
 
 test("sığmayan eşya emanet sandığına gider; yer açılınca alınır", () => {
@@ -46,4 +47,24 @@ test("büyük ödül silahı çantaya sığmazsa emanet sandığına gider ve bu
   const sil = buyukSecenekler(cfg, s).find(x => x.tur === "silah")!; expect(sil).toBeTruthy();
   s.inventory = {}; for (let i = 0; i < 40; i++) s.inventory["tas" + i] = 1;   // çanta dolu
   const x = buyukAl(cfg, s, sil.id)!; expect(x.emanete[sil.esya!]).toBe(1); expect(s.emanet?.[sil.esya!]).toBe(1);
+});
+
+test("oyunların sıralı büyük ödülleri: her hak sıradaki satır, bir oyunda eşya tekrar etmez; büyü ödülü her seferinde başka büyü", () => {
+  for (const [oyun, liste] of Object.entries(YAN_ODULLER)) {
+    const esya = liste.flatMap(t => t.flatMap(o => Object.keys(o.esya ?? {})));
+    expect(new Set(esya).size, oyun).toBe(esya.length);
+    for (const e of esya) expect(itemInfo(cfg, e).name, e).not.toBe(e);
+  }
+  const s = newGame(cfg, 1);
+  esikOdulu(s, 0, 10, "gece");   // iki hak: 1. ve 2. ödül
+  expect(s.buyukSira).toEqual([{ oyun: "gece", no: 1 }, { oyun: "gece", no: 2 }]);
+  const a = buyukSecenekler(cfg, s).map(x => x.ad); expect(a[0]).toBe(itemInfo(cfg, "yun_bork").name);
+  buyukAl(cfg, s, buyukSecenekler(cfg, s)[2].id); expect(s.money).toBeGreaterThanOrEqual(12);
+  expect(buyukSecenekler(cfg, s).map(x => x.ad)).not.toEqual(a);   // 2. ödül başka
+  // büyü: birkaç büyü bilen oyuncuya her büyü ödülü başka büyüyü atlatır; tek büyü bilen için bir üst seviyesi
+  const c = newGame(cfg, 2); c.knownElements.push("el_ates", "el_su", "el_toprak"); for (const k of Object.keys(c.attrs)) c.attrs[k].level = 30;
+  const verilen: string[] = []; for (let i = 0; i < 4; i++) { const x = buyuAdayi(cfg, c)!; verilen.push(x.id); buyuAtlat(c, x.id, x.sv); }
+  expect(new Set(verilen).size).toBe(4);
+  const d = newGame(cfg, 2); d.knownElements.push("el_ates"); d.attrs.ates.level = 10;
+  const s1 = buyuAdayi(cfg, d)!; buyuAtlat(d, s1.id, s1.sv); expect(buyuAdayi(cfg, d)!.sv).toBe(s1.sv + 1);
 });

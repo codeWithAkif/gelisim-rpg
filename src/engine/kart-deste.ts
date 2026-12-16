@@ -11,8 +11,7 @@ import { est } from "./estate";
 import { heroDef } from "../content/estate";
 import { _t } from "../i18n";
 import { yanBasari } from "./ilan";
-import { basariSay, odulVer, buyukSecenekler, ODUL_SILAH, type Verilen } from "./yan-odul";
-import { ESIK } from "./buyugelisim";
+import { basariSay, odulVer, tanimSecenek, buyuAtlat, type Verilen, type OdulTanim } from "./yan-odul";
 import type { KartDef, Ozellik, Fx, Etki, Guc } from "./kart";
 
 export const DESTE = 20;
@@ -270,9 +269,6 @@ export const kartOdulu = (rakipId: string) => Math.max(1, Math.ceil(rakip(rakipI
 export const ODUL_ARALIK = 3;
 export const odulSeviyesi = (r: Rakip) => r.seviye % ODUL_ARALIK === 0 && !!KART_ODULLERI[r.seviye];
 export interface KartOdul { id: "a" | "b" | "c"; ad: string; not: string; esya?: Record<string, number>; bakir?: number; buyu?: string; sv?: number }
-/** Ödül tanımı: eşya (adetle), bakır ya da "büyü" (o anki en yakın üst seviye). */
-type OdulTanim = { esya?: Record<string, number>; bakir?: number; buyu?: true };
-/** Her ödül seviyesinin kendi üç ödülü; seviye ilerledikçe değerli, hiçbiri başka seviyede tekrar etmez. */
 export const KART_ODULLERI: Record<number, [OdulTanim, OdulTanim, OdulTanim]> = {
   3: [{ esya: { hancer: 1 } }, { esya: { deri_eldiven: 1 } }, { esya: { sargi_bezi: 3 } }],
   6: [{ esya: { deri_baslik: 1 } }, { esya: { kemik_kolye: 1 } }, { esya: { ok: 20 } }],
@@ -289,17 +285,8 @@ const YUVA = ["a", "b", "c"] as const;
 /** Ödül seviyesinin üç ödülü. Büyü ödülü o an bir üst seviyeye en yakın büyündür; atlanacak büyün yoksa seviyeye göre bakır. */
 export function kartOdulleri(cfg: Config, s: GameState, id: string): KartOdul[] {
   const r = rakip(id); const tanim = KART_ODULLERI[r.seviye]; if (!tanim) return [];
-  return tanim.map((o, i): KartOdul => {
-    const yid = YUVA[i];
-    if (o.buyu) { const b = buyukSecenekler(cfg, s).find(x => x.tur === "buyu");
-      const yedek = 10 + r.seviye;   // atlanacak büyü yoksa seviyeye göre bakır (her seviyede başka)
-      return b ? { id: yid, ad: b.ad, not: b.not, buyu: b.buyu, sv: b.sv } : { id: yid, ad: _t`${yedek} bakır`, not: _t("Atlanacak büyün yok; yerine bakır"), bakir: yedek }; }
-    if (o.bakir) return { id: yid, ad: _t`${o.bakir} bakır`, not: _t("Kesene"), bakir: o.bakir };
-    const [[e, n], ...diger] = Object.entries(o.esya!); const i0 = itemInfo(cfg, e);
-    const ad = [n > 1 ? `${i0.name} ×${n}` : i0.name, ...diger.map(([d, m]) => `${itemInfo(cfg, d).name}${m > 1 ? ` ×${m}` : ""}`)].join(" + ");
-    const not = i0.damage ? _t`vuruş ${i0.damage}` : i0.armor ? _t`zırh ${i0.armor}` : i0.heal ? _t`can ${i0.heal}` : (i0.desc ?? "").split(". ")[0].replace(/\.$/, "");
-    return { id: yid, ad, not, esya: o.esya };
-  });
+  return tanim.map((o, i): KartOdul => { const x = tanimSecenek(cfg, s, o, YUVA[i], 10 + r.seviye);
+    return { id: YUVA[i], ad: x.ad, not: x.not, esya: x.esyalar, bakir: x.bakir, buyu: x.buyu, sv: x.sv }; });
 }
 /** Bu seviyeden alınmış ödüller (büyü ile ok aynı yuvadır). */
 export const alinanOduller = (s: GameState, id: string) => kartKayit(s).odul?.[id] ?? [];
@@ -314,7 +301,7 @@ export function kartOdulAl(cfg: Config, s: GameState, id: string, sec: string): 
   const o = kartOdulleri(cfg, s, id).find(x => x.id === sec); const al = alinanYuvalar(s, id);
   if (!o || al.includes(o.id)) return undefined;
   let v: Verilen | undefined;
-  if (o.buyu && o.sv) { (s.buyuPuan ??= {})[o.buyu] = ESIK[o.sv - 1]; (s.buyuKart ??= []).push(`${o.buyu}:${o.sv}`); }
+  if (o.buyu && o.sv) buyuAtlat(s, o.buyu, o.sv);
   else v = odulVer(cfg, s, { bakir: o.bakir ?? 0, esya: o.esya });
   (k.odul ??= {})[id] = [...al, o.id];
   k.bekleyen = k.bekleyen.filter(x => x !== id); if (!k.bekleyen.length) delete k.bekleyen;
