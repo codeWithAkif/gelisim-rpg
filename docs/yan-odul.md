@@ -33,4 +33,9 @@ Yan oyunlar başlık ekranından başka dünyada da oynanır (`engine/ilan.ts` `
 Ana hikâye işleri ve ana sayfaların beklediği işler kendiliğinden gelir. Yan işler, yan hikâyeler, ahitler ve günlük istekler veren kişide "İş teklifi" olarak bekler; üstlenmezsen kişinin yanına dönünce yine alırsın (`engine/quests.ts` `secimli`).
 
 ## Kart düellosunun seviye ödülleri
-30 seviye (7 rakip ailesi; aile içinde ileri seviyede kahraman +2 can her adımda, dostlar 2. adımdan +1 can, 4. adımda +1 saldırı). Her 3. seviye (3, 6, … 30) bir ödül seviyesidir ve üç ödül sunar (`kartOdulleri`): silah (seviyeye göre `ODUL_SILAH`), büyünün bir üst seviyesi (büyü yoksa ok), bakır ve merhem. Seviyeyi her yenişte alınmamış ödüllerden biri seçilir (`kartOdulAl`, `kart.odul`, `kart.bekleyen`); üçü de alınınca seviye yalnız bakır getirir. Ödül hakkı günlük sınıra bağlı değildir. Bir seviyeyi bir kez yendikten sonra her tekrar girişte rakip tek bir avantajla başlar: +3 can (`rakipAvantaj`; yenişlerle büyümez).
+30 seviye (7 rakip ailesi; aile içinde ileri seviyede kahraman +2 can her adımda, dostlar 2. adımdan +1 can, 4. adımda +1 saldırı). Her 3. seviye (3, 6, … 30) bir ödül seviyesidir ve kendi üç ödülünü sunar (`KART_ODULLERI`, `kartOdulleri`); ok ve merhem dışında hiçbir eşya iki seviyede çıkmaz:
+  - 3: hançer, deri eldiven, 3 sargı bezi · 6: deri başlık, kurt dişi kolye, 20 ok · 9: av mızrağı, deri tozluk, büyü
+  - 12: ağaç kalkan, bakır yüzük, 3 yara merhemi · 15: odun baltası, demir eldiven, yol çadırı · 18: kürk kalpak, gümüş küpe, büyü
+  - 21: demir miğfer, 5 pastırma, 30 ok ve 2 merhem · 24: çobanın çizmesi, büyü, 40 bakır · 27: bekçibaşının kılıcı, 5 merhem, 60 bakır · 30: kar çizmesi, büyü, 100 bakır
+  - "Büyü": o an bir üst seviyeye en yakın büyün bir seviye atlar; atlanacak büyün yoksa 10 + seviye bakır.
+Seviyeyi her yenişte alınmamış ödüllerden biri seçilir (`kartOdulAl`, `kart.odul`, `kart.bekleyen`); üçü de alınınca seviye yalnız bakır getirir. Ödül hakkı günlük sınıra bağlı değildir. Bir seviyeyi bir kez yendikten sonra her tekrar girişte rakip tek bir avantajla başlar: +3 can (`rakipAvantaj`; yenişlerle büyümez).

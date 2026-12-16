@@ -6,7 +6,7 @@ import { _t } from "../i18n";
 import type { Config } from "../engine/config";
 import type { GameState } from "../engine/state";
 import { type Mac, type KartDef, type Hedef, type Birim, type Olay, macBaslat, kartOyna, saldir, turBitir, yzAdim, oynanabilir, hedefIster, buyuHedefleri, saldirabilir, saldiriHedefleri, NEFES_MAX, GUC_BEDEL, gucKullan, gucKullanabilir, gucHedefIster, gucHedefleri, type Guc } from "../engine/kart";
-import { oyuncuDestesi, oyuncuGucu, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, rakipMasasi, rakipAvantaj, odulSeviyesi, kartOdulleri, alinanOduller, bekleyenOdul, kartOdulAl, ODUL_ARALIK, AVANTAJ_CAN, type Rakip } from "../engine/kart-deste";
+import { oyuncuDestesi, oyuncuGucu, RAKIPLER, rakip, rakipAcik, kartKaydet, kartKayit, rakipMasasi, rakipAvantaj, odulSeviyesi, kartOdulleri, alinanOduller, alinanYuvalar, bekleyenOdul, kartOdulAl, ODUL_ARALIK, AVANTAJ_CAN, type Rakip } from "../engine/kart-deste";
 import { artUrl, itemPic } from "./art";
 import { verilenHtml, buyukHtml, buyukBagla } from "./yan-odul-view";
 import { GUNLUK } from "../engine/yan-odul";
@@ -90,9 +90,9 @@ export function openKart(cfg: Config, s: GameState, persist: () => void, kapat: 
   /** Bekleyen kart ödülü: seviyenin üç ödülü, alınmış olanlar kapalı. */
   function odulSecimHtml(): string {
     const id = bekleyenOdul(s); if (!id) return "";
-    const al = alinanOduller(s, id);
+    const al = alinanYuvalar(s, id);
     return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${esc(_t`Seviye ${rakip(id).seviye} ödülü`)}</b><br><span class="tiny">${esc(_t("Birini seç. Ötekiler kalır: bu seviyeyi yeniden yenince birini daha alırsın."))}</span></div>
-      <div class="yo-secenek">${kartOdulleri(cfg, s, id).map(x => { const alindi = al.includes(x.id === "ok" ? "buyu" : x.id);
+      <div class="yo-secenek">${kartOdulleri(cfg, s, id).map(x => { const alindi = al.includes(x.id);
         return `<button class="yo-sec" data-kodul="${esc(x.id)}" ${alindi ? "disabled" : ""}>${x.esya ? itemPic(Object.keys(x.esya)[0], 40) : fxIkon("simsek", 34)}<span><b>${esc(x.ad)}</b><br><span class="tiny">${esc(alindi ? _t("alındı") : x.not)}</span></span></button>`; }).join("")}</div></div>`;
   }
   buyukBagla(el, cfg, s, persist, () => giris());
