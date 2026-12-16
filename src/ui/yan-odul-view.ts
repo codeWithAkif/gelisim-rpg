@@ -24,8 +24,9 @@ const ikon = (cfg: Config, x: BuyukSecenek) => x.esya ? itemPic(x.esya, 40) : x.
 /** Bekleyen büyük ödül varsa seçim kartı. attr: yan oyun ekranında data-buyuk, çanta ekranında data-act. */
 export function buyukHtml(cfg: Config, s: GameState, cantada = false): string {
   const n = s.buyukBekleyen ?? 0; if (!n) return "";
-  const sec = buyukSecenekler(cfg, s);
-  return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${_t("Büyük ödül!")}</b>${n > 1 ? ` <span class="tiny">(${_t`${n} hak`})</span>` : ""}<br><span class="tiny">${_t("Üçünden yalnız birini seç; seçmediklerin gider:")}</span></div>
+  const sec = buyukSecenekler(cfg, s); const ilk = s.buyukSira?.[0];
+  const OYUN_AD: Record<string, string> = { gece: _t("Sonsuz gece"), derin: _t("Derin harabe"), kervan: _t("Kervan kaçışı"), kart: _t("Kart düellosu") };
+  return `<div class="card yo-buyuk"><div><b class="hand" style="font-size:1.4em">${_t("Büyük ödül!")}</b>${n > 1 ? ` <span class="tiny">(${_t`${n} hak`})</span>` : ""}${ilk ? `<br><span class="tiny">${esc(_t`${OYUN_AD[ilk.oyun]} · ${ilk.no}. ödül`)}</span>` : ""}<br><span class="tiny">${_t("Üçünden yalnız birini seç; seçmediklerin gider:")}</span></div>
     <div class="yo-secenek">${sec.map(x => `<button class="yo-sec" ${cantada ? `data-act="buyuk" data-id="${esc(x.id)}"` : `data-buyuk="${esc(x.id)}"`}>${ikon(cfg, x)}<span><b>${esc(x.ad)}</b><br><span class="tiny">${esc(x.not)}</span></span></button>`).join("")}</div></div>`;
 }
 /** Büyük ödülü al ve kısa bir yazı dön. */

@@ -64,6 +64,9 @@ export interface GameState {
   yanOdul?: Partial<Record<"gece" | "kart" | "kervan" | "derin", { gun: number; bugun: number; sayi: number }>>;   // yan oyun başarıları: gün, o gün sayılan, toplam (engine/yan-odul.ts)
   emanet?: Record<string, number>;   // emanet sandığı: yan oyun ödüllerinden çantaya sığmayanlar
   buyukBekleyen?: number;            // seçilmeyi bekleyen büyük ödül hakkı
+  buyukSira?: { oyun: "gece" | "kart" | "kervan" | "derin"; no: number }[];   // bekleyen hakların hangi oyunun kaçıncı ödülü olduğu (engine/yan-odul.ts YAN_ODULLER)
+  buyukSayi?: Partial<Record<"gece" | "kart" | "kervan" | "derin", number>>;  // oyun başına verilen büyük ödül hakkı sayısı
+  yanBuyu?: string[];                // yan oyun ödülüyle seviye atlatılan büyüler, eskiden yeniye (sıradaki büyü ödülü başkası olsun)
   kendiRun?: [number, number][];               // 10. Ahd: oyuncunun kendi çizdiği rün (engine/onuncu.ts), 0–1 kutusunda
   story: { reached: string[]; flags: Record<string, number> };
   /** Teslim bekleyen işler: iş bitti ama ödülü veren başka yerde; yanına varınca verir (engine/quests.ts teslimEt). */

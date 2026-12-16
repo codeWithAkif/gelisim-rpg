@@ -537,7 +537,7 @@ export function geceOdulVer(cfg: Config, kayit: GameState, geceler: number): Gec
   for (let n = once + 1; n <= geceler; n++) { const x = geceOdulu(n); top.bakir += x.bakir; for (const [id, k] of Object.entries(x.esya ?? {})) top.esya![id] = (top.esya![id] ?? 0) + k; }
   if (geceler > once) { g.odulGun = kayit.day; g.odulGece = geceler; }
   const v = odulVer(cfg, kayit, top);
-  const e = esikOdulu(kayit, g.buyukGece ?? 0, geceler); g.buyukGece = e.yeni;
+  const e = esikOdulu(kayit, g.buyukGece ?? 0, geceler, "gece"); g.buyukGece = e.yeni;
   return { geceler, ...v, gunluk: once > 0 && geceler <= once, buyuk: e.hak };
 }
 /** Rekoru sil (ödül günlüğü kalır: silmek yeniden ödül almanın yolu olmasın). */

@@ -39,3 +39,8 @@ Ana hikâye işleri ve ana sayfaların beklediği işler kendiliğinden gelir. Y
   - 21: demir miğfer, 5 pastırma, 30 ok ve 2 merhem · 24: çobanın çizmesi, büyü, 40 bakır · 27: bekçibaşının kılıcı, 5 merhem, 60 bakır · 30: kar çizmesi, büyü, 100 bakır
   - "Büyü": o an bir üst seviyeye en yakın büyün bir seviye atlar; atlanacak büyün yoksa 10 + seviye bakır.
 Seviyeyi her yenişte alınmamış ödüllerden biri seçilir (`kartOdulAl`, `kart.odul`, `kart.bekleyen`); üçü de alınınca seviye yalnız bakır getirir. Ödül hakkı günlük sınıra bağlı değildir. Bir seviyeyi bir kez yendikten sonra her tekrar girişte rakip tek bir avantajla başlar: +3 can (`rakipAvantaj`; yenişlerle büyümez).
+
+## Ödüller tekrar etmez
+- Sonsuz gece, Derin harabe ve Kervan kaçışının büyük ödülleri sıralıdır (`YAN_ODULLER`, `s.buyukSira`, `s.buyukSayi`): oyunun 1. hakkı listenin 1. satırını, 2. hakkı 2. satırını sunar. Bir oyunda hiçbir eşya iki kez çıkmaz. Liste (6 satır) bitince son satır sunulur, bakırı her seferinde %25 artar. Seçim ekranı ödülün hangi oyunun kaçıncı ödülü olduğunu yazar.
+- Büyü ödülü (her oyunda, kart dahil) yan oyunlarda daha önce atlatılmamış büyüyü seçer (`buyuAdayi`, `s.yanBuyu`); hepsi verildiyse en eski verileni. Tek büyü bilen oyuncuya aynı büyünün bir üst seviyesi gelir. Atlanacak büyü yoksa yerine bakır.
+- Eski kayıttaki sayısız haklar (`buyukBekleyen` sırasız) eski genel seçimle (silah, yay/ok, büyü, bakır) açılır.
