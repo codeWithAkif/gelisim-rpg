@@ -7556,5 +7556,6 @@
 "Atlanacak büyün yok; yerine bakır": "No spell to raise; copper instead",
 "zırh {0}": "armor {0}",
 "can {0}": "health {0}",
-"{0} · {1}. ödül": "{0} · reward {1}"
+"{0} · {1}. ödül": "{0} · reward {1}",
+"Bir parçaya iki buçuk saniyeden uzun değmezsen dumanlanır, hızla kızarır ve sonunda yanar. Duman görünce ona koş.": "If you don't touch a piece for more than two and a half seconds it starts to smoke, browns fast and finally burns. Run to it when you see smoke."
 }

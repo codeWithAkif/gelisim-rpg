@@ -4,7 +4,7 @@ import { _t } from "../i18n";
 import { sfx, buzz } from "./feel";
 import { GAME_ITEMS } from "../content/world";
 import type { Tarif, Adim } from "../content/yemek";
-import { dograPuan, yogurPuan, acPuan, YIRTIK, eklePuan, aralikPuan, karistirPuan, kavurPuan, yuzPuan, yemekPuani } from "../engine/yemek-oyun";
+import { dograPuan, yogurPuan, acPuan, YIRTIK, eklePuan, aralikPuan, karistirPuan, kavurPuan, KAVUR, kavurIlerle, yuzPuan, yemekPuani } from "../engine/yemek-oyun";
 import { kaliteAdi } from "../engine/yemek";
 
 interface Ink { ink: string; soft: string; red: string; green: string; blue: string; paper: string; paper2: string }
@@ -142,14 +142,14 @@ function ekle(S: number, c: Ink, _ease: number, sira: string[], kap: string): Ad
 
 /* ---------- kavur: tavadaki parçaları çevir; karıştırmazsan dibi yanar ---------- */
 function kavur(S: number, c: Ink, ease: number, ne: string, malz: string): Adimci {
-  const D = 7000, n = 9, sinir = 1300 + ease * 900; const cx = S / 2, cy = S * 0.48, R = S * 0.34;
+  const D = KAVUR.sure, n = KAVUR.n, sinir = KAVUR.sinir(ease); const cx = S / 2, cy = S * 0.48, R = S * 0.34;   // kural engine/yemek-oyun.ts
   const p = Array.from({ length: n }, () => { const a = rnd() * TAU, d = rnd() * R * 0.8; return { x: cx + Math.cos(a) * d, y: cy + Math.sin(a) * d, pis: 0, son: 0 }; });
   let last = 0;
   return {
     hint: _t`${ne}: parmağınla tavanın içinde dolaş, parçaları çevir. Uzun süre dokunulmayan parça yanar.`,
     frame(t, g) {
       const dt = last ? Math.min(50, t - last) : 16; last = t;
-      for (const q of p) q.pis = Math.min(1.2, q.pis + dt * (0.72 / D) * (t - q.son > sinir ? 3 : 1));
+      for (const q of p) q.pis = kavurIlerle(q.pis, dt, t - q.son > sinir);
       atesCiz(g, S, 0.6, t, S * 0.9);
       g.fillStyle = "#4A4A4E"; g.strokeStyle = c.ink; g.lineWidth = 2; g.beginPath(); g.arc(cx, cy, R, 0, TAU); g.fill(); g.stroke();
       g.strokeStyle = "#6B5235"; g.lineWidth = 8; g.beginPath(); g.moveTo(cx + R, cy); g.lineTo(S * 0.98, cy - 30); g.stroke(); g.lineWidth = 1.5;
@@ -256,7 +256,7 @@ export function nasilYapilir(a: Adim, t: Tarif): Nasil {
     case "yogur": return { jest: "it", gorur: _t("Hamur tezgâhta; üstteki çubuk kıvamı gösterir."), yap: _t("Parmağını hamura koy, aşağı doğru kaydırıp kaldır. Her itiş kıvamı artırır; çubuk dolunca biter."), dikkat: _t("Hızlı hızlı dokunup bırakma: hamur yapışır. Sakin, ritimli it.") };
     case "ac": return { jest: "surukle", gorur: _t("Yufka ortada, oklava üstünde; yeşil kesik daire olması gereken boyut."), yap: _t("Parmağını sağa sola sürükle: yufka büyür. Kenarı yeşil çizgiye varınca alttaki Tamam'a dokun."), dikkat: _t("Çizgiyi çok geçersen yufka yırtılır; erken bırakırsan küçük kalır.") };
     case "ekle": return { jest: "sira", gorur: _t`Doğru sıra: ${(a.malz ?? Object.keys(t.malzeme)).map(ad).join(" → ")}.`, yap: _t("Bu sırayı aklında tut. Başlayınca yazı kaybolur; malzemelerin adına bu sırayla dokun."), dikkat: _t("Sırası gelmeyen malzemeye dokunmak puan götürür.") };
-    case "kavur": return { jest: "gezdir", gorur: _t("Tavada parçalar var, altta ateş yanıyor. Parçalar yavaş yavaş kızarır."), yap: _t("Parmağını tavanın içinde durmadan gezdir; değdiğin parça çevrilir. Hepsini sırayla dolaş."), dikkat: _t("Bir parçaya bir buçuk saniyeden uzun değmezsen dumanlanır ve yanar. Duman görünce ona koş.") };
+    case "kavur": return { jest: "gezdir", gorur: _t("Tavada parçalar var, altta ateş yanıyor. Parçalar yavaş yavaş kızarır."), yap: _t("Parmağını tavanın içinde durmadan gezdir; değdiğin parça çevrilir. Hepsini sırayla dolaş."), dikkat: _t("Bir parçaya iki buçuk saniyeden uzun değmezsen dumanlanır, hızla kızarır ve sonunda yanar. Duman görünce ona koş.") };
     case "karistir": return { jest: "daire", gorur: _t("Kazan ocakta; alttaki çubuk karıştırma hızını gösterir."), yap: _t("Parmağınla kazanın içinde daire çiz. Hız ibresini yeşil bölgede tut."), dikkat: a.tekYon ? _t("Hep aynı yöne çevir: yön değiştirirsen yoğurt kesilir.") : _t("Çok yavaş dibi tutar, çok hızlı taşar.") };
     case "kaynat": return { jest: "bastut", gorur: _t("Kazan ocakta; sağdaki ibre ateşin harını gösterir, yeşil bölge doğru ateş."), yap: _t("Ekrana basılı tut: ateş harlanır, ibre yükselir. Bırak: ateş kısılır, ibre iner."), dikkat: _t("İbreyi 7 saniye boyunca yeşilde tutmaya çalış; ne kadar çok yeşilde kalırsa o kadar iyi.") };
     case "cevir": return { jest: "dokun", gorur: _t("Hamur sacda; yavaş yavaş kızarır."), yap: _t`Altın sarısına dönünce ekrana dokun: çevrilir. ${a.yuz ?? 2} yüzü çevireceksin.`, dikkat: _t("Erken çevirirsen çiğ, geç kalırsan kararır ve yanar.") };
