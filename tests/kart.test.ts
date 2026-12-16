@@ -1,10 +1,11 @@
 // Kart düellosu: kural (nefes, koruyucu, uzak, atak, donma, yorgunluk, kahraman gücü, kart çekme), kayıttan deste, ağırlık-güç, rakip sırası.
+import { itemInfo } from "../src/engine/inventory";
 import { test, expect } from "vitest";
 import { config as cfg } from "../src/engine/config";
 import { newGame } from "../src/engine/state";
 import { est } from "../src/engine/estate";
 import { macBaslat, kartOyna, saldir, turBitir, saldiriHedefleri, saldirabilir, yzTur, cek, gucKullan, gucKullanabilir, gucHedefleri, EL_MAX, NEFES_MAX, GUC_BEDEL, type Mac, type KartDef } from "../src/engine/kart";
-import { dost, buyu, silah, oyuncuDestesi, oyuncuGucu, temelKartlar, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki, odulSeviyesi, rakipMasasi, kartOdulleri, kartOdulAl, alinanOduller, bekleyenOdul, AVANTAJ_CAN } from "../src/engine/kart-deste";
+import { dost, buyu, silah, oyuncuDestesi, oyuncuGucu, temelKartlar, buyuKarti, silahKarti, evcilKarti, adamKarti, RAKIPLER, rakipAcik, kartKaydet, kartKayit, DESTE, ustalikEki, odulSeviyesi, rakipMasasi, kartOdulleri, kartOdulAl, alinanOduller, alinanYuvalar, bekleyenOdul, AVANTAJ_CAN, KART_ODULLERI } from "../src/engine/kart-deste";
 import { oyna, ornekler } from "../tools/kart-denge";
 
 const bos = (n = 20): KartDef[] => Array(n).fill(dost("k", "K", 1, 1));
@@ -162,11 +163,25 @@ test("30 seviye; her 3. seviyede üç ödül, her yenişte biri; tekrar girişte
   expect(rakipMasasi(s, r3.id).can).toBe(r3.can + AVANTAJ_CAN);
   expect(kartOdulleri(cfg, s, r3.id).length).toBe(3);
   expect(kartKaydet(cfg, s, r3.id, true).odul).toBe(false);   // bekleyen varken ikinci hak birikmez
-  const para = s.money; expect(kartOdulAl(cfg, s, r3.id, "bakir")).toBeTruthy(); expect(s.money).toBeGreaterThan(para);
-  expect(kartOdulAl(cfg, s, r3.id, "silah")).toBeUndefined();   // hak yok
-  for (let i = 0; i < 4; i++) { s.day++; kartKaydet(cfg, s, r3.id, true); const b = bekleyenOdul(s); if (b) kartOdulAl(cfg, s, b, kartOdulleri(cfg, s, b).find(x => !alinanOduller(s, b).includes(x.id === "ok" ? "buyu" : x.id))!.id); }
+  expect(kartOdulAl(cfg, s, r3.id, "c")).toBeTruthy(); expect(s.inventory.sargi_bezi ?? 0).toBeGreaterThan(0);
+  expect(kartOdulAl(cfg, s, r3.id, "a")).toBeUndefined();   // hak yok
+  for (let i = 0; i < 4; i++) { s.day++; kartKaydet(cfg, s, r3.id, true); const b = bekleyenOdul(s); if (b) kartOdulAl(cfg, s, b, kartOdulleri(cfg, s, b).find(x => !alinanYuvalar(s, b).includes(x.id))!.id); }
   expect(alinanOduller(s, r3.id).length).toBe(3);
   expect(bekleyenOdul(s)).toBeUndefined();
   for (let i = 0; i < 3; i++) kartKaydet(cfg, s, r3.id, true);
   expect(rakipMasasi(s, r3.id).can).toBe(r3.can + AVANTAJ_CAN);   // avantaj büyümez
+});
+
+test("her ödül seviyesinin ödülleri farklı; eşyalar var; eski kayıttaki yuva adları tanınır", () => {
+  const s = newGame(cfg, 3); const gorulen = new Set<string>();
+  for (const r of RAKIPLER.filter(odulSeviyesi)) {
+    const o = kartOdulleri(cfg, s, r.id); expect(o.length, r.id).toBe(3);
+    const imza = o.map(x => x.buyu ? "" : x.ad).filter(Boolean).join("|"); expect(gorulen.has(imza), r.id).toBe(false); gorulen.add(imza);
+    for (const x of o) for (const e of Object.keys(x.esya ?? {})) expect(itemInfo(cfg, e).name, e).not.toBe(e);   // bilinen eşya
+  }
+  expect(Object.keys(KART_ODULLERI).length).toBe(10);
+  const k = kartKayit(s); k.odul = { [RAKIPLER[2].id]: ["bakir"] };
+  expect(alinanYuvalar(s, RAKIPLER[2].id)).toEqual(["c"]);
+  const esyalar = Object.values(KART_ODULLERI).flatMap(t => t.flatMap(o => Object.keys(o.esya ?? {}).filter(e => e !== "ok" && e !== "yara_merhemi")));
+  expect(new Set(esyalar).size).toBe(esyalar.length);   // ok ve merhem dışında hiçbir eşya iki kez çıkmaz
 });

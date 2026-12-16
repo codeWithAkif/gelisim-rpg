@@ -7552,5 +7552,8 @@
 "Üç ödülü de aldın.": "You've taken all three rewards.",
 "Seviye {0} ödülü": "Level {0} reward",
 "Birini seç. Ötekiler kalır: bu seviyeyi yeniden yenince birini daha alırsın.": "Pick one. The others stay: beat this level again to take another.",
-"alındı": "taken"
+"alındı": "taken",
+"Atlanacak büyün yok; yerine bakır": "No spell to raise; copper instead",
+"zırh {0}": "armor {0}",
+"can {0}": "health {0}"
 }
