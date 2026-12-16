@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { dograPuan, yogurPuan, acPuan, YIRTIK, eklePuan, aralikPuan, karistirPuan, kavurPuan, yuzPuan, yemekPuani, ALTIN } from "../src/engine/yemek-oyun";
+import { dograPuan, yogurPuan, acPuan, YIRTIK, eklePuan, aralikPuan, karistirPuan, kavurPuan, KAVUR, kavurIlerle, yuzPuan, yemekPuani, ALTIN } from "../src/engine/yemek-oyun";
 import { TARIFLER } from "../src/content/yemek";
 
 describe("yemek mini oyunu puanları", () => {
@@ -29,6 +29,10 @@ describe("yemek mini oyunu puanları", () => {
     expect(karistirPuan(5600, 7000, 2, true)).toBe(0.5);
   });
   it("kavur ve çevir: yanan ve çiğ düşer, altın aralık tam", () => {
+    // parçaları iki saniyede bir dolaşan hepsini kızartır; hiç dokunulmayan parça yanar
+    const kos = (aralik: number) => { let pis = 0, son = 0; for (let t = 0; t < KAVUR.sure; t += 50) { pis = kavurIlerle(pis, 50, t - son > KAVUR.sinir()); if (aralik && t - son >= aralik) son = t; } return pis; };
+    const iyi = kos(2000); expect(iyi).toBeGreaterThanOrEqual(0.5); expect(iyi).toBeLessThanOrEqual(0.95);
+    expect(kos(0)).toBeGreaterThan(0.95);
     expect(kavurPuan(9, 0, 9)).toBe(1);
     expect(kavurPuan(6, 3, 9)).toBeCloseTo(0.5);
     expect(yuzPuan((ALTIN[0] + ALTIN[1]) / 2)).toBe(1);

@@ -28,6 +28,10 @@ export function karistirPuan(icinde: number, toplam: number, donus: number, tekY
   return k01(aralikPuan(icinde, toplam) - (tekYon ? donus * 0.25 : 0));
 }
 /** Kavur: parçaların ne kadarı kızardı, ne kadarı yandı ya da çiğ kaldı. */
+/** Kavur: tavada parça sayısı, süre (ms), dokunulmadan geçebilecek süre (ms; kolaylıkla uzar), ihmal edilen parçanın kızarma katı. */
+export const KAVUR = { n: 7, sure: 7000, sinir: (ease = 0) => 2500 + ease * 1500, hiz: 1.6 };
+/** Parçanın kızarması (0 çiğ, 0.5–0.95 kızarmış, üstü yanık) dt ms sonra; ihmal: sinirden uzun süredir dokunulmadı. */
+export const kavurIlerle = (pis: number, dt: number, ihmal: boolean) => Math.min(1.2, pis + dt * (0.72 / KAVUR.sure) * (ihmal ? KAVUR.hiz : 1));
 export function kavurPuan(kizaran: number, yanan: number, n: number): number { return n ? k01((kizaran - yanan * 0.5) / n) : 0; }
 /** Çevir: bir yüzün rengi (0 çiğ – 1 kömür); 0.55–0.75 altın. */
 export const ALTIN: [number, number] = [0.55, 0.75];
